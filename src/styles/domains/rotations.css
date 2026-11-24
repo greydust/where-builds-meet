@@ -395,6 +395,39 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .rotation-interrupt-error {
+    color: var(--error);
+  }
+
+  .rotation-table-row[data-invalid-interrupt] {
+    background: var(--error-soft);
+  }
+
+  .rotation-interrupt-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .rotation-interrupt-select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: var(--space-xs);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+
+    &[aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--primary);
+    }
+  }
+
   .rotation-heading-actions {
     display: inline-flex;
     flex: 0 0 auto;

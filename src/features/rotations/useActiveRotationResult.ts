@@ -16,6 +16,7 @@ import type { RotationCalculationCategory } from "@/calculations/rotationMetrics
 import type { BuildEntry, GearItem } from "@/gear"
 import { publishNotice } from "@/notices"
 import type { RotationEntry } from "@/rotationTransfer"
+import { rotationInterrupts } from "@/skillInterrupts"
 import { useDpsStore } from "@/stores/dpsStore"
 import { useRotationStore, type ActiveRotationResult } from "@/stores/rotationStore"
 
@@ -114,6 +115,13 @@ export function useActiveRotationResult(input: ActiveRotationInput) {
     // One subject for both bundles, so the comparisons resolve against the baseline the store
     // already holds rather than a second assembly of the same rotation.
     const bundle = buildRotationCalculationBundle(subject)
+    if (
+      subject.rotation.steps.some(step => step.type === "skill" && step.interruptAt !== undefined) &&
+      rotationInterrupts(subject.rotation.steps, bundle.timeline.skills).invalidSteps.size
+    ) {
+      useRotationStore.getState().clear()
+      return
+    }
     const cacheKey = rotationBundleFingerprint(bundle)
     const bundleKey = `${active.entry.id}:${cacheKey}`
 

@@ -1,5 +1,7 @@
 {
   "EmeraldBarrier": {
+    "interruptPoints": [{ "time": 0.167, "only": ["MoonShatterSpring"] }],
+    "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
     "name": "Emerald Barrier",
     "shortName": "Fan Q",
     "castTime": 1.02,
@@ -20,6 +22,7 @@
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
   "EmeraldBarrierMiss": {
+    "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
     "name": "Emerald Barrier [Miss]",
     "shortName": "Fan Q Miss",
     "castTime": 1.02,
@@ -39,6 +42,8 @@
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
   "ForsakenFame": {
+    "interruptPoints": [{ "time": 1.19, "denyTags": ["Umbrella"] }],
+    "interruptPriority": { "sourceSkillId": 20301001, "priority": 1 },
     "name": "Forsaken Fame",
     "shortName": "Fan Light Charged",
     "castTime": 1.63,
@@ -70,6 +75,8 @@
     "weapon": "Fan"
   },
   "ForsakenFameCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20301001, "priority": 1 },
     "name": "Forsaken Fame [Cancel]",
     "shortName": "Fan Light Charged [Cancel]",
     "description": "Ends at the damage hit. Follow immediately with Deflect or a skill other than Forsaken Fame or an Umbrella skill.",
@@ -175,6 +182,8 @@
     "cooldownGroup": "StarReacherGrant"
   },
   "EmeraldBarrierCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
     "name": "Emerald Barrier [Cancel]",
     "shortName": "Fan Q [Cancel]",
     "castTime": 0.167,
@@ -194,6 +203,7 @@
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
   "MoonShatterSpring": {
+    "interruptPriority": { "sourceSkillId": 20302103, "priority": 10 },
     "name": "Moon Shatter Spring",
     "shortName": "Fan Heavy Pursuit",
     "castTime": 0,
@@ -355,6 +365,8 @@
     "ignorePing": true
   },
   "PeaksSpringlessSilence": {
+    "interruptPoints": [{ "time": 0.557581475, "only": ["MoonShatterSpring"] }],
+    "interruptPriority": { "sourceSkillId": 20302101, "priority": 9 },
     "name": "Peak's Springless Silence",
     "shortName": "Fan Special",
     "castTime": 1.1133333333333333,
@@ -423,6 +435,8 @@
     "weapon": "Fan"
   },
   "PeaksSpringlessSilenceCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20302101, "priority": 9 },
     "name": "Peak's Springless Silence [Cancel]",
     "shortName": "Fan Special [Cancel]",
     "castTime": 0.557581475,

@@ -1,5 +1,7 @@
 {
   "Avalanche": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20401103, "priority": 2 },
     "name": "Avalanche",
     "shortName": "Charged",
     "castTime": 3.395,
@@ -30,6 +32,7 @@
     "weapon": "MoBlade"
   },
   "Avalanche1": {
+    "interruptPriority": { "sourceSkillId": 20401103, "priority": 2 },
     "name": "Avalanche 1-Hit [Cancel]",
     "shortName": "Charged 1-Hit",
     "castTime": 2.318,
@@ -43,6 +46,8 @@
     "weapon": "MoBlade"
   },
   "StonebreakerCleave1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
     "name": "Stonebreaker Cleave 1-Hit [Cancel]",
     "shortName": "VC",
     "castTime": 0.5,
@@ -64,6 +69,8 @@
     "weapon": "MoBlade"
   },
   "StonebreakerCleave": {
+    "interruptPoints": [{ "time": 0.5, "allow": ["ThunderShock", "ThunderShock1"] }],
+    "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
     "name": "Stonebreaker Cleave [Cancel]",
     "shortName": "VC",
     "castTime": 0.788,
@@ -107,6 +114,7 @@
     ]
   },
   "PredatorsShield": {
+    "interruptPriority": { "sourceSkillId": 20401101, "priority": 2 },
     "name": "Predator's Shield",
     "shortName": "Shield",
     "castTime": 1,

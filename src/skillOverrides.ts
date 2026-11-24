@@ -168,12 +168,14 @@ export function resolveSkillCalculationDefinitions(
   defaultDotDefinitions: SkillMap,
   overrides: SkillOverrides,
 ) {
-  const skills = Object.assign(
-    {},
-    ...(Object.entries(defaultSkillMaps) as Array<[SkillCategory, SkillMap]>).map(([category, definitions]) =>
-      Object.assign({}, definitions, overrides[category]),
-    ),
-  ) as SkillMap
+  const skills: SkillMap = {}
+  for (const [category, definitions] of Object.entries(defaultSkillMaps) as Array<[SkillCategory, SkillMap]>) {
+    Object.assign(skills, definitions)
+    for (const [id, override] of Object.entries(overrides[category] ?? {})) {
+      const priority = definitions[id]?.interruptPriority
+      skills[id] = priority && !override.interruptPriority ? { ...override, interruptPriority: priority } : override
+    }
+  }
   const dots = { ...defaultDotDefinitions, ...overrides.DOT }
   const effectDefinitions = {
     ...defaultEffectDefinitions,

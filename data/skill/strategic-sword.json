@@ -134,6 +134,8 @@
     "skillBreakdownCategory": "Crisscross - Inner Track"
   },
   "InnerTrackSlash": {
+    "interruptPoints": [{ "time": 1.187704707, "segment": 2 }],
+    "interruptPriority": { "sourceSkillId": 20202101, "priority": 2 },
     "name": "Inner Track Slash [3 Casts]",
     "castTime": 0,
     "editableCastTime": true,
@@ -147,6 +149,7 @@
     "skillBreakdownCategory": "Inner Track Slash"
   },
   "InnerBalanceStrikeIII1": {
+    "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
     "name": "Inner Balance Strike III [1 Cast]",
     "castTime": 1.4,
     "editableCastTime": true,
@@ -221,6 +224,7 @@
     "skillBreakdownCategory": "Inner Balance Strike"
   },
   "InnerBalanceStrikeIII2": {
+    "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
     "name": "Inner Balance Strike III [2 Casts][Cancel]",
     "castTime": 0,
     "editableCastTime": true,
@@ -348,6 +352,8 @@
     "skillBreakdownCategory": "Crisscross - Inner Balance Strike III"
   },
   "SecondTrackSlash1Cancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1 [Cancel]",
     "castTime": 0,
     "editableCastTime": false,
@@ -364,6 +370,10 @@
     "skillBreakdownCategory": "Second Track Slash"
   },
   "SecondTrackSlash1": {
+    "interruptPoints": [
+      { "time": 0.8311389539999998, "segment": 2, "allow": ["InnerBalanceStrikeIII2", "SoberSorrow5Hits10Combos"] }
+    ],
+    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1",
     "castTime": 0,
     "editableCastTime": false,
@@ -630,6 +640,7 @@
     "ignorePing": true
   },
   "SecondTrackSlash2Casts1Hit": {
+    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1 [2 Casts][1 Hit]",
     "shortName": "Charged 2 [1 Hit]",
     "castTime": 0,
@@ -879,6 +890,8 @@
     "skillBreakdownCategory": "Crisscross - Inner Track"
   },
   "InnerTrackSlashCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20202101, "priority": 2 },
     "name": "Inner Track Slash [3 Casts][Cancel]",
     "castTime": 0,
     "editableCastTime": true,

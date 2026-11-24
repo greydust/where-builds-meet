@@ -1,5 +1,6 @@
 {
   "BoltBlueCharged": {
+    "interruptPriority": { "sourceSkillId": 20205008, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Beastheave Cleave",
     "castTime": 1.2,
@@ -28,6 +29,7 @@
     "shortName": "Blue Charged"
   },
   "BoltBlueQ": {
+    "interruptPriority": { "sourceSkillId": 20205101, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Iron Phalanx",
     "castTime": 1.1,
@@ -41,6 +43,7 @@
     "shortName": "Blue Q"
   },
   "BoltBlueQFollowup": {
+    "interruptPriority": { "sourceSkillId": 20205102, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Overlord's Gambit",
     "castTime": 0.933,
@@ -78,6 +81,7 @@
     "shortName": "Blue Q Follow-up"
   },
   "BoltBlueSpecial": {
+    "interruptPriority": { "sourceSkillId": 20205105, "priority": 2 },
     "name": "Dragonheart Rush",
     "castTime": 1.2142857142857144,
     "weapon": "Spear",
@@ -139,6 +143,7 @@
     "shortName": "Blue Special"
   },
   "BoltBlueTab": {
+    "interruptPriority": { "sourceSkillId": 20205110, "priority": 2 },
     "name": "Thief's Tread",
     "castTime": 0.85,
     "weapon": "Spear",
@@ -293,6 +298,7 @@
     "shortName": "Blue VC"
   },
   "BoltBlueVCSharp": {
+    "interruptPriority": { "sourceSkillId": 20205202, "priority": 1 },
     "name": "Windcalm Plunder: Lethal",
     "castTime": 1.2,
     "editableCastTime": true,
@@ -363,6 +369,7 @@
     "shortName": "Blue VC"
   },
   "BoltBlueVC": {
+    "interruptPriority": { "sourceSkillId": 20205201, "priority": 1 },
     "name": "Windcalm Plunder",
     "castTime": 0,
     "editableCastTime": true,
@@ -622,6 +629,7 @@
     "shortName": "Blue Light 4"
   },
   "BoltBlueHeavy1": {
+    "interruptPriority": { "sourceSkillId": 20205005, "priority": 1 },
     "hideFromRotationEditor": true,
     "name": "Peakwane Heavy 1",
     "castTime": 0.8,
@@ -642,6 +650,7 @@
     "shortName": "Blue Heavy 1"
   },
   "BoltBlueHeavy2": {
+    "interruptPriority": { "sourceSkillId": 20205006, "priority": 1 },
     "hideFromRotationEditor": true,
     "name": "Peakwane Heavy 2",
     "castTime": 0.7101688199999999,
@@ -662,6 +671,7 @@
     "shortName": "Blue Heavy 2"
   },
   "BoltBlueHeavy3": {
+    "interruptPriority": { "sourceSkillId": 20205007, "priority": 1 },
     "hideFromRotationEditor": true,
     "name": "Peakwane Heavy 3",
     "castTime": 1.1973457850000002,

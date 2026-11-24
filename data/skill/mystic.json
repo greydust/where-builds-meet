@@ -1,5 +1,6 @@
 {
   "GoldenBodyCancel": {
+    "interruptPriority": { "sourceSkillId": 2300063, "priority": 2 },
     "name": "Golden Body [Cancel]",
     "castTime": 0.5,
     "cooldown": 20,
@@ -20,6 +21,8 @@
     "ignorePing": true
   },
   "SoaringSpin1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 2300058, "priority": 2 },
     "name": "Soaring Spin 1-Hit",
     "shortName": "Soaring 1 Hit",
     "castTime": 1.1818181818181817,
@@ -58,6 +61,8 @@
     "attackResponse": { "duration": 0.5, "onSuccess": "PerfectDodgeSuccess" }
   },
   "SoaringSpin2": {
+    "interruptPoints": [{ "time": 1.1818181818181817, "atEnd": [4] }],
+    "interruptPriority": { "sourceSkillId": 2300058, "priority": 2 },
     "name": "Soaring Spin",
     "shortName": "Soaring",
     "castTime": 2.02492899,
@@ -104,6 +109,8 @@
     "attackResponse": { "duration": 0.5, "onSuccess": "PerfectDodgeSuccess" }
   },
   "LeapingToad": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300053, "priority": 2 },
     "name": "Leaping Toad [Cancel]",
     "shortName": "Toad",
     "castTime": 1.15,
@@ -178,6 +185,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoetDrinkCancel": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "name": "Drunken Poet Drink [Cancel]",
     "shortName": "Drink",
     "castTime": 0,
@@ -207,6 +215,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoet1Hit": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet 1 Hit",
     "shortName": "Poet x1",
@@ -224,6 +233,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoet2Hits": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet 2 Hits",
     "shortName": "Poet x2",
@@ -242,6 +252,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoet3Hits": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet 3 Hits",
     "shortName": "Poet x3",
@@ -261,6 +272,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoet4Hits": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet 4 Hits",
     "shortName": "Poet x4",
@@ -281,6 +293,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DrunkenPoet5HitsCancel": {
+    "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet 5 Hits [Cancel]",
     "shortName": "Poet x5",
@@ -590,6 +603,8 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DragonsBreath1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath 1-Hit [Cancel]",
     "shortName": "Breath 1 Hit",
     "castTime": 1.27292535,
@@ -642,6 +657,8 @@
     "ignorePing": true
   },
   "DragonsBreathSmolder1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder 1-Hit [Cancel]",
     "shortName": "Smolder 1 Hit",
     "castTime": 1.27292535,
@@ -694,6 +711,8 @@
     "ignorePing": true
   },
   "DragonsBreath2": {
+    "interruptPoints": [{ "time": 1.27292535, "atEnd": [9] }],
+    "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath 2-Hit [Cancel]",
     "shortName": "Breath Full",
     "castTime": 2.7276895800000003,
@@ -770,6 +789,8 @@
     "ignorePing": true
   },
   "DragonsBreathSmolder2": {
+    "interruptPoints": [{ "time": 1.27292535, "atEnd": [9] }],
+    "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder 2-Hit [Cancel]",
     "shortName": "Smolder Full",
     "castTime": 2.7276895800000003,
@@ -846,6 +867,8 @@
     "ignorePing": true
   },
   "FluteOfTheTidesCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 2300075, "priority": 2 },
     "name": "Flute of the Tides [Cancel]",
     "shortName": "Flute Cancel",
     "collectBoostDamage": "Flute",
@@ -879,6 +902,8 @@
     "ignorePing": true
   },
   "FluteOfTheTides": {
+    "interruptPoints": [{ "time": 0.8, "retain": [4, 5], "atEnd": [6], "allow": ["GhostlyStepsUmbra"] }],
+    "interruptPriority": { "sourceSkillId": 2300075, "priority": 2 },
     "name": "Flute of the Tides Full",
     "shortName": "Flute Full",
     "collectBoostDamage": "Flute",
@@ -978,6 +1003,7 @@
     "ignorePing": true
   },
   "GhostlySteps": {
+    "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step",
     "collectBoostDamage": "MysteryDMGBoost",
     "castTime": 0,
@@ -1008,6 +1034,7 @@
     "ignorePing": true
   },
   "GhostlyStepsUmbra": {
+    "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step - Umbra",
     "collectBoostDamage": "MysteryDMGBoost",
     "castTime": 0,
@@ -1038,6 +1065,8 @@
     "ignorePing": true
   },
   "DragonHeadTide": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300064, "priority": 2 },
     "name": "Dragon Head - Tide",
     "castTime": 5.8,
     "cooldown": 120,
@@ -1081,6 +1110,7 @@
     "ignorePing": true
   },
   "SereneBreeze": {
+    "interruptPriority": { "sourceSkillId": 20000104, "priority": 2 },
     "name": "Serene Breeze",
     "castTime": {
       "function": "switch",
@@ -1174,6 +1204,8 @@
     "ignorePing": true
   },
   "BurstingNine": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine",
     "castTime": 1.4,
     "cooldown": 30,
@@ -1274,6 +1306,8 @@
     "ignorePing": true
   },
   "BurstingNine7Hits": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine [7 hits]",
     "castTime": 1.4,
     "cooldown": 30,
@@ -1358,6 +1392,8 @@
     "ignorePing": true
   },
   "BurstingNine2Shots": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine 2 Shots",
     "castTime": 1.925,
     "cooldown": 30,
@@ -1530,6 +1566,8 @@
     "ignorePing": true
   },
   "BurstingNine2Shots7Hits": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine 2 Shots [7 hits]",
     "castTime": 1.925,
     "cooldown": 30,
@@ -1789,6 +1827,7 @@
     "ignorePing": true
   },
   "WorldToSword": {
+    "interruptPriority": { "sourceSkillId": 2300082, "priority": 2 },
     "name": "World to Sword",
     "shortName": "WTS",
     "castTime": 0,
@@ -1837,6 +1876,8 @@
     "ignorePing": true
   },
   "YakshaRush": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 2300061, "priority": 8 },
     "name": "Yaksha Rush",
     "castTime": 1.8883333333333334,
     "cooldown": 2,

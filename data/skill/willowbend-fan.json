@@ -1,5 +1,6 @@
 {
   "VerdantGust": {
+    "interruptPriority": { "sourceSkillId": 20303101, "priority": 2 },
     "name": "Verdant Gust",
     "shortName": "Fan Q",
     "castTime": 0.75,
@@ -29,6 +30,7 @@
     "cooldownGroup": "BoundlessBloom"
   },
   "BoundlessBloom": {
+    "interruptPriority": { "sourceSkillId": 20303102, "priority": 2 },
     "name": "Boundless Bloom",
     "shortName": "Fan Q (Enhanced)",
     "castTime": 1,
@@ -66,6 +68,7 @@
     "cooldownGroup": "BoundlessBloom"
   },
   "NorthwindSweep": {
+    "interruptPriority": { "sourceSkillId": 20303105, "priority": 2 },
     "name": "Boreal Sweep",
     "shortName": "Fan Special",
     "castTime": 0.6923076923076923,
@@ -103,6 +106,7 @@
     "cooldown": 8
   },
   "EndOfGale": {
+    "interruptPriority": { "sourceSkillId": 20303206, "priority": 2 },
     "name": "End of Gale",
     "shortName": "Fan Q Perception",
     "castTime": 1.933,

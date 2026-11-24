@@ -1,5 +1,6 @@
 {
   "Flamelash": {
+    "interruptPriority": { "sourceSkillId": 20502003, "priority": 2 },
     "name": "Flamelash",
     "shortName": "Flamelash",
     "castTime": 0.85,
@@ -9,6 +10,8 @@
     "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Special"]
   },
   "AddledMind": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20502001, "priority": 2 },
     "name": "Addled Mind",
     "shortName": "DB Q",
     "castTime": 0.744,
@@ -72,6 +75,8 @@
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "InfernalTwinblades", "DualBlades", "AddledMind"]
   },
   "InfernalLight1": {
+    "interruptPriority": { "sourceSkillId": 20501001, "priority": 1 },
+    "interruptPoints": [{ "time": 0.339 }],
     "ignorePing": true,
     "name": "Light Attack 1",
     "shortName": "A1",
@@ -117,6 +122,8 @@
     "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"]
   },
   "InfernalLight2": {
+    "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
+    "interruptPoints": [{ "time": 0.343 }],
     "ignorePing": true,
     "name": "Light Attack 2",
     "shortName": "A2",
@@ -135,6 +142,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2"]
   },
   "InfernalLight3": {
+    "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
+    "interruptPoints": [{ "time": 0.419 }],
     "ignorePing": true,
     "name": "Light Attack 3",
     "shortName": "A3",
@@ -153,6 +162,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"]
   },
   "InfernalLight3Cancel": {
+    "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
+    "hideFromRotationEditor": true,
     "ignorePing": true,
     "name": "Light Attack 3 [Cancel]",
     "shortName": "A3 [Cancel]",
@@ -200,6 +211,8 @@
     "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"]
   },
   "InfernalLight4": {
+    "interruptPriority": { "sourceSkillId": 20501004, "priority": 1 },
+    "interruptPoints": [{ "time": 0.167 }],
     "ignorePing": true,
     "name": "Light Attack 4",
     "shortName": "A4",
@@ -217,6 +230,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4"]
   },
   "InfernalLight4Cancel": {
+    "interruptPriority": { "sourceSkillId": 20501004, "priority": 1 },
+    "hideFromRotationEditor": true,
     "ignorePing": true,
     "name": "Light Attack 4 [Cancel]",
     "shortName": "A4 [Cancel]",
@@ -262,6 +277,8 @@
     "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4"]
   },
   "InfernalFlamelashLight1": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 1",
     "shortName": "FA1",
@@ -289,6 +306,8 @@
     ]
   },
   "InfernalFlamelashLight2": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 2",
     "shortName": "FA2",
@@ -351,6 +370,8 @@
     ]
   },
   "InfernalFlamelashLight3": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 3",
     "shortName": "FA3",
@@ -446,6 +467,8 @@
     ]
   },
   "InfernalFlamelashLight4": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 4",
     "shortName": "FA4",
@@ -551,6 +574,8 @@
     ]
   },
   "InfernalFlamelashLight5": {
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
+    "interruptPoints": [{ "time": 1.023 }],
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 5",
     "shortName": "FA5",
@@ -652,6 +677,8 @@
     ]
   },
   "InfernalFlamelashLight5Cancel": {
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
+    "hideFromRotationEditor": true,
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 5 [Cancel]",
     "shortName": "FA5 [Cancel]",
@@ -892,6 +919,8 @@
     ]
   },
   "InfernalFlamelashLight1Combo": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 1 [Combo]",
     "shortName": "FA1 [Combo]",
@@ -917,6 +946,7 @@
     ]
   },
   "InfernalFlamelashLight2Combo": {
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 2 [Combo]",
     "shortName": "FA2 [Combo]",
@@ -940,6 +970,7 @@
     ]
   },
   "InfernalFlamelashLight3Combo": {
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 3 [Combo]",
     "shortName": "FA3 [Combo]",
@@ -963,6 +994,7 @@
     ]
   },
   "InfernalFlamelashLight4Combo": {
+    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 4 [Combo]",
     "shortName": "FA4 [Combo]",
@@ -986,6 +1018,7 @@
     ]
   },
   "InfernalLight1Combo": {
+    "interruptPriority": { "sourceSkillId": 20501001, "priority": 1 },
     "ignorePing": true,
     "name": "Light Attack 1 [Combo]",
     "shortName": "A1 [Combo]",
@@ -1000,6 +1033,7 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"]
   },
   "InfernalLight2Combo": {
+    "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
     "ignorePing": true,
     "name": "Light Attack 2 [Combo]",
     "shortName": "A2 [Combo]",
@@ -1014,6 +1048,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2"]
   },
   "InfernalLight3Combo": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
     "ignorePing": true,
     "name": "Light Attack 3 [Combo]",
     "shortName": "A3 [Combo]",
@@ -1030,6 +1066,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"]
   },
   "InfernalLight1Cancel": {
+    "interruptPriority": { "sourceSkillId": 20501001, "priority": 1 },
+    "hideFromRotationEditor": true,
     "ignorePing": true,
     "name": "Light Attack 1 [Cancel]",
     "shortName": "A1 [Cancel]",
@@ -1046,6 +1084,8 @@
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"]
   },
   "InfernalLight2Cancel": {
+    "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
+    "hideFromRotationEditor": true,
     "ignorePing": true,
     "name": "Light Attack 2 [Cancel]",
     "shortName": "A2 [Cancel]",

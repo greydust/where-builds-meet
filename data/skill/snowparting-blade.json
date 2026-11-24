@@ -1,5 +1,7 @@
 {
   "SnowpartingLightCharged": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801001, "priority": 1 },
     "name": "Grave Frost",
     "shortName": "Heng LC",
     "castTime": 1.605,
@@ -46,6 +48,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingHeavyVC": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801206, "priority": 2 },
     "name": "Snowbreak Spring",
     "shortName": "Heng VC",
     "castTime": 0.857,
@@ -127,6 +131,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingSpecial": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801105, "priority": 2 },
     "name": "Fleeting Trace",
     "shortName": "Heng Special",
     "castTime": 2.066,
@@ -221,6 +227,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingQ": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801101, "priority": 2 },
     "name": "General's Bane",
     "shortName": "Heng Q",
     "castTime": 0.6153846153846154,
@@ -235,6 +243,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingQ2": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801102, "priority": 2 },
     "name": "General's Bane 2",
     "shortName": "Heng Q2",
     "castTime": 0.708,
@@ -250,6 +260,8 @@
     "cooldownGroup": "SnowpartingQ"
   },
   "SnowpartingQSlash": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801103, "priority": 2 },
     "name": "General's Bane: Slash",
     "shortName": "Heng Slash",
     "castTime": 0.5769230769230769,
@@ -287,6 +299,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingQStab": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801104, "priority": 2 },
     "name": "General's Bane: Stab",
     "shortName": "Heng Stab",
     "castTime": 1.15,
@@ -322,6 +336,7 @@
     "weapon": "HengBlade"
   },
   "SnowpartingConversion": {
+    "interruptPriority": { "sourceSkillId": 20801110, "priority": 2 },
     "name": "Snowparting Conversion",
     "shortName": "Heng Tab",
     "cooldown": 3,

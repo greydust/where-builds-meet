@@ -74,7 +74,6 @@ let root: Root
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 beforeEach(async () => {
-  await initializeI18n()
   resetDpsMock()
   baselinePending = false
   localStorage.clear()
@@ -107,6 +106,7 @@ beforeEach(async () => {
       text: async () => "{}",
     })),
   )
+  await initializeI18n()
   container = document.createElement("div")
   document.body.appendChild(container)
   root = createRoot(container)
@@ -148,6 +148,61 @@ function listedRotations() {
     active: item.classList.contains("active"),
   }))
 }
+
+it("marks an ineligible interrupt and orders legal follow-ups before disabled skills", async () => {
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "interrupt-test",
+        rotation: {
+          name: "Interrupt test",
+          steps: [
+            { type: "skill", skill: "FluteOfTheTides" },
+            { type: "skill", skill: "SoaringSpin2" },
+          ],
+        },
+      },
+    ]),
+  )
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "interrupt-test" }))
+  await act(async () => root.render(<App />))
+  await settle()
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const change = async (selector: string, value: string) => {
+    const select = container.querySelector<HTMLSelectElement>(selector)
+    expect(select).not.toBeNull()
+    await act(async () => {
+      select!.value = value
+      select!.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    await settle()
+  }
+  const timing = ".rotation-interrupt-select"
+  const nextSkill = 'select.rotation-skill-select[data-rotation-step-index="1"]'
+  await change(timing, "0.8")
+
+  const options = Array.from(container.querySelector<HTMLSelectElement>(nextSkill)!.options)
+  const equal = options.find(option => option.value === "SoaringSpin2")!
+  const higher = options.find(option => option.value === "Deflect")!
+  const exception = options.find(option => option.value === "GhostlyStepsUmbra")!
+  expect(equal.disabled).toBe(true)
+  expect(higher.disabled).toBe(false)
+  expect(exception.disabled).toBe(false)
+  expect(higher.index).toBeLessThan(equal.index)
+  expect(exception.index).toBeLessThan(equal.index)
+  expect(container.querySelector('[data-rotation-step-index="0"][data-invalid-interrupt]')).not.toBeNull()
+  expect(container.querySelector(".rotation-interrupt-error")?.textContent).toContain("Invalid rotation")
+
+  await change(nextSkill, "Deflect")
+  expect(container.querySelector("[data-invalid-interrupt]")).toBeNull()
+  expect(container.querySelector(".rotation-interrupt-error")).toBeNull()
+
+  await change(timing, "")
+  expect(container.querySelector<HTMLOptionElement>(`${nextSkill} option[value="SoaringSpin2"]`)?.disabled).toBe(false)
+})
 
 it("resolves only the active rotation before the editor is opened", async () => {
   await act(async () => root.render(<App />))

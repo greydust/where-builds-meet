@@ -1,5 +1,6 @@
 {
   "CraneWings": {
+    "interruptPriority": { "sourceSkillId": 21001101, "priority": 2 },
     "name": "Plumage Sweep",
     "shortName": "Drum Q1",
     "castTime": 1,
@@ -17,6 +18,7 @@
     "cooldown": 15
   },
   "CranesCry": {
+    "interruptPriority": { "sourceSkillId": 21001104, "priority": 2 },
     "name": "Crane's Cry",
     "shortName": "Drum Q2",
     "castTime": 0.9523809523809523,
@@ -41,6 +43,7 @@
     "weapon": "RibbonAndDrum"
   },
   "RhythmOfAccord": {
+    "interruptPriority": { "sourceSkillId": 21001102, "priority": 2 },
     "name": "Rhythm of Accord",
     "shortName": "Drum VC",
     "castTime": 1.1785714285714286,
@@ -133,6 +136,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack"
   },
   "RippleJadebreaker": {
+    "interruptPriority": { "sourceSkillId": 21001106, "priority": 1 },
     "name": "Ripple: Jadebreaker",
     "shortName": "Drum Special (Jadebreaker)",
     "castTime": 5.852,
@@ -224,6 +228,7 @@
     "skillBreakdownCategory": "Ripple: Jadebreaker"
   },
   "RippleDawnsun": {
+    "interruptPriority": { "sourceSkillId": 21001107, "priority": 1 },
     "name": "Ripple: Dawnsun",
     "shortName": "Drum Special (Dawnsun)",
     "castTime": 5.92,
@@ -541,6 +546,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack"
   },
   "RibbonLightChargedVC": {
+    "interruptPriority": { "sourceSkillId": 21001005, "priority": 1 },
     "name": "Sleeve Dance → Rhythm of Accord",
     "shortName": "Drum Light Charged → VC",
     "ignorePing": true,
@@ -553,6 +559,7 @@
     "subAction": [{ "value": "RibbonLightCharged" }, { "value": "RhythmOfAccord" }]
   },
   "RibbonHeavyComboVC": {
+    "interruptPriority": { "sourceSkillId": 21001006, "priority": 1 },
     "name": "Waist Drum: Heavy Attack 1–3 → Rhythm of Accord",
     "shortName": "Drum Heavy 123 → VC",
     "ignorePing": true,
@@ -571,6 +578,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack"
   },
   "RippleFlourishingNotes": {
+    "interruptPriority": { "sourceSkillId": 21001108, "priority": 1 },
     "name": "Ripple: Toneflux",
     "shortName": "Drum Special (Toneflux)",
     "castTime": 0,

@@ -1,5 +1,7 @@
 {
   "QiankunsLockCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20102101, "priority": 2 },
     "name": "Qiankun's Lock [Cancel]",
     "shortName": "Spear Q [Cancel]",
     "castTime": 0,
@@ -30,6 +32,8 @@
     "weapon": "Spear"
   },
   "QiankunsLock": {
+    "interruptPoints": [{ "time": 0, "atEnd": [1], "allow": ["VagrantSword2"] }],
+    "interruptPriority": { "sourceSkillId": 20102101, "priority": 2 },
     "name": "Qiankun's Lock",
     "shortName": "Spear Q",
     "castTime": 0.7,

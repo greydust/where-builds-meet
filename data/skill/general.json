@@ -8,6 +8,7 @@
     "tags": ["Triggered", "DirectDamage", "PiercingDamage"]
   },
   "Defense": {
+    "interruptPriority": { "sourceSkillId": 20301011, "priority": 1 },
     "name": "Defense",
     "castTime": 0.3,
     "editableCastTime": true,
@@ -53,6 +54,7 @@
     "tags": ["General", "Shield"]
   },
   "Deflect": {
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7 },
     "ignorePing": true,
     "name": "Deflect",
     "castTime": {
@@ -76,6 +78,7 @@
     "tags": ["Deflect"]
   },
   "DeflectSuccessful": {
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7 },
     "ignorePing": true,
     "name": "Deflect (Successful)",
     "castTime": {
@@ -131,6 +134,7 @@
     "tags": ["Triggered"]
   },
   "PerfectDodgeCancel": {
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
     "name": "Perfect Dodge [Cancel]",
     "castTime": 0,
     "action": [],
@@ -144,6 +148,7 @@
     }
   },
   "PerfectDodge": {
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
     "name": "Perfect Dodge",
     "castTime": {
       "function": "switch",
@@ -172,6 +177,7 @@
     }
   },
   "Dodge": {
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
     "name": "Dodge",
     "castTime": {
       "function": "switch",

@@ -1,5 +1,6 @@
 {
   "SpringSorrow": {
+    "interruptPriority": { "sourceSkillId": 20601113, "priority": 2 },
     "name": "Spring Sorrow",
     "shortName": "Umbrella Q",
     "castTime": 0,
@@ -30,6 +31,8 @@
     ]
   },
   "VernalHeavy": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20601005, "priority": 1 },
     "name": "Vernal Umbrella Heavy",
     "shortName": "Umbrella Heavy",
     "castTime": 0.4592,
@@ -50,6 +53,8 @@
     "weapon": "Umbrella"
   },
   "UnfadingFlower": {
+    "interruptPoints": [{ "time": 0.6, "segment": 0 }],
+    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
     "name": "Unfading Flower",
     "shortName": "UF",
     "castTime": 0,
@@ -162,6 +167,7 @@
     "weapon": "Umbrella"
   },
   "UnfadingFlowerRelease": {
+    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
     "name": "Unfading Flower",
     "shortName": "UF",
     "castTime": 1.093,
@@ -304,6 +310,8 @@
     ]
   },
   "colorfulphoenix1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix [1 hits]",
     "shortName": "Colorful Phoenix [1 hits]",
     "castTime": 0.3251,
@@ -328,6 +336,8 @@
     "skillBreakdownCategory": "Colorful Phoenix"
   },
   "colorfulphoenix2": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix [2 hits]",
     "shortName": "Colorful Phoenix [2 hits]",
     "castTime": 0.53,
@@ -365,6 +375,8 @@
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
   "ColorfulPhoenix": {
+    "interruptPoints": [{ "time": 0.3251 }, { "time": 0.53 }, { "time": 0.63 }],
+    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix",
     "shortName": "Colorful Phoenix",
     "castTime": 0.7442,
@@ -412,6 +424,8 @@
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
   "UnfadingFlowerCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
     "name": "Unfading Flower [Cancel]",
     "shortName": "UF [Cancel]",
     "castTime": 0,
@@ -432,6 +446,7 @@
     "silent": true
   },
   "UnfadingFlowerReleaseCancel": {
+    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
     "name": "Unfading Flower [Cancel]",
     "shortName": "UF [Cancel]",
     "castTime": 0.6,
@@ -454,6 +469,7 @@
     "skillBreakdownCategory": "Unfading Flower Heavy Attack"
   },
   "SpringAway": {
+    "interruptPriority": { "sourceSkillId": 20601112, "priority": 2 },
     "name": "Spring Away",
     "shortName": "Umbrella Light Charged",
     "castTime": 11.330909090909092,
@@ -877,6 +893,8 @@
     "skillBreakdownCategory": "Spring Away"
   },
   "ColorfulPhoenix35Blossoms": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix [35 Blossoms]",
     "shortName": "Colorful Phoenix [35 Blossoms]",
     "castTime": 0.63,

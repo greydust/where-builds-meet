@@ -1,5 +1,6 @@
 {
   "RodentsResilienceCharge": {
+    "interruptPriority": { "sourceSkillId": 20700101, "priority": 1 },
     "name": "Rodent's Resilience [1.5s Charge]",
     "shortName": "RD Charge",
     "castTime": 1.5,
@@ -9,6 +10,7 @@
     "tags": ["MartialArts", "MortalRopeDart", "RopeDart", "Charged"]
   },
   "RodentRampage": {
+    "interruptPriority": { "sourceSkillId": 20701001, "priority": 2 },
     "name": "Rodent Rampage",
     "shortName": "RD Special",
     "castTime": 0.541,
@@ -48,6 +50,7 @@
     "tags": ["DirectDamage", "MartialArts", "MortalRopeDart", "RopeDart", "MartialArtEffect", "Rodent", "Triggered"]
   },
   "BladeboundThreadCancel": {
+    "interruptPriority": { "sourceSkillId": 20701002, "priority": 2 },
     "name": "Bladebound Thread [Cancel]",
     "shortName": "RD Q",
     "castTime": 0.385,

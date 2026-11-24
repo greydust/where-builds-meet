@@ -1,5 +1,6 @@
 {
   "BoltRedCharged": {
+    "interruptPriority": { "sourceSkillId": 20204008, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Starswept Autumn",
     "castTime": 2.4,
@@ -44,6 +45,7 @@
     "shortName": "Red Charged"
   },
   "BoltRedQ": {
+    "interruptPriority": { "sourceSkillId": 20204101, "priority": 2 },
     "name": "Golden Edict",
     "castTime": 0.63,
     "weapon": "Spear",
@@ -74,6 +76,7 @@
     "shortName": "Red Q"
   },
   "BoltRedSpecial": {
+    "interruptPriority": { "sourceSkillId": 20204105, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Heavenfall Surge",
     "castTime": 1.4,
@@ -103,6 +106,7 @@
     "shortName": "Red Special"
   },
   "BoltRedTab": {
+    "interruptPriority": { "sourceSkillId": 20204110, "priority": 2 },
     "name": "Direct Onslaught",
     "castTime": 0.625,
     "weapon": "Spear",
@@ -140,6 +144,7 @@
     "shortName": "Red Light 1"
   },
   "BoltRedHeavy1": {
+    "interruptPriority": { "sourceSkillId": 20204005, "priority": 1 },
     "hideFromRotationEditor": true,
     "name": "Trialedge Heavy 1",
     "castTime": 0.36,
@@ -160,6 +165,7 @@
     "shortName": "Red Heavy 1"
   },
   "BoltRedVC": {
+    "interruptPriority": { "sourceSkillId": 20204201, "priority": 1 },
     "name": "Rainhush Verdict",
     "castTime": 0,
     "editableCastTime": true,
@@ -265,6 +271,7 @@
     "shortName": "Red VC"
   },
   "BoltRedVCSharp": {
+    "interruptPriority": { "sourceSkillId": 20204202, "priority": 1 },
     "name": "Rainhush Verdict: Lethal",
     "castTime": 1.7,
     "editableCastTime": true,

@@ -73,6 +73,7 @@
     "ignorePing": true
   },
   "NightwickTipsylay": {
+    "interruptPriority": { "sourceSkillId": 20902108, "priority": 2 },
     "name": "Nightwick - Tipsylay",
     "attackResponse": { "duration": 0.3, "onSuccess": "PerfectDodgeSuccess" },
     "shortName": "Gauntlet Special",
@@ -103,6 +104,7 @@
     "weapon": "Gauntlet"
   },
   "NightwickPrimepick": {
+    "interruptPriority": { "sourceSkillId": 20902110, "priority": 2 },
     "name": "Nightwick - Primepick",
     "shortName": "Gauntlet Defense Break",
     "castTime": 0.593,
@@ -178,6 +180,7 @@
     "ignorePing": true
   },
   "PeakfallSelect": {
+    "interruptPriority": { "sourceSkillId": 20902101, "priority": 2 },
     "name": "Peakfall",
     "shortName": "Gauntlet Q1",
     "silent": true,
@@ -252,6 +255,7 @@
     "ignorePing": true
   },
   "CastlinkSelect": {
+    "interruptPriority": { "sourceSkillId": 20902102, "priority": 2 },
     "name": "Castlink",
     "shortName": "Gauntlet Q2",
     "silent": true,
@@ -264,6 +268,7 @@
     ]
   },
   "Whaledraft": {
+    "interruptPriority": { "sourceSkillId": 20902006, "priority": 1 },
     "name": "Whaledraft",
     "shortName": "Gauntlet Heavy Drink",
     "attackResponse": { "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" },
@@ -346,6 +351,7 @@
     ]
   },
   "Dragonquench1": {
+    "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
     "ignorePing": true,
     "name": "Dragonquench - Inebriate",
     "shortName": "Gauntlet Deepdaze Heavy 1",
@@ -392,6 +398,7 @@
     "skillBreakdownCategory": "Dragonquench - Inebriate"
   },
   "Dragonquench2": {
+    "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
     "ignorePing": true,
     "name": "Dragonquench - Inebriate",
     "shortName": "Gauntlet Deepdaze Heavy 2",
@@ -438,6 +445,7 @@
     "skillBreakdownCategory": "Dragonquench - Inebriate"
   },
   "Dragonquench3": {
+    "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
     "ignorePing": true,
     "name": "Dragonquench - Inebriate",
     "shortName": "Gauntlet Deepdaze Heavy 3",
@@ -484,6 +492,8 @@
     "skillBreakdownCategory": "Dragonquench - Inebriate"
   },
   "Dragonquench4": {
+    "interruptPoints": [{ "time": 0.4819980549999999, "atEnd": [3, 4] }],
+    "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
     "ignorePing": true,
     "name": "Dragonquench - Inebriate",
     "shortName": "Gauntlet Deepdaze Heavy 4",
@@ -569,6 +579,8 @@
     "skillBreakdownCategory": "Dragonquench - Inebriate"
   },
   "Dragonquench4Cancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
     "ignorePing": true,
     "name": "Dragonquench - Inebriate [Cancel]",
     "shortName": "Gauntlet Deepdaze Heavy 4 [Cancel]",

@@ -1,5 +1,7 @@
 {
   "HeavenwillDeclared": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901101, "priority": 2 },
     "name": "Heavenwill Declared",
     "shortName": "Gauntlet Q1",
     "cooldown": 15,
@@ -28,6 +30,8 @@
     "weapon": "Gauntlet"
   },
   "CelestialMandate": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901102, "priority": 2 },
     "name": "Celestial Mandate",
     "shortName": "Gauntlet Q2",
     "cooldown": 2,
@@ -113,6 +117,7 @@
     "weapon": "Gauntlet"
   },
   "VirtuousEnthroned1stHit": {
+    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
     "name": "Virtuous Enthroned 1st Hit",
     "shortName": "Gauntlet H1",
     "castTime": 0.4125,
@@ -129,6 +134,7 @@
     "weapon": "Gauntlet"
   },
   "VirtuousEnthroned2ndHit": {
+    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
     "name": "Virtuous Enthroned 2nd Hit",
     "shortName": "Gauntlet H2",
     "castTime": 0.4375,
@@ -145,6 +151,8 @@
     "weapon": "Gauntlet"
   },
   "VirtuousEnthroned3rdHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
     "name": "Virtuous Enthroned 3rd Hit",
     "shortName": "Gauntlet H3",
     "castTime": 0.9625,
@@ -170,6 +178,8 @@
     "weapon": "Gauntlet"
   },
   "WickedDefiance": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901201, "priority": 2 },
     "name": "Wicked Defiance",
     "shortName": "Gauntlet VC",
     "castTime": 0.9,
@@ -214,6 +224,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign1stHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
     "name": "Righteous Reign 1st Hit",
     "shortName": "Gauntlet A1",
     "castTime": 0.466,
@@ -228,6 +240,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign2ndHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
     "name": "Righteous Reign 2nd Hit",
     "shortName": "Gauntlet A2",
     "castTime": 0.462,
@@ -243,6 +257,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign3rdHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
     "name": "Righteous Reign 3rd Hit",
     "shortName": "Gauntlet A3",
     "castTime": 0.333,
@@ -257,6 +273,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign4thHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
     "name": "Righteous Reign 4th Hit",
     "shortName": "Gauntlet A4",
     "castTime": 0.417,
@@ -272,6 +290,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign5thHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
     "name": "Righteous Reign 5th Hit",
     "shortName": "Gauntlet A5",
     "castTime": 0.512,
@@ -300,6 +320,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign6thHit": {
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
+    "interruptPoints": [{ "time": 0.256 }],
     "name": "Righteous Reign 6th Hit",
     "shortName": "Gauntlet A6",
     "castTime": 0.923,
@@ -315,6 +337,8 @@
     "weapon": "Gauntlet"
   },
   "RighteousReign6thHitCancel": {
+    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
+    "hideFromRotationEditor": true,
     "name": "Righteous Reign 6th Hit [Cancel]",
     "shortName": "Gauntlet A6",
     "castTime": 0.256,
@@ -370,6 +394,8 @@
     "tags": ["DirectDamage", "MartialArts", "HeavenwillGauntlets", "Falcon", "MartialArtEffect", "Triggered"]
   },
   "AllUnderJustice": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901108, "priority": 2 },
     "name": "All Under Justice",
     "shortName": "Gauntlet Special",
     "cooldown": 6,
@@ -417,6 +443,7 @@
     "weapon": "Gauntlet"
   },
   "VileCondemned": {
+    "interruptPriority": { "sourceSkillId": 209011092, "priority": 1000 },
     "silent": true,
     "ignorePing": true,
     "name": "Vile Condemned",
@@ -571,6 +598,7 @@
     "tags": ["Triggered", "Replayed"]
   },
   "VileCondemnedEnd": {
+    "interruptPriority": { "sourceSkillId": 209011093, "priority": 1000 },
     "silent": true,
     "ignorePing": true,
     "name": "Vile Condemned End",
@@ -603,6 +631,7 @@
     "weapon": "Gauntlet"
   },
   "VileCondemnedEnd4": {
+    "interruptPriority": { "sourceSkillId": 209011094, "priority": 1000 },
     "silent": true,
     "ignorePing": true,
     "name": "Vile Condemned End [4 HW]",
@@ -635,6 +664,8 @@
     "weapon": "Gauntlet"
   },
   "VirtuousEnthroned4thHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
     "name": "Virtuous Enthroned 4th Hit",
     "shortName": "Gauntlet H4",
     "castTime": 0.75,

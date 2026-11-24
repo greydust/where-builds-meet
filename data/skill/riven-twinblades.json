@@ -1,5 +1,6 @@
 {
   "HeroesBlood": {
+    "interruptPriority": { "sourceSkillId": 20503105, "priority": 2 },
     "name": "Hero's Blood",
     "shortName": "TB Special",
     "castTime": 0.758888888888889,
@@ -45,6 +46,8 @@
     "weapon": "DualBlades"
   },
   "Reveldrift": {
+    "interruptPoints": [{ "time": 0.40194170999999995 }, { "time": 0.63, "allow": ["Realmplay"] }],
+    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2 },
     "name": "Reveldrift",
     "shortName": "TB Q",
     "castTime": 1.1,
@@ -82,6 +85,7 @@
     "cooldownUses": 2
   },
   "HeroesBloodInebriate": {
+    "interruptPriority": { "sourceSkillId": 20503106, "priority": 2 },
     "name": "Hero's Blood - Inebriate",
     "shortName": "TB Deepdaze Special",
     "castTime": 2.949090909090909,
@@ -203,6 +207,8 @@
     "weapon": "DualBlades"
   },
   "ReveldriftCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2 },
     "name": "Reveldrift [Cancel]",
     "shortName": "TB Q [Cancel]",
     "castTime": 0.40194170999999995,

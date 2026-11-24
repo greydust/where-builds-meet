@@ -1,5 +1,7 @@
 {
   "EchoesOfAThousandPlants": {
+    "interruptPoints": [{ "time": 0.625 }],
+    "interruptPriority": { "sourceSkillId": 20602103, "priority": 2 },
     "name": "Echoes of a Thousand Plants",
     "shortName": "Umbrella Special",
     "castTime": 1.2,
@@ -22,6 +24,8 @@
     "weapon": "Umbrella"
   },
   "EchoesOfAThousandPlantsCancel": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20602103, "priority": 2 },
     "name": "Echoes of a Thousand Plants [Cancel]",
     "shortName": "Umbrella Special [Cancel]",
     "castTime": 0.625,
@@ -63,6 +67,8 @@
     "tags": ["Triggered", "EchoesOfAThousandPlants"]
   },
   "FloatingGrace": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20602101, "priority": 2 },
     "name": "Floating Grace",
     "shortName": "Umbrella Q",
     "group": true,

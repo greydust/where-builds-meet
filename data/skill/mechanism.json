@@ -1,5 +1,6 @@
 {
   "SummonLightning": {
+    "interruptPriority": { "sourceSkillId": 75120051, "priority": 91 },
     "name": "Summon Lightning",
     "castTime": 1.179,
     "action": [

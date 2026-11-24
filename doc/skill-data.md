@@ -344,6 +344,44 @@ old expiry actions, and consumption does not count as natural expiration.
 Cast time excludes ping. `ignorePing: true` suppresses latency for that skill.
 All Mystic skills, including their composite components, and both castable
 Deflect variants ignore ping.
+
+#### Rotation interrupt timing
+
+Selectable cast definitions store `interruptPriority` with the datamined
+controller skill ID and its priority. Global records use the Normal layer-zero
+`skill_breakdown_priority` from the November 23 export and the datamine site's
+processed catalog. Bolt uses the audited CN cast records. Use the controller
+carrier where it differs from the owner of the damage, such as the grounded
+Forsaken Fame input on 20301001. Synthetic shield and Rodent-only rows have no
+native incoming priority. They cannot qualify through a priority comparison.
+
+A cast's `castTime`, actions and sub-actions define its timetable.
+`interruptAtActionTimes` exposes its existing positive action times before
+recovery when the source confirms the high-priority PRE, MOVEPRE and
+MOVEPOST/POST permissions. Explicit `interruptPoints` instead record
+verified or previously authored timing choices. Each point stores seconds
+from cast start, or from a zero-based sub-action segment when specified.
+The editor labels composite choices using nominal elapsed time. Runtime
+requirements, speed and input latency can move the resulting timestamp.
+Use `atEnd` for cleanup that moves to the interrupt, `retain` for scheduled
+effects that continue after it, and `omit` for actions removed at the boundary.
+These arrays use the owning cast's action indexes.
+
+Higher priority grants the default follow-up permission. A point can `allow`
+named skills at other priorities, or use `only` for an exclusive route.
+`denyTags` records an excluded follow-up class. For example, the 0.3125s
+Endless Cloud point admits Emerald Dewtouch at equal priority. The 0.63s
+Reveldrift route names Realmplay; Realmplay itself is currently outside the
+simulator's selectable skill catalog. The 0.40194171s cut is a distinct timing.
+This model uses recorded Normal/PvE permissions and does not resolve further
+game-specific priority overrides, input buffers or PvP differences.
+
+Older cancel IDs remain usable in rotations and overrides. Equivalent versions
+are hidden from the skill picker when their timing is offered on the base
+skill. Skills whose only implemented route is already a cancel, and variants
+with distinct combat behavior such as a different charge or resource route,
+keep their existing definitions.
+
 Leaping Toad uses the user-confirmed 1.15-second lunge-hit cancel before
 Deflect. Keep this cancel boundary distinct from the export's contact-dependent
 recovery clocks. Bolt VCs/basic attacks have incoming priority 1; its Q,

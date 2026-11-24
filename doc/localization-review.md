@@ -313,3 +313,11 @@ The obsolete smaller-retune hint was removed because overlapping ranges cannot
 be described by one arbitrary order's marginal gain. Component rendering and
 placeholder/coverage checks were performed; browser and human language review
 were not performed.
+
+### Rotation interrupt timing — 2026-11-24
+
+`ui.app.fullCast`, `ui.app.interruptTiming`, and `ui.app.invalidInterrupt`
+were AI-translated and independently AI-reviewed in all eleven published
+non-English locales. The reviewers checked that the control lets a cast run
+to completion and that the error covers both a missing and an ineligible
+follow-up. These are simulator strings. No human language review was performed.

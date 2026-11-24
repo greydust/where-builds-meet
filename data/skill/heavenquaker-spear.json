@@ -1,5 +1,6 @@
 {
   "SoberSorrow5Hits": {
+    "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow [5 Hits]",
     "castTime": 1.3743002960000001,
     "editableCastTime": true,
@@ -63,6 +64,8 @@
     "skillBreakdownCategory": "Sober Sorrow"
   },
   "SoberSorrow": {
+    "interruptPoints": [{ "time": 1.3743002960000001, "atEnd": [8] }],
+    "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow",
     "castTime": 1.996,
     "editableCastTime": true,
@@ -126,6 +129,7 @@
     "skillBreakdownCategory": "Sober Sorrow"
   },
   "SweepAll": {
+    "interruptPriority": { "sourceSkillId": 20101107, "priority": 2 },
     "name": "Sweep All [1 Hit]",
     "castTime": 0,
     "editableCastTime": true,
@@ -307,6 +311,7 @@
     "skillBreakdownCategory": "Sweep All"
   },
   "SoberSorrow5Hits10Combos": {
+    "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow [5 Hits][10 Combos]",
     "castTime": 1.3743002960000001,
     "editableCastTime": true,

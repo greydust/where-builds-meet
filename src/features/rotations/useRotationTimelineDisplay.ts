@@ -148,6 +148,10 @@ export function useRotationTimelineDisplay({
         const nextTriggeredRowBySkill = new Map<string, number>()
         let triggerOrdinal = 0
         sourceRow.actions.forEach(action => {
+          if (action.interruptedTrigger) {
+            triggerOrdinal += 1
+            return
+          }
           if (action.type !== "trigger" || typeof action.value !== "string") return
           const key = `${sourceRow.id}:${action.value}`
           const matchIndex = nextTriggeredRowBySkill.get(action.value) ?? 0

@@ -1,5 +1,7 @@
 {
   "PhalanxbaneLight1": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20401001, "priority": 1 },
     "name": "Mo Blade A1",
     "shortName": "Mo A1",
     "castTime": 0.9363636363636363,
@@ -479,6 +481,7 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged1": {
+    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
     "ignorePing": true,
     "name": "Burning Heart 1st Stage",
     "shortName": "Mo Charged",
@@ -515,6 +518,7 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged2": {
+    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
     "ignorePing": true,
     "name": "Burning Heart 2nd Stage",
     "shortName": "Mo Charged",
@@ -551,6 +555,7 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged3": {
+    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
     "ignorePing": true,
     "name": "Burning Heart 3rd Stage",
     "shortName": "Mo Charged",
@@ -587,6 +592,7 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneSpecial": {
+    "interruptPriority": { "sourceSkillId": 20402102, "priority": 2 },
     "name": "Legion Summon",
     "shortName": "Mo Special",
     "castTime": 1.167,
@@ -603,6 +609,7 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneQ": {
+    "interruptPriority": { "sourceSkillId": 20402103, "priority": 3 },
     "name": "Total Annihilation",
     "shortName": "Mo QQ",
     "castTime": 0,

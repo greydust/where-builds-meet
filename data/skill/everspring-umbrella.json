@@ -1,5 +1,6 @@
 {
   "DreamwroughtBubbles": {
+    "interruptPriority": { "sourceSkillId": 20603201, "priority": 2 },
     "name": "Dreamwrought Bubbles",
     "shortName": "Umbrella Heavy Charged",
     "castTime": 0,
@@ -26,6 +27,7 @@
     ]
   },
   "ScarletSpin": {
+    "interruptPriority": { "sourceSkillId": 20603202, "priority": 2 },
     "name": "Scarlet Spin",
     "cooldown": 20,
     "ignorePing": true,
@@ -700,6 +702,7 @@
     "tags": ["Umbrella", "EverspringUmbrella", "MartialArt", "SubAction"]
   },
   "DreamwroughtBubblesRelease": {
+    "interruptPriority": { "sourceSkillId": 20603201, "priority": 2 },
     "name": "Dreamwrought Bubbles [Release]",
     "ignorePing": true,
     "castTime": 1,
@@ -769,6 +772,7 @@
     "tags": ["Triggered", "EverspringUmbrella", "PhantomUmbrella"]
   },
   "CycloneWaltz": {
+    "interruptPriority": { "sourceSkillId": 20603102, "priority": 2 },
     "name": "Cyclone Waltz",
     "shortName": "Umbrella Special",
     "castTime": 3.95,
@@ -873,6 +877,8 @@
     "skillBreakdownCategory": "Cyclone Waltz"
   },
   "CycloneWaltzReturn": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20603103, "priority": 3 },
     "name": "Cyclone Waltz [Return]",
     "shortName": "Umbrella Special Return",
     "castTime": 0.65,
@@ -975,6 +981,8 @@
     ]
   },
   "CycloneWaltzReturnNoHit": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20603103, "priority": 3 },
     "name": "Cyclone Waltz [Return][No Hit]",
     "shortName": "Umbrella Special Return [No Hit]",
     "castTime": 0.65,

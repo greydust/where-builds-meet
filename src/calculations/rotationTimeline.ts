@@ -1,3 +1,10 @@
+import {
+  interruptedAction,
+  interruptedActionTime,
+  skillInterruptPoint,
+  skillInterruptPoints,
+  type SkillInterruptPoint,
+} from "@/skillInterrupts"
 import type { WeaponFamily, WeaponId } from "@/types"
 
 import { finishCalculationPhase, startCalculationPhase } from "./calculationBenchmark"
@@ -111,6 +118,11 @@ export type SkillRecord = {
   hideFromRotationEditor?: boolean
   editableCastTime?: EditableCastTimeOptions | boolean
   castTime?: number | SwitchValue
+  interruptPriority?: { sourceSkillId: number; priority: number }
+  /** The source admits higher-priority breaks through ordinary cast states. */
+  interruptAtActionTimes?: boolean
+  /** Supported early endpoints in seconds, before timing modifiers and ping. */
+  interruptPoints?: SkillInterruptPoint[]
   /**
    * Resource rates held for this skill's own cast. Regeneration replaces the
    * base rate and consumption drains on top of it; a direct spend suspends
@@ -179,7 +191,15 @@ type RotationEventStep =
   | { event: "Move"; startTime: number; distance: number }
   | { event: "Hellfire" | "Blossoms"; before: AttachedEventTarget; amount: number; startTime?: number }
 export type RotationStep =
-  | { type: "skill"; skill?: string; event?: undefined; duration?: number; causesBreak?: boolean; condition?: string }
+  | {
+      type: "skill"
+      skill?: string
+      event?: undefined
+      duration?: number
+      interruptAt?: number
+      causesBreak?: boolean
+      condition?: string
+    }
   | ({ type: "event"; skill?: undefined } & RotationEventStep)
 
 export function isFixedTimeEvent(
@@ -748,6 +768,8 @@ export function resolveSkillStepDuration(
 }
 
 export function resolveSkillStepCastTime(step: RotationStep | undefined, skill: SkillRecord | undefined) {
+  const interrupt = skillInterruptPoint(step, skill)
+  if (interrupt && interrupt.segment === undefined) return interrupt.time
   const duration = resolveSkillStepDuration(step, skill)
   if (duration === undefined) return undefined
   const options = editableCastTimeOptions(skill)
@@ -896,6 +918,16 @@ export function expandedSkillBaseCastTime(skillId: string, skills: Record<string
 /** Count the reserved action slots produced by a composite skill and all fallback branches. */
 export function expandedSkillActionCount(skillId: string, skills: Record<string, SkillRecord>) {
   return expandedSkillActionLayout(skillId, skills).actionTimes.length
+}
+
+/** Nominal cast-relative times for choices whose endpoint is inside a composite segment. */
+export function expandedSkillInterruptOptions(skillId: string, skills: Record<string, SkillRecord>) {
+  const points = skillInterruptPoints(skills[skillId])
+  const segments = points.some(point => point.segment !== undefined) ? expandSkill(skillId, skills).segments : []
+  return points.map(point => ({
+    time: point.time,
+    elapsed: point.time + (point.segment === undefined ? 0 : (segments[point.segment + 1]?.baseStartOffset ?? 0)),
+  }))
 }
 
 export const TIMELINE_TIME_EPSILON = 1e-4
@@ -1276,6 +1308,20 @@ export function buildRotationTimeline(
   const createRow = (rowIndex: number, step: RotationStep, startTime: number) => {
     const expandedSkill = step.type === "skill" ? expandSkill(step.skill ?? "", skills) : undefined
     const skill = expandedSkill?.skill ?? (step.type === "event" ? eventDefinitions[step.event] : undefined)
+    const interrupt = skillInterruptPoint(step, skill)
+    const interruptedSegmentIndex = interrupt?.segment === undefined ? -1 : interrupt.segment + 1
+    const interruptedSegment = expandedSkill?.segments[interruptedSegmentIndex]
+    if (expandedSkill && interrupt && interruptedSegment) {
+      expandedSkill.castTime = interruptedSegment.baseStartOffset + interrupt.time
+      interruptedSegment.baseCastTime = interrupt.time
+      for (const segment of expandedSkill.segments.splice(interruptedSegmentIndex + 1)) {
+        for (const actionIndex of segment.actionIndexes)
+          expandedSkill.actions[actionIndex] = interruptedAction(
+            expandedSkill.actions[actionIndex],
+            expandedSkill.castTime,
+          )
+      }
+    }
     const requestedDuration = resolveSkillStepDuration(step, skill)
     const castTime = resolveSkillStepCastTime(step, skill) ?? expandedSkill?.castTime ?? sequentialCastTime(step)
     const durationEffect = editableCastTimeEffect(skill)
@@ -2229,6 +2275,7 @@ export function buildRotationTimeline(
     if (startAction === undefined) return anchored.startTime
     const action = anchored.actions[startAction]
     if (!action) return undefined
+    if (action.interrupted) return anchored.startTime
     if (anchoredInstant?.startTime !== anchored.startTime || anchoredInstant.actions !== anchored.actions)
       anchoredInstant = {
         startTime: anchored.startTime,
@@ -3015,6 +3062,11 @@ export function buildRotationTimeline(
   }
   const syncDirectAttachments = (row: TimelineRow) => {
     ;(directAttachments.get(row.id) ?? []).forEach(attachment => {
+      if (attachment.target.action !== "start" && row.actions[attachment.target.action]?.interrupted) {
+        attachment.eventRow.skipped = true
+        events.remove(queued => queued.row === attachment.eventRow)
+        return
+      }
       const targetTime =
         attachment.target.action === "start"
           ? (silentChargeStarts.get(row) ?? row.startTime)
@@ -3041,11 +3093,16 @@ export function buildRotationTimeline(
   }
   const applyCastTimingModifiers = (row: TimelineRow, baseCastTime: number) => {
     const adjust = castTimingAdjuster(row.modifierEffects)
+    const interrupt = skillInterruptPoint(row.step, row.skill)
     row.effectiveCastTime = adjust(baseCastTime)
-    row.actions = row.actions.map(action => {
-      const time = resolveActionTime(action.time, requirementState(), Number.NaN)
+    row.actions = row.actions.map((action, actionIndex) => {
+      const originalTime = resolveActionTime(action.time, requirementState(), Number.NaN)
+      const time = interrupt ? interruptedActionTime(originalTime, actionIndex, interrupt) : originalTime
+      if (time === undefined) return interruptedAction(action, row.effectiveCastTime)
       return Object.assign({}, action, Number.isFinite(time) ? { time: adjust(time) } : {})
     })
+    if (interrupt)
+      events.remove(queued => queued.row === row && Boolean(row.actions[queued.actionIndex ?? -1]?.interrupted))
     events.mutate(queued => {
       if (queued.row !== row) return
       if (queued.kind === "action")
@@ -3837,7 +3894,10 @@ export function buildRotationTimeline(
       const segmentStartOffset = event.time - event.row.startTime
       segment.skillId = selectedId ?? segment.skillId
       segment.skill = selectedSkill ?? { name: "Inactive sub-action", castTime: 0, action: [], tags: ["SubAction"] }
-      segment.baseCastTime = resolveSkillCastTime(selectedSkill, requirementState())
+      const interrupt = skillInterruptPoint(event.row.step, event.row.skill)
+      const segmentInterrupt =
+        interrupt?.segment !== undefined && interrupt.segment + 1 === event.subActionIndex ? interrupt : undefined
+      segment.baseCastTime = segmentInterrupt?.time ?? resolveSkillCastTime(selectedSkill, requirementState())
       registerEnduranceRates(segment.skill, event.time, segment.baseCastTime)
       segment.localActionTimes = segment.actionIndexes.map((_, localIndex) => {
         const action = selectedActions[localIndex]
@@ -3845,10 +3905,22 @@ export function buildRotationTimeline(
       })
       segment.actionIndexes.forEach((actionIndex, localIndex) => {
         const selectedAction = selectedActions[localIndex]
-        event.row.actions[actionIndex] = selectedAction
-          ? { ...selectedAction, time: segmentStartOffset + segment.localActionTimes[localIndex] }
-          : { type: "inactive", time: segmentStartOffset + segment.baseCastTime }
+        const originalTime = segment.localActionTimes[localIndex]
+        const time = segmentInterrupt
+          ? interruptedActionTime(originalTime, actionIndex, segmentInterrupt)
+          : originalTime
+        segment.localActionTimes[localIndex] = time ?? segment.baseCastTime
+        const segmentEnd = segmentStartOffset + segment.baseCastTime
+        if (time === undefined) event.row.actions[actionIndex] = interruptedAction(selectedAction, segmentEnd)
+        else
+          event.row.actions[actionIndex] = selectedAction
+            ? { ...selectedAction, time: segmentStartOffset + time }
+            : { type: "inactive", time: segmentEnd }
       })
+      if (segmentInterrupt)
+        events.remove(
+          queued => queued.row === event.row && Boolean(event.row.actions[queued.actionIndex ?? -1]?.interrupted),
+        )
       // The parent charge is already spent by the cast-start event. Only
       // subsequent components can spend an additional skill cooldown.
       if ((event.subActionIndex ?? 0) > 0 && selectedId && typeof selectedSkill?.cooldown === "number")
@@ -3916,7 +3988,11 @@ export function buildRotationTimeline(
       // A composite casts each phase as its own segment, so only standalone
       // skills take their span from the cast-start event.
       if (!multiActionSegments.has(event.row.id))
-        registerEnduranceRates(event.row.skill, event.time, resolveSkillCastTime(event.row.skill))
+        registerEnduranceRates(
+          event.row.skill,
+          event.time,
+          skillInterruptPoint(event.row.step, event.row.skill)?.time ?? resolveSkillCastTime(event.row.skill),
+        )
       const cooldownDuration = event.row.skill ? skillCooldownDuration(event.row.skill, skillModifiers) : undefined
       const cooldownUses = skillCooldownUses(event.row.skill, event.time)
       const cooldownKey = skillCooldownKey(skillId, event.row.skill)
@@ -5283,8 +5359,9 @@ export function buildRotationTimeline(
       }
       const triggerOrdinal =
         event.row.kind === "rotation"
-          ? event.row.actions.slice(0, (event.actionIndex ?? 0) + 1).filter(candidate => candidate.type === "trigger")
-              .length - 1
+          ? event.row.actions
+              .slice(0, (event.actionIndex ?? 0) + 1)
+              .filter(candidate => candidate.type === "trigger" || candidate.interruptedTrigger).length - 1
           : undefined
       enqueueTriggeredSkill(
         action.value,

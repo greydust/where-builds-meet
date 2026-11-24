@@ -97,3 +97,8 @@ The two Umbra Max Mystic preset labels add 22 translated cells using existing
 Mystic Skill and gear relay terminology. Traditional Chinese, Korean, and
 Japanese received independent AI review. All eleven published non-English
 locales cover 2,182 messages. No browser or human language review was performed.
+
+Rotation interrupt timing adds three simulator messages in all eleven
+published non-English locales. Each language received independent AI review
+of the timing options and the invalid-rotation message.
+

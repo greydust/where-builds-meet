@@ -18,7 +18,7 @@ import { rotationExportInputSchema, rotationInputSchema, rotationStepInputSchema
 import { normalizeStoredWeaponIds, weaponIds, type WeaponId } from "./types"
 
 export const rotationExportFormat = "where-builds-meet-rotations"
-export const rotationExportVersion = 10
+export const rotationExportVersion = 11
 
 export type RotationEntry = {
   id: string
@@ -48,11 +48,16 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
   const step = value as Record<string, unknown>
   if (step.type === "skill" && typeof step.skill === "string" && step.skill) {
     const duration = typeof step.duration === "number" && Number.isFinite(step.duration) ? step.duration : undefined
+    const interruptAt =
+      typeof step.interruptAt === "number" && Number.isFinite(step.interruptAt) && step.interruptAt >= 0
+        ? step.interruptAt
+        : undefined
     if (editableCastTimeRequired(allSkillDefinitions[step.skill]) && duration === undefined) return undefined
     return {
       type: "skill",
       skill: step.skill,
       ...(duration === undefined ? {} : { duration: Math.max(0, duration) }),
+      ...(interruptAt === undefined ? {} : { interruptAt }),
       ...(typeof step.causesBreak === "boolean" ? { causesBreak: step.causesBreak } : {}),
       ...(typeof step.condition === "string" ? { condition: step.condition } : {}),
     }

@@ -27,6 +27,19 @@ precedes attachment expansion so before-start effects do not run during a
 cooldown wait. Once accepted, cast-start modifiers determine the new cooldown
 window and cast duration.
 
+Skill steps can carry an `interruptAt` offset from their skill's timetable.
+The editor validates the following skill against that point. Encounter metadata
+between skills leaves the pairing intact. A positive authored Delay or a
+missing follow-up makes it invalid. The editor keeps invalid steps available
+for editing and suppresses their active damage result.
+
+The timeline resolves an interrupt with the same cast-start timing modifiers
+as the full cast. Cast-bound actions after the chosen point and their
+attachments are skipped, while explicitly retained events keep their schedule.
+The boundary action still resolves. Interrupted composite casts stop after the
+selected segment. Action slots remain stable so existing start and attachment
+indexes do not shift onto a different hit.
+
 DOTs keep only one upcoming tick, regardless of duration. After the tick's actions
 and causal follow-ups resolve, a completion marker schedules its successor from
 the original application cadence and current expiry. Expected DOTs use their

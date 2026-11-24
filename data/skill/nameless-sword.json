@@ -1,5 +1,6 @@
 {
   "VagrantSword2": {
+    "interruptPriority": { "sourceSkillId": 20201102, "priority": 2 },
     "name": "Vagrant Sword",
     "shortName": "Sword Charged",
     "castTime": 0,
@@ -203,6 +204,7 @@
     "ignorePing": true
   },
   "DauntingStrikeCancel": {
+    "interruptPriority": { "sourceSkillId": 20201101, "priority": 2 },
     "name": "Daunting Strike [Cancel]",
     "shortName": "Sword Q",
     "cooldown": 12,
@@ -235,6 +237,7 @@
     ]
   },
   "ShadowStepCancel": {
+    "interruptPriority": { "sourceSkillId": 20201110, "priority": 2 },
     "name": "Shadow Step [Cancel]",
     "shortName": "Sword E",
     "castTime": 0.287,

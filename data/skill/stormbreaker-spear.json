@@ -1,5 +1,7 @@
 {
   "ThunderShock": {
+    "interruptPoints": [{ "time": 0.4 }],
+    "interruptPriority": { "sourceSkillId": 20103104, "priority": 2 },
     "name": "Thunder Shock",
     "shortName": "Spear Special",
     "castTime": 1.4,
@@ -29,6 +31,8 @@
     "weapon": "Spear"
   },
   "ThunderShock1": {
+    "hideFromRotationEditor": true,
+    "interruptPriority": { "sourceSkillId": 20103104, "priority": 2 },
     "name": "Thunder Shock 1-Hit [Cancel]",
     "shortName": "Spear Special 1-Hit",
     "castTime": 0.4,
@@ -49,6 +53,8 @@
     "weapon": "Spear"
   },
   "StormRoar": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20103101, "priority": 2 },
     "name": "Storm Roar",
     "shortName": "Spear Q",
     "castTime": 0.9,
