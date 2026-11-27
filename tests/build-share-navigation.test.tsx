@@ -83,7 +83,13 @@ it("offers links in an open tab and waits for Dev mode before importing a dev-pa
     expect(location.hash).toBe(link.hash)
     expect(container.textContent).toContain("This build requires Dev mode")
 
-    await act(async () => container.querySelector<HTMLButtonElement>(".dev-mode-button")!.click())
+    const settings = [...container.querySelectorAll("button")].find(button => button.textContent === "Settings")!
+    await act(async () => settings.click())
+    const devMode = [...container.querySelectorAll("label")]
+      .find(label => label.textContent?.trim() === "Dev mode")
+      ?.querySelector<HTMLInputElement>('[role="switch"]')
+    expect(devMode).toBeDefined()
+    await act(async () => devMode!.click())
     expect(dialog.open).toBe(true)
     await act(async () => {
       dialog.querySelector<HTMLButtonElement>(".dialog-actions button:last-child")!.click()

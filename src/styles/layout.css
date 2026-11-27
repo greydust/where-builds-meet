@@ -212,8 +212,8 @@
       gap: var(--desktop-space-0-75, 12px);
     }
 
-    .dev-mode-button {
-      min-block-size: var(--desktop-size-2-75, 44px);
+    .account-button {
+      min-block-size: 2.75rem;
       min-inline-size: 4.5rem;
       flex: 0 0 auto;
     }

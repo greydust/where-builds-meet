@@ -37,6 +37,7 @@ const technicalTerms = new Set([
   "Ctrl",
   "Discord",
   "GitHub",
+  "Google",
   "greydust",
   // Existing attack/input notation, rather than English display copy.
   "FA",

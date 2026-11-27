@@ -22,6 +22,8 @@ npm run dev
 
 Vite will print the local development URL, normally `http://localhost:5173`.
 
+Google Drive backup is optional. See [Google Drive account setup](doc/google-drive-account.md) for OAuth configuration and sync behavior.
+
 Other commands:
 
 ```bash

@@ -1,14 +1,4 @@
 @layer components {
-  .dev-mode-button[aria-pressed="true"] {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--primary-contrast);
-  }
-
-  .dev-mode-button[aria-pressed="true"]:hover:not(:disabled) {
-    background: var(--primary-hover);
-  }
-
   .icon-button {
     display: inline-grid;
     place-items: center;

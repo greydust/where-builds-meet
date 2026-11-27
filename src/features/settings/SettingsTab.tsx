@@ -6,6 +6,7 @@ import { productionWeaponIds, typedPathDefinitions } from "@/application/gameDat
 import { previewCatalog, type PreviewId } from "@/application/gameData/previews"
 import type { ScopeTarget } from "@/application/gearScope"
 import { DEFAULT_ROTATION_EVENT_LIMIT } from "@/calculations/combatDefaults"
+import type { GoogleAccount } from "@/features/account/useGoogleAccount"
 import { gameText, t } from "@/i18n"
 import { useGearStore } from "@/stores/gearStore"
 import { useSettingsStore } from "@/stores/settingsStore"
@@ -107,6 +108,8 @@ function questionBody(target: ScopeTarget, count: number, path: string) {
 }
 
 export function SettingsTab({
+  account,
+  onDevModeChange,
   settings,
   pathId,
   devMode,
@@ -116,6 +119,8 @@ export function SettingsTab({
   onLayoutChange,
   onPreviewChange,
 }: {
+  account: Pick<GoogleAccount, "email" | "busy" | "sync">
+  onDevModeChange: () => void
   settings: CalculatorSettings
   pathId: PathId
   devMode: boolean
@@ -136,6 +141,21 @@ export function SettingsTab({
   return (
     <Panel className="settings-panel">
       <div className="settings-fields">
+        <div className="settings-account-row">
+          <label className="editor-field">
+            <span>{t("ui.account.account")}</span>
+            <input value={account.email} readOnly />
+          </label>
+          {account.email && (
+            <Button variant="secondary" disabled={account.busy} onClick={account.sync}>
+              {t("ui.account.sync")}
+            </Button>
+          )}
+        </div>
+        <label className="settings-share">
+          <Toggle checked={devMode} onChange={onDevModeChange} />
+          <span>{t("ui.app.devMode")}</span>
+        </label>
         <div className="settings-weapon-row">
           {settings.weapons.map((weapon, index) => (
             <label className="editor-field" key={index}>

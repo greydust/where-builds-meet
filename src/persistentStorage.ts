@@ -1,3 +1,4 @@
+import { cloudStorageKeys, cloudStorageUpdatedAtKey } from "./application/persistence/cloudKeys"
 import { isApplicationStorageKey } from "./application/persistence/keys"
 
 function availableStorage(name: "localStorage" | "sessionStorage") {
@@ -45,15 +46,29 @@ export function getPersistentItem(key: string) {
   return legacy
 }
 
+function markCloudDataUpdated(storage: Storage | undefined, key: string) {
+  if (!cloudStorageKeys.has(key)) return
+  try {
+    storage?.setItem(cloudStorageUpdatedAtKey, new Date().toISOString())
+  } catch {
+    // The timestamp is optional even when the user's data has been written.
+  }
+}
+
 export function setPersistentItem(key: string, value: string) {
   const persistent = availableStorage("localStorage")
   if (!persistent) throw new Error("Persistent browser storage is unavailable.")
+  const changed = cloudStorageKeys.has(key) && readItem(persistent, key) !== value
   persistent.setItem(key, value)
+  if (changed) markCloudDataUpdated(persistent, key)
   removeItem(availableStorage("sessionStorage"), key)
 }
 
 export function removePersistentItem(key: string) {
-  removeItem(availableStorage("localStorage"), key)
+  const persistent = availableStorage("localStorage")
+  const previous = readItem(persistent, key)
+  removeItem(persistent, key)
+  if (previous !== null && readItem(persistent, key) === null) markCloudDataUpdated(persistent, key)
   removeItem(availableStorage("sessionStorage"), key)
 }
 

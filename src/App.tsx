@@ -2,6 +2,8 @@ import { IconBrandDiscord, IconBrandGithub, IconX } from "@tabler/icons-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
 import { buildGearItems } from "@/application/buildGearItems"
+import { GoogleDriveDialog } from "@/features/account/GoogleDriveDialog"
+import { useGoogleAccount, type GoogleAccount } from "@/features/account/useGoogleAccount"
 
 import { clearSharedBuild, hasSharedBuild, readSharedBuild } from "./application/buildShare"
 import { resolveBuildStatState } from "./application/buildStatState"
@@ -79,7 +81,28 @@ import { type EnemyProfile, type WeaponId } from "./types"
 
 const tabSuspenseFallback = <div className="viewport-tab-content" />
 
+function initialiseAppStores(compactViewport: boolean) {
+  useSettingsStore.getState().initialise(compactViewport)
+  useLoadoutStore.getState().initialise(useSettingsStore.getState().devMode)
+  useOverrideStore.getState().initialise()
+}
+
+function initialiseWorkspaceStores(pathId: PathId, previewId: PreviewId | null) {
+  useGearStore.getState().initialise(pathId)
+  useRotationStore.getState().initialise(pathId, previewId)
+}
+
 export default function App() {
+  const [workspaceRevision, setWorkspaceRevision] = useState(0)
+  const account = useGoogleAccount(() => {
+    useOverrideStore.getState().initialise()
+    initialiseWorkspaceStores(useLoadoutStore.getState().pathId, loadPreviewSelection())
+    setWorkspaceRevision(current => current + 1)
+  })
+  return <Workspace key={workspaceRevision} account={account} storesRestored={workspaceRevision > 0} />
+}
+
+function Workspace({ account, storesRestored }: { account: GoogleAccount; storesRestored: boolean }) {
   const compactViewport = useSyncExternalStore(subscribeToCompactLayout, compactLayoutSnapshot, () => false)
   const [locale, setLocale] = useState(getLocale)
   const [activeTab, setActiveTab] = useState<
@@ -122,12 +145,10 @@ export default function App() {
   // session resolves to depends on the development toggle, so the loadout store takes that value
   // rather than reading the same key again. The path that resolves then decides which build and
   // rotation each of the two remaining stores restores its selection for.
-  const [appStoresRead, markAppStoresRead] = useState(false)
+  const [appStoresRead, markAppStoresRead] = useState(storesRestored)
   if (!appStoresRead) {
     markAppStoresRead(true)
-    useSettingsStore.getState().initialise(compactViewport)
-    useLoadoutStore.getState().initialise(useSettingsStore.getState().devMode)
-    useOverrideStore.getState().initialise()
+    initialiseAppStores(compactViewport)
   }
   const devMode = useSettingsStore(state => state.devMode)
   const layoutPreview = useSettingsStore(state => state.layoutPreview)
@@ -141,11 +162,10 @@ export default function App() {
   const attunementOverrides = useOverrideStore(state => state.attunementOverrides)
   const layoutMode: LayoutMode = devMode ? layoutPreview : compactViewport ? "mobile" : "pc"
   useScreenSizing(layoutMode === "pc" && displaySizing === "screen")
-  const [workspaceStoresRead, markWorkspaceStoresRead] = useState(false)
+  const [workspaceStoresRead, markWorkspaceStoresRead] = useState(storesRestored)
   if (!workspaceStoresRead) {
     markWorkspaceStoresRead(true)
-    useGearStore.getState().initialise(pathId)
-    useRotationStore.getState().initialise(pathId, previewId)
+    initialiseWorkspaceStores(pathId, previewId)
   }
   const buildState = useGearStore(state => state.buildState)
   const scope = useGearStore(state => state.scope)
@@ -535,13 +555,13 @@ export default function App() {
                 </select>
               </label>
               <Button
-                className="dev-mode-button"
+                className="account-button"
                 variant="secondary"
                 type="button"
-                aria-pressed={devMode}
-                onClick={toggleDevMode}
+                disabled={account.busy || account.loadingIdentity}
+                onClick={account.email ? account.signOut : account.connect}
               >
-                {t("ui.app.dev")}
+                {account.email ? t("ui.account.signOut") : t("ui.account.signIn")}
               </Button>
             </div>
             <div className="project-links">
@@ -651,6 +671,8 @@ export default function App() {
           />
         ) : activeTab === "settings" ? (
           <SettingsTab
+            account={account}
+            onDevModeChange={toggleDevMode}
             settings={settings}
             pathId={pathId}
             devMode={devMode}
@@ -733,6 +755,7 @@ export default function App() {
           </Button>
         </div>
       </Dialog>
+      <GoogleDriveDialog account={account} />
     </main>
   )
 }
