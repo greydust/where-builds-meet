@@ -2,7 +2,7 @@ import * as v from "valibot"
 
 import type { PathId } from "@/application/contracts"
 import { typedPathDefinitions } from "@/application/gameData/paths"
-import { gearScopeWithIds, loadGearScope, unplacedIds, type GearScope } from "@/application/gearScope"
+import { gearScopeWithIds, loadGearScope, unplacedIds, type GearScope, type ScopeTarget } from "@/application/gearScope"
 import { loadAttunementOverrides } from "@/application/persistence/attunements"
 import { cloudStorageKeys, cloudStorageUpdatedAtKey } from "@/application/persistence/cloudKeys"
 import {
@@ -42,6 +42,7 @@ const backupSchema = v.strictObject({
 const mapSchema = v.record(v.string(), v.unknown())
 const entrySchema = v.looseObject({ id: v.pipe(v.string(), v.nonEmpty()) })
 const entriesSchema = v.array(entrySchema)
+type Entry = v.InferOutput<typeof entrySchema>
 const skillsDataSchema = v.object({ version: v.literal(4), overrides: v.record(v.string(), mapSchema) })
 const buildDataSchema = v.object({ version: v.literal(8), entries: entriesSchema, gearItems: entriesSchema })
 
@@ -50,13 +51,7 @@ const selectionDefaults = [
   [activeRotationByPathStorageKey, "defaultRotation"],
 ] as const
 
-const mapStorageKeys = new Set([
-  activeBuildByPathStorageKey,
-  activeRotationByPathStorageKey,
-  buildSetupOverrideStorageKey,
-  statOverrideStorageKey,
-  attunementOverrideStorageKey,
-])
+const mapStorageKeys = [buildSetupOverrideStorageKey, statOverrideStorageKey, attunementOverrideStorageKey]
 const requiredKeys = [
   buildListStorageKey,
   rotationListStorageKey,
@@ -159,91 +154,192 @@ export function sameCloudData(left: Data, right: Data) {
   )
 }
 
-function mergeEntries<T extends { id: string }>(local: T[], drive: T[]) {
-  const ids = new Set(local.map(entry => entry.id))
-  return [...local, ...drive.filter(entry => !ids.has(entry.id))]
+function mergeEntries(local: Entry[], drive: Entry[]) {
+  const entries = [...local]
+  const byId = new Map(local.map(entry => [entry.id, entry]))
+  const reservedIds = new Set([...byId.keys(), ...drive.map(entry => entry.id)])
+  const driveIds = new Map<string, string>()
+  for (const entry of drive) {
+    const existing = byId.get(entry.id)
+    if (!existing) {
+      entries.push(entry)
+      byId.set(entry.id, entry)
+      continue
+    }
+    if (jsonValuesMatch(existing, entry)) continue
+
+    // Reuse an identical copy from an earlier merge when the same source is merged again.
+    const prefix = `${entry.id}:merged:`
+    const previousCopy = entries.find(
+      candidate => candidate.id.startsWith(prefix) && jsonValuesMatch(candidate, { ...entry, id: candidate.id }),
+    )
+    if (previousCopy) {
+      driveIds.set(entry.id, previousCopy.id)
+      continue
+    }
+    let suffix = 1
+    let id = `${prefix}${suffix}`
+    while (reservedIds.has(id)) id = `${prefix}${++suffix}`
+    reservedIds.add(id)
+    const copy = { ...entry, id }
+    entries.push(copy)
+    byId.set(id, copy)
+    driveIds.set(entry.id, id)
+  }
+  return { entries, driveIds }
 }
 
-function addedIds(local: { id: string }[], drive: { id: string }[]) {
-  const ids = new Set(local.map(entry => entry.id))
-  return drive.filter(entry => !ids.has(entry.id)).map(entry => entry.id)
+function remapIds(record: Record<string, string>, ids: Map<string, string>) {
+  return Object.fromEntries(Object.entries(record).map(([key, id]) => [key, ids.get(id) ?? id]))
 }
 
-function mergePlacements(local: Record<string, string[]>, drive: Record<string, string[]>) {
+function mergePlacements(
+  local: Record<string, string[]>,
+  drive: Record<string, string[]>,
+  driveIds: Map<string, string>,
+) {
   return Object.fromEntries(
     [...new Set([...Object.keys(local), ...Object.keys(drive)])].map(path => [
       path,
-      [...new Set([...(local[path] ?? []), ...(drive[path] ?? [])])],
+      [...new Set([...(local[path] ?? []), ...(drive[path] ?? []).map(id => driveIds.get(id) ?? id)])],
     ]),
   )
 }
 
-export function mergeCloudData(local: Data, drive: Data): Data {
-  const merged = { ...drive, ...local }
-  for (const key of Object.keys(local)) {
-    if (!Object.hasOwn(drive, key)) continue
-    const localValue: unknown = JSON.parse(local[key])
-    const driveValue: unknown = JSON.parse(drive[key])
-    switch (key) {
-      case buildListStorageKey: {
-        const a = v.parse(buildDataSchema, localValue)
-        const b = v.parse(buildDataSchema, driveValue)
-        merged[key] = JSON.stringify({
-          ...a,
-          entries: mergeEntries(a.entries, b.entries),
-          gearItems: mergeEntries(a.gearItems, b.gearItems),
-        })
-        break
-      }
-      case characterProfileStorageKey:
-      case rotationListStorageKey:
-        merged[key] = JSON.stringify(
-          mergeEntries(v.parse(entriesSchema, localValue), v.parse(entriesSchema, driveValue)),
-        )
-        break
-      case gearScopeStorageKey: {
-        const a = v.parse(gearScopeSchema, localValue)
-        const b = v.parse(gearScopeSchema, driveValue)
-        const localBuilds = v.parse(buildDataSchema, JSON.parse(local[buildListStorageKey]))
-        const driveBuilds = v.parse(buildDataSchema, JSON.parse(drive[buildListStorageKey]))
-        let scope: GearScope = {
-          sharedInventory: a.sharedInventory ?? true,
-          sharedBuilds: a.sharedBuilds ?? true,
-          itemIdsByPath: mergePlacements(a.itemIdsByPath ?? {}, b.itemIdsByPath ?? {}),
-          buildIdsByPath: mergePlacements(a.buildIdsByPath ?? {}, b.buildIdsByPath ?? {}),
-        }
-        const placement = { target: "all", pathId: "stonesplitStrength" } as const
-        if (!scope.sharedInventory) {
-          const newIds = addedIds(localBuilds.gearItems, driveBuilds.gearItems)
-          const unplaced = unplacedIds(scope, "inventory", newIds)
-          if (unplaced.length) scope = gearScopeWithIds(scope, "inventory", unplaced, placement)
-        }
-        if (!scope.sharedBuilds) {
-          const newIds = addedIds(localBuilds.entries, driveBuilds.entries)
-          const unplaced = unplacedIds(scope, "builds", newIds)
-          if (unplaced.length) scope = gearScopeWithIds(scope, "builds", unplaced, placement)
-        }
-        merged[key] = JSON.stringify(scope)
-        break
-      }
-      case skillStorageKey: {
-        const a = v.parse(skillsDataSchema, localValue)
-        const b = v.parse(skillsDataSchema, driveValue)
-        const categories = new Set([...Object.keys(a.overrides), ...Object.keys(b.overrides)])
-        const overrides = Object.fromEntries(
-          [...categories].map(category => [category, { ...b.overrides[category], ...a.overrides[category] }]),
-        )
-        merged[key] = JSON.stringify({ version: a.version, overrides })
-        break
-      }
-      default:
-        if (mapStorageKeys.has(key))
-          merged[key] = JSON.stringify({ ...v.parse(mapSchema, driveValue), ...v.parse(mapSchema, localValue) })
-    }
-  }
-  return merged
+function placeIncoming(
+  scope: GearScope,
+  target: ScopeTarget,
+  local: Entry[],
+  drive: Entry[],
+  driveIds: Map<string, string>,
+  sharedLocal: boolean,
+  sharedDrive: boolean,
+) {
+  const localIds = new Set(local.map(entry => entry.id))
+  const remoteIds = new Set(drive.map(entry => driveIds.get(entry.id) ?? entry.id))
+  const received = [
+    ...(!sharedLocal ? [...remoteIds].filter(id => !localIds.has(id)) : []),
+    ...(!sharedDrive ? [...localIds].filter(id => !remoteIds.has(id)) : []),
+  ]
+  const unplaced = unplacedIds(scope, target, received)
+  return unplaced.length
+    ? gearScopeWithIds(scope, target, unplaced, { target: "all", pathId: "stonesplitStrength" })
+    : scope
 }
 
+export function mergeCloudData(local: Data, drive: Data) {
+  const merged = { local: { ...drive, ...local }, drive: { ...local, ...drive } }
+  function setBoth(key: string, value: unknown) {
+    const encoded = JSON.stringify(value)
+    merged.local[key] = encoded
+    merged.drive[key] = encoded
+  }
+  function mergeMaps(key: string, own: Record<string, unknown>, remote: Record<string, unknown>) {
+    merged.local[key] = JSON.stringify({ ...remote, ...own })
+    merged.drive[key] = JSON.stringify({ ...own, ...remote })
+  }
+
+  const localBuilds = v.parse(buildDataSchema, JSON.parse(local[buildListStorageKey]))
+  const driveBuilds = v.parse(buildDataSchema, JSON.parse(drive[buildListStorageKey]))
+  const gear = mergeEntries(localBuilds.gearItems, driveBuilds.gearItems)
+  const builds = mergeEntries(
+    localBuilds.entries,
+    driveBuilds.entries.map(entry => {
+      const equipped = v.safeParse(pathSelectionSchema, entry.equipped)
+      return equipped.success ? { ...entry, equipped: remapIds(equipped.output, gear.driveIds) } : entry
+    }),
+  )
+  setBoth(buildListStorageKey, { ...localBuilds, entries: builds.entries, gearItems: gear.entries })
+
+  const rotations = mergeEntries(
+    v.parse(entriesSchema, JSON.parse(local[rotationListStorageKey])),
+    v.parse(entriesSchema, JSON.parse(drive[rotationListStorageKey])),
+  )
+  setBoth(rotationListStorageKey, rotations.entries)
+  const profiles = mergeEntries(
+    v.parse(entriesSchema, JSON.parse(local[characterProfileStorageKey])),
+    v.parse(entriesSchema, JSON.parse(drive[characterProfileStorageKey])),
+  )
+  setBoth(characterProfileStorageKey, profiles.entries)
+
+  for (const [key, driveIds] of [
+    [activeBuildByPathStorageKey, builds.driveIds],
+    [activeRotationByPathStorageKey, rotations.driveIds],
+  ] as const) {
+    if (local[key] === undefined && drive[key] === undefined) continue
+    const own = v.parse(pathSelectionSchema, JSON.parse(local[key] ?? "{}"))
+    const remote = remapIds(v.parse(pathSelectionSchema, JSON.parse(drive[key] ?? "{}")), driveIds)
+    mergeMaps(key, own, remote)
+  }
+
+  const localScope = v.parse(gearScopeSchema, JSON.parse(local[gearScopeStorageKey]))
+  const driveScope = v.parse(gearScopeSchema, JSON.parse(drive[gearScopeStorageKey]))
+  const localFlags = {
+    sharedInventory: localScope.sharedInventory ?? true,
+    sharedBuilds: localScope.sharedBuilds ?? true,
+  }
+  const driveFlags = {
+    sharedInventory: driveScope.sharedInventory ?? true,
+    sharedBuilds: driveScope.sharedBuilds ?? true,
+  }
+  let scope: GearScope = {
+    ...localFlags,
+    itemIdsByPath: mergePlacements(localScope.itemIdsByPath ?? {}, driveScope.itemIdsByPath ?? {}, gear.driveIds),
+    buildIdsByPath: mergePlacements(localScope.buildIdsByPath ?? {}, driveScope.buildIdsByPath ?? {}, builds.driveIds),
+  }
+  scope = placeIncoming(
+    scope,
+    "inventory",
+    localBuilds.gearItems,
+    driveBuilds.gearItems,
+    gear.driveIds,
+    localFlags.sharedInventory,
+    driveFlags.sharedInventory,
+  )
+  scope = placeIncoming(
+    scope,
+    "builds",
+    localBuilds.entries,
+    driveBuilds.entries,
+    builds.driveIds,
+    localFlags.sharedBuilds,
+    driveFlags.sharedBuilds,
+  )
+  merged.local[gearScopeStorageKey] = JSON.stringify(scope)
+  merged.drive[gearScopeStorageKey] = JSON.stringify({ ...scope, ...driveFlags })
+
+  for (const key of mapStorageKeys) {
+    if (local[key] !== undefined && drive[key] !== undefined)
+      mergeMaps(key, v.parse(mapSchema, JSON.parse(local[key])), v.parse(mapSchema, JSON.parse(drive[key])))
+  }
+
+  const localSkills = v.parse(skillsDataSchema, JSON.parse(local[skillStorageKey]))
+  const driveSkills = v.parse(skillsDataSchema, JSON.parse(drive[skillStorageKey]))
+  const categories = new Set([...Object.keys(localSkills.overrides), ...Object.keys(driveSkills.overrides)])
+  function combineSkills(own: typeof localSkills, remote: typeof driveSkills) {
+    return JSON.stringify({
+      ...own,
+      overrides: Object.fromEntries(
+        [...categories].map(category => [category, { ...remote.overrides[category], ...own.overrides[category] }]),
+      ),
+    })
+  }
+  merged.local[skillStorageKey] = combineSkills(localSkills, driveSkills)
+  merged.drive[skillStorageKey] = combineSkills(driveSkills, localSkills)
+
+  if (local[customPercentileStorageKey] !== undefined && drive[customPercentileStorageKey] !== undefined) {
+    const percentiles = new Set([
+      ...v.parse(simulationPercentilesSchema, JSON.parse(local[customPercentileStorageKey])),
+      ...v.parse(simulationPercentilesSchema, JSON.parse(drive[customPercentileStorageKey])),
+    ])
+    setBoth(
+      customPercentileStorageKey,
+      [...percentiles].toSorted((a, b) => b - a),
+    )
+  }
+
+  return merged
+}
 export function replaceLocalCloudData(data: Data, updatedAt: string) {
   const storage = window.localStorage
   const session = window.sessionStorage

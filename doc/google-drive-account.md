@@ -36,8 +36,12 @@ custom rotations, character profiles, per-path build and rotation selections,
 simulator overrides, and custom simulation percentiles. Locale, display
 preferences, the current workspace, and Dev mode stay in the browser.
 
-Merge combines the collections by ID and uses the browser's copy when the same
-ID or override appears on both sides. It writes the result to both sides.
-To propagate deletions, choose the overwrite direction that keeps the copy
-with those deletions. Cancel leaves both copies as they were. The comparison
+Identical entries with the same ID stay as one entry. Merge preserves
+different versions of the same build, gear item, rotation, or character
+profile as separate entries.
+References to copied gear, builds, and rotations follow the saved version.
+Each side retains its own value for conflicting settings and overrides.
+To propagate deletions or resolve conflicting settings by replacing a whole
+copy, choose the appropriate overwrite direction. Cancel leaves both copies
+as they were. The comparison
 shows the browser's most recent tracked write and Drive's file update time.

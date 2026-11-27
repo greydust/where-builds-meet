@@ -151,8 +151,10 @@ export function useGoogleAccount(onRestore: () => void) {
           break
         case "merge": {
           if (!drive) return
-          const data = mergeCloudData(latestLocal.data, drive.data)
-          const saved = await writeDriveBackup(session, data, drive)
+          const merged = mergeCloudData(latestLocal.data, drive.data)
+          const saved = sameCloudData(merged.drive, drive.data)
+            ? null
+            : await writeDriveBackup(session, merged.drive, drive)
           // Another tab can edit local storage while the upload is in flight.
           const currentLocal = readCloudSnapshot()
           if (!sameCloudData(currentLocal.data, latestLocal.data)) {
@@ -160,9 +162,14 @@ export function useGoogleAccount(onRestore: () => void) {
             setComparisonMessage("changed")
             return
           }
-          if (!sameCloudData(data, currentLocal.data)) {
-            replaceLocalCloudData(data, saved.modifiedTime)
+          if (!sameCloudData(merged.local, currentLocal.data)) {
+            replaceLocalCloudData(merged.local, saved?.modifiedTime ?? new Date().toISOString())
             onRestore()
+          }
+          if (!sameCloudData(merged.local, merged.drive)) {
+            setComparison(null)
+            notice(() => t("ui.account.mergeKeptSettings"))
+            return
           }
           break
         }
