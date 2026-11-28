@@ -212,6 +212,10 @@
       gap: var(--desktop-space-0-75, 12px);
     }
 
+    .character-selector {
+      max-inline-size: 16rem;
+    }
+
     .account-button {
       min-block-size: 2.75rem;
       min-inline-size: 4.5rem;

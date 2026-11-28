@@ -2,8 +2,24 @@ import * as v from "valibot"
 
 import type { PathId } from "@/application/contracts"
 import { typedPathDefinitions } from "@/application/gameData/paths"
-import { gearScopeWithIds, loadGearScope, unplacedIds, type GearScope, type ScopeTarget } from "@/application/gearScope"
+import { loadGearScope } from "@/application/gearScope"
 import { loadAttunementOverrides } from "@/application/persistence/attunements"
+import {
+  characterBackupKeys,
+  characterRosterStorageKey,
+  characterStorageKey,
+  defaultCharacterId,
+  legacyCharacterKeys,
+} from "@/application/persistence/characterKeys"
+import {
+  characterRosterSchema,
+  defaultCharacterRoster,
+  loadCharacterRoster,
+  migrateCharacterBackup,
+  type CharacterBackup,
+  type CharacterRoster,
+  type WorkspaceData,
+} from "@/application/persistence/characterWorkspaces"
 import { cloudStorageKeys, cloudStorageUpdatedAtKey } from "@/application/persistence/cloudKeys"
 import {
   activeBuildByPathStorageKey,
@@ -20,24 +36,37 @@ import {
   skillStorageKey,
   statOverrideStorageKey,
 } from "@/application/persistence/keys"
+import { loadPathSelectionIds } from "@/application/persistence/pathSelection"
 import { loadRotationEntries } from "@/application/persistence/rotations"
+import { loadSelectedPath } from "@/application/persistence/settings"
+import { loadBuildSetupOverrides } from "@/application/persistence/setupOverrides"
 import { loadSkillOverrides } from "@/application/persistence/skillOverrides"
 import { loadStatOverrides } from "@/application/persistence/stats"
 import { loadCharacterProfiles, serializeCharacterProfiles } from "@/characterProfiles"
-import { loadBuildState, serializeBuildState } from "@/gear"
-import { getPersistentItem } from "@/persistentStorage"
+import { loadBuildState, resolveBuildSetup, serializeBuildState } from "@/gear"
+import {
+  activateCharacterStorage,
+  activeCharacterStorageId,
+  getPersistentItem,
+  setPersistentItem,
+  withCharacterStorage,
+} from "@/persistentStorage"
 import { serializeRotationEntries } from "@/rotationTransfer"
 import { gearScopeSchema, pathSelectionSchema, simulationPercentilesSchema } from "@/schemas/storage"
 import { serializeSkillOverrides } from "@/skillOverrides"
 
-type Data = Record<string, string>
-export type CloudSnapshot = { data: Data; updatedAt: string | null }
+export type CloudSnapshot = { data: CharacterBackup; updatedAt: string | null }
 
 const format = "where-builds-meet-cloud"
-const backupSchema = v.strictObject({
+const legacyBackupSchema = v.strictObject({
   format: v.literal(format),
   version: v.literal(1),
   data: v.record(v.string(), v.string()),
+})
+const backupSchema = v.strictObject({
+  format: v.literal(format),
+  version: v.literal(2),
+  data: v.object({ roster: characterRosterSchema, workspaces: v.record(v.string(), v.record(v.string(), v.string())) }),
 })
 const mapSchema = v.record(v.string(), v.unknown())
 const entrySchema = v.looseObject({ id: v.pipe(v.string(), v.nonEmpty()) })
@@ -56,19 +85,46 @@ const requiredKeys = [
   buildListStorageKey,
   rotationListStorageKey,
   characterProfileStorageKey,
-  gearScopeStorageKey,
   skillStorageKey,
   statOverrideStorageKey,
   attunementOverrideStorageKey,
 ]
 
-export function readCloudSnapshot(): CloudSnapshot {
-  const storage = window.localStorage
-  const data: Data = {}
-  for (const key of cloudStorageKeys) {
+function readWorkspace(legacy = false): WorkspaceData {
+  const data: WorkspaceData = {}
+  for (const key of characterBackupKeys) {
     const value = getPersistentItem(key)
     if (value !== null) data[key] = value
   }
+  if (legacy) {
+    const path = loadSelectedPath()
+    data[gearScopeStorageKey] = JSON.stringify(loadGearScope())
+    data[activeBuildByPathStorageKey] = JSON.stringify(
+      loadPathSelectionIds(activeBuildByPathStorageKey, activeBuildStorageKey, path),
+    )
+    data[activeRotationByPathStorageKey] = JSON.stringify(
+      loadPathSelectionIds(activeRotationByPathStorageKey, activeRotationStorageKey, path),
+    )
+    if (data[buildSetupOverrideStorageKey] === undefined) {
+      const builds = loadBuildState()
+      const id = JSON.parse(data[activeBuildByPathStorageKey])[path] ?? typedPathDefinitions[path].defaultBuild
+      data[buildSetupOverrideStorageKey] = JSON.stringify(
+        loadBuildSetupOverrides(resolveBuildSetup(builds.entries.find(entry => entry.id === id))),
+      )
+    }
+  }
+  // Read old saves through the same migrations used by the editors.
+  data[buildListStorageKey] = serializeBuildState(loadBuildState())
+  data[rotationListStorageKey] = serializeRotationEntries(loadRotationEntries())
+  data[characterProfileStorageKey] = serializeCharacterProfiles(loadCharacterProfiles())
+  data[buildSetupOverrideStorageKey] ??= "{}"
+  data[skillStorageKey] = serializeSkillOverrides(loadSkillOverrides())
+  data[statOverrideStorageKey] = JSON.stringify(loadStatOverrides())
+  data[attunementOverrideStorageKey] = JSON.stringify(loadAttunementOverrides())
+  return legacy ? data : normaliseWorkspace(data)
+}
+
+function normaliseWorkspace(data: WorkspaceData): WorkspaceData {
   // Opening a path writes its default selection. That alone does not change the backup.
   for (const [key, field] of selectionDefaults) {
     if (data[key] === undefined) continue
@@ -79,25 +135,67 @@ export function readCloudSnapshot(): CloudSnapshot {
     if (chosen.length) data[key] = JSON.stringify(Object.fromEntries(chosen))
     else delete data[key]
   }
-  // Read old saves through the same migrations used by the editors.
-  data[buildListStorageKey] = serializeBuildState(loadBuildState())
-  data[rotationListStorageKey] = serializeRotationEntries(loadRotationEntries())
-  data[characterProfileStorageKey] = serializeCharacterProfiles(loadCharacterProfiles())
-  data[gearScopeStorageKey] = JSON.stringify(loadGearScope())
-  data[skillStorageKey] = serializeSkillOverrides(loadSkillOverrides())
-  data[statOverrideStorageKey] = JSON.stringify(loadStatOverrides())
-  data[attunementOverrideStorageKey] = JSON.stringify(loadAttunementOverrides())
-  const updatedAt = storage.getItem(cloudStorageUpdatedAtKey)
+  data[buildSetupOverrideStorageKey] ??= "{}"
+  return data
+}
+
+function normaliseBackup(data: CharacterBackup): CharacterBackup {
+  for (const workspace of Object.values(data.workspaces)) normaliseWorkspace(workspace)
+  return data
+}
+
+export function initialiseCharacterWorkspaces(pathId: PathId) {
+  let roster = loadCharacterRoster()
+  const savedId = activeCharacterStorageId()
+  if (!roster) {
+    const backup = migrateCharacterBackup(withCharacterStorage(defaultCharacterId, () => readWorkspace(true)))
+    roster = backup.roster
+    if (roster === defaultCharacterRoster) setPersistentItem(characterRosterStorageKey, JSON.stringify(roster))
+    else replaceLocalCloudData(backup, new Date().toISOString())
+  }
+  const activeId = roster.characters.some(character => character.id === savedId)
+    ? savedId
+    : (roster.pathCharacters[pathId] ?? roster.characters[0].id)
+  activateCharacterStorage(activeId)
+  return { roster, activeId }
+}
+
+export function readCloudSnapshot(): CloudSnapshot {
+  const roster = loadCharacterRoster()
+  const data = roster
+    ? {
+        roster,
+        workspaces: Object.fromEntries(
+          roster.characters.map(({ id }) => [id, withCharacterStorage(id, readWorkspace)]),
+        ),
+      }
+    : normaliseBackup(migrateCharacterBackup(withCharacterStorage(defaultCharacterId, () => readWorkspace(true))))
+  const updatedAt = window.localStorage.getItem(cloudStorageUpdatedAtKey)
   return { data, updatedAt: updatedAt && Number.isFinite(Date.parse(updatedAt)) ? updatedAt : null }
 }
 
-export function parseCloudData(value: unknown): Data {
+export function parseCloudData(value: unknown): CharacterBackup {
+  const legacy = v.safeParse(legacyBackupSchema, value)
+  if (legacy.success) {
+    validateWorkspace(legacy.output.data, true)
+    return normaliseBackup(migrateCharacterBackup(legacy.output.data))
+  }
   const { data } = v.parse(backupSchema, value)
+  if (Object.keys(data.workspaces).length !== data.roster.characters.length)
+    throw new Error("Incomplete character backup")
+  for (const { id } of data.roster.characters) {
+    if (!Object.hasOwn(data.workspaces, id)) throw new Error("Missing character workspace")
+    validateWorkspace(data.workspaces[id])
+  }
+  return normaliseBackup(data)
+}
+
+function validateWorkspace(data: WorkspaceData, legacy = false) {
   for (const key of requiredKeys) {
     if (!Object.hasOwn(data, key)) throw new Error("Incomplete cloud backup")
   }
   for (const [key, raw] of Object.entries(data)) {
-    if (!cloudStorageKeys.has(key)) throw new Error("Unknown cloud backup key")
+    if (!(legacy ? cloudStorageKeys : characterBackupKeys).has(key)) throw new Error("Unknown cloud backup key")
     const parsed: unknown = JSON.parse(raw)
     switch (key) {
       case buildListStorageKey:
@@ -120,11 +218,10 @@ export function parseCloudData(value: unknown): Data {
         v.parse(mapSchema, parsed)
     }
   }
-  return data
 }
 
-export function encodeCloudData(data: Data) {
-  return JSON.stringify({ format, version: 1, data })
+export function encodeCloudData(data: CharacterBackup) {
+  return JSON.stringify({ format, version: 2, data })
 }
 
 function jsonValuesMatch(left: unknown, right: unknown): boolean {
@@ -146,12 +243,17 @@ function jsonValuesMatch(left: unknown, right: unknown): boolean {
   )
 }
 
-export function sameCloudData(left: Data, right: Data) {
-  const keys = Object.keys(left)
-  return (
-    keys.length === Object.keys(right).length &&
-    keys.every(key => Object.hasOwn(right, key) && jsonValuesMatch(JSON.parse(left[key]), JSON.parse(right[key])))
-  )
+export function sameCloudData(left: CharacterBackup, right: CharacterBackup) {
+  if (!jsonValuesMatch(left.roster, right.roster)) return false
+  return left.roster.characters.every(({ id }) => {
+    const a = left.workspaces[id]
+    const b = right.workspaces[id]
+    const keys = Object.keys(a)
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every(key => Object.hasOwn(b, key) && jsonValuesMatch(JSON.parse(a[key]), JSON.parse(b[key])))
+    )
+  })
 }
 
 function mergeEntries(local: Entry[], drive: Entry[]) {
@@ -193,41 +295,7 @@ function remapIds(record: Record<string, string>, ids: Map<string, string>) {
   return Object.fromEntries(Object.entries(record).map(([key, id]) => [key, ids.get(id) ?? id]))
 }
 
-function mergePlacements(
-  local: Record<string, string[]>,
-  drive: Record<string, string[]>,
-  driveIds: Map<string, string>,
-) {
-  return Object.fromEntries(
-    [...new Set([...Object.keys(local), ...Object.keys(drive)])].map(path => [
-      path,
-      [...new Set([...(local[path] ?? []), ...(drive[path] ?? []).map(id => driveIds.get(id) ?? id)])],
-    ]),
-  )
-}
-
-function placeIncoming(
-  scope: GearScope,
-  target: ScopeTarget,
-  local: Entry[],
-  drive: Entry[],
-  driveIds: Map<string, string>,
-  sharedLocal: boolean,
-  sharedDrive: boolean,
-) {
-  const localIds = new Set(local.map(entry => entry.id))
-  const remoteIds = new Set(drive.map(entry => driveIds.get(entry.id) ?? entry.id))
-  const received = [
-    ...(!sharedLocal ? [...remoteIds].filter(id => !localIds.has(id)) : []),
-    ...(!sharedDrive ? [...localIds].filter(id => !remoteIds.has(id)) : []),
-  ]
-  const unplaced = unplacedIds(scope, target, received)
-  return unplaced.length
-    ? gearScopeWithIds(scope, target, unplaced, { target: "all", pathId: "stonesplitStrength" })
-    : scope
-}
-
-export function mergeCloudData(local: Data, drive: Data) {
+function mergeWorkspaceData(local: WorkspaceData, drive: WorkspaceData) {
   const merged = { local: { ...drive, ...local }, drive: { ...local, ...drive } }
   function setBoth(key: string, value: unknown) {
     const encoded = JSON.stringify(value)
@@ -246,7 +314,7 @@ export function mergeCloudData(local: Data, drive: Data) {
     localBuilds.entries,
     driveBuilds.entries.map(entry => {
       const equipped = v.safeParse(pathSelectionSchema, entry.equipped)
-      return equipped.success ? { ...entry, equipped: remapIds(equipped.output, gear.driveIds) } : entry
+      return equipped.success ? Object.assign({}, entry, { equipped: remapIds(equipped.output, gear.driveIds) }) : entry
     }),
   )
   setBoth(buildListStorageKey, { ...localBuilds, entries: builds.entries, gearItems: gear.entries })
@@ -271,42 +339,6 @@ export function mergeCloudData(local: Data, drive: Data) {
     const remote = remapIds(v.parse(pathSelectionSchema, JSON.parse(drive[key] ?? "{}")), driveIds)
     mergeMaps(key, own, remote)
   }
-
-  const localScope = v.parse(gearScopeSchema, JSON.parse(local[gearScopeStorageKey]))
-  const driveScope = v.parse(gearScopeSchema, JSON.parse(drive[gearScopeStorageKey]))
-  const localFlags = {
-    sharedInventory: localScope.sharedInventory ?? true,
-    sharedBuilds: localScope.sharedBuilds ?? true,
-  }
-  const driveFlags = {
-    sharedInventory: driveScope.sharedInventory ?? true,
-    sharedBuilds: driveScope.sharedBuilds ?? true,
-  }
-  let scope: GearScope = {
-    ...localFlags,
-    itemIdsByPath: mergePlacements(localScope.itemIdsByPath ?? {}, driveScope.itemIdsByPath ?? {}, gear.driveIds),
-    buildIdsByPath: mergePlacements(localScope.buildIdsByPath ?? {}, driveScope.buildIdsByPath ?? {}, builds.driveIds),
-  }
-  scope = placeIncoming(
-    scope,
-    "inventory",
-    localBuilds.gearItems,
-    driveBuilds.gearItems,
-    gear.driveIds,
-    localFlags.sharedInventory,
-    driveFlags.sharedInventory,
-  )
-  scope = placeIncoming(
-    scope,
-    "builds",
-    localBuilds.entries,
-    driveBuilds.entries,
-    builds.driveIds,
-    localFlags.sharedBuilds,
-    driveFlags.sharedBuilds,
-  )
-  merged.local[gearScopeStorageKey] = JSON.stringify(scope)
-  merged.drive[gearScopeStorageKey] = JSON.stringify({ ...scope, ...driveFlags })
 
   for (const key of mapStorageKeys) {
     if (local[key] !== undefined && drive[key] !== undefined)
@@ -340,21 +372,63 @@ export function mergeCloudData(local: Data, drive: Data) {
 
   return merged
 }
-export function replaceLocalCloudData(data: Data, updatedAt: string) {
+export function mergeCloudData(local: CharacterBackup, drive: CharacterBackup) {
+  const localCharacters = new Map(local.roster.characters.map(character => [character.id, character]))
+  const driveCharacters = new Map(drive.roster.characters.map(character => [character.id, character]))
+  const ids = [...new Set([...localCharacters.keys(), ...driveCharacters.keys()])]
+  const merged: { local: CharacterBackup; drive: CharacterBackup } = {
+    local: {
+      roster: mergeRoster(local.roster, drive.roster),
+      workspaces: { ...drive.workspaces, ...local.workspaces },
+    },
+    drive: {
+      roster: mergeRoster(drive.roster, local.roster),
+      workspaces: { ...local.workspaces, ...drive.workspaces },
+    },
+  }
+  function mergeRoster(own: CharacterRoster, remote: CharacterRoster): CharacterRoster {
+    const byId = new Map([...remote.characters, ...own.characters].map(character => [character.id, character]))
+    return {
+      characters: ids.map(id => byId.get(id)!),
+      pathCharacters: { ...remote.pathCharacters, ...own.pathCharacters },
+    }
+  }
+  for (const id of ids) {
+    if (!localCharacters.has(id) || !driveCharacters.has(id)) continue
+    const workspace = mergeWorkspaceData(local.workspaces[id], drive.workspaces[id])
+    merged.local.workspaces[id] = workspace.local
+    merged.drive.workspaces[id] = workspace.drive
+  }
+  return merged
+}
+
+export function replaceLocalCloudData(data: CharacterBackup, updatedAt: string) {
   const storage = window.localStorage
   const session = window.sessionStorage
-  // The canonical per-path maps replace the old single selections.
-  const keys = [...cloudStorageKeys, activeBuildStorageKey, activeRotationStorageKey, cloudStorageUpdatedAtKey]
-  const previous = keys.map(key => [key, storage.getItem(key), session.getItem(key)] as const)
+  const ids = new Set([
+    defaultCharacterId,
+    ...(loadCharacterRoster()?.characters.map(character => character.id) ?? []),
+    ...data.roster.characters.map(character => character.id),
+  ])
+  const next = new Map<string, string | null>()
+  for (const id of ids) {
+    for (const key of [...characterBackupKeys, ...legacyCharacterKeys]) {
+      next.set(characterStorageKey(key, id), data.workspaces[id]?.[key] ?? null)
+    }
+  }
+  next.set(gearScopeStorageKey, null)
+  next.set(characterRosterStorageKey, JSON.stringify(data.roster))
+  next.set(cloudStorageUpdatedAtKey, updatedAt)
+  const previous = [...next.keys()].map(key => [key, storage.getItem(key), session.getItem(key)] as const)
   const changed: typeof previous = []
   try {
     for (const entry of previous) {
       const [key, value, sessionValue] = entry
-      const next = key === cloudStorageUpdatedAtKey ? updatedAt : (data[key] ?? null)
-      if (next === value && sessionValue === null) continue
+      const saved = next.get(key) ?? null
+      if (saved === value && sessionValue === null) continue
       changed.push(entry)
-      if (next === null) storage.removeItem(key)
-      else storage.setItem(key, next)
+      if (saved === null) storage.removeItem(key)
+      else storage.setItem(key, saved)
       session.removeItem(key)
     }
   } catch (error) {

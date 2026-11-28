@@ -14,7 +14,6 @@ import {
   activeBuildByPathStorageKey,
   activeRotationByPathStorageKey,
   buildListStorageKey,
-  gearScopeStorageKey,
   rotationListStorageKey,
   statOverrideStorageKey,
 } from "@/application/persistence/keys"
@@ -154,14 +153,17 @@ function localRotations() {
 }
 
 function driveRotations() {
-  return JSON.parse(backup![rotationListStorageKey]).map((entry: { rotation: { name: string } }) => entry.rotation.name)
+  return JSON.parse(backup!.workspaces.default[rotationListStorageKey]).map(
+    (entry: { rotation: { name: string } }) => entry.rotation.name,
+  )
 }
 
 function seedDrive() {
-  backup = {
-    ...readCloudSnapshot().data,
-    [rotationListStorageKey]: serializeRotationEntries([rotation(driveId), rotation(sharedId, "Drive edit")]),
-  }
+  backup = readCloudSnapshot().data
+  backup.workspaces.default[rotationListStorageKey] = serializeRotationEntries([
+    rotation(driveId),
+    rotation(sharedId, "Drive edit"),
+  ])
 }
 
 it("shows the signed-in email and creates a first backup only after confirmation", async () => {
@@ -217,7 +219,7 @@ it.each([
 it("rechecks a changed Drive backup before overwriting", async () => {
   seedDrive()
   await click("Sign in with Google")
-  backup![rotationListStorageKey] = serializeRotationEntries([rotation("new-drive-rotation")])
+  backup!.workspaces.default[rotationListStorageKey] = serializeRotationEntries([rotation("new-drive-rotation")])
   version++
   await click("Overwrite Drive")
   expect(openComparison()?.querySelector('[role="alert"]')?.textContent).toContain("The data changed during sync")
@@ -230,18 +232,19 @@ it("keeps conflicting single-value settings on their original sides and can merg
   setPersistentItem(statOverrideStorageKey, JSON.stringify({ minPhys: 12 }))
   setPersistentItem(activeRotationByPathStorageKey, JSON.stringify({ stonesplitStrength: sharedId }))
   seedDrive()
-  backup![statOverrideStorageKey] = JSON.stringify({ minPhys: 34, maxPhys: 56 })
+  backup!.workspaces.default[statOverrideStorageKey] = JSON.stringify({ minPhys: 34, maxPhys: 56 })
 
   await click("Sign in with Google")
   await click("Merge")
-  const local = readCloudSnapshot().data
+  const local = readCloudSnapshot().data.workspaces.default
   expect(JSON.parse(local[statOverrideStorageKey])).toEqual({ minPhys: 12, maxPhys: 56 })
-  expect(JSON.parse(backup![statOverrideStorageKey])).toEqual({ minPhys: 34, maxPhys: 56 })
+  expect(JSON.parse(backup!.workspaces.default[statOverrideStorageKey])).toEqual({ minPhys: 34, maxPhys: 56 })
   const localEntry = JSON.parse(local[rotationListStorageKey]).find(
     (entry: RotationEntry) => entry.id === JSON.parse(local[activeRotationByPathStorageKey]).stonesplitStrength,
   )
-  const driveEntry = JSON.parse(backup![rotationListStorageKey]).find(
-    (entry: RotationEntry) => entry.id === JSON.parse(backup![activeRotationByPathStorageKey]).stonesplitStrength,
+  const driveEntry = JSON.parse(backup!.workspaces.default[rotationListStorageKey]).find(
+    (entry: RotationEntry) =>
+      entry.id === JSON.parse(backup!.workspaces.default[activeRotationByPathStorageKey]).stonesplitStrength,
   )
   expect(localEntry.rotation.name).toBe("Browser edit")
   expect(driveEntry.rotation.name).toBe("Drive edit")
@@ -251,11 +254,11 @@ it("keeps conflicting single-value settings on their original sides and can merg
   await click("Sync with Google Drive")
   await click("Merge")
   expect(uploads).toEqual(["PATCH"])
-  expect(readCloudSnapshot().data).toEqual(local)
+  expect(readCloudSnapshot().data.workspaces.default).toEqual(local)
   expect(driveRotations()).toEqual([localId, "Browser edit", driveId, "Drive edit"])
 })
 
-it("keeps each edited build equipped with the corresponding gear version and retains its path assignments", () => {
+it("keeps each edited build equipped with the corresponding gear version and remaps its saved selection", () => {
   const sample = buildPresetInventory(defaultBuildPresets[0]).items.find(item => item.slot === "helmet")!
   const current = readCloudSnapshot().data
   const state = (name: string) =>
@@ -264,45 +267,37 @@ it("keeps each edited build equipped with the corresponding gear version and ret
       entries: [{ id: "shared-build", name: "Saved build", equipped: { helmet: sample.id } }],
       gearItems: [{ ...sample, name }],
     })
-  const scope = (path: string) =>
-    JSON.stringify({
-      sharedBuilds: false,
-      sharedInventory: false,
-      buildIdsByPath: { [path]: ["shared-build"] },
-      itemIdsByPath: { [path]: [sample.id] },
-    })
-  const local = {
+  const snapshot = (path: string, name: string) => ({
     ...current,
-    [buildListStorageKey]: state("Browser helmet"),
-    [gearScopeStorageKey]: scope("stonesplitStrength"),
-    [activeBuildByPathStorageKey]: JSON.stringify({ stonesplitStrength: "shared-build" }),
-  }
-  const drive = {
-    ...current,
-    [buildListStorageKey]: state("Drive helmet"),
-    [gearScopeStorageKey]: scope("bellstrikeUmbra"),
-    [activeBuildByPathStorageKey]: JSON.stringify({ bellstrikeUmbra: "shared-build" }),
-  }
+    workspaces: {
+      default: {
+        ...current.workspaces.default,
+        [buildListStorageKey]: state(name),
+        [activeBuildByPathStorageKey]: JSON.stringify({ [path]: "shared-build" }),
+      },
+    },
+  })
+  const local = snapshot("stonesplitStrength", "Browser helmet")
+  const drive = snapshot("bellstrikeUmbra", "Drive helmet")
   const merged = mergeCloudData(local, drive)
-  const { entries, gearItems } = JSON.parse(merged.local[buildListStorageKey])
-  const placements = JSON.parse(merged.local[gearScopeStorageKey])
+  const { entries, gearItems } = JSON.parse(merged.local.workspaces.default[buildListStorageKey])
   expect(entries).toHaveLength(2)
   expect(gearItems).toHaveLength(2)
   for (const [path, name] of [
     ["stonesplitStrength", "Browser helmet"],
     ["bellstrikeUmbra", "Drive helmet"],
   ]) {
-    const buildId = JSON.parse(merged.local[activeBuildByPathStorageKey])[path]
+    const buildId = JSON.parse(merged.local.workspaces.default[activeBuildByPathStorageKey])[path]
     const build = entries.find((entry: { id: string }) => entry.id === buildId)
     const item = gearItems.find((entry: { id: string }) => entry.id === build.equipped.helmet)
     expect(item.name).toBe(name)
-    expect(placements.buildIdsByPath[path]).toEqual([buildId])
-    expect(placements.itemIdsByPath[path]).toEqual([item.id])
   }
 
   const repeated = mergeCloudData(merged.local, drive)
-  expect(JSON.parse(repeated.local[buildListStorageKey])).toEqual(JSON.parse(merged.local[buildListStorageKey]))
-  expect(JSON.parse(repeated.drive[activeBuildByPathStorageKey])).toEqual(
-    JSON.parse(merged.drive[activeBuildByPathStorageKey]),
+  expect(JSON.parse(repeated.local.workspaces.default[buildListStorageKey])).toEqual(
+    JSON.parse(merged.local.workspaces.default[buildListStorageKey]),
+  )
+  expect(JSON.parse(repeated.drive.workspaces.default[activeBuildByPathStorageKey])).toEqual(
+    JSON.parse(merged.drive.workspaces.default[activeBuildByPathStorageKey]),
   )
 })

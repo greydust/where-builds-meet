@@ -1,6 +1,8 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,206.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,205.
+
+The Character workspace adds seven labels with independent AI review across all eleven published non-English locales and retires labels for the old sharing controls.
 
 The Google Drive account flow covers 23 UI messages with independently AI-reviewed text in all eleven published non-English locales. The Settings switch reuses the existing Dev mode translations. Browser and human language review were not performed.
 

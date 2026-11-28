@@ -2,8 +2,15 @@ import { IconBrandDiscord, IconBrandGithub, IconX } from "@tabler/icons-react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
 import { buildGearItems } from "@/application/buildGearItems"
+import { cancelGearOptimization } from "@/application/gearOptimization"
+import { sharedGearScope, visibleBuilds } from "@/application/gearScope"
+import { characterRosterStorageKey } from "@/application/persistence/characterKeys"
+import type { CharacterRoster } from "@/application/persistence/characterWorkspaces"
+import { initialiseCharacterWorkspaces } from "@/application/persistence/cloudSnapshot"
 import { GoogleDriveDialog } from "@/features/account/GoogleDriveDialog"
 import { useGoogleAccount, type GoogleAccount } from "@/features/account/useGoogleAccount"
+import { characterDisplayName } from "@/features/character/characterDisplayName"
+import { CharacterTab } from "@/features/character/CharacterTab"
 
 import { clearSharedBuild, hasSharedBuild, readSharedBuild } from "./application/buildShare"
 import { resolveBuildStatState } from "./application/buildStatState"
@@ -43,13 +50,12 @@ const loadRotationEditorTab = () => import("./features/rotations/RotationEditorT
 const BuildTab = lazy(loadBuildTab)
 const SimulationTab = lazy(loadSimulationTab)
 const RotationEditorTab = lazy(() => loadRotationEditorTab().then(module => ({ default: module.RotationEditorTab })))
-import { visibleBuilds, visibleGearItems } from "@/application/gearScope"
 
 import { buildSetupOverrideStorageKey, skillStorageKey } from "./application/persistence/keys"
 import { withPathSelection } from "./application/persistence/pathSelection"
 // Only the live viewport query stays here. The settings and loadout loaders, and the build and
 // rotation selections, moved to the stores that own those values.
-import { compactLayoutSnapshot, subscribeToCompactLayout } from "./application/persistence/settings"
+import { compactLayoutSnapshot, loadSelectedPath, subscribeToCompactLayout } from "./application/persistence/settings"
 import {
   characterProfileStorageKey,
   loadCharacterProfiles,
@@ -69,7 +75,12 @@ import {
 import { gameText, getLocale, getLocaleDisplayName, getSupportedLocales, isLocaleWip, selectLocale, t } from "./i18n"
 import { publishNotice } from "./notices"
 import { resolvePathWorkspaceSelection } from "./pathWorkspace"
-import { removePersistentItem, setPersistentItem } from "./persistentStorage"
+import {
+  activateCharacterStorage,
+  activeCharacterStorageId,
+  removePersistentItem,
+  setPersistentItem,
+} from "./persistentStorage"
 import { serializeSkillOverrides, type SkillOverrides } from "./skillOverrides"
 import { useDpsStore } from "./stores/dpsStore"
 import { useGearStore } from "./stores/gearStore"
@@ -92,31 +103,86 @@ function initialiseWorkspaceStores(pathId: PathId, previewId: PreviewId | null) 
   useRotationStore.getState().initialise(pathId, previewId)
 }
 
+type WorkspaceTab = "main" | "build" | "breakdown" | "rotations" | "simulation" | "characters" | "skills" | "settings"
+
 export default function App() {
   const [workspaceRevision, setWorkspaceRevision] = useState(0)
-  const account = useGoogleAccount(() => {
+  const [selection, setSelection] = useState(() => initialiseCharacterWorkspaces(loadSelectedPath()))
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("main")
+
+  function reloadCharacter(pathId: PathId) {
+    useDpsStore.getState().supersede()
+    useDpsStore.getState().reset()
     useOverrideStore.getState().initialise()
-    initialiseWorkspaceStores(useLoadoutStore.getState().pathId, loadPreviewSelection())
+    initialiseWorkspaceStores(pathId, loadPreviewSelection())
     setWorkspaceRevision(current => current + 1)
+  }
+
+  const account = useGoogleAccount(() => {
+    cancelGearOptimization(false)
+    const pathId = useLoadoutStore.getState().pathId
+    setSelection(initialiseCharacterWorkspaces(pathId))
+    reloadCharacter(pathId)
   })
-  return <Workspace key={workspaceRevision} account={account} storesRestored={workspaceRevision > 0} />
+
+  function selectCharacter(id: string, pathId = useLoadoutStore.getState().pathId) {
+    if (id === selection.activeId) return
+    cancelGearOptimization()
+    activateCharacterStorage(id)
+    setSelection(current => ({ ...current, activeId: id }))
+    reloadCharacter(pathId)
+  }
+
+  function updateRoster(roster: CharacterRoster) {
+    setPersistentItem(characterRosterStorageKey, JSON.stringify(roster))
+    setSelection(current => ({ ...current, roster }))
+  }
+
+  return (
+    <Workspace
+      key={workspaceRevision}
+      account={account}
+      storesRestored={workspaceRevision > 0}
+      roster={selection.roster}
+      characterId={selection.activeId}
+      onRosterChange={updateRoster}
+      onSelectCharacter={selectCharacter}
+      activeTab={activeTab}
+      setActiveTab={setActiveTab}
+    />
+  )
 }
 
-function Workspace({ account, storesRestored }: { account: GoogleAccount; storesRestored: boolean }) {
+function Workspace({
+  account,
+  storesRestored,
+  roster,
+  characterId,
+  onRosterChange,
+  onSelectCharacter,
+  activeTab,
+  setActiveTab,
+}: {
+  account: GoogleAccount
+  storesRestored: boolean
+  roster: CharacterRoster
+  characterId: string
+  onRosterChange: (roster: CharacterRoster) => void
+  onSelectCharacter: (id: string, pathId?: PathId) => void
+  activeTab: WorkspaceTab
+  setActiveTab: (tab: WorkspaceTab) => void
+}) {
   const compactViewport = useSyncExternalStore(subscribeToCompactLayout, compactLayoutSnapshot, () => false)
   const [locale, setLocale] = useState(getLocale)
-  const [activeTab, setActiveTab] = useState<
-    "main" | "build" | "breakdown" | "rotations" | "simulation" | "skills" | "settings"
-  >("main")
   // Mount the simulator only on first use, then keep it mounted while hidden. Its module is preloaded below.
   // Remounting would cancel its worker and discard progress/results on every tab switch.
-  const [simulationMounted, setSimulationMounted] = useState(false)
+  const [simulationMounted, setSimulationMounted] = useState(activeTab === "simulation")
   // The rotation editor is deferred for a different reason: it is the largest module in the
   // application, and its timeline editing UI is only needed on that tab. It is
   // deliberately absent from the idle preload below, which would give back what deferring it
   // saves. The active rotation's own totals are resolved by the application, so the headline
   // number does not wait for it.
-  const [rotationsMounted, setRotationsMounted] = useState(false)
+  const [rotationsMounted, setRotationsMounted] = useState(activeTab === "rotations")
 
   useEffect(() => {
     const preloadDeferredTabs = () => {
@@ -168,7 +234,6 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
     initialiseWorkspaceStores(pathId, previewId)
   }
   const buildState = useGearStore(state => state.buildState)
-  const scope = useGearStore(state => state.scope)
   const activeBuildIdsByPath = useGearStore(state => state.activeBuildIdsByPath)
   const activeRotationIdsByPath = useRotationStore(state => state.activeRotationIdsByPath)
   const rotationEntries = useRotationStore(state => state.entries)
@@ -176,15 +241,19 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
   const breakthrough = breakthroughProfile(settings)
   const enemy: EnemyProfile = breakthrough
   const pathBuildGroup = typedPathDefinitions[pathId].buildGroup
-  // Which builds and which gear this path may see is the store's rule, not this file's, and it
-  // is computed once here because both the active build and the gear that reaches the
-  // measurement come from the same answer. The list is filtered before the measurement rather
-  // than after, so a path cannot be measured with an item it is not meant to own.
   const availableBuildEntries = useMemo(
-    () => visibleBuilds({ buildState, scope, pathId, buildGroup: pathBuildGroup, weapons: settings.weapons, devMode }),
-    [buildState, scope, pathId, pathBuildGroup, settings.weapons, devMode],
+    () =>
+      visibleBuilds({
+        buildState,
+        scope: sharedGearScope,
+        pathId,
+        buildGroup: pathBuildGroup,
+        weapons: settings.weapons,
+        devMode,
+      }),
+    [buildState, pathId, pathBuildGroup, settings.weapons, devMode],
   )
-  const visibleGear = useMemo(() => visibleGearItems({ buildState, scope, pathId }), [buildState, scope, pathId])
+  const visibleGear = buildState.gearItems
   const activeBuild =
     availableBuildEntries.find(entry => entry.id === activeBuildIdsByPath[pathId]) ??
     availableBuildEntries.find(entry => entry.id === defaultBuildIdForPath(pathId)) ??
@@ -345,16 +414,23 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
   )
   const transitionPath = (
     nextPathId: PathId,
-    options: { weapons?: [WeaponId, WeaponId]; rotationId?: string } = {},
+    options: { weapons?: [WeaponId, WeaponId]; rotationId?: string; keepCharacter?: boolean } = {},
   ) => {
     if (!pathIsSelectable(typedPathDefinitions[nextPathId], devMode)) return
     const nextSettings =
       nextPathId === "mixed" && options.weapons
         ? { ...settingsForPath(settings, nextPathId), weapons: [...options.weapons] as [WeaponId, WeaponId] }
         : settingsForPath(settings, nextPathId)
+    const linkedCharacter = roster.pathCharacters[nextPathId]
+    if (!options.keepCharacter && linkedCharacter && linkedCharacter !== characterId) {
+      useLoadoutStore.getState().setSettings(nextSettings)
+      useLoadoutStore.getState().setPath(nextPathId)
+      onSelectCharacter(linkedCharacter, nextPathId)
+      return
+    }
     const nextBuildEntries = visibleBuilds({
       buildState,
-      scope,
+      scope: sharedGearScope,
       pathId: nextPathId,
       buildGroup: typedPathDefinitions[nextPathId].buildGroup,
       weapons: nextSettings.weapons,
@@ -403,7 +479,7 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
     )
     const nextPathId = targetPathId ?? matchingPath?.[0] ?? (devMode ? "mixed" : undefined)
     if (!nextPathId) return false
-    transitionPath(nextPathId, { weapons: nextWeapons, rotationId })
+    transitionPath(nextPathId, { weapons: nextWeapons, rotationId, keepCharacter: true })
     return true
   }
   const toggleDevMode = () => {
@@ -411,6 +487,7 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
     useSettingsStore.getState().setDevMode(nextDevMode)
     if (nextDevMode && hasSharedBuild()) setSharedBuildOffered(true)
     if (!pathIsSelectable(typedPathDefinitions[pathId], nextDevMode)) selectPath("stonesplitStrength")
+    if (!nextDevMode && activeTab === "skills") setActiveTab("main")
     if (!nextDevMode && isLocaleWip(locale)) void changeLocale("en")
   }
   const changeLocale = async (nextLocale: string) => {
@@ -446,6 +523,10 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
     let keepLinkForRetry = false
     try {
       const payload = await readSharedBuild()
+      if (activeCharacterStorageId() !== characterId) {
+        keepLinkForRetry = true
+        return
+      }
       const result = mergeImportedBuildState(useGearStore.getState().buildState, payload, { reuseIdenticalGear: true })
       const entry = result.state.entries.find(candidate => candidate.id === result.importedBuildIds[0])
       if (!entry) throw new Error(t("ui.buildTab.shareLinkInvalid"))
@@ -540,6 +621,16 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
           <div className="page-header-end">
             <div className="page-header-controls">
               <NoticeArea />
+              <label className="locale-selector character-selector">
+                <span>{t("ui.character.character")}</span>
+                <select value={characterId} onChange={event => onSelectCharacter(event.target.value)}>
+                  {roster.characters.map(entry => (
+                    <option key={entry.id} value={entry.id}>
+                      {characterDisplayName(entry)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="locale-selector">
                 <span>{t("ui.app.language")}</span>
                 <select value={locale} onChange={event => void changeLocale(event.target.value)}>
@@ -606,9 +697,14 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
           >
             {t("ui.app.simulation")}
           </Tab>
-          <Tab active={activeTab === "skills"} modified={skillEditorModified} onClick={() => setActiveTab("skills")}>
-            {t("ui.app.skillEditor")}
+          <Tab active={activeTab === "characters"} onClick={() => setActiveTab("characters")}>
+            {t("ui.character.character")}
           </Tab>
+          {devMode && (
+            <Tab active={activeTab === "skills"} modified={skillEditorModified} onClick={() => setActiveTab("skills")}>
+              {t("ui.app.skillEditor")}
+            </Tab>
+          )}
           <Tab active={activeTab === "settings"} onClick={() => setActiveTab("settings")}>
             {t("ui.app.settings")}
           </Tab>
@@ -662,7 +758,20 @@ function Workspace({ account, storesRestored }: { account: GoogleAccount; stores
           </FeatureLoadBoundary>
         ) : activeTab === "breakdown" ? (
           <BreakdownTab metrics={activeResult?.metrics} pathId={pathId} />
-        ) : activeTab === "skills" ? (
+        ) : activeTab === "characters" ? (
+          <CharacterTab
+            roster={roster}
+            characterId={characterId}
+            onRosterChange={onRosterChange}
+            onSelectCharacter={onSelectCharacter}
+            buildState={buildState}
+            rotations={rotationEntries}
+            statProfiles={characterProfiles}
+            activeBuildId={activeBuild?.id}
+            activeRotationId={selectedRotationId}
+            devMode={devMode}
+          />
+        ) : devMode && activeTab === "skills" ? (
           <SkillEditorTab
             weapons={settings.weapons}
             overrides={skillOverrides}

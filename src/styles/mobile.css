@@ -41,7 +41,7 @@
 
   .layout-mobile .page-header-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
     justify-content: stretch;
     gap: 0.6rem;
@@ -67,6 +67,7 @@
   }
 
   .layout-mobile .account-button {
+    grid-column: 1 / -1;
     inline-size: 100%;
   }
 

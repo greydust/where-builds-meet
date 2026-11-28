@@ -7,12 +7,12 @@ import { useSettingsStore } from "@/stores/settingsStore"
 
 let worker: Worker | undefined
 
-export function cancelGearOptimization() {
+export function cancelGearOptimization(commitProgress = true) {
   const run = useGearOptimizationStore.getState().run
   worker?.terminate()
   worker = undefined
   useGearOptimizationStore.getState().setRun(undefined)
-  if (!run?.progress || run.progress.phase === "preparing") return
+  if (!commitProgress || !run?.progress || run.progress.phase === "preparing") return
   const { equipped } = run.progress
   useGearStore
     .getState()

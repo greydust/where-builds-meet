@@ -1,0 +1,105 @@
+@layer components {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-md);
+  }
+
+  .sidebar,
+  .details {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-md);
+  }
+
+  .sidebar ul,
+  .collection ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    gap: var(--space-2xs);
+    list-style: none;
+  }
+
+  .sidebar button {
+    inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .details > label {
+    max-inline-size: 24rem;
+  }
+
+  .paths {
+    min-inline-size: 0;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+
+    > div {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      gap: var(--space-xs);
+    }
+
+    label {
+      display: flex;
+      min-block-size: 2rem;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+    }
+
+    small {
+      display: block;
+      color: var(--text-muted);
+    }
+  }
+
+  .collections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-md);
+  }
+
+  .collection {
+    min-inline-size: 0;
+
+    h3 {
+      margin-block: 0 var(--space-xs);
+      font-size: 1rem;
+    }
+
+    p,
+    small {
+      color: var(--text-muted);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    li span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    li small {
+      flex: 0 0 auto;
+    }
+  }
+
+  @media (max-width: 48em) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

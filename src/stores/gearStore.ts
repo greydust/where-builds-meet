@@ -13,10 +13,11 @@ import {
   type GearScope,
   type ScopeTarget,
 } from "@/application/gearScope"
+import { characterRosterStorageKey } from "@/application/persistence/characterKeys"
 import { activeBuildByPathStorageKey, activeBuildStorageKey } from "@/application/persistence/keys"
 import { loadPathSelectionIds, withPathSelection, type PathSelectionIds } from "@/application/persistence/pathSelection"
 import { buildListStorageKey, loadBuildState, serializeBuildState, type BuildState } from "@/gear"
-import { setPersistentItem } from "@/persistentStorage"
+import { getPersistentItem, setPersistentItem } from "@/persistentStorage"
 
 import { useGearOptimizationStore } from "./gearOptimizationStore"
 
@@ -109,7 +110,7 @@ export const useGearStore = create<GearStore>()((set, get) => {
 function boot({ set }: StoreApi, pathId: PathId) {
   set({
     buildState: loadBuildState(),
-    scope: loadGearScope(),
+    scope: getPersistentItem(characterRosterStorageKey) ? sharedGearScope : loadGearScope(),
     activeBuildIdsByPath: loadPathSelectionIds(activeBuildByPathStorageKey, activeBuildStorageKey, pathId),
   })
 }

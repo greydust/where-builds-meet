@@ -31,16 +31,24 @@ Sign-in checks both copies. In Settings, **Sync with Google Drive** checks
 again and prompts for a new token if needed. Saves are explicit. The first
 backup is created only after confirmation.
 
-The portable data includes custom builds, shared inventory, gear visibility,
-custom rotations, character profiles, per-path build and rotation selections,
-simulator overrides, and custom simulation percentiles. Locale, display
-preferences, the current workspace, and Dev mode stay in the browser.
+Drive saves the character directory, path associations, and each character's
+equipment, builds, rotations, stat profiles, applied overrides, and custom
+percentiles. The selected character, current path, display preferences, locale,
+and Dev mode are browser preferences.
+
+The same migration runs for browser data and older Drive backups. Shared
+legacy inventory becomes one unlinked character named Default. Separate
+inventories become characters named and linked to their regular paths. Legacy
+builds keep their equipped gear, and rotations carry over to selected or
+compatible paths. Migration also preserves existing stat presets for the
+generated characters. Mixed receives a character when it owns legacy data.
+Legacy gear, builds, and rotations without a destination go to Unassigned.
 
 Identical entries with the same ID stay as one entry. Merge preserves
 different versions of the same build, gear item, rotation, or character
 profile as separate entries.
 References to copied gear, builds, and rotations follow the saved version.
-Each side retains its own value for conflicting settings and overrides.
+Each side retains its own values for conflicting settings, character names, and path associations.
 To propagate deletions or resolve conflicting settings by replacing a whole
 copy, choose the appropriate overwrite direction. Cancel leaves both copies
 as they were. The comparison
