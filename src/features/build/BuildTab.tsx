@@ -76,7 +76,6 @@ import { useSettingsStore } from "@/stores/settingsStore"
 import type { WeaponId } from "@/types"
 import { Button } from "@/ui/Button"
 import { ButtonGroup, ButtonGroupOption } from "@/ui/ButtonGroup"
-import { Chip } from "@/ui/Chip"
 import { Dialog } from "@/ui/Dialog"
 import { Panel, PanelHeading } from "@/ui/Panel"
 import { Tooltip } from "@/ui/Tooltip"
@@ -93,6 +92,7 @@ import {
   savedValueToDraft,
   type GearDraft,
 } from "./GearEditor"
+import { GearOptimizationDialog } from "./GearOptimizationDialog"
 import { GearSuggestions } from "./GearSuggestions"
 import { officialImportPaths } from "./officialImportReview"
 import { BuildSuggestionSummary, suggestionAlternatives, type PresentedItemSuggestion } from "./OptimizationSuggestion"
@@ -243,6 +243,7 @@ export default function BuildTab({
     () => officialPreview?.weapons.map(weapon => martialArtDefinitions[weapon].tag) ?? [],
     [officialPreview],
   )
+  const [optimizationDialogOpen, setOptimizationDialogOpen] = useState(false)
   const officialImportDialogRef = useRef<HTMLDialogElement>(null)
   const officialBookmarkletRef = useRef<HTMLAnchorElement>(null)
   const buildNameInputRef = useRef<HTMLInputElement>(null)
@@ -318,7 +319,7 @@ export default function BuildTab({
     context: measurement,
     rotation: activeRotation,
   })
-  const editedThroughput = optimizingViewed ? optimization.progress?.reading : throughputs.viewed
+  const editedThroughput = throughputs.viewed
   const activeThroughput = throughputs.active
 
   const suggestionRun = useBuildSuggestions(
@@ -820,17 +821,23 @@ export default function BuildTab({
                   ) : null}
                 </h3>
               )}
-              {isActiveBuild ? (
-                editedThroughput ? (
-                  <small className="build-detail-dps build-detail-dps-active">
-                    ({formatThroughput(editedThroughput.dps, 0)} {t("system.dps")}
-                    {editedThroughput.hps > 0
-                      ? ` / ${formatThroughput(editedThroughput.hps, 0)} ${t("system.hps")}`
-                      : ""}
-                    )
-                  </small>
-                ) : null
-              ) : !comparison ? null : (
+              {optimizingViewed && (
+                <output className={styles.inlineStatus}>
+                  {t("ui.buildTab.optimizationInlineStatus", {
+                    name: gameText(optimization.input.rotation.name) || t("ui.app.activeRotation"),
+                    dps: optimization.progress?.reading ? formatThroughput(optimization.progress.reading.dps, 0) : "…",
+                    unit: t("system.dps"),
+                  })}
+                </output>
+              )}
+              {!optimizingViewed && isActiveBuild && editedThroughput && (
+                <small className="build-detail-dps build-detail-dps-active">
+                  ({formatThroughput(editedThroughput.dps, 0)} {t("system.dps")}
+                  {editedThroughput.hps > 0 ? ` / ${formatThroughput(editedThroughput.hps, 0)} ${t("system.hps")}` : ""}
+                  )
+                </small>
+              )}
+              {comparison && (
                 <Tooltip
                   className="build-detail-dps-tooltip"
                   content={
@@ -909,13 +916,7 @@ export default function BuildTab({
                     cancelGearOptimization()
                     return
                   }
-                  if (activeRotation)
-                    startGearOptimization({
-                      build: editingEntry,
-                      items: visibleItems,
-                      context: measurement,
-                      rotation: activeRotation,
-                    })
+                  setOptimizationDialogOpen(true)
                 }}
               >
                 {optimizingViewed ? t("ui.buildTab.cancel") : t("ui.buildTab.findBestCombination")}
@@ -936,30 +937,6 @@ export default function BuildTab({
               </Button>
             </div>
           </div>
-          {optimizingViewed && (
-            <div className={styles.status}>
-              <div className={styles.statusHeading}>
-                <Chip className={styles.previewBadge}>{t("ui.app.preview")}</Chip>
-                <output>
-                  {t("ui.buildTab.optimizationBestSoFar")}{" "}
-                  {optimization.progress?.reading ? formatThroughput(optimization.progress.reading.dps, 0) : "…"}{" "}
-                  {t("system.dps")}
-                  {optimization.progress?.phase === "searching" &&
-                    t("ui.buildTab.optimizationEstimate", {
-                      fast: optimization.progress.fast,
-                      rebuild: optimization.progress.rebuild,
-                      seconds: Math.ceil((optimization.progress.estimatedMs ?? 0) / 1000),
-                    })}
-                </output>
-              </div>
-              <p>{t("ui.buildTab.optimizationPreviewHint")}</p>
-              <p>
-                {t("ui.buildTab.optimizationRotation", {
-                  name: gameText(optimization.input.rotation.name) || t("ui.app.activeRotation"),
-                })}
-              </p>
-            </div>
-          )}
           <BuildManagement
             key={editingEntry.id}
             weapons={weapons}
@@ -980,6 +957,24 @@ export default function BuildTab({
           />
         </div>
       </div>
+      <GearOptimizationDialog
+        key={`${pathId}:${gearTier}`}
+        open={optimizationDialogOpen}
+        gearTier={gearTier}
+        pathTag={typedPathDefinitions[pathId].tag}
+        onClose={() => setOptimizationDialogOpen(false)}
+        onSearch={options => {
+          setOptimizationDialogOpen(false)
+          if (activeRotation)
+            startGearOptimization({
+              build: editingEntry,
+              items: visibleItems,
+              context: measurement,
+              rotation: activeRotation,
+              options,
+            })
+        }}
+      />
       <dialog className="official-import-dialog" ref={officialImportDialogRef}>
         <div className="dialog-heading">
           <div>

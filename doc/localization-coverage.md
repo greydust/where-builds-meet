@@ -1,6 +1,12 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,214.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,220.
+
+The gear search modal adds six messages with independent AI language review
+across all eleven published non-English locales. Its three option explanations
+use the same game terminology across those locales. The Chinese labels use the
+requested short names. The inline progress message reuses existing translations
+in all published locales.
 
 The Privacy Policy and Terms of Service footer links add two messages per
 published locale. All eleven non-English locales received independent AI

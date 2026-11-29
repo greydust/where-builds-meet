@@ -1,4 +1,14 @@
-import { gearSlots, isGearItemCompatible, type BuildEntry, type GearItem, type GearSlot } from "@/gear"
+import { breakthroughProfile } from "@/application/gameData/setup"
+import {
+  gearData,
+  gearSlots,
+  isGearItemCompatible,
+  maxGearRoll,
+  type BuildEntry,
+  type GearItem,
+  type GearSlot,
+  type GearValue,
+} from "@/gear"
 
 import { createGearCandidateEvaluator } from "./gearCandidateEvaluator"
 import {
@@ -12,7 +22,12 @@ import type { ThroughputReading } from "./rotationWorkerTransport"
 
 export const gearSearchLimits = { combinations: 100_000 }
 export type EquippedGear = Partial<Record<GearSlot, string>>
+export type GearSearchOptions = {
+  maximizeRelay?: boolean
+  attunement?: "maximize" | { weapon: GearValue; armor: GearValue }
+}
 export type GearSearchInput = {
+  options?: GearSearchOptions
   /** Zero disables both estimated and elapsed time limits. Defaults to two minutes. */
   timeLimitMinutes?: number
   build: BuildEntry
@@ -28,6 +43,8 @@ export type GearSearchProgress = {
   rebuild: number
   estimatedMs?: number
   equipped: EquippedGear
+  /** Slots using the second version of a mixed-roll item. */
+  alternateRelay?: GearSlot[]
   reading?: ThroughputReading
 }
 export type GearSearchFailure = "tooMany" | "tooLong" | "noCombinations"
@@ -54,19 +71,22 @@ export function gearCalculationIdentity(item: GearItem) {
 }
 
 /** Equivalent weapons retain their multiplicity so two physical copies may fill two slots. */
-export function gearCombinationCandidates(input: GearSearchInput): EquippedGear[] {
-  const groups = new Map<string, GearItem[]>()
-  for (const item of input.items) {
-    const key = gearCalculationIdentity(item)
+export function gearCombinationCandidates(
+  input: GearSearchInput,
+  versions = input.items.map(item => [item]),
+): EquippedGear[] {
+  const groups = new Map<string, GearItem[][]>()
+  for (const itemVersions of versions) {
+    const key = JSON.stringify(itemVersions.map(gearCalculationIdentity))
     const group = groups.get(key) ?? []
-    group.push(item)
+    group.push(itemVersions)
     groups.set(key, group)
   }
   const weapons = input.context.environment.settings.weapons
   const choices = gearSlots.map(slot =>
-    [...groups.values()].filter(group => isGearItemCompatible(group[0], slot, weapons)),
+    [...groups.values()].filter(group => isGearItemCompatible(group[0][0], slot, weapons)),
   )
-  const used = new Map<GearItem[], number>()
+  const used = new Map<GearItem[][], number>()
   const equipped: EquippedGear = {}
   const results: EquippedGear[] = []
   const visit = (index: number) => {
@@ -83,9 +103,11 @@ export function gearCombinationCandidates(input: GearSearchInput): EquippedGear[
     for (const group of choices[index]) {
       const count = used.get(group) ?? 0
       if (count >= group.length) continue
-      equipped[slot] = group[count].id
       used.set(group, count + 1)
-      visit(index + 1)
+      for (const version of group[count]) {
+        equipped[slot] = version.id
+        visit(index + 1)
+      }
       used.set(group, count)
     }
     delete equipped[slot]
@@ -93,6 +115,50 @@ export function gearCombinationCandidates(input: GearSearchInput): EquippedGear[
   visit(0)
   if (!results.length) throw new GearSearchError("noCombinations")
   return results
+}
+
+export function gearSearchItemVersions({ items, options, context }: GearSearchInput): GearItem[][] {
+  if (!options?.maximizeRelay && !options?.attunement) return items.map(item => [item])
+  const { gearTier } = breakthroughProfile(context.environment.settings)
+  const applyAttunement = (item: GearItem) => {
+    const { attunement } = options
+    if (attunement === "maximize" && item.attunement) {
+      const { key, value } = item.attunement
+      return { ...item, attunement: { key, value: maxGearRoll(key, "attunement", false, item.level) ?? value } }
+    }
+    if (attunement && attunement !== "maximize") {
+      switch (gearData.gear[item.definitionId]?.attunements[0]) {
+        case "Weapon":
+          return { ...item, attunement: attunement.weapon }
+        case "Armor":
+          return { ...item, attunement: attunement.armor }
+      }
+    }
+    return item
+  }
+  return items.map(item => {
+    const upgrade = item.level < gearTier && !item.relayed
+    if (!options.maximizeRelay || (!upgrade && item.level !== gearTier)) return [applyAttunement(item)]
+
+    let belowCap = false
+    let aboveCap = false
+    const relayRoll = (affix: GearValue): GearValue => {
+      const cap = maxGearRoll(affix.key, "affix", true, gearTier) ?? affix.value
+      belowCap ||= affix.value < cap
+      aboveCap ||= affix.value > cap
+      return { ...affix, value: item.relayed ? Math.max(affix.value, cap) : cap }
+    }
+    const relayed = {
+      ...item,
+      level: gearTier,
+      relayed: true,
+      baseAffix: relayRoll(item.baseAffix),
+      additionalAffixes: item.additionalAffixes.map(relayRoll),
+    }
+    if (upgrade || item.relayed || !aboveCap) return [applyAttunement(relayed)]
+    if (!belowCap) return [applyAttunement(item)]
+    return [applyAttunement(item), applyAttunement(relayed)]
+  })
 }
 
 /** Runs entirely in its own worker; only compact progress and best-so-far gear cross the boundary. */
@@ -104,12 +170,26 @@ export function optimizeGear(
   const minutes = input.timeLimitMinutes ?? 2
   const timeLimitMs = minutes === 0 ? Infinity : minutes * 60_000
   const started = now()
-  const candidates = gearCombinationCandidates(input)
+  const versions = gearSearchItemVersions(input)
+  const usedIds = new Set(input.items.map(item => item.id))
+  const relaySources = new Map<string, string>()
+  let nextRelayId = 0
+  for (const [original, relayed] of versions) {
+    if (!relayed) continue
+    let id: string
+    do {
+      id = `gear-search-relay:${nextRelayId++}`
+    } while (usedIds.has(id))
+    relaySources.set(id, original.id)
+    relayed.id = id
+  }
+  const items = versions.flat()
+  const candidates = gearCombinationCandidates(input, versions)
   const bundleFor = (equipped: EquippedGear) =>
     buildRotationCalculationBundle(
       measurementSubject({
         build: { ...input.build, equipped },
-        gearItems: input.items,
+        gearItems: items,
         context: input.context,
         rotation: input.rotation,
       }),
@@ -135,7 +215,15 @@ export function optimizeGear(
   const publish = (force = false) => {
     if (!force && now() - lastReport < 100) return
     lastReport = now()
-    report({ ...progress, equipped: best, reading })
+    const equipped = { ...best }
+    const alternateRelay: GearSlot[] = []
+    for (const slot of gearSlots) {
+      const sourceId = relaySources.get(best[slot] ?? "")
+      if (!sourceId) continue
+      equipped[slot] = sourceId
+      alternateRelay.push(slot)
+    }
+    report({ ...progress, equipped, reading, ...(alternateRelay.length ? { alternateRelay } : {}) })
   }
   publish(true)
   const assertBudget = () => {
@@ -156,8 +244,9 @@ export function optimizeGear(
     for (const id of new Set(candidates.map(candidate => candidate[slot]))) {
       if (!id) continue
       assertBudget()
+      const sourceId = relaySources.get(id) ?? id
       const equipped = Object.fromEntries(
-        Object.entries(input.build.equipped ?? {}).filter(([, itemId]) => itemId !== id),
+        Object.entries(input.build.equipped ?? {}).filter(([, itemId]) => itemId !== sourceId),
       )
       const result = measure({ ...equipped, [slot]: id })
       scores.set(`${slot}:${id}`, result.reading.dps - baseline.metrics.dps)
@@ -187,12 +276,15 @@ export function optimizeGear(
   ranked.sort((a, b) => b.score - a.score)
   progress = { ...progress, phase: "searching" }
   publish(true)
+  let bestRelayCount = 0
   for (const candidate of ranked) {
     assertBudget()
     const result = measure(candidate.equipped)
-    if (result.reading.dps > reading.dps) {
+    const relayCount = Object.values(candidate.equipped).filter(id => relaySources.has(id)).length
+    if (result.reading.dps > reading.dps || (result.reading.dps === reading.dps && relayCount < bestRelayCount)) {
       best = candidate.equipped
       reading = result.reading
+      bestRelayCount = relayCount
     }
     progress.completed += 1
     publish()

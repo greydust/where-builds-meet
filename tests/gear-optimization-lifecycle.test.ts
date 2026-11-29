@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { cancelGearOptimization, startGearOptimization } from "@/application/gearOptimization"
 import type { GearSearchInput, GearSearchProgress } from "@/calculations/gearOptimization"
+import { loadBuildState, maxGearRoll, type GearItem } from "@/gear"
 import { useGearOptimizationStore } from "@/stores/gearOptimizationStore"
 import { useGearStore } from "@/stores/gearStore"
 
@@ -76,6 +77,103 @@ describe("gear search lifecycle", () => {
     expect(useGearStore.getState().buildState.entries[0].equipped).toEqual({ helmet: "best" })
     worker.onmessage!({ data: { progress: { ...progress, equipped: { helmet: "stale" } } } })
     expect(useGearStore.getState().buildState.entries[0].equipped).toEqual({ helmet: "best" })
+  })
+
+  it.each(["completed", "searching"] as const)("copies and equips only changed winners when %s", phase => {
+    const original = input()
+    const sword: GearItem = {
+      id: "winner",
+      definitionId: "hengBlade",
+      level: 110,
+      rarity: "Gold",
+      baseAffix: { key: "minVoidAttack", value: 40 },
+      additionalAffixes: [{ key: "precision", value: 5 }],
+      attunement: { key: "physicalPenetration", value: 10 },
+    }
+    const unchanged: GearItem = {
+      id: "unchanged",
+      slot: "helmet",
+      definitionId: "helmet",
+      level: 115,
+      rarity: "Gold",
+      baseAffix: { key: "maxHp", value: maxGearRoll("maxHp", "affix", true, 115)! + 1 },
+      additionalAffixes: [],
+    }
+    original.context.environment.settings = { breakthrough: "25", weapons: ["snowparting", "phalanxbane"], ping: 40 }
+    original.options = { maximizeRelay: true, attunement: "maximize" }
+    original.items = [sword, unchanged, { ...sword, id: "unused" }]
+    useGearStore.setState({
+      buildState: { entries: [original.build], activeBuildId: "search", gearItems: original.items },
+    })
+    const snapshot = structuredClone(original.items)
+    startGearOptimization(original)
+    const progress: GearSearchProgress = {
+      phase,
+      completed: 1,
+      total: 1,
+      fast: 1,
+      rebuild: 0,
+      equipped: { leftWeapon: sword.id, helmet: unchanged.id },
+    }
+    SearchWorker.instances[0].onmessage!({ data: { progress } })
+    if (phase === "searching") cancelGearOptimization()
+    cancelGearOptimization()
+    const { entries, gearItems } = useGearStore.getState().buildState
+    expect(gearItems.slice(0, 3)).toEqual(snapshot)
+    expect(gearItems).toHaveLength(4)
+    const copy = gearItems[3]
+    expect(copy.id).not.toBe(sword.id)
+    expect(copy).toMatchObject({
+      level: 115,
+      relayed: true,
+      baseAffix: { key: "minVoidAttack", value: maxGearRoll("minVoidAttack", "affix", true, 115) },
+      additionalAffixes: [{ key: "precision", value: maxGearRoll("precision", "affix", true, 115) }],
+      attunement: { key: "physicalPenetration", value: maxGearRoll("physicalPenetration", "attunement", false, 115) },
+    })
+    const equipped = { leftWeapon: copy.id, helmet: unchanged.id }
+    expect(entries[0].equipped).toEqual(equipped)
+    const reloaded = loadBuildState()
+    expect(reloaded.entries.find(entry => entry.id === "search")?.equipped?.leftWeapon).toBe(copy.id)
+    expect(reloaded.gearItems.find(item => item.id === copy.id)).toMatchObject(copy)
+  })
+
+  it.each([false, true])("creates a mixed-roll copy only when the relayed version is selected (%s)", useRelay => {
+    const search = input()
+    const item: GearItem = {
+      id: "original",
+      slot: "helmet",
+      definitionId: "helmet",
+      level: 96,
+      rarity: "Gold",
+      baseAffix: { key: "maxHp", value: maxGearRoll("maxHp", "affix", true, 96)! + 1 },
+      additionalAffixes: [{ key: "precision", value: 0 }],
+    }
+    search.context.environment.settings = { breakthrough: "17", weapons: ["snowparting", "phalanxbane"], ping: 40 }
+    search.options = { maximizeRelay: true }
+    search.items = [item]
+    useGearStore.setState({ buildState: { entries: [search.build], activeBuildId: "search", gearItems: search.items } })
+    startGearOptimization(search)
+    SearchWorker.instances[0].onmessage!({
+      data: {
+        progress: {
+          phase: "searching",
+          completed: 1,
+          total: 2,
+          fast: 2,
+          rebuild: 0,
+          equipped: { helmet: item.id },
+          alternateRelay: useRelay ? ["helmet"] : undefined,
+        },
+      },
+    })
+    cancelGearOptimization()
+    const { entries, gearItems } = useGearStore.getState().buildState
+    expect(gearItems).toHaveLength(useRelay ? 2 : 1)
+    expect(gearItems[0]).toEqual(item)
+    const winner = gearItems.at(-1)!
+    expect(entries[0].equipped?.helmet).toBe(winner.id)
+    expect(winner.baseAffix.value).toBe(useRelay ? maxGearRoll("maxHp", "affix", true, 96) : item.baseAffix.value)
+    expect(winner.relayed === true).toBe(useRelay)
   })
 
   it("protects the searched build and inventory while allowing another build's setup to change", () => {

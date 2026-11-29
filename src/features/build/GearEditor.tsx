@@ -15,7 +15,7 @@ import {
   type GearValueDefinition,
 } from "@/gear"
 import type { GearOcrResult } from "@/gearOcr"
-import { gameText, t } from "@/i18n"
+import { dataText, gameText, t } from "@/i18n"
 import { Button } from "@/ui/Button"
 import { Checkbox } from "@/ui/Checkbox"
 import { NumberInput } from "@/ui/NumberInput"
@@ -130,7 +130,7 @@ export function capAndFilterGearDraft(
   }
 }
 
-function GearValueEditor({
+export function GearValueEditor({
   label,
   value,
   options,
@@ -153,6 +153,10 @@ function GearValueEditor({
   disabledKeys?: Set<string>
   onChange: (next: GearValueDraft) => void
 }) {
+  const valueLabel = (key: string, definition?: GearValueDefinition) =>
+    category === "attunement" && definition
+      ? dataText(`system.attunement.${key}`, definition.name)
+      : gameText(definition?.name ?? key)
   const selectedDefinition = definitions[value.key]
   const maximum = draftRollCap(value.key, definitions, category, relayed, level)
   return (
@@ -169,14 +173,14 @@ function GearValueEditor({
           <option value="">{t("ui.buildTab.selectAnAttribute")}</option>
           {selectedDefinition && (selectedDefinition.pickable === false || !options.includes(value.key)) && (
             <option value={value.key} disabled>
-              {gameText(selectedDefinition.name)}
+              {valueLabel(value.key, selectedDefinition)}
             </option>
           )}
           {options
             .filter(key => definitions[key]?.pickable !== false)
             .map(key => (
               <option key={key} value={key} disabled={key !== value.key && (disabledKeys?.has(key) ?? false)}>
-                {gameText(definitions[key]?.name ?? key)}
+                {valueLabel(key, definitions[key])}
               </option>
             ))}
         </Select>

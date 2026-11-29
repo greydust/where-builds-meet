@@ -187,6 +187,24 @@ setup. Inner Ways, martial arts, weapon and armor sets, bow/ring set, and arsena
 remain fixed. Unsaved character-sheet setup overrides are not part of that build.
 Default presets must be duplicated before searching.
 
+The search dialog can maximize attunement, maximize relay, or replace
+attunement. Relay fills current-tier relayed gear and projects lower-tier
+unrelayed gear at the current breakthrough gear tier. For current-tier
+unrelayed gear, the fully relayed version is used when every roll is at or
+below its relay cap. The original is used when every roll is at or above its
+cap and at least one exceeds it. Mixed rolls are tested both ways within the
+loadout. Both versions use the same physical inventory slot in enumeration.
+Equal DPS favors fewer optional relays. Maximizing attunement fills an
+existing roll at its projected tier. Replacement assigns the selected roll
+per piece using the gear definition's Weapon or Armor selector. It is mutually
+exclusive with maximizing attunement. The worker groups and evaluates the
+projected gear and returns original item IDs with the chosen optional relay slots. Completion or cancellation
+after candidate search starts copies each equipped item whose projected values
+differ. The new inventory items and their equipped IDs are saved together.
+Original items and unchanged loadout slots keep their IDs. The armor replacement
+picker shows the current path's attunements, or all pickable armor attunements
+for Mixed.
+
 `calculations/gearOptimization.ts` groups calculation-equivalent items, preserving
 physical weapon multiplicity, and enumerates valid slot assignments. It rejects
 more than 100,000 unique combinations. Empty slots are retained where no eligible
