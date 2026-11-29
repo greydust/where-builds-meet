@@ -1,3 +1,10 @@
+import {
+  activeCharacterStorageKey,
+  characterRosterStorageKey,
+  characterStorageKey,
+  defaultCharacterId,
+} from "./application/persistence/characterKeys"
+import { cloudStorageKeys, cloudStorageUpdatedAtKey } from "./application/persistence/cloudKeys"
 import { isApplicationStorageKey } from "./application/persistence/keys"
 
 function availableStorage(name: "localStorage" | "sessionStorage") {
@@ -25,7 +32,48 @@ function removeItem(storage: Storage | undefined, key: string) {
   }
 }
 
+let storageCharacterId: string | undefined
+
+export function activeCharacterStorageId() {
+  const persistent = availableStorage("localStorage")
+  const session = availableStorage("sessionStorage")
+  if (!readItem(persistent, characterRosterStorageKey)) return defaultCharacterId
+  return (
+    readItem(session, activeCharacterStorageKey) ??
+    readItem(persistent, activeCharacterStorageKey) ??
+    defaultCharacterId
+  )
+}
+
+export function activateCharacterStorage(id: string) {
+  availableStorage("localStorage")?.setItem(activeCharacterStorageKey, id)
+  try {
+    availableStorage("sessionStorage")?.setItem(activeCharacterStorageKey, id)
+  } catch {
+    // The persisted selection still works if per-tab storage is unavailable.
+  }
+}
+
+/** Run synchronous persistence loaders against a specific character, including legacy loaders. */
+export function withCharacterStorage<T>(id: string, read: () => T): T {
+  const previous = storageCharacterId
+  storageCharacterId = id
+  try {
+    return read()
+  } finally {
+    storageCharacterId = previous
+  }
+}
+
+export function scopedStorageKey(key: string) {
+  return characterStorageKey(key, storageCharacterId ?? activeCharacterStorageId())
+}
+
 export function getPersistentItem(key: string) {
+  return getLegacyPersistentItem(scopedStorageKey(key))
+}
+
+function getLegacyPersistentItem(key: string) {
   const persistent = availableStorage("localStorage")
   const legacySession = availableStorage("sessionStorage")
   const saved = readItem(persistent, key)
@@ -45,16 +93,51 @@ export function getPersistentItem(key: string) {
   return legacy
 }
 
+const cloudDataListeners = new Set<() => void>()
+
+export function subscribeToCloudDataChanges(listener: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === cloudStorageUpdatedAtKey && event.storageArea === availableStorage("localStorage")) listener()
+  }
+  cloudDataListeners.add(listener)
+  window.addEventListener("storage", onStorage)
+  return () => {
+    cloudDataListeners.delete(listener)
+    window.removeEventListener("storage", onStorage)
+  }
+}
+
+function markCloudDataUpdated(storage: Storage | undefined, key: string) {
+  if (!cloudStorageKeys.has(key) && key !== characterRosterStorageKey) return
+  try {
+    storage?.setItem(cloudStorageUpdatedAtKey, new Date().toISOString())
+  } catch {
+    // The timestamp is optional even when the user's data has been written.
+  }
+  notifyCloudDataChanged()
+}
+
+export function notifyCloudDataChanged() {
+  for (const listener of cloudDataListeners) listener()
+}
+
 export function setPersistentItem(key: string, value: string) {
   const persistent = availableStorage("localStorage")
   if (!persistent) throw new Error("Persistent browser storage is unavailable.")
-  persistent.setItem(key, value)
-  removeItem(availableStorage("sessionStorage"), key)
+  const target = scopedStorageKey(key)
+  const changed = readItem(persistent, target) !== value
+  persistent.setItem(target, value)
+  if (changed) markCloudDataUpdated(persistent, key)
+  removeItem(availableStorage("sessionStorage"), target)
 }
 
 export function removePersistentItem(key: string) {
-  removeItem(availableStorage("localStorage"), key)
-  removeItem(availableStorage("sessionStorage"), key)
+  const persistent = availableStorage("localStorage")
+  const target = scopedStorageKey(key)
+  const previous = readItem(persistent, target)
+  removeItem(persistent, target)
+  if (previous !== null && readItem(persistent, target) === null) markCloudDataUpdated(persistent, key)
+  removeItem(availableStorage("sessionStorage"), target)
 }
 
 export function migrateSessionStorage() {
@@ -66,13 +149,13 @@ export function migrateSessionStorage() {
   } catch {
     return
   }
-  for (let index = 0; index < length; index += 1) {
+  for (let index = length - 1; index >= 0; index -= 1) {
     let key: string | null
     try {
       key = legacySession.key(index)
     } catch {
       continue
     }
-    if (key !== null && isApplicationStorageKey(key)) getPersistentItem(key)
+    if (key !== null && isApplicationStorageKey(key)) getLegacyPersistentItem(key)
   }
 }

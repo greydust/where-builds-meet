@@ -11,7 +11,7 @@ import { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey } from
 import { readLegacyBuildSetup, readLegacyGearInventory } from "./application/persistence/legacy"
 import { canonicalAttunementKey, type AttunementTagFilter } from "./calculations/attunementStats"
 import type { AttunementStats } from "./calculations/damage"
-import { getPersistentItem } from "./persistentStorage"
+import { getPersistentItem, scopedStorageKey } from "./persistentStorage"
 import {
   buildExportInputSchema,
   gearInventoryInputSchema,
@@ -626,7 +626,7 @@ export function parseGearInventory(value: unknown): GearInventory {
 
 export function loadGearInventory(): GearInventory {
   try {
-    const legacy = readLegacyGearInventory(localStorage)
+    const legacy = readLegacyGearInventory({ getItem: key => localStorage.getItem(scopedStorageKey(key)) })
     return legacy === undefined ? { items: [], equipped: {} } : parseGearInventory(legacy)
   } catch {
     return { items: [], equipped: {} }

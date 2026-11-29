@@ -41,13 +41,16 @@ export function loadRotationEntries(
       [...defaultRotationEntries, ...currentEntries.filter(entry => !entry.isDefault)],
       previewId,
     )
-  const bundledDefaults = (): RotationEntry[] =>
-    rotationEntriesForPreview(defaultRotationEntries, previewId).map(entry =>
-      Object.assign({}, entry, {
-        martialArts: [...entry.martialArts],
-        rotation: JSON.parse(JSON.stringify(entry.rotation)) as RotationRecord,
-      }),
-    )
+  const bundledDefaults = rotationEntriesForPreview(defaultRotationEntries, previewId).map(entry =>
+    Object.assign({}, entry, {
+      martialArts: [...entry.martialArts],
+      rotation: JSON.parse(JSON.stringify(entry.rotation)) as RotationRecord,
+    }),
+  )
+  return [...bundledDefaults, ...loadCustomRotationEntries()]
+}
+
+export function loadCustomRotationEntries(): RotationEntry[] {
   try {
     const saved = parseJson(v.array(v.unknown()), getPersistentItem(rotationListStorageKey) ?? "null")
     const customEntries: RotationEntry[] = []
@@ -99,13 +102,13 @@ export function loadRotationEntries(
           console.error(`[Rotation storage] Could not migrate saved rotation ${candidate.id}.`, error)
         }
       })
-      return [...bundledDefaults(), ...customEntries]
+      return customEntries
     }
     const legacy = readLegacyRotation()
     if (legacy) preserveFormerDefault(legacy as RotationRecord)
-    return [...bundledDefaults(), ...customEntries]
+    return customEntries
   } catch {
-    return bundledDefaults()
+    return []
   }
 }
 

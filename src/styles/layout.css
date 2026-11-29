@@ -6,7 +6,7 @@
    * taller than the window still grows and scrolls.
    *
    * `flex` is on the shell rather than only on `.viewport-page-shell` because that variant used
-   * to be the only one pinning the footer, and it only applies to the two tabs that scroll their
+   * to be the only one pinning the footer, and it only applies to the editors that scroll their
    * own content. Every tab now shares one mechanism, and the variant only has to add the fixed
    * height and clipping that its internal scrolling needs.
    */
@@ -94,7 +94,7 @@
     margin-block-start: var(--desktop-space-0-75, 12px);
 
     /* Same reason the base rule's bottom padding is inside its background: the bar has to reach
-       the bottom edge. The top is tighter here because these two tabs fill the window and have no
+       the bottom edge. The top is tighter here because these editors fill the window and have no
        slack to absorb. */
     padding-block: var(--desktop-space-0-5, 10px) var(--desktop-space-2, 32px);
   }
@@ -130,9 +130,8 @@
     color: var(--primary);
   }
 
-  /* The path switcher follows the title block; its buttons wrap within the column. */
   .path-selector {
-    margin-block-start: var(--desktop-space-0-5, 10px);
+    margin-block-start: var(--space-2xs);
   }
 
   .path-selector-options {
@@ -191,33 +190,46 @@
   }
 
   .page-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--desktop-space-1-5, 24px);
+    --header-control-height: 2.25rem;
+
+    display: grid;
+    grid-template-areas:
+      "title controls"
+      "intro links"
+      "paths paths";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-lg);
     margin-block-end: var(--desktop-space-1, 16px);
 
-    /* Title block owns the remaining width so the path switcher wraps, not the controls. */
-    .page-header-start {
-      flex: 1 1 0;
+    > h1 {
+      grid-area: title;
+      margin: 0;
+      line-height: 1.15;
     }
 
-    /* Controls stack above the project links, each sized by its own content. */
-    .page-header-end {
-      display: flex;
-      flex: 0 1 auto;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: var(--desktop-space-0-75, 12px);
+    > .intro {
+      grid-area: intro;
+      margin-block-start: 0;
     }
 
-    .dev-mode-button {
-      min-block-size: var(--desktop-size-2-75, 44px);
+    > .path-selector {
+      grid-area: paths;
+    }
+
+    .character-selector {
+      max-inline-size: 16rem;
+    }
+
+    .account-button {
+      min-block-size: var(--header-control-height);
       min-inline-size: 4.5rem;
       flex: 0 0 auto;
+      padding-block: var(--space-2xs);
     }
 
     .page-header-controls {
+      grid-area: controls;
       position: relative;
       display: flex;
       max-inline-size: 100%;
@@ -228,16 +240,16 @@
     }
 
     .project-links {
+      grid-area: links;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: var(--desktop-space-1, 16px);
-      min-block-size: var(--desktop-size-2-75, 44px);
     }
 
     .project-links a {
       display: inline-flex;
-      min-block-size: var(--desktop-size-2-75, 44px);
+      min-block-size: var(--header-control-height);
       align-items: center;
       gap: var(--desktop-space-0-25, 6px);
       color: var(--primary);
@@ -251,15 +263,16 @@
 
     .locale-selector {
       display: grid;
-      gap: var(--desktop-space-0-25, 4px);
+      gap: var(--space-3xs);
 
       span {
         color: var(--text-muted);
-        font-size: 0.875rem;
+        font-size: 0.75rem;
+        line-height: 1.25;
       }
 
       select {
-        min-block-size: var(--desktop-size-2-75, 44px);
+        min-block-size: var(--header-control-height);
       }
     }
   }
@@ -461,12 +474,14 @@
     }
 
     .page-header {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-sm);
     }
 
-    .page-header-controls {
+    .page-header :is(.page-header-controls, .project-links) {
       justify-content: start;
-      margin-block-start: var(--desktop-space-1, 18px);
     }
 
     .main-tabs {

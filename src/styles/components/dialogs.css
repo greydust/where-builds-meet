@@ -284,6 +284,18 @@
     margin: var(--desktop-space-1, 16px) 0 0;
   }
 
+  .account-sync-dialog {
+    inline-size: min(36rem, calc(100dvw - var(--space-xl)));
+
+    h2 {
+      margin-block: 0 var(--space-sm);
+    }
+
+    p {
+      margin-block: var(--space-xs);
+    }
+  }
+
   .official-import-privacy {
     margin: var(--desktop-space-0-75, 12px) 0 0;
     color: var(--text-muted);

@@ -40,6 +40,8 @@ jobs:
         run: npm run lint
 
       - name: Build
+        env:
+          VITE_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_OAUTH_CLIENT_ID }}
         run: npm run build
 
       - name: Check release DPS snapshots

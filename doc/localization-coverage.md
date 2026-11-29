@@ -1,6 +1,6 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2187.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,214.
 
 The Privacy Policy and Terms of Service footer links add two messages per
 published locale. All eleven non-English locales received independent AI
@@ -10,6 +10,10 @@ Existing translations carry over to the aligned preset names. New infinite
 Vitality modifiers reuse the localized setting label. The two Strength EW
 build labels use the localized Envigorated Warrior name in all eleven
 published non-English locales.
+
+The Character workspace has fifteen messages with independent AI review across all eleven published non-English locales. The legacy save prompt adds three messages and reuses the existing export labels.
+
+The Google Drive account flow covers 19 UI messages with independently AI-reviewed text in all eleven published non-English locales. The Settings switch reuses the existing Dev mode translations. Browser and human language review were not performed.
 
 The November 26 export supplies Global English Bolt names for martial arts,
 skills, Inner Ways, effects, attunements, and gear sets. An independent AI
