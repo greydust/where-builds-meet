@@ -1,6 +1,10 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2185.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2187.
+
+The Privacy Policy and Terms of Service footer links add two messages per
+published locale. All eleven non-English locales received independent AI
+language review of the labels. The linked policy pages are in English.
 
 Existing translations carry over to the aligned preset names. New infinite
 Vitality modifiers reuse the localized setting label. The two Strength EW

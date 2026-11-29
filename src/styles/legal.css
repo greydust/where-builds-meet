@@ -1,0 +1,51 @@
+:root {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+body {
+  box-sizing: border-box;
+  max-inline-size: 48rem;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 0.125em;
+}
+
+a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+h1 {
+  margin-block: var(--space-lg) 0;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin-block: var(--space-lg) var(--space-xs);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+p {
+  margin-block: 0 var(--space-md);
+}
+
+.effective-date {
+  margin-block-start: var(--space-xs);
+  color: var(--text-muted);
+}
+
+footer {
+  margin-block-start: var(--space-xl);
+  padding-block-start: var(--space-md);
+  border-block-start: 1px solid var(--border);
+}

@@ -497,17 +497,7 @@
   }
 
   .layout-mobile .page-footer {
-    align-items: flex-start;
-    flex-flow: row wrap;
-    gap: 0.35rem 1rem;
-  }
-
-  .layout-mobile .page-footer > span:first-child {
-    flex: 1 0 100%;
-  }
-
-  .layout-mobile .page-footer-accuracy {
-    margin-inline-start: auto;
-    text-align: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
   }
 }

@@ -91,7 +91,6 @@
 
   .viewport-page-shell .page-footer {
     flex: 0 0 auto;
-    flex-wrap: wrap;
     margin-block-start: var(--desktop-space-0-75, 12px);
 
     /* Same reason the base rule's bottom padding is inside its background: the bar has to reach
@@ -364,10 +363,9 @@
    * inside the bar so it reaches the edge of the page, which is why the shell has none of its own.
    */
   .page-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--desktop-space-1, 16px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-md);
     margin-block-start: auto;
     padding: var(--desktop-space-1-5, 24px) var(--shell-gutter) var(--desktop-space-2, 32px);
     border-block-start: 1px solid var(--border);
@@ -375,8 +373,15 @@
     color: var(--text-muted);
   }
 
+  .page-footer-policies {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-md);
+    text-align: center;
+  }
+
   .page-footer-accuracy {
-    margin-inline-start: auto;
     text-align: end;
   }
 

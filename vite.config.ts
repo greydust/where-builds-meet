@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { resolve } from "node:path"
 
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
@@ -27,6 +28,11 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/where-builds-meet/" : "/",
   build: {
     rollupOptions: {
+      input: {
+        app: resolve(import.meta.dirname, "index.html"),
+        privacy: resolve(import.meta.dirname, "privacy.html"),
+        terms: resolve(import.meta.dirname, "terms.html"),
+      },
       output: {
         manualChunks(id) {
           if (

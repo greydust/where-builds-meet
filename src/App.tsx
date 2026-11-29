@@ -699,6 +699,14 @@ export default function App() {
       </div>
       <footer className="page-footer">
         <span>{t("ui.app.authorGreydustWwmIgnGreydustDiscord")}</span>
+        <div className="page-footer-policies">
+          <a href={`${import.meta.env.BASE_URL}privacy.html`} hrefLang="en">
+            {t("ui.app.privacyPolicy")}
+          </a>
+          <a href={`${import.meta.env.BASE_URL}terms.html`} hrefLang="en">
+            {t("ui.app.termsOfService")}
+          </a>
+        </div>
         <span className="page-footer-accuracy">
           {t("ui.app.accuracyMatters")}{" "}
           <a href="https://github.com/greydust/where-builds-meet/issues" target="_blank" rel="noreferrer">
