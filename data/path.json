@@ -42,7 +42,7 @@
   "bellstrikeBolt": {
     "name": "Bolt",
     "tag": "BellstrikeBolt",
-    "status": "preview",
+    "status": "available",
     "buildGroup": "bellstrike-bolt",
     "defaultBuild": "bolt-fully-relayed-hawkwing",
     "graduated": ["bolt-full"],

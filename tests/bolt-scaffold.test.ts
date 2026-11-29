@@ -6,7 +6,6 @@ import { pathStorageKey } from "@/application/persistence/keys"
 import { loadSelectedPath } from "@/application/persistence/settings"
 import { defaultRotationEntries, rotationAvailableForWeapons } from "@/application/rotationCatalog"
 import { availableSetEntriesForTags, weaponSetDefinitions } from "@/gear"
-import { t } from "@/i18n"
 import { normalizeStoredWeaponIds, weaponIds } from "@/types"
 
 afterEach(() => {
@@ -14,14 +13,14 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-it("opens and restores the Bolt preview without Dev mode while retaining its badge", () => {
+it("opens and restores Bolt without Dev mode and displays no status badge", () => {
   const definition = typedPathDefinitions.bellstrikeBolt
   for (const devMode of [false, true]) {
     expect(pathIsSelectable(definition, devMode)).toBe(true)
     localStorage.setItem(pathStorageKey, "bellstrikeBolt")
     expect(loadSelectedPath(devMode)).toBe("bellstrikeBolt")
   }
-  expect(pathStatusLabel(definition)).toBe(t("ui.app.preview"))
+  expect(pathStatusLabel(definition)).toBe("")
   expect(pathIsSelectable(typedPathDefinitions.bellstrikeUmbra, false)).toBe(true)
   expect(pathIsSelectable(typedPathDefinitions.mixed, false)).toBe(false)
   expect(pathIsSelectable(typedPathDefinitions.mixed, true)).toBe(true)
