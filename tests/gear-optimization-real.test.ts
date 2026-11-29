@@ -12,7 +12,7 @@ import {
   calculateRotationGearCandidate,
   rotationGearTimelineKey,
 } from "@/calculations/rotationCalculator"
-import { gearSlots, isGearItemCompatible, parseGearInventory } from "@/gear"
+import { gearSlots, isGearItemCompatible, maxGearRoll, parseGearInventory, type GearItem } from "@/gear"
 
 import {
   realGearSearchInput,
@@ -163,4 +163,54 @@ describe("real preset rotations and saved inventories", () => {
     expectWithinFourUlps(final.reading!.dps, Math.max(...freshReadings))
     expectWithinFourUlps(calculateRotationBaseline(bundleFor(input, final.equipped)).metrics.dps, final.reading!.dps)
   })
+})
+
+it.each(["maximize", "replace"] as const)("scores projected relay gear with %s attunement", mode => {
+  const input = realGearSearchInput(0, ["leftWeapon", "helmet", "greaves", "bracer"])
+  const equipped = input.build.equipped!
+  const equippedIds = new Set(Object.values(equipped))
+  input.items = input.items.filter(item => equippedIds.has(item.id))
+  for (const item of input.items) {
+    if (item.id === equipped.helmet) Object.assign(item, { level: 91, relayed: false })
+    if (item.id === equipped.greaves) Object.assign(item, { level: 91, relayed: true })
+    if (item.id === equipped.bracer) Object.assign(item, { level: 91, relayed: true })
+    if (item.id === equipped.disc) delete item.attunement
+  }
+  const weapon = { key: "formlessPenetration", value: 12 }
+  const armor = { ...input.items.find(item => item.id === equipped.helmet)!.attunement!, value: 0.01 }
+  input.options = { maximizeRelay: true, attunement: mode === "maximize" ? mode : { weapon, armor } }
+
+  const projected = input.items.map<GearItem>(item => {
+    const relay = item.id !== equipped.greaves && item.id !== equipped.bracer
+    const adjust = (affix: GearItem["baseAffix"]) => ({
+      ...affix,
+      value: maxGearRoll(affix.key, "affix", true, 96) ?? affix.value,
+    })
+    const level = relay ? 96 : item.level
+    const armorId = ["helmet", "chestpiece", "greaves", "bracer"].some(slot => item.slot === slot)
+    let attunement = item.attunement
+    if (mode === "replace") attunement = armorId ? armor : weapon
+    else if (attunement) {
+      attunement = { ...attunement, value: maxGearRoll(attunement.key, "attunement", false, level)! }
+    }
+    return {
+      ...item,
+      level,
+      relayed: relay || item.relayed,
+      baseAffix: relay ? adjust(item.baseAffix) : item.baseAffix,
+      additionalAffixes: relay ? item.additionalAffixes.map(adjust) : item.additionalAffixes,
+      attunement,
+    }
+  })
+  const snapshot = structuredClone(input)
+  const expected = calculateRotationBaseline(bundleFor({ ...input, items: projected })).metrics.dps
+  expect(expected).not.toBe(calculateRotationBaseline(bundleFor(input)).metrics.dps)
+
+  const updates: GearSearchProgress[] = []
+  optimizeGear(input, progress => updates.push(progress))
+  const final = updates.at(-1)!
+  expect(final.phase).toBe("completed")
+  expect(final.equipped).toEqual(equipped)
+  expectWithinFourUlps(final.reading!.dps, expected)
+  expect(input).toEqual(snapshot)
 })

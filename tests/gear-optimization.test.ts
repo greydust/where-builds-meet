@@ -13,7 +13,7 @@ import {
   calculateRotationGearCandidate,
   rotationGearTimelineKey,
 } from "@/calculations/rotationCalculator"
-import { buildPresetInventory, defaultBuildPresets, normalizeBuildSetup } from "@/gear"
+import { buildPresetInventory, defaultBuildPresets, maxGearRoll, normalizeBuildSetup } from "@/gear"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 import { weaponPair } from "./helpers/weaponPair"
@@ -100,6 +100,59 @@ describe("gear combination optimization", () => {
     expect(combinations[0].leftWeapon).not.toBe(combinations[0].rightWeapon)
     input.items.pop()
     expect(() => gearCombinationCandidates(input)).toThrow("noCombinations")
+  })
+
+  it.each([
+    { attack: 0.8, hp: 1, total: 1, useRelay: true },
+    { attack: 1.2, hp: 1, total: 1, useRelay: false },
+    { attack: 1, hp: 1, total: 1, useRelay: true },
+    { attack: 0.8, hp: 1.2, total: 2, useRelay: true },
+    { attack: 1.2, hp: 0.8, total: 2, useRelay: false },
+  ])("checks $total versions of current gear with attack $attack and HP $hp", ({ attack, hp, total, useRelay }) => {
+    const input = fixture()
+    const original = input.items.find(item => item.id === input.build.equipped?.leftWeapon)!
+    const attackCap = maxGearRoll("minPhys", "affix", true, 96)!
+    const hpCap = maxGearRoll("maxHp", "affix", true, 96)!
+    const raw = {
+      ...original,
+      relayed: false,
+      baseAffix: { key: "minPhys", value: attackCap * attack },
+      additionalAffixes: [{ key: "maxHp", value: hpCap * hp }],
+    }
+    const relayed = {
+      ...raw,
+      relayed: true,
+      baseAffix: { ...raw.baseAffix, value: attackCap },
+      additionalAffixes: [{ key: "maxHp", value: hpCap }],
+    }
+    input.items = [raw]
+    input.build.equipped = { leftWeapon: raw.id }
+    input.options = { maximizeRelay: true }
+    const results: GearSearchProgress[] = []
+    optimizeGear(input, progress => results.push(progress))
+    const final = results.at(-1)!
+    const expected = calculateRotationBaseline(bundle({ ...input, items: [useRelay ? relayed : raw] })).metrics.dps
+    expect(final.total).toBe(total)
+    expect(final.equipped).toEqual({ leftWeapon: raw.id })
+    expect(final.alternateRelay).toEqual(total === 2 && useRelay ? ["leftWeapon"] : undefined)
+    expect(final.reading!.dps).toBeCloseTo(expected, 8)
+  })
+
+  it("cannot equip the original and relayed versions of one weapon at once", () => {
+    const input = fixture()
+    const weapon = input.items.find(item => item.id === input.build.equipped?.leftWeapon)!
+    const weaponType = input.context.environment.settings.weapons[0]
+    input.context.environment.settings.weapons = [weaponType, weaponType]
+    input.items = [
+      {
+        ...weapon,
+        relayed: false,
+        baseAffix: { key: "minPhys", value: 0 },
+        additionalAffixes: [{ key: "maxHp", value: maxGearRoll("maxHp", "affix", true, 96)! + 1 }],
+      },
+    ]
+    input.options = { maximizeRelay: true }
+    expect(() => optimizeGear(input, () => {})).toThrow("noCombinations")
   })
 
   it("matches a fresh calculation for simultaneous gear attack, rate, and attunement changes", () => {

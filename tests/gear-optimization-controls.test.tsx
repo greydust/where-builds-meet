@@ -3,11 +3,12 @@ import { act, createElement } from "react"
 import { createRoot } from "react-dom/client"
 import { expect, it, vi } from "vitest"
 
+import type { PathId } from "@/application/contracts"
 import { breakthroughProfile } from "@/application/gameData/setup"
 import { cancelGearOptimization } from "@/application/gearOptimization"
-import type { GearSearchProgress } from "@/calculations/gearOptimization"
+import type { GearSearchInput, GearSearchProgress } from "@/calculations/gearOptimization"
 import BuildTab from "@/features/build/BuildTab"
-import { defaultBuildPresets, normalizeBuildSetup } from "@/gear"
+import { attunementData, defaultBuildPresets, maxGearRoll, normalizeBuildSetup } from "@/gear"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { useGearStore } from "@/stores/gearStore"
 
@@ -29,13 +30,22 @@ vi.mock("@/i18n", () => ({
 
 it("shows progress in the build list, locks editing, and turns the action into Cancel", async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
   class Worker {
     static current: Worker
     onmessage?: (event: { data: { progress: GearSearchProgress } }) => void
     constructor() {
       Worker.current = this
     }
-    postMessage() {}
+    input?: GearSearchInput
+    postMessage(input: GearSearchInput) {
+      this.input = input
+    }
     terminate() {}
   }
   vi.stubGlobal("Worker", Worker)
@@ -53,11 +63,11 @@ it("shows progress in the build list, locks editing, and turns the action into C
   const root = createRoot(container)
   const button = (label: string) =>
     [...container.querySelectorAll("button")].find(button => button.textContent === label)!
-  const show = async (rotationName: string) =>
+  const show = async (rotationName: string, pathId: PathId = "stonesplitStrength") =>
     act(async () =>
       root.render(
         createElement(BuildTab, {
-          pathId: "stonesplitStrength",
+          pathId,
           builds,
           visibleItems: [],
           weapons,
@@ -68,7 +78,7 @@ it("shows progress in the build list, locks editing, and turns the action into C
           activeRotation: { name: rotationName, steps: [] },
           measurement: {
             environment: {
-              pathId: "stonesplitStrength",
+              pathId,
               settings,
               enemy: breakthroughProfile(settings),
               globalDebuffs: defaultGlobalDebuffs,
@@ -85,12 +95,61 @@ it("shows progress in the build list, locks editing, and turns the action into C
   try {
     await show("Snapshot")
     await act(async () => button("ui.buildTab.findBestCombination").click())
-    expect(container.textContent).toContain("ui.app.preview")
-    expect(container.textContent).toContain("ui.buildTab.optimizationPreviewHint")
-    expect(container.textContent).toContain("ui.buildTab.optimizationRotation Snapshot")
+    const dialog = container.querySelector<HTMLDialogElement>('dialog[aria-label="ui.buildTab.findBestCombination"]')!
+    expect(dialog.open).toBe(true)
+    expect(Worker.current).toBeUndefined()
+    const [maximize, relay, replace] = dialog.querySelectorAll<HTMLInputElement>("input[type=checkbox]")
+    const helpButtons = [...dialog.querySelectorAll("button")].filter(button => button.textContent === "!")
+    expect(
+      helpButtons.map(button => document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent),
+    ).toEqual([
+      "ui.buildTab.optimizationMaximizeAttunementHelp",
+      "ui.buildTab.optimizationMaximizeRelayHelp",
+      "ui.buildTab.optimizationReplaceAttunementHelp",
+    ])
+    await act(async () => maximize.click())
+    await act(async () => relay.click())
+    await act(async () => replace.click())
+    expect(maximize.checked).toBe(false)
+    expect(replace.checked).toBe(true)
+    expect(relay.checked).toBe(true)
+    const start = button("ui.buildTab.optimizationStart")
+    expect(start.disabled).toBe(true)
+    await act(async () => maximize.click())
+    expect(replace.checked).toBe(false)
+    expect(dialog.querySelector("select")).toBeNull()
+    await act(async () => replace.click())
+    const [weaponPicker, armorPicker] = dialog.querySelectorAll("select")
+    const armorKeys = [...armorPicker.options].slice(1).map(option => option.value)
+    expect(armorKeys).toContain("phalanxbaneChargedBoost")
+    expect(armorKeys.every(key => attunementData[key].tags.includes("StonesplitStrength"))).toBe(true)
+    const weaponKey = "physicalPenetration"
+    const armorKey = armorPicker.options[1].value
+    await act(async () => {
+      weaponPicker.value = weaponKey
+      weaponPicker.dispatchEvent(new Event("change", { bubbles: true }))
+      armorPicker.value = armorKey
+      armorPicker.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+    expect(start.disabled).toBe(true)
+    await act(async () => button("ui.buildTab.max").click())
+    expect(start.disabled).toBe(false)
+    await act(async () => start.click())
+    expect(dialog.open).toBe(false)
+    const { gearTier } = breakthroughProfile(settings)
+    expect(Worker.current.input?.options).toEqual({
+      maximizeRelay: true,
+      attunement: {
+        weapon: { key: weaponKey, value: maxGearRoll(weaponKey, "attunement", false, gearTier) },
+        armor: { key: armorKey, value: maxGearRoll(armorKey, "attunement", false, gearTier) },
+      },
+    })
+    expect(container.querySelector(".build-detail-title output")?.textContent).toContain(
+      "ui.buildTab.optimizationInlineStatus Snapshot",
+    )
     await show("Different rotation")
-    expect(container.textContent).toContain("ui.buildTab.optimizationRotation Snapshot")
-    expect(container.textContent).not.toContain("ui.buildTab.optimizationRotation Different rotation")
+    expect(container.textContent).toContain("ui.buildTab.optimizationInlineStatus Snapshot")
+    expect(container.textContent).not.toContain("ui.buildTab.optimizationInlineStatus Different rotation")
     expect(button("ui.buildTab.cancel")).toBeDefined()
     expect(container.querySelector("progress")).not.toBeNull()
     expect(container.querySelector<HTMLButtonElement>('[aria-label="ui.buildTab.editBuildName"]')!.disabled).toBe(true)
@@ -114,15 +173,27 @@ it("shows progress in the build list, locks editing, and turns the action into C
     expect(container.querySelector("progress")!.max).toBe(10)
     expect([...container.querySelectorAll("output")].map(output => output.textContent).join(" ")).toContain("1234")
     await act(async () => container.querySelectorAll<HTMLButtonElement>(".build-select-button")[1].click())
-    expect(container.textContent).not.toContain("ui.buildTab.optimizationPreviewHint")
+    expect(container.querySelector(".build-detail-title output")).toBeNull()
     expect(button("ui.buildTab.findBestCombination").disabled).toBe(true)
     expect(container.querySelector(".build-detail-dps")!.textContent).toContain("+100")
     expect(container.querySelector(".build-detail-dps")!.textContent).not.toContain("1234")
     await act(async () => container.querySelectorAll<HTMLButtonElement>(".build-select-button")[0].click())
     await act(async () => button("ui.buildTab.cancel").click())
-    expect(container.textContent).not.toContain("ui.buildTab.optimizationPreviewHint")
+    expect(container.querySelector(".build-detail-title output")).toBeNull()
     expect(container.querySelector("progress")).toBeNull()
     expect(button("ui.buildTab.findBestCombination").disabled).toBe(false)
+    await show("Mixed rotation", "mixed")
+    await act(async () => button("ui.buildTab.findBestCombination").click())
+    const mixedDialog = container.querySelector<HTMLDialogElement>(
+      'dialog[aria-label="ui.buildTab.findBestCombination"]',
+    )!
+    await act(async () => mixedDialog.querySelectorAll<HTMLInputElement>("input[type=checkbox]")[2].click())
+    const mixedArmorKeys = [...mixedDialog.querySelectorAll("select")[1].options].slice(1).map(option => option.value)
+    expect(mixedArmorKeys).toEqual(
+      Object.keys(attunementData).filter(
+        key => attunementData[key].tags.includes("Armor") && attunementData[key].pickable !== false,
+      ),
+    )
   } finally {
     await act(async () => {
       cancelGearOptimization()

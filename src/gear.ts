@@ -540,14 +540,18 @@ function parseGearItem(value: unknown): GearItem | undefined {
   if (!definition || !level || !rarity || (!definition.weapon && (!slot || !definition.slots.includes(slot))))
     return undefined
   const relayed = candidate.relayed === true
-  if (
-    !validGearValue(
-      candidate.baseAffix,
-      affixOptionsForGearDefinition(definition, "baseAffixes", level, relayed),
-      gearData.affixes,
-    )
-  )
-    return undefined
+  const baseAffixOptions = affixOptionsForGearDefinition(definition, "baseAffixes", level, relayed)
+  if (relayed && candidate.baseAffix && !baseAffixOptions.includes(candidate.baseAffix.key)) {
+    // A relayed copy can carry a base affix from a tier where it was offered.
+    for (const earlierLevel of gearLevels) {
+      if (earlierLevel >= level) break
+      if (affixOptionsForGearDefinition(definition, "baseAffixes", earlierLevel).includes(candidate.baseAffix.key)) {
+        baseAffixOptions.push(candidate.baseAffix.key)
+        break
+      }
+    }
+  }
+  if (!validGearValue(candidate.baseAffix, baseAffixOptions, gearData.affixes)) return undefined
   const additionalAffixes = candidate.additionalAffixes === undefined ? [] : candidate.additionalAffixes
   if (!Array.isArray(additionalAffixes) || additionalAffixes.length > 4) return undefined
   if (

@@ -1,4 +1,13 @@
-import type { GearSearchFailure, GearSearchInput, GearSearchProgress } from "@/calculations/gearOptimization"
+import { nanoid } from "nanoid"
+
+import {
+  gearCalculationIdentity,
+  gearSearchItemVersions,
+  type GearSearchFailure,
+  type GearSearchInput,
+  type GearSearchProgress,
+} from "@/calculations/gearOptimization"
+import { duplicateGearItem, gearSlots, type GearItem } from "@/gear"
 import { t } from "@/i18n"
 import { dismissNotice, publishNotice } from "@/notices"
 import { useGearOptimizationStore } from "@/stores/gearOptimizationStore"
@@ -13,13 +22,30 @@ export function cancelGearOptimization(commitProgress = true) {
   worker = undefined
   useGearOptimizationStore.getState().setRun(undefined)
   if (!commitProgress || !run?.progress || run.progress.phase === "preparing") return
-  const { equipped } = run.progress
-  useGearStore
-    .getState()
-    .updateBuildState(run.input.context.environment.pathId, state => ({
+  const { input, progress } = run
+  useGearStore.getState().updateBuildState(input.context.environment.pathId, state => {
+    if (!state.entries.some(entry => entry.id === input.build.id)) return state
+    const equipped = { ...progress.equipped }
+    const winningIds = new Set(Object.values(equipped))
+    const originalItems = input.items.filter(item => winningIds.has(item.id))
+    const versions = gearSearchItemVersions({ ...input, items: originalItems })
+    const versionsById = new Map(versions.map((itemVersions, index) => [itemVersions[0].id, index]))
+    const copies: GearItem[] = []
+    for (const slot of gearSlots) {
+      const index = versionsById.get(equipped[slot] ?? "")
+      if (index === undefined) continue
+      const item = versions[index][progress.alternateRelay?.includes(slot) ? 1 : 0]
+      if (!item || gearCalculationIdentity(item) === gearCalculationIdentity(originalItems[index])) continue
+      const copy = duplicateGearItem(item, nanoid())
+      equipped[slot] = copy.id
+      copies.push(copy)
+    }
+    return {
       ...state,
-      entries: state.entries.map(entry => (entry.id === run.input.build.id ? { ...entry, equipped } : entry)),
-    }))
+      gearItems: copies.length ? [...state.gearItems, ...copies] : state.gearItems,
+      entries: state.entries.map(entry => (entry.id === input.build.id ? { ...entry, equipped } : entry)),
+    }
+  })
 }
 
 export function startGearOptimization(input: GearSearchInput) {

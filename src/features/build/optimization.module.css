@@ -17,29 +17,43 @@
     }
   }
 
-  .status {
-    display: grid;
-    gap: var(--space-2xs);
-    margin: 0;
-    padding: var(--space-xs) var(--space-md);
+  .inlineStatus {
     color: var(--text-muted);
     font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
 
-    p {
-      margin: 0;
+  .dialog {
+    inline-size: min(32rem, calc(100dvw - var(--space-lg) * 2));
+  }
+
+  .options {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    > label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .helpMark::before {
+      inset: calc(-1 * var(--space-2xs));
     }
   }
 
-  .statusHeading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
+  form > .options {
+    margin-block-start: var(--space-md);
   }
 
-  .previewBadge {
-    padding: var(--space-2xs) var(--space-xs);
-    border-color: var(--primary);
-    color: var(--primary);
+  .maxButton {
+    justify-self: start;
   }
 }

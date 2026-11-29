@@ -180,6 +180,11 @@ map. Every attunement definition tagged `Armor` instead shares the generic
 `attunement.armor` cap, so new path-specific armor attunements do not require a
 new priority key.
 
+Relayed search copies can carry a base affix offered on a lower tier of that
+gear even when it has left the destination tier's roll pool. Saved gear accepts
+that carried roll; the editor's tier-specific picker continues to use the
+destination tier's pool.
+
 ## Relay and retune suggestions
 
 The gear editor shows a suggestion column on wide dialogs and places it below
