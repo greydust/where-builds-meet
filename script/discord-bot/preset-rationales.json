@@ -1,0 +1,14 @@
+[
+  {
+    "path_id": "bellstrikeUmbra",
+    "build_id": "umbra-fully-relayed-max-mystic",
+    "gear_tier": 100,
+    "rotation_id": "dummy-1-min-37-bb-dh",
+    "solo_level": 19,
+    "baseline_dps": 95266.13145758517,
+    "reasons": {
+      "allMysticDmgBoost": "The helmet and chest boost Mystic damage because it makes up about 23% of this rotation's damage, mostly from Smolder, Dragon Head – Tide, and Flute.",
+      "allMartialArts": "All Martial Arts is a lower-priority roll for this setup. The higher-value rolls fill the disc, leaving one All Martial Arts roll on the pendant. Replacing the disc's Affinity with a second All Martial Arts roll costs about 742 DPS."
+    }
+  }
+]

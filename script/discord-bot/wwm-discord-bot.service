@@ -1,0 +1,27 @@
+[Unit]
+Description=Where Builds Meet Discord bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=wwm-discord
+Group=wwm-discord
+WorkingDirectory=/opt/wwm-discord-bot/current
+Environment=HOME=/var/lib/wwm-discord-bot
+EnvironmentFile=/etc/wwm-discord-bot/bot.env
+EnvironmentFile=/opt/wwm-discord-bot/current/release.env
+ExecStart=/opt/wwm-discord-bot/current/node/bin/node bot.mjs
+StateDirectory=wwm-discord-bot
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=1G
+TasksMax=512
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=60
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

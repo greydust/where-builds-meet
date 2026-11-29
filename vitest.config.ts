@@ -29,7 +29,7 @@ export default defineConfig({
   resolve: { alias },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.{ts,tsx}"],
+    include: ["tests/**/*.test.{ts,tsx,mjs}"],
     // Batch verification suites formerly ran as unbounded node processes;
     // keep a generous bound instead of the 5s unit-test default.
     testTimeout: 120_000,

@@ -1,0 +1,160 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Single EC2 host for the outbound-only Where Builds Meet Discord bot.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  PublicSubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Existing subnet in the selected VPC with a default IPv4 route to an internet gateway.
+  DebianAmiId:
+    Type: AWS::EC2::Image::Id
+    Description: Official Debian 12 amd64 AMI with /dev/xvda as the root device.
+  DiscordTokenSecretArn:
+    Type: String
+    AllowedPattern: "arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:wwm/discord-bot/discord-token-[A-Za-z0-9]{6}"
+  OpenAIApiKeySecretArn:
+    Type: String
+    AllowedPattern: "arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:wwm/discord-bot/openai-api-key-[A-Za-z0-9]{6}"
+Resources:
+  BotTranscriptLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Keep searchable Discord question and answer history with a time limit.
+        must:
+          - Keep transcript text in the dedicated, access-controlled log group.
+    Properties:
+      LogGroupName: /wwm/discord-bot/questions-answers
+      RetentionInDays: 14
+  BotTranscriptLogStream:
+    Type: AWS::Logs::LogStream
+    Properties:
+      LogGroupName: !Ref BotTranscriptLogGroup
+      LogStreamName: transcripts
+  BotRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Give the host short-lived AWS credentials for startup and Session Manager.
+        must:
+          - Scope secret reads to the configured Discord and OpenAI ARNs.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      Policies:
+        - PolicyName: ReadBotSecrets
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: [!Ref DiscordTokenSecretArn, !Ref OpenAIApiKeySecretArn]
+        - PolicyName: WriteBotTranscripts
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: logs:PutLogEvents
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${BotTranscriptLogGroup}:log-stream:${BotTranscriptLogStream}"
+  BotInstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref BotRole]
+  BotSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref VpcId
+      GroupDescription: Outbound Discord bot with administration through Session Manager.
+      SecurityGroupEgress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+          Description: Discord, OpenAI, AWS, GitHub and dependencies.
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+          Description: Signed Debian package repositories.
+  BotLaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Bootstrap the outbound bot host and write credential references for the service.
+        must:
+          - Keep secret values in Secrets Manager and channel access in Discord command permissions.
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref DebianAmiId
+        InstanceType: t3.small
+        CreditSpecification:
+          CpuCredits: standard
+        IamInstanceProfile:
+          Arn: !GetAtt BotInstanceProfile.Arn
+        MetadataOptions:
+          HttpEndpoint: enabled
+          HttpTokens: required
+          HttpPutResponseHopLimit: 1
+        NetworkInterfaces:
+          - DeviceIndex: 0
+            AssociatePublicIpAddress: true
+            Groups: [!Ref BotSecurityGroup]
+            SubnetId: !Ref PublicSubnetId
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs:
+              Encrypted: true
+              VolumeType: gp3
+              VolumeSize: 16
+              DeleteOnTermination: true
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y ca-certificates curl git xz-utils
+            curl --fail --silent --show-error --retry 3 \
+              "https://s3.${AWS::Region}.${AWS::URLSuffix}/amazon-ssm-${AWS::Region}/latest/debian_amd64/amazon-ssm-agent.deb" \
+              -o /tmp/amazon-ssm-agent.deb
+            dpkg -i /tmp/amazon-ssm-agent.deb
+            rm /tmp/amazon-ssm-agent.deb
+            systemctl enable --now amazon-ssm-agent
+            install -d -m 0700 /etc/wwm-discord-bot
+            umask 077
+            cat > /etc/wwm-discord-bot/bot.env <<'EOF'
+            AWS_REGION=${AWS::Region}
+            DISCORD_TOKEN_SECRET_ARN=${DiscordTokenSecretArn}
+            OPENAI_API_KEY_SECRET_ARN=${OpenAIApiKeySecretArn}
+            EOF
+  BotInstance:
+    Type: AWS::EC2::Instance
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Host the persistent gateway connection, SQLite queue, and local worker on one VM.
+        must:
+          - Preserve or back up bot state before replacing the instance.
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref BotLaunchTemplate
+        Version: !GetAtt BotLaunchTemplate.LatestVersionNumber
+      Tags:
+        - Key: Name
+          Value: !Ref AWS::StackName
+Outputs:
+  InstanceId:
+    Value: !Ref BotInstance
+  TranscriptLogGroup:
+    Value: !Ref BotTranscriptLogGroup

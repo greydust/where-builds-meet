@@ -1,0 +1,16 @@
+{
+  "name": "wwm-discord-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check bot.mjs && node --check discord-command.mjs && node --check worker.mjs && node --check repository.mjs && node --check preset-evidence.mjs && node --check preset-report.mjs && node --check secrets.mjs && node --check transcript.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "3.1179.0",
+    "@aws-sdk/client-secrets-manager": "3.1179.0",
+    "discord.js": "14.28.1"
+  },
+  "engines": {
+    "node": "^24.0.0"
+  }
+}
