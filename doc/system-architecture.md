@@ -40,14 +40,21 @@ presets. Filenames continue to define preset IDs.
 
 ## Character workspaces
 
+The browser startup gate offers exports before converting a legacy workspace
+with saved builds, gear, or rotations. **Proceed** runs the migration after
+the prompt. Workspaces without those records migrate as the app opens.
+
 The character directory assigns at most one character to a combat path.
 Selecting a linked path in the path picker activates its character. The
 header can select a character independently. Editor navigation to a
 different path keeps the character that owns the record being edited.
 
 The existing build, rotation, and override stores load the active
-character's storage. Changing characters reloads those stores and remounts
-the editors so their drafts and worker results cannot cross workspaces.
+character's storage. Changing the active character reloads those stores and
+remounts the editors so their drafts and worker results cannot cross workspaces.
+The Character sidebar keeps its own selection and reads saved builds,
+custom rotations, and stat profiles without reloading those stores or
+starting a calculation.
 The Main tab's stat profiles and applied stat, attunement, and build setup
 overrides also belong to the active character. Account sync uses the same
 data boundaries and legacy migration as the browser.

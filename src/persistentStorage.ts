@@ -93,6 +93,20 @@ function getLegacyPersistentItem(key: string) {
   return legacy
 }
 
+const cloudDataListeners = new Set<() => void>()
+
+export function subscribeToCloudDataChanges(listener: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === cloudStorageUpdatedAtKey && event.storageArea === availableStorage("localStorage")) listener()
+  }
+  cloudDataListeners.add(listener)
+  window.addEventListener("storage", onStorage)
+  return () => {
+    cloudDataListeners.delete(listener)
+    window.removeEventListener("storage", onStorage)
+  }
+}
+
 function markCloudDataUpdated(storage: Storage | undefined, key: string) {
   if (!cloudStorageKeys.has(key) && key !== characterRosterStorageKey) return
   try {
@@ -100,6 +114,11 @@ function markCloudDataUpdated(storage: Storage | undefined, key: string) {
   } catch {
     // The timestamp is optional even when the user's data has been written.
   }
+  notifyCloudDataChanged()
+}
+
+export function notifyCloudDataChanged() {
+  for (const listener of cloudDataListeners) listener()
 }
 
 export function setPersistentItem(key: string, value: string) {

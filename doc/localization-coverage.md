@@ -1,10 +1,10 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,205.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,209.
 
-The Character workspace adds seven labels with independent AI review across all eleven published non-English locales and retires labels for the old sharing controls.
+The Character workspace has fifteen messages with independent AI review across all eleven published non-English locales. The legacy save prompt adds three messages and reuses the existing export labels.
 
-The Google Drive account flow covers 23 UI messages with independently AI-reviewed text in all eleven published non-English locales. The Settings switch reuses the existing Dev mode translations. Browser and human language review were not performed.
+The Google Drive account flow covers 19 UI messages with independently AI-reviewed text in all eleven published non-English locales. The Settings switch reuses the existing Dev mode translations. Browser and human language review were not performed.
 
 The November 26 export supplies Global English Bolt names for martial arts,
 skills, Inner Ways, effects, attunements, and gear sets. An independent AI

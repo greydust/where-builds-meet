@@ -48,17 +48,19 @@ export function SettingsTab({
   return (
     <Panel className="settings-panel">
       <div className="settings-fields">
-        <div className="settings-account-row">
-          <label className="editor-field">
-            <span>{t("ui.account.account")}</span>
-            <input value={account.email} readOnly />
-          </label>
-          {account.email && (
+        {account.email && (
+          <div className="settings-account-row">
+            <dl className="editor-field">
+              <dt>{t("ui.account.account")}</dt>
+              <dd>
+                <bdi>{account.email}</bdi>
+              </dd>
+            </dl>
             <Button variant="secondary" disabled={account.busy} onClick={account.sync}>
               {t("ui.account.sync")}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
         <label className="settings-toggle">
           <Toggle checked={devMode} onChange={onDevModeChange} />
           <span>{t("ui.app.devMode")}</span>

@@ -5,6 +5,7 @@ import { encodeCloudData, parseCloudData, type CloudSnapshot } from "@/applicati
 const scope = "https://www.googleapis.com/auth/drive.appdata"
 const api = "https://www.googleapis.com"
 const backupName = "where-builds-meet-backup.json"
+const tabSessionKey = "wwm-google-drive-tab-session-v1"
 
 type TokenResponse = { access_token?: string; expires_in?: number | string; error?: string }
 type OAuth = {
@@ -27,6 +28,37 @@ const fileListSchema = v.object({ files: v.optional(v.array(fileSchema), []), ne
 export type DriveFile = v.InferOutput<typeof fileSchema>
 export type DriveBackup = { file: DriveFile; etag: string | null; data: CloudSnapshot["data"] }
 export type GoogleSession = Token & { email: string; accountId: string }
+
+const tabSessionSchema = v.object({
+  clientId: v.string(),
+  session: v.object({
+    accessToken: v.pipe(v.string(), v.nonEmpty()),
+    expiresAt: v.pipe(v.number(), v.finite()),
+    email: v.pipe(v.string(), v.nonEmpty()),
+    accountId: v.pipe(v.string(), v.nonEmpty()),
+  }),
+})
+
+export function loadGoogleTabSession(clientId: string): GoogleSession | null {
+  try {
+    const stored = v.parse(tabSessionSchema, JSON.parse(window.sessionStorage.getItem(tabSessionKey) ?? "null"))
+    return stored.clientId === clientId && stored.session.expiresAt > Date.now() ? stored.session : null
+  } catch {
+    return null
+  }
+}
+
+export function storeGoogleTabSession(clientId: string | undefined, session: GoogleSession | null) {
+  try {
+    if (clientId && session && session.expiresAt > Date.now()) {
+      window.sessionStorage.setItem(tabSessionKey, JSON.stringify({ clientId, session }))
+    } else {
+      window.sessionStorage.removeItem(tabSessionKey)
+    }
+  } catch {
+    // Sign-in still works in page memory if the browser blocks session storage.
+  }
+}
 
 let scriptLoad: Promise<void> | undefined
 

@@ -130,6 +130,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -143,6 +144,13 @@ async function click(label: string) {
 
 function openComparison() {
   return container.querySelector("dialog.account-sync-dialog[open]")
+}
+
+async function reloadPage() {
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  await act(async () => root.render(<App />))
+  await act(async () => vi.advanceTimersByTimeAsync(0))
 }
 
 function localRotations() {
@@ -166,26 +174,248 @@ function seedDrive() {
   ])
 }
 
-it("shows the signed-in email and creates a first backup only after confirmation", async () => {
-  const email = () => container.querySelector<HTMLInputElement>(".settings-account-row input")?.value
+it("shows Account and the email only when signed in, and creates a first backup automatically", async () => {
+  const email = () => container.querySelector(".settings-account-row dd")?.textContent
   await click("Settings")
-  expect(email()).toBe("")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+  expect(container.querySelector(".settings-account-row input")).toBeNull()
   await click("Sign in with Google")
   expect(email()).toBe("player@example.com")
-  expect(openComparison()?.textContent).toContain("This Google account has no backup yet.")
-  expect(openComparison()?.textContent).toContain("Browser data last updated")
+  expect(container.querySelector(".settings-account-row dt")?.textContent).toBe("Account")
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST"])
+  expect(driveRotations()).toEqual([localId, "Browser edit"])
+  expect(container.textContent).toContain("Google Drive sync complete.")
+  await click("Sync with Google Drive")
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST"])
+  expect(container.textContent).toContain("Google Drive sync complete.")
+  await click("Sign out")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+})
+
+it("resumes the same Drive session and automatic sync across a refresh until sign-out", async () => {
+  vi.useFakeTimers()
+  await click("Sign in with Google")
+  vi.mocked(fetch).mockClear()
+  await reloadPage()
+  await click("Settings")
+  expect(container.querySelector(".settings-account-row dd")?.textContent).toBe("player@example.com")
+  expect(openComparison()).toBeNull()
+  const paths = vi.mocked(fetch).mock.calls.map(([url]) => String(url))
+  expect(paths.some(url => url.includes("/drive/v3/files?"))).toBe(true)
+  expect(paths.some(url => url.includes("/drive/v3/about"))).toBe(false)
+
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("after-refresh")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(uploads).toEqual(["POST", "PATCH"])
+  expect(driveRotations()).toEqual(["after-refresh"])
+
+  await click("Sign out")
+  vi.mocked(fetch).mockClear()
+  await reloadPage()
+  await click("Settings")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/drive/v3/"))).toBe(false)
+})
+
+it("asks for sign-in after refreshing with an expired Drive session", async () => {
+  vi.useFakeTimers()
+  await click("Sign in with Google")
+  vi.setSystemTime(Date.now() + 3_600_001)
+  vi.mocked(fetch).mockClear()
+  await reloadPage()
+  await click("Settings")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/drive/v3/"))).toBe(false)
+})
+
+it("restores Drive automatically into a browser with only default data", async () => {
+  seedDrive()
+  setPersistentItem(rotationListStorageKey, "[]")
+  setPersistentItem(statOverrideStorageKey, "{}")
+  await click("Sign in with Google")
+  expect(openComparison()).toBeNull()
+  expect(localRotations()).toEqual([driveId, "Drive edit"])
+  expect(uploads).toEqual([])
+  expect(container.textContent).toContain("Google Drive sync complete.")
+})
+
+it("backs up saved browser data automatically when the existing Drive backup is empty", async () => {
+  backup = readCloudSnapshot().data
+  backup.workspaces.default[rotationListStorageKey] = "[]"
+  await click("Sign in with Google")
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["PATCH"])
+  expect(driveRotations()).toEqual([localId, "Browser edit"])
+})
+
+it("opens the comparison if another device creates a backup before the automatic upload", async () => {
+  const request = vi.mocked(fetch).getMockImplementation()!
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    const response = await request(input, init)
+    if (!backup && String(input).includes("/drive/v3/files?")) seedDrive()
+    return response
+  })
+
+  await click("Sign in with Google")
+  expect(openComparison()?.textContent).toContain("Google Drive backup last updated")
   await click("Cancel")
   expect(openComparison()).toBeNull()
   expect(uploads).toEqual([])
+  expect(localRotations()).toEqual([localId, "Browser edit"])
+  expect(driveRotations()).toEqual([driveId, "Drive edit"])
+})
+
+it.each([false, true])("skips transferring empty copies (existing Drive file: %s)", async hasDriveFile => {
+  setPersistentItem(rotationListStorageKey, "[]")
+  if (hasDriveFile) backup = readCloudSnapshot().data
+  await click("Sign in with Google")
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual([])
+  expect(backup !== undefined).toBe(hasDriveFile)
+  expect(container.textContent).toContain("Google Drive sync complete.")
+})
+
+it("automatically backs up a batch of signed-in edits, including deleting the last saved rotation", async () => {
+  vi.useFakeTimers()
+  await click("Sign in with Google")
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("first-edit")]))
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("latest-edit")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST", "PATCH"])
+  expect(driveRotations()).toEqual(["latest-edit"])
+
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, "[]")
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST", "PATCH", "PATCH"])
+  expect(driveRotations()).toEqual([])
+
+  await click("Sign out")
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("signed-out-edit")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(driveRotations()).toEqual([])
+})
+
+it("opens the comparison without uploading if Drive changed independently", async () => {
+  vi.useFakeTimers()
+  await click("Sign in with Google")
+  backup!.workspaces.default[rotationListStorageKey] = serializeRotationEntries([rotation("another-device")])
+  version++
+
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("browser-edit")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(openComparison()?.textContent).toContain("Google Drive backup last updated")
+  expect(uploads).toEqual(["POST"])
+  expect(driveRotations()).toEqual(["another-device"])
+})
+
+it("uploads edits made while an earlier automatic upload was in flight", async () => {
+  vi.useFakeTimers()
+  await click("Sign in with Google")
+  const request = vi.mocked(fetch).getMockImplementation()!
+  let releaseUpload!: () => void
+  const firstUpload = new Promise<void>(resolve => {
+    releaseUpload = resolve
+  })
+  let shouldDelay = true
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    if (shouldDelay && init?.method === "PATCH") {
+      shouldDelay = false
+      await firstUpload
+    }
+    return request(input, init)
+  })
+
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("first-edit")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(uploads).toEqual(["POST"])
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("queued-edit")]))
+    releaseUpload()
+    await firstUpload
+  })
+  await act(async () => vi.advanceTimersByTimeAsync(800))
+
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST", "PATCH", "PATCH"])
+  expect(driveRotations()).toEqual(["queued-edit"])
+})
+
+it("signs out after an edit detects expiry and syncs local edits when the same account signs back in", async () => {
+  vi.useFakeTimers()
+  await click("Settings")
+  await click("Sign in with Google")
+  vi.setSystemTime(Date.now() + 3_600_000)
+  await act(async () => {
+    setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("after-expiry")]))
+    await vi.advanceTimersByTimeAsync(800)
+  })
+  expect(uploads).toEqual(["POST"])
+  expect(container.textContent).toContain(english["ui.account.expired"])
+  expect(container.textContent).not.toContain("Sign out")
+  expect(container.textContent).not.toContain("Sync with Google Drive")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+  await click("Sign in with Google")
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["POST", "PATCH"])
+  expect(driveRotations()).toEqual(["after-expiry"])
+})
+
+it("clears the expired session and closes the comparison when its timer elapses", async () => {
+  vi.useFakeTimers()
+  seedDrive()
+  await click("Sign in with Google")
+  expect(openComparison()).not.toBeNull()
+  expect(sessionStorage.getItem("wwm-google-drive-tab-session-v1")).not.toBeNull()
+
+  await act(async () => vi.advanceTimersByTimeAsync(3_600_000))
+
+  expect(openComparison()).toBeNull()
+  expect(sessionStorage.getItem("wwm-google-drive-tab-session-v1")).toBeNull()
+  expect(container.textContent).toContain(english["ui.account.expired"])
+  expect(container.textContent).toContain("Sign in with Google")
+  expect(localRotations()).toEqual([localId, "Browser edit"])
+  expect(driveRotations()).toEqual([driveId, "Drive edit"])
+})
+
+it("signs out when Drive rejects the token and checks both copies for a different account", async () => {
+  await click("Settings")
+  await click("Sign in with Google")
+  vi.mocked(fetch).mockImplementationOnce(async () => new Response(null, { status: 401 }))
 
   await click("Sync with Google Drive")
-  await click("Save to Drive")
+
+  expect(container.textContent).toContain(english["ui.account.expired"])
+  expect(container.textContent).not.toContain("Sign out")
+  expect(container.querySelector(".settings-account-row")).toBeNull()
+  expect(sessionStorage.getItem("wwm-google-drive-tab-session-v1")).toBeNull()
+  setPersistentItem(rotationListStorageKey, serializeRotationEntries([rotation("signed-out-edit")]))
+  // This account happens to have the same backup as the previous account's last sync.
+  vi.mocked(fetch).mockImplementationOnce(async () =>
+    Response.json({ user: { emailAddress: "other@example.com", permissionId: "other-account-id" } }),
+  )
+
+  await click("Sign in with Google")
+
+  expect(openComparison()).not.toBeNull()
+  expect(container.querySelector(".settings-account-row dd")?.textContent).toBe("other@example.com")
   expect(uploads).toEqual(["POST"])
   expect(driveRotations()).toEqual([localId, "Browser edit"])
-  await click("Sync with Google Drive")
-  expect(openComparison()).toBeNull()
-  await click("Sign out")
-  expect(email()).toBe("")
 })
 
 it.each([
@@ -209,7 +439,7 @@ it.each([
     expect(driveRotations()).toEqual(drive)
     expect(uploads).toEqual(writes)
     await click("Settings")
-    expect(container.querySelector<HTMLInputElement>(".settings-account-row input")?.value).toBe("player@example.com")
+    expect(container.querySelector(".settings-account-row dd")?.textContent).toBe("player@example.com")
     expect(readCloudSnapshot().data).toEqual(backup)
     await click("Sync with Google Drive")
     expect(openComparison()).toBeNull()
@@ -226,6 +456,42 @@ it("rechecks a changed Drive backup before overwriting", async () => {
   expect(driveRotations()).toEqual(["new-drive-rotation"])
   expect(localRotations()).toEqual([localId, "Browser edit"])
   expect(uploads).toEqual([])
+})
+
+it.each([
+  { action: "Merge", expected: [localId, "Browser edit", "edited-on-drive"] },
+  { action: "Overwrite Drive", expected: [localId, "Browser edit"] },
+])("reviews a concurrent Drive edit before retrying $action", async ({ action, expected }) => {
+  seedDrive()
+  await click("Sign in with Google")
+  await click("Cancel")
+  await click("Settings")
+  await click("Sync with Google Drive")
+  const request = vi.mocked(fetch).getMockImplementation()!
+  let driveChanged = false
+  vi.mocked(fetch).mockImplementation(async (input, init) => {
+    if (!driveChanged && init?.method === "PATCH") {
+      driveChanged = true
+      backup!.workspaces.default[rotationListStorageKey] = serializeRotationEntries([rotation("edited-on-drive")])
+      version++
+      return new Response(null, { status: 412 })
+    }
+    return request(input, init)
+  })
+
+  await click(action)
+
+  expect(openComparison()?.querySelector('[role="alert"]')?.textContent).toContain("The data changed during sync")
+  expect(localRotations()).toEqual([localId, "Browser edit"])
+  expect(driveRotations()).toEqual(["edited-on-drive"])
+  expect(uploads).toEqual([])
+
+  await click(action)
+
+  expect(openComparison()).toBeNull()
+  expect(uploads).toEqual(["PATCH"])
+  expect(driveRotations()).toEqual(expected)
+  expect(localRotations()).toEqual(expected)
 })
 
 it("keeps conflicting single-value settings on their original sides and can merge again without writing", async () => {

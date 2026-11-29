@@ -3,8 +3,8 @@ import * as v from "valibot"
 import type { PathId } from "@/application/contracts"
 import { typedPathDefinitions } from "@/application/gameData/paths"
 import { rotationAvailableForWeapons } from "@/application/rotationCatalog"
-import { buildEntryAvailableForMartialArts, type BuildEntry, type GearItem } from "@/gear"
-import { getPersistentItem } from "@/persistentStorage"
+import { buildEntryAvailableForMartialArts, loadBuildState, type BuildEntry, type GearItem } from "@/gear"
+import { getPersistentItem, withCharacterStorage } from "@/persistentStorage"
 import type { RotationEntry } from "@/rotationTransfer"
 import { parseJson } from "@/schemas/json"
 import { gearScopeSchema, pathSelectionSchema } from "@/schemas/storage"
@@ -17,6 +17,7 @@ import {
   gearScopeStorageKey,
   rotationListStorageKey,
 } from "./keys"
+import { loadCustomRotationEntries } from "./rotations"
 
 const idSchema = v.pipe(v.string(), v.regex(/^[a-zA-Z0-9:-]{1,128}$/))
 const pathIds = Object.keys(typedPathDefinitions) as PathId[]
@@ -45,6 +46,14 @@ export const defaultCharacterRoster: CharacterRoster = { characters: [{ id: defa
 export function loadCharacterRoster() {
   const parsed = parseJson(characterRosterSchema, getPersistentItem(characterRosterStorageKey) ?? "null")
   return parsed.success ? parsed.output : undefined
+}
+
+export function hasLegacyCharacterExportData() {
+  if (loadCharacterRoster()) return false
+  return withCharacterStorage(defaultCharacterId, () => {
+    const { entries, gearItems } = loadBuildState()
+    return gearItems.length > 0 || entries.some(entry => !entry.isDefault) || loadCustomRotationEntries().length > 0
+  })
 }
 
 function readPathMap(input: string | undefined) {

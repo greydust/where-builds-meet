@@ -5,8 +5,12 @@ import { buildGearItems } from "@/application/buildGearItems"
 import { cancelGearOptimization } from "@/application/gearOptimization"
 import { sharedGearScope, visibleBuilds } from "@/application/gearScope"
 import { characterRosterStorageKey } from "@/application/persistence/characterKeys"
-import type { CharacterRoster } from "@/application/persistence/characterWorkspaces"
-import { initialiseCharacterWorkspaces } from "@/application/persistence/cloudSnapshot"
+import type { CharacterBackup, CharacterRoster } from "@/application/persistence/characterWorkspaces"
+import {
+  appendLocalCharacterWorkspaces,
+  initialiseCharacterWorkspaces,
+  removeLocalCharacterWorkspace,
+} from "@/application/persistence/cloudSnapshot"
 import { GoogleDriveDialog } from "@/features/account/GoogleDriveDialog"
 import { useGoogleAccount, type GoogleAccount } from "@/features/account/useGoogleAccount"
 import { characterDisplayName } from "@/features/character/characterDisplayName"
@@ -108,6 +112,7 @@ type WorkspaceTab = "main" | "build" | "breakdown" | "rotations" | "simulation" 
 export default function App() {
   const [workspaceRevision, setWorkspaceRevision] = useState(0)
   const [selection, setSelection] = useState(() => initialiseCharacterWorkspaces(loadSelectedPath()))
+  const [viewedCharacterId, setViewedCharacterId] = useState(selection.activeId)
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("main")
 
   function reloadCharacter(pathId: PathId) {
@@ -125,9 +130,9 @@ export default function App() {
     reloadCharacter(pathId)
   })
 
-  function selectCharacter(id: string, pathId = useLoadoutStore.getState().pathId) {
+  function selectCharacter(id: string, pathId = useLoadoutStore.getState().pathId, commitOptimization = true) {
     if (id === selection.activeId) return
-    cancelGearOptimization()
+    cancelGearOptimization(commitOptimization)
     activateCharacterStorage(id)
     setSelection(current => ({ ...current, activeId: id }))
     reloadCharacter(pathId)
@@ -138,6 +143,23 @@ export default function App() {
     setSelection(current => ({ ...current, roster }))
   }
 
+  function importCharacters(data: CharacterBackup) {
+    const roster = appendLocalCharacterWorkspaces(data)
+    setSelection(current => ({ ...current, roster }))
+    setViewedCharacterId(data.roster.characters[0].id)
+  }
+
+  function removeCharacter(id: string) {
+    const roster = removeLocalCharacterWorkspace(id)
+    if (!roster) return
+    const pathId = useLoadoutStore.getState().pathId
+    const nextActiveId =
+      id === selection.activeId ? (roster.pathCharacters[pathId] ?? roster.characters[0].id) : selection.activeId
+    setSelection(current => ({ ...current, roster }))
+    if (id === viewedCharacterId) setViewedCharacterId(nextActiveId)
+    if (nextActiveId !== selection.activeId) selectCharacter(nextActiveId, pathId, false)
+  }
+
   return (
     <Workspace
       key={workspaceRevision}
@@ -145,8 +167,16 @@ export default function App() {
       storesRestored={workspaceRevision > 0}
       roster={selection.roster}
       characterId={selection.activeId}
+      viewedCharacterId={
+        selection.roster.characters.some(character => character.id === viewedCharacterId)
+          ? viewedCharacterId
+          : selection.activeId
+      }
       onRosterChange={updateRoster}
       onSelectCharacter={selectCharacter}
+      onViewCharacter={setViewedCharacterId}
+      onRemoveCharacter={removeCharacter}
+      onImportCharacters={importCharacters}
       activeTab={activeTab}
       setActiveTab={setActiveTab}
     />
@@ -158,8 +188,12 @@ function Workspace({
   storesRestored,
   roster,
   characterId,
+  viewedCharacterId,
   onRosterChange,
   onSelectCharacter,
+  onViewCharacter,
+  onRemoveCharacter,
+  onImportCharacters,
   activeTab,
   setActiveTab,
 }: {
@@ -167,8 +201,12 @@ function Workspace({
   storesRestored: boolean
   roster: CharacterRoster
   characterId: string
+  viewedCharacterId: string
   onRosterChange: (roster: CharacterRoster) => void
   onSelectCharacter: (id: string, pathId?: PathId) => void
+  onViewCharacter: (id: string) => void
+  onRemoveCharacter: (id: string) => void
+  onImportCharacters: (data: CharacterBackup) => void
   activeTab: WorkspaceTab
   setActiveTab: (tab: WorkspaceTab) => void
 }) {
@@ -270,7 +308,7 @@ function Workspace({
   const activeBuildDisplayName = activeBuild
     ? (activeBuild.isDefault ? gameText(activeBuild.name) : activeBuild.name) || t("ui.app.unnamedBuild")
     : t("ui.app.unnamedBuild")
-  const activeGear = buildGearItems(activeBuild, visibleGear)
+  const activeGear = useMemo(() => buildGearItems(activeBuild, visibleGear), [activeBuild, visibleGear])
   const activeBuildSetup = useMemo(() => resolveBuildSetup(activeBuild), [activeBuild])
   const [buildSetupOverrides, setBuildSetupOverrides] = useState<BuildSetupOverrides>(() =>
     loadBuildSetupOverrides(activeBuildSetup),
@@ -581,91 +619,89 @@ function Workspace({
     [buildSetupOverrides],
   )
 
+  const viewportEditor =
+    layoutMode === "pc" && (activeTab === "build" || activeTab === "rotations" || activeTab === "characters")
+
   return (
     <main
-      className={`page-shell layout-${layoutMode} ${layoutMode === "pc" && (activeTab === "build" || activeTab === "rotations") ? "viewport-page-shell" : ""}`}
+      className={`page-shell layout-${layoutMode} ${viewportEditor ? "viewport-page-shell" : ""}`}
       data-layout={layoutMode}
       data-display-sizing={displaySizing}
     >
       <div className="page-content">
         <header className="page-header">
-          <div className="page-header-start">
-            <h1>{t("ui.app.whereBuildsMeet")}</h1>
-            <p className="intro">{t("ui.app.buildSimulateAndOptimizeForWhereWindsMeet")}</p>
-            <section className="path-selector" aria-label={t("ui.app.combatPath")}>
-              <div className="path-selector-options">
-                {(Object.entries(typedPathDefinitions) as Array<[PathId, PathDefinition]>).map(
-                  ([value, definition]) => {
-                    const icon = pathIcons[value]
-                    return (
-                      <button
-                        className={pathId === value ? "selected" : ""}
-                        type="button"
-                        key={value}
-                        aria-pressed={pathId === value}
-                        disabled={!pathIsSelectable(definition, devMode)}
-                        onClick={() => selectPath(value)}
-                      >
-                        {icon && <img src={icon} alt="" />}
-                        <span>{gameText(definition.name)}</span>
-                        {definition.status !== "available" && (
-                          <Chip className="path-status-badge">{pathStatusLabel(definition)}</Chip>
-                        )}
-                      </button>
-                    )
-                  },
-                )}
-              </div>
-            </section>
+          <h1>{t("ui.app.whereBuildsMeet")}</h1>
+          <p className="intro">{t("ui.app.buildSimulateAndOptimizeForWhereWindsMeet")}</p>
+          <div className="page-header-controls">
+            <NoticeArea />
+            <label className="locale-selector character-selector">
+              <span>{t("ui.character.character")}</span>
+              <select value={characterId} onChange={event => onSelectCharacter(event.target.value)}>
+                {roster.characters.map(entry => (
+                  <option key={entry.id} value={entry.id}>
+                    {characterDisplayName(entry)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="locale-selector">
+              <span>{t("ui.app.language")}</span>
+              <select value={locale} onChange={event => void changeLocale(event.target.value)}>
+                {getSupportedLocales().map(supportedLocale => (
+                  <option
+                    value={supportedLocale}
+                    key={supportedLocale}
+                    disabled={!devMode && isLocaleWip(supportedLocale)}
+                  >
+                    {getLocaleDisplayName(supportedLocale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              className="account-button"
+              variant="secondary"
+              type="button"
+              disabled={account.busy || account.loadingIdentity}
+              onClick={account.email ? account.signOut : account.connect}
+            >
+              {account.email ? t("ui.account.signOut") : t("ui.account.signIn")}
+            </Button>
           </div>
-          <div className="page-header-end">
-            <div className="page-header-controls">
-              <NoticeArea />
-              <label className="locale-selector character-selector">
-                <span>{t("ui.character.character")}</span>
-                <select value={characterId} onChange={event => onSelectCharacter(event.target.value)}>
-                  {roster.characters.map(entry => (
-                    <option key={entry.id} value={entry.id}>
-                      {characterDisplayName(entry)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="locale-selector">
-                <span>{t("ui.app.language")}</span>
-                <select value={locale} onChange={event => void changeLocale(event.target.value)}>
-                  {getSupportedLocales().map(supportedLocale => (
-                    <option
-                      value={supportedLocale}
-                      key={supportedLocale}
-                      disabled={!devMode && isLocaleWip(supportedLocale)}
-                    >
-                      {getLocaleDisplayName(supportedLocale)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Button
-                className="account-button"
-                variant="secondary"
-                type="button"
-                disabled={account.busy || account.loadingIdentity}
-                onClick={account.email ? account.signOut : account.connect}
-              >
-                {account.email ? t("ui.account.signOut") : t("ui.account.signIn")}
-              </Button>
-            </div>
-            <div className="project-links">
-              <a href="https://discord.gg/UtqAw8HaXA" target="_blank" rel="noreferrer">
-                <IconBrandDiscord size="1em" aria-hidden />
-                <span>{t("ui.app.discord")}</span>
-              </a>
-              <a href="https://github.com/greydust/where-builds-meet" target="_blank" rel="noreferrer">
-                <IconBrandGithub size="1em" aria-hidden />
-                <span>{t("ui.app.github")}</span>
-              </a>
-            </div>
+          <div className="project-links">
+            <a href="https://discord.gg/UtqAw8HaXA" target="_blank" rel="noreferrer">
+              <IconBrandDiscord size="1em" aria-hidden />
+              <span>{t("ui.app.discord")}</span>
+            </a>
+            <a href="https://github.com/greydust/where-builds-meet" target="_blank" rel="noreferrer">
+              <IconBrandGithub size="1em" aria-hidden />
+              <span>{t("ui.app.github")}</span>
+            </a>
           </div>
+          <section className="path-selector" aria-label={t("ui.app.combatPath")}>
+            <div className="path-selector-options">
+              {(Object.entries(typedPathDefinitions) as Array<[PathId, PathDefinition]>).map(([value, definition]) => {
+                if (value === "mixed" && !devMode) return null
+                const icon = pathIcons[value]
+                return (
+                  <button
+                    className={pathId === value ? "selected" : ""}
+                    type="button"
+                    key={value}
+                    aria-pressed={pathId === value}
+                    disabled={!pathIsSelectable(definition, devMode)}
+                    onClick={() => selectPath(value)}
+                  >
+                    {icon && <img src={icon} alt="" />}
+                    <span>{gameText(definition.name)}</span>
+                    {definition.status !== "available" && (
+                      <Chip className="path-status-badge">{pathStatusLabel(definition)}</Chip>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </section>
         </header>
         <nav className="main-tabs" aria-label={t("ui.app.mainSections")}>
           <Tab active={activeTab === "main"} onClick={() => setActiveTab("main")}>
@@ -759,18 +795,22 @@ function Workspace({
         ) : activeTab === "breakdown" ? (
           <BreakdownTab metrics={activeResult?.metrics} pathId={pathId} />
         ) : activeTab === "characters" ? (
-          <CharacterTab
-            roster={roster}
-            characterId={characterId}
-            onRosterChange={onRosterChange}
-            onSelectCharacter={onSelectCharacter}
-            buildState={buildState}
-            rotations={rotationEntries}
-            statProfiles={characterProfiles}
-            activeBuildId={activeBuild?.id}
-            activeRotationId={selectedRotationId}
-            devMode={devMode}
-          />
+          <div className="viewport-tab-content">
+            <CharacterTab
+              roster={roster}
+              characterId={viewedCharacterId}
+              activeCharacterId={characterId}
+              onRosterChange={onRosterChange}
+              onViewCharacter={onViewCharacter}
+              onActivateCharacter={onSelectCharacter}
+              onRemoveCharacter={onRemoveCharacter}
+              onImportCharacters={onImportCharacters}
+              buildState={buildState}
+              rotations={rotationEntries}
+              statProfiles={characterProfiles}
+              devMode={devMode}
+            />
+          </div>
         ) : devMode && activeTab === "skills" ? (
           <SkillEditorTab
             weapons={settings.weapons}

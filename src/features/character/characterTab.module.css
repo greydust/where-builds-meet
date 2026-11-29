@@ -1,36 +1,4 @@
 @layer components {
-  .workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-md);
-  }
-
-  .sidebar,
-  .details {
-    display: grid;
-    min-inline-size: 0;
-    gap: var(--space-md);
-  }
-
-  .sidebar ul,
-  .collection ul {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    gap: var(--space-2xs);
-    list-style: none;
-  }
-
-  .sidebar button {
-    inline-size: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  .details > label {
-    max-inline-size: 24rem;
-  }
-
   .paths {
     min-inline-size: 0;
     margin: 0;
@@ -45,16 +13,39 @@
     }
 
     label {
-      display: flex;
-      min-block-size: 2rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: minmax(var(--space-xl), auto) 1lh;
+      align-content: start;
       align-items: center;
-      gap: var(--space-xs);
+      column-gap: var(--space-xs);
       cursor: pointer;
     }
 
+    .pathName {
+      overflow-wrap: anywhere;
+    }
+
     small {
-      display: block;
+      grid-area: 2 / 2;
+      overflow: hidden;
       color: var(--text-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .pathName {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    img,
+    svg {
+      flex: 0 0 auto;
+      inline-size: var(--space-xl);
+      block-size: var(--space-xl);
+      object-fit: contain;
     }
   }
 
@@ -62,6 +53,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: var(--space-md);
+    margin-block-start: var(--space-md);
   }
 
   .collection {
@@ -72,34 +64,31 @@
       font-size: 1rem;
     }
 
-    p,
-    small {
+    p {
+      margin: 0;
       color: var(--text-muted);
     }
 
-    p {
+    ul {
+      display: grid;
+      gap: var(--space-2xs);
       margin: 0;
-    }
-
-    li {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-xs);
-    }
-
-    li span {
-      min-inline-size: 0;
+      padding-inline-start: 0;
+      list-style: none;
       overflow-wrap: anywhere;
-    }
-
-    li small {
-      flex: 0 0 auto;
     }
   }
 
-  @media (max-width: 48em) {
-    .workspace {
-      grid-template-columns: minmax(0, 1fr);
+  .pathGroup {
+    margin-block-start: var(--space-sm);
+
+    h4 {
+      margin: 0 0 var(--space-2xs);
+      font-size: 0.875rem;
+    }
+
+    ul {
+      padding-inline-start: calc(var(--space-xl) + var(--space-xs));
     }
   }
 }

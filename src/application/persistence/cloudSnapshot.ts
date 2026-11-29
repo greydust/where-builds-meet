@@ -37,7 +37,7 @@ import {
   statOverrideStorageKey,
 } from "@/application/persistence/keys"
 import { loadPathSelectionIds } from "@/application/persistence/pathSelection"
-import { loadRotationEntries } from "@/application/persistence/rotations"
+import { loadCustomRotationEntries } from "@/application/persistence/rotations"
 import { loadSelectedPath } from "@/application/persistence/settings"
 import { loadBuildSetupOverrides } from "@/application/persistence/setupOverrides"
 import { loadSkillOverrides } from "@/application/persistence/skillOverrides"
@@ -48,6 +48,7 @@ import {
   activateCharacterStorage,
   activeCharacterStorageId,
   getPersistentItem,
+  notifyCloudDataChanged,
   setPersistentItem,
   withCharacterStorage,
 } from "@/persistentStorage"
@@ -115,7 +116,7 @@ function readWorkspace(legacy = false): WorkspaceData {
   }
   // Read old saves through the same migrations used by the editors.
   data[buildListStorageKey] = serializeBuildState(loadBuildState())
-  data[rotationListStorageKey] = serializeRotationEntries(loadRotationEntries())
+  data[rotationListStorageKey] = serializeRotationEntries(loadCustomRotationEntries())
   data[characterProfileStorageKey] = serializeCharacterProfiles(loadCharacterProfiles())
   data[buildSetupOverrideStorageKey] ??= "{}"
   data[skillStorageKey] = serializeSkillOverrides(loadSkillOverrides())
@@ -241,6 +242,26 @@ function jsonValuesMatch(left: unknown, right: unknown): boolean {
       ([key, value]) => Object.hasOwn(right, key) && jsonValuesMatch(value, (right as Record<string, unknown>)[key]),
     )
   )
+}
+
+export function hasCloudData(data: CharacterBackup) {
+  if (!jsonValuesMatch(data.roster, defaultCharacterRoster)) return true
+  const workspace = data.workspaces[defaultCharacterId]
+  return Object.entries(workspace).some(([key, raw]) => {
+    const value: unknown = JSON.parse(raw)
+    switch (key) {
+      case buildListStorageKey: {
+        const { entries, gearItems } = v.parse(buildDataSchema, value)
+        return entries.length > 0 || gearItems.length > 0
+      }
+      case skillStorageKey: {
+        const { overrides } = v.parse(skillsDataSchema, value)
+        return Object.values(overrides).some(category => Object.keys(category).length > 0)
+      }
+      default:
+        return !jsonValuesMatch(value, {}) && !jsonValuesMatch(value, [])
+    }
+  })
 }
 
 export function sameCloudData(left: CharacterBackup, right: CharacterBackup) {
@@ -402,9 +423,40 @@ export function mergeCloudData(local: CharacterBackup, drive: CharacterBackup) {
   return merged
 }
 
+export function appendLocalCharacterWorkspaces(data: CharacterBackup) {
+  const current = loadCharacterRoster() ?? defaultCharacterRoster
+  const roster = {
+    characters: [...current.characters, ...data.roster.characters],
+    pathCharacters: { ...data.roster.pathCharacters, ...current.pathCharacters },
+  }
+  const next = new Map<string, string | null>()
+  for (const { id } of data.roster.characters) {
+    for (const [key, value] of Object.entries(data.workspaces[id])) next.set(characterStorageKey(key, id), value)
+  }
+  next.set(characterRosterStorageKey, JSON.stringify(roster))
+  next.set(cloudStorageUpdatedAtKey, new Date().toISOString())
+  writeLocalCloudEntries(next)
+  notifyCloudDataChanged()
+  return roster
+}
+
+export function removeLocalCharacterWorkspace(id: string) {
+  const current = loadCharacterRoster()
+  if (!current || current.characters.length <= 1 || !current.characters.some(character => character.id === id)) return
+  const roster: CharacterRoster = {
+    characters: current.characters.filter(character => character.id !== id),
+    pathCharacters: Object.fromEntries(Object.entries(current.pathCharacters).filter(([, owner]) => owner !== id)),
+  }
+  const next = new Map<string, string | null>()
+  for (const key of [...characterBackupKeys, ...legacyCharacterKeys]) next.set(characterStorageKey(key, id), null)
+  next.set(characterRosterStorageKey, JSON.stringify(roster))
+  next.set(cloudStorageUpdatedAtKey, new Date().toISOString())
+  writeLocalCloudEntries(next)
+  notifyCloudDataChanged()
+  return roster
+}
+
 export function replaceLocalCloudData(data: CharacterBackup, updatedAt: string) {
-  const storage = window.localStorage
-  const session = window.sessionStorage
   const ids = new Set([
     defaultCharacterId,
     ...(loadCharacterRoster()?.characters.map(character => character.id) ?? []),
@@ -419,6 +471,12 @@ export function replaceLocalCloudData(data: CharacterBackup, updatedAt: string) 
   next.set(gearScopeStorageKey, null)
   next.set(characterRosterStorageKey, JSON.stringify(data.roster))
   next.set(cloudStorageUpdatedAtKey, updatedAt)
+  writeLocalCloudEntries(next)
+}
+
+function writeLocalCloudEntries(next: Map<string, string | null>) {
+  const storage = window.localStorage
+  const session = window.sessionStorage
   const previous = [...next.keys()].map(key => [key, storage.getItem(key), session.getItem(key)] as const)
   const changed: typeof previous = []
   try {
