@@ -328,6 +328,9 @@ based on the reference site has been retired.
 Dashboard affix IDs are checked against the interpreted initial affixes,
 tuning affixes, and nested attunement entries in the dated
 `local/datamine/` snapshots for tiers 91, 96, 100, 105, 110, and 115.
+Check the source version records for dashboard IDs absent from the interpreted
+pools. The tier-100 alternate weapon base affixes `10122001`–`10122006`
+and `10123001`–`10123006` appear in the normal-table variants.
 Named entries reuse established canonical keys when the source name identifies
 a single stat or attunement. The Global export uses property 476
 (`ALL_SKILL_QS_ADD`) for the helmet and chestpiece rolls at tiers 100, 105,

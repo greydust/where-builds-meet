@@ -5,6 +5,46 @@ import { parseOfficialGearExport } from "@/officialGearImport"
 import type { WeaponId } from "@/types"
 
 describe("official weapon damage affixes", () => {
+  it("imports the tier-100 Mirage Veilbright with both Max Physical Attack rolls", () => {
+    const parsed = parseOfficialGearExport(
+      {
+        wearEquipsDetailed: {
+          1: {
+            exVo: {
+              baseAttrs: { MIN_W_ATK: 75, MAX_W_ATK: 175 },
+              baseAffixes: [
+                { equipmentDetails: [10123002, 85.164, 0.94, 3, true] },
+                { equipmentDetails: [10193008, 85.164, 0.94, 3, true] },
+                { equipmentDetails: [10193011, 48.316, 0.94, 3, true] },
+                { equipmentDetails: [10193005, 53.956, 0.94, 3, true] },
+                { equipmentDetails: [10193015, 0.06956, 0.94, 3, true] },
+                { equipmentDetails: [290701, 12.8, 1, 3, true] },
+              ],
+            },
+          },
+        },
+      },
+      ["strategicSword", "heavenquakerSpear"],
+    )
+    expect(parsed.warnings).toEqual([])
+    const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, parsed.exportValue)
+    expect(merged.state.gearItems).toMatchObject([
+      {
+        definitionId: "sword",
+        level: 100,
+        rarity: "Gold",
+        baseAffix: { key: "maxPhys", value: 85.164 },
+        additionalAffixes: [
+          { key: "maxPhys", value: 85.164 },
+          { key: "maxVoidAttack", value: 48.316 },
+          { key: "momentum", value: 53.956 },
+          { key: "swordDmgBoost", value: 0.06956 },
+        ],
+        attunement: { key: "physicalPenetration", value: 12.8 },
+      },
+    ])
+  })
+
   it.each([
     {
       profile: { kongfuMain: 10306, kongfuSub: 21001, passiveSlots: [651, 652, 653, 654] },
