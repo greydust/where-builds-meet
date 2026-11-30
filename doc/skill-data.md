@@ -3068,7 +3068,9 @@ responses/follow-ups share its 武學技 attunement. Their caps are 5%/6%/7% per
 piece at gear tiers 91/96/100. The Fully Relayed preset retains the four VC rolls.
 The exact CN pool joins are retained in the export’s `wwm-attunements-cn.json`.
 Presets may omit attunements, as player gear already can; present values are validated.
-It uses 月湧方圓 / 神斷青鋒 / 浮梁一夜 / 明非通判 at T6 and 寒芒 4.
+The four Bolt presets use 月湧方圓 / 神斷青鋒 / 浮梁一夜 / Insightful Strike at T6.
+Their weapon set variants use Frostgleam or Hawkwing at four pieces.
+Bitter Seasons is available under Experimental.
 The bracer uses a full Power affix at each gear tier in place of its extra Affinity roll. With the
 currently implemented bonuses, no sheet overrides, and the ordinary progression
 profile, effective affinity reaches the 40% cap at breakthroughs 17–19. T5 adds 4.6 percentage points of Direct Affinity
