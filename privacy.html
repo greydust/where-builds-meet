@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="How Where Builds Meet handles simulator data and optional Google Drive backups."
+      content="How Where Builds Meet handles simulator data, Google Drive backups, and Discord bot submissions."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
@@ -16,9 +16,10 @@
     <header><a href="./">Where Builds Meet</a></header>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="effective-date">Effective <time datetime="2026-11-29">29 November 2026</time></p>
+      <p class="effective-date">Updated <time datetime="2026-11-30">30 November 2026</time></p>
       <p>
-        Where Builds Meet is a browser-based build and rotation simulator for Where Winds Meet, maintained by Greydust.
+        This policy explains how Where Builds Meet handles data when you use the simulator, optional Google Drive
+        backups, or the <code>/wbm</code> Discord bot.
       </p>
 
       <h2>Simulator data on your device</h2>
@@ -53,12 +54,48 @@
         >, including its Limited Use requirements.
       </p>
 
+      <h2>Discord bot data</h2>
+      <p>
+        When you submit <code>/wbm</code>, Discord gives the bot your question, your numeric Discord user ID, the
+        channel ID, and an interaction ID. The bot uses these to process your request, send a private status and a
+        direct message, prevent duplicate replies, and troubleshoot errors. The bot receives question text only through
+        <code>/wbm</code> submissions.
+      </p>
+      <p>
+        The bot sends your question and relevant public project material to the OpenAI API to check its scope and
+        generate an answer. Discord IDs stay in the bot’s delivery and logging systems. API requests use
+        <code>store: false</code>. OpenAI may keep inputs and outputs in abuse-monitoring logs for up to 30 days by
+        default, with exceptions described in its
+        <a href="https://developers.openai.com/api/docs/guides/your-data">API data controls</a>.
+      </p>
+      <p>
+        Amazon Web Services hosts the bot and its logs in Ireland. The private transcript log records submitted
+        questions, any generated answers or rejections, the Discord IDs listed above, timestamps, and delivery outcomes.
+        The log has a 14-day retention setting. AWS can take longer to finish deleting expired entries. The bot clears
+        question and answer text from its job queue when processing ends and keeps delivery and deduplication records,
+        including the direct-message channel ID when available, for seven days after completion. Pending transcript
+        uploads can remain on the host for up to 14 days. Server logs also record interaction IDs and operational events
+        such as errors. Discord handles the resulting direct messages under its
+        <a href="https://discord.com/privacy">Privacy Policy</a>.
+      </p>
+
       <h2>Control and delete your data</h2>
       <p>
-        You can remove the local copy by clearing this site’s data in your browser. Signing out ends the app session and
-        leaves both copies in place. To remove the Drive backup, open Google Drive settings, choose Manage apps, and
-        delete the hidden app data for Where Builds Meet. You can revoke the app’s access from your
+        You can remove the local simulator copy by clearing this site’s data in your browser. Signing out ends the app
+        session and leaves both copies in place. To remove the Drive backup, open Google Drive settings, choose Manage
+        apps, and delete the hidden app data for Where Builds Meet. You can revoke the app’s access from your
         <a href="https://myaccount.google.com/connections">Google Account connections</a>.
+      </p>
+      <p>
+        To request access to, correction of, or deletion of data held by the bot, contact the maintainer, Greydust, by
+        direct message through the <a href="https://discord.gg/UtqAw8HaXA">Where Builds Meet Discord community</a>. If
+        you cannot reach the maintainer there, ask for a private contact method through the
+        <a href="https://github.com/greydust/where-builds-meet/issues">project’s GitHub issues</a>. Keep your Discord
+        user ID, question text, and account details out of public posts.
+      </p>
+      <p>
+        Individual CloudWatch transcript entries are removed through the retention policy. Earlier deletion in
+        CloudWatch applies to the entire shared log stream.
       </p>
 
       <h2>Hosting and contact</h2>
