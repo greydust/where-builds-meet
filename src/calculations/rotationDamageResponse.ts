@@ -104,7 +104,7 @@ export class RotationDamageResponse {
         context.stats,
         [{ stat: delta, effectiveStat: effectiveDelta }],
         context.enemy.judgementResistance,
-        context.weapons,
+        context.attributeWeapons ?? context.weapons,
       )
       const next = resolveActionStatContext({ ...context, stats, derivedStats: stats })
       // Rate changes must leave all damage inputs unchanged, including formula/conversion effects.
@@ -238,6 +238,7 @@ export class RotationDamageResponse {
       const rateKey = JSON.stringify([
         rateResponse.key,
         context.stats,
+        context.attributeWeapons,
         context.effects.filter(effect => effect.stat || effect.effectiveStat),
         collectUnconditionalStatEffects(context.unconditionalDamageEffects),
       ])
@@ -275,7 +276,7 @@ export class RotationDamageResponse {
       const rawWeights = { [rawMinimum]: 1, [rawMaximum]: -1 }
       this.range(rawWeights, firstClamped ? gap : -Infinity, firstClamped ? Infinity : gap)
       let secondClamped = false
-      const primary = mainAttributeForWeapons(resolved.weapons) === channel
+      const primary = mainAttributeForWeapons(resolved.attributeWeapons ?? resolved.weapons) === channel
       if (primary) {
         const voidMin = resolved.stats.minVoidAttack + (bonuses.minVoidAttack ?? 0)
         const voidMax = resolved.stats.maxVoidAttack + (bonuses.maxVoidAttack ?? 0)

@@ -272,7 +272,7 @@ stats unchanged. Food's `+120 / +240` on ordinary physical attack `2000 / 1900`
 produces effective attack `2120 / 2140`. Additive effective inputs are retained
 on each stat snapshot so subsequent stages recompute from the unnormalized inputs.
 
-Void/Formless Attack is folded into the equipped path's primary attribute after
+For each action, Void/Formless Attack is folded into the active martial art's primary attribute after
 that attribute's first minimum/maximum normalization:
 
 ```text
@@ -296,6 +296,9 @@ Unfettered Rope Dart, Heavenwill Gauntlets, Skygrasp Rope Dart, Infernal
 Twinblades, Mortal Rope Dart, Skystrike Gauntlets, and Riven Twinblades use
 Bamboocut. The primary attribute receives
 the action's attribute bonus, the 1.5 path multiplier, and Formless Penetration.
+Pairs with different attributes use the active martial art at the action's timestamp.
+Action snapshots use this attribute for both Min and Max Void Attack. The character
+sheet retains its equipped-pair summary.
 Void/Formless Attack is therefore Stonesplit for Strength and Might, Bellstrike
 for Splendor, Umbra, and Bolt, Silkbind for Jade and Deluge, and Bamboocut for Dust,
 Kite, Wind, and Draught.

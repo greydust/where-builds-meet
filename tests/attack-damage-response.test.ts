@@ -86,6 +86,67 @@ function bundle(): RotationSimulationBundle {
     },
   }
 }
+it("routes Void Attack, the flat attribute bonus, and Formless Penetration after each weapon swap", () => {
+  const input = bundle()
+  input.weapons = ["namelessSword", "vernalUmbrella"]
+  input.timeline.weapons = input.weapons
+  input.stats = {
+    ...stats,
+    minBamboocut: 0,
+    maxBamboocut: 0,
+    minVoidAttack: 40,
+    maxVoidAttack: 100,
+    formlessPenetration: 20,
+  }
+  const action = { type: "damage", time: 0, attrCoef: 1, attrBonus: 25 }
+  input.timeline.skills = {
+    Sword: {
+      name: "Sword",
+      castTime: 1,
+      tags: ["MartialArts"],
+      martialArt: "namelessSword",
+      weapon: "Sword",
+      action: [action],
+    },
+    Umbrella: {
+      name: "Umbrella",
+      castTime: 1,
+      tags: ["MartialArts"],
+      martialArt: "vernalUmbrella",
+      weapon: "Umbrella",
+      action: [action],
+    },
+  }
+  input.timeline.rotation.steps = [
+    { type: "skill", skill: "Sword" },
+    { type: "skill", skill: "Umbrella" },
+    { type: "skill", skill: "Sword" },
+  ]
+  const baseline = calculateRotationBaseline(input)
+  for (const [index, weapon] of [input.weapons[0], input.weapons[1], input.weapons[0]].entries()) {
+    const expected = calculateDamageBreakdown(action, {
+      ...context(),
+      stats: input.stats,
+      derivedStats: calculateDerivedStats(input.stats, 0, {}, [weapon]),
+      weapons: [weapon],
+      skillTags: ["MartialArts"],
+    })
+    const actual = baseline.actionBreakdowns[`rotation-${index}:0`]
+    expect(actual.bellstrike).toBeCloseTo(expected.bellstrike, 10)
+    expect(actual.silkbind).toBeCloseTo(expected.silkbind, 10)
+    expect(actual.total).toBeGreaterThan(0)
+  }
+
+  const variant = { label: "Max Void", stats: { ...input.stats, maxVoidAttack: 120 } }
+  const fast = calculateRotationComparisons({ ...input, statPriority: [variant] }, baseline)
+  const full = calculateRotationComparisons(
+    { ...input, statPriority: [{ ...variant, timeline: input.timeline }] },
+    baseline,
+  )
+  expect(fast.statPriority[0].dpsDifference).toBeGreaterThan(0)
+  expect(fast.statPriority[0].dpsDifference).toBeCloseTo(full.statPriority[0].dpsDifference, 10)
+})
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("prepared damage responses", () => {

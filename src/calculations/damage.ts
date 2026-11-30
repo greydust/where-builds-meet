@@ -142,6 +142,7 @@ export type DamageContext = {
   attunement: AttunementStats
   skillTags: string[]
   weapons: WeaponId[]
+  attributeWeapons?: WeaponId[]
   buffs: string[]
   enemy: EnemyProfile
   healingTarget?: { healingPenetrationDivisor?: number; typeBonusDivisor?: number }
@@ -410,7 +411,7 @@ function calculateDamageBreakdownInternal(
   let attributeCoefficient = effectValue(action.attrCoef)
   let physicalBonus = numberValue(action.phyBonus)
   let attributeBonus = numberValue(action.attrBonus)
-  const path = mainAttributeForWeapons(weapons)
+  const path = mainAttributeForWeapons(context.attributeWeapons ?? weapons)
   const effectFieldAggregationStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const accumulatorStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const unconditional = context.unconditionalDamageEffects ?? {}
@@ -1158,6 +1159,7 @@ export function createPreparedDamageCalculator() {
       keyFor(resolved.attunement),
       keyFor(resolved.enemy),
       keyFor(resolved.weapons),
+      resolved.attributeWeapons ? keyFor(resolved.attributeWeapons) : undefined,
       keyFor(resolved.skillTags),
       resolved.unconditionalDamageEffects ? keyFor(resolved.unconditionalDamageEffects) : undefined,
       resolved.distance,

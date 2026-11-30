@@ -39,7 +39,8 @@ export function resolveActionStatContext(context: DamageContext): DamageContext 
     if (import.meta.env.DEV) finishCalculationPhase("damageStatResolution", started)
     return context
   }
-  const key = JSON.stringify([context.enemy.judgementResistance, context.weapons, effects.key, fixed.key])
+  const attributeWeapons = context.attributeWeapons ?? context.weapons
+  const key = JSON.stringify([context.enemy.judgementResistance, attributeWeapons, effects.key, fixed.key])
   let states = cache.get(context.stats)
   if (!states) {
     states = new Map()
@@ -52,7 +53,7 @@ export function resolveActionStatContext(context: DamageContext): DamageContext 
       context.stats,
       [...effects.contributions, ...fixed.contributions],
       context.enemy.judgementResistance,
-      context.weapons,
+      attributeWeapons,
     )
     states.set(key, cached)
     if (import.meta.env.DEV) finishCalculationPhase("damageStatPipeline", pipelineStarted)
