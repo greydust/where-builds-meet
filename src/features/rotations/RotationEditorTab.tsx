@@ -2588,10 +2588,15 @@ export function RotationEditorTab({
                                 </span>
                               ) : (
                                 <span className="rotation-skill-select-wrap">
-                                  <RotationSkillName
-                                    skill={isManualEvent ? undefined : skill}
-                                    fallback={isManualEvent ? rotationEventDisplayName(step.event) : (stepSkill ?? "")}
-                                  />
+                                  <span className="rotation-skill-select-display" aria-hidden="true">
+                                    <RotationSkillName
+                                      skill={isManualEvent ? undefined : skill}
+                                      fallback={
+                                        isManualEvent ? rotationEventDisplayName(step.event) : (stepSkill ?? "")
+                                      }
+                                    />
+                                    <IconChevronDown size="1em" />
+                                  </span>
                                   <select
                                     className="rotation-skill-select"
                                     data-rotation-step-index={row.rotationIndex}
