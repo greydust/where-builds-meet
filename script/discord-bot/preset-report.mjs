@@ -9,6 +9,20 @@ const compact = value => words(value).replaceAll(" ", "")
 const validNames = values =>
   Array.isArray(values) && values.length <= 5 && values.every(value => typeof value === "string" && value.length <= 100)
 
+export const reportKinds = [
+  "gear_list",
+  "gear_summary",
+  "gear_tunes",
+  "affix_counts",
+  "affix_values",
+  "affix_reason",
+  "dps",
+  "dps_rank",
+]
+export const asksAboutPvP = question =>
+  /\b(?:pvp|gvg|guild\s+(?:wars?|vs\.?\s+guild)|duel(?:s|ing)?|arena)\b/i.test(question)
+export const asksAboutPvE = question => /\b(?:pve|dummy|boss(?:es)?|raid(?:s)?)\b/i.test(question)
+
 const slots = {
   leftWeapon: "left weapon",
   rightWeapon: "right weapon",
@@ -118,7 +132,181 @@ function renderAffixes(data, builds, tier, showSlots, scope) {
   }
 }
 
+function gearAffixSummary(equipment) {
+  const counts = new Map()
+  for (const { base, rolls } of equipment) {
+    for (const label of [base, ...rolls].filter(Boolean)) counts.set(label, (counts.get(label) ?? 0) + 1)
+  }
+  const labels = [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, count]) => `${count}× ${label}`)
+    .join(", ")
+  return `**Equipped affixes** — ${labels || "No affixes recorded"}`
+}
+
+function gearTunes(equipment) {
+  const grouped = new Map()
+  for (const { slot, attunement } of equipment) {
+    if (!attunement) continue
+    const equipped = grouped.get(attunement) ?? []
+    equipped.push(slot)
+    grouped.set(attunement, equipped)
+  }
+  if (!grouped.size) return ["No attunements recorded."]
+  return [...grouped].map(([tune, equipped]) => `- **${tune}** — ${equipped.join(", ")}`)
+}
+
+function renderGear(data, builds, kind) {
+  const tiers = Object.keys(builds[0].gear_by_tier)
+    .map(Number)
+    .filter(tier => builds.every(build => build.gear_by_tier[tier]?.length))
+  const tier = data.selected_gear_tier ?? Math.max(...tiers)
+  if (!tiers.includes(tier)) {
+    return { error: "No gear recorded for the requested tier across these presets.", tiers }
+  }
+  const setLabel = sets =>
+    sets
+      .filter(([, count]) => count > 0)
+      .map(([name, count]) => `${name} ×${count}`)
+      .join(", ")
+  const sections = builds.map(build => {
+    const weaponSets = setLabel(build.weapon_sets)
+    const armorSets = setLabel(build.armor_sets)
+    const sets = [
+      weaponSets && `Weapon/accessories: ${weaponSets}`,
+      armorSets && `Armor: ${armorSets}`,
+      build.bow_ring_set && `Bow ring: ${build.bow_ring_set}`,
+    ].filter(Boolean)
+    const equipment = build.gear_by_tier[tier]
+    const lines = equipment.map(({ slot, item, base, rolls, attunement }) => {
+      const details = [
+        item !== slot && item,
+        base && `Base ${base}`,
+        rolls.length && `Rolls ${rolls.join(", ")}`,
+        attunement && `Tune ${attunement}`,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+      return `- **${slot}** — ${details || item || "No gear recorded"}`
+    })
+    let rows = lines
+    switch (kind) {
+      case "gear_summary":
+        rows = [gearAffixSummary(equipment)]
+        break
+      case "gear_tunes":
+        rows = gearTunes(equipment)
+        break
+    }
+    return [
+      `**${data.path_name} · ${build.name} · gear tier ${tier}**`,
+      kind !== "gear_tunes" && sets.join(" · "),
+      ...rows,
+      `\`${build.source}\``,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  })
+  return { answer: sections.join("\n\n") }
+}
+
 const formatDps = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }).format
+const formatRoll = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format
+
+function renderAffixValues(data, builds, desiredTier) {
+  const tiers = Object.keys(builds[0].affixes_by_gear_tier)
+    .map(Number)
+    .filter(tier => builds.every(build => build.affixes_by_gear_tier[tier]))
+  const benchmarkTiers = data.benchmarks.map(run => run.gear_tier).filter(tier => tiers.includes(tier))
+  const tier = desiredTier ?? Math.max(...(benchmarkTiers.length ? benchmarkTiers : tiers))
+  if (!tiers.includes(tier) || !Object.keys(data.affix_names).length)
+    return { error: "Select a tier and named affixes with recorded gear data.", tiers }
+  const sections = builds.map(build => {
+    const gear = build.affixes_by_gear_tier[tier]
+    const lines = Object.entries(data.affix_names).map(([key, name]) => {
+      const rolls = [
+        ...Object.entries(gear.base_by_slot).filter(([, affix]) => affix.key === key),
+        ...Object.entries(gear.by_slot).flatMap(([slot, affixes]) =>
+          affixes.filter(affix => affix.key === key).map(affix => [slot, affix]),
+        ),
+      ]
+      const rule = data.affix_rules?.[key]
+      const recorded = rolls.filter(([, affix]) => Number.isFinite(affix.value))
+      const show = value => (rule?.percentage ? `${formatRoll(value * 100)}%` : formatRoll(value))
+      const values = recorded.map(([slot, affix]) => `${show(affix.value)} on ${slots[slot] ?? slot}`).join(", ")
+      let totalLabel = ""
+      if (recorded.length > 1 && recorded.length === rolls.length) {
+        const amounts = recorded.map(([, affix]) => affix.value)
+        totalLabel =
+          rule?.aggregation === "max"
+            ? ` · highest listed roll ${show(Math.max(...amounts))}`
+            : ` · ${show(amounts.reduce((sum, value) => sum + value, 0))} in recorded rolls`
+      }
+      return `- **${name}** — ${rolls.length} roll${rolls.length === 1 ? "" : "s"}${values ? ` (${values})` : ""}${totalLabel}`
+    })
+    return [`**${data.path_name} · ${build.name} · gear tier ${tier}**`, ...lines, `\`${build.source}\``].join("\n")
+  })
+  return {
+    answer: [
+      ...sections,
+      "Roll values describe the gear contribution. Rotation DPS depends on skill mix, encounter, and any rolls being replaced.",
+    ].join("\n\n"),
+  }
+}
+
+function runLabel(data, run) {
+  const settings = [`Solo Level ${run.solo_level}`, `gear tier ${run.gear_tier}`]
+  if (Number.isFinite(run.conditions.ping)) settings.push(`${run.conditions.ping} ms`)
+  return `**${data.path_name} · ${run.rotation}** (${settings.join(", ")})`
+}
+
+function renderRanking(question, data, builds, rotationId, relayed) {
+  const eligible = new Map(builds.map(build => [build.id, build]))
+  const matching = data.benchmarks
+    .filter(run => rotationId === null || run.rotation_id === rotationId)
+    .map(run =>
+      Object.assign({}, run, {
+        results: run.results.filter(result => eligible.has(result.build_id)).sort((a, b) => b.dps - a.dps),
+      }),
+    )
+    .filter(run => run.results.length)
+  if (!matching.length)
+    return { error: "No saved benchmark for the requested builds and settings.", rotations: data.rotations }
+  const latestByRotation = new Map()
+  for (const run of matching) {
+    const previous = latestByRotation.get(run.rotation_id) ?? -Infinity
+    latestByRotation.set(run.rotation_id, Math.max(previous, run.solo_level))
+  }
+  const lines = matching
+    .filter(run => run.solo_level === latestByRotation.get(run.rotation_id))
+    .map(run => {
+      const line = result => `**${result.build}** · ${formatDps(result.dps)} DPS`
+      const [leader] = run.results
+      const leaders = run.results.filter(result => result.dps === leader.dps)
+      const fullyRelayed = run.results.find(result => eligible.get(result.build_id).fully_relayed)
+      let label = relayed
+        ? `Highest saved fully relayed of ${run.results.length}`
+        : `Highest saved of ${run.results.length}`
+      if (run.results.length === 1) label = "Only saved result"
+      const ranking = [runLabel(data, run), `- ${label}: ${leaders.map(line).join(" and ")}`]
+      if (fullyRelayed && !relayed && !leaders.includes(fullyRelayed)) {
+        const relayedLeaders = run.results.filter(
+          result => eligible.get(result.build_id).fully_relayed && result.dps === fullyRelayed.dps,
+        )
+        ranking.push(`- Highest saved fully relayed: ${relayedLeaders.map(line).join(" and ")}`)
+      }
+      const missing = eligible.size - run.results.length
+      if (missing > 0) {
+        const gap = missing === 1 ? "preset lacks" : "presets lack"
+        ranking.push(`- ${missing} other eligible ${gap} a result under these settings.`)
+      }
+      return ranking.join("\n")
+    })
+  const note = asksAboutPvP(question)
+    ? "These are PvE dummy results. A PvP or GvG ranking needs results for that mode."
+    : "Each ranking covers the saved PvE builds under that rotation’s matching settings."
+  return { answer: [note, ...lines, `\`${data.benchmark_source}\``].join("\n\n") }
+}
 
 function renderDps(data, builds, rotationId, multiplePaths) {
   const runs = data.benchmarks.filter(
@@ -142,14 +330,7 @@ function renderDps(data, builds, rotationId, multiplePaths) {
       `\n**${builds[winner].name}** leads by **${formatDps(Math.abs(numbers[0] - numbers[1]))} DPS** in this run.`,
     )
   }
-  const ping = Number.isFinite(run.conditions.ping) ? `, ${run.conditions.ping} ms` : ""
-  return {
-    answer: [
-      `**${data.path_name} · ${run.rotation}** (Solo Level ${run.solo_level}, gear tier ${run.gear_tier}${ping})`,
-      lines.join("\n"),
-      `\`${data.benchmark_source}\``,
-    ].join("\n\n"),
-  }
+  return { answer: [runLabel(data, run), lines.join("\n"), `\`${data.benchmark_source}\``].join("\n\n") }
 }
 
 function explicitNumber(question, pattern, proposed) {
@@ -168,7 +349,7 @@ export async function reportPresets(question, repository, args) {
     affix_scope: affixScope = "all",
   } = args ?? {}
   if (
-    !["affix_counts", "dps", "affix_reason"].includes(kind) ||
+    !reportKinds.includes(kind) ||
     !validNames(affixes) ||
     !["all", "base", "additional", "breakdown"].includes(affixScope) ||
     !Array.isArray(targets) ||
@@ -185,18 +366,29 @@ export async function reportPresets(question, repository, args) {
     )
   )
     return { error: "Provide the requested preset paths, builds, rotation and settings." }
+  if ((kind === "dps" || kind === "dps_rank") && asksAboutPvP(question) && !asksAboutPvE(question)) {
+    return { error: "The saved dummy benchmarks cover PvE. A PvP or GvG ranking needs results for that mode." }
+  }
 
   const namedTier = explicitNumber(question, /\b(?:gear\s+)?tier[ -]+(\d+)\b/gi, null)
   const namedLevel = explicitNumber(question, /\b(?:solo(?:\s+level)?|breakthrough)[ -]+(\d+)\b/gi, null)
   const relayed = fullyRelayed === true || /\bfully[ -]relayed\b/i.test(question)
   const defaultRequested = /\bdefault\b/i.test(question)
   const usePeers = kind === "affix_counts" && !defaultRequested
+  const gearReport = kind === "gear_list" || kind === "gear_summary" || kind === "gear_tunes"
   const localQuestion = targets.length === 1 ? question : ""
   const parts = await Promise.all(
     targets.map(async target => {
       const tier = namedTier ?? (namedLevel === null ? target.gear_tier : null)
       const level = namedLevel ?? (namedTier === null ? target.solo_level : null)
-      const lookup = { path: target.path, rotation: null, gear_tier: tier, solo_level: level, affix_keys: affixes }
+      const lookup = {
+        path: target.path,
+        rotation: null,
+        gear_tier: tier,
+        solo_level: level,
+        affix_keys: gearReport ? [] : affixes,
+        include_gear: gearReport,
+      }
       const data = JSON.parse(await repository.inspect("inspect_presets", lookup))
       if (data.error)
         return kind === "affix_reason"
@@ -205,7 +397,22 @@ export async function reportPresets(question, repository, args) {
                 "This report accepts gear affixes only. For a skill in a rotation, search the rotation and skill documentation.",
             })
           : data
-      const builds = selectBuilds(localQuestion, data, target.builds, relayed, usePeers)
+      const namedBuilds = findNamed(localQuestion, data.builds)
+      const openRanking = kind === "dps_rank" && !target.builds.length && !namedBuilds.length && !defaultRequested
+      let builds = openRanking
+        ? data.builds.filter(build => !relayed || build.fully_relayed)
+        : selectBuilds(localQuestion, data, target.builds, relayed, usePeers)
+      if (kind === "affix_values" && clue && !target.builds.length && !namedBuilds.length) {
+        const values = JSON.parse(
+          await repository.inspect("inspect_presets", Object.assign({}, lookup, { affix_count_clue: clue })),
+        )
+        if (!values.error && values.affix_count_matches?.length) {
+          const matches = data.builds.filter(build => values.affix_count_matches.some(match => match.id === build.id))
+          const knownDefault = builds.find(build => matches.includes(build))
+          builds = knownDefault ? [knownDefault] : matches.length === 1 ? matches : []
+        }
+      }
+      if (gearReport && builds.length) return Object.assign({ path: data.path_id }, renderGear(data, builds, kind))
       const namedRotations = findNamed(localQuestion, data.rotations ?? [])
       if (namedRotations.length > 1 && kind !== "affix_counts") {
         return { error: "Select one rotation for this preset report.", rotations: namedRotations }
@@ -261,6 +468,17 @@ export async function reportPresets(question, repository, args) {
       }
       if (kind === "affix_counts")
         return Object.assign({ path: data.path_id }, renderAffixes(data, builds, tier, showSlots, affixScope))
+      if (kind === "affix_values")
+        return Object.assign({ path: data.path_id }, renderAffixValues(data, builds, tier ?? data.selected_gear_tier))
+      if (kind === "dps_rank") {
+        const rotationId =
+          requestedRotation === null
+            ? null
+            : data.rotations.find(({ id, name }) =>
+                [id, name].some(alias => compact(alias) === compact(requestedRotation)),
+              )?.id
+        return Object.assign({ path: data.path_id }, renderRanking(question, data, builds, rotationId, relayed))
+      }
       const rotation =
         requestedRotation === null
           ? data.default_rotation_id
@@ -277,6 +495,21 @@ export async function reportPresets(question, repository, args) {
     return { error: "Include every path named in the question exactly once.", paths: repository.namedPaths }
   }
   const answers = parts.map(part => part.answer)
+  switch (kind) {
+    case "gear_list":
+      answers.unshift("Recommended preset gear. Best-in-slot rankings depend on the comparison and settings.")
+      break
+    case "gear_summary":
+      answers.unshift(
+        "These are saved gear affixes. Effective character stats also depend on Solo Level and the rest of the setup.",
+      )
+      break
+    case "gear_tunes":
+      answers.unshift("These are the attunements recorded in the saved presets.")
+      break
+  }
+  if (kind === "dps" && asksAboutPvP(question))
+    answers.unshift("These are saved PvE results. A PvP or GvG ranking needs results for that mode.")
   if (kind === "dps" && paths.size > 1)
     answers.unshift("These are separate rotation benchmarks. Their DPS reflects each path’s own rotation and setup.")
   return { answer: answers.join("\n\n") }

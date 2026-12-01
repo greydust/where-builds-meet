@@ -15,7 +15,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js"
 
-import { commandJob, commandName, formatDm, questionLimit } from "./discord-command.mjs"
+import { answerAttachment, commandJob, commandName, formatDm, questionLimit } from "./discord-command.mjs"
 import { openQueue } from "./queue.mjs"
 import { loadBotSecrets } from "./secrets.mjs"
 import { publishTranscripts, transcriptGroup, transcriptStream } from "./transcript.mjs"
@@ -102,6 +102,7 @@ async function processJob(job) {
     }
 
     let answer = job.answer?.replace(/\n\nRepository commit: `[0-9a-f]{40}`$/, "")
+    let fullAnswer = job.answer_details ? JSON.parse(job.answer_details)?.answer : null
     if (!answer) {
       let details
       try {
@@ -115,16 +116,21 @@ async function processJob(job) {
         details = { answer: "I couldn’t complete the build lookup.", kind: "lookup_failed" }
       }
       answer = formatDm(job.question, details)
+      fullAnswer = details.answer
       queue.setAnswer(job.id, answer, details)
       failures = 0
     }
+    const file = answerAttachment(job.question, fullAnswer)
+    const message = {
+      body: { content: answer, allowed_mentions, ...(file && { attachments: [{ id: 0, filename: file.name }] }) },
+      ...(file && { files: [file] }),
+    }
     if (job.dm_message) {
-      await client.rest.patch(Routes.channelMessage(dmChannel, job.dm_message), {
-        body: { content: answer, allowed_mentions },
-      })
+      await client.rest.patch(Routes.channelMessage(dmChannel, job.dm_message), message)
     } else {
       await client.rest.post(Routes.channelMessages(dmChannel), {
-        body: { content: answer, nonce: job.id, enforce_nonce: true, allowed_mentions },
+        ...message,
+        body: { ...message.body, nonce: job.id, enforce_nonce: true },
       })
     }
     queue.finish(job.id, "delivered")
