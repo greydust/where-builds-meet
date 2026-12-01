@@ -2,6 +2,11 @@
 
 Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,220.
 
+Five Bolt Inner Way names now have site-authored translations in nine locales.
+The same wording appears in six effect descriptions and two Moonlit Expanse
+damage-group labels. This changes 117 populated cells and leaves the message
+count at 2,220.
+
 The gear search modal adds six messages with independent AI language review
 across all eleven published non-English locales. Its three option explanations
 use the same game terminology across those locales. The Chinese labels use the

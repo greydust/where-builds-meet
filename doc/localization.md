@@ -185,6 +185,11 @@ localized descriptions, including complete skill names, modifiers, states,
 resources, and attunements. The two Chinese locales use their respective scripts.
 Keep existing Japanese and Korean Bolt terms in Chinese until the official
 target-language records are available or the user requests authored translations.
+The five Bolt Inner Way names use site-authored translations in Japanese,
+Korean, Spanish, French, German, Portuguese, Vietnamese, Thai, and Russian.
+Use those names in related effect descriptions and use the same Moonlit Expanse
+wording for the Inner Way and its damage group. The two Chinese locales use their
+existing game names.
 
 Shared combat outcomes such as Abrasion are general terminology, even when a
 Bolt description mentions them. They must remain localized in every language;
