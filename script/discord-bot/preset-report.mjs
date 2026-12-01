@@ -202,7 +202,6 @@ function renderGear(data, builds, kind) {
       `**${data.path_name} · ${build.name} · gear tier ${tier}**`,
       kind !== "gear_tunes" && sets.join(" · "),
       ...rows,
-      `\`${build.source}\``,
     ]
       .filter(Boolean)
       .join("\n")

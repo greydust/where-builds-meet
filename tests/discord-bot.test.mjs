@@ -608,6 +608,7 @@ it("answers per-slot gear questions from weapon pairs in the tracked catalog", a
     expect(answers[index]).toContain(`**Left Weapon** — ${left}`)
     expect(answers[index]).toContain(`**Right Weapon** — ${right}`)
     expect(answers[index].match(/^- \*\*/gm)).toHaveLength(8)
+    expect(answers[index]).not.toContain("data/build/")
   }
   expect(answers[0]).toContain("Hawkwing ×4")
   expect(answers[0]).toContain("Base Max Physical Attack · Rolls")
