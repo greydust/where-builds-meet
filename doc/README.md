@@ -18,6 +18,8 @@ Start with [System architecture](system-architecture.md) and the documents for t
 | [DPS regression snapshots](dps-snapshots.md)        | Accepted DPS baselines, release guard, and review workflow.                                    |
 | [Dodge and deflect timing](dodge-deflect-timing.md) | Cast-time recovery values used for dodge and missed-deflect actions.                           |
 
+[UI design system](ui-design-system.md) covers the appearance palette, live component preview, and screen inventory.
+
 ## Implementation and data audits
 
 These documents describe current implementation status or deferred work. They are supporting evidence, not replacements for the core references.

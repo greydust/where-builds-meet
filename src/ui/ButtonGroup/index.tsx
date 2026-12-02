@@ -24,17 +24,12 @@ type ButtonGroupProps = {
  */
 export function ButtonGroup({ children, cellWidth, columns, className, style, ...rest }: ButtonGroupProps) {
   const groupStyle = useMemo(
-    () =>
-      ({
-        "--button-group-cell": cellWidth,
-        gridTemplateColumns: columns ? `repeat(${columns}, minmax(0, 1fr))` : undefined,
-        ...style,
-      }) as CSSProperties,
+    () => ({ "--button-group-cell": cellWidth, "--button-group-columns": columns, ...style }) as CSSProperties,
     [cellWidth, columns, style],
   )
   const groupClass = className ? `${styles.group} ${className}` : styles.group
   return (
-    <div data-button-group="" className={groupClass} style={groupStyle} {...rest}>
+    <div data-button-group="" data-columns={columns} className={groupClass} style={groupStyle} {...rest}>
       {children}
     </div>
   )

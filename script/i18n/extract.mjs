@@ -217,7 +217,12 @@ if (orphanInnerWayFiles.length)
 
 const sourceKeys = new Set()
 const untranslated = []
-const sourceFiles = await filesUnder(path.join(root, "src"), candidate => /\.(?:ts|tsx)$/.test(candidate))
+// The local UI preview is outside the production entry points.
+const uiPreview = path.join(root, "src", "dev", "uiPreview.tsx")
+const sourceFiles = await filesUnder(
+  path.join(root, "src"),
+  candidate => candidate !== uiPreview && /\.(?:ts|tsx)$/.test(candidate),
+)
 const sourceContents = await Promise.all(sourceFiles.map(async file => [file, await readFile(file, "utf8")]))
 for (const [file, source] of sourceContents) collectSourceKeys(source, file, sourceKeys, untranslated)
 

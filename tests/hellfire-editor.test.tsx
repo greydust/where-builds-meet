@@ -82,30 +82,36 @@ async function commit(input: HTMLInputElement, trigger: "enter" | "blur" = "blur
     else input.dispatchEvent(new FocusEvent("focusout", { bubbles: true }))
   })
 }
+async function pickSkillOrEvent(trigger: HTMLElement, value: string) {
+  await act(async () => trigger.click())
+  const option = document.body.querySelector<HTMLButtonElement>(`[role="option"][data-value="${value}"]`)!
+  expect(option).not.toBeNull()
+  await act(async () => option.click())
+}
+
 it.each(["Hellfire", "Blossoms"] as const)(
   "adds a timed %s event, edits signed amounts, and saves it",
   async resource => {
     await act(async () => root.render(<App />))
     await openRotationEditor()
     await click("Duplicate")
-    const selects = [...container.querySelectorAll<HTMLSelectElement>('select[aria-label="Skill or event"]')]
+    const selects = [...container.querySelectorAll<HTMLElement>('button[aria-label="Skill or event"]')]
     expect(selects.length).toBeGreaterThan(1)
     const select = selects[1]
-    const groups = [...select.querySelectorAll("optgroup")]
-    const groupLabels = groups.map(group => group.label)
+    await act(async () => select.click())
+    const listbox = document.body.querySelector<HTMLElement>('[role="listbox"][aria-label="Skill or event"]')!
+    const groups = [...listbox.querySelectorAll<HTMLElement>("fieldset")]
+    const groupLabels = groups.map(group => group.firstElementChild?.textContent ?? "")
     expect(groupLabels.slice(-2)).toEqual(["Events", "Action"])
     expect(groupLabels).toContain("Mystic")
     expect(groupLabels).toContain("General")
     for (const skillGroup of groups.slice(0, -2))
-      expect(skillGroup.querySelectorAll("option").length).toBeGreaterThan(0)
-    expect([...groups[groups.length - 1].querySelectorAll("option")].map(option => option.textContent)).toEqual([
-      "Action: Delay",
-      "Action: Switch Martial Art",
-    ])
-    await act(async () => {
-      select.value = `__event:${resource}`
-      select.dispatchEvent(new Event("change", { bubbles: true }))
-    })
+      expect(skillGroup.querySelectorAll('[role="option"]').length).toBeGreaterThan(0)
+    expect(
+      [...groups[groups.length - 1].querySelectorAll('[role="option"]')].map(option => option.textContent),
+    ).toEqual(["Action: Delay", "Action: Switch Martial Art"])
+    const targetOption = listbox.querySelector<HTMLButtonElement>(`[role="option"][data-value="__event:${resource}"]`)!
+    await act(async () => targetOption.click())
     const amount = container.querySelector<HTMLInputElement>(
       `input[aria-label="${resource} change (+ adds / - subtracts)"]`,
     )!
@@ -160,11 +166,10 @@ it("allows a Delay action in a one-skill rotation", async () => {
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
   expect(select).not.toBeNull()
+  await pickSkillOrEvent(select, "__event:Delay")
   await act(async () => {
-    select.value = "__event:Delay"
-    select.dispatchEvent(new Event("change", { bubbles: true }))
     await vi.advanceTimersByTimeAsync(200)
   })
   const bundle = dpsBundles("editorTimeline")
@@ -194,10 +199,9 @@ it("keeps a sole ordered skill when replacing it with a fixed-time event", async
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  await pickSkillOrEvent(select, "__event:Hellfire")
   await act(async () => {
-    select.value = "__event:Hellfire"
-    select.dispatchEvent(new Event("change", { bubbles: true }))
     await vi.advanceTimersByTimeAsync(200)
   })
   const bundle = dpsBundles("editorTimeline")
@@ -227,10 +231,9 @@ it("clears an action start anchor when replacing its skill with an actionless sk
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  await pickSkillOrEvent(select, "Deflect")
   await act(async () => {
-    select.value = "Deflect"
-    select.dispatchEvent(new Event("change", { bubbles: true }))
     await vi.advanceTimersByTimeAsync(200)
   })
   const bundle = dpsBundles("editorTimeline")
@@ -276,34 +279,34 @@ it("retains generated rows until the latest complete editor revision arrives", a
   })
   const rows = () => [...container.querySelectorAll(".rotation-table-row")]
   const originalRows = rows()
-  const select = container.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')!
-  const originalValue = select.value
-  const alternate = [...select.options].find(
-    option => !option.value.startsWith("__") && option.value !== originalValue,
+  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  const originalValue = select.dataset.value!
+  await act(async () => select.click())
+  const alternate = [...document.body.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(
+    option => option.dataset.value && !option.dataset.value.startsWith("__") && option.dataset.value !== originalValue,
   )!
+  const alternateValue = alternate.dataset.value!
+  await act(async () => alternate.click())
   await act(async () => {
-    select.value = alternate.value
-    select.dispatchEvent(new Event("change", { bubbles: true }))
     await vi.advanceTimersByTimeAsync(100)
   })
   expect(rows()).toEqual(originalRows)
   expect(select.isConnected).toBe(true)
-  expect(select.value).toBe(originalValue)
+  expect(select.dataset.value).toBe(originalValue)
+  await pickSkillOrEvent(select, alternateValue)
   await act(async () => {
-    select.value = alternate.value
-    select.dispatchEvent(new Event("change", { bubbles: true }))
     await vi.advanceTimersByTimeAsync(100)
   })
   expect(requests).toHaveLength(3)
   await act(async () => {
     requests[1].resolve(requests[1].result)
   })
-  expect(select.value).toBe(originalValue)
+  expect(select.dataset.value).toBe(originalValue)
   expect(rows()).toEqual(originalRows)
   await act(async () => {
     requests[2].resolve(requests[2].result)
   })
-  expect(select.value).toBe(alternate.value)
+  expect(select.dataset.value).toBe(alternateValue)
 })
 
 it.each([0, 1, 3])("preserves the neighboring row's viewport position when deleting item %i", async deletePosition => {

@@ -1,5 +1,5 @@
 import { IconAlertTriangle, IconArrowUp, IconCopy, IconEdit, IconTrash } from "@tabler/icons-react"
-import { useEffect, useMemo, type ReactNode } from "react"
+import { useEffect, useMemo, type MouseEvent, type ReactNode } from "react"
 
 import { attunementData, gearBaseStats, gearData, type GearItem, type GearSlot } from "@/gear"
 import { gameText, t } from "@/i18n"
@@ -246,14 +246,30 @@ export function EquippedGearCard(props: {
   suggestion?: PresentedItemSuggestion
   onSelect: () => void
 }) {
+  const handleCardClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (props.disabled) return
+    if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea")) return
+    const selection = window.getSelection()
+    if (selection && !selection.isCollapsed && selection.toString().length > 0) return
+    props.onSelect()
+  }
+
   return (
-    <button
-      className={`gear-card gear-card--select ${props.selected ? "gear-card--selected" : ""}`}
-      type="button"
-      data-testid={`equipped-${props.slot}`}
-      disabled={props.disabled}
-      onClick={props.onSelect}
+    // Keyboard and ARIA semantics live on the stretched trigger button below; this container
+    // only delegates non-selection pointer clicks so users can highlight text on the card.
+    <div
+      role="presentation"
+      className={`gear-card gear-card--select ${props.selected ? "gear-card--selected" : ""} ${props.disabled ? "gear-card--disabled" : ""}`}
+      onClick={handleCardClick}
     >
+      <button
+        className="gear-card-select-trigger"
+        type="button"
+        data-testid={`equipped-${props.slot}`}
+        aria-label={props.name ? `${props.slotLabel}: ${props.name}` : props.slotLabel}
+        disabled={props.disabled}
+        onClick={props.onSelect}
+      />
       <GearCard
         item={props.item}
         name={props.name}
@@ -261,7 +277,7 @@ export function EquippedGearCard(props: {
         compact
         suggestion={props.suggestion}
       />
-    </button>
+    </div>
   )
 }
 

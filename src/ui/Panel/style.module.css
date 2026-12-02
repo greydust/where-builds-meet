@@ -4,7 +4,7 @@
     padding: var(--space-md);
     border: 1px solid var(--border);
     border-radius: var(--radius-3xl);
-    background: oklch(from var(--surface) l c h / 92%);
+    background: var(--surface);
     box-shadow: 0 var(--desktop-size-0-75, 12px) var(--desktop-size-2, 30px) var(--shadow-color);
   }
 

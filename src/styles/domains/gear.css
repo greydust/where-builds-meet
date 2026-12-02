@@ -1,14 +1,22 @@
 @layer components {
   .build-manager-panel {
+    container-name: build-manager;
+    container-type: inline-size;
     min-block-size: 0;
+    border: 0;
+    border-radius: 0;
     padding: 0;
-    overflow: hidden;
+    background: transparent;
+    overflow: visible;
+    box-shadow: none;
   }
 
   .build-manager-layout {
     display: grid;
     grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
-    min-block-size: var(--desktop-size-40-75, 650px);
+    align-items: stretch;
+    gap: var(--space-md);
+    min-block-size: 32rem;
   }
 
   .viewport-page-shell .build-manager-layout {
@@ -16,11 +24,24 @@
   }
 
   .build-list {
+    position: sticky;
+    inset-block-start: var(--space-md);
+    align-self: start;
     display: flex;
     min-block-size: 0;
+    max-block-size: calc(100dvh - 2rem);
     flex-direction: column;
-    border-inline-end: 1px solid var(--border);
-    background: oklch(from var(--surface-alt) l c h / 0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .viewport-page-shell .build-list {
+    position: static;
+    align-self: stretch;
+    max-block-size: none;
+    overflow: hidden;
   }
 
   .build-list-heading {
@@ -40,7 +61,7 @@
   }
 
   .build-list-entries {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-block-size: 0;
     overflow-y: auto;
   }
@@ -53,12 +74,16 @@
     justify-content: flex-start;
     gap: var(--desktop-space-0-5, 7px);
     border: 0;
+    border-radius: 0;
     border-block-end: 1px solid var(--border-muted);
     padding: var(--desktop-space-0-5, 9px) var(--desktop-space-0-75, 13px);
     background: transparent;
     color: var(--text-muted);
     font-weight: 650;
     text-align: start;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .build-list-create:hover {
@@ -78,14 +103,17 @@
       var(--desktop-space-0-75, 13px);
     color: var(--text);
     cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      box-shadow var(--transition-fast);
   }
 
   .build-list-item:hover {
-    background: color-mix(in oklab, var(--primary-soft) 50%, transparent);
+    background: color-mix(in oklab, var(--path-accent-soft) 50%, transparent);
   }
 
   .build-list-item.editing {
-    background: var(--primary-soft);
+    background: var(--path-accent-soft);
   }
 
   .build-list-item.incompatible {
@@ -135,7 +163,7 @@
 
   .active-build-icon {
     margin-inline-end: var(--desktop-space-0-25, 6px);
-    color: var(--primary);
+    color: var(--path-accent);
     font-style: normal;
   }
 
@@ -175,9 +203,13 @@
   }
 
   .build-transfer-actions {
-    margin-block-start: auto;
+    margin-block-start: 0;
     border-block-start: 1px solid var(--border);
     padding: var(--desktop-space-0-5, 10px);
+  }
+
+  .viewport-page-shell .build-transfer-actions {
+    margin-block-start: auto;
   }
 
   .build-transfer-actions > div {
@@ -206,9 +238,23 @@
   }
 
   .build-editor-content {
+    container-name: build-editor;
+    container-type: inline-size;
     min-inline-size: 0;
-    padding: var(--desktop-space-1, 20px);
-    padding-block-start: 0;
+    padding: 0 0 var(--space-xs) var(--space-md);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .build-editor-content [data-panel]:not(.gear-editor-panel) {
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) 1.25rem;
+    box-shadow: none;
+  }
+
+  .build-editor-content [data-panel-heading] h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
   .build-detail-heading {
@@ -216,16 +262,17 @@
     inset-block-start: 0;
     z-index: 2;
     display: flex;
-    padding-block: var(--space-xs);
-    background: var(--surface);
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--desktop-space-1, 16px);
-    margin-block-end: var(--desktop-space-1, 18px);
+    gap: var(--space-md);
+    margin-block-end: var(--space-md);
+    padding-block: var(--space-xs) var(--space-sm);
+    border-block-end: 1px solid var(--border);
+    background: var(--bg);
   }
 
   .build-detail-heading h3 {
-    margin: var(--desktop-space-0-125, 3px) 0 0;
+    margin: 0;
     font-size: var(--desktop-font-1-375, 1.35rem);
   }
 
@@ -249,6 +296,7 @@
    */
   .build-detail-dps {
     font-size: var(--desktop-font-0-875, 0.85rem);
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -278,6 +326,7 @@
 
   .build-detail-dps-tooltip .build-detail-dps-row > strong {
     color: var(--text);
+    font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
@@ -303,14 +352,19 @@
     display: block;
     min-inline-size: 0;
     inline-size: min(100%, var(--desktop-size-26-25, 420px));
-    margin-block-start: var(--desktop-space-0-25, 4px);
-    border: 1px solid var(--primary);
+    margin-block-start: 0;
+    border: 1px solid var(--path-accent);
     border-radius: var(--radius-xs);
     padding: var(--desktop-space-0-25, 6px) var(--desktop-space-0-5, 8px);
     background: var(--surface-alt);
     color: var(--text);
     font: inherit;
     font-size: var(--desktop-font-1-25, 1.3rem);
+  }
+
+  .build-name-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .build-page {
@@ -320,16 +374,19 @@
 
   .build-overview-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 24rem);
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 25.5rem);
     align-items: start;
-    gap: var(--desktop-space-0-5, 10px);
+    gap: var(--space-sm);
   }
 
   .build-management-grid {
+    container-type: inline-size;
+    grid-column: 1;
+    grid-row: 1;
     display: grid;
     min-inline-size: 0;
     align-content: start;
-    gap: var(--desktop-space-0-5, 10px);
+    gap: var(--space-sm);
   }
 
   .build-management-grid [data-panel] {
@@ -337,14 +394,17 @@
   }
 
   .build-setup-column {
+    grid-column: 2;
+    grid-row: 1;
     display: grid;
     align-content: start;
-    gap: var(--desktop-space-0-5, 10px);
+    gap: var(--space-sm);
     min-inline-size: 0;
   }
 
   .build-setup-column [data-panel] {
     margin-block-end: 0;
+    padding: var(--space-md);
   }
 
   .build-setup-panel {
@@ -352,8 +412,8 @@
   }
 
   .build-setup-panel .setup-option-list button:disabled.selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
     color: var(--text);
     opacity: 0.72;
   }
@@ -411,6 +471,7 @@
   .build-affix-summary-list strong {
     flex: 0 0 auto;
     color: var(--text);
+    font-variant-numeric: tabular-nums;
   }
 
   .build-affix-summary-empty {
@@ -422,7 +483,7 @@
   .gear-card-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--desktop-space-0-5, 10px);
+    gap: var(--space-sm);
   }
 
   .gear-card {
@@ -433,7 +494,7 @@
     flex-direction: column;
     padding: var(--space-sm);
     border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-md);
     background: var(--surface-alt);
     color: var(--text);
   }
@@ -444,35 +505,61 @@
     cursor: pointer;
     font: inherit;
     text-align: start;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
   }
 
-  .gear-card--select:hover,
+  .gear-card--select:hover:not(.gear-card--disabled),
   .gear-card--selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
   }
 
-  .gear-card--select:disabled {
-    cursor: default;
-    opacity: 1;
+  @media (hover: hover) {
+    .gear-card--select:hover {
+      box-shadow: inset 0 0 0 100vmax oklch(from var(--text) l c h / 0.045);
+    }
   }
 
-  .gear-card--select:disabled:hover {
-    border-color: var(--border);
-    background: var(--surface-alt);
+  .gear-card--select:has(.gear-card-select-trigger:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .gear-card--disabled {
+    cursor: auto;
+  }
+
+  .gear-card-select-trigger {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: inherit;
+  }
+
+  .gear-card-select-trigger:focus-visible {
+    outline: none;
   }
 
   .gear-card--equipped {
-    border-color: var(--primary);
-    box-shadow: inset 0 0 0 1px oklch(from var(--primary) l c h / 0.25);
+    border-color: var(--path-accent);
+    box-shadow: inset 0 0 0 1px oklch(from var(--path-accent) l c h / 0.25);
   }
 
   .gear-card-body {
+    position: relative;
+    z-index: 1;
     display: flex;
     min-inline-size: 0;
     flex: 1;
     flex-direction: column;
     gap: var(--space-2xs);
+    user-select: text;
   }
 
   .gear-card-topline {
@@ -494,7 +581,7 @@
   }
 
   .gear-slot-name {
-    color: var(--primary);
+    color: var(--path-accent);
     font-weight: 750;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -520,6 +607,7 @@
   .gear-base-stat strong {
     flex: 0 0 auto;
     color: var(--text);
+    font-variant-numeric: tabular-nums;
   }
 
   .gear-empty {
@@ -565,6 +653,7 @@
   .gear-attribute strong {
     flex: 0 0 auto;
     color: var(--text);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The attunement row is a separate kind of stat from the affixes above it, and it says so
@@ -607,7 +696,7 @@
   }
 
   .gear-card-status > span {
-    color: var(--primary);
+    color: var(--path-accent);
     font-weight: 750;
     text-transform: uppercase;
   }
@@ -633,23 +722,27 @@
     min-block-size: 16.25rem;
     place-content: center;
     gap: var(--space-2xs);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
     background: var(--surface-alt);
     color: var(--text-muted);
     cursor: pointer;
     font: inherit;
     text-align: center;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .add-gear-card:hover {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
     color: var(--text);
   }
 
   .add-gear-card span {
-    color: var(--primary);
+    color: var(--path-accent);
     font-size: 2.375rem;
     font-weight: 300;
     line-height: 1;
@@ -687,27 +780,33 @@
   .gear-relayed-toggle input {
     inline-size: var(--desktop-size-1, 15px);
     block-size: var(--desktop-size-1, 15px);
-    accent-color: var(--primary);
+    accent-color: var(--path-accent);
   }
 
   .gear-relayed-indicator {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
     flex-shrink: 0;
     margin-inline-start: auto;
+    padding: var(--space-3xs);
+    border-radius: var(--radius-2xs);
     color: var(--primary);
+    cursor: help;
     font-size: 1.125rem;
     font-weight: 800;
     line-height: 1;
     text-shadow: 0 0 var(--desktop-size-0-5, 8px) oklch(from var(--primary) l c h / 0.45);
+    transition: background-color var(--transition-fast);
+  }
+
+  .gear-relayed-indicator:hover {
+    background: var(--primary-soft);
   }
 
   .gear-card-usage + .gear-relayed-indicator {
     margin-inline-start: 0;
-  }
-
-  /* The badge is decorative on a card whose whole surface is the control, so it must not
-     intercept the click that opens the slot. */
-  .gear-card--select .gear-relayed-indicator {
-    pointer-events: none;
   }
 
   .gear-editor-sections {
@@ -723,12 +822,14 @@
 
   .gear-value-editor {
     display: grid;
+    align-items: start;
     grid-template-columns: minmax(0, 1fr) var(--desktop-size-9-5, 150px);
     gap: var(--desktop-space-0-5, 9px);
   }
 
   .gear-value-editor label {
     display: grid;
+    align-content: start;
     gap: var(--desktop-space-0-25, 5px);
     color: var(--text-muted);
     font-weight: 700;
@@ -744,12 +845,14 @@
     background: var(--surface-alt);
     color: var(--text);
     font: inherit;
+    font-variant-numeric: tabular-nums;
   }
 
   .gear-value-editor select:focus-visible,
   .gear-value-editor input:focus-visible {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-soft);
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .gear-value-input > span:last-child {
@@ -778,87 +881,142 @@
   /* Gear OCR */
   .gear-ocr-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(var(--desktop-size-20, 320px), 0.8fr);
-    gap: var(--desktop-space-1, 16px);
-    margin-block-start: var(--desktop-space-1, 18px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+    gap: var(--space-md);
+    margin-block-start: var(--space-md);
   }
 
   .gear-ocr-dropzone {
     display: grid;
-    min-block-size: var(--desktop-size-22-5, 360px);
+    min-block-size: 22rem;
     place-items: center;
     align-content: center;
-    gap: var(--desktop-space-1, 16px);
-    border: 2px dashed var(--border);
-    border-radius: var(--radius-xl);
-    padding: var(--desktop-space-1, 18px);
-    background: var(--surface-sunken);
+    gap: var(--space-md);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    background: var(--surface-alt);
     text-align: center;
     transition:
-      border-color var(--transition-normal),
-      background-color var(--transition-normal);
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .gear-ocr-dropzone:hover {
+    border-color: var(--path-accent-border);
   }
 
   .gear-ocr-dropzone.dragging {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
   }
 
   .gear-ocr-dropzone > img {
     display: block;
     max-inline-size: 100%;
-    max-block-size: var(--desktop-size-27, 430px);
-    border-radius: var(--radius-sm);
+    max-block-size: 24rem;
+    border-radius: var(--radius-md);
     object-fit: contain;
   }
 
-  .gear-ocr-dropzone > div {
+  .gear-ocr-drop-empty {
     display: grid;
-    gap: var(--desktop-space-0-25, 6px);
+    justify-items: center;
+    gap: var(--space-xs);
+    max-inline-size: 20rem;
   }
 
-  .gear-ocr-dropzone > div span {
+  .gear-ocr-drop-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: var(--space-2xs);
+    border: 1px solid var(--path-accent-border);
+    border-radius: var(--radius-pill);
+    background: var(--path-accent-soft);
+    color: var(--path-accent);
+  }
+
+  .gear-ocr-drop-empty strong {
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .gear-ocr-drop-empty span {
     color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
 
   .gear-ocr-example {
     display: grid;
     align-content: start;
-    gap: var(--desktop-space-0-5, 8px);
+    gap: var(--space-sm);
     margin: 0;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    padding: var(--space-sm);
+    background: var(--surface-sunken);
   }
 
   .gear-ocr-example img {
     display: block;
     inline-size: 100%;
-    max-block-size: var(--desktop-size-27, 430px);
+    max-block-size: 24rem;
     border-radius: var(--radius-md);
     object-fit: contain;
   }
 
   .gear-ocr-example figcaption {
+    padding-inline: var(--space-2xs);
     color: var(--text-muted);
-    line-height: 1.45;
+    font-size: 0.75rem;
+    line-height: 1.5;
   }
 
   .gear-ocr-progress {
     display: grid;
-    gap: var(--desktop-space-0-5, 7px);
-    margin-block-start: var(--desktop-space-1, 16px);
+    gap: var(--space-xs);
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--border-muted);
   }
 
   .gear-ocr-progress > div {
     display: flex;
     justify-content: space-between;
-    gap: var(--desktop-space-0-75, 12px);
+    gap: var(--space-sm);
     color: var(--text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     text-transform: capitalize;
   }
 
   .gear-ocr-progress progress {
     inline-size: 100%;
-    block-size: var(--desktop-size-0-75, 12px);
-    accent-color: var(--primary);
+    block-size: 0.5rem;
+    appearance: none;
+    border: 0;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--surface-sunken);
+    accent-color: var(--path-accent);
+  }
+
+  .gear-ocr-progress progress::-webkit-progress-bar {
+    background: var(--surface-sunken);
+    border-radius: var(--radius-pill);
+  }
+
+  .gear-ocr-progress progress::-webkit-progress-value {
+    background: var(--path-accent);
+    border-radius: var(--radius-pill);
+  }
+
+  .gear-ocr-progress progress::-moz-progress-bar {
+    background: var(--path-accent);
+    border-radius: var(--radius-pill);
   }
 
   .gear-ocr-error {
@@ -890,10 +1048,16 @@
     font: inherit;
   }
 
+  .inner-way-row select {
+    block-size: 2.375rem;
+    padding-block: var(--space-2xs);
+  }
+
   .inner-way-row select:focus-visible,
   .attunement-input-wrap input:focus-visible {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-soft);
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .attunement-field {
@@ -927,6 +1091,7 @@
 
   .attunement-input-wrap input {
     padding-inline-end: var(--desktop-space-1-5, 22px);
+    font-variant-numeric: tabular-nums;
     text-align: end;
     appearance: textfield;
   }
@@ -934,6 +1099,7 @@
   .attunement-field .inline-derived-value {
     position: relative;
     padding-inline: 0 var(--desktop-space-1-5, var(--space-lg));
+    font-variant-numeric: tabular-nums;
     text-align: end;
   }
 
@@ -963,35 +1129,43 @@
     border-block-start: 1px solid var(--border);
   }
 
-  /* Gear Responsive Breakpoints */
-  @media (max-width: 115em) {
+  /* Gear Responsive & Zoom-Safe Container Breakpoints */
+  @container (inline-size < 64rem) {
     .gear-card-grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     }
   }
 
-  @media (max-width: 80em) {
+  @container build-editor (inline-size < 74rem) {
     .build-overview-grid {
       grid-template-columns: 1fr;
     }
+
+    .build-setup-column {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .build-management-grid {
+      grid-column: 1;
+      grid-row: 2;
+    }
   }
 
-  @media (max-width: 43.75em) {
+  @container build-manager (inline-size < 56rem) {
     .build-manager-layout {
       grid-template-columns: 1fr;
     }
 
     .build-list {
-      block-size: var(--desktop-size-16-25, 260px);
-      max-block-size: var(--desktop-size-16-25, 260px);
-      overflow: hidden;
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--border);
+      position: static;
+      block-size: auto;
+      max-block-size: none;
     }
 
     .build-editor-content {
-      padding: var(--desktop-space-0-75, 14px);
-      padding-block-start: 0;
+      padding: 0 0 var(--space-sm);
+      border-inline-start: 0;
     }
 
     .build-detail-heading {
@@ -1008,16 +1182,16 @@
     }
 
     .viewport-page-shell .build-manager-layout {
-      grid-template-rows: var(--desktop-size-11-25, 180px) minmax(0, 1fr);
+      grid-template-rows: 11.25rem minmax(0, 1fr);
     }
 
     .viewport-page-shell .build-list {
-      block-size: var(--desktop-size-11-25, 180px);
-      max-block-size: var(--desktop-size-11-25, 180px);
+      block-size: 11.25rem;
+      max-block-size: 11.25rem;
     }
   }
 
-  @media (max-width: 37.5em) {
+  @container build-editor (inline-size < 36rem) {
     .gear-card-grid,
     .gear-additional-affixes,
     .gear-ocr-grid {
@@ -1025,15 +1199,11 @@
     }
 
     .gear-value-editor {
-      grid-template-columns: 1fr var(--desktop-size-7-5, 120px);
-    }
-
-    .gear-ocr-heading {
-      flex-direction: column;
+      grid-template-columns: 1fr 7.5rem;
     }
 
     .gear-ocr-dropzone {
-      min-block-size: var(--desktop-size-17-5, 280px);
+      min-block-size: 17.5rem;
     }
 
     .attunement-field {

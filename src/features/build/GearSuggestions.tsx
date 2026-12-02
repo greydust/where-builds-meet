@@ -87,6 +87,8 @@ export function GearSuggestions(input: {
     <aside className="gear-suggestions" aria-label={t("ui.gearSuggestions.retune")}>
       {draft.relayed ? (
         <p>{t("ui.gearSuggestions.relayedLocked")}</p>
+      ) : !item ? (
+        <p>{t("ui.gearSuggestions.needsValues")}</p>
       ) : (
         <>
           <section>

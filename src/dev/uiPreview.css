@@ -1,0 +1,65 @@
+@layer components {
+  .ui-preview {
+    display: grid;
+    gap: var(--space-md);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: var(--space-lg);
+  }
+
+  .ui-preview > header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-md);
+  }
+
+  .ui-preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-block: var(--space-sm);
+  }
+
+  .ui-preview-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-md);
+  }
+
+  .ui-preview-table {
+    inline-size: 100%;
+    margin-block: var(--space-sm);
+    border-collapse: collapse;
+  }
+
+  .ui-preview-table caption {
+    padding-block: var(--space-xs);
+    color: var(--text-muted);
+    text-align: start;
+  }
+
+  .ui-preview-table :is(th, td) {
+    border-block-end: 1px solid var(--border);
+    padding: var(--space-xs) var(--space-sm);
+    text-align: start;
+  }
+
+  .ui-preview-table thead {
+    background: var(--surface-header);
+  }
+
+  .ui-preview-table :is(th, td):last-child {
+    text-align: end;
+  }
+
+  .ui-preview a {
+    color: var(--primary);
+  }
+
+  .ui-preview-success {
+    color: var(--success);
+  }
+}

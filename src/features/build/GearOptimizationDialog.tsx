@@ -1,3 +1,4 @@
+import { IconX } from "@tabler/icons-react"
 import { useId, useMemo, useState } from "react"
 
 import type { GearSearchOptions } from "@/calculations/gearOptimization"
@@ -32,7 +33,7 @@ function SearchOption({
 }) {
   const helpId = useId()
   return (
-    <div className={styles.option}>
+    <div className={styles.option} data-optimization-option="">
       <label>
         <Checkbox checked={checked} onChange={event => onChange(event.target.checked)} />
         {label}
@@ -107,6 +108,9 @@ export function GearOptimizationDialog({
         >
           <div className="dialog-heading">
             <h2>{title}</h2>
+            <button className="icon-button" type="button" aria-label={t("ui.buildTab.cancel")} onClick={onClose}>
+              <IconX size="1em" aria-hidden />
+            </button>
           </div>
           <div className={styles.options}>
             <SearchOption
@@ -128,7 +132,7 @@ export function GearOptimizationDialog({
               onChange={checked => setMode(checked ? "replace" : undefined)}
             />
             {mode === "replace" && (
-              <div className={styles.options}>
+              <div className={styles.replacePanel}>
                 <GearValueEditor
                   label={t("ui.buildTab.optimizationWeaponAttunement")}
                   value={weaponDraft}

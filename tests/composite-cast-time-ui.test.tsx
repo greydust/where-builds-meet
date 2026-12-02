@@ -106,7 +106,7 @@ it("displays the resolved composite duration instead of an editable zero-second 
     ["SweepAll", "0.3s"],
   ]) {
     const row = rows.find(
-      node => node.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')?.value === name,
+      node => node.querySelector<HTMLElement>('button[aria-label="Skill or event"]')?.dataset.value === name,
     )!
     expect(row).toBeDefined()
     const cell = row.querySelector('[data-mobile-label="Cast Time"]')!
@@ -115,7 +115,8 @@ it("displays the resolved composite duration instead of an editable zero-second 
   }
   const single = rows.find(
     node =>
-      node.querySelector<HTMLSelectElement>('select[aria-label="Skill or event"]')?.value === "InnerBalanceStrikeIII1",
+      node.querySelector<HTMLElement>('button[aria-label="Skill or event"]')?.dataset.value ===
+      "InnerBalanceStrikeIII1",
   )!
   expect(single.querySelector("input.rotation-event-time")).not.toBeNull()
 })

@@ -1,39 +1,177 @@
 @layer components {
   .previewModal {
-    inline-size: min(100rem, calc(100dvw - var(--space-xl) * 4));
+    inline-size: min(104rem, calc(100dvw - var(--space-lg) * 2));
+    padding: var(--space-lg);
   }
 
-  @media (max-width: 50em) {
-    .previewModal {
-      inline-size: calc(100dvw - var(--space-xl));
+  .noPathModal {
+    inline-size: min(34rem, calc(100dvw - var(--space-lg) * 2));
+    padding: var(--space-lg);
+  }
+
+  .previewContent,
+  .noPathContent {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .kicker {
+    color: var(--path-accent);
+  }
+
+  .noPathBody {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+
+    & p {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.5;
     }
+
+    & p:first-child {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    & p:not(:first-child) {
+      color: var(--text-muted);
+    }
+  }
+
+  .noPathActions {
+    margin-block-start: 0;
+    padding-block-start: var(--space-md);
+    border-block-start: 1px solid var(--border-muted);
+  }
+
+  .controlBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-md);
+    min-inline-size: 0;
   }
 
   .destinationRow {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     gap: var(--space-sm);
-  }
-
-  .actions {
-    justify-content: flex-start;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-block: var(--space-sm);
+    min-inline-size: 0;
   }
 
   .field {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-block: var(--space-xs);
+    display: grid;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
 
-    input {
+    & > span {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    & input,
+    & select {
       min-inline-size: 0;
       max-inline-size: 100%;
+      min-block-size: 2.25rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2xs) var(--space-sm);
+      background: var(--surface-sunken);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+    }
+
+    & input {
+      inline-size: min(16rem, 100%);
+    }
+
+    & select {
+      min-inline-size: 9rem;
+    }
+
+    & input:focus-visible,
+    & select:focus-visible {
+      outline: none;
+      border-color: var(--path-accent);
+      box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+    }
+  }
+
+  .weaponsBadge {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .actions {
+    align-items: center;
+    gap: var(--space-md);
+    margin-block-start: 0;
+  }
+
+  .activateOption {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--text);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .checkbox {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: var(--path-accent);
+    cursor: pointer;
+  }
+
+  .warnings {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xl);
+    border: 1px solid oklch(from var(--primary) l c h / 0.4);
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    color: var(--text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 50em) {
+    .previewModal {
+      inline-size: calc(100dvw - var(--space-md) * 2);
+      padding: var(--space-md);
     }
   }
 }

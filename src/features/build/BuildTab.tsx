@@ -9,10 +9,8 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type ChangeEvent,
   type Dispatch,
-  type ReactElement,
   type ReactNode,
   type SetStateAction,
 } from "react"
@@ -76,6 +74,7 @@ import { useSettingsStore } from "@/stores/settingsStore"
 import type { WeaponId } from "@/types"
 import { Button } from "@/ui/Button"
 import { ButtonGroup, ButtonGroupOption } from "@/ui/ButtonGroup"
+import { Checkbox } from "@/ui/Checkbox"
 import { Dialog } from "@/ui/Dialog"
 import { Panel, PanelHeading } from "@/ui/Panel"
 import { Tooltip } from "@/ui/Tooltip"
@@ -151,24 +150,6 @@ type BuildManagementProps = {
   measurement: MeasurementContext
   activeRotation?: RotationRecord
   suggestions: ReadonlyMap<string, PresentedItemSuggestion>
-}
-
-const stackedBuildLayoutQuery = "(max-width: 80em)"
-
-function subscribeToStackedBuildLayout(callback: () => void) {
-  const query = window.matchMedia(stackedBuildLayoutQuery)
-  query.addEventListener("change", callback)
-  return () => query.removeEventListener("change", callback)
-}
-
-function stackedBuildLayoutSnapshot() {
-  return window.matchMedia(stackedBuildLayoutQuery).matches
-}
-
-function ResponsiveBuildOverview({ children }: { children: [ReactElement, ReactElement] }) {
-  const setupFirst = useSyncExternalStore(subscribeToStackedBuildLayout, stackedBuildLayoutSnapshot, () => false)
-  const [setup, gear] = children
-  return <div className="build-overview-grid">{setupFirst ? [setup, gear] : [gear, setup]}</div>
 }
 
 const noGearOptions: string[] = []
@@ -987,7 +968,7 @@ export default function BuildTab({
             aria-label={t("ui.buildTab.closeOfficialImport")}
             onClick={() => officialImportDialogRef.current?.close()}
           >
-            <IconX size="1em" aria-hidden />
+            <IconX size="1.25rem" aria-hidden />
           </button>
         </div>
         <ol className="official-import-steps">
@@ -1019,47 +1000,30 @@ export default function BuildTab({
             dismissNotice("official-import")
           }}
         />
-        <div className="dialog-actions">
-          <Button variant="secondary" type="button" onClick={() => officialImportDialogRef.current?.close()}>
-            {t("ui.buildTab.cancel")}
-          </Button>
-          <Button variant="primary" type="button" disabled={!officialImportText.trim()} onClick={importFromOfficial}>
-            {t("ui.buildTab.importGear")}
-          </Button>
+        <div className="official-import-footer">
+          <p className="official-import-privacy">{t("ui.buildTab.theBookmarkRunsOnlyOnTheOfficialDashboard")}</p>
+          <div className="dialog-actions">
+            <Button variant="secondary" type="button" onClick={() => officialImportDialogRef.current?.close()}>
+              {t("ui.buildTab.cancel")}
+            </Button>
+            <Button variant="primary" type="button" disabled={!officialImportText.trim()} onClick={importFromOfficial}>
+              {t("ui.buildTab.importGear")}
+            </Button>
+          </div>
         </div>
-        <p className="official-import-privacy">{t("ui.buildTab.theBookmarkRunsOnlyOnTheOfficialDashboard")}</p>
       </dialog>
       <Dialog
         open={Boolean(officialPreview)}
         onClose={() => setOfficialPreview(undefined)}
-        className={officialPaths.length ? importStyles.previewModal : undefined}
+        className={officialPaths.length ? importStyles.previewModal : importStyles.noPathModal}
         label={t("ui.buildTab.officialImportPreview")}
       >
         {officialPreview &&
           (officialPaths.length === 0 ? (
-            <>
-              <p>{t("ui.buildTab.officialImportNoPath")}</p>
-              <p>
-                {t("ui.buildTab.officialImportMainWeapon", {
-                  weapon: gameText(martialArtDefinitions[officialPreview.weapons[0]].name),
-                })}
-              </p>
-              <p>
-                {t("ui.buildTab.officialImportSecondaryWeapon", {
-                  weapon: gameText(martialArtDefinitions[officialPreview.weapons[1]].name),
-                })}
-              </p>
-              <div className="dialog-actions">
-                <Button variant="secondary" type="button" onClick={() => setOfficialPreview(undefined)}>
-                  {t("ui.buildTab.cancel")}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
+            <div className={importStyles.noPathContent}>
               <div className="dialog-heading">
                 <div>
-                  <span className="detail-kicker">{t("ui.buildTab.officialImportPreview")}</span>
+                  <span className={`detail-kicker ${importStyles.kicker}`}>{t("ui.buildTab.officialDashboard")}</span>
                   <h2>{t("ui.buildTab.officialImportPreview")}</h2>
                 </div>
                 <button
@@ -1068,71 +1032,116 @@ export default function BuildTab({
                   aria-label={t("ui.buildTab.closeOfficialImport")}
                   onClick={() => setOfficialPreview(undefined)}
                 >
-                  <IconX size="1em" aria-hidden />
+                  <IconX size="1.25rem" aria-hidden />
                 </button>
               </div>
-              <label className={importStyles.field}>
-                {t("ui.buildTab.officialImportName")}
-                <input
-                  type="text"
-                  value={officialPreview.exportValue.builds[0].name}
-                  onChange={event => {
-                    const name = event.target.value
-                    setOfficialPreview(current => {
-                      if (!current) return current
-                      return {
-                        ...current,
-                        exportValue: {
-                          ...current.exportValue,
-                          builds: current.exportValue.builds.map(build => ({ ...build, name })),
-                        },
-                      }
-                    })
-                  }}
-                />
-              </label>
-              <div className={importStyles.destinationRow}>
-                <label className={importStyles.field}>
-                  {t("ui.buildTab.officialImportDestination")}
-                  <select
-                    value={officialTargetPath}
-                    onChange={event => setOfficialTargetPath(event.target.value as PathId)}
-                  >
-                    {officialPaths.map(id => (
-                      <option key={id} value={id}>
-                        {gameText(typedPathDefinitions[id].name)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <span>
-                  {officialPreview.weapons.map(weapon => gameText(martialArtDefinitions[weapon].name)).join(" / ")}
-                </span>
+              <div className={importStyles.noPathBody}>
+                <p>{t("ui.buildTab.officialImportNoPath")}</p>
+                <p>
+                  {t("ui.buildTab.officialImportMainWeapon", {
+                    weapon: gameText(martialArtDefinitions[officialPreview.weapons[0]].name),
+                  })}
+                </p>
+                <p>
+                  {t("ui.buildTab.officialImportSecondaryWeapon", {
+                    weapon: gameText(martialArtDefinitions[officialPreview.weapons[1]].name),
+                  })}
+                </p>
               </div>
-              <div className={`dialog-actions ${importStyles.actions}`}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={activateOfficialImport}
-                    disabled={!reviewedOfficialExport}
-                    onChange={event => setActivateOfficialImport(event.target.checked)}
-                  />
-                  {t("ui.buildTab.officialImportMakeActive")}
-                </label>
-
-                <Button
-                  variant="primary"
-                  type="button"
-                  disabled={
-                    !reviewedOfficialExport ||
-                    !officialPreview.exportValue.builds[0].name.trim() ||
-                    Boolean(optimization)
-                  }
-                  onClick={confirmOfficialImport}
-                >
-                  {t("ui.buildTab.importGear")}
+              <div className={`dialog-actions ${importStyles.noPathActions}`}>
+                <Button variant="secondary" type="button" onClick={() => setOfficialPreview(undefined)}>
+                  {t("ui.buildTab.cancel")}
                 </Button>
               </div>
+            </div>
+          ) : (
+            <div className={importStyles.previewContent}>
+              <div className="dialog-heading">
+                <div>
+                  <span className={`detail-kicker ${importStyles.kicker}`}>{t("ui.buildTab.officialDashboard")}</span>
+                  <h2>{t("ui.buildTab.officialImportPreview")}</h2>
+                </div>
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label={t("ui.buildTab.closeOfficialImport")}
+                  onClick={() => setOfficialPreview(undefined)}
+                >
+                  <IconX size="1.25rem" aria-hidden />
+                </button>
+              </div>
+              <div className={importStyles.controlBar}>
+                <div className={importStyles.fields}>
+                  <label className={importStyles.field}>
+                    <span>{t("ui.buildTab.officialImportName")}</span>
+                    <input
+                      type="text"
+                      value={officialPreview.exportValue.builds[0].name}
+                      onChange={event => {
+                        const name = event.target.value
+                        setOfficialPreview(current => {
+                          if (!current) return current
+                          return {
+                            ...current,
+                            exportValue: {
+                              ...current.exportValue,
+                              builds: current.exportValue.builds.map(build => ({ ...build, name })),
+                            },
+                          }
+                        })
+                      }}
+                    />
+                  </label>
+                  <div className={importStyles.destinationRow}>
+                    <label className={importStyles.field}>
+                      <span>{t("ui.buildTab.officialImportDestination")}</span>
+                      <select
+                        value={officialTargetPath}
+                        onChange={event => setOfficialTargetPath(event.target.value as PathId)}
+                      >
+                        {officialPaths.map(id => (
+                          <option key={id} value={id}>
+                            {gameText(typedPathDefinitions[id].name)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <span className={importStyles.weaponsBadge}>
+                      {officialPreview.weapons.map(weapon => gameText(martialArtDefinitions[weapon].name)).join(" / ")}
+                    </span>
+                  </div>
+                </div>
+                <div className={`dialog-actions ${importStyles.actions}`}>
+                  <label className={importStyles.activateOption}>
+                    <Checkbox
+                      className={importStyles.checkbox}
+                      checked={activateOfficialImport}
+                      disabled={!reviewedOfficialExport}
+                      onChange={event => setActivateOfficialImport(event.target.checked)}
+                    />
+                    {t("ui.buildTab.officialImportMakeActive")}
+                  </label>
+                  <Button
+                    variant="primary"
+                    type="button"
+                    disabled={
+                      !reviewedOfficialExport ||
+                      !officialPreview.exportValue.builds[0].name.trim() ||
+                      Boolean(optimization)
+                    }
+                    onClick={confirmOfficialImport}
+                  >
+                    {t("ui.buildTab.importGear")}
+                  </Button>
+                </div>
+              </div>
+              {officialPreview.warnings.length > 0 && (
+                <ul className={importStyles.warnings}>
+                  {officialPreview.warnings.map(warning => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              )}
               {reviewedOfficialExport && officialTargetPath && (
                 <div className="build-page">
                   <BuildOverview
@@ -1147,14 +1156,7 @@ export default function BuildTab({
                   />
                 </div>
               )}
-              {officialPreview.warnings.length > 0 && (
-                <ul>
-                  {officialPreview.warnings.map(warning => (
-                    <li key={warning}>{warning}</li>
-                  ))}
-                </ul>
-              )}
-            </>
+            </div>
           ))}
       </Dialog>
     </Panel>
@@ -1384,18 +1386,8 @@ function BuildOverview({
   )
   const affixSummary = useMemo(() => summarizeGearAffixes(gearSlots.map(slot => equippedItems[slot])), [equippedItems])
   return (
-    <ResponsiveBuildOverview>
-      <BuildSetupPanel
-        key="setup"
-        setup={setup}
-        affixSummary={affixSummary}
-        martialArtTags={martialArtTags}
-        pathId={pathId}
-        pathTag={pathTag}
-        locked={locked}
-        onChange={onSetupChange}
-      />
-      <div key="gear" className="build-management-grid">
+    <div className="build-overview-grid">
+      <div className="build-management-grid">
         <Panel className="build-equipped-panel">
           <PanelHeading>
             <div>
@@ -1428,7 +1420,16 @@ function BuildOverview({
 
         {children}
       </div>
-    </ResponsiveBuildOverview>
+      <BuildSetupPanel
+        setup={setup}
+        affixSummary={affixSummary}
+        martialArtTags={martialArtTags}
+        pathId={pathId}
+        pathTag={pathTag}
+        locked={locked}
+        onChange={onSetupChange}
+      />
+    </div>
   )
 }
 
@@ -1794,9 +1795,20 @@ function BuildManagement({
           <Dialog
             open={removeUnusedOpen}
             onClose={() => setRemoveUnusedOpen(false)}
+            className="confirm-dialog"
             label={t("ui.buildTab.removeUnusedGear")}
           >
-            <h2>{t("ui.buildTab.removeUnusedGear")}</h2>
+            <div className="dialog-heading">
+              <h2>{t("ui.buildTab.removeUnusedGear")}</h2>
+              <button
+                className="icon-button"
+                type="button"
+                aria-label={t("ui.buildTab.cancel")}
+                onClick={() => setRemoveUnusedOpen(false)}
+              >
+                <IconX size="1em" aria-hidden />
+              </button>
+            </div>
             <p>
               {t("ui.buildTab.removeUnusedGearConfirmation", {
                 count: unusedItemIds.size,

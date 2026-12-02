@@ -35,21 +35,25 @@ export default function SimulationTab({ bundle, bundleKey, rotationName, buildNa
   })
 
   return (
-    <Panel className="simulation-panel">
-      <SimulationRunControls
-        count={count}
-        disabled={!bundle && !running}
-        running={running}
-        onCountChange={setCount}
-        onRun={() => void run(count)}
-      />
-      <SimulationPercentileEditor disabled={running} editor={percentiles} />
-      {running && <SimulationProgress completed={progress.completed} total={progress.total} />}
-      {error && (
-        <p className="editor-error" role="alert">
-          {error}
-        </p>
-      )}
+    <div className="simulation-page">
+      <Panel className="simulation-panel">
+        <div className="simulation-setup-grid">
+          <SimulationRunControls
+            count={count}
+            disabled={!bundle && !running}
+            running={running}
+            onCountChange={setCount}
+            onRun={() => void run(count)}
+          />
+          <SimulationPercentileEditor disabled={running} editor={percentiles} />
+        </div>
+        {running && <SimulationProgress completed={progress.completed} total={progress.total} />}
+        {error && (
+          <p className="editor-error" role="alert">
+            {error}
+          </p>
+        )}
+      </Panel>
       {records.length > 0 && (
         <div className="simulation-history">
           {records.map(record => (
@@ -63,6 +67,6 @@ export default function SimulationTab({ bundle, bundleKey, rotationName, buildNa
           ))}
         </div>
       )}
-    </Panel>
+    </div>
   )
 }

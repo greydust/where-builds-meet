@@ -1,5 +1,5 @@
 import { IconRestore, IconX } from "@tabler/icons-react"
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from "react"
 
 import { attunementAvailableForSettings, availableSetEntriesForSettings } from "@/application/characterComposition"
 import type { CharacterState, PathId, SetupSelections } from "@/application/contracts"
@@ -124,6 +124,13 @@ export function StatsTab({
   const profileImportInputRef = useRef<HTMLInputElement>(null)
   const graduationRate =
     rotationMetrics && graduationDps && graduationDps > 0 ? (rotationMetrics.dps / graduationDps) * 100 : undefined
+  const dpsPanelStyle = useMemo<CSSProperties | undefined>(
+    () =>
+      graduationRate !== undefined
+        ? ({ "--graduation-progress": `${Math.max(0, Math.min(100, graduationRate))}%` } as CSSProperties)
+        : undefined,
+    [graduationRate],
+  )
 
   const { arsenal, bowRingSet, innerWays } = buildSetup
   const currentProfileData = useMemo(
@@ -786,63 +793,6 @@ export function StatsTab({
             </div>
           </Panel>
           <div className="character-secondary-stats">
-            <Panel className="attunement-panel">
-              <PanelHeading>
-                <div>
-                  <h2>{t("ui.app.attunementStats")}</h2>
-                  <CalculationStatus category="attunementPriority" />
-                </div>
-              </PanelHeading>
-              <div className="attunement-list">
-                {attunementFields.map(([key, label, unit], index) => (
-                  <label
-                    className={`attunement-field ${index === armorAttunementStart ? "attunement-section-start" : ""} ${Object.prototype.hasOwnProperty.call(attunementOverrides, key) ? "modified-field" : ""}`}
-                    key={key}
-                  >
-                    <span className="attunement-label">
-                      <span>{label}</span>
-                      {Object.prototype.hasOwnProperty.call(attunementOverrides, key) && (
-                        <button
-                          className="stat-reset-button"
-                          type="button"
-                          aria-label={t("ui.app.resetNamedValue", { name: label })}
-                          title={t("ui.app.resetToCalculatedValue")}
-                          onClick={event => {
-                            event.preventDefault()
-                            resetAttunement(key)
-                          }}
-                        >
-                          <IconRestore size="1em" aria-hidden />
-                        </button>
-                      )}
-                    </span>
-                    <span className="attunement-input-wrap">
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={
-                          attunementDrafts[key] ??
-                          formatNumber(unit ? attunementStats[key] * 100 : attunementStats[key])
-                        }
-                        onChange={event => setAttunementDrafts(current => ({ ...current, [key]: event.target.value }))}
-                        onBlur={event => {
-                          if (attunementDrafts[key] !== undefined) commitAttunement(key, event.currentTarget.value)
-                        }}
-                        onKeyDown={event => {
-                          if (event.key === "Enter") event.currentTarget.blur()
-                        }}
-                      />
-                      {unit && <i>{unit}</i>}
-                    </span>
-                    <small className="inline-derived">{t("ui.app.effective")}</small>
-                    <strong className="inline-derived-value">
-                      {formatNumber(displayedAttunementStats[key] * (unit ? 100 : 1))}
-                      {unit && <span className="effective-unit">{unit}</span>}
-                    </strong>
-                  </label>
-                ))}
-              </div>
-            </Panel>
             <Panel className="setup-category-panel">
               <PanelHeading>
                 <div>
@@ -981,6 +931,116 @@ export function StatsTab({
                 </div>
               </div>
             </Panel>
+            <div className="consumables-group">
+              <Panel className="setup-category-panel">
+                <PanelHeading>
+                  <div>
+                    <h2>{t("ui.app.food")}</h2>
+                    <CalculationStatus category={foodCalculationCategories} />
+                  </div>
+                </PanelHeading>
+                <div className="setup-category-list">
+                  {foodCategories.map(({ key, title }) => {
+                    const selected = foodSelectionForPath(character.setupSelections[key], pathId, key)
+                    return (
+                      <div key={key} className="setup-category-row">
+                        <span>{gameText(title)}</span>
+                        <ButtonGroup>
+                          {Object.entries(typedFoodDefinitions)
+                            .filter(([value]) => foodAvailableForPath(value, pathId, key))
+                            .map(([value, definition]) => (
+                              <ButtonGroupOption
+                                key={value}
+                                label={gameText(definition.name)}
+                                selected={selected === value}
+                                onClick={() => onSetupSelectionChange(key, value)}
+                              >
+                                {setupStatus(key, value, selected === value)}
+                              </ButtonGroupOption>
+                            ))}
+                        </ButtonGroup>
+                      </div>
+                    )
+                  })}
+                </div>
+              </Panel>
+              <Panel className="setup-placeholder-panel">
+                <PanelHeading>
+                  <div>
+                    <h2>{t("ui.app.script")}</h2>
+                    <CalculationStatus category="script" />
+                  </div>
+                </PanelHeading>
+                <div className="script-option-list">
+                  {scriptDisplayOrder.map(value => {
+                    const definition = typedScriptDefinitions[value]
+                    if (!definition) return null
+                    return (
+                      <button
+                        className={`script-option ${script === value ? "selected" : ""}`}
+                        type="button"
+                        key={value}
+                        title={`${gameText(definition.name)}: ${gameText(definition.description)}`}
+                        onClick={() => onSetupSelectionChange("script", value)}
+                      >
+                        <span className="script-image-frame">
+                          {definition.image ? (
+                            <img src={scriptImages[definition.image]} alt="" />
+                          ) : (
+                            <span className="script-none-mark" aria-hidden="true" />
+                          )}
+                        </span>
+                        <strong>{gameText(definition.name)}</strong>
+                        <span className="script-option-status">{setupStatus("script", value, script === value)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </Panel>
+              <Panel className="setup-placeholder-panel divinecraft-panel">
+                <PanelHeading>
+                  <div>
+                    <h2>{t("ui.app.divinecraft")}</h2>
+                    <CalculationStatus category="divinecraft" />
+                  </div>
+                </PanelHeading>
+                <div className="divinecraft-option-list">
+                  {divinecraftDisplayOrder.map(value => {
+                    if (value === null)
+                      return <span className="divinecraft-option-spacer" aria-hidden="true" key="spacer" />
+                    const definition = typedDivinecraftDefinitions[value]
+                    if (!definition) return null
+                    const available = definition.available !== false
+                    return (
+                      <button
+                        className={`divinecraft-option ${divinecraft === value ? "selected" : ""}`}
+                        type="button"
+                        key={value}
+                        disabled={!available}
+                        title={`${gameText(definition.name)}: ${gameText(definition.description)}${available ? "" : t("ui.app.notAvailableYet")}`}
+                        onClick={() => onSetupSelectionChange("divinecraft", value)}
+                      >
+                        <span className="divinecraft-image-frame">
+                          {definition.image ? (
+                            <img src={divinecraftImages[definition.image]} alt="" />
+                          ) : (
+                            <span className="divinecraft-none-mark" aria-hidden="true" />
+                          )}
+                        </span>
+                        <strong>{gameText(definition.name)}</strong>
+                        <span className="divinecraft-option-status">
+                          {available ? (
+                            setupStatus("divinecraft", value, divinecraft === value)
+                          ) : (
+                            <small>{t("ui.app.divinecraftUnavailableBadge")}</small>
+                          )}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </Panel>
+            </div>
           </div>
         </div>
         <section className="middle-stats-column">
@@ -1152,119 +1212,71 @@ export function StatsTab({
               ))}
             </ButtonGroup>
           </Panel>
-          <Panel className="setup-category-panel">
+          <Panel className="attunement-panel">
             <PanelHeading>
               <div>
-                <h2>{t("ui.app.food")}</h2>
-                <CalculationStatus category={foodCalculationCategories} />
+                <h2>{t("ui.app.attunementStats")}</h2>
+                <CalculationStatus category="attunementPriority" />
               </div>
             </PanelHeading>
-            <div className="setup-category-list">
-              {foodCategories.map(({ key, title }) => {
-                const selected = foodSelectionForPath(character.setupSelections[key], pathId, key)
-                return (
-                  <div key={key} className="setup-category-row">
-                    <span>{gameText(title)}</span>
-                    <ButtonGroup>
-                      {Object.entries(typedFoodDefinitions)
-                        .filter(([value]) => foodAvailableForPath(value, pathId, key))
-                        .map(([value, definition]) => (
-                          <ButtonGroupOption
-                            key={value}
-                            label={gameText(definition.name)}
-                            selected={selected === value}
-                            onClick={() => onSetupSelectionChange(key, value)}
-                          >
-                            {setupStatus(key, value, selected === value)}
-                          </ButtonGroupOption>
-                        ))}
-                    </ButtonGroup>
-                  </div>
-                )
-              })}
-            </div>
-          </Panel>
-          <Panel className="setup-placeholder-panel">
-            <PanelHeading>
-              <div>
-                <h2>{t("ui.app.script")}</h2>
-                <CalculationStatus category="script" />
-              </div>
-            </PanelHeading>
-            <div className="script-option-list">
-              {scriptDisplayOrder.map(value => {
-                const definition = typedScriptDefinitions[value]
-                if (!definition) return null
-                return (
-                  <button
-                    className={`script-option ${script === value ? "selected" : ""}`}
-                    type="button"
-                    key={value}
-                    title={`${gameText(definition.name)}: ${gameText(definition.description)}`}
-                    onClick={() => onSetupSelectionChange("script", value)}
-                  >
-                    <span className="script-image-frame">
-                      {definition.image ? (
-                        <img src={scriptImages[definition.image]} alt="" />
-                      ) : (
-                        <span className="script-none-mark" aria-hidden="true" />
-                      )}
-                    </span>
-                    <strong>{gameText(definition.name)}</strong>
-                    <span className="script-option-status">{setupStatus("script", value, script === value)}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </Panel>
-          <Panel className="setup-placeholder-panel divinecraft-panel">
-            <PanelHeading>
-              <div>
-                <h2>{t("ui.app.divinecraft")}</h2>
-                <CalculationStatus category="divinecraft" />
-              </div>
-            </PanelHeading>
-            <div className="divinecraft-option-list">
-              {divinecraftDisplayOrder.map(value => {
-                if (value === null)
-                  return <span className="divinecraft-option-spacer" aria-hidden="true" key="spacer" />
-                const definition = typedDivinecraftDefinitions[value]
-                if (!definition) return null
-                const available = definition.available !== false
-                return (
-                  <button
-                    className={`divinecraft-option ${divinecraft === value ? "selected" : ""}`}
-                    type="button"
-                    key={value}
-                    disabled={!available}
-                    title={`${gameText(definition.name)}: ${gameText(definition.description)}${available ? "" : t("ui.app.notAvailableYet")}`}
-                    onClick={() => onSetupSelectionChange("divinecraft", value)}
-                  >
-                    <span className="divinecraft-image-frame">
-                      {definition.image ? (
-                        <img src={divinecraftImages[definition.image]} alt="" />
-                      ) : (
-                        <span className="divinecraft-none-mark" aria-hidden="true" />
-                      )}
-                    </span>
-                    <strong>{gameText(definition.name)}</strong>
-                    <span className="divinecraft-option-status">
-                      {available ? (
-                        setupStatus("divinecraft", value, divinecraft === value)
-                      ) : (
-                        <small>{t("ui.app.divinecraftUnavailableBadge")}</small>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
+            <div className="attunement-list">
+              {attunementFields.map(([key, label, unit], index) => (
+                <label
+                  className={`attunement-field ${index === armorAttunementStart ? "attunement-section-start" : ""} ${Object.prototype.hasOwnProperty.call(attunementOverrides, key) ? "modified-field" : ""}`}
+                  key={key}
+                >
+                  <span className="attunement-label">
+                    <span>{label}</span>
+                    {Object.prototype.hasOwnProperty.call(attunementOverrides, key) && (
+                      <button
+                        className="stat-reset-button"
+                        type="button"
+                        aria-label={t("ui.app.resetNamedValue", { name: label })}
+                        title={t("ui.app.resetToCalculatedValue")}
+                        onClick={event => {
+                          event.preventDefault()
+                          resetAttunement(key)
+                        }}
+                      >
+                        <IconRestore size="1em" aria-hidden />
+                      </button>
+                    )}
+                  </span>
+                  <span className="attunement-input-wrap">
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={
+                        attunementDrafts[key] ?? formatNumber(unit ? attunementStats[key] * 100 : attunementStats[key])
+                      }
+                      onChange={event => setAttunementDrafts(current => ({ ...current, [key]: event.target.value }))}
+                      onBlur={event => {
+                        if (attunementDrafts[key] !== undefined) commitAttunement(key, event.currentTarget.value)
+                      }}
+                      onKeyDown={event => {
+                        if (event.key === "Enter") event.currentTarget.blur()
+                      }}
+                    />
+                    {unit && <i>{unit}</i>}
+                  </span>
+                  <small className="inline-derived">{t("ui.app.effective")}</small>
+                  <strong className="inline-derived-value">
+                    {formatNumber(displayedAttunementStats[key] * (unit ? 100 : 1))}
+                    {unit && <span className="effective-unit">{unit}</span>}
+                  </strong>
+                </label>
+              ))}
             </div>
           </Panel>
         </section>
         <aside
           className={`results-column ${rotationMetrics && rotationMetrics.hps > 0 ? "results-column-with-healing" : ""}`}
         >
-          <Panel className="dps-panel">
+          <Panel
+            className="dps-panel"
+            data-has-graduation={graduationRate !== undefined ? "true" : undefined}
+            style={dpsPanelStyle}
+          >
             <PanelHeading>
               <div>
                 <h2>

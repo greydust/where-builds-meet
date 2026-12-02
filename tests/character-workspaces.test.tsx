@@ -157,6 +157,18 @@ function deleteButton(name: string) {
   return button
 }
 
+function pathSelector() {
+  return container.querySelector<HTMLSelectElement>("#header-path")!
+}
+
+async function selectCombatPath(id: string) {
+  await act(async () => {
+    const control = pathSelector()
+    control.value = id
+    control.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+}
+
 async function selectCharacter(id: string) {
   await act(async () => {
     const control = selector()
@@ -261,7 +273,7 @@ it("switches character-owned assets, presets and applied stats while following p
   expect(container.textContent).toContain("Saved build")
   expect(container.querySelector('fieldset small[title="Raven"]')?.textContent).toBe("Raven")
   expect(useOverrideStore.getState().statOverrides.minPhys).toBe(101)
-  await clickButton("Strength", container.querySelector(".path-selector")!)
+  await selectCombatPath("stonesplitStrength")
   expect(selector().value).toBe(id)
   expect(viewedCharacterName()).toBe("Default")
   expect(container.textContent).toContain("Saved build")
@@ -272,7 +284,7 @@ it("switches character-owned assets, presets and applied stats while following p
   expect(container.textContent).not.toContain("Saved rotation")
   expect(container.querySelector('section[aria-label="Character Profiles"] li')?.textContent).toBe("Raven stats")
 
-  await clickButton("Might", container.querySelector(".path-selector")!)
+  await selectCombatPath("stonesplitMight")
   expect(selector().value).toBe(id)
   const saved = readCloudSnapshot().data
   expect(saved.roster.pathCharacters[path]).toBe(id)
@@ -555,10 +567,7 @@ it.each([
 it("shows Mixed and Skill Editor only in Dev mode and removes the old sharing controls", async () => {
   await act(async () => renderWithMigrationGate())
   const tabNames = () => [...container.querySelectorAll(".main-tabs button")].map(button => button.textContent?.trim())
-  const mixedPath = () =>
-    [...container.querySelectorAll<HTMLButtonElement>(".path-selector button")].find(button =>
-      button.textContent?.startsWith("Mixed"),
-    )
+  const mixedPath = () => Array.from(pathSelector().options).find(option => option.value === "mixed")
   expect(tabNames()).not.toContain("Skill Editor")
   expect(mixedPath()).toBeUndefined()
   await clickButton("Settings")
@@ -567,11 +576,11 @@ it("shows Mixed and Skill Editor only in Dev mode and removes the old sharing co
   await toggle("Dev mode")
   expect(tabNames().indexOf("Skill Editor")).toBe(tabNames().indexOf("Character") + 1)
   expect(mixedPath()?.disabled).toBe(false)
-  await act(async () => mixedPath()!.click())
-  expect(mixedPath()?.getAttribute("aria-pressed")).toBe("true")
+  await selectCombatPath("mixed")
+  expect(pathSelector().value).toBe("mixed")
   await toggle("Dev mode")
   expect(mixedPath()).toBeUndefined()
-  expect(container.querySelector('.path-selector button[aria-pressed="true"]')?.textContent).toBe("Strength")
+  expect(pathSelector().value).toBe("stonesplitStrength")
 })
 
 it("merges independent character workspaces and preserves conflicting path assignments on both sides", () => {

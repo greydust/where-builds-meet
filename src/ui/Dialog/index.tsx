@@ -19,8 +19,12 @@ export function Dialog({ open, onClose, onCancel, className, label, children }: 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    else if (!open && dialog.open) dialog.close()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      dialog.scrollTop = 0
+    } else if (!open && dialog.open) {
+      dialog.close()
+    }
   }, [open])
 
   const handleClose = (event: SyntheticEvent<HTMLDialogElement, Event>) => {

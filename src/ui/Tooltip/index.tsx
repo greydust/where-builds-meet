@@ -104,7 +104,7 @@ export function Tooltip({ content, align = "start", className, triggerClassName,
     [placement],
   )
   const close = () => setOpen(false)
-  const boxClassName = `${styles.tooltip}${align === "end" ? ` ${styles.alignEnd}` : ""}${
+  const boxClassName = `${styles.tooltip}${align === "end" ? ` ${styles["align-end"]}` : ""}${
     className ? ` ${className}` : ""
   }`
 

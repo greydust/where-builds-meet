@@ -277,6 +277,7 @@ export function CharacterTab({
                     disabled={roster.characters.length === 1}
                     type="button"
                     aria-label={t("ui.app.delete")}
+                    title={t("ui.app.delete")}
                     aria-describedby={nameId}
                     onClick={() => removeCharacter(entry.id, name)}
                   >
@@ -329,6 +330,7 @@ export function CharacterTab({
                     className="icon-button"
                     type="button"
                     aria-label={t("ui.character.editName")}
+                    title={t("ui.character.editName")}
                     onClick={() => setNameDraft(displayName)}
                   >
                     <IconEdit size="1em" aria-hidden />

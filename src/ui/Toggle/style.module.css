@@ -48,14 +48,19 @@
     }
   }
 
+  .toggle:focus-visible {
+    outline: 2px solid var(--path-accent);
+    outline-offset: 2px;
+  }
+
   .toggle:checked {
-    box-shadow: inset 0 0 0 1px var(--primary);
-    background: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--path-accent);
+    background: var(--path-accent);
   }
 
   .toggle:checked::before {
     translate: var(--toggle-travel) 0;
-    background: var(--primary-contrast);
+    background: var(--surface);
   }
 
   .toggle:disabled {

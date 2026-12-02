@@ -2033,6 +2033,10 @@ ui.app.allConditionsMustPass,(all conditions must pass),（所有條件皆須符
 ui.app.allStacks,All stacks,所有層數,所有层数,全スタック,모든 중첩,Todas las acumulaciones,Tous les cumuls,Alle Stapel,Todos os acúmulos,Tất cả các tầng,,ทุกชั้น,Все уровни накопления
 ui.app.amount,Amount,數量,数量,量,수량,Cantidad,Quantité,Menge,Quantidade,Số lượng,,จำนวน,Количество
 ui.app.andGroup,AND group,「且」群組,「且」群组,ANDグループ,그리고 그룹,Grupo Y,Groupe ET,UND-Gruppe,Grupo E,Nhóm VÀ,,กลุ่ม AND,Группа И
+ui.app.appearance,Appearance,外觀,外观,外観,화면 테마,Apariencia,Apparence,Darstellung,Aparência,Giao diện,,รูปลักษณ์,Оформление
+ui.app.appearanceDark,Dark,深色,深色,ダーク,어둡게,Oscuro,Sombre,Dunkel,Escuro,Tối,,มืด,Тёмная тема
+ui.app.appearanceLight,Light,淺色,浅色,ライト,밝게,Claro,Clair,Hell,Claro,Sáng,,สว่าง,Светлая тема
+ui.app.appearanceSystem,System default,系統預設,系统默认,システム設定に従う,시스템 기본값,Predeterminado del sistema,Par défaut du système,Systemeinstellung,Padrão do sistema,Theo hệ thống,,ค่าเริ่มต้นของระบบ,Как в системе
 ui.app.armorSet,Armor Set,防具套裝,防具套装,防具セット,장비 세트,Conjunto de armadura,Ensemble d’armure,Rüstungsset,Conjunto de armadura,Bộ giáp,,ชุดเกราะ,Комплект брони
 ui.app.arsenal,Arsenal,武庫,武库,武庫,무기고,Arsenal,Arsenal,Arsenal,Arsenal,Kho binh khí,,คลังอาวุธ,Арсенал
 ui.app.atTime, at {time}s, 於{time}秒, 于{time}秒,（{time}秒時点）, · {time}초, a los {time}s, à {time}s, bei {time} s, em {time}s, tại {time}s,, ที่ {time} วินาที, в {time}с
@@ -2191,6 +2195,7 @@ ui.app.newCharacterProfileName,New character profile name,新角色設定檔名�
 ui.app.newRotation,New Rotation,新循環,新循环,新しいスキル回し,새로운 로테이션,Nueva rotación,Nouvelle rotation,Neue Rotation,Nova rotação,Chuỗi chiêu mới,,ชุดลำดับทักษะใหม่,Новая ротация
 ui.app.no,No,否,暂无,まだ,아니오,No hay,Liste «,Noch keine,Sem,Chưa có,,ยังไม่มี,Раздел «
 ui.app.noEffects,No effects,無效果,无效果,効果なし,이펙트 없음,Sin efectos,Aucun effet,Keine Effekte,Sem efeitos,Không có hiệu ứng,,ไม่มีเอฟเฟกต์,Нет эффектов
+ui.app.noMatchingSkills,No matching skills or events,找不到符合的技能或事件,未找到匹配的技能或事件,一致するスキルまたはイベントがありません,일치하는 스킬 또는 이벤트가 없습니다,No hay habilidades ni eventos que coincidan,Aucune compétence ni aucun événement correspondant,Keine passenden Fertigkeiten oder Ereignisse,Nenhuma habilidade ou evento correspondente,Không có kỹ năng hoặc sự kiện phù hợp,,ไม่พบทักษะหรือเหตุการณ์ที่ตรงกัน,Подходящих навыков или событий не найдено
 ui.app.none,None,無,无,なし,없음,Ninguno,Aucun,Keine,Nenhum,Không có,,ไม่มี,Нет
 ui.app.noRequirements,No requirements,無需求,无需求,条件なし,필수 조건 없음,Sin requisitos,Aucune condition,Keine Voraussetzungen,Sem requisitos,Không có yêu cầu,,ไม่มีข้อกำหนด,Нет требований
 ui.app.noRotationsMatchTheSelectedMartialArtsAdd,No rotations match the selected martial arts. Add a rotation to begin.,沒有符合所選武學的循環。請新增循環以開始。,没有符合所选武学的循环。请新增循环以开始。,選択した武術に対応するスキル回しがありません。スキル回しを追加してください。,선택한 무술에 해당하는 로테이션이 없습니다. 시작하려면 로테이션을 추가하세요.,Ninguna rotación coincide con las artes marciales seleccionadas. Agrega una rotación para comenzar.,Aucune rotation ne correspond aux arts martiaux sélectionnés. Ajoutez une rotation pour commencer.,Keine Rotation passt zu den ausgewählten Kampfkünsten. Füge zuerst eine Rotation hinzu.,Nenhuma rotação corresponde às artes marciais selecionadas. Adicione uma rotação para começar.,Không có chuỗi chiêu phù hợp với võ học đã chọn. Hãy thêm chuỗi chiêu để bắt đầu.,,ไม่มีชุดลำดับทักษะที่ตรงกับวิชาต่อสู้ที่เลือก เพิ่มชุดลำดับทักษะเพื่อเริ่มต้น,"Нет ротаций для выбранных боевых искусств. Добавьте ротацию, чтобы начать."
@@ -2274,6 +2279,7 @@ ui.app.save,Save,儲存,保存,保存,저장,Guardar,Enregistrer,Speichern,Salva
 ui.app.saveCurrent,Save current,儲存目前項目,保存当前项目,現在の設定を保存,저장,Guardar actual,Enregistrer l’état actuel,Aktuelle Konfiguration speichern,Salvar atual,Lưu hiện tại,,บันทึกปัจจุบัน,Сохранить текущее
 ui.app.savedForThisSession,Saved,已儲存,已保存,保存済み,저장됨,Guardado,Enregistré,Gespeichert,Salvo,Đã lưu,,บันทึกแล้ว,Сохранено
 ui.app.script,Script,帖,帖,秘薬,첩,Guion,Parchemin,Skript,Inscrição,Thiệp,,แผ่นจารึก,Скрижаль
+ui.app.searchSkillOrEvent,Search skill or event…,搜尋技能或事件…,搜索技能或事件…,スキルまたはイベントを検索…,스킬 또는 이벤트 검색…,Buscar habilidad o evento…,Rechercher une compétence ou un événement…,Fertigkeit oder Ereignis suchen…,Pesquisar habilidade ou evento…,Tìm kỹ năng hoặc sự kiện…,,ค้นหาทักษะหรือเหตุการณ์…,Поиск навыка или события…
 ui.app.segmentValueNumber,Segment value {number},分段值 {number},分段值 {number},区間値{number},분리값 {number},Valor del segmento {number},Valeur du segment {number},Segmentwert {number},Valor do segmento {number},Giá trị đoạn {number},,ค่าของช่วงที่ {number},Значение сегмента {number}
 ui.app.segmentValues,Segment values,分段值,分段值,区間値,분리값,Valores por segmento,Valeurs des segments,Segmentwerte,Valores dos segmentos,Giá trị các đoạn,,ค่าแยกช่วง,Значения сегментов
 ui.app.selectASkill,Select a skill,選擇技能,选择技能,スキルを選択,스킬 선택,Selecciona una habilidad,Sélectionner une compétence,Fertigkeit auswählen,Selecione uma habilidade,Chọn kỹ năng,,เลือกทักษะ,Выберите навык

@@ -1,5 +1,6 @@
 import { create } from "zustand"
 
+import { applyAppearance, readAppearance, type Appearance } from "@/appearance"
 import type { DisplaySizing, LayoutMode } from "@/application/contracts"
 import {
   developmentModeStorageKey,
@@ -31,6 +32,8 @@ import { setPersistentItem } from "@/persistentStorage"
  * mutator stores what it sets, so state and storage cannot drift apart.
  */
 export type SettingsStore = {
+  appearance: Appearance
+  setAppearance: (appearance: Appearance) => void
   rotationEventLimit: number
   setRotationEventLimit: (limit: number) => void
   gearSearchMinutes: number
@@ -61,6 +64,11 @@ export type SettingsStore = {
 }
 
 export const useSettingsStore = create<SettingsStore>()(set => ({
+  appearance: "system",
+  setAppearance: appearance => {
+    applyAppearance(appearance)
+    set({ appearance })
+  },
   rotationEventLimit: DEFAULT_ROTATION_EVENT_LIMIT,
   setRotationEventLimit: limit => {
     if (!Number.isSafeInteger(limit) || limit < 0) return
@@ -79,6 +87,7 @@ export const useSettingsStore = create<SettingsStore>()(set => ({
 
   initialise: compactViewport =>
     set({
+      appearance: readAppearance(),
       devMode: loadDevMode(),
       layoutPreview: loadLayoutPreview(compactViewport),
       displaySizing: loadDisplaySizing(),

@@ -63,22 +63,22 @@
   }
 
   .primary {
-    background: var(--primary);
+    background: var(--primary-fill);
     color: var(--primary-contrast);
   }
 
   .primary:hover:not(:disabled) {
-    background: var(--primary-hover);
+    background: var(--primary-fill-hover);
   }
 
   .secondary {
-    border-color: var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--secondary-fill);
+    color: var(--secondary-contrast);
   }
 
   .secondary:hover:not(:disabled) {
-    border-color: var(--primary);
+    background: var(--secondary-hover);
   }
 
   .danger {

@@ -1,46 +1,15 @@
 @layer layout {
-  /*
-   * The shell is a column that is at least one viewport tall, so a page whose content is shorter
-   * than the window still puts the footer on the bottom edge instead of leaving it stranded
-   * mid-page above a band of empty background. A minimum rather than a fixed height, so a page
-   * taller than the window still grows and scrolls.
-   *
-   * `flex` is on the shell rather than only on `.viewport-page-shell` because that variant used
-   * to be the only one pinning the footer, and it only applies to the editors that scroll their
-   * own content. Every tab now shares one mechanism, and the variant only has to add the fixed
-   * height and clipping that its internal scrolling needs.
-   */
   .page-shell {
-    /* The page's horizontal inset, named once and used by both the content below and the footer
-       at the foot of the shell. */
-    --shell-gutter: var(--desktop-size-1, 14px);
+    --shell-gutter: var(--space-md);
 
     display: flex;
     flex-direction: column;
     min-block-size: 100dvh;
     inline-size: 100%;
-
-    /* No bottom padding: the footer carries the space below it, inside its own background, so the
-       bar meets the bottom edge instead of stopping short of it with a strip of bare gradient
-       below. The footer's own padding is what stands the page off the window. */
-    padding: var(--desktop-space-1-5, 28px) 0 0;
+    padding: 0;
+    overflow-x: clip;
   }
 
-  /*
-   * The content the page is made of, and the reason it is a box of its own. The footer is the bar
-   * across the bottom, so it cannot live inside the inset and capped region the rest of the page
-   * occupies; keeping that region as its own element is what lets the bar reach the edges while
-   * everything above it stays in the measure it was laid out in.
-   *
-   * The gutter is padding here, so a child that paints a card or a rule is inset by it, rather
-   * than each child having to inset itself and each capped layout having to centre it. The cap
-   * counts the padding, so a capped content area is as wide as the capped shell used to be, and
-   * an uncapped one is as wide as `100%` less the gutter, which is what it was before.
-   *
-   * The explicit `inline-size` is what the auto margin needs: an auto margin takes the leftover
-   * space only once the item has a width, and without one it would collapse the content to its
-   * own width instead of filling the page.
-   */
   .page-content {
     display: flex;
     flex: 1 1 auto;
@@ -49,22 +18,24 @@
     inline-size: 100%;
     margin-inline: auto;
     padding-inline: var(--shell-gutter);
+    padding-block-end: var(--space-lg);
   }
 
-  .viewport-page-shell {
+  .page-shell:has(.app-layout) .page-content,
+  .page-shell:not(.viewport-page-shell):has(.build-manager-panel) .page-content {
+    container-type: inline-size;
+    max-inline-size: none;
+  }
+
+  .viewport-page-shell .page-content {
+    flex: 0 0 auto;
     block-size: 100dvh;
     min-block-size: 0;
-    overflow: hidden;
+    padding-block-end: var(--space-md);
   }
 
-  .viewport-page-shell .page-header {
+  .viewport-page-shell :is(.page-header, .workspace-bar) {
     flex: 0 0 auto;
-    margin-block-end: var(--desktop-space-1, 16px);
-  }
-
-  .viewport-page-shell .main-tabs {
-    flex: 0 0 auto;
-    margin-block-end: var(--desktop-space-0-75, 12px);
   }
 
   .viewport-tab-content {
@@ -89,198 +60,570 @@
     overflow-y: auto;
   }
 
-  .viewport-page-shell .page-footer {
-    flex: 0 0 auto;
-    margin-block-start: var(--desktop-space-0-75, 12px);
+  .viewport-page-shell .workspace-bar {
+    margin-block-end: var(--space-sm);
+  }
 
-    /* Same reason the base rule's bottom padding is inside its background: the bar has to reach
-       the bottom edge. The top is tighter here because these editors fill the window and have no
-       slack to absorb. */
-    padding-block: var(--desktop-space-0-5, 10px) var(--desktop-space-2, 32px);
+  .viewport-page-shell .page-footer {
+    margin-block-start: 0;
+  }
+
+  .page-header,
+  .workspace-bar {
+    --header-control-height: 2.75rem;
+
+    min-inline-size: 0;
+  }
+
+  /* Merged full-bleed header + navigation banner */
+  .page-header {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-md) var(--space-lg);
+    margin-block-end: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0.875rem 0 0.375rem;
+    background: transparent;
+  }
+
+  .page-header::before,
+  .page-header::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 -3.5rem;
+    inset-inline: calc(50% - 50vw);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .page-header::before {
+    background-color: var(--bg);
+    background-image: url("../assets/header-mountains.jpg");
+    background-position: center 58%;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  .page-header::after {
+    background-image:
+      radial-gradient(ellipse 58% 120% at 36% 100%, var(--path-accent-glow), transparent 72%),
+      linear-gradient(
+        90deg,
+        oklch(from var(--bg) l c h / 0.6) 0%,
+        oklch(from var(--bg) l c h / 0.3) 22%,
+        oklch(from var(--bg) l c h / 0.08) 48%,
+        oklch(from var(--bg) l c h / 0.36) 76%,
+        oklch(from var(--bg) l c h / 0.65) 100%
+      ),
+      linear-gradient(
+        180deg,
+        oklch(from var(--bg) l c h / 0.28) 0%,
+        oklch(from var(--bg) l c h / 0.06) 44%,
+        oklch(from var(--bg) l c h / 0.68) 84%,
+        var(--bg) 100%
+      );
+  }
+
+  .layout-mobile .page-header::before,
+  .layout-mobile .page-header::after {
+    inset-block-end: 0;
+  }
+
+  .layout-mobile .page-header::before {
+    background-position: 56% 56%;
+    background-size: auto 200%;
+  }
+
+  .layout-mobile .page-header::after {
+    background-image:
+      radial-gradient(ellipse 70% 100% at 50% 100%, var(--path-accent-glow), transparent 72%),
+      linear-gradient(
+        90deg,
+        oklch(from var(--bg) l c h / 0.26) 0%,
+        oklch(from var(--bg) l c h / 0.04) 50%,
+        oklch(from var(--bg) l c h / 0.26) 100%
+      ),
+      linear-gradient(
+        180deg,
+        oklch(from var(--bg) l c h / 0.1) 0%,
+        oklch(from var(--bg) l c h / 0.02) 48%,
+        oklch(from var(--bg) l c h / 0.55) 84%,
+        var(--bg) 100%
+      );
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .page-header::before {
+    filter: invert(1) sepia(0.18) brightness(0.98) contrast(1.12);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .page-header::before {
+      filter: invert(1) sepia(0.18) brightness(0.98) contrast(1.12);
+    }
+  }
+
+  .page-header > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-brand {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .page-brand h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .page-brand .intro {
+    margin-block-start: var(--space-3xs);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .page-brand-mark {
+    display: grid;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+  }
+
+  .page-brand-mark img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .page-brand-mark img {
+    filter: brightness(0.76) contrast(1.22) saturate(1.15);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .page-brand-mark img {
+      filter: brightness(0.76) contrast(1.22) saturate(1.15);
+    }
+  }
+
+  .page-header-controls {
+    position: relative;
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: var(--space-xs);
+  }
+
+  .header-field {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-2xs);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .header-select {
+    inline-size: 100%;
+    min-block-size: var(--header-control-height);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-2xs) var(--space-sm);
+    background: var(--surface-alt);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .header-select:hover {
+    border-color: var(--path-accent);
+  }
+
+  /* Character select: integrated label + person icon on the left */
+  .page-header-controls .character-selector {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 1fr);
+    align-items: center;
+    gap: 0;
+    inline-size: auto;
+  }
+
+  .page-header-controls .character-selector::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-inline-start: 0.75rem;
+    place-self: center start;
+    background-color: var(--text-muted);
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.5' r='4.5' fill='black'/%3E%3Cpath fill='black' d='M3.5 21c0-4.4 3.8-7.5 8.5-7.5s8.5 3.1 8.5 7.5Z'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .page-header-controls .character-selector > span {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    margin-block-start: 0.375rem;
+    margin-inline-start: 2.5rem;
+    place-self: start start;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .page-header-controls .character-selector > select {
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: 100%;
+    min-block-size: var(--header-control-height);
+    border-radius: var(--radius-md);
+    padding-block: 1.1875rem 0.3125rem;
+    padding-inline: 2.5rem 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  @supports (appearance: base-select) {
+    .page-header-controls .character-selector > select::picker-icon {
+      margin-block-start: -0.875rem;
+    }
+  }
+
+  /* Language select: compact world/globe icon button opening the custom picker */
+  .page-header-controls .language-selector {
+    position: relative;
+    display: grid;
+    inline-size: var(--header-control-height);
+    gap: 0;
+  }
+
+  .page-header-controls .language-selector > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .page-header-controls .language-selector > select {
+    position: relative;
+    inline-size: var(--header-control-height);
+    block-size: var(--header-control-height);
+    min-block-size: var(--header-control-height);
+    justify-content: center;
+    padding: 0;
+    border-radius: var(--radius-md);
+    color: transparent;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .page-header-controls .language-selector > select::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    background-color: var(--text);
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4.2' ry='9'/%3E%3Cpath d='M3.6 9h16.8M3.6 15h16.8'/%3E%3C/svg%3E");
+    pointer-events: none;
+    transition: background-color var(--transition-fast);
+  }
+
+  .page-header-controls .language-selector > select:hover::before {
+    background-color: var(--path-accent);
+  }
+
+  @supports (appearance: base-select) {
+    .page-header-controls .language-selector > select::picker-icon {
+      display: none;
+    }
+
+    .page-header-controls .language-selector > select::picker(select) {
+      min-inline-size: 11rem;
+      inset-inline: auto anchor(right);
+    }
+  }
+
+  .header-icon-button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--header-control-height);
+    block-size: var(--header-control-height);
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .header-icon-button:hover {
+    border-color: var(--path-accent);
+    color: var(--path-accent);
+  }
+
+  .header-icon-button svg {
+    display: block;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+
+  .header-actions {
+    display: flex;
+    max-inline-size: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .account-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: var(--header-control-height);
+    border-radius: var(--radius-md);
+    padding-block: var(--space-2xs);
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .account-button:not([data-signed-in="true"])::before {
+    content: "";
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex: 0 0 auto;
+    background: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234285F4' d='M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z'/%3E%3Cpath fill='%2334A853' d='M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.09A12 12 0 0 0 12 24Z'/%3E%3Cpath fill='%23FBBC05' d='M5.28 14.29A7.22 7.22 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.09Z'/%3E%3Cpath fill='%23EA4335' d='M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.09c.95-2.84 3.6-4.95 6.72-4.95Z'/%3E%3C/svg%3E");
+  }
+
+  /* Full-bleed workspace navigation bar */
+  .workspace-bar {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-md);
+    margin-block-end: var(--space-md);
+    padding-block: 0;
+    min-block-size: 3.5rem;
+  }
+
+  .workspace-bar::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    z-index: 0;
+    border-block-end: 1px solid var(--border);
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .workspace-bar > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Single bordered Combat path select with icon + inline caption overlaid so ::picker aligns flush */
+  .workspace-bar .path-selector {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(11.75rem, 1fr);
+    align-items: center;
+    align-self: center;
+    gap: 0;
+    margin-block: var(--space-xs);
+    margin-inline-end: var(--space-2xs);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    flex: 0 0 auto;
+  }
+
+  .workspace-bar .path-selector::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: calc(-1 * var(--space-md) * 0.5 - 1px);
+    inset-block-start: 50%;
+    inline-size: 1px;
+    block-size: 1.75rem;
+    background: var(--border);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .workspace-bar .path-selector > img {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    margin-inline-start: 0.625rem;
+    place-self: center start;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .workspace-bar .path-selector > span {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    margin-block-start: 0.375rem;
+    margin-inline-start: 2.75rem;
+    place-self: start start;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .workspace-bar .path-selector:not(:has(> img)) > span {
+    margin-inline-start: 0.75rem;
+  }
+
+  .workspace-bar .path-selector > select {
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--path-accent-border);
+    border-radius: var(--radius-md);
+    padding-block: 1.1875rem 0.3125rem;
+    padding-inline: 2.75rem 0.625rem;
+    background: color-mix(in oklab, var(--surface-alt) 88%, var(--path-accent));
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .workspace-bar .path-selector:not(:has(> img)) > select {
+    padding-inline-start: 0.75rem;
+  }
+
+  @supports (appearance: base-select) {
+    .workspace-bar .path-selector > select::picker-icon {
+      margin-block-start: -0.875rem;
+    }
+
+    .page-shell #header-path option::before {
+      content: "";
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      flex: 0 0 auto;
+      margin-inline-end: var(--space-xs);
+      background: var(--path-option-icon, none) center / contain no-repeat;
+    }
   }
 
   .main-tabs {
     display: flex;
-    gap: var(--desktop-space-0-25, 4px);
-    margin-block-end: var(--desktop-space-1-5, 22px);
-    border-block-end: 1px solid var(--border);
+    min-inline-size: 0;
+    align-items: stretch;
+    flex: 1 1 auto;
+    gap: var(--space-lg);
     overflow-x: auto;
+    padding: 0;
+    scrollbar-width: thin;
   }
 
   .main-tabs button {
-    min-inline-size: max-content;
+    position: relative;
+    min-block-size: 3.5rem;
+    flex: 0 0 auto;
     border: 0;
-    border-block-end: 2px solid transparent;
-    padding: var(--desktop-space-0-5, 10px) var(--desktop-space-1, 16px);
+    border-radius: 0;
+    padding: var(--space-xs) var(--space-2xs);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
     font: inherit;
-    font-weight: 700;
+    font-size: 0.9375rem;
+    font-weight: 500;
   }
 
-  .main-tabs button:hover,
-  .main-tabs button.active {
-    border-block-end-color: var(--primary);
+  .main-tabs button:hover {
+    background: transparent;
     color: var(--text);
+  }
+
+  .main-tabs button.active {
+    border-color: transparent;
+    background: transparent;
+    color: var(--path-accent);
+    font-weight: 600;
+  }
+
+  .main-tabs button.active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 0.125rem;
+    border-radius: 0.125rem 0.125rem 0 0;
+    background: var(--path-accent);
+  }
+
+  .main-tabs button:focus-visible {
+    outline-offset: -0.1875rem;
   }
 
   .main-tabs button.modified {
-    background: var(--primary-soft);
     color: var(--primary);
   }
 
-  .path-selector {
-    margin-block-start: var(--space-2xs);
-  }
-
-  .path-selector-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--desktop-space-0-5, 7px);
-  }
-
-  .path-selector-options button {
-    display: flex;
-    min-block-size: var(--desktop-size-2-75, 42px);
-    align-items: center;
-    gap: var(--desktop-space-0-5, 8px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--desktop-space-0-25, 5px) var(--desktop-space-0-75, 12px);
-    background: oklch(from var(--surface-alt) l c h / 0.82);
-    color: var(--text-muted);
-    cursor: pointer;
-    font: inherit;
-    font-weight: 700;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
-
-  .path-selector-options button:hover,
-  .path-selector-options button.selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--text);
-  }
-
-  .path-selector-options button:disabled {
-    border-color: var(--border);
-    background: oklch(from var(--surface-alt) l c h / 0.55);
-    color: var(--text-muted);
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-
-  .path-selector-options img {
-    inline-size: var(--desktop-size-2, 30px);
-    block-size: var(--desktop-size-2, 30px);
-    border-radius: var(--radius-xs);
-    object-fit: contain;
-  }
-
-  .path-status-badge {
-    padding: 1px var(--desktop-space-0-25, 6px);
-    border-color: oklch(from var(--primary) l c h / 0.55);
-    color: var(--primary);
-    font-size: 0.75rem;
-    line-height: 1.35;
-    letter-spacing: 0.05em;
-  }
-
-  .page-header {
-    --header-control-height: 2.25rem;
-
-    display: grid;
-    grid-template-areas:
-      "title controls"
-      "intro links"
-      "paths paths";
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-2xs) var(--space-lg);
-    margin-block-end: var(--desktop-space-1, 16px);
-
-    > h1 {
-      grid-area: title;
-      margin: 0;
-      line-height: 1.15;
-    }
-
-    > .intro {
-      grid-area: intro;
-      margin-block-start: 0;
-    }
-
-    > .path-selector {
-      grid-area: paths;
-    }
-
-    .character-selector {
-      max-inline-size: 16rem;
-    }
-
-    .account-button {
-      min-block-size: var(--header-control-height);
-      min-inline-size: 4.5rem;
-      flex: 0 0 auto;
-      padding-block: var(--space-2xs);
-    }
-
-    .page-header-controls {
-      grid-area: controls;
-      position: relative;
-      display: flex;
-      max-inline-size: 100%;
-      align-items: end;
-      flex-wrap: wrap;
-      justify-content: end;
-      gap: var(--desktop-space-0-75, 12px);
-    }
-
-    .project-links {
-      grid-area: links;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--desktop-space-1, 16px);
-    }
-
-    .project-links a {
-      display: inline-flex;
-      min-block-size: var(--header-control-height);
-      align-items: center;
-      gap: var(--desktop-space-0-25, 6px);
-      color: var(--primary);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .project-links a:hover {
-      text-decoration: underline;
-    }
-
-    .locale-selector {
-      display: grid;
-      gap: var(--space-3xs);
-
-      span {
-        color: var(--text-muted);
-        font-size: 0.75rem;
-        line-height: 1.25;
-      }
-
-      select {
-        min-block-size: var(--header-control-height);
-      }
-    }
-  }
-
-  .page-header > *,
-  [data-panel-heading] > *,
-  .path-selector > * {
+  [data-panel-heading] > * {
     min-inline-size: 0;
+  }
+
+  .layout-mobile .page-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout-mobile .page-header-controls {
+    justify-content: start;
+  }
+
+  .layout-mobile .workspace-bar .path-selector::after {
+    display: none;
+  }
+
+  .layout-mobile .workspace-bar .main-tabs {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .layout-mobile .workspace-bar .main-tabs button {
+    min-block-size: 2.75rem;
   }
 
   .eyebrow {
@@ -297,16 +640,17 @@
     color: var(--text-muted);
   }
 
+  /* Main three-column layout */
   .app-layout {
     display: grid;
-    grid-template-columns: 44rem 30rem minmax(22rem, 44rem);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.94fr) minmax(0, 1.12fr);
     align-items: start;
     justify-content: start;
-    gap: var(--desktop-space-1, 16px);
+    gap: var(--space-md);
   }
 
   .app-layout:has(.results-column-with-healing) {
-    grid-template-columns: 44rem 30rem 45.25rem;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.94fr) minmax(0, 1.24fr);
   }
 
   .app-layout > * {
@@ -320,176 +664,187 @@
   .middle-stats-column {
     display: grid;
     inline-size: 100%;
-    max-inline-size: 30rem;
-    gap: var(--desktop-space-0-75, 12px);
+    gap: 0;
   }
 
-  /* Screen-sized text stays large in a smaller window. Wrap these columns at
-     their actual rem widths rather than the viewport breakpoints below. */
-  .layout-pc[data-display-sizing="screen"] .app-layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-
-    .character-stats-column {
-      flex: 0 1 44rem;
+  /* Gracefully reflow when zoomed far in (evaluated in scaled rem) */
+  @container (inline-size < 74rem) {
+    .layout-pc .app-layout,
+    .layout-pc .app-layout:has(.results-column-with-healing) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     }
 
-    .middle-stats-column {
-      flex: 0 1 30rem;
-    }
-
-    .results-column {
-      flex: 1 1 22rem;
-      max-inline-size: 44rem;
-    }
-
-    .results-column-with-healing {
-      flex-basis: 45.25rem;
-      max-inline-size: 45.25rem;
+    .layout-pc .app-layout > .results-column {
+      grid-column: 1 / -1;
     }
   }
 
-  /*
-   * A translucent bar rather than a rule drawn over the background: the body paints a gradient,
-   * so an opaque fill would have to pick one value for every position the bar can land at, while
-   * a translucent one leaves the gradient showing through. Nothing scrolls under the bar, because
-   * the column puts the footer at the end rather than over the content, so there is nothing to blur.
-   *
-   * Both the bar and the rule above it are painted as spread shadows rather than as a background
-   * and a border, because the shell insets its children horizontally and the footer is one of
-   * them. Cancelling that inset with a negative margin would mean restating the gutter here, and
-   * the shell's width is not one value: a fixed inset on the wide layout, a capped and centred
-   * width on the narrow and mobile ones, so the inset changes per breakpoint and any copy of it
-   * would drift. A spread paints out from the box under the gutter instead, and a clip trims it
-   * back to the block bounds, so the paint reaches the left, right and bottom edges and can never
-   * cover the content above. The rule needs this as much as the bar does, because a border paints
-   * only along the element's own edges and would leave a notch at each end of the line.
-   * `vmax` rather than `vw` because a shadow does not affect layout, and the document reserves a
-   * scrollbar gutter that `100vw` would not.
-   *
-   * The automatic block margin is what pins it. Each tab renders straight into the shell as a
-   * sibling of this footer, so there is no wrapper to grow, and an auto margin on the last item
-   * absorbs the shell's spare height without a target having to be named. The gap above the rule
-   * is padding rather than margin, because an auto margin resolves to nothing once the content is
-   * tall enough to leave no slack, and the gap has to survive that case. The bottom padding is
-   * inside the bar so it reaches the edge of the page, which is why the shell has none of its own.
-   */
+  @container (inline-size < 48rem) {
+    .layout-pc .app-layout,
+    .layout-pc .app-layout:has(.results-column-with-healing) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .layout-pc .page-header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .layout-pc .page-header-controls {
+      justify-content: start;
+    }
+  }
+
+  .layout-mobile .app-layout,
+  .layout-mobile .app-layout:has(.results-column-with-healing) {
+    grid-template-columns: 1fr;
+  }
+
+  /* Unified footer with spread links, centered circular Discord/GitHub badges, and merged credit line */
   .page-footer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--space-md);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: var(--space-sm) var(--space-lg);
     margin-block-start: auto;
-    padding: var(--desktop-space-1-5, 24px) var(--shell-gutter) var(--desktop-space-2, 32px);
-    border-block-start: 1px solid var(--border);
-    background: oklch(from var(--surface) l c h / 0.5);
+    padding: 1.25rem var(--space-md) 1rem;
+    background: var(--surface-sunken);
     color: var(--text-muted);
-  }
-
-  .page-footer-policies {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-xs) var(--space-md);
-    text-align: center;
-  }
-
-  .page-footer-accuracy {
-    text-align: end;
+    font-size: 0.875rem;
   }
 
   .page-footer a {
-    color: var(--primary);
-    font-weight: 700;
+    color: var(--text-muted);
+    font-weight: 500;
     text-decoration: none;
+    transition: color var(--transition-fast);
   }
 
   .page-footer a:hover {
+    color: var(--path-accent);
     text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .page-footer-policies {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-xs) var(--space-lg);
+    padding: 0;
+    font-size: 0.875rem;
+    text-align: start;
+  }
+
+  .footer-project-links {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    padding: 0;
+  }
+
+  .footer-project-links a {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--text);
+    color: var(--bg);
+    text-decoration: none;
+    transition:
+      background-color var(--transition-fast),
+      transform var(--transition-fast);
+  }
+
+  .footer-project-links a:hover {
+    background: var(--path-accent);
+    color: var(--bg);
+    text-decoration: none;
+    transform: translateY(-0.125rem);
+  }
+
+  .project-links a::before {
+    content: "";
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background-color: currentColor;
+  }
+
+  .project-links a[href*="discord"]::before {
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 127.14 96.36'%3E%3Cpath fill='black' d='M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z'/%3E%3C/svg%3E");
+  }
+
+  .project-links a[href*="github"]::before {
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 98 96'%3E%3Cpath fill='black' fill-rule='evenodd' clip-rule='evenodd' d='M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z'/%3E%3C/svg%3E");
+  }
+
+  .page-footer-accuracy {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    padding: 0;
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    text-align: end;
+  }
+
+  .page-footer-accuracy a {
+    color: var(--path-accent);
+  }
+
+  .page-footer > span:first-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    inline-size: 100%;
+    padding: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .layout-mobile .page-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 1.25rem var(--space-md);
+    text-align: center;
+  }
+
+  .layout-mobile .footer-project-links {
+    order: 1;
+    padding: 0 0 var(--space-xs);
+  }
+
+  .layout-mobile .page-footer-policies {
+    order: 2;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .layout-mobile .page-footer-accuracy {
+    order: 3;
+    justify-self: center;
+    padding: 0;
+    text-align: center;
+  }
+
+  .layout-mobile .page-footer > span:first-child {
+    order: 4;
   }
 
   .tab-hidden {
     display: none;
-  }
-
-  /* Layout Responsive Breakpoints */
-  @media (max-width: 110em) {
-    .app-layout:has(.results-column-with-healing) {
-      grid-template-columns: minmax(0, 44rem) minmax(41.5rem, 1fr);
-    }
-
-    .app-layout:has(.results-column-with-healing) .middle-stats-column {
-      grid-column: 1;
-    }
-
-    .app-layout:has(.results-column-with-healing) .results-column {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-    }
-  }
-
-  @media (max-width: 100em) {
-    .app-layout {
-      grid-template-columns: minmax(0, 44rem) minmax(17.5rem, 1fr);
-    }
-
-    .middle-stats-column {
-      grid-column: 1;
-    }
-
-    .results-column {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-    }
-  }
-
-  @media (max-width: 70em) {
-    .app-layout,
-    .app-layout:has(.results-column-with-healing) {
-      grid-template-columns: 1fr;
-    }
-
-    .middle-stats-column,
-    .results-column,
-    .app-layout:has(.results-column-with-healing) .middle-stats-column,
-    .app-layout:has(.results-column-with-healing) .results-column {
-      grid-column: auto;
-      grid-row: auto;
-    }
-
-    .results-column {
-      position: static;
-    }
-  }
-
-  @media (max-width: 37.5em) {
-    .page-shell {
-      --shell-gutter: var(--desktop-size-0-75, 10px);
-
-      padding-block-start: var(--desktop-space-1-5, 22px);
-    }
-
-    .page-content {
-      max-inline-size: calc(var(--desktop-size-68-75, 1100px) + var(--shell-gutter) * 2);
-    }
-
-    .page-header {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-sm);
-    }
-
-    .page-header :is(.page-header-controls, .project-links) {
-      justify-content: start;
-    }
-
-    .main-tabs {
-      overflow-x: auto;
-    }
-
-    .main-tabs button {
-      flex: 0 0 auto;
-    }
   }
 }

@@ -19,6 +19,7 @@
   }
 
   .stat-reset-button {
+    position: relative;
     display: inline-grid;
     inline-size: var(--desktop-size-1-25, 19px);
     block-size: var(--desktop-size-1-25, 19px);
@@ -32,6 +33,12 @@
     cursor: pointer;
     font: inherit;
     line-height: 1;
+  }
+
+  .stat-reset-button::before {
+    position: absolute;
+    inset: -0.75rem;
+    content: "";
   }
 
   .icon-button .tabler-icon,

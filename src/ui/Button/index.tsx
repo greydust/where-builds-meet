@@ -20,5 +20,13 @@ export function Button({ type = "button", variant, size, iconOnly, className, ..
   if (iconOnly) classes.push(styles["icon-only"])
   if (className) classes.push(className)
 
-  return <button type={type} data-button="" className={classes.join(" ")} {...rest} />
+  return (
+    <button
+      type={type}
+      data-button=""
+      data-icon-only={iconOnly ? "" : undefined}
+      className={classes.join(" ")}
+      {...rest}
+    />
+  )
 }

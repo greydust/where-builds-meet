@@ -32,13 +32,15 @@ export function SimulationResultCard({
     <article className="simulation-record">
       <header className="simulation-record-heading">
         <p>
-          <span>
-            {t("ui.simulationTab.rotation")} {record.rotationName}
+          <span className="simulation-meta-item">
+            <span>{t("ui.simulationTab.rotation")}</span>
+            <strong>{record.rotationName}</strong>
           </span>
-          <span>
-            {t("ui.simulationTab.build")} {record.buildName}
+          <span className="simulation-meta-item">
+            <span>{t("ui.simulationTab.build").replace(/^[·•]\s*/u, "")}</span>
+            <strong>{record.buildName}</strong>
           </span>
-          <span>
+          <span className="simulation-meta-runs">
             {record.summary.runCount.toLocaleString()} {t("ui.simulationTab.runs")}{" "}
             {formatDuration(record.summary.duration)}
             {t("ui.simulationTab.s")}
@@ -51,6 +53,7 @@ export function SimulationResultCard({
           className="simulation-record-delete"
           type="button"
           aria-label={t("ui.simulationTab.deleteResult")}
+          title={t("ui.simulationTab.deleteResult")}
           onClick={() => onDelete(record.id)}
         >
           <IconTrash size="1em" aria-hidden />

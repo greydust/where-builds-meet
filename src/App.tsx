@@ -1,5 +1,14 @@
-import { IconBrandDiscord, IconBrandGithub, IconX } from "@tabler/icons-react"
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { IconMoon, IconSun, IconX } from "@tabler/icons-react"
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react"
 
 import { buildGearItems } from "@/application/buildGearItems"
 import { cancelGearOptimization } from "@/application/gearOptimization"
@@ -11,6 +20,8 @@ import {
   initialiseCharacterWorkspaces,
   removeLocalCharacterWorkspace,
 } from "@/application/persistence/cloudSnapshot"
+import { useTitleTooltips } from "@/application/shell/useTitleTooltips"
+import brandLogo from "@/assets/brand-logo.png"
 import { GoogleDriveDialog } from "@/features/account/GoogleDriveDialog"
 import { useGoogleAccount, type GoogleAccount } from "@/features/account/useGoogleAccount"
 import { characterDisplayName } from "@/features/character/characterDisplayName"
@@ -39,14 +50,15 @@ import { hasSkillOverrides, loadSkillOverrides } from "./application/persistence
 import { rotationAvailableForWeapons } from "./application/rotationCatalog"
 import { FeatureLoadBoundary } from "./application/shell/FeatureLoadBoundary"
 import { NoticeArea } from "./application/shell/NoticeArea"
+import { readWorkspaceTab, writeWorkspaceTab, type WorkspaceTab } from "./application/shell/tabRouting"
 import { useScreenSizing } from "./application/shell/useScreenSizing"
 import { BreakdownTab } from "./features/analysis/BreakdownTab"
 import { StatsTab } from "./features/character/StatsTab"
 import { SettingsTab } from "./features/settings/SettingsTab"
 import { SkillEditorTab } from "./features/skills/SkillEditorTab"
 import { Button } from "./ui/Button"
-import { Chip } from "./ui/Chip"
 import { Dialog } from "./ui/Dialog"
+import { Select } from "./ui/Select"
 import { Tab } from "./ui/Tab"
 const loadBuildTab = () => import("./features/build/BuildTab")
 const loadSimulationTab = () => import("./features/simulation/SimulationTab")
@@ -96,6 +108,24 @@ import { type EnemyProfile, type WeaponId } from "./types"
 
 const tabSuspenseFallback = <div className="viewport-tab-content" />
 
+const darkSchemeQuery = "(prefers-color-scheme: dark)"
+
+function subscribeToDarkScheme(callback: () => void) {
+  const query = window.matchMedia(darkSchemeQuery)
+  query.addEventListener("change", callback)
+  return () => query.removeEventListener("change", callback)
+}
+
+function darkSchemeSnapshot() {
+  return window.matchMedia(darkSchemeQuery).matches
+}
+
+const pathOptionStyles: Partial<Record<PathId, CSSProperties>> = Object.fromEntries(
+  (Object.entries(pathIcons) as Array<[PathId, string | null]>)
+    .filter((entry): entry is [PathId, string] => Boolean(entry[1]))
+    .map(([id, icon]) => [id, { "--path-option-icon": `url(${JSON.stringify(icon)})` } as CSSProperties]),
+)
+
 function initialiseAppStores(compactViewport: boolean) {
   useSettingsStore.getState().initialise(compactViewport)
   useLoadoutStore.getState().initialise(useSettingsStore.getState().devMode)
@@ -107,13 +137,22 @@ function initialiseWorkspaceStores(pathId: PathId, previewId: PreviewId | null) 
   useRotationStore.getState().initialise(pathId, previewId)
 }
 
-type WorkspaceTab = "main" | "build" | "breakdown" | "rotations" | "simulation" | "characters" | "skills" | "settings"
-
 export default function App() {
   const [workspaceRevision, setWorkspaceRevision] = useState(0)
   const [selection, setSelection] = useState(() => initialiseCharacterWorkspaces(loadSelectedPath()))
   const [viewedCharacterId, setViewedCharacterId] = useState(selection.activeId)
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("main")
+  const [activeTab, setActiveTabState] = useState<WorkspaceTab>(() => readWorkspaceTab())
+
+  const setActiveTab = useCallback((nextTab: WorkspaceTab, options?: { replace?: boolean }) => {
+    setActiveTabState(nextTab)
+    writeWorkspaceTab(nextTab, options?.replace ? "replace" : "push")
+  }, [])
+
+  useEffect(() => {
+    const syncTabFromLocation = () => setActiveTabState(readWorkspaceTab())
+    window.addEventListener("popstate", syncTabFromLocation)
+    return () => window.removeEventListener("popstate", syncTabFromLocation)
+  }, [])
 
   function reloadCharacter(pathId: PathId) {
     useDpsStore.getState().supersede()
@@ -194,7 +233,7 @@ function Workspace({
   onViewCharacter,
   onRemoveCharacter,
   onImportCharacters,
-  activeTab,
+  activeTab: requestedTab,
   setActiveTab,
 }: {
   account: GoogleAccount
@@ -208,19 +247,20 @@ function Workspace({
   onRemoveCharacter: (id: string) => void
   onImportCharacters: (data: CharacterBackup) => void
   activeTab: WorkspaceTab
-  setActiveTab: (tab: WorkspaceTab) => void
+  setActiveTab: (tab: WorkspaceTab, options?: { replace?: boolean }) => void
 }) {
   const compactViewport = useSyncExternalStore(subscribeToCompactLayout, compactLayoutSnapshot, () => false)
+  const systemPrefersDark = useSyncExternalStore(subscribeToDarkScheme, darkSchemeSnapshot, () => true)
   const [locale, setLocale] = useState(getLocale)
   // Mount the simulator only on first use, then keep it mounted while hidden. Its module is preloaded below.
   // Remounting would cancel its worker and discard progress/results on every tab switch.
-  const [simulationMounted, setSimulationMounted] = useState(activeTab === "simulation")
+  const [simulationMounted, setSimulationMounted] = useState(requestedTab === "simulation")
   // The rotation editor is deferred for a different reason: it is the largest module in the
   // application, and its timeline editing UI is only needed on that tab. It is
   // deliberately absent from the idle preload below, which would give back what deferring it
   // saves. The active rotation's own totals are resolved by the application, so the headline
   // number does not wait for it.
-  const [rotationsMounted, setRotationsMounted] = useState(activeTab === "rotations")
+  const [rotationsMounted, setRotationsMounted] = useState(requestedTab === "rotations")
 
   useEffect(() => {
     const preloadDeferredTabs = () => {
@@ -254,7 +294,16 @@ function Workspace({
     markAppStoresRead(true)
     initialiseAppStores(compactViewport)
   }
+  const appearance = useSettingsStore(state => state.appearance)
+  const setAppearance = useSettingsStore(state => state.setAppearance)
   const devMode = useSettingsStore(state => state.devMode)
+  const activeTab: WorkspaceTab = !devMode && requestedTab === "skills" ? "main" : requestedTab
+  if (activeTab === "simulation" && !simulationMounted) setSimulationMounted(true)
+  if (activeTab === "rotations" && !rotationsMounted) setRotationsMounted(true)
+
+  useEffect(() => {
+    if (!devMode && requestedTab === "skills") setActiveTab("main", { replace: true })
+  }, [devMode, requestedTab, setActiveTab])
   const layoutPreview = useSettingsStore(state => state.layoutPreview)
   const rotationEventLimit = useSettingsStore(state => state.rotationEventLimit)
   const displaySizing = useSettingsStore(state => state.displaySizing)
@@ -265,7 +314,8 @@ function Workspace({
   const statOverrides = useOverrideStore(state => state.statOverrides)
   const attunementOverrides = useOverrideStore(state => state.attunementOverrides)
   const layoutMode: LayoutMode = devMode ? layoutPreview : compactViewport ? "mobile" : "pc"
-  useScreenSizing(layoutMode === "pc" && displaySizing === "screen")
+  useScreenSizing(layoutMode === "pc", displaySizing)
+  useTitleTooltips()
   const [workspaceStoresRead, markWorkspaceStoresRead] = useState(storesRestored)
   if (!workspaceStoresRead) {
     markWorkspaceStoresRead(true)
@@ -525,7 +575,7 @@ function Workspace({
     useSettingsStore.getState().setDevMode(nextDevMode)
     if (nextDevMode && hasSharedBuild()) setSharedBuildOffered(true)
     if (!pathIsSelectable(typedPathDefinitions[pathId], nextDevMode)) selectPath("stonesplitStrength")
-    if (!nextDevMode && activeTab === "skills") setActiveTab("main")
+    if (!nextDevMode && activeTab === "skills") setActiveTab("main", { replace: true })
     if (!nextDevMode && isLocaleWip(locale)) void changeLocale("en")
   }
   const changeLocale = async (nextLocale: string) => {
@@ -619,132 +669,192 @@ function Workspace({
     [buildSetupOverrides],
   )
 
-  const viewportEditor =
-    layoutMode === "pc" && (activeTab === "build" || activeTab === "rotations" || activeTab === "characters")
+  const viewportEditor = layoutMode === "pc" && (activeTab === "rotations" || activeTab === "characters")
+  const pathElement =
+    (["bellstrike", "stonesplit", "silkbind", "bamboocut"] as const).find(prefix => pathId.startsWith(prefix)) ??
+    undefined
+
+  const isDarkMode = appearance === "dark" || (appearance === "system" && systemPrefersDark)
+  const nextAppearance = isDarkMode ? "light" : "dark"
+  const appearanceToggleLabel = isDarkMode ? t("ui.app.appearanceLight") : t("ui.app.appearanceDark")
 
   return (
     <main
       className={`page-shell layout-${layoutMode} ${viewportEditor ? "viewport-page-shell" : ""}`}
       data-layout={layoutMode}
       data-display-sizing={displaySizing}
+      data-path-element={pathElement}
     >
       <div className="page-content">
         <header className="page-header">
-          <h1>{t("ui.app.whereBuildsMeet")}</h1>
-          <p className="intro">{t("ui.app.buildSimulateAndOptimizeForWhereWindsMeet")}</p>
+          <div className="page-brand">
+            <span className="page-brand-mark" aria-hidden="true">
+              <img src={brandLogo} alt="" />
+            </span>
+            <div>
+              <h1>{t("ui.app.whereBuildsMeet")}</h1>
+              <p className="intro">{t("ui.app.buildSimulateAndOptimizeForWhereWindsMeet")}</p>
+            </div>
+          </div>
           <div className="page-header-controls">
-            <NoticeArea />
-            <label className="locale-selector character-selector">
+            <label className="header-field character-selector" htmlFor="header-character">
               <span>{t("ui.character.character")}</span>
-              <select value={characterId} onChange={event => onSelectCharacter(event.target.value)}>
+              <Select
+                className="header-select"
+                id="header-character"
+                name="character"
+                value={characterId}
+                onChange={event => onSelectCharacter(event.currentTarget.value)}
+              >
                 {roster.characters.map(entry => (
                   <option key={entry.id} value={entry.id}>
                     {characterDisplayName(entry)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <label className="locale-selector">
+            <label className="header-field language-selector" htmlFor="header-language">
               <span>{t("ui.app.language")}</span>
-              <select value={locale} onChange={event => void changeLocale(event.target.value)}>
+              <Select
+                className="header-select"
+                id="header-language"
+                name="language"
+                title={t("ui.app.language")}
+                value={locale}
+                onChange={event => void changeLocale(event.currentTarget.value)}
+              >
                 {getSupportedLocales().map(supportedLocale => (
                   <option
                     value={supportedLocale}
                     key={supportedLocale}
                     disabled={!devMode && isLocaleWip(supportedLocale)}
+                    lang={supportedLocale}
                   >
                     {getLocaleDisplayName(supportedLocale)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
-            <Button
-              className="account-button"
-              variant="secondary"
+            <button
               type="button"
-              disabled={account.busy || account.loadingIdentity}
-              onClick={account.email ? account.signOut : account.connect}
+              className="header-icon-button theme-toggle-button"
+              aria-label={appearanceToggleLabel}
+              title={appearanceToggleLabel}
+              onClick={() => setAppearance(nextAppearance)}
             >
-              {account.email ? t("ui.account.signOut") : t("ui.account.signIn")}
-            </Button>
+              {isDarkMode ? <IconSun stroke={1.9} aria-hidden /> : <IconMoon stroke={1.9} aria-hidden />}
+            </button>
+            <div className="header-actions">
+              <Button
+                className="account-button"
+                variant="secondary"
+                data-signed-in={account.email ? "true" : undefined}
+                disabled={account.busy || account.loadingIdentity}
+                onClick={account.email ? account.signOut : account.connect}
+              >
+                {account.email ? t("ui.account.signOut") : t("ui.account.signIn")}
+              </Button>
+            </div>
           </div>
-          <div className="project-links">
-            <a href="https://discord.gg/UtqAw8HaXA" target="_blank" rel="noreferrer">
-              <IconBrandDiscord size="1em" aria-hidden />
-              <span>{t("ui.app.discord")}</span>
-            </a>
-            <a href="https://github.com/greydust/where-builds-meet" target="_blank" rel="noreferrer">
-              <IconBrandGithub size="1em" aria-hidden />
-              <span>{t("ui.app.github")}</span>
-            </a>
-          </div>
-          <section className="path-selector" aria-label={t("ui.app.combatPath")}>
-            <div className="path-selector-options">
+        </header>
+        <div className="workspace-bar">
+          <label className="header-field path-selector" htmlFor="header-path">
+            {pathIcons[pathId] && <img src={pathIcons[pathId]} alt="" />}
+            <span>{t("ui.app.combatPath")}</span>
+            <Select
+              className="header-select"
+              id="header-path"
+              name="combatPath"
+              value={pathId}
+              onChange={event => selectPath(event.currentTarget.value as PathId)}
+            >
               {(Object.entries(typedPathDefinitions) as Array<[PathId, PathDefinition]>).map(([value, definition]) => {
                 if (value === "mixed" && !devMode) return null
-                const icon = pathIcons[value]
+                const name = gameText(definition.name)
+                const status = pathStatusLabel(definition)
                 return (
-                  <button
-                    className={pathId === value ? "selected" : ""}
-                    type="button"
+                  <option
                     key={value}
-                    aria-pressed={pathId === value}
+                    value={value}
                     disabled={!pathIsSelectable(definition, devMode)}
-                    onClick={() => selectPath(value)}
+                    style={pathOptionStyles[value]}
                   >
-                    {icon && <img src={icon} alt="" />}
-                    <span>{gameText(definition.name)}</span>
-                    {definition.status !== "available" && (
-                      <Chip className="path-status-badge">{pathStatusLabel(definition)}</Chip>
-                    )}
-                  </button>
+                    {status ? name + " ? " + status : name}
+                  </option>
                 )
               })}
-            </div>
-          </section>
-        </header>
-        <nav className="main-tabs" aria-label={t("ui.app.mainSections")}>
-          <Tab active={activeTab === "main"} onClick={() => setActiveTab("main")}>
-            {t("ui.app.main")}
-          </Tab>
-          <Tab active={activeTab === "build"} onClick={() => setActiveTab("build")}>
-            {t("ui.app.build")}
-          </Tab>
-          <Tab active={activeTab === "breakdown"} onClick={() => setActiveTab("breakdown")}>
-            {t("ui.app.dpsBreakdown", {
-              dps: activeResult?.metrics.hps ? `${t("system.dps")} / ${t("system.hps")}` : t("system.dps"),
-            })}
-          </Tab>
-          <Tab
-            active={activeTab === "rotations"}
-            onClick={() => {
-              setRotationsMounted(true)
-              setActiveTab("rotations")
-            }}
-          >
-            {t("ui.app.rotationEditor")}
-          </Tab>
-          <Tab
-            active={activeTab === "simulation"}
-            onClick={() => {
-              setSimulationMounted(true)
-              setActiveTab("simulation")
-            }}
-          >
-            {t("ui.app.simulation")}
-          </Tab>
-          <Tab active={activeTab === "characters"} onClick={() => setActiveTab("characters")}>
-            {t("ui.character.character")}
-          </Tab>
-          {devMode && (
-            <Tab active={activeTab === "skills"} modified={skillEditorModified} onClick={() => setActiveTab("skills")}>
-              {t("ui.app.skillEditor")}
+            </Select>
+          </label>
+          <nav className="main-tabs" aria-label={t("ui.app.mainSections")}>
+            <Tab
+              active={activeTab === "main"}
+              aria-current={activeTab === "main" ? "page" : undefined}
+              onClick={() => setActiveTab("main")}
+            >
+              {t("ui.app.main")}
             </Tab>
-          )}
-          <Tab active={activeTab === "settings"} onClick={() => setActiveTab("settings")}>
-            {t("ui.app.settings")}
-          </Tab>
-        </nav>
+            <Tab
+              active={activeTab === "build"}
+              aria-current={activeTab === "build" ? "page" : undefined}
+              onClick={() => setActiveTab("build")}
+            >
+              {t("ui.app.build")}
+            </Tab>
+            <Tab
+              active={activeTab === "breakdown"}
+              aria-current={activeTab === "breakdown" ? "page" : undefined}
+              onClick={() => setActiveTab("breakdown")}
+            >
+              {t("ui.app.dpsBreakdown", {
+                dps: activeResult?.metrics.hps ? `${t("system.dps")} / ${t("system.hps")}` : t("system.dps"),
+              })}
+            </Tab>
+            <Tab
+              active={activeTab === "rotations"}
+              aria-current={activeTab === "rotations" ? "page" : undefined}
+              onClick={() => {
+                setRotationsMounted(true)
+                setActiveTab("rotations")
+              }}
+            >
+              {t("ui.app.rotationEditor")}
+            </Tab>
+            <Tab
+              active={activeTab === "simulation"}
+              aria-current={activeTab === "simulation" ? "page" : undefined}
+              onClick={() => {
+                setSimulationMounted(true)
+                setActiveTab("simulation")
+              }}
+            >
+              {t("ui.app.simulation")}
+            </Tab>
+            <Tab
+              active={activeTab === "characters"}
+              aria-current={activeTab === "characters" ? "page" : undefined}
+              onClick={() => setActiveTab("characters")}
+            >
+              {t("ui.character.character")}
+            </Tab>
+            {devMode && (
+              <Tab
+                active={activeTab === "skills"}
+                aria-current={activeTab === "skills" ? "page" : undefined}
+                modified={skillEditorModified}
+                onClick={() => setActiveTab("skills")}
+              >
+                {t("ui.app.skillEditor")}
+              </Tab>
+            )}
+            <Tab
+              active={activeTab === "settings"}
+              aria-current={activeTab === "settings" ? "page" : undefined}
+              onClick={() => setActiveTab("settings")}
+            >
+              {t("ui.app.settings")}
+            </Tab>
+          </nav>
+        </div>
         {activeTab === "main" ? (
           <StatsTab
             character={character}
@@ -774,22 +884,20 @@ function Workspace({
         ) : activeTab === "build" ? (
           <FeatureLoadBoundary>
             <Suspense fallback={tabSuspenseFallback}>
-              <div className="viewport-tab-content">
-                <BuildTab
-                  pathId={pathId}
-                  builds={availableBuildEntries}
-                  visibleItems={visibleGear}
-                  weapons={settings.weapons}
-                  martialArtTags={buildTabMartialArtTags}
-                  pathTag={pathId === "mixed" ? undefined : typedPathDefinitions[pathId].tag}
-                  graduatedBuildIds={typedPathDefinitions[pathId].graduated}
-                  onActiveBuildChange={activateBuildForPath}
-                  onSelectBuildWeapons={selectBuildWeapons}
-                  measurement={buildMeasurementContext}
-                  activeRotation={activeResult?.rotation}
-                  activeRotationName={activeRotationDisplayName}
-                />
-              </div>
+              <BuildTab
+                pathId={pathId}
+                builds={availableBuildEntries}
+                visibleItems={visibleGear}
+                weapons={settings.weapons}
+                martialArtTags={buildTabMartialArtTags}
+                pathTag={pathId === "mixed" ? undefined : typedPathDefinitions[pathId].tag}
+                graduatedBuildIds={typedPathDefinitions[pathId].graduated}
+                onActiveBuildChange={activateBuildForPath}
+                onSelectBuildWeapons={selectBuildWeapons}
+                measurement={buildMeasurementContext}
+                activeRotation={activeResult?.rotation}
+                activeRotationName={activeRotationDisplayName}
+              />
             </Suspense>
           </FeatureLoadBoundary>
         ) : activeTab === "breakdown" ? (
@@ -842,6 +950,7 @@ function Workspace({
                   pathId={pathId}
                   devMode={devMode}
                   active={activeTab === "rotations"}
+                  aria-current={activeTab === "rotations" ? "page" : undefined}
                   defaultRotationId={defaultRotationIdForPath(pathId)}
                   selectedRotationId={selectedRotationId}
                   skillOverrides={skillOverrides}
@@ -878,6 +987,22 @@ function Workspace({
             {t("ui.app.termsOfService")}
           </a>
         </div>
+        <div className="project-links footer-project-links">
+          <a
+            href="https://discord.gg/UtqAw8HaXA"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t("ui.app.discord")}
+            title={t("ui.app.discord")}
+          />
+          <a
+            href="https://github.com/greydust/where-builds-meet"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t("ui.app.github")}
+            title={t("ui.app.github")}
+          />
+        </div>
         <span className="page-footer-accuracy">
           {t("ui.app.accuracyMatters")}{" "}
           <a href="https://github.com/greydust/where-builds-meet/issues" target="_blank" rel="noreferrer">
@@ -913,6 +1038,7 @@ function Workspace({
         </div>
       </Dialog>
       <GoogleDriveDialog account={account} />
+      <NoticeArea />
     </main>
   )
 }

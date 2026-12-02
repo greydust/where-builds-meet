@@ -1,0 +1,191 @@
+@layer components {
+  .chevron {
+    color: var(--text-muted);
+    transition: transform var(--transition-fast);
+  }
+
+  [aria-expanded="true"] > .chevron {
+    transform: rotate(180deg);
+  }
+
+  .popover {
+    position: fixed;
+    z-index: 60;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 var(--space-xs) var(--space-lg) var(--shadow-strong);
+    overflow: hidden;
+  }
+
+  .searchRow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    border-block-end: 1px solid var(--border-muted);
+    background: var(--surface-alt);
+  }
+
+  .searchIcon {
+    position: absolute;
+    inset-inline-start: var(--space-sm);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .searchInput {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding-block: var(--space-2xs);
+    padding-inline: var(--space-xl) var(--space-xl);
+    background: var(--surface-sunken);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .searchInput::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .searchInput:focus-visible {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+  }
+
+  .clearButton {
+    position: absolute;
+    inset-inline-end: var(--space-sm);
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0;
+    border-radius: var(--radius-2xs);
+    padding: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .clearButton:hover {
+    background: var(--path-accent-soft);
+    color: var(--text);
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-2xs);
+    max-block-size: var(--skill-picker-list-max, 22rem);
+    padding: var(--space-2xs);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .group + .group {
+    margin-block-start: var(--space-2xs);
+    padding-block-start: var(--space-2xs);
+    border-block-start: 1px solid var(--border-muted);
+  }
+
+  .groupLabel {
+    padding: var(--space-3xs) var(--space-sm);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    inline-size: 100%;
+    min-block-size: 2rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: start;
+    transition: background-color var(--transition-fast);
+  }
+
+  .option:hover:not(:disabled),
+  .option[data-active="true"]:not(:disabled),
+  .option[aria-selected="true"] {
+    background: var(--path-accent-soft);
+  }
+
+  .option[aria-selected="true"] {
+    font-weight: 600;
+  }
+
+  .option:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .checkSlot {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: 0 0 auto;
+    color: var(--path-accent);
+  }
+
+  .optionLabel {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .empty {
+    padding: var(--space-md) var(--space-sm);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  @media (max-width: 48em), (pointer: coarse) {
+    .searchInput {
+      min-block-size: 2.75rem;
+      padding-inline-end: 2.75rem;
+      font-size: 1rem;
+    }
+
+    .clearButton {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+    }
+
+    .option {
+      min-block-size: 2.75rem;
+      font-size: 0.9375rem;
+    }
+  }
+}

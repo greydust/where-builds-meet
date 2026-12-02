@@ -1,3 +1,4 @@
+import { IconPhotoUp, IconX } from "@tabler/icons-react"
 import {
   useEffect,
   useRef,
@@ -145,9 +146,15 @@ export function GearOcrModal({ open, definitionId, definitionName, onClose, onIm
             </h2>
             <p>{t("ui.buildTab.useAClearUncroppedGearDetailsScreenshotRecognition")}</p>
           </div>
-          <Button variant="secondary" size="small" type="button" disabled={ocrBusy} onClick={closeOcr}>
-            {t("ui.buildTab.close")}
-          </Button>
+          <button
+            className="icon-button"
+            type="button"
+            disabled={ocrBusy}
+            aria-label={t("ui.buildTab.close")}
+            onClick={closeOcr}
+          >
+            <IconX size="1em" aria-hidden />
+          </button>
         </div>
         <div className="gear-ocr-grid">
           <div
@@ -165,7 +172,10 @@ export function GearOcrModal({ open, definitionId, definitionName, onClose, onIm
             {ocrPreview ? (
               <img src={ocrPreview} alt={t("ui.buildTab.selectedGearScreenshot")} />
             ) : (
-              <div>
+              <div className="gear-ocr-drop-empty">
+                <span className="gear-ocr-drop-icon" aria-hidden>
+                  <IconPhotoUp size="1.5em" />
+                </span>
                 <strong>{t("ui.buildTab.dropAScreenshotOrDirectlyPaste")}</strong>
                 <span>{t("ui.buildTab.pressCtrlVOrUsePngJpegOr")}</span>
               </div>

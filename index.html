@@ -3,13 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11131a" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const appearance = localStorage.getItem("wwm-appearance")
+        if (appearance === "light" || appearance === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = appearance
+      } catch {
+        // System appearance still works when storage is unavailable.
+      }
+    </script>
     <!--
-      The icon is drawn on this same surface colour. The emblem is gold line art, whose pale
+      The icon is drawn on a fixed dark plate. The emblem is gold line art, whose pale
       highlight measures 1.12:1 against a light browser tab and disappears there, and no browser
       recolours an icon to compensate. On this plate every tone of the artwork measures between
       5.7:1 and 14.9:1, and because the plate matches a dark tab it is invisible in one.
     -->
+    <!-- Establish cascade order before Vite inserts the split stylesheets. -->
+    <style>
+      @layer tokens, base, ui, layout, components, utilities;
+    </style>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
