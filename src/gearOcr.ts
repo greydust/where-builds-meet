@@ -1,4 +1,5 @@
 import itemNamesJson from "@gamedata/ocr-item-names.json"
+import type { ImageLike, Worker } from "tesseract.js"
 
 import {
   affixOptionsForGearDefinition,
@@ -25,7 +26,15 @@ export type GearOcrResult = {
   rawText: string
 }
 
-type OcrWord = { text: string; left: number; top: number; width: number; height: number; confidence: number }
+type OcrWord = {
+  text: string
+  left: number
+  top: number
+  width: number
+  height: number
+  confidence: number
+  lineIndex: number
+}
 
 const normalize = (value: string) =>
   value
@@ -45,13 +54,13 @@ const normalizeLabel = (value: string) =>
     .trim()
 
 function parseWords(tsv: string): OcrWord[] {
-  return tsv.split(/\r?\n/).flatMap((line): OcrWord[] => {
+  return tsv.split(/\r?\n/).flatMap((line, lineIndex): OcrWord[] => {
     const columns = line.split("\t")
     if (columns[0] !== "5" || columns.length < 12) return []
     const [left, top, width, height, confidence] = columns.slice(6, 11).map(Number)
     const text = columns.slice(11).join("\t").trim()
     return text && [left, top, width, height, confidence].every(Number.isFinite)
-      ? [{ text, left, top, width, height, confidence }]
+      ? [{ text, left, top, width, height, confidence, lineIndex }]
       : []
   })
 }
@@ -179,7 +188,7 @@ export function inferGearLevelAndRarity(definitionId: string, rawText: string) {
 }
 
 function optionalValueForLabel(label: string, allowedKeys: string[], definitions: Record<string, { name?: string }>) {
-  if (!label.trim()) return undefined
+  if (!normalizeLabel(label)) return undefined
   try {
     return valueForLabel(label, allowedKeys, definitions)
   } catch {
@@ -208,9 +217,9 @@ export function parseGearOcrTsv(
 
   // The gear's built-in attack value is displayed above the affix rows, and
   // screenshots may be cropped tightly or include extra space below the card.
-  // Reading the final six right-aligned scalar values avoids depending on a
-  // fixed percentage of the image height and excludes attack ranges such as
-  // `65~151`.
+  // The final six right-aligned scalar values normally span the affixes and
+  // attunement. If the attunement has no numeric value, this can include a
+  // leading fixed stat, which is removed below.
   const valueCandidates = words
     .filter(
       word =>
@@ -264,6 +273,20 @@ export function parseGearOcrTsv(
     })
     .filter((row): row is { label: string; value: number } => Boolean(row))
 
+  if (!inlineLayout) {
+    const fixedStats = definition.baseStats[String(level)]?.[rarity]
+    while (
+      rows[0] &&
+      Object.entries(fixedStats ?? {}).some(
+        ([key, value]) =>
+          rows[0].value === value &&
+          normalizeLabel(rows[0].label).includes(normalizeLabel(gearData.affixes[key]?.name ?? key)),
+      )
+    ) {
+      rows.shift()
+    }
+  }
+
   const baseKeys = affixOptionsForGearDefinition(definition, "baseAffixes", level, relayed)
   const additionalKeys = affixOptionsForGearDefinition(definition, "additionalAffixes", level, relayed)
   const attunementKeys = attunementsForGearDefinition(definition)
@@ -277,15 +300,18 @@ export function parseGearOcrTsv(
     additionalAffixes.push(storedValue(key, row.value, gearData.affixes))
   }
 
-  if (rows.length === 6) {
+  const lastRow = rows.at(-1)
+  const lastAttunementKey = lastRow && optionalValueForLabel(lastRow.label, attunementKeys, attunementData)
+  if (rows.length === 6 || (rows.length === 5 && !lastAttunementKey)) {
     const baseKey = optionalValueForLabel(rows[0].label, baseKeys, gearData.affixes)
     if (baseKey) baseAffix = storedValue(baseKey, rows[0].value, gearData.affixes)
     for (const row of rows.slice(1, 5)) {
       const key = optionalValueForLabel(row.label, additionalKeys, gearData.affixes)
       if (key) addAdditional(key, row)
     }
-    const attunementKey = optionalValueForLabel(rows[5].label, attunementKeys, attunementData)
-    if (attunementKey) attunement = storedValue(attunementKey, rows[5].value, attunementData)
+    if (rows.length === 6 && lastRow && lastAttunementKey) {
+      attunement = storedValue(lastAttunementKey, lastRow.value, attunementData)
+    }
   } else {
     for (const row of rows) {
       const baseKey = optionalValueForLabel(row.label, baseKeys, gearData.affixes)
@@ -319,6 +345,66 @@ export function parseGearOcrTsv(
     ...(attunement ? { attunement } : {}),
     rawText,
   }
+}
+
+export async function recoverGearCardValues(
+  worker: Worker,
+  image: ImageLike,
+  tsv: string,
+  width: number,
+  height: number,
+) {
+  const words = parseWords(tsv)
+  if (inlineValueWords(words).length >= 2) return tsv
+  // Use well-read values to locate the right-aligned column before retrying
+  // nearby glyphs that Tesseract interpreted as letters or uncertain digits.
+  const valueColumnLeft = Math.floor(width * 0.75)
+  const column = words.filter(word => word.left >= valueColumnLeft)
+  const anchors = column.filter(word => word.confidence >= 80 && /^\d+[.,]\d+%?$/.test(word.text))
+  if (anchors.length < 2) return tsv
+
+  const firstValue = Math.min(...anchors.map(word => word.top))
+  const lastValue = Math.max(...anchors.map(word => word.top))
+  const lineHeight = Math.max(...anchors.map(word => word.height))
+  const rightEdge = Math.max(...anchors.map(word => word.left + word.width))
+  const uncertain = column.filter(
+    word =>
+      word.top >= firstValue - lineHeight * 3 &&
+      word.top <= lastValue + lineHeight * 3 &&
+      Math.abs(word.left + word.width - rightEdge) <= lineHeight &&
+      (!isStandaloneNumericValue(word.text) || word.confidence < 80),
+  )
+  if (uncertain.length === 0) return tsv
+
+  const { PSM } = await import("tesseract.js")
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: "0123456789.,%" })
+  const lines = tsv.split(/\r?\n/)
+  for (const word of uncertain) {
+    const top = Math.max(0, word.top - Math.floor(word.height / 2))
+    // The Tesseract worker shares one recognition engine across requests.
+    // eslint-disable-next-line no-await-in-loop
+    const { data } = await worker.recognize(
+      image,
+      {
+        rectangle: {
+          left: valueColumnLeft,
+          top,
+          width: width - valueColumnLeft,
+          height: Math.min(height - top, word.height * 2),
+        },
+      },
+      { tsv: true },
+    )
+    const recovered = parseWords(data.tsv ?? "").find(
+      value =>
+        value.confidence >= 80 && /^\d+[.,]\d+%?$/.test(value.text) && Math.abs(value.top - word.top) <= lineHeight / 2,
+    )
+    if (!recovered) continue
+    const columns = lines[word.lineIndex].split("\t")
+    columns.splice(10, columns.length - 10, String(recovered.confidence), recovered.text)
+    lines[word.lineIndex] = columns.join("\t")
+  }
+  return lines.join("\n")
 }
 
 async function imageDetails(file: File) {
@@ -392,9 +478,16 @@ export async function recognizeGearImage(
       const tier = tierResult.data.text.match(gearTierPattern)
       if (tier) rawText += `\nTier ${tier[1]}`
     }
+    const recoveredTsv = await recoverGearCardValues(
+      worker,
+      file,
+      positionedResult.data.tsv,
+      dimensions.width,
+      dimensions.height,
+    )
     try {
       return parseGearOcrTsv(
-        positionedResult.data.tsv,
+        recoveredTsv,
         rawText,
         dimensions.width,
         dimensions.height,

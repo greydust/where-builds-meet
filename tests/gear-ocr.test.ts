@@ -163,6 +163,36 @@ describe("gear-ocr", () => {
     assert.equal(result.attunement, undefined, "Unavailable attunements still require manual correction.")
   })
 
+  it("imports the variable affixes on a card with a text-only attunement", () => {
+    const lines = [
+      [269, "Max HP", "6879"],
+      [301, "Physical Defense", "25"],
+      [355, "Affinity Rate", "4.4%"],
+      [392, "Max Physical Attack", "84.3"],
+      [429, "[Turn]Power", "57.4"],
+      [463, "Critical Rate", "10.0%"],
+      [499, "Affinity Rate", "5.2%"],
+      [536, "Using a Break Control Skill to", ""],
+      [565, "remove Stagger or control", ""],
+    ] as const
+    const tsv = lines
+      .flatMap(([top, label, value], index) =>
+        [label, value].map((text, word) =>
+          [5, 1, 1, 1, index + 1, word + 1, word === 0 ? 59 : 374, top, 40, 16, 95, text].join("\t"),
+        ),
+      )
+      .join("\n")
+    const result = parseGearOcrTsv(tsv, "Equipped\nFathomless Helm\nTier 100\n6879\n25", 462, 645)
+    assert.equal(baseAffixOf(result).key, "affinity")
+    assert.closeTo(baseAffixOf(result).value, 0.044, 1e-9)
+    assert.deepEqual(
+      result.additionalAffixes.map(affix => affix.key),
+      ["maxPhys", "power", "crit", "affinity"],
+    )
+    assert.equal(result.turnedAffixIndex, 1)
+    assert.isUndefined(result.attunement)
+  })
+
   it("infers rarity and tolerates unclear OCR fields without screenshots", () => {
     const inferredPurple = inferGearLevelAndRarity("helmet", "Gear Tier 96 Max HP 5196 Physical Defense 20")
     assert(inferredPurple.level === 96 && inferredPurple.rarity === "Purple", "Fixed base stats must determine rarity.")
