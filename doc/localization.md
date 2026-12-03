@@ -20,6 +20,12 @@ directly when the attunement ID is available; `gameText()` provides the same
 translation for calculation results and other records that already carry the
 English display name.
 
+Imported PvP attunements use effect descriptions in `data/official/pvp-attunements.json`.
+An entry may point to another entry's `descriptionId` when their descriptions
+match across locales. Gear cards and editors resolve
+`data.official.pvpAttunements.<descriptionId>.description` by key. The curated English description is the
+fallback where localized Global text is unavailable.
+
 `npm run i18n:extract` updates the catalog and generates runtime assets under
 `public/locales/`:
 
@@ -78,7 +84,7 @@ datamine stays under ignored `local/`; deployment requires only the generated
 locale assets. Browser Chinese region tags map to the corresponding script;
 Spanish and Portuguese region tags use their published base-language locale.
 
-Traditional Chinese and Korean cover the complete catalog. Game terminology uses
+Traditional Chinese and Korean cover the catalog outside the PvP import labels. Game terminology uses
 the datamined localization's shared-reference translations; ambiguous English
 names are resolved in their skill, effect, or equipment context. Site-specific
 copy and simulator-only variants are translated separately. Chinese-only Bolt

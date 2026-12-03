@@ -48,11 +48,11 @@ import { loadSelectedPath } from "./persistence/settings"
 
 export function attunementAvailableForSettings(attunement: string, pathId: PathId, settings: CalculatorSettings) {
   const definition = attunementData[attunement]
-  if (definition?.tags.includes("Defensive")) return false
-  if (definition?.tags.includes("Weapon")) return true
+  if (!definition || definition.pickable === false) return false
+  if (definition.tags.includes("Weapon")) return true
   const requiredTag = typedPathDefinitions[pathId].tag
-  if (requiredTag && !definition?.tags.includes(requiredTag)) return false
-  return settings.weapons.some(weapon => definition?.tags.includes(martialArtDefinitions[weapon].tag))
+  if (requiredTag && !definition.tags.includes(requiredTag)) return false
+  return settings.weapons.some(weapon => definition.tags.includes(martialArtDefinitions[weapon].tag))
 }
 
 export function settingsForPath(settings: CalculatorSettings, pathId: PathId): CalculatorSettings {

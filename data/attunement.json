@@ -11,8 +11,9 @@
   },
   "physicalResistance": {
     "name": "Physical Resistance",
-    "tags": ["Defensive"],
-    "effect": { "stat": { "physicalResistance": 1 } }
+    "tags": ["Weapon"],
+    "pickable": false,
+    "effect": { "stat": {} }
   },
   "phalanxbaneChargedBoost": {
     "name": "Phalanxbane Blade - Charged Skill DMG Boost",

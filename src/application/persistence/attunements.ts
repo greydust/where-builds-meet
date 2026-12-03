@@ -1,4 +1,4 @@
-import { migrateAttunementValues, type AttunementOverrides } from "@/calculations/attunementStats"
+import { emptyAttunementStats, migrateAttunementValues, type AttunementOverrides } from "@/calculations/attunementStats"
 import type { AttunementStats } from "@/calculations/damage"
 import { attunementData } from "@/gear"
 import { getPersistentItem } from "@/persistentStorage"
@@ -8,9 +8,7 @@ import { attunementMapSchema } from "@/schemas/storage"
 import { attunementOverrideStorageKey, attunementStorageKey } from "./keys"
 import { readLegacyAttunementStats } from "./legacy"
 
-export const defaultAttunementStats = Object.fromEntries(
-  Object.keys(attunementData).map(key => [key, 0]),
-) as AttunementStats
+export const defaultAttunementStats = emptyAttunementStats
 export const percentageAttunementKeys = new Set<keyof AttunementStats>(
   Object.entries(attunementData)
     .filter(([, definition]) => definition.percentage)

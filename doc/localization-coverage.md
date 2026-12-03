@@ -1,6 +1,12 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,220.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,256.
+
+The Global PvP import catalog uses 36 description records for 172 stable
+attunement keys and 286 mapped affix IDs. Membership comes from the updated
+November 26 export's Global Lite client table provenance. Description lookup
+uses decoded text on the same localization reference. The site's English
+description serves as fallback when a locale lacks matching text.
 
 Five Bolt Inner Way names now have site-authored translations in nine locales.
 The same wording appears in six effect descriptions and two Moonlit Expanse
@@ -35,7 +41,7 @@ Chinese Shadecrest name. All published locales have 2,180 populated messages.
 The two Sacred Sunderpoint buff descriptions use the new NPC values in every
 locale. This pass used source and generated-catalog checks.
 
-Traditional Chinese and Korean retain complete catalog coverage.
+Traditional Chinese and Korean retain complete coverage outside the PvP import labels.
 Catalog cells include datamined terms, separately authored translations, and retained
 technical notation or proper names. The importer fills only unambiguous empty cells;
 it preserves existing translations. Coverage measures populated catalog cells, not

@@ -160,7 +160,7 @@ describe("gear-ocr", () => {
     assert.equal(result.level, 91)
     assert.equal(result.turnedAffixIndex, 1, "The [Turn] prefix must identify the additional affix already retuned.")
     assert.equal(result.definitionId, "pendant", "The item name overrides an incorrect editor slot.")
-    assert.equal(result.attunement, undefined, "Unavailable attunements still require manual correction.")
+    assert.deepEqual(result.attunement, { key: "physicalResistance", value: 7.2 })
   })
 
   it("imports the variable affixes on a card with a text-only attunement", () => {

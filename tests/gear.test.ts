@@ -149,8 +149,10 @@ describe("gear", () => {
     const attunementStatKeys = new Set(attunementType.type.members.map(member => member.name?.getText(damageSource)))
 
     assert(
-      Object.keys(gear.attunementData).every(key => attunementStatKeys.has(key)),
-      "Every attunement definition ID must have a centralized AttunementStats input.",
+      Object.entries(gear.attunementData)
+        .filter(([, definition]) => definition.pickable !== false)
+        .every(([key]) => attunementStatKeys.has(key)),
+      "Every selectable attunement must have a centralized AttunementStats input.",
     )
     assert(
       Object.entries(gear.attunementData)

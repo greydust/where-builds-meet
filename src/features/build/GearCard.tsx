@@ -5,11 +5,12 @@ import { attunementData, gearBaseStats, gearData, type GearItem, type GearSlot }
 import { gameText, t } from "@/i18n"
 import { Button } from "@/ui/Button"
 
-import { formatNumber, gearRarityLabel } from "./GearEditor"
+import { formatNumber, gearAttunementLabel, gearRarityLabel } from "./GearEditor"
 import { OptimizationSuggestion, type PresentedItemSuggestion } from "./OptimizationSuggestion"
 import { useInViewport } from "./useInViewport"
 
-function displayValue(value: number, definition?: { percentage?: boolean }) {
+function displayValue(value: number, definition?: { percentage?: boolean; hideZero?: boolean }) {
+  if (definition?.hideZero && value === 0) return ""
   return `${formatNumber(definition?.percentage ? value * 100 : value)}${definition?.percentage ? "%" : ""}`
 }
 
@@ -38,7 +39,7 @@ function itemAttributes(item: GearItem): GearAttributeRow[] {
     const attunementDefinition = attunementData[item.attunement.key]
     rows.push({
       key: item.attunement.key,
-      label: gameText(attunementDefinition?.name ?? item.attunement.key),
+      label: gearAttunementLabel(item.attunement.key),
       value: displayValue(item.attunement.value, attunementDefinition),
       kind: "Attunement",
     })
@@ -132,7 +133,7 @@ function GearAttributes({
               {row.kind === "Attunement" && <small>{t("ui.buildTab.attunement")}</small>}
               {row.label}
             </span>
-            <strong>{row.value}</strong>
+            {row.value && <strong>{row.value}</strong>}
           </div>
         )
       })}

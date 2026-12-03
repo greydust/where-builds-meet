@@ -2,7 +2,15 @@ import { readFile } from "node:fs/promises"
 
 import { expect, it } from "vitest"
 
-it("every published locale covers the complete English catalog", async () => {
+const pvpAttunementNamePrefix = "data.official.pvpAttunements."
+
+function expectedLocaleKeys(locale: string, english: Record<string, string>, translated: Record<string, string>) {
+  return Object.keys(english)
+    .filter(key => locale === "zh-Hans" || !key.startsWith(pvpAttunementNamePrefix) || key in translated)
+    .sort()
+}
+
+it("every published locale has all required messages", async () => {
   const manifest = JSON.parse(await readFile("public/locales/manifest.json", "utf8")) as { locales: string[] }
   const catalogs = await Promise.all(
     manifest.locales.map(async locale => ({
@@ -14,7 +22,7 @@ it("every published locale covers the complete English catalog", async () => {
   for (const { locale, messages } of catalogs) {
     expect({ locale, keys: Object.keys(messages).sort() }).toEqual({
       locale,
-      keys: Object.keys(english.messages).sort(),
+      keys: expectedLocaleKeys(locale, english.messages, messages),
     })
     expect({ locale, emptyKeys: Object.keys(messages).filter(key => !messages[key].trim()) }).toEqual({
       locale,
@@ -46,11 +54,11 @@ const technicalTerms = new Set([
   "QQQ",
 ])
 
-it.each(["zh-Hant", "ko"])("%s covers every published message without English display copy", async locale => {
+it.each(["zh-Hant", "ko"])("%s covers required messages without English display copy", async locale => {
   const load = async (name: string): Promise<Record<string, string>> =>
     JSON.parse(await readFile(`public/locales/${name}.json`, "utf8"))
   const [english, translated] = await Promise.all([load("en"), load(locale)])
-  expect(Object.keys(translated).sort()).toEqual(Object.keys(english).sort())
+  expect(Object.keys(translated).sort()).toEqual(expectedLocaleKeys(locale, english, translated))
 
   const creatorTitles = [
     "data.rotation.stonesplitStrength.mhysa5Min.name",
@@ -62,7 +70,7 @@ it.each(["zh-Hant", "ko"])("%s covers every published message without English di
     expect(message.trim()).not.toBe("")
     // Preserve the creator's supplied rotation titles in every locale.
     if (creatorTitles.includes(key)) continue
-    const text = message.replace(/\{[A-Za-z][A-Za-z0-9]*\}/g, "")
+    const text = message.replace(/\{[A-Za-z][A-Za-z0-9]*\}/g, "").replace(/(?<=\d)pt\b/g, "")
     const words = text.match(/[A-Za-z]{2,}/g) ?? []
     if (words.some(word => !technicalTerms.has(word))) untranslated.push(`${key}: ${message}`)
   }

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
+import { gearAttunementLabel } from "@/features/build/GearEditor"
 import {
   getLocale,
   getLocaleDisplayName,
@@ -71,4 +72,18 @@ it.each([
 it("keeps an explicit saved selection ahead of browser detection", () => {
   vi.stubGlobal("navigator", { languages: ["ja"] })
   expect(resolveLocale("ko")).toBe("ko")
+})
+
+it("localizes full PvP descriptions and keeps distinct effects on the same skill", async () => {
+  expect(await selectLocale("ja")).toBe(true)
+  expect(gearAttunementLabel("pvpAttunement232300")).toBe(
+    "「武術技：鸞鶴舞翅」が羅纏効果を与えると、羅纏の持続時間+0.6秒。",
+  )
+  expect(gearAttunementLabel("pvpAttunement243003")).toBe(
+    "「武術技：鸞鶴舞翅」が羅纏効果を与えると、羅纏の持続時間+0.6秒。対象が強靭状態の場合、追加で+0.4秒。",
+  )
+  expect(gearAttunementLabel("pvpAttunement232700")).toContain("覇王断舟")
+
+  expect(await selectLocale("zh-Hans")).toBe(true)
+  expect(gearAttunementLabel("pvpAttunement232300")).toContain("延长0.6秒罗缠时长")
 })
