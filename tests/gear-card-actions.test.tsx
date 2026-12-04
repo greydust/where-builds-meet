@@ -251,6 +251,39 @@ describe("a slot in the equipped grid", () => {
     )
     expect(container.querySelector(".gear-card--selected")).not.toBeNull()
   })
+
+  it("opens the slot on normal card clicks but does not open when highlighting text", async () => {
+    const onSelect = vi.fn<() => void>()
+    await act(async () =>
+      root.render(
+        <EquippedGearCard
+          slot="helmet"
+          slotLabel="Helmet"
+          item={worn}
+          name="Helmet"
+          selected={false}
+          disabled={false}
+          onSelect={onSelect}
+        />,
+      ),
+    )
+
+    const title = container.querySelector<HTMLElement>(".gear-card-identity strong")!
+    await act(async () => title.click())
+    expect(onSelect).toHaveBeenCalledOnce()
+
+    const range = document.createRange()
+    range.selectNodeContents(title)
+    const selection = window.getSelection()!
+    selection.removeAllRanges()
+    selection.addRange(range)
+    try {
+      await act(async () => title.click())
+      expect(onSelect).toHaveBeenCalledOnce()
+    } finally {
+      selection.removeAllRanges()
+    }
+  })
 })
 
 it.each([

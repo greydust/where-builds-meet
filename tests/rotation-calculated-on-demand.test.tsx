@@ -204,10 +204,8 @@ it("forgets a path's cached calculations when another path is selected", async (
   const firstPath = dpsHeldKeys()
   expect(firstPath.length).toBeGreaterThan(0)
 
-  const otherPath = [...container.querySelectorAll<HTMLButtonElement>(".path-selector-options button")].find(
-    button => button.getAttribute("aria-pressed") === "false" && !button.disabled,
-  )
-  expect(otherPath).toBeDefined()
+  const otherPath = container.querySelector<HTMLButtonElement>('.path-menu button[aria-pressed="false"]:enabled')
+  expect(otherPath).not.toBeNull()
   await act(async () => otherPath!.click())
   await settle()
 

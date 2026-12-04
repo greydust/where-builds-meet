@@ -1,20 +1,16 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+    background: var(--bg);
     font-size: 100%;
   }
 
-  /* 2310px is the reference page width after Firefox's left tabs take their space.
-     2310 / 16 = 144.375: keep text, icons, spacing, and panels proportional to
-     that width, without a minimum or maximum that changes their relative size.
-     Height controls scrolling rather than independently scaling the interface.
-     Default sizing and mobile retain the browser's 100% root font. */
-  html:has(.layout-pc[data-display-sizing="window"]) {
-    font-size: calc(100vw / 144.375);
+  html:has(.layout-pc[data-display-sizing]:not([data-display-sizing="default"])) {
+    font-size: var(--desktop-fit-font-size, 100%);
   }
 
-  html:has(.layout-pc[data-display-sizing="screen"]) {
-    font-size: var(--desktop-screen-font-size);
+  html:has(.layout-mobile) {
+    scroll-padding-top: 3.25rem;
   }
 
   *,
@@ -34,11 +30,15 @@
   body {
     margin: 0;
     min-inline-size: 20rem;
-    background: radial-gradient(circle at top, var(--bg-gradient-top) 0, var(--bg) 42rem);
+    background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.45;
     overflow-wrap: break-word;
+  }
+
+  :root[data-appearance="original"] body {
+    background: radial-gradient(circle at top, var(--bg-gradient-top) 0, var(--bg) 42rem);
   }
 
   button,
@@ -102,6 +102,83 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+
+  /* Minimal custom scrollbars */
+  @supports selector(::-webkit-scrollbar) {
+    .main-tabs {
+      scrollbar-width: auto;
+    }
+  }
+
+  *::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: oklch(from var(--border-strong) l c h / 0.55);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: oklch(from var(--border-strong) l c h / 0.9);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--path-accent);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+  }
+
+  /* Top-layer custom tooltip for native title attributes, matching src/ui/Tooltip */
+  .title-tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: 50;
+    inline-size: max-content;
+    max-inline-size: min(28rem, calc(100vw - var(--desktop-size-1, 16px)));
+    max-block-size: calc(100dvh - var(--space-xl));
+    overflow-y: auto;
+    padding: var(--desktop-space-0-5, 9px) var(--desktop-space-0-75, 11px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 var(--desktop-size-0-5, 8px) var(--desktop-size-1-5, 22px) var(--shadow-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    pointer-events: none;
+    animation: title-tooltip-reveal var(--transition-fast) ease-out;
+  }
+
+  @keyframes title-tooltip-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(var(--desktop-size-0-25, 3px));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

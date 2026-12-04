@@ -1,80 +1,141 @@
 @layer components {
+  @keyframes notice-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-xs));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .notice-area {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: calc(100% + 0.75rem);
-    z-index: 10;
-    inline-size: clamp(16rem, 28vw, 28rem);
-    max-inline-size: calc(100vw - 2rem);
+    position: fixed;
+    inset-block-end: var(--space-lg);
+    inset-inline-end: var(--space-lg);
+    z-index: 40;
+    inline-size: min(26rem, calc(100vw - 2rem));
+    max-block-size: min(24rem, 55dvh);
+    overflow-y: auto;
+    pointer-events: none;
 
     &:empty {
       display: none;
     }
   }
 
-  @media (max-width: 64em) {
-    .notice-area {
-      inset-block-start: calc(100% + 0.75rem);
-      inset-inline-end: 0;
-    }
-  }
-
-  .notice-area-panel {
-    max-block-size: min(14rem, 50dvh);
-    overflow-y: auto;
-    padding: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 0.25rem 1rem var(--shadow-color);
-
-    h2 {
-      margin: 0 0 0.5rem;
-      font-size: 0.875rem;
-    }
-
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    p {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
-
-    button {
-      min-block-size: 2.75rem;
-      min-inline-size: 2.75rem;
-    }
-
-    [data-button] {
-      margin-block-start: 0.5rem;
-    }
+  .notice-list {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2xs);
   }
 
   .notice-item {
+    --notice-bg: light-dark(#dbeefa, #162433);
+    --notice-border: light-dark(#8ec1e6, #2d557a);
+    --notice-fg: light-dark(#1c5480, #9cd0f8);
+    --notice-text: light-dark(#194568, #e4f1fc);
+
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.5rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--notice-border);
+    border-radius: var(--radius-md);
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    box-shadow: 0 0.375rem 1.25rem var(--shadow-strong);
+    pointer-events: auto;
+    animation: notice-enter 200ms ease-out both;
+  }
+
+  .notice-item-error {
+    --notice-bg: light-dark(#f8dfdf, #2d1719);
+    --notice-border: light-dark(#dfa1a0, #763336);
+    --notice-fg: light-dark(#9f2321, #f69790);
+    --notice-text: light-dark(#7d1d1b, #fde9e7);
+  }
+
+  .notice-icon {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: 0 0 auto;
+    color: var(--notice-fg);
+  }
+
+  .notice-body {
+    min-inline-size: 0;
+
+    [data-button] {
+      margin-block-start: var(--space-xs);
+      border-color: transparent;
+    }
+  }
+
+  .notice-message {
+    margin: 0;
+    color: var(--notice-text);
     font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
 
-    & + & {
-      margin-block-start: 0.75rem;
-      padding-block-start: 0.75rem;
-      border-block-start: 1px solid var(--border);
-    }
-
-    strong {
-      display: block;
-      margin-block-end: 0.25rem;
-    }
-
-    .icon-button {
+    p {
       margin: 0;
+    }
+  }
+
+  .notice-title {
+    color: var(--notice-fg);
+    font-weight: 700;
+  }
+
+  div.notice-message > .notice-title {
+    display: block;
+    margin-block-end: var(--space-3xs);
+  }
+
+  .notice-dismiss {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: oklch(from var(--notice-fg) l c h / 0.65);
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
+
+    svg {
+      display: block;
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+
+    &:hover {
+      background: oklch(from var(--notice-fg) l c h / 0.14);
+      color: var(--notice-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--notice-fg);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .notice-item {
+      animation: none;
     }
   }
 
@@ -89,12 +150,25 @@
    * it rather than sitting outboard of it. The offset is derived from the radius rather than
    * written as a length, so it follows the token if the corner radius changes.
    */
+  .setup-placeholder-panel [data-panel-heading],
+  .inner-way-panel [data-panel-heading],
+  .setup-category-panel [data-panel-heading] {
+    padding-block-end: var(--space-xs);
+    margin-block-end: var(--space-sm);
+    border-block-end: 1px solid var(--border);
+  }
+
   .setup-placeholder-panel [data-panel-heading] h2,
   .inner-way-panel [data-panel-heading] h2,
   .setup-category-panel [data-panel-heading] h2,
   .gear-set-list .setup-field > span,
   .setup-category-row > span {
-    margin-inline-start: calc(var(--radius-xs) * 0.5);
+    margin-inline-start: 0;
+  }
+
+  .gear-set-list .setup-field > span,
+  .setup-category-row > span {
+    font-weight: 500;
   }
 
   .setup-placeholder-panel p {
@@ -149,7 +223,15 @@
   }
 
   .setup-active-label {
-    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--path-accent);
+    font-weight: 600;
+  }
+
+  .setup-active-label::before {
+    content: "✓";
   }
 
   .setup-inactive-label {
@@ -163,12 +245,16 @@
 
   .divinecraft-option-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
     gap: var(--desktop-space-0-25, 6px);
   }
 
   .divinecraft-option-spacer {
-    display: block;
+    display: none;
+  }
+
+  .divinecraft-option-list .divinecraft-option:has(.divinecraft-none-mark) {
+    order: 1;
   }
 
   .divinecraft-option {
@@ -189,8 +275,8 @@
 
   .divinecraft-option:hover:not(:disabled),
   .divinecraft-option.selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
     color: var(--text);
   }
 
@@ -201,7 +287,8 @@
 
   .divinecraft-image-frame {
     display: block;
-    inline-size: 100%;
+    inline-size: min(100%, 6rem);
+    margin-inline: auto;
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: var(--radius-2xs);
@@ -215,14 +302,28 @@
     object-fit: contain;
   }
 
-  .divinecraft-none-mark {
+  .divinecraft-none-mark,
+  .script-none-mark {
     display: grid;
     inline-size: 100%;
     block-size: 100%;
     place-items: center;
-    color: var(--text-dim);
-    font-size: 1.75rem;
-    font-weight: 700;
+  }
+
+  .divinecraft-none-mark::before,
+  .script-none-mark::before {
+    content: "";
+    inline-size: 46%;
+    block-size: 46%;
+    background-color: var(--text-dim);
+    mask: center / contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.64 18.36L18.36 5.64'/%3E%3C/svg%3E");
+    transition: background-color var(--transition-fast);
+  }
+
+  :is(.script-option, .divinecraft-option):is(.selected, :hover)
+    :is(.script-none-mark, .divinecraft-none-mark)::before {
+    background-color: var(--path-accent);
   }
 
   .divinecraft-option strong {
@@ -249,7 +350,7 @@
 
   .script-option-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
     gap: var(--desktop-space-0-25, 6px);
   }
 
@@ -271,14 +372,15 @@
 
   .script-option:hover,
   .script-option.selected {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
     color: var(--text);
   }
 
   .script-image-frame {
     display: block;
-    inline-size: 100%;
+    inline-size: min(100%, 6rem);
+    margin-inline: auto;
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: var(--radius-2xs);
@@ -290,12 +392,6 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: contain;
-  }
-
-  .script-none-mark {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
   }
 
   .script-option strong {
@@ -342,5 +438,31 @@
     gap: var(--space-2xs);
     min-inline-size: 0;
     color: var(--text-muted);
+  }
+
+  /* Joined Food + Script + Divinecraft card */
+  .consumables-group {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0;
+  }
+
+  .consumables-group > [data-panel] {
+    margin-block-end: 0;
+    border-radius: 0;
+  }
+
+  .consumables-group > [data-panel]:first-child {
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+  }
+
+  .consumables-group > [data-panel] + [data-panel] {
+    border-block-start: 0;
+  }
+
+  .consumables-group > [data-panel]:last-child {
+    border-end-start-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
   }
 }

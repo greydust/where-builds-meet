@@ -3,5 +3,6 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     font: inherit;
+    accent-color: var(--path-accent);
   }
 }

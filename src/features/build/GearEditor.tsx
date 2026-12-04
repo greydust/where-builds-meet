@@ -405,20 +405,6 @@ export function GearEditor({
               <div className="gear-additional-affixes">
                 {draft.additionalAffixes.map((affix, index) => (
                   <div className="gear-additional-row" key={index}>
-                    <label className="gear-turn-toggle">
-                      <Checkbox
-                        aria-label={t("ui.gearSuggestions.turnAffix", { number: index + 1 })}
-                        checked={draft.turnedAffixIndex === index}
-                        disabled={
-                          !affix.key || (draft.turnedAffixIndex !== undefined && draft.turnedAffixIndex !== index)
-                        }
-                        onChange={event => {
-                          const checked = event.target.checked
-                          onDraftChange(current => ({ ...current, turnedAffixIndex: checked ? index : undefined }))
-                        }}
-                      />
-                      <span>{t("ui.gearSuggestions.turn")}</span>
-                    </label>
                     <GearValueEditor
                       label={t("ui.buildTab.additionalAffixNumber", { number: index + 1 })}
                       value={affix}
@@ -440,6 +426,20 @@ export function GearEditor({
                         }))
                       }
                     />
+                    <label className="gear-turn-toggle">
+                      <Checkbox
+                        aria-label={t("ui.gearSuggestions.turnAffix", { number: index + 1 })}
+                        checked={draft.turnedAffixIndex === index}
+                        disabled={
+                          !affix.key || (draft.turnedAffixIndex !== undefined && draft.turnedAffixIndex !== index)
+                        }
+                        onChange={event => {
+                          const checked = event.target.checked
+                          onDraftChange(current => ({ ...current, turnedAffixIndex: checked ? index : undefined }))
+                        }}
+                      />
+                      <span>{t("ui.gearSuggestions.turn")}</span>
+                    </label>
                   </div>
                 ))}
               </div>

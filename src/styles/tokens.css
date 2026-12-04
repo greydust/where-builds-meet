@@ -1,6 +1,14 @@
 @layer tokens {
   :root {
-    color-scheme: dark;
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
 
     /* ==========================================================================
      Base Theme Tokens (OKLCH)
@@ -43,64 +51,127 @@
     --transition-normal: 300ms ease;
 
     /* Background & Surfaces */
+    --bg: light-dark(#f4ebdd, #101112);
+    --surface: light-dark(#fff, #1c1d20);
+    --surface-alt: light-dark(#f8f3ec, #191a1d);
+    --surface-sunken: light-dark(#eee5d8, #151619);
+    --surface-header: light-dark(#eee5d8, #282a2f);
+
+    /* Borders */
+    --border: light-dark(#b7aa98, #45444a);
+    --border-muted: oklch(from var(--border) l c h / 0.6);
+    --border-strong: light-dark(#8b7b66, #76747d);
+
+    /* Text Colors */
+    --text: light-dark(#24262b, #f2eee7);
+    --text-muted: light-dark(#56514a, #bcb5ae);
+    --text-dim: light-dark(#63594e, #a39c95);
+
+    /* Core Accents */
+    --brand-gold: #d4ac73;
+    --brand-slate: #3b4454;
+    --primary: light-dark(#745021, var(--brand-gold));
+    --primary-fill: var(--brand-gold);
+    --primary-hover: light-dark(#583b16, #e4bf8a);
+    --primary-fill-hover: color-mix(in oklab, var(--primary-fill), white 15%);
+    --primary-soft: oklch(from var(--primary) l c h / 0.13);
+    --primary-active: oklch(from var(--primary) l c h / 0.22);
+    --primary-contrast: #24262b;
+    --secondary: light-dark(var(--brand-slate), #acbad0);
+    --secondary-fill: var(--brand-slate);
+    --secondary-hover: color-mix(in oklab, var(--secondary-fill), white 10%);
+    --secondary-border: var(--border-strong);
+    --secondary-hover-border: var(--secondary-border);
+    --secondary-contrast: #f2eee7;
+    --secondary-soft: oklch(from var(--secondary) l c h / 0.16);
+
+    /* Semantic Feedback */
+    --error: light-dark(#9d2c2a, #f29189);
+    --error-soft: oklch(from var(--error) l c h / 0.14);
+    --error-border: oklch(from var(--error) l c h / 0.45);
+    --success: light-dark(#29663b, #97d7a0);
+    --success-soft: oklch(from var(--success) l c h / 0.14);
+    --healing-negative: light-dark(#773574, #ca94c9);
+
+    /* Game Elements / Damage Types */
+    --damage-physical: var(--text);
+    --damage-bellstrike: light-dark(#305d84, #88bce6); /* steel blue */
+    --damage-stonesplit: light-dark(#85433a, #e7a18f); /* teracotta red */
+    --damage-silkbind: light-dark(#37634e, #a1ccb7); /* sage green */
+    --damage-bamboocut: light-dark(#6c4778, #caa8db); /* dusty mauve */
+
+    /* Active Combat Path UI Accent (UI chrome & active controls; metrics stay semantic) */
+    --path-accent: var(--primary);
+    --path-accent-soft: oklch(from var(--path-accent) l c h / 0.14);
+    --path-accent-border: oklch(from var(--path-accent) l c h / 0.55);
+    --path-accent-glow: oklch(from var(--path-accent) l c h / 0.16);
+
+    /* Timeline & Event Indicators (Relative colors) */
+    --event-trigger: oklch(from var(--damage-bellstrike) l c h / 0.18);
+    --event-dot: oklch(from var(--damage-bamboocut) l c h / 0.16);
+    --event-move: oklch(from var(--damage-silkbind) l c h / 0.14);
+    --event-take-damage: var(--error-soft);
+    --event-default: oklch(from var(--text-muted) l c h / 0.12);
+
+    /* Overlays & Backdrops */
+    --backdrop: oklch(0.1 0.015 265 / 0.78);
+    --shadow-color: light-dark(oklch(0.26 0.03 70 / 0.1), oklch(0 0 0 / 0.25));
+    --shadow-strong: oklch(0 0 0 / 0.62);
+  }
+
+  :root[data-appearance="original"] {
     --bg: oklch(0.18 0.015 275);
     --bg-gradient-top: oklch(0.24 0.025 310);
     --surface: oklch(0.22 0.018 270);
     --surface-alt: oklch(0.19 0.014 265);
     --surface-sunken: oklch(0.16 0.012 265);
     --surface-header: oklch(0.25 0.02 268);
-
-    /* Borders */
     --border: oklch(0.32 0.02 265);
-    --border-muted: oklch(from var(--border) l c h / 0.6);
     --border-strong: oklch(from var(--border) calc(l + 0.1) c h);
-
-    /* Text Colors */
     --text: oklch(0.96 0.005 270);
     --text-muted: oklch(0.72 0.02 265);
     --text-dim: oklch(from var(--text-muted) calc(l - 0.12) c h);
-
-    /* Core Accents */
     --primary: oklch(0.76 0.11 78);
     --primary-hover: oklch(from var(--primary) calc(l + 0.06) c h);
-    --primary-soft: oklch(from var(--primary) l c h / 0.13);
-    --primary-active: oklch(from var(--primary) l c h / 0.22);
+    --primary-fill: var(--primary);
+    --primary-fill-hover: var(--primary-hover);
     --primary-contrast: oklch(0.18 0.02 60);
     --secondary: oklch(0.74 0.09 250);
-    --secondary-soft: oklch(from var(--secondary) l c h / 0.16);
-
-    /* Semantic Feedback */
+    --secondary-fill: var(--surface);
+    --secondary-hover: var(--surface);
+    --secondary-border: var(--border);
+    --secondary-hover-border: var(--primary);
+    --secondary-contrast: var(--text);
     --error: oklch(0.72 0.15 25);
-    --error-soft: oklch(from var(--error) l c h / 0.14);
-    --error-border: oklch(from var(--error) l c h / 0.45);
     --success: oklch(0.78 0.13 145);
-    --success-soft: oklch(from var(--success) l c h / 0.14);
     --healing-negative: oklch(0.62 0.14 310);
-
-    /* Game Elements / Damage Types (Tuned for dark mode contrast) */
-    --damage-physical: var(--text);
-    --damage-bellstrike: oklch(0.74 0.09 250); /* steel blue */
-    --damage-stonesplit: oklch(0.74 0.075 35); /* teracotta red */
-    --damage-silkbind: oklch(0.76 0.045 165); /* sage green */
-    --damage-bamboocut: oklch(0.75 0.065 300); /* dusty mauve */
-
-    /* Timeline & Event Indicators (Relative colors) */
-    --event-trigger: oklch(from var(--damage-bellstrike) l c h / 0.18);
-    --event-dot: oklch(from var(--damage-bamboocut) l c h / 0.16);
-    --event-move: oklch(from var(--damage-silkbind) l c h / 0.14);
+    --damage-bellstrike: oklch(0.74 0.09 250);
+    --damage-stonesplit: oklch(0.74 0.075 35);
+    --damage-silkbind: oklch(0.76 0.045 165);
+    --damage-bamboocut: oklch(0.75 0.065 300);
     --event-take-damage: oklch(0.3 0.08 25);
-    --event-default: oklch(from var(--text-muted) l c h / 0.12);
-
-    /* Overlays & Backdrops */
-    --backdrop: oklch(0.1 0.015 265 / 0.78);
-    --shadow-color: oklch(0 0 0 / 0.25);
-    --shadow-strong: oklch(0 0 0 / 0.62);
   }
 
-  /* Opt-in desktop sizing puts legacy measurements on the shared scale.
-     Default and mobile omit these aliases, preserving every original fallback.
-     New styles should use the regular spacing tokens and rem scale directly. */
-  :root:has(.layout-pc:is([data-display-sizing="screen"], [data-display-sizing="window"])) {
+  :root:not([data-appearance="original"]) {
+    &:has(.page-shell[data-path-element="bellstrike"]) {
+      --path-accent: var(--damage-bellstrike);
+    }
+
+    &:has(.page-shell[data-path-element="stonesplit"]) {
+      --path-accent: var(--damage-stonesplit);
+    }
+
+    &:has(.page-shell[data-path-element="silkbind"]) {
+      --path-accent: var(--damage-silkbind);
+    }
+
+    &:has(.page-shell[data-path-element="bamboocut"]) {
+      --path-accent: var(--damage-bamboocut);
+    }
+  }
+
+  /* Put desktop measurements on the shared rem scale so window scaling stays proportional. */
+  :root:has(.layout-pc) {
     --desktop-title-size: 2.625rem;
     --desktop-font-0-75: 0.75rem;
     --desktop-font-0-875: 0.875rem;
@@ -170,9 +241,9 @@
 
   @media (prefers-contrast: more) {
     :root {
-      --border: oklch(0.58 0.02 265);
+      --border: var(--border-strong);
       --border-muted: var(--border);
-      --text-muted: oklch(0.84 0.015 265);
+      --text-muted: var(--text);
       --text-dim: var(--text-muted);
     }
   }

@@ -64,8 +64,8 @@ function SimulationTableRow({ row, heals }: { row: SimulationResultRow; heals: b
       <th scope="row">
         <strong>{row.label}</strong>
       </th>
-      <td>{formatThroughput(row.result.totalDamage)}</td>
-      <td>{formatThroughput(row.result.dps)}</td>
+      <td className="simulation-primary-value">{formatThroughput(row.result.totalDamage)}</td>
+      <td className="simulation-primary-value">{formatThroughput(row.result.dps)}</td>
       {heals ? <HealingCell value={row.result.hps} /> : null}
       <td>{formatNumber(row.result.abrasionPercentage)}%</td>
       <td>{formatNumber(row.result.normalPercentage)}%</td>

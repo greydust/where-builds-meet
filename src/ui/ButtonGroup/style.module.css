@@ -21,6 +21,10 @@
     overflow: clip;
   }
 
+  .group[data-columns] {
+    grid-template-columns: repeat(var(--button-group-columns), minmax(0, 1fr));
+  }
+
   .option {
     display: grid;
     align-content: start;
@@ -29,7 +33,7 @@
     border: 0;
     border-radius: 0;
     box-shadow: 0 0 0 1px var(--border);
-    padding: var(--space-2xs);
+    padding: 0.4375rem var(--space-xs);
     background: var(--surface-alt);
     color: inherit;
     cursor: pointer;
@@ -45,7 +49,7 @@
 
   /* Focus and disabled come before hover so no later rule raises specificity over them. */
   .option:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--path-accent);
     outline-offset: -2px;
   }
 
@@ -55,11 +59,18 @@
   }
 
   .option:hover:not(:disabled) {
-    background: var(--primary-soft);
+    background: var(--path-accent-soft);
   }
 
   .option[data-selected] {
-    background: var(--primary-soft);
+    background: var(--path-accent-soft);
+  }
+
+  .option:disabled[data-selected] {
+    box-shadow:
+      0 0 0 1px var(--border),
+      inset 0 0 0 1px var(--path-accent-border);
+    opacity: 0.85;
   }
 
   /*

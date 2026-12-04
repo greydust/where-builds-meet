@@ -138,6 +138,7 @@ import { Tooltip } from "@/ui/Tooltip"
 
 import { RotationEnemyCountField } from "./RotationEnemyCountField"
 import { RotationPingField } from "./RotationPingField"
+import { RotationSkillPicker, type SkillPickerGroup } from "./RotationSkillPicker"
 import { useRotationTimelineDisplay } from "./useRotationTimelineDisplay"
 import { useVirtualRowWindow } from "./useVirtualRowWindow"
 
@@ -427,7 +428,7 @@ export function RotationEditorTab({
   function updateRotationCalculationSetting(value: SetStateAction<RotationRecord>) {
     setRotation(value)
   }
-  function selectRotationItem(index: number, value: string, control: HTMLSelectElement) {
+  function selectRotationItem(index: number, value: string, control: HTMLElement) {
     if (rotationLocked) return
     if (isAutomaticDelay(rotation.steps[index])) return
     if (
@@ -1266,23 +1267,23 @@ export function RotationEditorTab({
       }),
     [calculationDefinitions, rotation.steps],
   )
-  const stateColumns = [
-    showDistanceColumn ? "minmax(0, 0.7fr)" : "",
-    showSelfHPColumn ? "minmax(0, 0.65fr)" : "",
-    showTargetHPColumn ? "minmax(0, 0.65fr)" : "",
-    showQiColumn ? "minmax(0, 0.65fr)" : "",
-    showHellfireColumn ? "minmax(0, 0.7fr)" : "",
-    showZenithColumn ? "minmax(0, 0.7fr)" : "",
-    showNobleWillColumn ? "minmax(0, 0.7fr)" : "",
-    showHeavensWillColumn ? "minmax(0, 0.9fr)" : "",
-    showVitalityColumn ? "minmax(0, 0.7fr)" : "",
-    ...displayedResources.map(() => "minmax(0, 0.7fr)"),
-  ]
-    .filter(Boolean)
-    .join(" ")
+  const stateColumnDefs = [
+    showDistanceColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    showSelfHPColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
+    showTargetHPColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
+    showQiColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
+    showHellfireColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    showZenithColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    showNobleWillColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    showHeavensWillColumn ? "minmax(var(--rotation-state-min, 0), 0.9fr)" : "",
+    showVitalityColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    ...displayedResources.map(() => "minmax(var(--rotation-state-min, 0), 0.7fr)"),
+  ].filter(Boolean)
+  const stateColumns = stateColumnDefs.join(" ")
+  const stateColumnCount = stateColumnDefs.length
   const rotationTableStyle = useMemo(
-    () => ({ "--rotation-state-columns": stateColumns }) as CSSProperties,
-    [stateColumns],
+    () => ({ "--rotation-state-columns": stateColumns, "--rotation-state-count": stateColumnCount }) as CSSProperties,
+    [stateColumns, stateColumnCount],
   )
   // Only the rows near the viewport are rendered, and only once every row has been
   // measured; see useVirtualRowWindow. The rest are represented by padding on the list,
@@ -1339,8 +1340,8 @@ export function RotationEditorTab({
     if (scrollContainer && pendingFocus !== null) {
       const focusKey = displayKeyByStepIndex.get(pendingFocus)
       if (focusKey) scrollToRow(focusKey)
-      const select = scrollContainer.querySelector<HTMLSelectElement>(
-        `select[data-rotation-step-index="${pendingFocus}"]`,
+      const select = scrollContainer.querySelector<HTMLElement>(
+        `.rotation-skill-select[data-rotation-step-index="${pendingFocus}"]`,
       )
       if (select) {
         select.focus({ preventScroll: true })
@@ -1740,6 +1741,26 @@ export function RotationEditorTab({
     settings.weapons,
   ])
   const exportLocale = getLocale()
+  const skillPickerGroups = useMemo<SkillPickerGroup[]>(() => {
+    void exportLocale
+    return [
+      ...rotationSkillGroups.map(group => ({
+        label: skillCategoryLabel(group.category),
+        options: group.skillIds.map(id => ({
+          value: id,
+          label: skillDisplayName(calculationDefinitions.skills[id], id),
+        })),
+      })),
+      {
+        label: t("ui.app.events"),
+        options: rotationEventOptionIds.map(id => ({ value: id, label: rotationEventDisplayName(id.slice(8)) })),
+      },
+      {
+        label: t("ui.app.action"),
+        options: rotationActionOptionIds.map(id => ({ value: id, label: rotationEventDisplayName(id.slice(8)) })),
+      },
+    ]
+  }, [rotationSkillGroups, calculationDefinitions.skills, exportLocale])
   const exportItems = useMemo(() => {
     // Rebuild localized names when the selected language changes.
     void exportLocale
@@ -1893,6 +1914,7 @@ export function RotationEditorTab({
                         className="icon-button"
                         type="button"
                         aria-label={t("ui.app.editRotationName")}
+                        title={t("ui.app.editRotationName")}
                         onClick={() => setEditingName(true)}
                       >
                         <IconEdit size="1em" aria-hidden />
@@ -1903,104 +1925,6 @@ export function RotationEditorTab({
                 {rotationLocked && (
                   <p className="rotation-default-note">{t("ui.app.thisIsAPrebuiltDefaultRotationAndCannot")}</p>
                 )}
-                <div className="rotation-target-controls">
-                  <label className="rotation-target-hp">
-                    <span>{t("ui.app.targetHp")}</span>
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      disabled={rotationLocked}
-                      placeholder={t("ui.app.notSpecified")}
-                      value={rotation.targetHP ?? ""}
-                      onChange={event => {
-                        const value = event.target.value
-                        const parsed = Number(value)
-                        if (value !== "" && !Number.isFinite(parsed)) return
-                        updateRotationCalculationSetting(current => ({
-                          ...current,
-                          ...(value === "" ? { targetHP: undefined } : { targetHP: Math.max(1, parsed) }),
-                        }))
-                      }}
-                    />
-                  </label>
-                  <label className="rotation-target-select">
-                    <span>{t("ui.app.target")}</span>
-                    <select
-                      disabled={rotationLocked}
-                      value={practiceTarget}
-                      onChange={event =>
-                        updateRotationCalculationSetting(current => ({
-                          ...current,
-                          targetType: event.target.value as TargetType,
-                        }))
-                      }
-                    >
-                      {bossDefinitions.map(definition => (
-                        <option key={definition.id} value={definition.id}>
-                          {gameText(definition.name)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="rotation-option-toggle">
-                    <input
-                      type="checkbox"
-                      disabled={rotationLocked}
-                      checked={rotation.infiniteVitality === true}
-                      onChange={event =>
-                        updateRotationCalculationSetting(current => ({
-                          ...current,
-                          infiniteVitality: event.target.checked,
-                        }))
-                      }
-                    />
-                    <span>{t("ui.app.infiniteVitality")}</span>
-                  </label>
-                  <label className="rotation-group-size">
-                    <span>{t("ui.app.groupType")}</span>
-                    <select
-                      disabled={rotationLocked}
-                      value={rotation.groupSize ?? 1}
-                      onChange={event => {
-                        const groupSize = Number(event.target.value)
-                        if (groupSize !== 1 && groupSize !== 5 && groupSize !== 10) return
-                        updateRotationCalculationSetting(current => ({ ...current, groupSize }))
-                      }}
-                    >
-                      <option value={1}>{t("ui.app.solo")}</option>
-                      <option value={5}>{t("ui.app.team")}</option>
-                      <option value={10}>{t("ui.app.group")}</option>
-                    </select>
-                  </label>
-                  <RotationEnemyCountField
-                    key={`enemy-count-${editingRotationId}`}
-                    value={normalizeEnemyCount(rotation.enemyCount)}
-                    disabled={rotationLocked}
-                    onCommit={enemyCount => updateRotationCalculationSetting(current => ({ ...current, enemyCount }))}
-                  />
-                  <RotationPingField
-                    key={editingRotationId}
-                    value={rotation.ping}
-                    inheritedValue={settings.ping}
-                    disabled={rotationLocked}
-                    onCommit={ping => updateRotationCalculationSetting(current => ({ ...current, ping }))}
-                  />
-                  <label className="rotation-option-toggle">
-                    <input
-                      type="checkbox"
-                      disabled={rotationLocked}
-                      checked={rotation.divinecraftDamage !== false}
-                      onChange={event =>
-                        updateRotationCalculationSetting(current => ({
-                          ...current,
-                          divinecraftDamage: event.target.checked,
-                        }))
-                      }
-                    />
-                    <span>{t("ui.app.divinecraftDamage")}</span>
-                  </label>
-                </div>
               </div>
               <div className="detail-active-actions">
                 <span className="rotation-heading-actions">
@@ -2047,6 +1971,104 @@ export function RotationEditorTab({
                   </span>
                 </span>
               </div>
+            </div>
+            <div className="rotation-target-controls">
+              <label className="rotation-target-hp">
+                <span>{t("ui.app.targetHp")}</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  disabled={rotationLocked}
+                  placeholder={t("ui.app.notSpecified")}
+                  value={rotation.targetHP ?? ""}
+                  onChange={event => {
+                    const value = event.target.value
+                    const parsed = Number(value)
+                    if (value !== "" && !Number.isFinite(parsed)) return
+                    updateRotationCalculationSetting(current => ({
+                      ...current,
+                      ...(value === "" ? { targetHP: undefined } : { targetHP: Math.max(1, parsed) }),
+                    }))
+                  }}
+                />
+              </label>
+              <label className="rotation-target-select">
+                <span>{t("ui.app.target")}</span>
+                <select
+                  disabled={rotationLocked}
+                  value={practiceTarget}
+                  onChange={event =>
+                    updateRotationCalculationSetting(current => ({
+                      ...current,
+                      targetType: event.target.value as TargetType,
+                    }))
+                  }
+                >
+                  {bossDefinitions.map(definition => (
+                    <option key={definition.id} value={definition.id}>
+                      {gameText(definition.name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="rotation-option-toggle">
+                <input
+                  type="checkbox"
+                  disabled={rotationLocked}
+                  checked={rotation.infiniteVitality === true}
+                  onChange={event =>
+                    updateRotationCalculationSetting(current => ({
+                      ...current,
+                      infiniteVitality: event.target.checked,
+                    }))
+                  }
+                />
+                <span>{t("ui.app.infiniteVitality")}</span>
+              </label>
+              <label className="rotation-group-size">
+                <span>{t("ui.app.groupType")}</span>
+                <select
+                  disabled={rotationLocked}
+                  value={rotation.groupSize ?? 1}
+                  onChange={event => {
+                    const groupSize = Number(event.target.value)
+                    if (groupSize !== 1 && groupSize !== 5 && groupSize !== 10) return
+                    updateRotationCalculationSetting(current => ({ ...current, groupSize }))
+                  }}
+                >
+                  <option value={1}>{t("ui.app.solo")}</option>
+                  <option value={5}>{t("ui.app.team")}</option>
+                  <option value={10}>{t("ui.app.group")}</option>
+                </select>
+              </label>
+              <RotationEnemyCountField
+                key={`enemy-count-${editingRotationId}`}
+                value={normalizeEnemyCount(rotation.enemyCount)}
+                disabled={rotationLocked}
+                onCommit={enemyCount => updateRotationCalculationSetting(current => ({ ...current, enemyCount }))}
+              />
+              <RotationPingField
+                key={editingRotationId}
+                value={rotation.ping}
+                inheritedValue={settings.ping}
+                disabled={rotationLocked}
+                onCommit={ping => updateRotationCalculationSetting(current => ({ ...current, ping }))}
+              />
+              <label className="rotation-option-toggle">
+                <input
+                  type="checkbox"
+                  disabled={rotationLocked}
+                  checked={rotation.divinecraftDamage !== false}
+                  onChange={event =>
+                    updateRotationCalculationSetting(current => ({
+                      ...current,
+                      divinecraftDamage: event.target.checked,
+                    }))
+                  }
+                />
+                <span>{t("ui.app.divinecraftDamage")}</span>
+              </label>
             </div>
             <div className="rotation-toolbar">
               <span>
@@ -2249,47 +2271,47 @@ export function RotationEditorTab({
                                 break
                             }
                             return (
-                              <Chip className={`effect-plate${plateKind}`} key={`${effect.name}-${effect.stack ?? 1}`}>
-                                <Tooltip
-                                  className="effect-plate-tooltip"
-                                  align="end"
-                                  content={
-                                    <>
-                                      {effect.averageStackOnly ? (
-                                        <span>
-                                          {t("ui.app.averageStack")}: {formatNumber(effect.stack ?? 0)}
-                                        </span>
-                                      ) : (
-                                        <>
-                                          {effect.remainingTriggers !== undefined && remainingTriggerName ? (
-                                            <>
-                                              <strong>{name}</strong>
-                                              <span>
-                                                {t("ui.app.remainingTriggerCount", {
-                                                  name: remainingTriggerName,
-                                                  number: effect.remainingTriggers,
-                                                })}
-                                              </span>
-                                              {!effect.hideRemainingTime ? (
-                                                <span>{t("ui.app.sLeft", { number: timeLeft })}</span>
-                                              ) : null}
-                                            </>
-                                          ) : (
-                                            <strong>
-                                              {effect.hideRemainingTime
-                                                ? name
-                                                : `${name} - ${t("ui.app.sLeft", { number: timeLeft })}`}
-                                            </strong>
-                                          )}
-                                          {description ? <span>{description}</span> : null}
-                                        </>
-                                      )}
-                                    </>
-                                  }
-                                >
-                                  {label}
-                                </Tooltip>
-                              </Chip>
+                              <Tooltip
+                                key={`${effect.name}-${effect.stack ?? 1}`}
+                                className="effect-plate-tooltip"
+                                align="end"
+                                tabIndex={0}
+                                content={
+                                  <>
+                                    {effect.averageStackOnly ? (
+                                      <span>
+                                        {t("ui.app.averageStack")}: {formatNumber(effect.stack ?? 0)}
+                                      </span>
+                                    ) : (
+                                      <>
+                                        {effect.remainingTriggers !== undefined && remainingTriggerName ? (
+                                          <>
+                                            <strong>{name}</strong>
+                                            <span>
+                                              {t("ui.app.remainingTriggerCount", {
+                                                name: remainingTriggerName,
+                                                number: effect.remainingTriggers,
+                                              })}
+                                            </span>
+                                            {!effect.hideRemainingTime ? (
+                                              <span>{t("ui.app.sLeft", { number: timeLeft })}</span>
+                                            ) : null}
+                                          </>
+                                        ) : (
+                                          <strong>
+                                            {effect.hideRemainingTime
+                                              ? name
+                                              : `${name} - ${t("ui.app.sLeft", { number: timeLeft })}`}
+                                          </strong>
+                                        )}
+                                        {description ? <span>{description}</span> : null}
+                                      </>
+                                    )}
+                                  </>
+                                }
+                              >
+                                <Chip className={`effect-plate${plateKind}`}>{label}</Chip>
+                              </Tooltip>
                             )
                           })}
                         </span>
@@ -2503,6 +2525,7 @@ export function RotationEditorTab({
                                 className={`start-marker ${startAnchor.rowId === row.id && startAnchor.actionIndex === undefined ? "active" : ""}`}
                                 type="button"
                                 aria-label={t("ui.app.setFightStartHere")}
+                                title={t("ui.app.setFightStartHere")}
                                 disabled={rowReadOnly || isProtectedDelay || !canStartAtRow}
                                 onClick={() => selectStart(row.rotationIndex ?? 0)}
                               >
@@ -2587,60 +2610,28 @@ export function RotationEditorTab({
                                   )}
                                 </span>
                               ) : (
-                                <span className="rotation-skill-select-wrap">
-                                  <span className="rotation-skill-select-display" aria-hidden="true">
-                                    <RotationSkillName
-                                      skill={isManualEvent ? undefined : skill}
-                                      fallback={
-                                        isManualEvent ? rotationEventDisplayName(step.event) : (stepSkill ?? "")
-                                      }
-                                    />
-                                    <IconChevronDown size="1em" />
-                                  </span>
-                                  <select
-                                    className="rotation-skill-select"
-                                    data-rotation-step-index={row.rotationIndex}
-                                    aria-label={t("ui.app.skillOrEvent")}
-                                    value={isManualEvent ? `__event:${step.event}` : (stepSkill ?? "")}
-                                    onChange={event =>
-                                      selectRotationItem(
-                                        row.rotationIndex ?? 0,
-                                        event.target.value,
-                                        event.currentTarget,
-                                      )
-                                    }
-                                  >
-                                    {stepSkill && !rotationSkillIds.includes(stepSkill) && (
-                                      <option value={stepSkill} disabled>
-                                        {skillDisplayName(calculationDefinitions.skills[stepSkill], stepSkill)}{" "}
-                                        {t("ui.app.unavailable")}
-                                      </option>
-                                    )}
-                                    {rotationSkillGroups.map(group => (
-                                      <optgroup key={group.category} label={skillCategoryLabel(group.category)}>
-                                        {group.skillIds.map(id => (
-                                          <option key={id} value={id}>
-                                            {skillDisplayName(calculationDefinitions.skills[id], id)}
-                                          </option>
-                                        ))}
-                                      </optgroup>
-                                    ))}
-                                    <optgroup label={t("ui.app.events")}>
-                                      {rotationEventOptionIds.map(id => (
-                                        <option key={id} value={id}>
-                                          {rotationEventDisplayName(id.slice(8))}
-                                        </option>
-                                      ))}
-                                    </optgroup>
-                                    <optgroup label={t("ui.app.action")}>
-                                      {rotationActionOptionIds.map(id => (
-                                        <option key={id} value={id}>
-                                          {rotationEventDisplayName(id.slice(8))}
-                                        </option>
-                                      ))}
-                                    </optgroup>
-                                  </select>
-                                </span>
+                                <RotationSkillPicker
+                                  value={isManualEvent ? `__event:${step.event}` : (stepSkill ?? "")}
+                                  unavailableValue={
+                                    stepSkill && !rotationSkillIds.includes(stepSkill) ? stepSkill : undefined
+                                  }
+                                  unavailableLabel={
+                                    stepSkill && !rotationSkillIds.includes(stepSkill)
+                                      ? `${skillDisplayName(calculationDefinitions.skills[stepSkill], stepSkill)} ${t("ui.app.unavailable")}`
+                                      : undefined
+                                  }
+                                  groups={skillPickerGroups}
+                                  stepIndex={row.rotationIndex}
+                                  ariaLabel={t("ui.app.skillOrEvent")}
+                                  onSelect={(selectedValue, trigger) =>
+                                    selectRotationItem(row.rotationIndex ?? 0, selectedValue, trigger)
+                                  }
+                                >
+                                  <RotationSkillName
+                                    skill={isManualEvent ? undefined : skill}
+                                    fallback={isManualEvent ? rotationEventDisplayName(step.event) : (stepSkill ?? "")}
+                                  />
+                                </RotationSkillPicker>
                               )
                             ) : (
                               <span className="rotation-skill-name">
@@ -3112,6 +3103,7 @@ export function RotationEditorTab({
                                   <button
                                     type="button"
                                     aria-label={t("ui.app.moveEventToPreviousAction")}
+                                    title={t("ui.app.moveEventToPreviousAction")}
                                     disabled={
                                       rowReadOnly || (attachedSiblingAbove < 0 && previousAttachmentTargetIndex < 0)
                                     }
@@ -3124,6 +3116,7 @@ export function RotationEditorTab({
                                   <button
                                     type="button"
                                     aria-label={t("ui.app.moveEventToNextAction")}
+                                    title={t("ui.app.moveEventToNextAction")}
                                     disabled={
                                       rowReadOnly || (attachedSiblingBelow < 0 && nextAttachmentTargetIndex < 0)
                                     }
@@ -3141,6 +3134,7 @@ export function RotationEditorTab({
                                     action: actionsExpanded ? t("ui.app.collapse") : t("ui.app.expand"),
                                     name: skillDisplayName(skill, stepSkill ?? t("ui.app.skillFallback")),
                                   })}
+                                  title={actionsExpanded ? t("ui.app.collapse") : t("ui.app.expand")}
                                   aria-expanded={actionsExpanded}
                                   onClick={() => toggleSkillActions(row.id)}
                                 >
@@ -3156,6 +3150,7 @@ export function RotationEditorTab({
                                   <button
                                     type="button"
                                     aria-label={t("ui.app.moveUp")}
+                                    title={t("ui.app.moveUp")}
                                     disabled={rowReadOnly || (row.rotationIndex ?? 0) === 0}
                                     onClick={() => moveStep(row.rotationIndex ?? 0, -1)}
                                   >
@@ -3164,6 +3159,7 @@ export function RotationEditorTab({
                                   <button
                                     type="button"
                                     aria-label={t("ui.app.moveDown")}
+                                    title={t("ui.app.moveDown")}
                                     disabled={rowReadOnly || (row.rotationIndex ?? 0) === rotation.steps.length - 1}
                                     onClick={() => moveStep(row.rotationIndex ?? 0, 1)}
                                   >
@@ -3176,6 +3172,7 @@ export function RotationEditorTab({
                                   <button
                                     type="button"
                                     aria-label={t("ui.app.deleteStep")}
+                                    title={t("ui.app.deleteStep")}
                                     disabled={rowReadOnly || (!isManualEvent && rotationSkillCount <= 1)}
                                     onClick={() => removeStep(row.rotationIndex ?? 0)}
                                   >
@@ -3185,6 +3182,7 @@ export function RotationEditorTab({
                                     <button
                                       type="button"
                                       aria-label={t("ui.app.addStepBelow")}
+                                      title={t("ui.app.addStepBelow")}
                                       disabled={rowReadOnly}
                                       onClick={() => addStepBelow(row.rotationIndex ?? 0)}
                                     >
@@ -3216,6 +3214,7 @@ export function RotationEditorTab({
                                     className={`start-marker ${startAnchor.rowId === row.id && startAnchor.actionIndex === actionIndex ? "active" : ""}`}
                                     type="button"
                                     aria-label={t("ui.app.setFightStartHere")}
+                                    title={t("ui.app.setFightStartHere")}
                                     disabled={
                                       rowReadOnly || !canUseRotationStartAction(authoredStep, actionIndex ?? -1)
                                     }
@@ -3364,7 +3363,7 @@ export function RotationEditorTab({
             aria-label={t("ui.app.closeReadableRotation")}
             onClick={() => readableDialogRef.current?.close()}
           >
-            <IconX size="1em" aria-hidden />
+            <IconX size="1.25rem" aria-hidden />
           </button>
         </div>
         <p>{t("ui.app.skillsBeforeTheStartUseARoundedPre")}</p>

@@ -6,16 +6,21 @@
 
   .rotation-editor-panel {
     min-block-size: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    box-shadow: none;
   }
 
   .rotation-editor-layout {
     display: grid;
     grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+    gap: var(--space-md);
     block-size: calc(100dvh - var(--desktop-size-13-25, 13.125rem));
     min-block-size: var(--desktop-size-31-25, 500px);
     max-block-size: calc(100dvh - var(--desktop-size-13-25, 13.125rem));
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
     overflow: hidden;
   }
 
@@ -29,20 +34,21 @@
     display: flex;
     min-block-size: 0;
     flex-direction: column;
-    border-inline-end: 1px solid var(--border);
-    background: oklch(from var(--surface-alt) l c h / 0.7);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
   }
 
   .rotation-list-heading {
     display: grid;
     grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
-    min-block-size: var(--desktop-size-2-75, 44px);
+    min-block-size: 2.75rem;
     flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
-    gap: var(--desktop-space-0-5, 8px);
-    padding: var(--desktop-space-0-5, 8px) var(--desktop-space-0-5, 9px) var(--desktop-space-0-5, 8px)
-      var(--desktop-space-0-75, 13px);
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm);
     border-block-end: 1px solid var(--border);
     color: var(--text-muted);
     font-weight: 750;
@@ -58,22 +64,28 @@
     flex: 1 1 0;
     min-block-size: 0;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   .rotation-list-create {
     display: flex;
     inline-size: 100%;
-    min-block-size: var(--desktop-size-2-75, 44px);
+    min-block-size: 2.75rem;
     align-items: center;
     justify-content: flex-start;
-    gap: var(--desktop-space-0-5, 7px);
+    gap: var(--space-xs);
     border: 0;
     border-block-end: 1px solid var(--border-muted);
-    padding: var(--desktop-space-0-5, 9px) var(--desktop-space-0-75, 13px);
+    border-radius: 0;
+    padding: var(--space-xs) var(--space-sm);
     background: transparent;
     color: var(--text-muted);
     font-weight: 650;
     text-align: start;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
   }
 
   .rotation-list-create:hover {
@@ -86,23 +98,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--desktop-space-0-5, 8px);
+    gap: var(--space-xs);
     inline-size: 100%;
     border: 0;
     border-block-end: 1px solid var(--border-muted);
-    padding: var(--desktop-space-0-75, 12px) var(--desktop-space-0-75, 13px);
+    padding: var(--space-sm);
     background: transparent;
     color: var(--text);
     cursor: pointer;
     text-align: start;
+    transition: background-color var(--transition-fast);
   }
 
   .rotation-list-item:hover {
-    background: color-mix(in oklab, var(--primary-soft) 50%, transparent);
+    background: color-mix(in oklab, var(--path-accent-soft) 50%, transparent);
   }
 
   .rotation-list-item.editing {
-    background: var(--primary-soft);
+    background: var(--path-accent-soft);
   }
 
   .rotation-list-item.incompatible {
@@ -136,25 +149,27 @@
 
   .active-rotation-icon {
     display: inline-block;
-    margin-inline-end: var(--desktop-space-0-25, 6px);
-    color: var(--primary);
+    margin-inline-end: var(--space-2xs);
+    color: var(--path-accent);
     vertical-align: 1px;
   }
 
   .rotation-list-actions {
     display: flex;
     align-items: center;
-    gap: var(--desktop-space-0-125, 3px);
+    gap: var(--space-3xs);
   }
 
   .rotation-remove-button {
     position: relative;
     z-index: 1;
     display: inline-grid;
-    inline-size: var(--desktop-size-1-5, 23px);
-    block-size: var(--desktop-size-1-5, 23px);
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: 0 0 auto;
     place-items: center;
     border: 0;
+    padding-inline: 0;
     border-radius: var(--radius-2xs);
     background: transparent;
     color: var(--text-muted);
@@ -179,14 +194,29 @@
     min-block-size: 0;
     flex-direction: column;
     overflow: hidden;
-    padding: var(--desktop-space-1, 20px);
+    border-inline-start: 1px solid var(--border-muted);
+    padding: 0 0 0 var(--space-md);
+  }
+
+  .rotation-editor-content .skill-detail-heading {
+    align-items: center;
+    gap: var(--space-sm);
+    margin-block-end: var(--space-sm);
+    padding-block-end: var(--space-sm);
+    border-block-end: 1px solid var(--border-muted);
+  }
+
+  .rotation-editor-content .skill-detail-heading h3 {
+    margin: 0;
   }
 
   .rotation-scroll-content {
     min-block-size: 0;
     flex: 1;
     overflow: auto;
-    padding-inline-end: var(--desktop-space-0-25, 4px);
+    padding-inline-end: var(--space-2xs);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   .rotation-list-item strong,
@@ -240,24 +270,34 @@
 
   .rotation-name-input {
     display: block;
-    inline-size: min(100%, var(--desktop-size-26-25, 420px));
-    margin-block-start: var(--desktop-space-0-25, 4px);
-    border: 1px solid var(--primary);
+    inline-size: min(100%, 26rem);
+    margin-block-start: 0;
+    border: 1px solid var(--path-accent);
     border-radius: var(--radius-xs);
-    padding: var(--desktop-space-0-25, 6px) var(--desktop-space-0-5, 8px);
+    padding: var(--space-2xs) var(--space-xs);
     background: var(--surface-alt);
     color: var(--text);
     font: inherit;
-    font-size: var(--desktop-font-1-25, 1.3rem);
+    font-size: 1.25rem;
+  }
+
+  .rotation-name-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .rotation-target-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--desktop-space-0-75, 0.65rem);
-    margin-block-start: var(--desktop-space-0-5, 0.45rem);
+    gap: var(--space-xs) var(--space-md);
+    margin-block-end: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--surface);
     color: var(--text-muted);
+    font-size: 0.875rem;
   }
 
   .rotation-target-hp,
@@ -266,24 +306,69 @@
   .rotation-group-size {
     display: inline-flex;
     align-items: center;
-    gap: var(--desktop-space-0-5, 0.45rem);
+    gap: var(--space-xs);
     white-space: nowrap;
   }
 
+  .rotation-target-controls input:not([type="checkbox"]),
+  .rotation-target-controls select {
+    min-block-size: 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.25;
+  }
+
+  .rotation-target-controls input:not([type="checkbox"]):focus-visible,
+  .rotation-target-controls select:focus-visible {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
+  }
+
+  .rotation-target-controls .modified-field input {
+    border-color: var(--path-accent-border);
+    background: var(--path-accent-soft);
+  }
+
+  .rotation-target-controls .field.compact-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .rotation-option-toggle {
+    cursor: pointer;
+  }
+
   .rotation-option-toggle input {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: 0 0 auto;
     margin: 0;
+    accent-color: var(--path-accent);
+    cursor: pointer;
+  }
+
+  .rotation-option-toggle input:disabled {
+    cursor: default;
   }
 
   .rotation-target-hp input {
-    inline-size: 10rem;
+    inline-size: 8.5rem;
   }
 
   .rotation-enemy-count input {
-    inline-size: calc(4ch + 1.5rem);
+    inline-size: 4rem;
+    text-align: center;
   }
 
   .rotation-ping-field input {
-    padding: var(--desktop-space-0-25, 5px) var(--desktop-space-0-5, 7px);
+    inline-size: 4.5rem;
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .rotation-ping-field input:disabled,
@@ -295,7 +380,7 @@
   .rotation-group-size select,
   .rotation-target-select select {
     inline-size: auto;
-    min-inline-size: 7rem;
+    min-inline-size: 6.5rem;
   }
 
   .rotation-toolbar {
@@ -303,9 +388,11 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--desktop-space-0-75, 12px);
-    margin-block-end: var(--desktop-space-0-5, 8px);
+    gap: var(--space-sm);
+    margin-block-end: var(--space-xs);
     color: var(--text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .rotation-heading-actions {
@@ -384,7 +471,8 @@
     inline-size: 100%;
     border: 1px solid var(--border);
     border-block-start: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
   }
 
   .rotation-table-header,
@@ -392,15 +480,12 @@
   .rotation-action-row {
     display: grid;
     grid-template-columns:
-      var(--desktop-size-1-75, 26px) 2rem 4.5rem 4.5rem minmax(0, 1.5fr) var(--rotation-state-columns,) minmax(
-        0,
-        0.9fr
-      ) minmax(0, 1.25fr)
-      minmax(0, 1.25fr) minmax(0, 0.8fr);
-    gap: var(--desktop-space-0-5, 0.625rem);
+      1.75rem 2rem 4.75rem 4.75rem minmax(0, 1.5fr) var(--rotation-state-columns,) minmax(0, 0.9fr)
+      minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
+    gap: var(--space-xs);
     align-items: center;
     inline-size: 100%;
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-xs) var(--space-sm);
   }
 
   .rotation-table-header {
@@ -409,13 +494,13 @@
     z-index: 2;
     border-block-start: 1px solid var(--border);
     border-block-end: 1px solid var(--border);
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--surface-header);
     box-shadow: 0 1px 0 var(--border-muted);
-    padding-inline: 0.25rem;
     color: var(--text-muted);
-    font-size: var(--desktop-font-0-75, 0.72rem);
+    font-size: 0.75rem;
     font-weight: 750;
+    letter-spacing: 0.05em;
     line-height: 1.15;
     text-transform: uppercase;
     white-space: normal;
@@ -456,9 +541,15 @@
   }
 
   .rotation-table-row {
-    min-block-size: var(--desktop-size-4, 62px);
+    min-block-size: 3.75rem;
     border-block-end: 1px solid var(--border-muted);
     color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--transition-fast);
+  }
+
+  .rotation-table-row:hover {
+    background: oklch(from var(--text) l c h / 0.03);
   }
 
   .rotation-event-row {
@@ -466,7 +557,7 @@
   }
 
   .rotation-fixed-time-event {
-    box-shadow: inset 3px 0 var(--primary);
+    box-shadow: inset 0.25rem 0 var(--path-accent);
   }
 
   .rotation-move-event-row {
@@ -488,7 +579,7 @@
   }
 
   .rotation-index {
-    color: var(--primary);
+    color: var(--path-accent);
     font-weight: 750;
   }
 
@@ -518,14 +609,14 @@
   }
 
   .rotation-hellfire-value {
-    color: oklch(1 0 0);
+    color: var(--text);
 
     &[data-full="true"] {
-      color: oklch(0.85 0.09 25);
+      color: var(--damage-stonesplit);
     }
 
     &[data-flamelash="true"] {
-      color: oklch(0.72 0.2 25);
+      color: var(--error);
     }
   }
 
@@ -611,6 +702,8 @@
 
   .rotation-skill-select-wrap {
     position: relative;
+    display: block;
+    min-inline-size: 0;
   }
 
   .rotation-skill-select-display {
@@ -618,37 +711,31 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-xs);
-    min-block-size: var(--desktop-size-4, 4rem);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    padding: var(--desktop-space-0-5, var(--space-xs));
-    background: var(--surface-alt);
-    color: var(--text);
-  }
-
-  /* The native select handles input while the display supplies the two-line label. */
-  .rotation-skill-select {
-    position: absolute;
-    inset: 0;
     inline-size: 100%;
-    block-size: 100%;
-    opacity: 0;
-  }
-
-  .rotation-skill-select option,
-  .rotation-skill-select optgroup {
+    min-block-size: 3.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--surface-sunken);
     color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
   }
 
-  .rotation-skill-select optgroup {
-    font-weight: 700;
+  .rotation-skill-select-display:hover,
+  .rotation-skill-select-display[aria-expanded="true"] {
+    border-color: var(--path-accent-border);
   }
 
-  .rotation-skill-select-wrap:focus-within > .rotation-skill-select-display {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-soft);
+  .rotation-skill-select-display:focus-visible,
+  .rotation-skill-select-display[aria-expanded="true"] {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .rotation-event-time-control {
@@ -656,7 +743,7 @@
     min-inline-size: 0;
     inline-size: 100%;
     align-items: center;
-    gap: var(--desktop-space-0-25, 4px);
+    gap: var(--space-2xs);
   }
 
   .rotation-event-time-control .rotation-event-time {
@@ -665,12 +752,12 @@
   }
 
   .rotation-event-time-control.fixed {
-    color: var(--primary);
+    color: var(--path-accent);
   }
 
   .rotation-event-time-control.fixed .rotation-event-time {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--path-accent);
+    background: var(--path-accent-soft);
   }
 
   .rotation-event-time-control.fixed > svg {
@@ -678,16 +765,16 @@
   }
 
   .rotation-event-time {
-    inline-size: var(--desktop-size-7, 110px);
-    block-size: var(--desktop-size-2-5, 38px);
+    inline-size: 6.75rem;
+    block-size: 2.25rem;
     min-inline-size: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    padding: var(--desktop-space-0-25, 6px) var(--desktop-space-0-5, 9px);
-    background: var(--surface-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--surface-sunken);
     color: var(--text);
     font: inherit;
-    line-height: var(--desktop-size-1-5, 24px);
+    line-height: 1.5;
     appearance: textfield;
   }
 
@@ -698,32 +785,40 @@
   }
 
   .rotation-event-time:focus-visible {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px var(--primary-soft);
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .rotation-distance-input-wrap {
     display: flex;
     min-inline-size: 0;
     align-items: center;
-    gap: var(--desktop-space-0-25, 4px);
+    gap: var(--space-2xs);
   }
 
   .rotation-distance-input-wrap .rotation-event-time {
     flex: 1 1 auto;
     inline-size: auto;
-    padding-inline: var(--desktop-space-0-25, 5px);
+    padding-inline: var(--space-xs);
   }
 
   .rotation-effect-select {
     inline-size: 100%;
     min-inline-size: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    padding: var(--desktop-space-0-25, 6px) var(--desktop-space-0-5, 7px);
-    background: var(--surface-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: var(--surface-sunken);
     color: var(--text);
     font: inherit;
+  }
+
+  .rotation-effect-select:focus-visible,
+  .rotation-effect-stack:focus-visible {
+    outline: none;
+    border-color: var(--path-accent);
+    box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
 
   .rotation-boss-boost-control {
@@ -824,8 +919,13 @@
   }
 
   .rotation-controls button:hover:not(:disabled) {
-    background: var(--primary-soft);
-    color: var(--text);
+    background: var(--path-accent-soft);
+    color: var(--path-accent);
+  }
+
+  .rotation-controls button[aria-label="Delete step"]:hover:not(:disabled) {
+    background: var(--error-soft);
+    color: var(--error);
   }
 
   .rotation-controls button:disabled {
@@ -834,7 +934,7 @@
   }
 
   .rotation-controls .rotation-expand-button {
-    color: var(--primary);
+    color: var(--path-accent);
   }
 
   .rotation-step-editor {
@@ -851,15 +951,16 @@
 
   .rotation-actions {
     display: grid;
-    gap: var(--desktop-space-0-25, 5px);
-    padding: var(--desktop-space-0-25, 6px) 0 var(--desktop-space-0-5, 8px);
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) 0 var(--space-xs);
     border-block-end: 1px solid var(--border);
-    background: oklch(from var(--primary) l c h / 0.05);
+    background: oklch(from var(--path-accent) l c h / 0.04);
   }
 
   .rotation-action-row {
     background: var(--event-default);
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .rotation-actions-trigger,
@@ -883,21 +984,42 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     flex-wrap: wrap;
-    gap: var(--desktop-space-0-25, 4px);
+    align-items: center;
+    gap: var(--space-2xs);
   }
 
+  .effect-plates > :focus-visible {
+    border-radius: var(--radius-pill);
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  /* Badges use fixed semantic tones (gold buff, red general debuff/mechanism, purple DoT)
+     so they never collide with purple Bamboocut or terracotta Stonesplit path accents. */
   .effect-plate {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     min-inline-size: 0;
     max-inline-size: 100%;
-    border-color: oklch(from var(--primary) l c h / 0.42);
-    background: oklch(from var(--primary) l c h / 0.12);
+    padding: var(--space-3xs) var(--space-xs);
+    border-color: oklch(from var(--primary) l c h / 0.45);
+    background: oklch(from var(--primary) l c h / 0.14);
     color: var(--text);
-    line-height: 1.3;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
     overflow-wrap: anywhere;
     white-space: normal;
     cursor: help;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .effect-plate:hover {
+    border-color: oklch(from var(--primary) l c h / 0.75);
+    background: oklch(from var(--primary) l c h / 0.22);
   }
 
   .effect-plate-general-debuff {
@@ -906,16 +1028,28 @@
     color: var(--error);
   }
 
+  .effect-plate-general-debuff:hover {
+    border-color: var(--error);
+    background: oklch(from var(--error) l c h / 0.22);
+  }
+
   .effect-plate-dot {
-    border-color: oklch(from var(--damage-bamboocut) l c h / 0.5);
+    border-color: oklch(from var(--damage-bamboocut) l c h / 0.55);
     background: oklch(from var(--damage-bamboocut) l c h / 0.16);
     color: var(--damage-bamboocut);
   }
 
+  .effect-plate-dot:hover {
+    border-color: var(--damage-bamboocut);
+    background: oklch(from var(--damage-bamboocut) l c h / 0.26);
+  }
+
   .effect-plate-tooltip {
-    display: block;
+    display: grid;
+    gap: var(--space-2xs);
+    font-size: 0.875rem;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
   .effect-plate-tooltip strong,
@@ -924,9 +1058,14 @@
   }
 
   .effect-plate-tooltip strong {
-    margin-block-end: var(--desktop-space-0-25, 4px);
+    color: var(--text);
+    font-weight: 700;
     overflow-wrap: anywhere;
     white-space: normal;
+  }
+
+  .effect-plate-tooltip span {
+    color: var(--text-muted);
   }
 
   .rotation-step-list {

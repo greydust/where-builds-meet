@@ -7,116 +7,174 @@
     --shell-gutter: 0.5rem;
 
     min-block-size: 100dvh;
-
-    /* No bottom padding, for the same reason the PC shell has none: the footer's own background
-       has to reach the bottom edge, and the footer is what stands the page off the window. */
-    padding-block: 0.75rem 0;
+    padding-block: 0;
     overflow: visible;
   }
 
-  /* The cap the mobile shell used to carry as its own width, now on the content area it holds. */
+  /* Cap phone width cleanly while letting tablets (40rem+) use their available width. */
   .layout-mobile .page-content {
     max-inline-size: calc(32rem + var(--shell-gutter) * 2);
   }
 
+  @media (min-width: 40rem) {
+    .layout-mobile .page-content {
+      max-inline-size: calc(46rem + var(--shell-gutter) * 2);
+    }
+  }
+
   .layout-mobile .page-header {
-    --header-control-height: 2.75rem;
-
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-sm);
-    margin-block-end: 0.75rem;
-  }
-
-  .layout-mobile .page-header h1 {
-    font-size: clamp(1.55rem, 7vw, 2rem);
-  }
-
-  .layout-mobile .intro {
-    margin-block-start: 0.25rem;
-    font-size: 0.9rem;
-  }
-
-  .layout-mobile .project-links {
-    justify-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-sm);
+    padding-inline: 0;
   }
 
   .layout-mobile .page-header-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    justify-content: stretch;
-    gap: 0.6rem;
-    margin-block-start: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
-  .layout-mobile .locale-selector {
-    display: grid;
-    gap: 0.25rem;
-    min-inline-size: 0;
+  .layout-mobile .page-header-controls .character-selector {
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 8rem;
+  }
+
+  .layout-mobile .page-header-controls .language-selector {
+    flex: 1 1 8rem;
+  }
+
+  .layout-mobile .header-actions {
+    flex: 1 0 100%;
+  }
+
+  .layout-mobile .header-actions .account-button {
+    inline-size: 100%;
+    justify-content: center;
   }
 
   .layout-mobile .notice-area {
-    inset-block-start: calc(100% + 0.75rem);
-    inset-inline-end: 0;
-    inline-size: min(28rem, calc(100vw - 2rem));
+    inset-block-end: var(--space-md);
+    inset-inline: var(--space-sm);
+    inline-size: auto;
+    max-inline-size: none;
   }
 
-  .layout-mobile .locale-selector select {
-    inline-size: 100%;
+  .layout-mobile .workspace-bar {
+    display: contents;
+  }
+
+  .layout-mobile .workspace-bar::before {
+    display: none;
+  }
+
+  .layout-mobile .workspace-path-row {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  .layout-mobile .workspace-bar .path-selector {
+    align-self: stretch;
+    flex: 1 1 auto;
     min-inline-size: 0;
-  }
-
-  .layout-mobile .account-button {
-    grid-column: 1 / -1;
-    inline-size: 100%;
-  }
-
-  .layout-mobile .path-selector-options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.4rem;
-  }
-
-  .layout-mobile .path-selector-options button {
-    min-inline-size: 0;
-    justify-content: start;
-    padding-inline: 0.5rem;
-  }
-
-  .layout-mobile .path-selector-options img {
-    inline-size: 1.6rem;
-    block-size: 1.6rem;
-  }
-
-  .layout-mobile .path-status-badge {
-    margin-inline-start: auto;
+    margin-block: var(--space-2xs) var(--space-xs);
   }
 
   .layout-mobile .main-tabs {
     position: sticky;
     z-index: 20;
     inset-block-start: 0;
-    margin-block-end: 0.75rem;
-    padding-block-start: 0.2rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--space-sm);
+    margin-block-end: var(--space-sm);
+    margin-inline: calc(-1 * var(--shell-gutter));
+    padding-inline: var(--shell-gutter);
+    border-block-end: 1px solid var(--border);
     background: var(--bg);
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+
+  .layout-mobile .main-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .layout-mobile .main-tabs button {
-    min-block-size: 2.75rem;
-    padding-inline: 0.75rem;
+    flex: 0 0 auto;
+    padding-inline: var(--space-xs);
+    font-size: 0.875rem;
+    white-space: nowrap;
   }
 
-  .layout-mobile :is(button, select, input:not([type="hidden"])) {
+  /* Touch sizing: 44px minimum on interactive inputs/buttons without distorting switches, checkboxes, or circular badges. */
+  .layout-mobile
+    :is(
+      button:not(.breakthrough-detail-mark, .stat-reset-button),
+      select,
+      input:not([type="hidden"], [type="checkbox"], [type="radio"])
+    ) {
     min-block-size: 2.75rem;
+  }
+
+  .layout-mobile [data-button][data-icon-only] {
+    --button-block-size: 2.75rem;
+  }
+
+  .layout-mobile
+    :is(
+      .icon-button,
+      .build-remove-button,
+      .rotation-remove-button,
+      .notice-dismiss,
+      .profile-reset-button,
+      .simulation-record-delete,
+      .breakdown-category-toggle
+    ) {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .layout-mobile .simulation-percentile-chip button {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    min-block-size: 1.75rem;
+  }
+
+  .layout-mobile :is(.gear-relayed-toggle, .gear-turn-toggle) {
+    min-block-size: 2.75rem;
+  }
+
+  .layout-mobile
+    :is(
+      .rotation-target-controls input:not([type="checkbox"]),
+      .rotation-target-controls select,
+      .rotation-readable-dialog textarea,
+      .official-import-dialog textarea
+    ) {
+    font-size: 1rem;
+  }
+
+  .layout-mobile [data-button-group][data-columns="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .layout-mobile :is(.viewport-tab-content, .build-page, .rotation-table) > * {
     min-inline-size: 0;
   }
 
+  .layout-mobile
+    :is(
+      .app-layout > * > [data-panel],
+      .character-secondary-stats > [data-panel],
+      .consumables-group > [data-panel],
+      .build-editor-content [data-panel]:not(.gear-editor-panel)
+    ) {
+    padding: var(--space-sm);
+  }
+
+  /* Main tab */
   .layout-mobile .app-layout {
     display: flex;
     flex-direction: column;
@@ -138,25 +196,46 @@
     grid-template-columns: 1fr;
   }
 
-  .layout-mobile .character-stats-heading,
-  .layout-mobile .character-profile-row {
+  .layout-mobile .character-stats-heading {
     align-items: stretch;
     flex-direction: column;
   }
 
   .layout-mobile .character-profile-controls {
+    block-size: auto;
     inline-size: 100%;
     flex-wrap: wrap;
     justify-content: start;
+  }
+
+  .layout-mobile .character-profile-controls :is(select, button) {
+    block-size: auto;
   }
 
   .layout-mobile .character-profile-controls select {
     flex: 1 1 10rem;
   }
 
+  .layout-mobile .character-profile-row {
+    grid-template-columns: 1fr;
+  }
+
+  .layout-mobile .calculated-profile-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .layout-mobile .character-profile-row > input {
+    border-color: var(--border);
+    background: var(--surface-sunken);
+  }
+
+  .layout-mobile .character-profile-row > div {
+    justify-content: flex-start;
+  }
+
   .layout-mobile .stats-panel .stats-grid {
     grid-template-columns: minmax(0, 1fr) 6rem;
-    gap: 0.3rem 0.45rem;
+    gap: var(--space-2xs) var(--space-xs);
   }
 
   .layout-mobile .stats-panel .stat-row,
@@ -178,29 +257,38 @@
     overflow-x: auto;
   }
 
+  .layout-mobile .priority-list {
+    --priority-columns: minmax(0, 1fr) 5rem 3.75rem;
+  }
+
+  .layout-mobile .priority-list-with-roll {
+    --priority-columns: minmax(0, 1fr) 3rem 4.75rem 3.5rem;
+  }
+
+  .layout-mobile .priority-list-with-healing {
+    --priority-columns: minmax(0, 1fr) 4.75rem 3.5rem 4.75rem 3.5rem;
+  }
+
+  .layout-mobile .priority-list-with-roll.priority-list-with-healing {
+    --priority-columns: minmax(0, 1fr) 3rem 4.75rem 3.5rem 4.75rem 3.5rem;
+  }
+
   .layout-mobile .priority-header,
   .layout-mobile .priority-row {
     grid-template-columns: var(--priority-columns);
-    min-inline-size: 21rem;
-    gap: 0.65rem;
-  }
-
-  .layout-mobile .priority-list-with-roll .priority-header,
-  .layout-mobile .priority-list-with-roll .priority-row {
-    grid-template-columns: var(--priority-columns);
-    min-inline-size: 27rem;
+    min-inline-size: 0;
+    gap: var(--space-2xs) var(--space-xs);
+    font-size: 0.875rem;
   }
 
   .layout-mobile .priority-list-with-healing .priority-header,
   .layout-mobile .priority-list-with-healing .priority-row {
-    grid-template-columns: var(--priority-columns);
-    min-inline-size: 34rem;
+    min-inline-size: 28rem;
   }
 
   .layout-mobile .priority-list-with-roll.priority-list-with-healing .priority-header,
   .layout-mobile .priority-list-with-roll.priority-list-with-healing .priority-row {
-    grid-template-columns: var(--priority-columns);
-    min-inline-size: 39.625rem;
+    min-inline-size: 32rem;
   }
 
   .layout-mobile .script-option-list,
@@ -209,11 +297,11 @@
   }
 
   .layout-mobile .dps-value {
-    margin-block-start: 0.5rem;
-    font-size: clamp(2.25rem, 14vw, 3rem);
+    margin-block-start: var(--space-xs);
+    font-size: clamp(2.25rem, 12vw, 3rem);
   }
 
-  /* Build: horizontal build chooser followed by the full editor flow. */
+  /* Build & Character: horizontal chooser followed by the full editor flow. */
   .layout-mobile .viewport-tab-content,
   .layout-mobile .build-manager-panel,
   .layout-mobile .build-manager-layout,
@@ -232,10 +320,10 @@
   }
 
   .layout-mobile .build-list {
+    position: static;
     display: block;
     block-size: auto;
     max-block-size: none;
-    border-inline-end: 0;
     border-block-end: 1px solid var(--border);
   }
 
@@ -247,14 +335,14 @@
 
   .layout-mobile .build-list-create {
     inline-size: auto;
-    min-inline-size: 9rem;
+    min-inline-size: 7.5rem;
     flex: 0 0 auto;
     border-inline-end: 1px solid var(--border-muted);
     scroll-snap-align: start;
   }
 
   .layout-mobile .build-list-item {
-    min-inline-size: min(78vw, 15rem);
+    min-inline-size: min(62vw, 13rem);
     border-inline-end: 1px solid var(--border-muted);
     scroll-snap-align: start;
   }
@@ -264,14 +352,24 @@
   }
 
   .layout-mobile .build-editor-content {
-    padding: 0.75rem;
-    padding-block-start: 0;
+    border-inline-start: 0;
+    padding: var(--space-sm) 0;
   }
 
   .layout-mobile .build-detail-heading {
+    position: static;
     align-items: stretch;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: var(--space-sm);
+  }
+
+  .layout-mobile .build-detail-title:has(.build-name-input) {
+    flex-wrap: wrap;
+  }
+
+  .layout-mobile .build-name-input {
+    flex: 1 1 100%;
+    inline-size: 100%;
   }
 
   .layout-mobile .detail-active-actions {
@@ -283,6 +381,10 @@
   .layout-mobile .build-overview-grid,
   .layout-mobile .build-management-grid {
     grid-template-columns: 1fr;
+  }
+
+  .layout-mobile .build-overview-grid {
+    --build-overview-stacked: 1;
   }
 
   .layout-mobile .gear-card-grid {
@@ -300,11 +402,23 @@
     padding: var(--space-xs);
   }
 
+  .layout-mobile .gear-card--select .gear-card-body {
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .layout-mobile .gear-card--select .gear-relayed-indicator {
+    pointer-events: auto;
+  }
+
   .layout-mobile .gear-additional-affixes,
   .layout-mobile .gear-ocr-grid,
-  .layout-mobile .gear-editor-grid,
   .layout-mobile .gear-editor-fields {
     grid-template-columns: 1fr;
+  }
+
+  .layout-mobile .gear-ocr-dropzone {
+    min-block-size: 17.5rem;
   }
 
   .layout-mobile .gear-value-editor,
@@ -312,7 +426,7 @@
     grid-template-columns: minmax(0, 1fr) 6rem;
   }
 
-  /* Rotation: chooser becomes horizontal and each timeline row becomes a card. */
+  /* Rotation: horizontal chooser plus locally scrollable full-width timeline table. */
   .layout-mobile .rotation-editor-panel {
     padding: 0;
   }
@@ -329,7 +443,6 @@
     display: block;
     block-size: auto;
     max-block-size: none;
-    border-inline-end: 0;
     border-block-end: 1px solid var(--border);
   }
 
@@ -341,14 +454,14 @@
 
   .layout-mobile .rotation-list-create {
     inline-size: auto;
-    min-inline-size: 9rem;
+    min-inline-size: 7.5rem;
     flex: 0 0 auto;
     border-inline-end: 1px solid var(--border-muted);
     scroll-snap-align: start;
   }
 
   .layout-mobile .rotation-list-item {
-    min-inline-size: min(78vw, 15rem);
+    min-inline-size: min(64vw, 13.5rem);
     border-inline-end: 1px solid var(--border-muted);
     scroll-snap-align: start;
   }
@@ -360,12 +473,13 @@
   .layout-mobile .rotation-editor-content {
     display: block;
     overflow: visible;
-    padding: 0.75rem;
+    border-inline-start: 0;
+    padding: var(--space-sm) 0;
   }
 
   .layout-mobile .skill-detail-heading {
     display: grid;
-    gap: 0.65rem;
+    gap: var(--space-sm);
   }
 
   .layout-mobile .rotation-default-note {
@@ -381,38 +495,54 @@
     justify-content: start;
   }
 
-  .layout-mobile .rotation-heading-actions [data-button] {
+  .layout-mobile .rotation-heading-actions > [data-button] {
     flex: 1 1 7.5rem;
+  }
+
+  .layout-mobile .rotation-activation-actions {
+    flex: 1 1 auto;
+  }
+
+  .layout-mobile .detail-active-button {
+    flex: 1 1 auto;
+    min-inline-size: max(6rem, max-content);
   }
 
   .layout-mobile .rotation-toolbar {
     align-items: flex-start;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: var(--space-2xs);
   }
 
   .layout-mobile .rotation-scroll-content {
-    overflow: visible;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
     padding-inline-end: 0;
+  }
+
+  .layout-mobile .rotation-table {
+    --rotation-state-min: 5rem;
+
+    inline-size: max(100%, calc(70rem + var(--rotation-state-count, 0) * 5.5rem));
+    min-inline-size: 100%;
+  }
+
+  .layout-mobile .rotation-table-header {
+    position: static;
   }
 
   .layout-mobile .rotation-table-header,
   .layout-mobile .rotation-table-row,
   .layout-mobile .rotation-action-row {
     grid-template-columns:
-      18px 1.25rem 3.25rem 3.25rem minmax(0, 1.5fr) var(--rotation-state-columns,) minmax(0, 0.9fr)
-      minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
-    gap: 0.15rem;
-    padding-inline: 0.2rem;
+      2.75rem 2.25rem 4.75rem 4.75rem minmax(12rem, 1.5fr) var(--rotation-state-columns,) minmax(6.5rem, 0.9fr)
+      minmax(9rem, 1.25fr) minmax(9rem, 1.25fr) 12.5rem;
+    gap: var(--space-xs);
+    padding-inline: var(--space-sm);
   }
 
-  .layout-mobile .rotation-table-header {
-    font-size: 0.55rem;
-  }
-
-  .layout-mobile .rotation-table-row {
-    min-block-size: 48px;
-    font-size: 0.7rem;
+  .layout-mobile .rotation-controls button {
+    block-size: 2.75rem;
   }
 
   /* Skill Editor and Settings use a horizontal chooser plus stacked fields. */
@@ -455,7 +585,7 @@
   }
 
   .layout-mobile .skill-detail {
-    padding: 0.75rem;
+    padding: var(--space-sm);
   }
 
   .layout-mobile .skill-basic-fields,
@@ -477,10 +607,53 @@
     overscroll-behavior-inline: contain;
   }
 
-  .layout-mobile .breakdown-totals,
+  .layout-mobile .breakdown-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+    margin-inline-start: 0;
+  }
+
+  .layout-mobile .breakdown-total-chip {
+    display: grid;
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+    padding: var(--space-xs) var(--space-sm);
+    font-size: 0.75rem;
+  }
+
+  .layout-mobile .breakdown-group-table,
+  .layout-mobile .breakdown-coverage-table.with-time-coverage {
+    column-gap: var(--space-xs);
+    grid-template-columns: minmax(5.5rem, 1fr) repeat(2, max-content);
+  }
+
+  .layout-mobile .breakdown-share-bar {
+    inline-size: 2.25rem;
+  }
+
+  .layout-mobile .breakdown-skill-table {
+    grid-template-columns: 2.75rem minmax(10rem, 1fr) repeat(9, max-content);
+  }
+
+  .layout-mobile .breakdown-healing-skill-table {
+    grid-template-columns: 2.75rem minmax(10rem, 1fr) repeat(7, max-content);
+  }
+
+  .layout-mobile .breakdown-cast-table {
+    grid-template-columns: minmax(10rem, 1fr) repeat(6, max-content);
+  }
+
+  .layout-mobile .breakdown-cast-table.with-vitality {
+    grid-template-columns: minmax(10rem, 1fr) repeat(7, max-content);
+  }
+
+  .layout-mobile .breakdown-healing-cast-table {
+    grid-template-columns: minmax(10rem, 1fr) repeat(6, max-content);
+  }
+
   .layout-mobile .simulation-controls,
-  .layout-mobile .simulation-percentile-heading,
-  .layout-mobile .simulation-record-heading {
+  .layout-mobile .simulation-percentile-heading {
     align-items: stretch;
     flex-direction: column;
   }
@@ -489,18 +662,84 @@
     max-inline-size: none;
   }
 
+  .layout-mobile .simulation-controls .editor-field {
+    flex: 0 0 auto;
+  }
+
   .layout-mobile .simulation-controls [data-button] {
     inline-size: 100%;
+  }
+
+  .layout-mobile .simulation-table {
+    min-inline-size: 38rem;
+    column-gap: var(--space-sm);
+  }
+
+  .layout-mobile .simulation-table.with-healing {
+    min-inline-size: 52rem;
   }
 
   .layout-mobile dialog {
     inline-size: calc(100% - 1rem);
     max-inline-size: 32rem;
     max-block-size: calc(100dvh - 1rem);
+    padding: var(--space-md);
+  }
+
+  .layout-mobile [data-optimization-option] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 0;
+  }
+
+  .layout-mobile [data-optimization-option] .breakthrough-detail-trigger {
+    display: contents;
+  }
+
+  .layout-mobile [data-optimization-option] .breakthrough-detail-tooltip {
+    position: static;
+    grid-column: 1 / -1;
+    display: none;
+    inline-size: 100%;
+    margin-block-start: var(--space-xs);
+    border-color: var(--border-muted);
+    background: var(--surface-sunken);
+    box-shadow: none;
+    font-size: 0.75rem;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .layout-mobile [data-optimization-option] .breakthrough-detail-trigger:focus-within .breakthrough-detail-tooltip {
+    display: block;
+  }
+
+  @media (min-width: 40rem) {
+    .layout-mobile dialog {
+      max-inline-size: 40rem;
+    }
   }
 
   .layout-mobile .page-footer {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-sm);
+    gap: var(--space-xs);
+  }
+
+  .layout-mobile .project-links a {
+    inline-size: var(--header-control-height);
+    block-size: var(--header-control-height);
+  }
+
+  .layout-mobile .page-footer-policies a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-xs);
+  }
+
+  .layout-mobile .page-footer-accuracy a {
+    display: inline-block;
+    padding-block: var(--space-xs);
   }
 }

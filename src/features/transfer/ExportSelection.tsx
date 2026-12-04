@@ -1,3 +1,4 @@
+import { IconX } from "@tabler/icons-react"
 import { useId, useState } from "react"
 
 import { t } from "@/i18n"
@@ -74,16 +75,28 @@ export function TransferSelectionDialog({
   const orderedGroups = [...groups.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))
 
   return (
-    <Dialog open={true} onClose={onClose} label={title}>
+    <Dialog open={true} onClose={onClose} className={styles.dialog} label={title}>
       <div className={styles.content}>
-        <h3>{title}</h3>
-        {description && <p>{description}</p>}
-        <div className={styles.actions}>
+        <div className={styles.header}>
+          <div className={styles.heading}>
+            <h3>{title}</h3>
+            {description && <p className={styles.description}>{description}</p>}
+          </div>
+          <button
+            className={`icon-button ${styles.closeButton}`}
+            type="button"
+            aria-label={t("ui.buildTab.cancel")}
+            onClick={onClose}
+          >
+            <IconX size="1.25rem" aria-hidden />
+          </button>
+        </div>
+        <div className={styles.toolbar}>
           <Button
             variant="secondary"
             size="small"
             type="button"
-            disabled={!items.length}
+            disabled={!items.length || selectedCount === items.length}
             onClick={() => setSelected(new Set(items.map(item => item.id)))}
           >
             {t("ui.exportSelection.selectAll")}
@@ -99,19 +112,20 @@ export function TransferSelectionDialog({
           </Button>
         </div>
         <div className={styles.list}>
-          {items.length === 0 && emptyMessage && <p>{emptyMessage}</p>}
+          {items.length === 0 && emptyMessage && <p className={styles.empty}>{emptyMessage}</p>}
           {orderedGroups.map(group => {
             const count = group.items.filter(item => selected.has(item.id)).length
             const checked = count === group.items.length
             const partial = count > 0 && !checked
             const groupId = `${groupCheckboxId}-${group.name}`
             return (
-              <fieldset key={group.name} className={styles.group}>
+              <fieldset key={group.name} className={group.name ? `${styles.group} ${styles.grouped}` : styles.group}>
                 {group.name && (
-                  <legend>
+                  <legend className={styles.legend}>
                     <label htmlFor={groupId} className={styles.groupHeading}>
                       <Checkbox
                         id={groupId}
+                        className={styles.checkbox}
                         checked={checked}
                         ref={element => {
                           if (element) element.indeterminate = partial
@@ -136,6 +150,7 @@ export function TransferSelectionDialog({
                   <label key={item.id} htmlFor={`${checkboxId}-${item.id}`} className={styles.item}>
                     <Checkbox
                       id={`${checkboxId}-${item.id}`}
+                      className={styles.checkbox}
                       checked={selected.has(item.id)}
                       onChange={event => {
                         const checked = event.currentTarget.checked
@@ -147,9 +162,9 @@ export function TransferSelectionDialog({
                         })
                       }}
                     />
-                    <span>
+                    <span className={styles.itemText}>
                       <strong>{item.name}</strong>
-                      {!item.group && <small>{item.detail}</small>}
+                      {!item.group && item.detail && <small>{item.detail}</small>}
                     </span>
                   </label>
                 ))}
@@ -157,21 +172,26 @@ export function TransferSelectionDialog({
             )
           })}
         </div>
-        <p aria-live="polite">{t("ui.exportSelection.selectedCount", { count: selectedCount, total: items.length })}</p>
-        <div className={styles.actions}>
-          <Button variant="secondary" type="button" onClick={onClose}>
-            {t("ui.buildTab.cancel")}
-          </Button>
-          <Button
-            type="button"
-            disabled={!selectedCount}
-            onClick={() => {
-              onConfirm(new Set(items.filter(item => selected.has(item.id)).map(item => item.id)))
-              onClose()
-            }}
-          >
-            {confirmLabel}
-          </Button>
+        <div className={styles.footer}>
+          <p className={styles.count} aria-live="polite">
+            {t("ui.exportSelection.selectedCount", { count: selectedCount, total: items.length })}
+          </p>
+          <div className={styles.footerActions}>
+            <Button variant="secondary" type="button" onClick={onClose}>
+              {t("ui.buildTab.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              type="button"
+              disabled={!selectedCount}
+              onClick={() => {
+                onConfirm(new Set(items.filter(item => selected.has(item.id)).map(item => item.id)))
+                onClose()
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </div>
         </div>
       </div>
     </Dialog>

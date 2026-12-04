@@ -1,6 +1,9 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,256.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,263.
+
+The Original appearance option adds one independently AI-reviewed label in each
+of the eleven published non-English locales.
 
 The Global PvP import catalog uses 36 description records for 172 stable
 attunement keys and 286 mapped affix IDs. Membership comes from the updated

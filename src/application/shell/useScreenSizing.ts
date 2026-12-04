@@ -1,14 +1,18 @@
 import { useLayoutEffect } from "react"
 
-/** Screen sizing stays constant as a window is resized on the same monitor. */
-export function useScreenSizing(active: boolean) {
+import type { DisplaySizing } from "@/application/contracts"
+
+const referenceWidth = 2560
+
+export function useScreenSizing(active: boolean, mode: DisplaySizing) {
   useLayoutEffect(() => {
-    if (!active) return
+    if (!active || mode === "default") return
 
     const root = document.documentElement
     const update = () => {
-      // The reference monitor is 2560 CSS pixels wide with a 16px base font.
-      root.style.setProperty("--desktop-screen-font-size", `${(window.screen.width * 16) / 2560}px`)
+      // The window's outer width stays in desktop coordinates when page zoom changes.
+      const width = mode === "screen" ? window.screen.width : window.outerWidth || window.innerWidth
+      if (width > 0) root.style.setProperty("--desktop-fit-font-size", `${(width / referenceWidth) * 100}%`)
     }
 
     update()
@@ -19,7 +23,7 @@ export function useScreenSizing(active: boolean) {
       window.removeEventListener("resize", update)
       window.removeEventListener("focus", update)
       window.screen.orientation?.removeEventListener("change", update)
-      root.style.removeProperty("--desktop-screen-font-size")
+      root.style.removeProperty("--desktop-fit-font-size")
     }
-  }, [active])
+  }, [active, mode])
 }

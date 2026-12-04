@@ -1,3 +1,5 @@
+import { IconX } from "@tabler/icons-react"
+
 import { getLocale, t } from "@/i18n"
 import { Button } from "@/ui/Button"
 import { Dialog } from "@/ui/Dialog"
@@ -27,7 +29,18 @@ export function GoogleDriveDialog({ account }: { account: GoogleAccount }) {
     >
       {comparison && (
         <>
-          <h2>{title}</h2>
+          <div className="dialog-heading">
+            <h2>{title}</h2>
+            <button
+              className="icon-button"
+              type="button"
+              disabled={busy}
+              aria-label={t("ui.buildTab.cancel")}
+              onClick={cancel}
+            >
+              <IconX size="1em" aria-hidden />
+            </button>
+          </div>
           <p>{t("ui.account.localDate", { date: formatDate(comparison.local.updatedAt) })}</p>
           <p>{t("ui.account.driveDate", { date: formatDate(comparison.drive.file.modifiedTime) })}</p>
           <p>{t("ui.account.conflictHelp")}</p>

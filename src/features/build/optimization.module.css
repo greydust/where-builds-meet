@@ -8,7 +8,7 @@
     progress {
       inline-size: 100%;
       block-size: var(--space-md);
-      accent-color: var(--primary);
+      accent-color: var(--path-accent);
     }
 
     small {
@@ -24,29 +24,70 @@
   }
 
   .dialog {
-    inline-size: min(32rem, calc(100dvw - var(--space-lg) * 2));
+    inline-size: min(34rem, calc(100dvw - var(--space-lg) * 2));
+    padding: var(--space-lg);
   }
 
   .options {
     display: grid;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
   }
 
   .option {
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--surface-alt);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    &:hover {
+      border-color: var(--path-accent-border);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--path-accent-border);
+      background: var(--path-accent-soft);
+    }
 
     > label {
       display: flex;
+      flex: 1 1 auto;
       align-items: center;
-      gap: var(--space-xs);
+      gap: var(--space-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .helpMark {
+      border-color: var(--path-accent-border);
+      background: var(--path-accent-soft);
+      color: var(--path-accent);
+    }
+
+    .helpMark:focus-visible {
+      outline-color: var(--path-accent);
     }
 
     .helpMark::before {
       inset: calc(-1 * var(--space-2xs));
     }
+  }
+
+  .replacePanel {
+    display: grid;
+    gap: var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    background: var(--surface-sunken);
   }
 
   form > .options {

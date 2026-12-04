@@ -1,3 +1,4 @@
+import { IconChevronDown, IconChevronRight } from "@tabler/icons-react"
 import { Fragment, useState } from "react"
 
 import type { PathId } from "@/application/contracts"
@@ -14,6 +15,16 @@ import {
 import type { SkillBreakdownGroup } from "@/calculations/skillBreakdownCategories"
 import { gameText, t } from "@/i18n"
 import { Panel, PanelHeading } from "@/ui/Panel"
+
+function ShareBarCell({ percentage, tone }: { percentage: number; tone?: string }) {
+  const clamped = Math.max(0, Math.min(100, Number.isFinite(percentage) ? percentage : 0))
+  return (
+    <strong className={`breakdown-share-cell breakdown-primary-value${tone ? ` ${tone}` : ""}`}>
+      <progress className="breakdown-share-bar" max={100} value={clamped} aria-hidden="true" />
+      <span>{formatNumber(percentage)}%</span>
+    </strong>
+  )
+}
 
 function BreakdownGroupTable({
   title,
@@ -35,38 +46,44 @@ function BreakdownGroupTable({
         </div>
       </PanelHeading>
       {hasHealing ? <h3 className="breakdown-channel-heading">{t("ui.app.damage")}</h3> : null}
-      <div className="breakdown-table breakdown-group-table">
-        <div className="breakdown-table-header">
-          <span>{t("ui.app.category")}</span>
-          <span>{t("ui.app.damage")}</span>
-          <span>{t("ui.app.total")}</span>
-        </div>
-        {rows.map(row => (
-          <div className="breakdown-table-row" key={row.id}>
-            <span className={colored ? `damage-${row.id}` : ""}>{gameText(row.name)}</span>
-            <strong>{formatThroughput(row.damage)}</strong>
-            <strong>{formatNumber(row.percentage)}%</strong>
+      <div className="breakdown-table-scroll">
+        <div className="breakdown-table breakdown-group-table">
+          <div className="breakdown-table-header">
+            <span>{t("ui.app.category")}</span>
+            <span>{t("ui.app.damage")}</span>
+            <span>{t("ui.app.total")}</span>
           </div>
-        ))}
+          {rows.map(row => (
+            <div className="breakdown-table-row" key={row.id}>
+              <span className={colored ? `breakdown-colored-label damage-${row.id}` : ""}>{gameText(row.name)}</span>
+              <strong className="breakdown-primary-value">{formatThroughput(row.damage)}</strong>
+              <ShareBarCell percentage={row.percentage} tone={colored ? `damage-${row.id}` : undefined} />
+            </div>
+          ))}
+        </div>
       </div>
       {hasHealing ? (
         <>
           <h3 className="breakdown-channel-heading healing-value">{t("ui.app.healing")}</h3>
-          <div className="breakdown-table breakdown-group-table breakdown-healing-table">
-            <div className="breakdown-table-header">
-              <span>{t("ui.app.category")}</span>
-              <span>{t("ui.app.healing")}</span>
-              <span>{t("ui.app.total")}</span>
+          <div className="breakdown-table-scroll">
+            <div className="breakdown-table breakdown-group-table breakdown-healing-table">
+              <div className="breakdown-table-header">
+                <span>{t("ui.app.category")}</span>
+                <span>{t("ui.app.healing")}</span>
+                <span>{t("ui.app.total")}</span>
+              </div>
+              {(healingRows ?? [])
+                .filter(row => row.healing > 0)
+                .map(row => (
+                  <div className="breakdown-table-row" key={row.id}>
+                    <span className={colored ? `breakdown-colored-label healing-${row.id}` : ""}>
+                      {gameText(row.name)}
+                    </span>
+                    <strong className="healing-value">+{formatThroughput(row.healing)}</strong>
+                    <ShareBarCell percentage={row.percentage} tone="healing-value" />
+                  </div>
+                ))}
             </div>
-            {(healingRows ?? [])
-              .filter(row => row.healing > 0)
-              .map(row => (
-                <div className="breakdown-table-row" key={row.id}>
-                  <span className={colored ? `healing-${row.id}` : ""}>{gameText(row.name)}</span>
-                  <strong className="healing-value">+{formatThroughput(row.healing)}</strong>
-                  <strong>{formatNumber(row.percentage)}%</strong>
-                </div>
-              ))}
           </div>
         </>
       ) : null}
@@ -88,7 +105,7 @@ function CastBreakdownComparison({
   return (
     <span className="breakdown-stacked-value">
       <span>{formatThroughput(value ?? 0)}</span>
-      <span>({formatThroughput(valueWithBuff)})</span>
+      <span className="breakdown-buffed-value">({formatThroughput(valueWithBuff)})</span>
     </span>
   )
 }
@@ -111,21 +128,27 @@ function EffectCoveragePanel({
           <h2>{title}</h2>
         </div>
       </PanelHeading>
-      <div className={`breakdown-table breakdown-coverage-table${showMaxStackCoverage ? " with-time-coverage" : ""}`}>
-        <div className="breakdown-table-header">
-          <span>{t("ui.app.effect")}</span>
-          <span>{t("ui.app.averageStack")}</span>
-          {showMaxStackCoverage ? <span>{t("ui.app.maxStackCoverage")}</span> : null}
-        </div>
-        {rows.map(row => (
-          <div className="breakdown-table-row" key={row.id}>
-            <span>{gameText(effectDefinitions[row.id]?.name ?? row.id)}</span>
-            <strong>{formatNumber(row.averageStacks)}</strong>
-            {showMaxStackCoverage ? (
-              <strong>{row.maxStackCoverage === undefined ? "—" : `${formatNumber(row.maxStackCoverage)}%`}</strong>
-            ) : null}
+      <div className="breakdown-table-scroll">
+        <div className={`breakdown-table breakdown-coverage-table${showMaxStackCoverage ? " with-time-coverage" : ""}`}>
+          <div className="breakdown-table-header">
+            <span>{t("ui.app.effect")}</span>
+            <span>{t("ui.app.averageStack")}</span>
+            {showMaxStackCoverage ? <span>{t("ui.app.maxStackCoverage")}</span> : null}
           </div>
-        ))}
+          {rows.map(row => (
+            <div className="breakdown-table-row" key={row.id}>
+              <span>{gameText(effectDefinitions[row.id]?.name ?? row.id)}</span>
+              <strong className="breakdown-primary-value">{formatNumber(row.averageStacks)}</strong>
+              {showMaxStackCoverage ? (
+                row.maxStackCoverage === undefined ? (
+                  <strong>—</strong>
+                ) : (
+                  <ShareBarCell percentage={row.maxStackCoverage} />
+                )
+              ) : null}
+            </div>
+          ))}
+        </div>
       </div>
     </Panel>
   )
@@ -146,7 +169,7 @@ function SkillBreakdownRows({
       aria-expanded={expanded}
       onClick={() => setExpanded(value => !value)}
     >
-      <span aria-hidden="true">{expanded ? "▾" : "▸"}</span>
+      {expanded ? <IconChevronDown size="1em" aria-hidden /> : <IconChevronRight size="1em" aria-hidden />}
     </button>
   ) : null
   return (
@@ -162,8 +185,8 @@ function SkillBreakdownRows({
           <strong>{formatNumber(row.normalRate)}%</strong>
           <strong>{formatNumber(row.criticalRate)}%</strong>
           <strong>{formatNumber(row.affinityRate)}%</strong>
-          <strong>{formatThroughput(row.damage)}</strong>
-          <strong>{formatNumber(row.percentage)}%</strong>
+          <strong className="breakdown-primary-value">{formatThroughput(row.damage)}</strong>
+          <ShareBarCell percentage={row.percentage} />
         </div>
       ) : (
         <div className="breakdown-table-row">
@@ -175,7 +198,7 @@ function SkillBreakdownRows({
           <strong>{formatNumber(row.normalRate)}%</strong>
           <strong>{formatNumber(row.criticalRate)}%</strong>
           <strong className="healing-value">+{formatThroughput(row.healing)}</strong>
-          <strong>{formatNumber(row.percentage)}%</strong>
+          <ShareBarCell percentage={row.percentage} tone="healing-value" />
         </div>
       )}
       {expanded && row.children ? (
@@ -219,62 +242,69 @@ export function BreakdownTab({ metrics, pathId }: { metrics?: RotationMetrics; p
             <h2>{t("ui.app.perSkillBreakdown")}</h2>
           </div>
           <div className="breakdown-totals">
-            <span>
-              {t("system.totalDamage")} <strong>{formatThroughput(metrics.totalDamage)}</strong>
+            <span className="breakdown-total-chip">
+              <span>{t("system.totalDamage")}</span>
+              <strong>{formatThroughput(metrics.totalDamage)}</strong>
             </span>
-            <span>
-              {t("system.dps")} <strong>{formatThroughput(metrics.dps)}</strong>
+            <span className="breakdown-total-chip">
+              <span>{t("system.dps")}</span>
+              <strong>{formatThroughput(metrics.dps)}</strong>
             </span>
             {hasHealing ? (
               <>
-                <span>
-                  {t("system.totalHealing")}{" "}
+                <span className="breakdown-total-chip">
+                  <span>{t("system.totalHealing")}</span>
                   <strong className="healing-value">+{formatThroughput(metrics.totalHealing)}</strong>
                 </span>
-                <span>
-                  {t("system.hps")} <strong className="healing-value">{formatThroughput(metrics.hps)}</strong>
+                <span className="breakdown-total-chip">
+                  <span>{t("system.hps")}</span>
+                  <strong className="healing-value">{formatThroughput(metrics.hps)}</strong>
                 </span>
               </>
             ) : null}
           </div>
         </PanelHeading>
         {hasHealing ? <h3 className="breakdown-channel-heading">{t("ui.app.damage")}</h3> : null}
-        <div className="breakdown-table breakdown-skill-table">
-          <div className="breakdown-table-header">
-            <span aria-hidden="true" />
-            <span>{t("ui.app.skill")}</span>
-            <span>{t("ui.app.casts")}</span>
-            <span>{t("ui.app.triggers")}</span>
-            <span>{t("ui.app.hits")}</span>
-            <span>{t("system.abrasion")}</span>
-            <span>{t("system.normal")}</span>
-            <span>{t("system.critical")}</span>
-            <span>{t("system.affinity")}</span>
-            <span>{t("ui.app.damage")}</span>
-            <span>{t("ui.app.total")}</span>
+        <div className="breakdown-table-scroll">
+          <div className="breakdown-table breakdown-skill-table">
+            <div className="breakdown-table-header">
+              <span aria-hidden="true" />
+              <span>{t("ui.app.skill")}</span>
+              <span>{t("ui.app.casts")}</span>
+              <span>{t("ui.app.triggers")}</span>
+              <span>{t("ui.app.hits")}</span>
+              <span>{t("system.abrasion")}</span>
+              <span>{t("system.normal")}</span>
+              <span>{t("system.critical")}</span>
+              <span>{t("system.affinity")}</span>
+              <span>{t("ui.app.damage")}</span>
+              <span>{t("ui.app.total")}</span>
+            </div>
+            {breakdown.groupedSkills.map(row => (
+              <SkillBreakdownRows key={row.id} row={row} />
+            ))}
           </div>
-          {breakdown.groupedSkills.map(row => (
-            <SkillBreakdownRows key={row.id} row={row} />
-          ))}
         </div>
         {hasHealing ? (
           <>
             <h3 className="breakdown-channel-heading healing-value">{t("ui.app.healing")}</h3>
-            <div className="breakdown-table breakdown-healing-skill-table breakdown-healing-table">
-              <div className="breakdown-table-header">
-                <span aria-hidden="true" />
-                <span>{t("ui.app.skill")}</span>
-                <span>{t("ui.app.casts")}</span>
-                <span>{t("ui.app.triggers")}</span>
-                <span>{t("ui.app.heals")}</span>
-                <span>{t("system.normal")}</span>
-                <span>{t("system.critical")}</span>
-                <span>{t("ui.app.healing")}</span>
-                <span>{t("ui.app.total")}</span>
+            <div className="breakdown-table-scroll">
+              <div className="breakdown-table breakdown-healing-skill-table breakdown-healing-table">
+                <div className="breakdown-table-header">
+                  <span aria-hidden="true" />
+                  <span>{t("ui.app.skill")}</span>
+                  <span>{t("ui.app.casts")}</span>
+                  <span>{t("ui.app.triggers")}</span>
+                  <span>{t("ui.app.heals")}</span>
+                  <span>{t("system.normal")}</span>
+                  <span>{t("system.critical")}</span>
+                  <span>{t("ui.app.healing")}</span>
+                  <span>{t("ui.app.total")}</span>
+                </div>
+                {breakdown.groupedHealingSkills.map(row => (
+                  <SkillBreakdownRows key={row.id} row={row} />
+                ))}
               </div>
-              {breakdown.groupedHealingSkills.map(row => (
-                <SkillBreakdownRows key={row.id} row={row} />
-              ))}
             </div>
           </>
         ) : null}
@@ -286,80 +316,25 @@ export function BreakdownTab({ metrics, pathId }: { metrics?: RotationMetrics; p
           </div>
         </PanelHeading>
         {hasHealing ? <h3 className="breakdown-channel-heading">{t("ui.app.damage")}</h3> : null}
-        <div className={`breakdown-table breakdown-cast-table${showDamagePerVitality ? " with-vitality" : ""}`}>
-          <div className="breakdown-table-header breakdown-cast-table-header">
-            <span>{t("ui.app.skill")}</span>
-            <span>{t("ui.app.casts")}</span>
-            <span>{t("ui.app.avgCastTime")}</span>
-            <span className={`breakdown-damage-header${showDamagePerVitality ? " with-vitality" : ""}`}>
-              <span>{t("ui.app.damage")}</span>
-              {showDamagePerVitality ? <span>{t("ui.app.perVit")}</span> : null}
-              <span>{t("system.dps")}</span>
-              <span>{t("ui.app.perCast")}</span>
-              <span>{t("ui.app.total")}</span>
-            </span>
-            <span>{t("ui.app.percentage")}</span>
-          </div>
-          {castRows.map(row => {
-            const stackBuffComparison =
-              allSkillDefinitions[row.skillId]?.tags?.some(tag => stackedBuffAttributionTags.has(tag)) ?? false
-            return (
-              <div className="breakdown-table-row" key={row.id}>
-                <span>{skillDisplayName(allSkillDefinitions[row.skillId], row.name, row.skillId)}</span>
-                <strong>{row.casts}</strong>
-                <strong>
-                  {formatNumber(row.averageCastTime)}
-                  {t("ui.app.s")}
-                </strong>
-                {showDamagePerVitality ? (
-                  <strong>
-                    <CastBreakdownComparison
-                      value={row.damagePerVitality}
-                      valueWithBuff={row.damagePerVitalityWithBuff}
-                      stacked={stackBuffComparison}
-                    />
-                  </strong>
-                ) : null}
-                <strong>
-                  <CastBreakdownComparison
-                    value={row.averageDps}
-                    valueWithBuff={row.averageDpsWithBuff}
-                    stacked={stackBuffComparison}
-                  />
-                </strong>
-                <strong>
-                  <CastBreakdownComparison
-                    value={row.averageDamage}
-                    valueWithBuff={row.averageDamageWithBuff}
-                    stacked={stackBuffComparison}
-                  />
-                </strong>
-                <strong>
-                  <CastBreakdownComparison
-                    value={row.damage}
-                    valueWithBuff={row.damageWithBuff}
-                    stacked={stackBuffComparison}
-                  />
-                </strong>
-                <strong>{formatNumber(row.percentage)}%</strong>
-              </div>
-            )
-          })}
-        </div>
-        {hasHealing ? (
-          <>
-            <h3 className="breakdown-channel-heading healing-value">{t("ui.app.healing")}</h3>
-            <div className="breakdown-table breakdown-healing-cast-table breakdown-healing-table">
-              <div className="breakdown-table-header">
-                <span>{t("ui.app.skill")}</span>
-                <span>{t("ui.app.casts")}</span>
-                <span>{t("ui.app.avgCastTime")}</span>
-                <span>{t("ui.app.averageHps")}</span>
+        <div className="breakdown-table-scroll">
+          <div className={`breakdown-table breakdown-cast-table${showDamagePerVitality ? " with-vitality" : ""}`}>
+            <div className="breakdown-table-header breakdown-cast-table-header">
+              <span>{t("ui.app.skill")}</span>
+              <span>{t("ui.app.casts")}</span>
+              <span>{t("ui.app.avgCastTime")}</span>
+              <span className={`breakdown-damage-header${showDamagePerVitality ? " with-vitality" : ""}`}>
+                <span>{t("ui.app.damage")}</span>
+                {showDamagePerVitality ? <span>{t("ui.app.perVit")}</span> : null}
+                <span>{t("system.dps")}</span>
                 <span>{t("ui.app.perCast")}</span>
                 <span>{t("ui.app.total")}</span>
-                <span>{t("ui.app.percentage")}</span>
-              </div>
-              {breakdown.healingCasts.map(row => (
+              </span>
+              <span>{t("ui.app.percentage")}</span>
+            </div>
+            {castRows.map(row => {
+              const stackBuffComparison =
+                allSkillDefinitions[row.skillId]?.tags?.some(tag => stackedBuffAttributionTags.has(tag)) ?? false
+              return (
                 <div className="breakdown-table-row" key={row.id}>
                   <span>{skillDisplayName(allSkillDefinitions[row.skillId], row.name, row.skillId)}</span>
                   <strong>{row.casts}</strong>
@@ -367,33 +342,100 @@ export function BreakdownTab({ metrics, pathId }: { metrics?: RotationMetrics; p
                     {formatNumber(row.averageCastTime)}
                     {t("ui.app.s")}
                   </strong>
-                  <strong className="healing-value">
-                    {row.averageHps === undefined ? "—" : formatThroughput(row.averageHps)}
+                  {showDamagePerVitality ? (
+                    <strong className="breakdown-primary-value">
+                      <CastBreakdownComparison
+                        value={row.damagePerVitality}
+                        valueWithBuff={row.damagePerVitalityWithBuff}
+                        stacked={stackBuffComparison}
+                      />
+                    </strong>
+                  ) : null}
+                  <strong className="breakdown-primary-value">
+                    <CastBreakdownComparison
+                      value={row.averageDps}
+                      valueWithBuff={row.averageDpsWithBuff}
+                      stacked={stackBuffComparison}
+                    />
                   </strong>
-                  <strong className="healing-value">+{formatThroughput(row.averageHealing)}</strong>
-                  <strong className="healing-value">+{formatThroughput(row.healing)}</strong>
-                  <strong>{formatNumber(row.percentage)}%</strong>
+                  <strong className="breakdown-primary-value">
+                    <CastBreakdownComparison
+                      value={row.averageDamage}
+                      valueWithBuff={row.averageDamageWithBuff}
+                      stacked={stackBuffComparison}
+                    />
+                  </strong>
+                  <strong className="breakdown-primary-value">
+                    <CastBreakdownComparison
+                      value={row.damage}
+                      valueWithBuff={row.damageWithBuff}
+                      stacked={stackBuffComparison}
+                    />
+                  </strong>
+                  <ShareBarCell percentage={row.percentage} />
                 </div>
-              ))}
+              )
+            })}
+          </div>
+        </div>
+        {hasHealing ? (
+          <>
+            <h3 className="breakdown-channel-heading healing-value">{t("ui.app.healing")}</h3>
+            <div className="breakdown-table-scroll">
+              <div className="breakdown-table breakdown-healing-cast-table breakdown-healing-table">
+                <div className="breakdown-table-header">
+                  <span>{t("ui.app.skill")}</span>
+                  <span>{t("ui.app.casts")}</span>
+                  <span>{t("ui.app.avgCastTime")}</span>
+                  <span>{t("ui.app.averageHps")}</span>
+                  <span>{t("ui.app.perCast")}</span>
+                  <span>{t("ui.app.total")}</span>
+                  <span>{t("ui.app.percentage")}</span>
+                </div>
+                {breakdown.healingCasts.map(row => (
+                  <div className="breakdown-table-row" key={row.id}>
+                    <span>{skillDisplayName(allSkillDefinitions[row.skillId], row.name, row.skillId)}</span>
+                    <strong>{row.casts}</strong>
+                    <strong>
+                      {formatNumber(row.averageCastTime)}
+                      {t("ui.app.s")}
+                    </strong>
+                    <strong className="healing-value">
+                      {row.averageHps === undefined ? "—" : formatThroughput(row.averageHps)}
+                    </strong>
+                    <strong className="healing-value">+{formatThroughput(row.averageHealing)}</strong>
+                    <strong className="healing-value">+{formatThroughput(row.healing)}</strong>
+                    <ShareBarCell percentage={row.percentage} tone="healing-value" />
+                  </div>
+                ))}
+              </div>
             </div>
           </>
         ) : null}
       </Panel>
-      <div className="breakdown-coverage-grid">
-        <EffectCoveragePanel title={t("ui.app.buffCoverage")} rows={breakdown.buffCoverage} />
-        <EffectCoveragePanel title={t("ui.app.debuffCoverage")} rows={breakdown.debuffCoverage} showMaxStackCoverage />
+      <div className="breakdown-lower-grid">
+        <div className="breakdown-lower-column">
+          <EffectCoveragePanel title={t("ui.app.buffCoverage")} rows={breakdown.buffCoverage} />
+          <BreakdownGroupTable
+            title={t("ui.app.skillTypeBreakdown")}
+            rows={breakdown.categories}
+            healingRows={breakdown.healingCategories}
+          />
+        </div>
+        <div className="breakdown-lower-column">
+          <EffectCoveragePanel
+            title={t("ui.app.debuffCoverage")}
+            rows={breakdown.debuffCoverage}
+            showMaxStackCoverage
+          />
+          <BreakdownGroupTable
+            title={t("ui.app.physicalAndAttributeBreakdown")}
+            rows={breakdown.damageTypes}
+            healingRows={breakdown.healingTypes}
+            colored
+          />
+        </div>
       </div>
-      <BreakdownGroupTable
-        title={t("ui.app.skillTypeBreakdown")}
-        rows={breakdown.categories}
-        healingRows={breakdown.healingCategories}
-      />
-      <BreakdownGroupTable
-        title={t("ui.app.physicalAndAttributeBreakdown")}
-        rows={breakdown.damageTypes}
-        healingRows={breakdown.healingTypes}
-        colored
-      />
     </div>
   )
 }

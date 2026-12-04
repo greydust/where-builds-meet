@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
+  type RefObject,
 } from "react"
 import { createPortal } from "react-dom"
 
@@ -19,6 +20,8 @@ type TooltipProps = Omit<HTMLAttributes<HTMLSpanElement>, "content"> & {
   triggerClassName?: string
   /** Above-placement alignment of the floating box. Structural, not a theme. */
   align?: "start" | "end"
+  /** Keep the tooltip available when its trigger is tapped. */
+  openOnTap?: boolean
 }
 
 const gap = 8
@@ -94,47 +97,96 @@ function containsTarget(container: HTMLElement | null, target: EventTarget | nul
   return target instanceof Node && (container?.contains(target) === true || other?.contains(target) === true)
 }
 
-export function Tooltip({ content, align = "start", className, triggerClassName, children, ...rest }: TooltipProps) {
+function useTapDismiss(
+  enabled: boolean,
+  anchorRef: RefObject<HTMLSpanElement | null>,
+  boxRef: RefObject<HTMLSpanElement | null>,
+  close: () => void,
+) {
+  useEffect(() => {
+    if (!enabled) return
+
+    const dismissOutside = (event: PointerEvent) => {
+      if (!containsTarget(anchorRef.current, event.target, boxRef.current)) close()
+    }
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close()
+    }
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissOnEscape)
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside)
+      document.removeEventListener("keydown", dismissOnEscape)
+    }
+  }, [enabled, anchorRef, boxRef, close])
+}
+
+function useTooltip(align: "start" | "end", openOnTap: boolean, onClick: TooltipProps["onClick"]) {
   const [open, setOpen] = useState(false)
   const { anchorRef, boxRef, placement } = usePlacement(open, align)
+  const close = useCallback(() => setOpen(false), [])
+  useTapDismiss(open && openOnTap, anchorRef, boxRef, close)
+
+  const anchorEvents: HTMLAttributes<HTMLSpanElement> = {
+    onClick: event => {
+      onClick?.(event)
+      if (openOnTap && !event.defaultPrevented && event.target instanceof Element && event.target.closest("button")) {
+        setOpen(true)
+      }
+    },
+    onPointerEnter: event => {
+      if (!openOnTap || event.pointerType !== "touch") setOpen(true)
+    },
+    onPointerLeave: event => {
+      if (openOnTap && event.pointerType === "touch") return
+      if (!containsTarget(boxRef.current, event.relatedTarget)) close()
+    },
+    onFocus: () => setOpen(true),
+    onBlur: event => {
+      // Focus moving between the trigger's own parts is not the trigger losing focus.
+      if (!containsTarget(event.currentTarget, event.relatedTarget, boxRef.current)) close()
+    },
+  }
+  const onBoxPointerLeave: HTMLAttributes<HTMLSpanElement>["onPointerLeave"] = event => {
+    if (openOnTap && event.pointerType === "touch") return
+    if (!containsTarget(anchorRef.current, event.relatedTarget)) close()
+  }
+
+  return { open, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave }
+}
+
+export function Tooltip({
+  content,
+  align = "start",
+  className,
+  triggerClassName,
+  openOnTap = false,
+  onClick,
+  children,
+  ...rest
+}: TooltipProps) {
+  const { open, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave } = useTooltip(align, openOnTap, onClick)
   // Measured before paint, so the first frame is already in the right place. Until it is, the
   // box is rendered but invisible rather than absent, because measuring it requires it to exist.
   const style = useMemo<CSSProperties>(
     () => (placement ? { top: placement.top, left: placement.left } : { visibility: "hidden" }),
     [placement],
   )
-  const close = () => setOpen(false)
-  const boxClassName = `${styles.tooltip}${align === "end" ? ` ${styles.alignEnd}` : ""}${
+  const boxClassName = `${styles.tooltip}${align === "end" ? ` ${styles["align-end"]}` : ""}${
     className ? ` ${className}` : ""
   }`
 
   return (
     <span
       {...rest}
+      {...anchorEvents}
       ref={anchorRef}
       className={`${styles.anchor}${triggerClassName ? ` ${triggerClassName}` : ""}`}
-      onPointerEnter={() => setOpen(true)}
-      onPointerLeave={event => {
-        if (!containsTarget(boxRef.current, event.relatedTarget)) close()
-      }}
-      onFocus={() => setOpen(true)}
-      onBlur={event => {
-        // Focus moving between the trigger's own parts is not the trigger losing focus.
-        if (!containsTarget(event.currentTarget, event.relatedTarget, boxRef.current)) close()
-      }}
     >
       {children}
       {open && typeof document !== "undefined"
         ? createPortal(
-            <span
-              ref={boxRef}
-              role="tooltip"
-              className={boxClassName}
-              style={style}
-              onPointerLeave={event => {
-                if (!containsTarget(anchorRef.current, event.relatedTarget)) close()
-              }}
-            >
+            <span ref={boxRef} role="tooltip" className={boxClassName} style={style} onPointerLeave={onBoxPointerLeave}>
               {content}
             </span>,
             document.body,

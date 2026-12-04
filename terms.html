@@ -3,6 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const appearance = localStorage.getItem("wwm-appearance")
+        const scheme = document.querySelector('meta[name="color-scheme"]')
+        if (appearance === "original") {
+          document.documentElement.dataset.appearance = "original"
+          scheme.content = "dark"
+        } else if (appearance === "light" || appearance === "dark") {
+          scheme.content = appearance
+        }
+      } catch {
+        // System appearance still works when storage is unavailable.
+      }
+    </script>
     <meta
       name="description"
       content="Terms for using the Where Builds Meet simulator, optional Google Drive backups, and Discord bot."

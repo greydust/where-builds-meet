@@ -1,5 +1,5 @@
-import { IconArrowsShuffle, IconEdit, IconPlus, IconPointFilled, IconX } from "@tabler/icons-react"
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
+import { IconArrowsShuffle, IconEdit, IconPlus, IconPointFilled, IconUser, IconX } from "@tabler/icons-react"
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react"
 
 import type { PathId } from "@/application/contracts"
 import { pathIcons } from "@/application/gameData/pathIcons"
@@ -19,6 +19,7 @@ import type { WeaponId } from "@/types"
 import { Button } from "@/ui/Button"
 import { Panel } from "@/ui/Panel"
 import { Toggle } from "@/ui/Toggle"
+import { Tooltip } from "@/ui/Tooltip"
 
 import { characterDisplayName } from "./characterDisplayName"
 import { copyCharacterWorkspaces, selectCharacterWorkspaces } from "./characterTransfer"
@@ -107,6 +108,7 @@ export function CharacterTab({
   const character = roster.characters.find(entry => entry.id === characterId)!
   const displayName = characterDisplayName(character)
   const isActive = characterId === activeCharacterId
+  const pathsId = useId()
   const [nameDraft, setNameDraft] = useState<string>()
   const [transfer, setTransfer] = useState<CharacterTransfer>()
   const nameInput = useRef<HTMLInputElement>(null)
@@ -277,6 +279,7 @@ export function CharacterTab({
                     disabled={roster.characters.length === 1}
                     type="button"
                     aria-label={t("ui.app.delete")}
+                    title={t("ui.app.delete")}
                     aria-describedby={nameId}
                     onClick={() => removeCharacter(entry.id, name)}
                   >
@@ -329,6 +332,7 @@ export function CharacterTab({
                     className="icon-button"
                     type="button"
                     aria-label={t("ui.character.editName")}
+                    title={t("ui.character.editName")}
                     onClick={() => setNameDraft(displayName)}
                   >
                     <IconEdit size="1em" aria-hidden />
@@ -352,18 +356,32 @@ export function CharacterTab({
             <legend>{t("ui.character.associatedPaths")}</legend>
             <div>
               {availablePaths.map(path => {
+                const toggleId = `${pathsId}-${path}`
                 const assigned = roster.characters.find(entry => entry.id === roster.pathCharacters[path])
                 const assignedName =
                   assigned && assigned.id !== characterId ? characterDisplayName(assigned) : undefined
                 return (
-                  <label key={path}>
-                    <Toggle
-                      checked={assigned?.id === characterId}
-                      onChange={event => setPath(path, event.target.checked)}
-                    />
-                    <PathName path={path} />
-                    {assignedName && <small title={assignedName}>{assignedName}</small>}
-                  </label>
+                  <div className={styles.pathTile} key={path}>
+                    <label htmlFor={toggleId}>
+                      <Toggle
+                        id={toggleId}
+                        checked={assigned?.id === characterId}
+                        onChange={event => setPath(path, event.target.checked)}
+                      />
+                      <PathName path={path} />
+                    </label>
+                    {assignedName && (
+                      <Tooltip align="end" className={styles.associationTooltip} content={assignedName} openOnTap>
+                        <button
+                          className={styles.associationButton}
+                          type="button"
+                          aria-label={`${gameText(typedPathDefinitions[path].name)}: ${assignedName}`}
+                        >
+                          <IconUser aria-hidden />
+                        </button>
+                      </Tooltip>
+                    )}
+                  </div>
                 )
               })}
             </div>

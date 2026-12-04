@@ -157,6 +157,28 @@ function deleteButton(name: string) {
   return button
 }
 
+function associatedPaths() {
+  const fieldset = [...container.querySelectorAll("fieldset")].find(
+    field => field.querySelector("legend")?.textContent === "Associated paths",
+  )
+  assert(fieldset)
+  return fieldset
+}
+
+function pathSelector() {
+  return container.querySelector<HTMLButtonElement>("#header-path")!
+}
+
+function pathOption(id: string) {
+  return container.querySelector<HTMLButtonElement>(`.path-menu button[data-path-id="${id}"]`)
+}
+
+async function selectCombatPath(id: string) {
+  const option = pathOption(id)
+  assert(option, id)
+  await act(async () => option.click())
+}
+
 async function selectCharacter(id: string) {
   await act(async () => {
     const control = selector()
@@ -242,7 +264,7 @@ it("switches character-owned assets, presets and applied stats while following p
   })
   expect(viewedCharacterName()).toBe("Raven")
   expect(selector().selectedOptions[0].textContent).toBe("Default")
-  await toggle("Strength", container.querySelector("fieldset")!)
+  await toggle("Strength", associatedPaths())
   await clickButton("Make Active")
   const id = selector().value
   expect(selector().selectedOptions[0].textContent).toBe("Raven")
@@ -259,9 +281,20 @@ it("switches character-owned assets, presets and applied stats while following p
   expect(container.querySelector('section[aria-label="Character Profiles"] li')?.textContent).toBe("Raven stats")
   await clickButton("Default", characterList())
   expect(container.textContent).toContain("Saved build")
-  expect(container.querySelector('fieldset small[title="Raven"]')?.textContent).toBe("Raven")
+  const association = associatedPaths().querySelector<HTMLButtonElement>('button[aria-label="Strength: Raven"]')
+  assert(association)
+  const ravenTooltip = () =>
+    [...document.body.querySelectorAll('[role="tooltip"]')].find(tooltip => tooltip.textContent === "Raven")
+  const checkedPaths = associatedPaths().querySelectorAll('input[role="switch"]:checked').length
+  await act(async () => association.focus())
+  expect(ravenTooltip()).toBeDefined()
+  await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })))
+  expect(ravenTooltip()).toBeUndefined()
+  await act(async () => association.click())
+  expect(ravenTooltip()).toBeDefined()
+  expect(associatedPaths().querySelectorAll('input[role="switch"]:checked')).toHaveLength(checkedPaths)
   expect(useOverrideStore.getState().statOverrides.minPhys).toBe(101)
-  await clickButton("Strength", container.querySelector(".path-selector")!)
+  await selectCombatPath("stonesplitStrength")
   expect(selector().value).toBe(id)
   expect(viewedCharacterName()).toBe("Default")
   expect(container.textContent).toContain("Saved build")
@@ -272,7 +305,7 @@ it("switches character-owned assets, presets and applied stats while following p
   expect(container.textContent).not.toContain("Saved rotation")
   expect(container.querySelector('section[aria-label="Character Profiles"] li')?.textContent).toBe("Raven stats")
 
-  await clickButton("Might", container.querySelector(".path-selector")!)
+  await selectCombatPath("stonesplitMight")
   expect(selector().value).toBe(id)
   const saved = readCloudSnapshot().data
   expect(saved.roster.pathCharacters[path]).toBe(id)
@@ -341,8 +374,8 @@ it("exports the selected character and imports a copy with its saved workspace",
   const { createObjectURL, download } = captureDownloads()
   await act(async () => root.render(<App />))
   await clickButton("Character")
-  await toggle("Strength", container.querySelector("fieldset")!)
-  await toggle("Umbra", container.querySelector("fieldset")!)
+  await toggle("Strength", associatedPaths())
+  await toggle("Umbra", associatedPaths())
   await clickButton("Add character")
   await clickButton("Default", characterList())
   await clickButton("Export")
@@ -361,7 +394,7 @@ it("exports the selected character and imports a copy with its saved workspace",
   expect(exported.roster.pathCharacters).toEqual({ stonesplitStrength: "default", bellstrikeUmbra: "default" })
   expect(JSON.parse(exported.workspaces.default[characterProfileStorageKey])[0].name).toBe("Default stats")
 
-  await toggle("Umbra", container.querySelector("fieldset")!)
+  await toggle("Umbra", associatedPaths())
   const input = container.querySelector<HTMLInputElement>('input[aria-label="Import characters"]')!
   Object.defineProperty(input, "files", { value: [{ text: async () => payload }] })
   await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })))
@@ -389,7 +422,7 @@ it("confirms deletion, removes only the deleted workspace and keeps at least one
   await clickButton("Character")
   expect(deleteButton("Default").disabled).toBe(true)
   await clickButton("Add character")
-  await toggle("Umbra", container.querySelector("fieldset")!)
+  await toggle("Umbra", associatedPaths())
   await clickButton("Make Active")
   const secondId = selector().value
   await act(async () => setPersistentItem(characterProfileStorageKey, profile("Second stats")))
@@ -407,7 +440,7 @@ it("confirms deletion, removes only the deleted workspace and keeps at least one
   expect(useGearStore.getState().buildState).toBe(activeBuildState)
   expect(deleteButton("Default").disabled).toBe(true)
 
-  await toggle("Umbra", container.querySelector("fieldset")!)
+  await toggle("Umbra", associatedPaths())
   await clickButton("Add character")
   const nextId = readCloudSnapshot().data.roster.characters[1].id
   expect(viewedCharacterName()).toBe("New character")
@@ -555,23 +588,29 @@ it.each([
 it("shows Mixed and Skill Editor only in Dev mode and removes the old sharing controls", async () => {
   await act(async () => renderWithMigrationGate())
   const tabNames = () => [...container.querySelectorAll(".main-tabs button")].map(button => button.textContent?.trim())
-  const mixedPath = () =>
-    [...container.querySelectorAll<HTMLButtonElement>(".path-selector button")].find(button =>
-      button.textContent?.startsWith("Mixed"),
-    )
+  const mixedPath = () => pathOption("mixed")
   expect(tabNames()).not.toContain("Skill Editor")
-  expect(mixedPath()).toBeUndefined()
+  expect(mixedPath()).toBeNull()
+  const pathGroups = [...container.querySelectorAll(".path-menu fieldset")]
+  expect(pathGroups.map(group => group.querySelector("legend")?.textContent)).toEqual([
+    "Bellstrike",
+    "Stonesplit",
+    "Silkbind",
+    "Bamboocut",
+  ])
+  const pathOptions = [...container.querySelectorAll(".path-menu button")]
+  expect(pathOptions.every(option => option.querySelector("img[src]"))).toBe(true)
   await clickButton("Settings")
   expect(container.textContent).not.toContain("Share inventory across paths")
   expect(container.textContent).not.toContain("Share builds across paths")
   await toggle("Dev mode")
   expect(tabNames().indexOf("Skill Editor")).toBe(tabNames().indexOf("Character") + 1)
   expect(mixedPath()?.disabled).toBe(false)
-  await act(async () => mixedPath()!.click())
-  expect(mixedPath()?.getAttribute("aria-pressed")).toBe("true")
+  await selectCombatPath("mixed")
+  expect(pathSelector().dataset.pathId).toBe("mixed")
   await toggle("Dev mode")
-  expect(mixedPath()).toBeUndefined()
-  expect(container.querySelector('.path-selector button[aria-pressed="true"]')?.textContent).toBe("Strength")
+  expect(mixedPath()).toBeNull()
+  expect(pathSelector().dataset.pathId).toBe("stonesplitStrength")
 })
 
 it("merges independent character workspaces and preserves conflicting path assignments on both sides", () => {

@@ -1,2 +1,2 @@
-/* The import order lives in main.tsx; primitives override base normalization but remain below application layers. */
+/* Load this before component modules so UI primitives override base normalization. */
 @layer tokens, base, ui, layout, components, utilities;
