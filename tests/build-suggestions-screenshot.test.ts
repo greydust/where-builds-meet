@@ -8,7 +8,8 @@ import { buildMeasurement } from "@/calculations/rotationCalculationBundle"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { suggestionAffixCounts, suggestionAffixKey } from "@/calculations/suggestionAffixes"
-import { buildPresetInventory, defaultBuildPresets, type GearSlot } from "@/gear"
+import { buildPresetInventory, defaultBuildPresets, maxGearRoll, type GearSlot } from "@/gear"
+import { legalAdditionalAffixes } from "@/gearRetuning"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 function screenshotBuild() {
@@ -96,6 +97,43 @@ function screenshotBuild() {
   }
   return { input, inventory, preset }
 }
+
+it("suggests the Heng Blade upgrade for a copy of the old Double Min build", () => {
+  const { input } = screenshotBuild()
+  const preset = defaultBuildPresets.find(preset => preset.id === "mixed-fully-relayed-double-min")!
+  const inventory = buildPresetInventory(preset, 100)
+  const blade = inventory.items.find(item => item.id === inventory.equipped.leftWeapon)!
+  const chest = inventory.items.find(item => item.id === inventory.equipped.chestpiece)!
+  Object.assign(
+    blade.additionalAffixes.find(affix => affix.key === "minPhys")!,
+    { key: "affinity", value: 0 },
+  )
+  Object.assign(
+    blade.additionalAffixes.find(affix => affix.key === "agility")!,
+    { value: 0 },
+  )
+  chest.additionalAffixes = chest.additionalAffixes.map(affix =>
+    affix.key === "precision"
+      ? { key: "minBellstrike", value: maxGearRoll("minBellstrike", "affix", true, 100)! }
+      : affix,
+  )
+  const result = calculateBuildSuggestions({
+    ...input,
+    build: { ...input.build, equipped: inventory.equipped, setup: preset.setup },
+    items: inventory.items,
+    rotation: fullRotation as RotationRecord,
+  })
+  expect(result.presetId).toBe(preset.id)
+  const upgrade = result.items.find(item => item.itemId === blade.id)?.options[0]
+  expect(upgrade?.replacement?.additionalAffixes).toContainEqual({
+    key: "minPhys",
+    value: maxGearRoll("minPhys", "affix", true, 100),
+  })
+  expect(upgrade?.gain).toBeGreaterThan(0.03)
+  expect(result.completion?.every(item => legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))).toBe(
+    true,
+  )
+})
 
 it("rerolls the left weapon and keeps the Mo Blade's equivalent Max Void using a Min Void retune", () => {
   const { input, inventory } = screenshotBuild()

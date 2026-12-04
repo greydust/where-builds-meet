@@ -91,7 +91,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 73.132 },
           { "key": "agility", "value": 46.436 },
-          { "key": "minBellstrike", "value": 41.548 },
+          { "key": "precision", "value": 0.0752 },
           { "key": "minStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.06 }
@@ -197,7 +197,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
-          { "key": "minBellstrike", "value": 48.315999999999995 },
+          { "key": "precision", "value": 0.08836 },
           { "key": "minStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.07 }
@@ -303,7 +303,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
-          { "key": "minBellstrike", "value": 56.211999999999996 },
+          { "key": "precision", "value": 0.10152 },
           { "key": "minStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.08 }
@@ -409,7 +409,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
-          { "key": "minBellstrike", "value": 64.672 },
+          { "key": "precision", "value": 0.11656 },
           { "key": "minStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.092 }
@@ -515,7 +515,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
-          { "key": "minBellstrike", "value": 74.448 },
+          { "key": "precision", "value": 0.13535999999999998 },
           { "key": "minStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.106 }

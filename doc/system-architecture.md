@@ -659,9 +659,10 @@ item to match the selected preset's affix counts exactly. Its memoized constrain
 search uses remaining stat counts and item slots, picks the most constrained
 remaining item, and prunes impossible per-stat capacities. Recipe order prefers
 retaining existing rows. If the preset cannot be completed with these gear types,
-no local reroll recipes are offered as a substitute. Some Double Min catalog
-presets contain both Min Bellstrike and Min Stonesplit on one item, conflicting
-with the shared exclusivity rule; the completion search does not bypass that rule.
+no local reroll recipes are offered as a substitute. The Strength Double Min
+chestpiece pairs Min Stonesplit Attack with Precision. Precision preserves the
+minimum attack build's Stonesplit range and can clear Steadfast Devotion's
+Final Critical threshold.
 
 Each qualifying reroll candidate must have a concrete completed allocation.
 Completed-build DPS ranks these allocations through the shared gear evaluator;
