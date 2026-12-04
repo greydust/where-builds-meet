@@ -78,3 +78,15 @@ application when both alternatives match, inactive definitions, and healing
 scope using actual Fan/Umbrella skill and periodic healing data.
 Driftcleave checks distinguish the `Deepdaze` skill tag from the
 `InebriateDeepdaze` buff and verify both Draught martial arts.
+
+## Import-only attunements
+
+Official imports preserve Physical Resistance and mapped PvP attunements on
+compatible gear. The picker displays an imported entry on its item but excludes
+it from manual choices. These entries supply no equipped stat or combat bonus.
+
+The import map keeps the 286 PvP affix IDs confirmed in the Global Lite client
+tables by the updated translation export. Those IDs map to 172 stable
+attunement keys. Imported gear displays the full effect description. When
+an older saved item contains a removed PvP entry, the loader clears that
+attunement and preserves the item and its other affixes.

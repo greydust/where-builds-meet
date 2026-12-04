@@ -6,6 +6,55 @@ const gearSource = "data/gear.json"
 const resultsSource = "tests/snapshots/rotation-dps.json"
 
 const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "")
+const asWords = value =>
+  value
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu)
+    ?.join(" ") ?? ""
+
+export function questionAffixes(question, catalog) {
+  const text = ` ${asWords(question)} `
+  return Object.entries(catalog ?? {})
+    .flatMap(([key, { name }]) => {
+      const words = asWords(name).split(" ")
+      const prefix = words.length > 2 ? words.slice(0, -1).join(" ") : null
+      const names = [asWords(name), asWords(key), prefix].filter(Boolean)
+      const start = names.map(name => text.indexOf(` ${name} `)).find(index => index >= 0)
+      if (start === undefined) return []
+      const count = text
+        .slice(0, start)
+        .trimEnd()
+        .match(/(?:^|\s)([1-8])$/)?.[1]
+      return [{ key, name, count: count ? Number(count) : null }]
+    })
+    .slice(0, 5)
+}
+
+export function affixMechanics(affixes, formula) {
+  const lines = formula?.split("\n") ?? []
+  return affixes.flatMap(({ key, name }) => {
+    const conversion = lines.findIndex(line => line.startsWith(`1 ${name}`) && /^1 [A-Za-z]+\s+=/.test(line))
+    if (conversion >= 0)
+      return [
+        { text: lines[conversion].trim().replace(/\s+/g, " "), source: `doc/damage-formula.md:${conversion + 1}` },
+      ]
+    const bullet = "- `" + key + "`"
+    const rule = lines.findIndex(line => line.startsWith(bullet + " for skills"))
+    if (rule >= 0) {
+      const statement = lines[rule].replace(bullet + " for skills", name + " applies to skills").replaceAll("`", "")
+      return [{ text: `${statement}.`, source: `doc/damage-formula.md:${rule + 1}` }]
+    }
+    const range = /^(Min|Max) (.+) Attack$/.exec(name)
+    if (!range) return []
+    const [, bound, group] = range
+    return [
+      {
+        text: `${name} raises the ${bound === "Max" ? "top" : "bottom"} of the ${group} Attack range.`,
+        source: "data/gear.json",
+      },
+    ]
+  })
+}
 
 function resolveAffix(term, affixes) {
   const query = normalize(term)
@@ -83,10 +132,10 @@ function comparableBenchmarks(snapshot, gearTiers, pathId, rotations, builds, ti
     }
     benchmarks.get(key).results.push({ build: buildNames.get(build), build_id: build, dps: record.dps })
   }
-  return [...benchmarks.values()].slice(0, 20)
+  return [...benchmarks.values()]
 }
 
-export async function inspectPresets(files, readJson, args, namedPathIds = []) {
+export async function inspectPresets(files, readJson, args, namedPathIds = [], weapons = new Map()) {
   const {
     path,
     rotation,
@@ -95,6 +144,7 @@ export async function inspectPresets(files, readJson, args, namedPathIds = []) {
     affix_keys: affixKeys,
     affix_count_clue: clue = null,
     explain_affixes: explanation = null,
+    include_gear: includeGear = false,
   } = args ?? {}
   if (
     typeof path !== "string" ||
@@ -135,12 +185,15 @@ export async function inspectPresets(files, readJson, args, namedPathIds = []) {
     return { error: "Select an exact path.", paths: pathOptions.map(([id, data]) => ({ id, name: data.name })) }
   }
   const [[pathId, definition]] = matches
-  const [buildFiles, rotationFiles, snapshot, gearTiers, gear] = await Promise.all([
+  const [buildFiles, rotationFiles, snapshot, gearTiers, gear, attunements, weaponSets, armorSets] = await Promise.all([
     listPresets(files, readJson, `data/build/${definition.buildGroup}/`),
     listPresets(files, readJson, `data/rotation/${definition.buildGroup}/`),
     readJson(resultsSource),
     readJson(gearTiersSource),
     readJson(gearSource),
+    includeGear && readJson("data/attunement.json"),
+    includeGear && readJson("data/gear-set.json"),
+    includeGear && readJson("data/armor-set.json"),
   ])
   const affixes = Object.entries(gear?.affixes ?? {})
   const terms = clue === null ? affixKeys : [...affixKeys, clue.affix]
@@ -182,14 +235,48 @@ export async function inspectPresets(files, readJson, args, namedPathIds = []) {
           ),
       ),
   )
-  const buildEvidence = builds.map(({ path: source, id, data }) => ({
-    source,
-    id,
-    name: data.name,
-    fully_relayed: data.relayed === true,
-    affixes_by_gear_tier: buildAffixes(data, selectedTier, keys),
-    reviewed_rationales: reviewedRationales.filter(rationale => rationale.build_id === id),
-  }))
+  const affixLabel = key => gear?.affixes?.[key]?.name ?? key
+  const buildEvidence = builds.map(({ path: source, id, data }) => {
+    const evidence = {
+      source,
+      id,
+      name: data.name,
+      fully_relayed: data.relayed === true,
+      affixes_by_gear_tier: buildAffixes(data, selectedTier, keys),
+      reviewed_rationales: reviewedRationales.filter(rationale => rationale.build_id === id),
+    }
+    if (!includeGear) return evidence
+    return Object.assign(evidence, {
+      gear_by_tier: Object.fromEntries(
+        Object.entries(data.gearByTier ?? {}).map(([tier, equipment]) => [
+          tier,
+          Object.entries(gear?.slots ?? {}).map(([slot, label]) => {
+            const item = equipment[slot]
+            const weaponIndex = ["leftWeapon", "rightWeapon"].indexOf(slot)
+            const weapon = (data.martialArts ?? definition.lockedWeapons)?.[weaponIndex]
+            return {
+              slot: label,
+              item: item
+                ? (weapons.get(weapon)?.name ?? gear?.gear?.[item.definitionId]?.name ?? item.definitionId)
+                : null,
+              base: affixLabel(item?.baseAffix?.key),
+              rolls: item?.additionalAffixes?.map(({ key }) => affixLabel(key)) ?? [],
+              attunement: attunements?.[item?.attunement?.key]?.name ?? item?.attunement?.key,
+            }
+          }),
+        ]),
+      ),
+      weapon_sets: Object.entries(data.setup?.weaponSets ?? {}).map(([key, count]) => [
+        weaponSets?.[key]?.name ?? key,
+        count,
+      ]),
+      armor_sets: Object.entries(data.setup?.armorSets ?? {}).map(([key, count]) => [
+        armorSets?.[key]?.name ?? key,
+        count,
+      ]),
+      bow_ring_set: data.setup?.bowRingSet,
+    })
+  })
   const clueKey = clue === null ? null : requestedAffixes.at(-1)
   const matchesByCount =
     clue === null
@@ -236,7 +323,9 @@ export async function inspectPresets(files, readJson, args, namedPathIds = []) {
     path_name: definition.name,
     default_build_id: definition.defaultBuild ?? null,
     default_rotation_id: definition.defaultRotation ?? null,
+    selected_gear_tier: selectedTier,
     affix_names: Object.fromEntries(keys.map(key => [key, gear.affixes[key].name])),
+    affix_rules: Object.fromEntries(keys.map(key => [key, gear.affixes[key]])),
     builds: resolvedBuild
       ? [
           {

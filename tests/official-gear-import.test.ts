@@ -147,9 +147,10 @@ describe("official-gear-import", () => {
       dashboardShape.gearCount === 2 &&
         dashboardShape.exportValue.gearItems.some(item => item.definitionId === "moBlade") &&
         importedDisc !== undefined &&
-        importedDisc.attunement === undefined &&
-        dashboardShape.warnings.some(warning => warning.includes("280702") && warning.includes("physicalResistance")),
-      "Dashboard rows and supported affixes must import; an unsupported defensive attunement must be omitted with a warning.",
+        importedDisc.attunement?.key === "physicalResistance" &&
+        importedDisc.attunement.value === 10 &&
+        !dashboardShape.warnings.some(warning => warning.includes("280702")),
+      "Dashboard imports must preserve the Physical Resistance attunement and its roll on the disc.",
     )
     assert(
       JSON.stringify(dashboardShape.exportValue.builds[0].martialArts) ===

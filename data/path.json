@@ -57,7 +57,7 @@
       "SuiXingQieTao",
       "YueYongFangYuan"
     ],
-    "experimentalInnerWays": []
+    "experimentalInnerWays": ["BitterSeasons"]
   },
   "stonesplitMight": {
     "name": "Might",
@@ -98,7 +98,7 @@
       "SteadfastDevotion",
       "ThroatPiercingArt"
     ],
-    "experimentalInnerWays": ["EchoesOfOblivion", "Mistwing"]
+    "experimentalInnerWays": ["BitterSeasons", "EchoesOfOblivion", "Mistwing"]
   },
   "silkbindJade": {
     "name": "Jade",
@@ -179,14 +179,12 @@
       "BitterSeasons",
       "BreakingPoint",
       "EchoesOfOblivion",
-      "EmpiricalEdge",
       "EnvigoratedWarrior",
       "FivefoldBleed",
-      "Mistwing",
       "MoraleChant",
       "Vendetta"
     ],
-    "experimentalInnerWays": []
+    "experimentalInnerWays": ["EmpiricalEdge", "Mistwing"]
   },
   "bamboocutDust": {
     "name": "Dust",

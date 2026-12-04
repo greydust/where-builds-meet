@@ -1808,8 +1808,14 @@ function createTimelineEntryBuilder(
       remaining: EditableObject[]
     }
   >()
-  const skillStaticEffectsFor = (skillTags: string[]) => {
-    const key = [...skillTags].sort().join("\u001f")
+  const pairAttribute = mainAttributeForWeapons(state.weapons)
+  const weaponAttributeOverrides = new Map(
+    state.weapons
+      .filter(weapon => mainAttributeForWeapons([weapon]) !== pairAttribute)
+      .map(weapon => [weapon, [weapon]]),
+  )
+  const skillStaticEffectsFor = (skillTags: string[], attributeWeapons?: WeaponId[]) => {
+    const key = JSON.stringify([attributeWeapons, [...skillTags].sort()])
     const cached = skillStaticEffectCache.get(key)
     if (cached) return cached
     const startedAt = import.meta.env.DEV ? startCalculationPhase() : 0
@@ -1855,9 +1861,15 @@ function createTimelineEntryBuilder(
       if (damageSplit.remaining && !Object.keys(damageSplit.remaining).every(field => field === "id"))
         remaining.push(damageSplit.remaining)
     }
-    const staticState = statEffects.length
-      ? calculateActionStats(buffedStats, statEffects, state.enemy.judgementResistance, state.weapons)
-      : buffedStats
+    const staticState =
+      statEffects.length || attributeWeapons
+        ? calculateActionStats(
+            buffedStats,
+            statEffects,
+            state.enemy.judgementResistance,
+            attributeWeapons ?? state.weapons,
+          )
+        : buffedStats
     const resolved = { stats: staticState, derivedStats: staticState, aggregated, remaining }
     skillStaticEffectCache.set(key, resolved)
     if (import.meta.env.DEV) finishCalculationPhase("skillStaticEffectAggregation", startedAt)
@@ -1925,7 +1937,10 @@ function createTimelineEntryBuilder(
     const debuffs = actionState.debuffs
     const resources = actionState.resources
     const skillTags = row.actionSkillTags?.[actionIndex] ?? row.skill?.tags ?? []
-    const skillStaticEffects = skillStaticEffectsFor(skillTags)
+    const attributeWeapons = actionState.currentMartialArt
+      ? weaponAttributeOverrides.get(actionState.currentMartialArt)
+      : undefined
+    const skillStaticEffects = skillStaticEffectsFor(skillTags, attributeWeapons)
     const requirementState = {
       enemyCount: normalizeEnemyCount(input.rotation.enemyCount),
       distance: actionState.distance,
@@ -2087,6 +2102,7 @@ function createTimelineEntryBuilder(
       attunement,
       skillTags,
       weapons: state.weapons,
+      attributeWeapons,
       buffs: trackedEffectMetadata(buffs).names,
       enemy: state.enemy,
       derivedStats: skillStaticEffects.derivedStats,
@@ -2818,9 +2834,12 @@ function createRotationVariantCalculator(
       const changedInputs = new Set(
         changed.flatMap(key => [key, attackStatFields[key as keyof typeof attackStatFields]]).filter(Boolean),
       )
-      const primary = mainAttributeForWeapons(state.weapons)
-      if (primary && changed.some(key => key === "minVoidAttack" || key === "maxVoidAttack"))
-        for (const field of attackFields[primary]) changedInputs.add(field)
+      if (changed.some(key => key === "minVoidAttack" || key === "maxVoidAttack")) {
+        for (const weapon of state.weapons) {
+          const attribute = mainAttributeForWeapons([weapon])
+          if (attribute) for (const field of attackFields[attribute]) changedInputs.add(field)
+        }
+      }
       const attackChange = changed.every(key => attackInputFields.has(key))
       if (changed.length > 0 && attackChange) {
         const next = variantStatState(state, timelineInput.setupEffects, timelineInput.innerWayRules, variant)

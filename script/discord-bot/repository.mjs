@@ -2,7 +2,8 @@ import { execFile } from "node:child_process"
 import { join } from "node:path"
 import { promisify } from "node:util"
 
-import { inspectPresets } from "./preset-evidence.mjs"
+import { affixMechanics, inspectPresets, questionAffixes } from "./preset-evidence.mjs"
+import { readWeapons, resolveWeaponPairs } from "./weapon-pairs.mjs"
 
 const exec = promisify(execFile)
 const origin = "https://github.com/greydust/where-builds-meet.git"
@@ -15,11 +16,10 @@ const words = text =>
     .match(/[\p{L}\p{N}]+/gu)
     ?.join(" ") ?? ""
 
-function namedPaths(question, catalog) {
+function namedPaths(question, paths) {
   const text = ` ${words(question)} `
   const contains = alias => alias && text.includes(` ${words(alias)} `)
-  return Object.entries(catalog).filter(([id, path]) => {
-    if (!path.buildGroup || path.status === "devOnly") return false
+  return paths.filter(([id, path]) => {
     if (contains(id) || contains(path.buildGroup)) return true
     // An ordinary "might" in a question is usually a verb.
     if (path.name === "Might") return /\bMight\b/.test(question) || /\bmight (?:preset|path|rotation)\b/i.test(question)
@@ -75,7 +75,7 @@ export async function openSnapshot(mirror, sha, signal) {
     return value === null ? null : JSON.parse(value)
   }
 
-  function repository(catalog, paths = []) {
+  function repository(catalog, weapons, paths = [], weaponChoices = []) {
     const groups = new Set(paths.map(([, path]) => path.buildGroup))
     const permitted = path => {
       const group = /^data\/(?:build|rotation)\/([^/]+)(?:\/|$)/.exec(path)?.[1]
@@ -94,6 +94,7 @@ export async function openSnapshot(mirror, sha, signal) {
             readJson,
             args,
             names.map(path => path.id),
+            weapons,
           )
           return JSON.stringify(result)
         }
@@ -174,12 +175,32 @@ export async function openSnapshot(mirror, sha, signal) {
     return {
       sha,
       namedPaths: names,
+      weaponChoices,
       inspect,
       readRotation: path =>
         /^data\/rotation\/[^/]+\/[^/]+\.json$/.test(path) && permitted(path) ? readJson(path) : null,
     }
   }
 
-  const catalog = (await readJson(pathCatalog)) ?? {}
-  return { ...repository(catalog), forQuestion: question => repository(catalog, namedPaths(question, catalog)) }
+  const [catalog, weapons, gear] = await Promise.all([
+    readJson(pathCatalog),
+    readWeapons(files.keys(), readJson),
+    readJson("data/gear.json"),
+  ])
+  const paths = Object.entries(catalog ?? {}).filter(([, path]) => path.buildGroup && path.status !== "devOnly")
+  return {
+    ...repository(catalog ?? {}, weapons),
+    forQuestion(question) {
+      const explicit = new Set(namedPaths(question, paths).map(([id]) => id))
+      const { matches, choices, unmatched } = resolveWeaponPairs(question, paths, weapons, explicit)
+      const resolved = paths.filter(([id]) => explicit.has(id) || matches.has(id))
+      const affixes = questionAffixes(question, gear?.affixes)
+      return {
+        ...repository(catalog ?? {}, weapons, resolved, choices),
+        unmatchedWeaponPairs: unmatched,
+        mentionedAffixes: affixes,
+        readAffixMechanics: async () => affixMechanics(affixes, await readText("doc/damage-formula.md")),
+      }
+    },
+  }
 }

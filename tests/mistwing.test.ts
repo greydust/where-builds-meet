@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 
 import { describe, it } from "vitest"
 
-import { typedPathDefinitions } from "@/application/gameData/paths"
+import { innerWayGroupsFor, typedPathDefinitions } from "@/application/gameData/paths"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import type { EditableObject, InnerWayEffectRule, TrackedEffect } from "@/calculations/rotationTimeline"
 import type { WeaponId } from "@/types"
@@ -24,10 +24,13 @@ describe("mistwing", () => {
 
     assert.equal(innerWayDefinitions.Mistwing, mistwing, "Mistwing must be registered as an Inner Way.")
     const definition = innerWayDefinitionForSoloLevel(mistwing, 17)
-    assert.ok(typedPathDefinitions.bamboocutWind.curatedInnerWays.includes("Mistwing"))
+    const windExperimental = new Set(
+      innerWayGroupsFor(typedPathDefinitions.bamboocutWind).experimental.map(([id]) => id),
+    )
+    assert.ok(windExperimental.has("Mistwing"))
     assert.ok(typedPathDefinitions.bamboocutDraught.curatedInnerWays.includes("Mistwing"))
     assert.ok(!typedPathDefinitions.bamboocutKite.curatedInnerWays.includes("Mistwing"))
-    assert.ok(typedPathDefinitions.bamboocutWind.curatedInnerWays.includes("EmpiricalEdge"))
+    assert.ok(windExperimental.has("EmpiricalEdge"))
     assert.ok(typedPathDefinitions.bamboocutKite.curatedInnerWays.includes("EmpiricalEdge"))
 
     const weapons: WeaponId[] = ["infernalTwinblades", "mortalRopeDart"]

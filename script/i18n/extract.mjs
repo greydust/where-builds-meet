@@ -164,6 +164,13 @@ const dataSources = await Promise.all(dataFiles.map(async file => [file, await r
 for (const [file, source] of dataSources) {
   const relative = path.relative(path.join(root, "data"), file).split(path.sep).map(normalizeSegment).join(".")
   const data = JSON.parse(source)
+  if (relative === "official.pvpAttunements") {
+    for (const [id, definition] of Object.entries(data)) {
+      if (typeof definition.description === "string")
+        expectedEnglish.set(`data.official.pvpAttunements.${id}.description`, definition.description)
+    }
+    continue
+  }
   if (relative === "attunement") {
     for (const [id, definition] of Object.entries(data)) {
       if (typeof definition?.name !== "string" || !definition.name.trim()) continue

@@ -3,6 +3,31 @@
   "sourceSnapshot": "2026-11-09_05-54-00-540_+0000-FVu9ar",
   "scope": "Only cells missing before the run; existing translations were preserved",
   "humanReview": false,
+  "boltInnerWayNames": {
+    "date": "2026-12-01",
+    "sourceSnapshot": "2026-11-26_02-33-02-122_+0000-xgBtPW",
+    "sourceCatalog": "wwm-inner-way-normal.json",
+    "origin": "site-authored from the English game names",
+    "locales": ["ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"],
+    "review": "Independent AI language review of all nine locale batches",
+    "innerWayIdsByKey": {
+      "system.innerWay.fuLiangYiYe": 752,
+      "system.innerWay.mingFeiTongPan": 753,
+      "system.innerWay.shenDuanQingFeng": 751,
+      "system.innerWay.suiXingQieTao": 754,
+      "system.innerWay.yueYongFangYuan": 83
+    },
+    "relatedKeys": [
+      "data.buff.bellstrikeBolt.BoltFengRui.description",
+      "data.buff.bellstrikeBolt.BoltMingFa.description",
+      "data.buff.bellstrikeBolt.BoltQieTao.description",
+      "data.buff.bellstrikeBolt.BoltWangXing.description",
+      "data.buff.bellstrikeBolt.BoltZhongDao.description",
+      "data.debuff.bellstrikeBolt.BoltQuanWei.description",
+      "data.skill.boshanQuyueSpear.BoltMoonBurst.damageGroup.name",
+      "data.skill.boshanQuyueSpear.BoltMoonTide.damageGroup.name"
+    ]
+  },
   "locales": {
     "zh-Hans": {
       "newMessages": 1432,

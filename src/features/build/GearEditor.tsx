@@ -130,6 +130,11 @@ export function capAndFilterGearDraft(
   }
 }
 
+export function gearAttunementLabel(key: string) {
+  const definition = attunementData[key]
+  return dataText(definition?.nameKey ?? `system.attunement.${key}`, definition?.name ?? key)
+}
+
 export function GearValueEditor({
   label,
   value,
@@ -154,17 +159,19 @@ export function GearValueEditor({
   onChange: (next: GearValueDraft) => void
 }) {
   const valueLabel = (key: string, definition?: GearValueDefinition) =>
-    category === "attunement" && definition
-      ? dataText(`system.attunement.${key}`, definition.name)
-      : gameText(definition?.name ?? key)
+    category === "attunement" && definition ? gearAttunementLabel(key) : gameText(definition?.name ?? key)
   const selectedDefinition = definitions[value.key]
   const maximum = draftRollCap(value.key, definitions, category, relayed, level)
+  const showValue = !selectedDefinition?.hideZero || Number(value.value) !== 0
   return (
     <div className="gear-value-editor">
       <label>
         <span>{label}</span>
         <Select
           aria-label={t("ui.buildTab.namedType", { name: label })}
+          title={
+            category === "attunement" && attunementData[value.key]?.nameKey ? gearAttunementLabel(value.key) : undefined
+          }
           value={value.key}
           onChange={event =>
             onChange(capDraftValue({ ...value, key: event.target.value }, definitions, category, relayed, level))
@@ -185,22 +192,24 @@ export function GearValueEditor({
             ))}
         </Select>
       </label>
-      <label className="gear-value-input">
-        <span>{t("ui.buildTab.value")}</span>
-        <span>
-          <NumberInput
-            aria-label={t("ui.buildTab.namedValue", { name: label })}
-            commitMode="immediate"
-            allowEmpty={optional}
-            min={0}
-            max={maximum}
-            step="0.01"
-            value={value.value}
-            onChange={raw => onChange(capDraftValue({ ...value, value: raw }, definitions, category, relayed, level))}
-          />
-          {selectedDefinition?.percentage && <i>%</i>}
-        </span>
-      </label>
+      {showValue && (
+        <label className="gear-value-input">
+          <span>{t("ui.buildTab.value")}</span>
+          <span>
+            <NumberInput
+              aria-label={t("ui.buildTab.namedValue", { name: label })}
+              commitMode="immediate"
+              allowEmpty={optional}
+              min={0}
+              max={maximum}
+              step="0.01"
+              value={value.value}
+              onChange={raw => onChange(capDraftValue({ ...value, value: raw }, definitions, category, relayed, level))}
+            />
+            {selectedDefinition?.percentage && <i>%</i>}
+          </span>
+        </label>
+      )}
     </div>
   )
 }

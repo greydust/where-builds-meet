@@ -1,0 +1,282 @@
+{
+  "232300": {
+    "tags": ["disc"],
+    "description": "Extends the duration of Tangled Gauze inflicted by Plumage Sweep by 0.6 seconds."
+  },
+  "232301": {
+    "tags": ["disc"],
+    "description": "Special Skill: Boreal Sweep increases the target's damage taken by 10% for 10 seconds when successfully causing them to enter Hit Stagger or Controlled state."
+  },
+  "232302": {
+    "tags": ["disc"],
+    "description": "The Martial Skill Life-giving Fan deals an additional 15 Qi damage to units with the Tenacity effect."
+  },
+  "232400": {
+    "tags": ["pendant"],
+    "description": "Charged Skill: Sweeping Shear grants 10% HP Drain for 10 seconds when hitting a non-defending unit."
+  },
+  "232401": {
+    "tags": ["pendant"],
+    "description": "Hitting a non-defending unit with Waist Drum: Heavy Attack applies one stack of Vulnerability. Each stack increases the target's damage taken by 5% for 8 seconds, stacking up to 2 times."
+  },
+  "232402": {
+    "tags": ["pendant"],
+    "description": "Hitting a unit in Hit Stagger or Controlled state with Light Attack Varied Combo: Rhythm of Accord restores 3% Max HP. Can trigger once every 15 seconds."
+  },
+  "232700": {
+    "tags": ["disc"],
+    "description": "Perception Skill: Overlord's Gambit and Counter Skill: Foe Vanquisher deal 10 bonus Qi damage to non-defending units. This effect can trigger once every 15 seconds."
+  },
+  "232701": {
+    "tags": ["disc"],
+    "description": "Hitting a Staggered or Controlled unit with Special Skill: Dragonheart Rush restores 1 Spear Momentum. This effect can trigger once every 15 seconds."
+  },
+  "232702": {
+    "tags": ["disc"],
+    "description": "Successfully Staggering or Controlling a target with Special Skill: Heavenfall Surge increases their damage taken by 10% for 10 seconds."
+  },
+  "232800": {
+    "tags": ["pendant"],
+    "description": "Landing a successful Counterattack with Dual-Weapon Skill: Thief's Tread restores 8% of your Max HP. This effect can trigger once every 15 seconds."
+  },
+  "232801": {
+    "tags": ["pendant"],
+    "description": "Dual-Weapon Skill: Direct Onslaught deals 10 bonus Qi damage when it hits a non-defending unit. This effect can trigger once every 15 seconds."
+  },
+  "232802": {
+    "tags": ["pendant"],
+    "description": "Light Attack Varied Combo: Rainhush Verdict and Rainhush Verdict: Lethal deal 8% more damage when hitting a staggered or controlled unit."
+  },
+  "243003": {
+    "tags": ["disc"],
+    "description": "Extends the duration of Tangled Gauze inflicted by Plumage Sweep by 0.6 seconds. If the target has the Tenacity effect, it further extends the duration by 0.4 seconds."
+  },
+  "243004": {
+    "tags": ["disc"],
+    "description": "When the Special Skill North Wind Sweeps successfully inflicts Hit Stagger or a Control effect on the target, it deals an additional 15 Qi damage and increases the target's damage taken by 10% for 10 seconds."
+  },
+  "243005": {
+    "tags": ["disc"],
+    "description": "The Martial Skill Verdant Gust deals an additional 20 Qi damage to units with the Tenacity effect and restores 20 Noble Will to the caster. This effect can only trigger once per skill use."
+  },
+  "243103": {
+    "tags": ["pendant"],
+    "description": "Charged Skill: Sweeping Shear grants 15% HP Drain for 10 seconds when hitting a non-defending unit."
+  },
+  "243104": {
+    "tags": ["pendant"],
+    "description": "Hitting a non-defending unit with Waist Drum: Heavy Attack applies one stack of Vulnerability. Each stack increases the target's damage taken by 6% for 8 seconds, stacking up to 3 times."
+  },
+  "243105": {
+    "tags": ["pendant"],
+    "description": "Hitting a unit in Hit Stagger or Controlled state with Light Attack Varied Combo: Rhythm of Accord restores 3% Max HP and 10 Qi. Can trigger once every 15 seconds."
+  },
+  "243400": { "tags": ["disc"], "descriptionId": "232700" },
+  "243401": { "tags": ["disc"], "descriptionId": "232701" },
+  "243402": { "tags": ["disc"], "descriptionId": "232702" },
+  "243403": {
+    "tags": ["disc"],
+    "description": "Perception Skill: Overlord's Gambit and Counter Skill: Foe Vanquisher deal 12 bonus Qi damage to non-defending units and restore 3% Max HP for you. This effect can trigger once every 15 seconds."
+  },
+  "243404": {
+    "tags": ["disc"],
+    "description": "Hitting a Staggered or Controlled unit with Special Skill: Dragonheart Rush restores 1 Spear Momentum and 15 Qi. This effect can trigger once every 15 seconds."
+  },
+  "243405": {
+    "tags": ["disc"],
+    "description": "Successfully Staggering or Controlling a target with Special Skill: Heavenfall Surge increases their damage taken by 10% for 10 seconds and grants you Tenacity for 3 seconds."
+  },
+  "243500": { "tags": ["pendant"], "descriptionId": "232800" },
+  "243501": { "tags": ["pendant"], "descriptionId": "232801" },
+  "243502": { "tags": ["pendant"], "descriptionId": "232802" },
+  "243503": {
+    "tags": ["pendant"],
+    "description": "Landing a successful Counterattack with Dual-Weapon Skill: Thief's Tread restores 8% of your Max HP and 12 Qi. This effect can trigger once every 15 seconds."
+  },
+  "243504": {
+    "tags": ["pendant"],
+    "description": "Dual-Weapon Skill: Direct Onslaught deals 10 bonus Qi damage and reduces the cooldown of Martial Art Skill: Golden Edict by 1 second when it hits a non-defending unit. This effect can trigger once every 15 seconds."
+  },
+  "243505": {
+    "tags": ["pendant"],
+    "description": "Light Attack Varied Combo: Rainhush Verdict and Rainhush Verdict: Lethal deal 8% more damage and grant 8% HP Drain when hitting a staggered or controlled unit."
+  },
+  "253103": {
+    "tags": ["disc"],
+    "description": "Special Skill: Rippling Dew grants one stack of DMG Reduction for each non-defending enemy unit hit. Each stack reduces damage taken by 8% for 10 seconds, stacking up to 3 times."
+  },
+  "253107": {
+    "tags": ["disc"],
+    "description": "Special Skill: Rippling Dew grants one stack of DMG Reduction for each non-defending enemy unit hit. Each stack reduces damage taken by 12% for 10 seconds, stacking up to 4 times."
+  },
+  "253203": {
+    "tags": ["pendant"],
+    "description": "Each time the finisher of Heavy Attack Varied Combo Skill: End of Gale knocks up a unit in Hit Stagger or a Controlled state, you gain 8 Noble Will."
+  },
+  "253207": {
+    "tags": ["pendant"],
+    "description": "Each time the finisher of Heavy Attack Varied Combo Skill: End of Gale knocks up a unit in Hit Stagger or a Controlled state, you gain 10 Noble Will. Knocking up at least 3 such targets also grants 3 seconds of Tenacity."
+  },
+  "253500": { "tags": ["disc"], "descriptionId": "232700" },
+  "253501": { "tags": ["disc"], "descriptionId": "232701" },
+  "253502": { "tags": ["disc"], "descriptionId": "232702" },
+  "253503": {
+    "tags": ["disc"],
+    "description": "Martial Art Skill: Golden Edict restores 0.6 Spear Momentum for each enemy unit successfully damaged, counting up to 5 enemies."
+  },
+  "253504": { "tags": ["disc"], "descriptionId": "243403" },
+  "253505": { "tags": ["disc"], "descriptionId": "243404" },
+  "253506": { "tags": ["disc"], "descriptionId": "243405" },
+  "253507": {
+    "tags": ["disc"],
+    "description": "Martial Art Skill: Golden Edict restores 0.6 Spear Momentum and 3% Max HP for each enemy unit successfully damaged, counting up to 5 enemies."
+  },
+  "253600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "253601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "253602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "253603": {
+    "tags": ["pendant"],
+    "description": "Hitting a Staggered or Controlled target with Spear: Light Attack reduces the cooldown of your current Martial Art's active skills by 0.4 seconds. This effect can trigger once every 1 second."
+  },
+  "253604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "253605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "253606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "253607": {
+    "tags": ["pendant"],
+    "description": "Hitting a non-defending target with Spear: Light Attack reduces the cooldown of your current Martial Art's active skills by 0.5 seconds. This effect can trigger once every 1 second."
+  },
+  "263500": { "tags": ["disc"], "descriptionId": "232700" },
+  "263501": { "tags": ["disc"], "descriptionId": "232701" },
+  "263502": { "tags": ["disc"], "descriptionId": "232702" },
+  "263503": { "tags": ["disc"], "descriptionId": "253503" },
+  "263504": { "tags": ["disc"], "descriptionId": "243403" },
+  "263505": { "tags": ["disc"], "descriptionId": "243404" },
+  "263506": { "tags": ["disc"], "descriptionId": "243405" },
+  "263507": { "tags": ["disc"], "descriptionId": "253507" },
+  "263600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "263601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "263602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "263603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "263604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "263605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "263606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "263607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "273500": { "tags": ["disc"], "descriptionId": "232700" },
+  "273501": { "tags": ["disc"], "descriptionId": "232701" },
+  "273502": { "tags": ["disc"], "descriptionId": "232702" },
+  "273503": { "tags": ["disc"], "descriptionId": "253503" },
+  "273504": { "tags": ["disc"], "descriptionId": "243403" },
+  "273505": { "tags": ["disc"], "descriptionId": "243404" },
+  "273506": { "tags": ["disc"], "descriptionId": "243405" },
+  "273507": { "tags": ["disc"], "descriptionId": "253507" },
+  "273600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "273601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "273602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "273603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "273604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "273605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "273606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "273607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "283500": { "tags": ["disc"], "descriptionId": "232700" },
+  "283501": { "tags": ["disc"], "descriptionId": "232701" },
+  "283502": { "tags": ["disc"], "descriptionId": "232702" },
+  "283503": { "tags": ["disc"], "descriptionId": "253503" },
+  "283504": { "tags": ["disc"], "descriptionId": "243403" },
+  "283505": { "tags": ["disc"], "descriptionId": "243404" },
+  "283506": { "tags": ["disc"], "descriptionId": "243405" },
+  "283507": { "tags": ["disc"], "descriptionId": "253507" },
+  "283600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "283601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "283602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "283603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "283604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "283605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "283606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "283607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "293500": { "tags": ["disc"], "descriptionId": "232700" },
+  "293501": { "tags": ["disc"], "descriptionId": "232701" },
+  "293502": { "tags": ["disc"], "descriptionId": "232702" },
+  "293503": { "tags": ["disc"], "descriptionId": "253503" },
+  "293504": { "tags": ["disc"], "descriptionId": "243403" },
+  "293505": { "tags": ["disc"], "descriptionId": "243404" },
+  "293506": { "tags": ["disc"], "descriptionId": "243405" },
+  "293507": { "tags": ["disc"], "descriptionId": "253507" },
+  "293600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "293601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "293602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "293603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "293604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "293605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "293606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "293607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "303500": { "tags": ["disc"], "descriptionId": "232700" },
+  "303501": { "tags": ["disc"], "descriptionId": "232701" },
+  "303502": { "tags": ["disc"], "descriptionId": "232702" },
+  "303503": { "tags": ["disc"], "descriptionId": "253503" },
+  "303504": { "tags": ["disc"], "descriptionId": "243403" },
+  "303505": { "tags": ["disc"], "descriptionId": "243404" },
+  "303506": { "tags": ["disc"], "descriptionId": "243405" },
+  "303507": { "tags": ["disc"], "descriptionId": "253507" },
+  "303600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "303601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "303602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "303603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "303604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "303605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "303606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "303607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "313500": { "tags": ["disc"], "descriptionId": "232700" },
+  "313501": { "tags": ["disc"], "descriptionId": "232701" },
+  "313502": { "tags": ["disc"], "descriptionId": "232702" },
+  "313503": { "tags": ["disc"], "descriptionId": "253503" },
+  "313504": { "tags": ["disc"], "descriptionId": "243403" },
+  "313505": { "tags": ["disc"], "descriptionId": "243404" },
+  "313506": { "tags": ["disc"], "descriptionId": "243405" },
+  "313507": { "tags": ["disc"], "descriptionId": "253507" },
+  "313600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "313601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "313602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "313603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "313604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "313605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "313606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "313607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "321303": {
+    "tags": ["disc"],
+    "description": "Special Skill: Legion Crusher deals 15 bonus Qi damage to units with Tenacity and Immobilizes them for 0.35 seconds. This effect can trigger once every 5 seconds."
+  },
+  "321307": {
+    "tags": ["disc"],
+    "description": "[Special Skill: Legion Crusher] deals 20 bonus Qi damage to units with Tenacity, Immobilizes them for 0.35 seconds, and restores 20 Endurance for you. This effect can trigger once every 5 seconds."
+  },
+  "322003": { "tags": ["pendant"], "descriptionId": "253603" },
+  "322007": { "tags": ["pendant"], "descriptionId": "253607" },
+  "322103": { "tags": ["pendant"], "descriptionId": "253603" },
+  "322107": { "tags": ["pendant"], "descriptionId": "253607" },
+  "322203": { "tags": ["pendant"], "descriptionId": "253603" },
+  "322207": { "tags": ["pendant"], "descriptionId": "253607" },
+  "323303": {
+    "tags": ["disc"],
+    "description": "Special Skill: Hero's Blood restores 20 Binge Points for each enemy unit successfully damaged, counting up to 5 enemies."
+  },
+  "323307": {
+    "tags": ["disc"],
+    "description": "Special Skill: Hero's Blood restores 20 Binge Points and 3% Max HP for each enemy unit successfully damaged, counting up to 5 enemies."
+  },
+  "323500": { "tags": ["disc"], "descriptionId": "232700" },
+  "323501": { "tags": ["disc"], "descriptionId": "232701" },
+  "323502": { "tags": ["disc"], "descriptionId": "232702" },
+  "323503": { "tags": ["disc"], "descriptionId": "253503" },
+  "323504": { "tags": ["disc"], "descriptionId": "243403" },
+  "323505": { "tags": ["disc"], "descriptionId": "243404" },
+  "323506": { "tags": ["disc"], "descriptionId": "243405" },
+  "323507": { "tags": ["disc"], "descriptionId": "253507" },
+  "323600": { "tags": ["pendant"], "descriptionId": "232800" },
+  "323601": { "tags": ["pendant"], "descriptionId": "232801" },
+  "323602": { "tags": ["pendant"], "descriptionId": "232802" },
+  "323603": { "tags": ["pendant"], "descriptionId": "253603" },
+  "323604": { "tags": ["pendant"], "descriptionId": "243503" },
+  "323605": { "tags": ["pendant"], "descriptionId": "243504" },
+  "323606": { "tags": ["pendant"], "descriptionId": "243505" },
+  "323607": { "tags": ["pendant"], "descriptionId": "253607" }
+}

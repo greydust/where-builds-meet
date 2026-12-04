@@ -5,22 +5,23 @@ import bowRingSetJson from "@gamedata/bow-ring-set.json"
 import defaultSetupJson from "@gamedata/default-setup.json"
 import gearSetJson from "@gamedata/gear-set.json"
 import gearJson from "@gamedata/gear.json"
+import pvpAttunementJson from "@gamedata/official/pvp-attunements.json"
 import statJson from "@gamedata/stat.json"
 
-import { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey } from "./application/persistence/keys"
-import { readLegacyBuildSetup, readLegacyGearInventory } from "./application/persistence/legacy"
-import { canonicalAttunementKey, type AttunementTagFilter } from "./calculations/attunementStats"
-import type { AttunementStats } from "./calculations/damage"
-import { getPersistentItem, scopedStorageKey } from "./persistentStorage"
+import { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey } from "@/application/persistence/keys"
+import { readLegacyBuildSetup, readLegacyGearInventory } from "@/application/persistence/legacy"
+import { canonicalAttunementKey, type AttunementTagFilter } from "@/calculations/attunementStats"
+import type { AttunementStats } from "@/calculations/damage"
+import { getPersistentItem, scopedStorageKey } from "@/persistentStorage"
 import {
   buildExportInputSchema,
   gearInventoryInputSchema,
   gearItemInputSchema,
   storedBuildStateSchema,
-} from "./schemas/build"
-import { buildSetupInputSchema, buildSetupOverridesInputSchema } from "./schemas/buildSetup"
-import { validateUnknown } from "./schemas/json"
-import { normalizeStoredWeaponIds, weaponIds, type CharacterStats, type WeaponId } from "./types"
+} from "@/schemas/build"
+import { buildSetupInputSchema, buildSetupOverridesInputSchema } from "@/schemas/buildSetup"
+import { validateUnknown } from "@/schemas/json"
+import { normalizeStoredWeaponIds, weaponIds, type CharacterStats, type WeaponId } from "@/types"
 
 export { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey }
 export const buildExportFormat = "where-builds-meet-builds"
@@ -146,10 +147,17 @@ export type BuildEntry = {
 
 export type BuildState = { entries: BuildEntry[]; activeBuildId: string; gearItems: GearItem[] }
 
-export type GearValueDefinition = { name: string; percentage?: boolean; pickable?: boolean; aggregation?: "max" }
+export type GearValueDefinition = {
+  name: string
+  percentage?: boolean
+  pickable?: boolean
+  aggregation?: "max"
+  hideZero?: boolean
+}
 
 export type AttunementDefinition = GearValueDefinition & {
   tags: string[]
+  nameKey?: string
   effect: AttunementTagFilter & { stat: Record<string, number> }
 }
 
@@ -171,10 +179,35 @@ type GearData = {
 }
 
 export const gearData = gearJson as unknown as GearData
-export const attunementData = attunementJson as unknown as Record<string, AttunementDefinition>
+const pvpAttunements: Record<string, { tags: string[] } & ({ description: string } | { descriptionId: string })> =
+  pvpAttunementJson
+export const attunementData: Record<string, AttunementDefinition> = {
+  ...attunementJson,
+  ...Object.fromEntries(
+    Object.entries(pvpAttunements).map(([id, definition]) => {
+      const descriptionId = "descriptionId" in definition ? definition.descriptionId : id
+      const label = pvpAttunements[descriptionId]
+      if (!label || !("description" in label)) throw new Error(`Missing PvP attunement description for ${id}.`)
+      return [
+        `pvpAttunement${id}`,
+        {
+          name: label.description,
+          nameKey: `data.official.pvpAttunements.${descriptionId}.description`,
+          tags: definition.tags,
+          pickable: false,
+          hideZero: true,
+          effect: { stat: {} },
+        },
+      ]
+    }),
+  ),
+}
 export function attunementsForGearDefinition(definition: GearDefinition) {
   return Object.entries(attunementData).flatMap(([id, attunement]) =>
-    definition.attunements.some(selector => selector === id || attunement.tags.includes(selector)) ? [id] : [],
+    definition.attunements.some(selector => selector === id || attunement.tags.includes(selector)) ||
+    definition.slots.some(slot => attunement.tags.includes(slot))
+      ? [id]
+      : [],
   )
 }
 export function affixOptionsForGearDefinition(
@@ -198,7 +231,9 @@ export const relayedAffixMultiplier = 0.94
 export function maxGearRoll(key: string, category: "affix" | "attunement", relayed = false, level: number = 96) {
   const levelData = statRollsForLevel(level)
   if (!levelData) return undefined
-  const priorityKey = category === "attunement" && attunementData[key]?.tags.includes("Armor") ? "armor" : key
+  const attunement = category === "attunement" ? attunementData[key] : undefined
+  if (attunement?.pickable === false) return undefined
+  const priorityKey = attunement?.tags.includes("Armor") ? "armor" : key
   const value = levelData[category][priorityKey]
   if (typeof value !== "number") return undefined
   return value * (category === "affix" && relayed ? relayedAffixMultiplier : 1)
@@ -502,7 +537,9 @@ function parseGearItem(value: unknown): GearItem | undefined {
   if (!validated.success) return undefined
   const candidate = validated.output as Partial<GearItem>
   if (candidate.attunement) {
-    candidate.attunement = { ...candidate.attunement, key: canonicalAttunementKey(candidate.attunement.key) }
+    const key = canonicalAttunementKey(candidate.attunement.key)
+    if (/^pvpAttunement\d+$/.test(key) && !attunementData[key]) delete candidate.attunement
+    else candidate.attunement = { ...candidate.attunement, key }
   }
   const level = isGearLevel(candidate.level) ? candidate.level : undefined
   if (level !== undefined && candidate.additionalAffixes) {
@@ -1205,8 +1242,11 @@ export function calculateEquippedGearEffects(
     for (const affix of [item.baseAffix, ...item.additionalAffixes]) {
       if (gearData.affixes[affix.key]) addStat(affix.key as keyof CharacterStats, affix.value)
     }
-    if (item.attunement && attunementData[item.attunement.key])
-      addAttunement(item.attunement.key as keyof AttunementStats, item.attunement.value)
+    if (item.attunement) {
+      const definition = attunementData[item.attunement.key]
+      if (definition && definition.pickable !== false)
+        addAttunement(item.attunement.key as keyof AttunementStats, item.attunement.value)
+    }
   }
 
   return { stats, attunement }

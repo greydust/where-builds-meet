@@ -129,7 +129,7 @@ function calculateHealingBreakdownInternal(
   const healingCorrection =
     (context.enemy.correctablePenetrationDivisor ?? 1) / (context.healingTarget?.healingPenetrationDivisor ?? 1)
   physicalPenetration += attunement.physicalPenetration * healingCorrection
-  if (mainAttributeForWeapons(context.weapons) === "silkbind") {
+  if (mainAttributeForWeapons(context.attributeWeapons ?? context.weapons) === "silkbind") {
     silkbindPenetration += stats.formlessPenetration + attunement.formlessPenetration * healingCorrection
   }
   healingBonus += attunement.healingBonus

@@ -106,3 +106,66 @@ describe("official defensive affixes", () => {
     })
   }
 })
+
+describe("official import-only attunements", () => {
+  it.each([
+    { slot: 10, baseId: 9733001, affixId: 280702, key: "physicalResistance", value: 10 },
+    { slot: 10, baseId: 9733001, affixId: 283100, key: "pvpAttunement232300", value: 0 },
+    { slot: 11, baseId: 9733002, affixId: 232400, key: "pvpAttunement232400", value: 0 },
+  ])(
+    "preserves affix $affixId on its gear without affecting equipped stats",
+    ({ slot, baseId, affixId, key, value }) => {
+      const weapons = ["namelessSword", "snowparting"] as const
+      const importInventory = (includeAttunement: boolean) => {
+        const baseAffixes = [[baseId, 50]]
+        if (includeAttunement) baseAffixes.push([affixId, value])
+        const parsed = parseOfficialGearExport(
+          { wearEquipsDetailed: { [slot]: { exVo: { level: 96, rarity: "Gold", baseAffixes } } } },
+          [...weapons],
+        )
+        expect(parsed.warnings).toEqual([])
+        const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, parsed.exportValue)
+        expect(merged.importedGearCount).toBe(1)
+        return parseGearInventory(
+          JSON.parse(JSON.stringify({ items: merged.state.gearItems, equipped: merged.state.entries[0]!.equipped })),
+        )
+      }
+
+      const inventory = importInventory(true)
+      expect(inventory.items[0]?.attunement).toEqual({ key, value })
+      expect(calculateEquippedGearEffects(inventory, [...weapons])).toEqual(
+        calculateEquippedGearEffects(importInventory(false), [...weapons]),
+      )
+    },
+  )
+})
+
+it("removes a CN-only PvP affix while retaining imported and previously saved gear", () => {
+  const weapons = ["namelessSword", "snowparting"] as const
+  const parsed = parseOfficialGearExport(
+    {
+      wearEquipsDetailed: {
+        1: {
+          exVo: {
+            level: 96,
+            rarity: "Gold",
+            baseAffixes: [
+              [9713001, 62],
+              [320800, 0],
+            ],
+          },
+        },
+      },
+    },
+    [...weapons],
+  )
+  expect(parsed.warnings.some(warning => warning.includes("320800"))).toBe(true)
+  expect(parsed.exportValue.gearItems[0]?.attunement).toBeUndefined()
+  const item = parsed.exportValue.gearItems[0]!
+  const inventory = parseGearInventory({
+    items: [{ ...item, attunement: { key: "pvpAttunement320800", value: 0 } }],
+    equipped: { leftWeapon: item.id },
+  })
+  expect(inventory.items).toEqual([item])
+  expect(inventory.equipped.leftWeapon).toBe(item.id)
+})

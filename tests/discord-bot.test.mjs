@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { expect, it } from "vitest"
 
-import { commandJob, formatDm } from "../script/discord-bot/discord-command.mjs"
+import { answerAttachment, commandJob, formatDm } from "../script/discord-bot/discord-command.mjs"
 import { reportPresets, reportRotationStep } from "../script/discord-bot/preset-report.mjs"
 import { openQueue } from "../script/discord-bot/queue.mjs"
 import { openSnapshot } from "../script/discord-bot/repository.mjs"
@@ -336,6 +336,7 @@ it("resolves distinct preset variants and compares DPS only for matching rotatio
     writeJson("data/build/test-path/relayed-mystic.json", {
       id: "relayed-mystic",
       name: "Fully Relayed Max Mystic Build",
+      relayed: true,
       gearByTier: {
         96: { disc: martialArts, pendant: martialArts },
         100: { pendant: { ...martialArts, baseAffix: { key: "crit", value: 0.07 } } },
@@ -458,6 +459,14 @@ it("resolves distinct preset variants and compares DPS only for matching rotatio
       )
     expect((await dps(19)).answer).toMatch(/leads by \*\*5.00 DPS/)
     expect(await dps(18)).toMatchObject({ error: expect.stringContaining("same rotation and settings") })
+    const rank = await reportPresets("Best Test Path build at Solo Level 19", firstQuestion, {
+      kind: "dps_rank",
+      targets: [presetOptions("Test Path", [], null)],
+      affix_keys: [],
+    })
+    expect(rank.answer).toMatch(/Dummy 37.*\n- Highest saved of 2: \*\*Fully Relayed Max Mystic Build\*\* · 105.00 DPS/)
+    expect(rank.answer).toMatch(/Dummy 38.*\n- Only saved result: \*\*Max Build\*\* · 110.00 DPS/)
+    expect(rank.answer).toContain("1 other eligible preset lacks a result under these settings")
     const undocumentedReason = await reportPresets("Why does Max Build use All Martial Arts?", firstQuestion, {
       kind: "affix_reason",
       targets: [presetOptions("Test Path", ["Max Build"])],
@@ -568,4 +577,152 @@ it("uses the same affix renderer for peer build families and respects an explici
   const explicit = await reportPresets("How many Critical affixes does Red Max Build have?", repository, args)
   expect(explicit.answer).toMatch(/Red Max Build.*7 Critical/)
   expect(explicit.answer).not.toContain("Blue")
+})
+
+it("answers per-slot gear questions from weapon pairs in the tracked catalog", async () => {
+  const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim()
+  const repository = await openSnapshot(git("rev-parse", "--absolute-git-dir"), git("rev-parse", "HEAD"))
+  const answer = question =>
+    answerQuestion(question, {
+      repository,
+      request: () => {
+        throw new Error("An unambiguous per-slot request should use the pinned preset directly")
+      },
+    })
+  const examples = [
+    ["best in slot for each gear piece for a double spear build", "Bolt", "Trialedge Spear", "Peakwane Spear"],
+    ["Show gear slot by slot for Phalanxbane + Snowparting", "Strength", "Snowparting Blade", "Phalanxbane Blade"],
+    [
+      "What gear should I equip in each slot with Strategic Sword and a spear?",
+      "Umbra",
+      "Strategic Sword",
+      "Heavenquaker Spear",
+    ],
+    ["What gear goes in each slot with twinblades and rope dart?", "Wind", "Infernal Twinblades", "Mortal Rope Dart"],
+    ["What gear goes in each slot for Wings?", "Wings", "Museflow Waist Drum", "Willowbend Fan"],
+  ]
+  const answers = await Promise.all(examples.map(([question]) => answer(question)))
+  for (const [index, [, path, left, right]] of examples.entries()) {
+    expect(answers[index]).toContain(`**${path} ·`)
+    expect(answers[index]).toMatch(/gear tier \d+/)
+    expect(answers[index]).toContain(`**Left Weapon** — ${left}`)
+    expect(answers[index]).toContain(`**Right Weapon** — ${right}`)
+    expect(answers[index].match(/^- \*\*/gm)).toHaveLength(8)
+    expect(answers[index]).not.toContain("data/build/")
+  }
+  expect(answers[0]).toContain("Hawkwing ×4")
+  expect(answers[0]).toContain("Base Max Physical Attack · Rolls")
+  expect(answers[0]).toContain("Tune Physical Penetration")
+  expect(await answer("What gear for each slot with two spears at Solo Level 19?")).toContain("gear tier 100")
+  expect(await answer("Show the gear for each slot with Peakwane and Trialedge at gear tier 99?")).toMatch(
+    /Choose one of those tiers/,
+  )
+  expect(
+    await answer("What gear for each slot with Phalanxbane and Snowparting in Pure Fully Relayed Min Build?"),
+  ).toContain("Pure Fully Relayed Min Build")
+  expect(await answer("What gear goes in each slot with fan and umbrella?")).toContain("can mean Jade or Deluge")
+  expect(repository.forQuestion("What gear goes in each slot with only a spear?").namedPaths).toEqual([])
+
+  const question = "Compare gear in each slot for double spear and Wind"
+  const categories = ["Bolt", "Wind"]
+  const reply = await answerQuestion(question, {
+    repository,
+    modelKey: "test-key",
+    request: (_url, init) => {
+      const { instructions, tools } = JSON.parse(init.body)
+      expect(instructions).toContain("Bolt, Wind")
+      expect(tools.find(tool => tool.name === "report_presets").parameters.properties.kind.enum).toContain("gear_list")
+      const args = {
+        kind: "gear_list",
+        targets: categories.map(path => ({ path, builds: [], rotation: null, gear_tier: 100, solo_level: null })),
+        affix_keys: [],
+      }
+      return Response.json({
+        status: "completed",
+        output: [{ type: "function_call", name: "report_presets", call_id: "gear", arguments: JSON.stringify(args) }],
+      })
+    },
+  })
+  expect(reply).toContain("**Bolt ·")
+  expect(reply).toContain("**Wind ·")
+  expect(reply.match(/^- \*\*/gm)).toHaveLength(16)
+  const dm = formatDm(question, { answer: reply })
+  expect(dm.length).toBeLessThanOrEqual(2000)
+  expect(dm).toContain("The full answer is attached.")
+  expect(answerAttachment(question, reply)?.data.toString("utf8")).toBe(reply)
+  expect(answerAttachment(examples[0][0], answers[0])).toBeUndefined()
+})
+
+it("replays open-ended recommendations and partially answerable build questions from tracked evidence", async () => {
+  const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim()
+  const repository = await openSnapshot(git("rev-parse", "--absolute-git-dir"), git("rev-parse", "HEAD"))
+  const answer = question =>
+    answerQuestion(question, {
+      repository,
+      request: () => {
+        throw new Error("Expected an answer from the verified repository reports")
+      },
+    })
+  const [gear, stats, bolt, crafted, pvp, compound, tradeoff, tunes] = await Promise.all([
+    answer("what is BiS for dual spear build"),
+    answer("umbra build stats"),
+    answer("best bolt build for pve at Solo Level 19"),
+    answer("best fully relayed Bolt build for PvE at Solo Level 19"),
+    answer("best Umbra build for guild wars"),
+    answer("give me the best umbra build for pve and gvg at Solo Level 19 and what 2 all martial leads to"),
+    answer("is max bellstrike better for nameless or power?"),
+    answer("can you show me optimal tunes for nameless sword and strategic sword for guild wars"),
+  ])
+  expect(gear.match(/^- \*\*/gm)).toHaveLength(8)
+  expect(stats).toMatch(/Equipped affixes.*Max Physical Attack.*Power/)
+  expect(bolt).toMatch(/Highest saved of 4: \*\*Full Max Hawkwing Build\*\*/)
+  expect(bolt).toContain("Highest saved fully relayed: **Fully Relayed Max Hawkwing Build**")
+  expect(crafted).toContain("Highest saved fully relayed of 2")
+  expect(crafted).not.toContain("**Full Max Hawkwing Build**")
+  expect(pvp).toContain("PvP or GvG ranking needs results for that mode")
+  expect(pvp).not.toContain("DPS")
+  expect(compound).toMatch(/37 BB DH.*\n- Highest saved of 4: \*\*Full Max Mystic Build\*\*/)
+  expect(compound).toMatch(/39 BB.*\n- Highest saved of 4: \*\*Full Max Build\*\*/)
+  expect(compound).toContain("PvP or GvG ranking needs results for that mode")
+  expect(compound).toContain("2 rolls (3.384% on disc, 3.384% on pendant) · 6.768% in recorded rolls")
+  expect(compound).toContain("applies to skills tagged MartialArts")
+  expect(tradeoff).toContain("top of the Bellstrike Attack range")
+  expect(tradeoff).toContain("0.22 Min Physical Attack + 1.36 Max Physical Attack")
+  expect(tradeoff).toContain("comparing the roll values in the same slot")
+  expect(tunes).toContain("Nameless Sword + Strategic Sword")
+  expect(tunes).toContain("**Splendor** pairs Nameless Sword with Nameless Spear")
+  expect(tunes).toContain("Optimal Guild Wars tunes need evidence for that pairing and mode")
+  expect(tunes).toContain("the attunements recorded in the saved presets")
+  expect(tunes).toMatch(/Physical Penetration.*Left Weapon.*Right Weapon/)
+})
+
+it("keeps verified findings while the model investigates a second part", async () => {
+  const tool = (name, args) => ({ type: "function_call", name, call_id: name, arguments: JSON.stringify(args) })
+  const steps = [
+    tool("insufficient_evidence", { needed: null }),
+    tool("read_file", { path: "build.md", start_line: 1 }),
+    tool("cite_sources", { passages: [{ path: "build.md", start_line: 1, end_line: 1 }], continue_search: true }),
+    tool("read_file", { path: "rotation.md", start_line: 1 }),
+    tool("cite_sources", { passages: [{ path: "rotation.md", start_line: 1, end_line: 1 }], continue_search: true }),
+    tool("finish_answer", { needed: "A PvP ranking needs a matching PvP comparison." }),
+  ]
+  const replies = {
+    "build.md": "1: The preset equips two gear rolls.",
+    "rotation.md": "1: The rotation was benchmarked in PvE.",
+  }
+  const feedback = []
+  const answer = await answerQuestion("What rolls are in this build, and where was it tested?", {
+    modelKey: "test-key",
+    repository: { inspect: (_, { path }) => replies[path] },
+    request: (_url, init) => {
+      const { input } = JSON.parse(init.body)
+      feedback.push(input.at(-1)?.output)
+      return Response.json({ status: "completed", output: [steps.shift()] })
+    },
+  })
+  expect(feedback[1]).toContain("before concluding")
+  expect(answer).toContain("> The preset equips two gear rolls.")
+  expect(answer).toContain("> The rotation was benchmarked in PvE.")
+  expect(answer).toContain("A PvP ranking needs a matching PvP comparison.")
+  expect(steps).toHaveLength(0)
 })

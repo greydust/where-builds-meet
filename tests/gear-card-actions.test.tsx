@@ -3,8 +3,9 @@ import { act, useState } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { AvailableGearCard, EquippedGearCard } from "@/features/build/GearCard"
-import { buildPresetInventory, defaultBuildPresets, type GearItem } from "@/gear"
+import { AvailableGearCard, EquippedGearCard, GearCard } from "@/features/build/GearCard"
+import { GearValueEditor } from "@/features/build/GearEditor"
+import { attunementData, buildPresetInventory, defaultBuildPresets, type GearItem } from "@/gear"
 import { initializeI18n } from "@/i18n"
 
 import english from "../public/locales/en.json"
@@ -283,4 +284,33 @@ describe("a slot in the equipped grid", () => {
       selection.removeAllRanges()
     }
   })
+})
+
+it.each([
+  ["pvpAttunement232300", 0, undefined],
+  ["physicalResistance", 10, "10"],
+] as const)("shows the applicable value for %s on the gear card and in the editor", async (key, value, expected) => {
+  const cardProps = { item: { ...worn, attunement: { key, value } }, name: "Test gear" }
+  const editorProps: Parameters<typeof GearValueEditor>[0] = {
+    category: "attunement",
+    label: "Attunement",
+    value: { key, value: String(value) },
+    level: 96,
+    definitions: attunementData,
+    options: [],
+    relayed: false,
+    onChange: vi.fn<Parameters<typeof GearValueEditor>[0]["onChange"]>(),
+  }
+  await act(async () =>
+    root.render(
+      <>
+        <GearCard {...cardProps} />
+        <GearValueEditor {...editorProps} />
+      </>,
+    ),
+  )
+  const row = container.querySelector(".gear-attunement-attribute")!
+  expect(row.textContent).toContain(attunementData[key].name)
+  expect(row.querySelector("strong")?.textContent).toBe(expected)
+  expect(container.querySelector<HTMLInputElement>(".gear-value-editor input")?.value).toBe(expected)
 })
