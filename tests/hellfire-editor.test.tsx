@@ -95,7 +95,7 @@ it.each(["Hellfire", "Blossoms"] as const)(
     await act(async () => root.render(<App />))
     await openRotationEditor()
     await click("Duplicate")
-    const selects = [...container.querySelectorAll<HTMLElement>('button[aria-label="Skill or event"]')]
+    const selects = [...container.querySelectorAll<HTMLElement>('button[aria-haspopup="listbox"]')]
     expect(selects.length).toBeGreaterThan(1)
     const select = selects[1]
     await act(async () => select.click())
@@ -166,7 +166,7 @@ it("allows a Delay action in a one-skill rotation", async () => {
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
   expect(select).not.toBeNull()
   await pickSkillOrEvent(select, "__event:Delay")
   await act(async () => {
@@ -199,7 +199,7 @@ it("keeps a sole ordered skill when replacing it with a fixed-time event", async
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
   await pickSkillOrEvent(select, "__event:Hellfire")
   await act(async () => {
     await vi.advanceTimersByTimeAsync(200)
@@ -231,7 +231,7 @@ it("clears an action start anchor when replacing its skill with an actionless sk
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(200))
-  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
   await pickSkillOrEvent(select, "Deflect")
   await act(async () => {
     await vi.advanceTimersByTimeAsync(200)
@@ -279,7 +279,7 @@ it("retains generated rows until the latest complete editor revision arrives", a
   })
   const rows = () => [...container.querySelectorAll(".rotation-table-row")]
   const originalRows = rows()
-  const select = container.querySelector<HTMLElement>('button[aria-label="Skill or event"]')!
+  const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
   const originalValue = select.dataset.value!
   await act(async () => select.click())
   const alternate = [...document.body.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(

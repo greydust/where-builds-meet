@@ -238,8 +238,6 @@
   }
 
   .build-editor-content {
-    container-name: build-editor;
-    container-type: inline-size;
     min-inline-size: 0;
     padding: 0 0 var(--space-xs) var(--space-md);
     border-inline-start: 1px solid var(--border);
@@ -372,6 +370,10 @@
     gap: var(--desktop-space-0-25, 4px);
   }
 
+  .build-overview-container {
+    container: build-overview / inline-size;
+  }
+
   .build-overview-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(24rem, 25.5rem);
@@ -381,8 +383,6 @@
 
   .build-management-grid {
     container-type: inline-size;
-    grid-column: 1;
-    grid-row: 1;
     display: grid;
     min-inline-size: 0;
     align-content: start;
@@ -394,8 +394,6 @@
   }
 
   .build-setup-column {
-    grid-column: 2;
-    grid-row: 1;
     display: grid;
     align-content: start;
     gap: var(--space-sm);
@@ -1136,19 +1134,11 @@
     }
   }
 
-  @container build-editor (inline-size < 74rem) {
+  @container build-overview (inline-size < 74rem) {
     .build-overview-grid {
+      --build-overview-stacked: 1;
+
       grid-template-columns: 1fr;
-    }
-
-    .build-setup-column {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .build-management-grid {
-      grid-column: 1;
-      grid-row: 2;
     }
   }
 

@@ -1,14 +1,5 @@
 import { IconMoon, IconSun, IconX } from "@tabler/icons-react"
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 
 import { buildGearItems } from "@/application/buildGearItems"
 import { cancelGearOptimization } from "@/application/gearOptimization"
@@ -20,6 +11,7 @@ import {
   initialiseCharacterWorkspaces,
   removeLocalCharacterWorkspace,
 } from "@/application/persistence/cloudSnapshot"
+import { CombatPathPicker, pathCategory } from "@/application/shell/CombatPathPicker"
 import { useTitleTooltips } from "@/application/shell/useTitleTooltips"
 import brandLogo from "@/assets/brand-logo.png"
 import { GoogleDriveDialog } from "@/features/account/GoogleDriveDialog"
@@ -32,12 +24,10 @@ import { resolveBuildStatState } from "./application/buildStatState"
 import { settingsForPath } from "./application/characterComposition"
 import type { LayoutMode, PathId } from "./application/contracts"
 import { martialArtDefinitions } from "./application/gameData/martialArts"
-import { pathIcons } from "./application/gameData/pathIcons"
 import {
   defaultBuildIdForPath,
   defaultRotationIdForPath,
   pathIsSelectable,
-  pathStatusLabel,
   typedPathDefinitions,
   type PathDefinition,
 } from "./application/gameData/paths"
@@ -119,12 +109,6 @@ function subscribeToDarkScheme(callback: () => void) {
 function darkSchemeSnapshot() {
   return window.matchMedia(darkSchemeQuery).matches
 }
-
-const pathOptionStyles: Partial<Record<PathId, CSSProperties>> = Object.fromEntries(
-  (Object.entries(pathIcons) as Array<[PathId, string | null]>)
-    .filter((entry): entry is [PathId, string] => Boolean(entry[1]))
-    .map(([id, icon]) => [id, { "--path-option-icon": `url(${JSON.stringify(icon)})` } as CSSProperties]),
-)
 
 function initialiseAppStores(compactViewport: boolean) {
   useSettingsStore.getState().initialise(compactViewport)
@@ -251,6 +235,7 @@ function Workspace({
 }) {
   const compactViewport = useSyncExternalStore(subscribeToCompactLayout, compactLayoutSnapshot, () => false)
   const systemPrefersDark = useSyncExternalStore(subscribeToDarkScheme, darkSchemeSnapshot, () => true)
+  const tabsRef = useRef<HTMLElement>(null)
   const [locale, setLocale] = useState(getLocale)
   // Mount the simulator only on first use, then keep it mounted while hidden. Its module is preloaded below.
   // Remounting would cancel its worker and discard progress/results on every tab switch.
@@ -316,6 +301,19 @@ function Workspace({
   const layoutMode: LayoutMode = devMode ? layoutPreview : compactViewport ? "mobile" : "pc"
   useScreenSizing(layoutMode === "pc", displaySizing)
   useTitleTooltips()
+  useEffect(() => {
+    // History restores scroll offsets after popstate. Reveal the tab once that restoration has run.
+    const frame = requestAnimationFrame(() => {
+      const tabs = tabsRef.current
+      const currentTab = tabs?.querySelector('[aria-current="page"]')
+      if (!tabs || !currentTab || tabs.scrollWidth <= tabs.clientWidth) return
+
+      const strip = tabs.getBoundingClientRect()
+      const current = currentTab.getBoundingClientRect()
+      if (current.left < strip.left || current.right > strip.right) tabs.scrollLeft += current.left - strip.left
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [activeTab, layoutMode, locale])
   const [workspaceStoresRead, markWorkspaceStoresRead] = useState(storesRestored)
   if (!workspaceStoresRead) {
     markWorkspaceStoresRead(true)
@@ -670,20 +668,35 @@ function Workspace({
   )
 
   const viewportEditor = layoutMode === "pc" && (activeTab === "rotations" || activeTab === "characters")
-  const pathElement =
-    (["bellstrike", "stonesplit", "silkbind", "bamboocut"] as const).find(prefix => pathId.startsWith(prefix)) ??
-    undefined
-
-  const isDarkMode = appearance === "dark" || (appearance === "system" && systemPrefersDark)
+  const isDarkMode =
+    appearance === "dark" || appearance === "original" || (appearance === "system" && systemPrefersDark)
   const nextAppearance = isDarkMode ? "light" : "dark"
   const appearanceToggleLabel = isDarkMode ? t("ui.app.appearanceLight") : t("ui.app.appearanceDark")
+  const projectLinks = (
+    <div className="project-links">
+      <a
+        href="https://discord.gg/UtqAw8HaXA"
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("ui.app.discord")}
+        title={t("ui.app.discord")}
+      />
+      <a
+        href="https://github.com/greydust/where-builds-meet"
+        target="_blank"
+        rel="noreferrer"
+        aria-label={t("ui.app.github")}
+        title={t("ui.app.github")}
+      />
+    </div>
+  )
 
   return (
     <main
       className={`page-shell layout-${layoutMode} ${viewportEditor ? "viewport-page-shell" : ""}`}
       data-layout={layoutMode}
       data-display-sizing={displaySizing}
-      data-path-element={pathElement}
+      data-path-element={pathCategory(pathId)}
     >
       <div className="page-content">
         <header className="page-header">
@@ -719,7 +732,6 @@ function Workspace({
                 className="header-select"
                 id="header-language"
                 name="language"
-                title={t("ui.app.language")}
                 value={locale}
                 onChange={event => void changeLocale(event.currentTarget.value)}
               >
@@ -758,34 +770,11 @@ function Workspace({
           </div>
         </header>
         <div className="workspace-bar">
-          <label className="header-field path-selector" htmlFor="header-path">
-            {pathIcons[pathId] && <img src={pathIcons[pathId]} alt="" />}
-            <span>{t("ui.app.combatPath")}</span>
-            <Select
-              className="header-select"
-              id="header-path"
-              name="combatPath"
-              value={pathId}
-              onChange={event => selectPath(event.currentTarget.value as PathId)}
-            >
-              {(Object.entries(typedPathDefinitions) as Array<[PathId, PathDefinition]>).map(([value, definition]) => {
-                if (value === "mixed" && !devMode) return null
-                const name = gameText(definition.name)
-                const status = pathStatusLabel(definition)
-                return (
-                  <option
-                    key={value}
-                    value={value}
-                    disabled={!pathIsSelectable(definition, devMode)}
-                    style={pathOptionStyles[value]}
-                  >
-                    {status ? name + " ? " + status : name}
-                  </option>
-                )
-              })}
-            </Select>
-          </label>
-          <nav className="main-tabs" aria-label={t("ui.app.mainSections")}>
+          <div className="workspace-path-row">
+            <CombatPathPicker value={pathId} devMode={devMode} onSelect={selectPath} />
+            {layoutMode === "mobile" && projectLinks}
+          </div>
+          <nav ref={tabsRef} className="main-tabs" aria-label={t("ui.app.mainSections")}>
             <Tab
               active={activeTab === "main"}
               aria-current={activeTab === "main" ? "page" : undefined}
@@ -854,6 +843,7 @@ function Workspace({
               {t("ui.app.settings")}
             </Tab>
           </nav>
+          {layoutMode === "pc" && projectLinks}
         </div>
         {activeTab === "main" ? (
           <StatsTab
@@ -986,22 +976,6 @@ function Workspace({
           <a href={`${import.meta.env.BASE_URL}terms.html`} hrefLang="en">
             {t("ui.app.termsOfService")}
           </a>
-        </div>
-        <div className="project-links footer-project-links">
-          <a
-            href="https://discord.gg/UtqAw8HaXA"
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t("ui.app.discord")}
-            title={t("ui.app.discord")}
-          />
-          <a
-            href="https://github.com/greydust/where-builds-meet"
-            target="_blank"
-            rel="noreferrer"
-            aria-label={t("ui.app.github")}
-            title={t("ui.app.github")}
-          />
         </div>
         <span className="page-footer-accuracy">
           {t("ui.app.accuracyMatters")}{" "}

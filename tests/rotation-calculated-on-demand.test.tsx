@@ -204,13 +204,9 @@ it("forgets a path's cached calculations when another path is selected", async (
   const firstPath = dpsHeldKeys()
   expect(firstPath.length).toBeGreaterThan(0)
 
-  const pathControl = container.querySelector<HTMLSelectElement>("#header-path")!
-  const otherPath = Array.from(pathControl.options).find(option => !option.selected && !option.disabled)
-  expect(otherPath).toBeDefined()
-  await act(async () => {
-    pathControl.value = otherPath!.value
-    pathControl.dispatchEvent(new Event("change", { bubbles: true }))
-  })
+  const otherPath = container.querySelector<HTMLButtonElement>('.path-menu button[aria-pressed="false"]:enabled')
+  expect(otherPath).not.toBeNull()
+  await act(async () => otherPath!.click())
   await settle()
 
   const retained = firstPath.filter(key => dpsHeldKeys().includes(key))

@@ -1,6 +1,9 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,220.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,227.
+
+The Original appearance option adds one independently AI-reviewed label in each
+of the eleven published non-English locales.
 
 The gear search modal adds six messages with independent AI language review
 across all eleven published non-English locales. Its three option explanations

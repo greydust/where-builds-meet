@@ -86,58 +86,25 @@ and `fit` becomes `window`. Subsequent selections save the current values.
 The selector is omitted in mobile mode, which retains the saved desktop
 preference for the next desktop visit.
 
-**Default** uses the original presentation from before the sizing conversion:
-the root font remains `100%` and all desktop compatibility aliases are absent.
-Every converted declaration therefore uses its original fallback, including
-fixed pixel dimensions and the original title sizing. This mode honors the
-browser's preferred font size and normal zoom behavior.
+**Default** uses the browser's preferred font size at 100%. **Fit to screen**
+scales that size by the monitor width divided by 2560. **Fit to window** scales
+it by the browser's outer window width divided by 2560 and responds to window
+resizes. The outer width uses desktop coordinates, so page zoom can still enlarge
+the content. On the 2560px reference monitor, all three choices match when the
+browser window spans the monitor.
 
-**Fit to screen** uses `16 × screen.width / 2560` CSS pixels for the root font.
-`useScreenSizing` supplies `--desktop-screen-font-size` on the document root
-before paint, refreshes it on window resize, focus, and screen orientation
-changes, and removes it when leaving this mode or entering mobile layout.
-Resizing a window on the same screen keeps text and icons steady. The main
-page's columns wrap at their actual rem widths in this mode, so large-screen
-text does not overflow a narrow window at the old fixed viewport breakpoints.
-Other responsive layouts retain their existing rules. Screen width is reported in
-CSS pixels; this does not infer the monitor's physical size in inches.
+`useScreenSizing` supplies `--desktop-fit-font-size` before paint in either fit
+mode, refreshes it on resize, focus, and screen orientation changes, and removes
+it when leaving a fit mode or entering mobile layout. Resizing a window on the
+same monitor leaves **Fit to screen** steady. The layouts reflow at their actual
+rem widths. Changing this setting affects presentation only.
 
-In **Fit to window** mode, `base.css` adjusts the root font only while
-`.layout-pc[data-display-sizing="window"]` is present.
-The root font is `16 × viewport width / 2310` CSS pixels, expressed
-as `calc(100vw / 144.375)`. It is 16px at the reference width, about 8.87px at
-1280px, 13.30px at 1920px, and 26.60px at 3840px. These are page widths, not
-monitor resolutions: browser sidebars and window size affect the available area.
-There is deliberately no fixed contribution, minimum, or maximum: text and icons
-keep the same proportion of the page across desktop resolutions. Consequently,
-desktop text can be small in CSS pixels on narrow windows, and viewport-based
-sizing can counteract browser zoom. This presentation prioritizes proportional
-desktop density as requested; it does not infer a monitor's physical dimensions.
-Both fit modes activate the desktop rem-based tokens, so icons, spacing, and
-panel sizes follow the chosen root font. Changing this presentation setting
-does not alter calculation inputs.
-The viewport height continues to constrain the Build and Rotation workspaces;
-short windows scroll their content rather than shrinking the text further.
-Existing responsive layout breakpoints remain in effect.
+`tokens.css` supplies desktop compatibility aliases for all three desktop modes
+so fonts, panel sizes, and spacing follow the same scale. Spacing aliases use the
+shared spacing tokens where available, sizes use quarter-rem steps, and fonts
+use eighth-rem steps. Portalled tooltips inherit the aliases from the document
+root. Mobile keeps the browser's 100% font size and uses the existing fallbacks.
 
-`tokens.css` defines `--desktop-space-*`, `--desktop-size-*`, and
-`--desktop-font-*` compatibility aliases only for desktop `screen` and `window`
-sizing modes.
-Their numeric suffix is the value in rem, with a hyphen as the decimal separator.
-Desktop spacing aliases use the shared spacing tokens where available; sizes use
-quarter-rem steps and fonts use eighth-rem steps. Legacy off-scale desktop values
-were rounded to this scale as part of the desktop conversion. Text, image icons,
-panel widths, and spacing therefore follow the same root sizing mechanism.
-The main title also follows this scale instead of independently tracking `vw`.
-Physical border strokes and the visually-hidden clip remain fixed pixels.
-
-Shared declarations retain the original length as a fallback, for example
-`padding: var(--desktop-space-0-5, 9px)`. The fallback is a compatibility boundary
-for Default and the existing mobile presentation, not a second scale for new
-styles. Mobile has no desktop aliases and keeps its 100% root font, so these
-fallbacks preserve its existing dimensions, including the developer's mobile preview.
-Portalled tooltips inherit the desktop aliases from the document root even
-though they render outside the page shell. `mobile.css` remains unchanged.
 New styles should use the regular spacing tokens and rem scale directly;
 extend these compatibility aliases only when preserving another existing
 mobile measurement requires it. Browser layout checks, rather than DPS

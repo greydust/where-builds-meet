@@ -53,6 +53,7 @@ export function RotationSkillPicker({
   const popoverRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const focusSearchOnOpen = useRef(true)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [activeIndex, setActiveIndex] = useState(0)
@@ -83,6 +84,13 @@ export function RotationSkillPicker({
 
   const safeActiveIndex = enabledOptions.length > 0 ? Math.min(activeIndex, enabledOptions.length - 1) : -1
   const activeOption = safeActiveIndex >= 0 ? enabledOptions[safeActiveIndex] : undefined
+  const selectedLabel = useMemo(() => {
+    if (value === unavailableValue) return unavailableLabel
+    for (const group of groups) {
+      const option = group.options.find(candidate => candidate.value === value)
+      if (option) return option.label
+    }
+  }, [groups, value, unavailableValue, unavailableLabel])
 
   const closePicker = useCallback((restoreFocus = false) => {
     setOpen(false)
@@ -101,32 +109,33 @@ export function RotationSkillPicker({
     const visualViewport = window.visualViewport
     const viewportWidth = visualViewport?.width ?? window.innerWidth
     const viewportHeight = visualViewport?.height ?? window.innerHeight
+    const viewportLeft = visualViewport?.offsetLeft ?? 0
+    const viewportTop = visualViewport?.offsetTop ?? 0
     const edgeMargin = 8
-    const width = Math.min(Math.max(rect.width, 320), Math.max(180, viewportWidth - edgeMargin * 2))
-    const left = Math.min(Math.max(edgeMargin, rect.left), Math.max(edgeMargin, viewportWidth - width - edgeMargin))
-    const spaceBelow = viewportHeight - rect.bottom - edgeMargin
-    const spaceAbove = rect.top - edgeMargin
-    const openAbove = spaceBelow < 240 && spaceAbove > spaceBelow
-    const maxListHeight = Math.min(352, Math.max(160, (openAbove ? spaceAbove : spaceBelow) - 56))
-    setPopoverStyle(
-      openAbove
-        ? ({
-            bottom: `${Math.max(edgeMargin, viewportHeight - rect.top + 4)}px`,
-            left: `${left}px`,
-            width: `${width}px`,
-            "--skill-picker-list-max": `${maxListHeight}px`,
-          } as CSSProperties)
-        : ({
-            top: `${rect.bottom + 4}px`,
-            left: `${left}px`,
-            width: `${width}px`,
-            "--skill-picker-list-max": `${maxListHeight}px`,
-          } as CSSProperties),
-    )
+    const gap = 4
+    const leftEdge = viewportLeft + edgeMargin
+    const rightEdge = viewportLeft + viewportWidth - edgeMargin
+    const topEdge = viewportTop + edgeMargin
+    const bottomEdge = viewportTop + viewportHeight - edgeMargin
+    const width = Math.min(Math.max(rect.width, 320), rightEdge - leftEdge)
+    const left = Math.max(leftEdge, Math.min(rect.left, rightEdge - width))
+    const rootFontSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const maxHeight = Math.min(36 * rootFontSize, bottomEdge - topEdge)
+    const below = bottomEdge - rect.bottom - gap
+    const above = rect.top - gap - topEdge
+    const openAbove = below < maxHeight && above >= maxHeight
+    setPopoverStyle({
+      bottom: openAbove ? `${window.innerHeight - rect.top + gap}px` : undefined,
+      top: openAbove ? undefined : `${Math.max(topEdge, Math.min(rect.bottom + gap, bottomEdge - maxHeight))}px`,
+      left: `${left}px`,
+      width: `${width}px`,
+      maxBlockSize: `${maxHeight}px`,
+    })
   }, [closePicker])
 
   const openPicker = useCallback(
-    (initialQuery = "") => {
+    (initialQuery = "", focusSearch = true) => {
+      focusSearchOnOpen.current = focusSearch
       setQuery(initialQuery)
       if (!initialQuery) {
         const flat: SkillPickerOption[] = []
@@ -157,7 +166,7 @@ export function RotationSkillPicker({
   useLayoutEffect(() => {
     if (!open) return
     updatePosition()
-    searchInputRef.current?.focus({ preventScroll: true })
+    if (focusSearchOnOpen.current) searchInputRef.current?.focus({ preventScroll: true })
     const selectedElement = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (selectedElement && typeof selectedElement.scrollIntoView === "function") {
       selectedElement.scrollIntoView({ block: "nearest" })
@@ -227,6 +236,9 @@ export function RotationSkillPicker({
           closePicker(true)
         }
         break
+      case "Tab":
+        if (open) closePicker()
+        break
       default:
         if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && event.key !== " ") {
           event.preventDefault()
@@ -255,7 +267,7 @@ export function RotationSkillPicker({
         closePicker(true)
         break
       case "Tab":
-        closePicker(false)
+        closePicker(true)
         break
     }
   }
@@ -270,13 +282,13 @@ export function RotationSkillPicker({
         aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={ariaLabel}
+        aria-label={selectedLabel ? `${ariaLabel}: ${selectedLabel}` : ariaLabel}
         data-rotation-step-index={stepIndex}
         data-value={value}
         className="rotation-skill-select-display rotation-skill-select"
-        onClick={() => {
+        onClick={event => {
           if (open) closePicker(true)
-          else openPicker("")
+          else openPicker("", event.detail === 0 || !window.matchMedia("(pointer: coarse)").matches)
         }}
         onKeyDown={handleTriggerKeyDown}
       >

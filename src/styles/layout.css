@@ -107,6 +107,11 @@
     background-repeat: no-repeat;
   }
 
+  :root[data-appearance="original"] .page-header::before,
+  :root[data-appearance="original"] .page-header::after {
+    content: none;
+  }
+
   .page-header::after {
     background-image:
       radial-gradient(ellipse 58% 120% at 36% 100%, var(--path-accent-glow), transparent 72%),
@@ -222,7 +227,7 @@
     position: relative;
     display: flex;
     min-inline-size: 0;
-    align-items: center;
+    align-items: start;
     flex-wrap: wrap;
     justify-content: end;
     gap: var(--space-xs);
@@ -312,62 +317,37 @@
     }
   }
 
-  /* Language select: compact world/globe icon button opening the custom picker */
   .page-header-controls .language-selector {
-    position: relative;
     display: grid;
-    inline-size: var(--header-control-height);
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 10rem;
+    max-inline-size: 100%;
     gap: 0;
   }
 
-  .page-header-controls .language-selector > span {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .page-header-controls .language-selector > select {
-    position: relative;
-    inline-size: var(--header-control-height);
-    block-size: var(--header-control-height);
-    min-block-size: var(--header-control-height);
-    justify-content: center;
-    padding: 0;
-    border-radius: var(--radius-md);
-    color: transparent;
-    font-size: 0;
-    gap: 0;
-  }
-
-  .page-header-controls .language-selector > select::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
-    background-color: var(--text);
-    mask: center / contain no-repeat
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4.2' ry='9'/%3E%3Cpath d='M3.6 9h16.8M3.6 15h16.8'/%3E%3C/svg%3E");
+  .language-selector > span {
+    grid-area: 1 / 1;
+    z-index: 1;
+    place-self: start;
+    margin-block-start: var(--space-2xs);
+    margin-inline-start: var(--space-sm);
+    font-weight: 500;
     pointer-events: none;
-    transition: background-color var(--transition-fast);
   }
 
-  .page-header-controls .language-selector > select:hover::before {
-    background-color: var(--path-accent);
+  .language-selector > select {
+    grid-area: 1 / 1;
+    padding-block: 1.25rem var(--space-2xs);
+    line-height: 1.2;
   }
 
   @supports (appearance: base-select) {
-    .page-header-controls .language-selector > select::picker-icon {
-      display: none;
+    .language-selector > select::picker-icon {
+      margin-block-start: -0.75rem;
     }
 
-    .page-header-controls .language-selector > select::picker(select) {
-      min-inline-size: 11rem;
-      inset-inline: auto anchor(right);
+    .language-selector > select::picker(select) {
+      min-inline-size: min(14rem, 90vw);
     }
   }
 
@@ -400,11 +380,8 @@
   }
 
   .header-actions {
-    display: flex;
+    display: grid;
     max-inline-size: 100%;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
   }
 
   .account-button {
@@ -450,24 +427,22 @@
     pointer-events: none;
   }
 
-  .workspace-bar > * {
+  .workspace-bar > *,
+  .workspace-path-row > * {
     position: relative;
     z-index: 1;
   }
 
-  /* Single bordered Combat path select with icon + inline caption overlaid so ::picker aligns flush */
+  .workspace-path-row {
+    display: contents;
+  }
+
   .workspace-bar .path-selector {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(11.75rem, 1fr);
-    align-items: center;
     align-self: center;
-    gap: 0;
+    min-inline-size: 12rem;
     margin-block: var(--space-xs);
     margin-inline-end: var(--space-2xs);
-    padding: 0;
-    border: 0;
-    background: transparent;
     flex: 0 0 auto;
   }
 
@@ -483,67 +458,108 @@
     pointer-events: none;
   }
 
-  .workspace-bar .path-selector > img {
-    grid-column: 1;
-    grid-row: 1;
-    z-index: 1;
-    inline-size: 1.625rem;
-    block-size: 1.625rem;
-    margin-inline-start: 0.625rem;
-    place-self: center start;
-    object-fit: contain;
-    pointer-events: none;
-  }
-
-  .workspace-bar .path-selector > span {
-    grid-column: 1;
-    grid-row: 1;
-    z-index: 1;
-    margin-block-start: 0.375rem;
-    margin-inline-start: 2.75rem;
-    place-self: start start;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    line-height: 1;
-    pointer-events: none;
-  }
-
-  .workspace-bar .path-selector:not(:has(> img)) > span {
-    margin-inline-start: 0.75rem;
-  }
-
-  .workspace-bar .path-selector > select {
-    grid-column: 1;
-    grid-row: 1;
+  .path-selector-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
     inline-size: 100%;
-    min-block-size: 2.75rem;
+    min-block-size: var(--header-control-height);
     border: 1px solid var(--path-accent-border);
     border-radius: var(--radius-md);
-    padding-block: 1.1875rem 0.3125rem;
-    padding-inline: 2.75rem 0.625rem;
+    padding: var(--space-2xs) var(--space-sm);
     background: color-mix(in oklab, var(--surface-alt) 88%, var(--path-accent));
+    cursor: pointer;
     font-size: 0.875rem;
-    font-weight: 600;
+    text-align: start;
+  }
+
+  .path-selector-trigger:hover {
+    border-color: var(--path-accent);
+  }
+
+  .path-selector-text {
+    display: grid;
+    flex: 1 1 auto;
     line-height: 1.2;
   }
 
-  .workspace-bar .path-selector:not(:has(> img)) > select {
-    padding-inline-start: 0.75rem;
+  .path-selector-text > span,
+  .path-menu-label,
+  .path-menu small {
+    color: var(--text-muted);
+    font-size: 0.75rem;
   }
 
-  @supports (appearance: base-select) {
-    .workspace-bar .path-selector > select::picker-icon {
-      margin-block-start: -0.875rem;
-    }
+  .path-selector img {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex: none;
+    object-fit: contain;
+  }
 
-    .page-shell #header-path option::before {
-      content: "";
-      inline-size: 1.5rem;
-      block-size: 1.5rem;
-      flex: 0 0 auto;
-      margin-inline-end: var(--space-xs);
-      background: var(--path-option-icon, none) center / contain no-repeat;
-    }
+  .path-menu {
+    position: fixed;
+    inset: auto;
+    max-block-size: min(36rem, var(--path-menu-space, 75dvh));
+    margin: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: var(--space-xs);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 var(--space-xs) var(--space-lg) var(--shadow-strong);
+  }
+
+  .path-menu-group {
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  .path-menu-group:not(:last-child) {
+    margin-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--border-muted);
+    padding-block-end: var(--space-xs);
+  }
+
+  .path-menu-label {
+    display: block;
+    padding: var(--space-2xs) var(--space-xs);
+    font-weight: 700;
+  }
+
+  .path-menu button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    inline-size: 100%;
+    min-block-size: 2rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    background: transparent;
+    cursor: pointer;
+    text-align: start;
+  }
+
+  .path-menu button > span {
+    flex: 1 1 auto;
+  }
+
+  .path-menu small {
+    margin-inline-start: var(--space-xs);
+  }
+
+  .path-menu button:is(:hover, [aria-pressed="true"]):not(:disabled) {
+    background: var(--path-accent-soft);
+  }
+
+  .path-menu button:disabled {
+    opacity: 0.55;
+    cursor: default;
   }
 
   .main-tabs {
@@ -699,13 +715,12 @@
     grid-template-columns: 1fr;
   }
 
-  /* Unified footer with spread links, centered circular Discord/GitHub badges, and merged credit line */
+  /* Footer with policy links, accuracy feedback, and a centered credit line */
   .page-footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
-    gap: var(--space-sm) var(--space-lg);
+    gap: var(--space-lg);
     margin-block-start: auto;
     padding: 1.25rem var(--space-md) 1rem;
     background: var(--surface-sunken);
@@ -739,21 +754,20 @@
     text-align: start;
   }
 
-  .footer-project-links {
-    grid-column: 2;
-    grid-row: 1;
+  .project-links {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-md);
-    padding: 0;
+    align-self: center;
+    flex: none;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
   }
 
-  .footer-project-links a {
+  .project-links a {
     display: inline-grid;
     place-items: center;
-    inline-size: 2.375rem;
-    block-size: 2.375rem;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--text);
@@ -764,7 +778,7 @@
       transform var(--transition-fast);
   }
 
-  .footer-project-links a:hover {
+  .project-links a:hover {
     background: var(--path-accent);
     color: var(--bg);
     text-decoration: none;
@@ -803,8 +817,8 @@
   }
 
   .page-footer > span:first-child {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-column: 2;
+    grid-row: 1;
     inline-size: 100%;
     padding: 0;
     background: transparent;
@@ -820,11 +834,6 @@
     gap: var(--space-xs);
     padding: 1.25rem var(--space-md);
     text-align: center;
-  }
-
-  .layout-mobile .footer-project-links {
-    order: 1;
-    padding: 0 0 var(--space-xs);
   }
 
   .layout-mobile .page-footer-policies {

@@ -6,6 +6,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -1385,50 +1386,72 @@ function BuildOverview({
     [inventory, weapons, locked],
   )
   const affixSummary = useMemo(() => summarizeGearAffixes(gearSlots.map(slot => equippedItems[slot])), [equippedItems])
-  return (
-    <div className="build-overview-grid">
-      <div className="build-management-grid">
-        <Panel className="build-equipped-panel">
-          <PanelHeading>
-            <div>
-              <h2>{t("ui.buildTab.equippedGear")}</h2>
-              <p>{gearLocked ? t("ui.buildTab.buildGearLocked") : t("ui.buildTab.selectASlotToEquipGearFromThe")}</p>
-            </div>
-          </PanelHeading>
-          <div className="gear-card-grid">
-            {gearSlots.map(slot => {
-              const item = equippedItems[slot]
-              const definition = item
-                ? gearData.gear[item.definitionId]
-                : gearDefinitionForSlot(slot, weapons).definition
-              return (
-                <EquippedGearCard
-                  key={slot}
-                  slot={slot}
-                  slotLabel={gearSlotLabel(slot)}
-                  item={item}
-                  name={item ? gameText(definition?.name) : undefined}
-                  selected={!gearLocked && selectedSlot === slot}
-                  disabled={gearLocked}
-                  suggestion={suggestions.get(item?.id ?? "")}
-                  onSelect={() => onSelectSlot?.(slot)}
-                />
-              )
-            })}
-          </div>
-        </Panel>
+  const overviewRef = useRef<HTMLDivElement>(null)
+  const [stacked, setStacked] = useState(false)
+  useLayoutEffect(() => {
+    const overview = overviewRef.current
+    if (!overview) return
 
-        {children}
+    // Let the CSS breakpoint drive the DOM order as well as the grid tracks.
+    const readStacked = () =>
+      setStacked(getComputedStyle(overview).getPropertyValue("--build-overview-stacked").trim() === "1")
+    readStacked()
+    if (typeof ResizeObserver !== "function") return
+    const observer = new ResizeObserver(readStacked)
+    observer.observe(overview)
+    return () => observer.disconnect()
+  }, [])
+
+  const gearPanel = (
+    <div className="build-management-grid" key="gear">
+      <Panel className="build-equipped-panel">
+        <PanelHeading>
+          <div>
+            <h2>{t("ui.buildTab.equippedGear")}</h2>
+            <p>{gearLocked ? t("ui.buildTab.buildGearLocked") : t("ui.buildTab.selectASlotToEquipGearFromThe")}</p>
+          </div>
+        </PanelHeading>
+        <div className="gear-card-grid">
+          {gearSlots.map(slot => {
+            const item = equippedItems[slot]
+            const definition = item ? gearData.gear[item.definitionId] : gearDefinitionForSlot(slot, weapons).definition
+            return (
+              <EquippedGearCard
+                key={slot}
+                slot={slot}
+                slotLabel={gearSlotLabel(slot)}
+                item={item}
+                name={item ? gameText(definition?.name) : undefined}
+                selected={!gearLocked && selectedSlot === slot}
+                disabled={gearLocked}
+                suggestion={suggestions.get(item?.id ?? "")}
+                onSelect={() => onSelectSlot?.(slot)}
+              />
+            )
+          })}
+        </div>
+      </Panel>
+
+      {children}
+    </div>
+  )
+  const setupPanel = (
+    <BuildSetupPanel
+      key="setup"
+      setup={setup}
+      affixSummary={affixSummary}
+      martialArtTags={martialArtTags}
+      pathId={pathId}
+      pathTag={pathTag}
+      locked={locked}
+      onChange={onSetupChange}
+    />
+  )
+  return (
+    <div className="build-overview-container">
+      <div className="build-overview-grid" ref={overviewRef}>
+        {stacked ? [setupPanel, gearPanel] : [gearPanel, setupPanel]}
       </div>
-      <BuildSetupPanel
-        setup={setup}
-        affixSummary={affixSummary}
-        martialArtTags={martialArtTags}
-        pathId={pathId}
-        pathTag={pathTag}
-        locked={locked}
-        onChange={onSetupChange}
-      />
     </div>
   )
 }

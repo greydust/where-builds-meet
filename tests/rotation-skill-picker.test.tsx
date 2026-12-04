@@ -66,6 +66,7 @@ it("filters options across tokens and group names, supports keyboard navigation,
   )
 
   const trigger = container.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')!
+  expect(trigger.getAttribute("aria-label")).toContain("Morning Drizzle")
   await act(async () => trigger.click())
 
   const search = document.body.querySelector<HTMLInputElement>('input[type="search"]')!
@@ -86,7 +87,7 @@ it("filters options across tokens and group names, supports keyboard navigation,
   expect(document.body.querySelector('[role="listbox"]')).toBeNull()
 })
 
-it("shows empty state when no skills match and closes cleanly on Escape", async () => {
+it.each(["Escape", "Tab"])("shows the empty state and returns focus on %s", async key => {
   const onSelect = vi.fn<(value: string, trigger: HTMLElement) => void>()
   await act(async () =>
     root.render(
@@ -110,7 +111,8 @@ it("shows empty state when no skills match and closes cleanly on Escape", async 
   expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
   expect(document.body.querySelector('[role="listbox"]')?.textContent).toContain("ui.app.noMatchingSkills")
 
-  await act(async () => search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+  await act(async () => search.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })))
   expect(document.body.querySelector('[role="listbox"]')).toBeNull()
   expect(onSelect).not.toHaveBeenCalled()
+  expect(document.activeElement).toBe(trigger)
 })

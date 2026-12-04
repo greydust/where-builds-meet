@@ -36,7 +36,12 @@
   }
 
   .layout-mobile .page-header-controls .character-selector {
-    flex: 1 1 10rem;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 8rem;
+  }
+
+  .layout-mobile .page-header-controls .language-selector {
+    flex: 1 1 8rem;
   }
 
   .layout-mobile .header-actions {
@@ -63,9 +68,15 @@
     display: none;
   }
 
-  .layout-mobile .path-selector {
+  .layout-mobile .workspace-path-row {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  .layout-mobile .workspace-bar .path-selector {
     align-self: stretch;
-    inline-size: 100%;
+    flex: 1 1 auto;
+    min-inline-size: 0;
     margin-block: var(--space-2xs) var(--space-xs);
   }
 
@@ -82,7 +93,6 @@
     border-block-end: 1px solid var(--border);
     background: var(--bg);
     scrollbar-width: none;
-    scroll-snap-type: inline proximity;
   }
 
   .layout-mobile .main-tabs::-webkit-scrollbar {
@@ -94,7 +104,6 @@
     padding-inline: var(--space-xs);
     font-size: 0.875rem;
     white-space: nowrap;
-    scroll-snap-align: start;
   }
 
   /* Touch sizing: 44px minimum on interactive inputs/buttons without distorting switches, checkboxes, or circular badges. */
@@ -374,14 +383,8 @@
     grid-template-columns: 1fr;
   }
 
-  .layout-mobile .build-setup-column {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .layout-mobile .build-management-grid {
-    grid-column: 1;
-    grid-row: 2;
+  .layout-mobile .build-overview-grid {
+    --build-overview-stacked: 1;
   }
 
   .layout-mobile .gear-card-grid {
@@ -723,9 +726,9 @@
     gap: var(--space-xs);
   }
 
-  .layout-mobile .footer-project-links a {
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+  .layout-mobile .project-links a {
+    inline-size: var(--header-control-height);
+    block-size: var(--header-control-height);
   }
 
   .layout-mobile .page-footer-policies a {

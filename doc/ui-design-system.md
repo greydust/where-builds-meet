@@ -12,6 +12,8 @@ Run `npm run dev` and open `/ui-preview.html` for an interactive preview of the 
 
 The gold and slate values come from the supplied HEX labels. The canvas, card, and text colors are proposed design values. For accent text and focus, use `--primary` or `--secondary` from [tokens.css](../src/styles/tokens.css). Filled actions use the dedicated fill and contrast tokens.
 
+**Original** restores the pre-redesign dark palette, radial canvas gradient, and gold control accents. It uses the current layout and removes the mountain banner. Select it in Appearance. The header shortcut cycles through Light and Dark.
+
 ## Where the patterns are used
 
 | Area            | UI to review in both themes                                                                                                                               |

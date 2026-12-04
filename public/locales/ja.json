@@ -1676,6 +1676,7 @@
   "ui.app.appearance": "外観",
   "ui.app.appearanceDark": "ダーク",
   "ui.app.appearanceLight": "ライト",
+  "ui.app.appearanceOriginal": "従来のテーマ",
   "ui.app.appearanceSystem": "システム設定に従う",
   "ui.app.armorSet": "防具セット",
   "ui.app.arsenal": "武庫",

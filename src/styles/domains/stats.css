@@ -37,7 +37,7 @@
     min-inline-size: 0;
   }
 
-  .character-secondary-stats > :is([data-panel], .consumables-group) {
+  .character-secondary-stats > [data-panel] {
     min-inline-size: 0;
     margin-block-end: 0;
   }

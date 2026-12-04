@@ -2036,6 +2036,7 @@ ui.app.andGroup,AND group,「且」群組,「且」群组,ANDグループ,그리
 ui.app.appearance,Appearance,外觀,外观,外観,화면 테마,Apariencia,Apparence,Darstellung,Aparência,Giao diện,,รูปลักษณ์,Оформление
 ui.app.appearanceDark,Dark,深色,深色,ダーク,어둡게,Oscuro,Sombre,Dunkel,Escuro,Tối,,มืด,Тёмная тема
 ui.app.appearanceLight,Light,淺色,浅色,ライト,밝게,Claro,Clair,Hell,Claro,Sáng,,สว่าง,Светлая тема
+ui.app.appearanceOriginal,Original,原版,原版,従来のテーマ,기존 테마,Original,Thème d’origine,Ursprüngliches Design,Original,Giao diện gốc,,ธีมดั้งเดิม,Исходная тема
 ui.app.appearanceSystem,System default,系統預設,系统默认,システム設定に従う,시스템 기본값,Predeterminado del sistema,Par défaut du système,Systemeinstellung,Padrão do sistema,Theo hệ thống,,ค่าเริ่มต้นของระบบ,Как в системе
 ui.app.armorSet,Armor Set,防具套裝,防具套装,防具セット,장비 세트,Conjunto de armadura,Ensemble d’armure,Rüstungsset,Conjunto de armadura,Bộ giáp,,ชุดเกราะ,Комплект брони
 ui.app.arsenal,Arsenal,武庫,武库,武庫,무기고,Arsenal,Arsenal,Arsenal,Arsenal,Kho binh khí,,คลังอาวุธ,Арсенал

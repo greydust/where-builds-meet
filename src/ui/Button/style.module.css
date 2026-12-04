@@ -72,12 +72,13 @@
   }
 
   .secondary {
-    border-color: var(--border-strong);
+    border-color: var(--secondary-border);
     background: var(--secondary-fill);
     color: var(--secondary-contrast);
   }
 
   .secondary:hover:not(:disabled) {
+    border-color: var(--secondary-hover-border);
     background: var(--secondary-hover);
   }
 

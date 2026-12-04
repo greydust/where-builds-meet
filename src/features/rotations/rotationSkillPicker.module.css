@@ -57,7 +57,8 @@
   }
 
   .searchInput:focus-visible {
-    outline: none;
+    outline: 1px solid var(--path-accent);
+    outline-offset: -1px;
     border-color: var(--path-accent);
     box-shadow: 0 0 0 0.125rem var(--path-accent-soft);
   }
@@ -85,7 +86,6 @@
   .list {
     display: grid;
     gap: var(--space-2xs);
-    max-block-size: var(--skill-picker-list-max, 22rem);
     padding: var(--space-2xs);
     overflow-y: auto;
     scrollbar-width: thin;

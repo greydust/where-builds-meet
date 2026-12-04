@@ -1676,6 +1676,7 @@
   "ui.app.appearance": "화면 테마",
   "ui.app.appearanceDark": "어둡게",
   "ui.app.appearanceLight": "밝게",
+  "ui.app.appearanceOriginal": "기존 테마",
   "ui.app.appearanceSystem": "시스템 기본값",
   "ui.app.armorSet": "장비 세트",
   "ui.app.arsenal": "무기고",

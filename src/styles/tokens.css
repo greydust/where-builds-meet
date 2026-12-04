@@ -80,6 +80,8 @@
     --secondary: light-dark(var(--brand-slate), #acbad0);
     --secondary-fill: var(--brand-slate);
     --secondary-hover: color-mix(in oklab, var(--secondary-fill), white 10%);
+    --secondary-border: var(--border-strong);
+    --secondary-hover-border: var(--secondary-border);
     --secondary-contrast: #f2eee7;
     --secondary-soft: oklch(from var(--secondary) l c h / 0.16);
 
@@ -117,20 +119,55 @@
     --shadow-strong: oklch(0 0 0 / 0.62);
   }
 
-  :root:has(.page-shell[data-path-element="bellstrike"]) {
-    --path-accent: var(--damage-bellstrike);
+  :root[data-appearance="original"] {
+    --bg: oklch(0.18 0.015 275);
+    --bg-gradient-top: oklch(0.24 0.025 310);
+    --surface: oklch(0.22 0.018 270);
+    --surface-alt: oklch(0.19 0.014 265);
+    --surface-sunken: oklch(0.16 0.012 265);
+    --surface-header: oklch(0.25 0.02 268);
+    --border: oklch(0.32 0.02 265);
+    --border-strong: oklch(from var(--border) calc(l + 0.1) c h);
+    --text: oklch(0.96 0.005 270);
+    --text-muted: oklch(0.72 0.02 265);
+    --text-dim: oklch(from var(--text-muted) calc(l - 0.12) c h);
+    --primary: oklch(0.76 0.11 78);
+    --primary-hover: oklch(from var(--primary) calc(l + 0.06) c h);
+    --primary-fill: var(--primary);
+    --primary-fill-hover: var(--primary-hover);
+    --primary-contrast: oklch(0.18 0.02 60);
+    --secondary: oklch(0.74 0.09 250);
+    --secondary-fill: var(--surface);
+    --secondary-hover: var(--surface);
+    --secondary-border: var(--border);
+    --secondary-hover-border: var(--primary);
+    --secondary-contrast: var(--text);
+    --error: oklch(0.72 0.15 25);
+    --success: oklch(0.78 0.13 145);
+    --healing-negative: oklch(0.62 0.14 310);
+    --damage-bellstrike: oklch(0.74 0.09 250);
+    --damage-stonesplit: oklch(0.74 0.075 35);
+    --damage-silkbind: oklch(0.76 0.045 165);
+    --damage-bamboocut: oklch(0.75 0.065 300);
+    --event-take-damage: oklch(0.3 0.08 25);
   }
 
-  :root:has(.page-shell[data-path-element="stonesplit"]) {
-    --path-accent: var(--damage-stonesplit);
-  }
+  :root:not([data-appearance="original"]) {
+    &:has(.page-shell[data-path-element="bellstrike"]) {
+      --path-accent: var(--damage-bellstrike);
+    }
 
-  :root:has(.page-shell[data-path-element="silkbind"]) {
-    --path-accent: var(--damage-silkbind);
-  }
+    &:has(.page-shell[data-path-element="stonesplit"]) {
+      --path-accent: var(--damage-stonesplit);
+    }
 
-  :root:has(.page-shell[data-path-element="bamboocut"]) {
-    --path-accent: var(--damage-bamboocut);
+    &:has(.page-shell[data-path-element="silkbind"]) {
+      --path-accent: var(--damage-silkbind);
+    }
+
+    &:has(.page-shell[data-path-element="bamboocut"]) {
+      --path-accent: var(--damage-bamboocut);
+    }
   }
 
   /* Put desktop measurements on the shared rem scale so window scaling stays proportional. */

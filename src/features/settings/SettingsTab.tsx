@@ -159,6 +159,7 @@ export function SettingsTab({
                 <option value="system">{t("ui.app.appearanceSystem")}</option>
                 <option value="light">{t("ui.app.appearanceLight")}</option>
                 <option value="dark">{t("ui.app.appearanceDark")}</option>
+                <option value="original">{t("ui.app.appearanceOriginal")}</option>
               </Select>
             </label>
             <div className="settings-layout-row settings-display-row">

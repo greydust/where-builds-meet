@@ -25,48 +25,78 @@
       gap: var(--space-xs);
     }
 
-    label {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: var(--space-3xs) var(--space-xs);
-      min-block-size: 3rem;
-      padding: var(--space-xs) var(--space-sm);
-      border: 1px solid var(--border-muted);
-      border-radius: var(--radius-md);
-      background: var(--surface-alt);
-      cursor: pointer;
-      transition:
-        background-color var(--transition-fast),
-        border-color var(--transition-fast);
-
-      &:hover {
-        border-color: var(--path-accent-border);
-      }
-
-      &:has(input:checked) {
-        border-color: var(--path-accent-border);
-        background: var(--path-accent-soft);
-      }
-
-      > input {
-        grid-row: 1 / -1;
-      }
-    }
-
     .pathName {
       overflow-wrap: anywhere;
       font-size: 0.875rem;
       font-weight: 600;
     }
+  }
 
-    small {
-      grid-area: 2 / 2;
-      overflow: hidden;
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+  .pathTile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-block-size: 3rem;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    &:is(:hover, :focus-within, :has(input:checked)) {
+      border-color: var(--path-accent-border);
+    }
+
+    &:has(input:checked) {
+      background: var(--path-accent-soft);
+    }
+
+    > label {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      align-self: stretch;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+    }
+
+    &:has(.associationButton) > label {
+      padding-inline-end: var(--space-2xs);
+    }
+
+    > span {
+      margin-inline-end: var(--space-2xs);
+    }
+  }
+
+  .associationButton {
+    display: inline-grid;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--path-accent-soft);
+      color: var(--text);
+    }
+  }
+
+  .associationTooltip {
+    overflow-wrap: anywhere;
+  }
+
+  @media (pointer: coarse) {
+    .associationButton {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
     }
   }
 

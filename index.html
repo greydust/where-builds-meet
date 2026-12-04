@@ -7,8 +7,13 @@
     <script>
       try {
         const appearance = localStorage.getItem("wwm-appearance")
-        if (appearance === "light" || appearance === "dark")
-          document.querySelector('meta[name="color-scheme"]').content = appearance
+        const scheme = document.querySelector('meta[name="color-scheme"]')
+        if (appearance === "original") {
+          document.documentElement.dataset.appearance = "original"
+          scheme.content = "dark"
+        } else if (appearance === "light" || appearance === "dark") {
+          scheme.content = appearance
+        }
       } catch {
         // System appearance still works when storage is unavailable.
       }

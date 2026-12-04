@@ -1676,6 +1676,7 @@
   "ui.app.appearance": "Apparence",
   "ui.app.appearanceDark": "Sombre",
   "ui.app.appearanceLight": "Clair",
+  "ui.app.appearanceOriginal": "Thème d’origine",
   "ui.app.appearanceSystem": "Par défaut du système",
   "ui.app.armorSet": "Ensemble d’armure",
   "ui.app.arsenal": "Arsenal",

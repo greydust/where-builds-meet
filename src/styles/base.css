@@ -5,15 +5,8 @@
     font-size: 100%;
   }
 
-  /* Scale desktop root rem proportionally to the browser window width (120rem across = 16px at
-     1920px) via --desktop-window-font-size (derived from outerWidth so browser page zoom still
-     works). Screen sizing keeps a fixed monitor-relative size instead. */
-  html:has(.layout-pc) {
-    font-size: var(--desktop-window-font-size, 100%);
-  }
-
-  html:has(.layout-pc[data-display-sizing="screen"]) {
-    font-size: var(--desktop-screen-font-size);
+  html:has(.layout-pc[data-display-sizing]:not([data-display-sizing="default"])) {
+    font-size: var(--desktop-fit-font-size, 100%);
   }
 
   html:has(.layout-mobile) {
@@ -42,6 +35,10 @@
     font-family: var(--font-sans);
     line-height: 1.45;
     overflow-wrap: break-word;
+  }
+
+  :root[data-appearance="original"] body {
+    background: radial-gradient(circle at top, var(--bg-gradient-top) 0, var(--bg) 42rem);
   }
 
   button,

@@ -1676,6 +1676,7 @@
   "ui.app.appearance": "Appearance",
   "ui.app.appearanceDark": "Dark",
   "ui.app.appearanceLight": "Light",
+  "ui.app.appearanceOriginal": "Original",
   "ui.app.appearanceSystem": "System default",
   "ui.app.armorSet": "Armor Set",
   "ui.app.arsenal": "Arsenal",
