@@ -193,6 +193,33 @@ describe("gear-ocr", () => {
     assert.isUndefined(result.attunement)
   })
 
+  it("keeps all five variable affixes when OCR reads the fixed weapon range as a single number", () => {
+    const lines = [
+      [222, "Physical Attack", "757175"],
+      [275, "Max Physical Attack", "66.7"],
+      [311, "Art of Heng Blade DMG Boost", "7.4%"],
+      [347, "Critical Rate", "9.8%"],
+      [383, "[Turn]Power", "52.8"],
+      [419, "Max Formless Attack", "49.4"],
+    ] as const
+    const tsv = lines
+      .flatMap(([top, label, value], index) =>
+        [label, value].map((text, word) =>
+          [5, 1, 1, 1, index + 1, word + 1, word === 0 ? 41 : 358, top, 40, 16, 95, text].join("\t"),
+        ),
+      )
+      .join("\n")
+    const result = parseGearOcrTsv(tsv, "Dustless Watershear\nTier 100\nPhysical Attack 75–175", 435, 591)
+    assert.deepEqual(result.baseAffix, { key: "maxPhys", value: 66.7 })
+    assert.deepEqual(
+      result.additionalAffixes.map(affix => affix.key),
+      ["hengBladeDmgBoost", "crit", "power", "maxVoidAttack"],
+    )
+    assert.deepEqual(result.additionalAffixes.at(-1), { key: "maxVoidAttack", value: 49.4 })
+    assert.equal(result.turnedAffixIndex, 2)
+    assert.isUndefined(result.attunement)
+  })
+
   it("infers rarity and tolerates unclear OCR fields without screenshots", () => {
     const inferredPurple = inferGearLevelAndRarity("helmet", "Gear Tier 96 Max HP 5196 Physical Defense 20")
     assert(inferredPurple.level === 96 && inferredPurple.rarity === "Purple", "Fixed base stats must determine rarity.")

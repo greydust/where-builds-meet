@@ -1479,6 +1479,7 @@ function BuildManagement({
   const [selectedSlot, setSelectedSlot] = useState<GearSlot>("leftWeapon")
   const [editing, setEditing] = useState(false)
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
+  const [importedWeaponId, setImportedWeaponId] = useState<string | null>(null)
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [removeUnusedOpen, setRemoveUnusedOpen] = useState(false)
   const [draft, setDraft] = useState<GearDraft>(() => newDraft())
@@ -1488,6 +1489,8 @@ function BuildManagement({
   // much measuring a slot asks for, and an empty set means a slot costs nothing to look at.
   const [visibleItemIds, setVisibleItemIds] = useState<ReadonlySet<string>>(() => new Set())
   const selected = gearDefinitionForSlot(selectedSlot, weapons)
+  const editorDefinitionId = importedWeaponId ?? selected.definitionId
+  const editorDefinition = gearData.gear[editorDefinitionId]
   const availableItems = useMemo(
     () =>
       inventory.items.filter(
@@ -1519,6 +1522,7 @@ function BuildManagement({
   })
 
   function selectSlot(slot: GearSlot) {
+    setImportedWeaponId(null)
     setRemoveUnusedOpen(false)
     setSelectedSlot(slot)
     setEditing(false)
@@ -1531,12 +1535,16 @@ function BuildManagement({
   }
 
   function importGearSlot(definitionId: string) {
-    if (selected.definitionId === definitionId) return
-    const slot = gearSlots.find(candidate => gearDefinitionForSlot(candidate, weapons).definitionId === definitionId)
-    if (!slot) {
+    if (editorDefinitionId === definitionId) return
+    const slot =
+      selected.definitionId === definitionId
+        ? selectedSlot
+        : gearSlots.find(candidate => gearDefinitionForSlot(candidate, weapons).definitionId === definitionId)
+    if (!slot && !gearData.gear[definitionId]?.weapon) {
       throw new Error(`No matching slot for ${gearData.gear[definitionId]?.name ?? definitionId} in the current build.`)
     }
-    setSelectedSlot(slot)
+    setImportedWeaponId(slot ? null : definitionId)
+    if (slot) setSelectedSlot(slot)
     setEditingItemId(null)
     setPendingDeleteId(null)
     setError("")
@@ -1545,6 +1553,7 @@ function BuildManagement({
 
   function beginAdd() {
     if (editing && editingItemId === null) return
+    setImportedWeaponId(null)
     setDraft(newDraft())
     setError("")
     setEditingItemId(null)
@@ -1553,6 +1562,7 @@ function BuildManagement({
   }
 
   function beginEdit(item: GearItem) {
+    setImportedWeaponId(null)
     setDraft(itemToDraft(item))
     setGearName(item.name ?? "")
     setError("")
@@ -1562,21 +1572,22 @@ function BuildManagement({
   }
 
   function cancelEditing() {
+    setImportedWeaponId(null)
     setEditing(false)
     setEditingItemId(null)
     setError("")
   }
 
   function updateLevel(level: GearLevel) {
-    setDraft(current => capAndFilterGearDraft({ ...current, level }, selected.definition))
+    setDraft(current => capAndFilterGearDraft({ ...current, level }, editorDefinition))
   }
 
   function updateRelayed(relayed: boolean) {
-    setDraft(current => capAndFilterGearDraft(current, selected.definition, relayed))
+    setDraft(current => capAndFilterGearDraft(current, editorDefinition, relayed))
   }
 
   function save() {
-    const definition = selected.definition
+    const definition = editorDefinition
     if (!definition) return
     const existingItem = inventory.items.find(item => item.id === editingItemId)
     const baseAffix = normalizeDraftValue(draft.baseAffix, gearData.affixes)
@@ -1622,7 +1633,7 @@ function BuildManagement({
       id: editingItemId ?? createGearId(),
       ...(name ? { name } : {}),
       ...(definition.weapon ? {} : { slot: selectedSlot }),
-      definitionId: selected.definitionId,
+      definitionId: editorDefinitionId,
       level: draft.level,
       rarity: draft.rarity,
       ...(draft.relayed ? { relayed: true } : {}),
@@ -1640,6 +1651,7 @@ function BuildManagement({
         : [...current.items, item],
     }))
     setEditing(false)
+    setImportedWeaponId(null)
     setEditingItemId(null)
     setDraft(newDraft())
     setError("")
@@ -1693,50 +1705,50 @@ function BuildManagement({
     }
   }
 
-  const baseAffixOptions = selected.definition
-    ? affixOptionsForGearDefinition(selected.definition, "baseAffixes", draft.level, draft.relayed)
+  const baseAffixOptions = editorDefinition
+    ? affixOptionsForGearDefinition(editorDefinition, "baseAffixes", draft.level, draft.relayed)
     : noGearOptions
-  const additionalAffixOptions = selected.definition
-    ? affixOptionsForGearDefinition(selected.definition, "additionalAffixes", draft.level, draft.relayed)
+  const additionalAffixOptions = editorDefinition
+    ? affixOptionsForGearDefinition(editorDefinition, "additionalAffixes", draft.level, draft.relayed)
     : noGearOptions
-  const attunementOptions = cachedAttunementOptions(selected.definitionId, pathTag, martialArtTags)
+  const attunementOptions = cachedAttunementOptions(editorDefinitionId, pathTag, martialArtTags)
   const selectedAdditionalKeys = useMemo(
     () => new Set(draft.additionalAffixes.map(affix => affix.key).filter(Boolean)),
     [draft.additionalAffixes],
   )
   const gearNameField = useMemo(() => ({ value: gearName, onChange: setGearName }), [gearName])
   const showGearSuggestions = useDeferredValue(editing)
-  const gearSuggestions = useMemo(
-    () =>
-      editing && showGearSuggestions ? (
-        <GearSuggestions
-          draft={draft}
-          definitionId={selected.definitionId}
-          slot={selectedSlot}
-          build={build}
-          gearItems={inventory.items}
-          context={measurement}
-          rotation={activeRotation}
-          editingItemId={editingItemId ?? undefined}
-        />
-      ) : (
-        <aside className="gear-suggestions" aria-label={t("ui.gearSuggestions.retune")}>
-          <output>{t("ui.gearSuggestions.calculating")}</output>
-        </aside>
-      ),
-    [
-      editing,
-      showGearSuggestions,
-      draft,
-      selected.definitionId,
-      selectedSlot,
-      build,
-      inventory.items,
-      measurement,
-      activeRotation,
-      editingItemId,
-    ],
-  )
+  const gearSuggestions = useMemo(() => {
+    if (importedWeaponId) return null
+    return editing && showGearSuggestions ? (
+      <GearSuggestions
+        draft={draft}
+        definitionId={selected.definitionId}
+        slot={selectedSlot}
+        build={build}
+        gearItems={inventory.items}
+        context={measurement}
+        rotation={activeRotation}
+        editingItemId={editingItemId ?? undefined}
+      />
+    ) : (
+      <aside className="gear-suggestions" aria-label={t("ui.gearSuggestions.retune")}>
+        <output>{t("ui.gearSuggestions.calculating")}</output>
+      </aside>
+    )
+  }, [
+    editing,
+    importedWeaponId,
+    showGearSuggestions,
+    draft,
+    selected.definitionId,
+    selectedSlot,
+    build,
+    inventory.items,
+    measurement,
+    activeRotation,
+    editingItemId,
+  ])
 
   return (
     <div className="build-page">
@@ -1848,18 +1860,18 @@ function BuildManagement({
             </div>
           </Dialog>
         )}
-        {!gearLocked && selected.definition && (
+        {!gearLocked && editorDefinition && (
           <Dialog
             open={editing}
             onClose={cancelEditing}
             className="gear-editor-modal"
-            label={`${editingItemId !== null ? t("ui.buildTab.edit") : t("ui.buildTab.add")} ${gameText(selected.definition.name)}`}
+            label={`${editingItemId !== null ? t("ui.buildTab.edit") : t("ui.buildTab.add")} ${gameText(editorDefinition.name)}`}
           >
             {editing && (
               <GearEditor
-                definition={selected.definition}
-                definitionId={selected.definitionId}
-                definitionName={gameText(selected.definition.name)}
+                definition={editorDefinition}
+                definitionId={editorDefinitionId}
+                definitionName={gameText(editorDefinition.name)}
                 editingExisting={editingItemId !== null}
                 nameField={editingItemId !== null ? gearNameField : undefined}
                 draft={draft}

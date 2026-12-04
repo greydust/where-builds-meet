@@ -283,7 +283,8 @@ show an item name instead of a gear type. `data/ocr-item-names.json` maps
 unambiguous item names from the local Tier 91, Tier 96, and Tier 100 catalogs to existing
 gear definitions, using equipment slots and explicit weapon types. Ambiguous
 names and weapon types are excluded. Recognized item names take priority over
-the editor slot; the modal still rejects gear belonging to a different slot.
+the editor slot. If a recognized weapon has no matching slot in the current
+build, it can still be reviewed and saved to shared inventory.
 The Tier 91 catalog identifies Vanguard Ward as a Pendant. Unknown names retain
 the editor-slot fallback. With no readable title marker or fixed base stats,
 rarity defaults to Gold. Existing gear

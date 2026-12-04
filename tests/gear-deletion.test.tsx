@@ -18,6 +18,16 @@ vi.mock("@/features/build/useBuildThroughputs", () => ({
   }),
 }))
 vi.mock("@/notices", () => ({ publishNotice: () => {}, dismissNotice: () => {} }))
+vi.mock("@/gearOcr", () => ({
+  recognizeGearImage: async () => ({
+    definitionId: "hengBlade",
+    level: 100,
+    rarity: "Gold",
+    relayed: false,
+    baseAffix: { key: "maxPhys", value: 66.7 },
+    additionalAffixes: [{ key: "maxVoidAttack", value: 49.4 }],
+  }),
+}))
 vi.mock("@/i18n", () => ({
   getLocale: () => "en",
   t: (key: string, parameters: Record<string, string | number> = {}) => [key, ...Object.values(parameters)].join(" "),
@@ -143,6 +153,48 @@ it.each([
       leftWeapon: usedItem.id,
       ...(equipped && !removed ? { rightWeapon: item.id } : {}),
     })
+  } finally {
+    await cleanup()
+  }
+})
+
+it("saves an imported weapon to shared inventory when the build has no matching slot", async () => {
+  const weapons = weaponPair(["phalanxbane", "thundercry"])
+  const build = { id: "mine", name: "Mine", martialArts: [...weapons], equipped: {}, setup: normalizeBuildSetup({}) }
+  useGearStore.setState({ buildState: { entries: [build], gearItems: [], activeBuildId: build.id } })
+  const { container, render, cleanup } = mountBuildInventory(weapons)
+  try {
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = () => "blob:gear-import"
+        static revokeObjectURL = () => {}
+      },
+    )
+    await render()
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[aria-label^="ui.buildTab.addNamedGear"]')!.click(),
+    )
+    const click = async (label: string) => {
+      const button = [...container.querySelectorAll("button")].find(candidate => candidate.textContent === label)!
+      await act(async () => button.click())
+    }
+    await click("ui.buildTab.importFromImage")
+    const input = container.querySelector<HTMLInputElement>('input[accept^="image/png"]')!
+    Object.defineProperty(input, "files", { value: [new File(["image"], "heng.png", { type: "image/png" })] })
+    await act(async () => {
+      input.dispatchEvent(new Event("change", { bubbles: true }))
+      await vi.dynamicImportSettled()
+    })
+    expect(container.querySelector('[data-testid="gear-editor"]')?.textContent).toContain("Heng Blade")
+    await click("ui.buildTab.save")
+
+    const saved = useGearStore.getState().buildState
+    expect(saved.gearItems).toEqual([
+      expect.objectContaining({ definitionId: "hengBlade", baseAffix: { key: "maxPhys", value: 66.7 } }),
+    ])
+    expect(saved.entries[0].equipped).toEqual({})
+    expect(saved.entries[0].martialArts).toEqual(weapons)
   } finally {
     await cleanup()
   }
