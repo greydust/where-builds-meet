@@ -179,6 +179,10 @@ function interruptDescriptionText(description: SkillInterruptDescription) {
       return t("ui.app.interruptTiming")
     case "summon":
       return t("ui.app.interruptSummon")
+    case "dodge": {
+      const label = skillFieldText("Dodge", allSkillDefinitions.Dodge, "name")
+      return getLocale() === "en" ? label.toLowerCase() : label
+    }
   }
 }
 

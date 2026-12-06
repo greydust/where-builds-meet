@@ -467,11 +467,32 @@ describe("skill interrupts", () => {
 
   it("distinguishes Soaring Spin's first-hit timing from the existing one-hit cancel alias", () => {
     const skill = "SoaringSpin2"
-    const [hit, gate] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    const [, hit, gate] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
     expect(hit).toMatchObject({ elapsed: expect.closeTo(0.794697005, 9), description: { kind: "hit", count: 1 } })
     expect(gate).toMatchObject({ elapsed: expect.closeTo(1.181818182, 9), description: { kind: "interrupt" } })
     const alias = rotationSkillAliases(allSkillDefinitions).byValue.get(rotationSkillAliasValue("SoaringSpin1"))
     expect(alias?.first).toEqual({ type: "skill", skill, interruptAt: gate.key })
+  })
+
+  it("can interrupt Soaring Spin as soon as its dodge window opens", () => {
+    const skill = "SoaringSpin2"
+    const [dodge] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    const steps: RotationRecord["steps"] = [
+      { type: "skill", skill, interruptAt: dodge.key },
+      { type: "skill", skill: "Deflect" },
+    ]
+    expect(dodge.description).toEqual({ kind: "dodge" })
+    expect(rotationInterrupts(steps, allSkillDefinitions).invalidSteps.size).toBe(0)
+    const [soaring, deflect] = timeline(
+      { name: "Immediate Soaring Spin dodge", ping: 40, infiniteVitality: true, steps },
+      allSkillDefinitions,
+      { collectInterruptTimes: true },
+    )
+    expect(soaring.interruptTimes?.get(dodge.key)).toBe(0)
+    expect(soaring.effectiveCastTime).toBe(0)
+    expect(soaring.actions.some(action => action.type === "damage")).toBe(false)
+    expect(deflect.step.skill).toBe("Deflect")
+    expect(deflect.startTime).toBe(soaring.startTime)
   })
 
   it("uses Reveldrift's non-combat marker to open the Realmplay recast", () => {

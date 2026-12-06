@@ -53,7 +53,13 @@
     "cooldown": 12,
     "cooldownGroup": "SoaringSpin",
     "action": [
-      { "type": "consumeResource", "value": "Vitality", "amount": 15, "time": 0 },
+      {
+        "type": "consumeResource",
+        "value": "Vitality",
+        "amount": 15,
+        "time": 0,
+        "interrupt": { "description": { "kind": "dodge" } }
+      },
       {
         "type": "addResource",
         "value": "Vitality",

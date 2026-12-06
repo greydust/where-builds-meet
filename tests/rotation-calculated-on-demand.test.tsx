@@ -172,6 +172,10 @@ it("marks an ineligible interrupt and orders legal follow-ups before disabled sk
   await openRotationEditorTab(container, () => click("Rotation Editor"))
   await settle()
 
+  expect(
+    container.querySelector('[data-rotation-step-index="1"] .rotation-interrupt-select option[value="0"]')?.textContent,
+  ).toBe("0s · dodge")
+
   const change = async (selector: string, value: string) => {
     const select = container.querySelector<HTMLSelectElement>(selector)
     expect(select).not.toBeNull()

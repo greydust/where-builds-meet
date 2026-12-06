@@ -417,9 +417,11 @@ Breath and Smolder using their regular and alternate animations. Without
 Intoxicated, the gate is 2.500s and Full cast waits for hit two at 2.72768958s.
 With Intoxicated, hit two moves to 1.6975969436s and Full cast uses the later
 2.280s gate. Saved two-hit cancels still finish on hit two. The gate is internal
-to validation for these casts. For Soaring Spin, the selector distinguishes
-Hit 1 at 0.794697005s from the modeled interrupt gate at 1.181818182s. Existing
-one-hit steps and their shortcut use the gate. Full cast retains both hits.
+to validation for these casts. Soaring Spin offers **0s · dodge** at the start
+of its response window. An immediate interrupt spends Vitality and can dodge
+an attack only at that instant. Hit 1 is at 0.794697005s, and the modeled
+interrupt gate is at 1.181818182s. Existing one-hit steps and their shortcut
+use the gate. Full cast retains both hits.
 The December 6 export lists Emerald Dewtouch's third-hit recovery at
 0.769230769s. Full cast uses that gate. The earlier saved third-hit cut still
 uses the original heal timestamp and requires a follow-up.
