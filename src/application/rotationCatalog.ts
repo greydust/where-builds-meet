@@ -30,7 +30,7 @@ import {
   migrateDefenseActionAnchors,
   migrateDrunkenPoetSequences,
   migrateGeneralsBaneSlides,
-  migrateInnerBalanceStrikeRoutes,
+  migrateCrisscrossRoutes,
   migrateVendettaTokenStep,
   normalizeRotationStart,
 } from "@/rotationEditing"
@@ -68,7 +68,7 @@ export function normalizeRotation(rotation: RotationRecord): RotationRecord {
       })) as RotationStep[]
     },
   )
-  const split = migrateInnerBalanceStrikeRoutes({ ...rotation, steps })
+  const split = migrateCrisscrossRoutes({ ...rotation, steps })
   const start = normalizeStartAction(normalizeRotationStart(split.start, split.steps), split.steps)
   return {
     name: rotation.name,

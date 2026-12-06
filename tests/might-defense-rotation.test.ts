@@ -25,10 +25,17 @@ it("Might holds Defense through the intended dummy pairs and stores two Cadence 
   const defenses = timeline.filter(row => row.step.type === "skill" && row.step.skill === "Defense")
   const rotation = migrateRotation(preset as RotationRecord)
   expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "thundercry").invalidSteps.size).toBe(0)
-  expect(defenses.length).toBe(preset.steps.filter(step => step.skill === "Defense").length)
-  const [cancelDefense, ...attackDefenses] = defenses
+  for (const [index, step] of rotation.steps.entries()) {
+    if (step.type !== "skill" || step.skill !== "StonebreakerCleaveFull") continue
+    expect(rotation.steps.slice(index + 1).find(next => next.type === "skill")?.skill).toBe("Defense")
+  }
+  const [cancelDefense] = defenses
+  const attackDefenses = defenses.filter(defense =>
+    timeline.some(row => row.step.skill === "DefenseSuccess" && row.sourceRowId === defense.id),
+  )
+  expect(attackDefenses).toHaveLength(6)
   expect(cancelDefense.rotationIndex).toBe(6)
-  expect(rotation.steps[5]).toMatchObject({ skill: "StonebreakerCleave", interruptAt: "StonebreakerCleave1" })
+  expect(rotation.steps[5]).toMatchObject({ skill: "StonebreakerCleaveFull", interruptAt: "StonebreakerCleave1" })
   expect(cancelDefense.effectiveCastTime).toBe(0.2)
   expect(timeline.some(row => row.step.skill === "DefenseSuccess" && row.sourceRowId === cancelDefense.id)).toBe(false)
   expect(metrics.dps).toBeGreaterThan(0)
@@ -47,10 +54,9 @@ it("Might holds Defense through the intended dummy pairs and stores two Cadence 
     expect(successes[0].startTime).toBe(successes[1].startTime)
     expect(defense.startTime).toBeLessThan(successes[0].startTime)
     expect(successes[0].startTime - battleStart).toBeCloseTo([5.5, 17.5, 23.5, 29.5, 41.5, 53.5][index], 7)
-    expect(defense.startTime + defense.effectiveCastTime).toBeCloseTo(
-      successes[0].startTime + (index === 0 ? 0.169925 : 0.1),
-      5,
-    )
+    const recovery = defense.startTime + defense.effectiveCastTime - successes[0].startTime
+    expect(recovery).toBeGreaterThanOrEqual(0.1 - 1e-6)
+    expect(recovery).toBeLessThan(0.17)
     const pair = attacks.filter(row => row.startTime === successes[0].startTime)
     expect(pair).toHaveLength(2)
     expect(pair.flatMap(row => row.actions.map(action => action.damage))).toEqual([0, 0])

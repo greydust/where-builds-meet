@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { buildRotationTimeline } from "../src/calculations/rotationTimeline"
+import { buildRotationTimeline } from "@/calculations/rotationTimeline"
+
 import { rowCasting } from "./helpers/timelineRows"
 
 describe("conditional action ordering", () => {
@@ -64,6 +65,7 @@ describe("conditional action ordering", () => {
               value: "Charge",
               amount: 0.25,
               time: 0.8,
+              afterCast: true,
               requirement: [
                 { target: "self", value: "Enabled" },
                 { target: "equippedMartialArt", value: "heavenwill" },

@@ -17,7 +17,8 @@
           { "target": "self", "value": "SkyGrippedT3" },
           { "target": "equippedMartialArt", "value": "heavenwill" }
         ],
-        "attrCoef": 2.0944
+        "attrCoef": 2.0944,
+        "afterCast": true
       },
       {
         "type": "addResource",
@@ -27,7 +28,8 @@
         "requirement": [
           { "target": "self", "value": "SkyGrippedT3" },
           { "target": "equippedMartialArt", "value": "heavenwill" }
-        ]
+        ],
+        "afterCast": true
       }
     ],
     "modifier": [],

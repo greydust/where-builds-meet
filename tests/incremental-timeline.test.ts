@@ -42,7 +42,7 @@ describe("incremental-timeline", () => {
         castTime: 1,
         action: [
           { type: "damage", phyCoef: 1, time: 1 },
-          { type: "damage", phyCoef: 1, time: 2 },
+          { type: "damage", phyCoef: 1, time: 2, afterCast: true },
         ],
       },
     }

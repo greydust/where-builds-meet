@@ -1,6 +1,12 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,158.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,240.
+
+The rotation picker restores historical variant labels for shortcuts with distinct
+casts or outcomes, reusing their localized names and short names.
+Crisscross - Second Track Slash uses its existing localized name in the picker.
+Daunting Strike and Shadow Step retain their localized base names and restore
+their historical localized cancel shortcuts.
 
 The rotation modifiers add seven labels with independent AI review in all
 eleven published non-English locales. Timing variants inherit their skill's

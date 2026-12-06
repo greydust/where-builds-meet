@@ -76,6 +76,7 @@ describe("Serene Breeze timing", () => {
                 type: "apply",
                 target: "self",
                 value: "Marker",
+                afterCast: true,
                 time: { function: "switch", param1: "currentWeapon", param2: { Fan: 0.6, Sword: 0.9 }, fallback: 0.3 },
               },
             ],

@@ -122,6 +122,59 @@ it("shows separate cast times for a saved Crisscross chain and exposes Sweep All
   expect(sweep.value).toBe("")
 })
 
+it("offers old skill names next to their base skills and saves the configured casts", async () => {
+  localStorage.setItem("wwm-dev-mode-v1", "true")
+  localStorage.setItem("wwm-path-session-v1", "bamboocutWind")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ bamboocutWind: "skill-aliases" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "skill-aliases",
+        martialArts: ["infernalTwinblades", "mortalRopeDart"],
+        rotation: {
+          name: "Skill aliases",
+          ping: 0,
+          steps: [
+            { type: "skill", skill: "Deflect" },
+            { type: "skill", skill: "Flamelash" },
+          ],
+        },
+      },
+    ]),
+  )
+  dpsResolves("editorTimeline", async request => ({
+    ...calculateEditorTimeline(request.build().timeline),
+    fingerprint: "skill-aliases",
+  }))
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+
+  const chooseAlias = async (index: number, baseId: string, aliasId: string, label: string) => {
+    const picker = container.querySelector<HTMLButtonElement>(
+      `button.rotation-skill-select[data-rotation-step-index="${index}"]`,
+    )!
+    await act(async () => picker.click())
+    const base = document.querySelector<HTMLElement>(`[role="option"][data-value="${baseId}"]`)!
+    const alias = document.querySelector<HTMLButtonElement>(`[role="option"][data-value="__alias:${aliasId}"]`)!
+    expect(base.nextElementSibling).toBe(alias)
+    expect(alias.textContent).toContain(label)
+    await act(async () => alias.click())
+    await act(async () => vi.advanceTimersByTimeAsync(300))
+    expect(picker.textContent).not.toContain(label)
+  }
+  await chooseAlias(0, "DrunkenPoet", "DrunkenPoet1Hit", "Drunken Poet 1 Hit")
+  await chooseAlias(1, "InfernalLight1", "InfernalLight1Rodent", "Light Attack 1 [Rodent]")
+
+  await click("Save")
+  const entries = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
+  expect(entries.find((entry: { id: string }) => entry.id === "skill-aliases").rotation.steps).toEqual([
+    { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoet1Hit" },
+    { type: "skill", skill: "InfernalLight1", interruptAt: "InfernalLight1Rodent" },
+  ])
+})
+
 it("clamps Defense to 0.2 seconds in the editor and saves the corrected value", async () => {
   localStorage.setItem("wwm-path-session-v1", "stonesplitMight")
   localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitMight: "defense-minimum" }))

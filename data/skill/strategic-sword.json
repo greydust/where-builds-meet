@@ -324,22 +324,6 @@
     "requiresInterrupt": true
   },
   "SecondTrackSlash1": {
-    "interruptRoutes": [
-      {
-        "event": { "segment": 4, "action": 1 },
-        "description": { "kind": "hit", "count": 5 },
-        "completesCast": true,
-        "route": {
-          "legacySkillId": "SecondTrackSlash2Casts1Hit",
-          "fields": {
-            "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Charged", "SecondTrackSlash2Casts1Hit"],
-            "ignorePing": true,
-            "subAction": [{ "value": "SecondTrackSlash1" }, { "value": "CrisscrossSecondTrackSlash1" }]
-          },
-          "unset": ["editableCastTime", "modifier"]
-        }
-      }
-    ],
     "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1",
     "castTime": 0,
@@ -369,6 +353,12 @@
                 ]
               }
             }
+          },
+          {
+            "action": 8,
+            "key": "SecondTrackSlashCrisscross",
+            "description": { "kind": "skillShortName", "skillId": "CrisscrossSecondTrackSlash2" },
+            "only": ["CrisscrossSecondTrackSlash2"]
           }
         ]
       }
@@ -422,9 +412,11 @@
     "skillBreakdownCategory": "Crisscross - Second Track"
   },
   "CrisscrossSecondTrackSlash2": {
+    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Crisscross - Second Track Slash",
-    "castTime": 0.68347914,
+    "castTime": 1.4391666666666667,
     "editableCastTime": true,
+    "requiresInterrupt": true,
     "action": [
       {
         "type": "addResource",
@@ -439,7 +431,8 @@
         "attrCoef": 0.3256009812,
         "phyBonus": 0,
         "attrBonus": 0,
-        "time": 0.22504647000000003
+        "time": 0.22504647000000003,
+        "interrupt": { "route": { "legacySkillId": "CrisscrossSecondTrackSlash1" } }
       },
       { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.22504647000000003 },
       {
@@ -478,15 +471,15 @@
       "StrategicSword",
       "Charged",
       "CrisscrossingSwords",
-      "SubAction",
       "CrisscrossSecondTrackSlash2"
     ],
     "martialArt": "strategicSword",
-    "weapon": "Sword"
+    "weapon": "Sword",
+    "skillBreakdownCategory": "Crisscross - Second Track"
   },
   "SecondTrackSlash1Release": {
     "name": "Second Track Slash Stage 1 Release",
-    "castTime": 0.947,
+    "castTime": 2.013,
     "editableCastTime": true,
     "action": [
       {
@@ -525,10 +518,20 @@
         "time": 0.8311389539999998,
         "interrupt": {
           "description": { "kind": "hit", "count": 4 },
-          "route": { "legacySkillId": "SecondTrackSlash1ReleaseCancel" }
+          "route": { "legacySkillId": "SecondTrackSlash1ReleaseCancel", "actions": [0, 1, 2, 3, 4, 5, 6, 7] }
         }
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.8311389539999998 }
+      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.8311389539999998 },
+      { "type": "interrupt", "time": 0.947 },
+      {
+        "type": "damage",
+        "phyCoef": 1.477388,
+        "attrCoef": 1.477388,
+        "phyBonus": 409.2,
+        "attrBonus": 222.75,
+        "time": 1.801788396
+      },
+      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 1.801788396 }
     ],
     "modifier": [],
     "tags": [

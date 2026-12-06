@@ -2,7 +2,7 @@
   "GoldenBodyCancel": {
     "interruptPriority": { "sourceSkillId": 2300063, "priority": 2 },
     "name": "Golden Body",
-    "castTime": 0.5,
+    "castTime": 0.65,
     "cooldown": 20,
     "cooldownGroup": "GoldenBody",
     "action": [
@@ -26,7 +26,7 @@
         "event": { "action": 3 },
         "atEnd": [4],
         "allow": ["LeapingToadFull"],
-        "description": { "kind": "hit", "count": 1 },
+        "description": { "kind": "interrupt" },
         "route": {
           "legacySkillId": "SoaringSpin1",
           "actions": [
@@ -457,11 +457,11 @@
     "ignorePing": true,
     "skillBreakdownCategory": "Drunken Poet"
   },
-  "DragonsBreath2": {
+  "DragonsBreath": {
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath",
     "shortName": "Breath",
-    "castTime": 2.7276895800000003,
+    "castTime": 2.5,
     "cooldown": 6,
     "cooldownGroup": "DragonBreath",
     "action": [
@@ -487,14 +487,6 @@
           "description": { "kind": "hit", "count": 1 },
           "route": {
             "legacySkillId": "DragonsBreath1",
-            "fields": {
-              "modifier": [
-                {
-                  "requirement": [{ "target": "self", "value": "Intoxicated" }],
-                  "effect": { "castTimeModifier": -0.6664461963636364 }
-                }
-              ]
-            },
             "actions": [
               0,
               1,
@@ -530,7 +522,12 @@
         "phyBonus": 225.0962,
         "attrBonus": 0,
         "time": 2.7276895800000003,
-        "attrCoef": 1.36112935
+        "attrCoef": 1.36112935,
+        "interrupt": {
+          "allow": ["DrunkenPoet"],
+          "description": { "kind": "hit", "count": 2 },
+          "route": { "legacySkillId": "DragonsBreath2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+        }
       },
       {
         "type": "damage",
@@ -557,9 +554,10 @@
         "effect": {
           "castTimeModifier": {
             "function": "segment",
+            "mode": "UpperBoundInclusive",
             "param1": "actionTime",
-            "param2": [1.2729253500000002],
-            "param3": [-0.6664461963636364, -1.0300926363636367]
+            "param2": [1.27292535, 2.5],
+            "param3": [-0.6664461963636364, -0.22, -1.0300926363636367]
           }
         }
       }
@@ -567,11 +565,11 @@
     "tags": ["DirectDamage", "Mystic", "SingleTargetMystic", "DragonsBreath"],
     "ignorePing": true
   },
-  "DragonsBreathSmolder2": {
+  "DragonsBreathSmolder": {
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder",
     "shortName": "Smolder",
-    "castTime": 2.7276895800000003,
+    "castTime": 2.5,
     "cooldown": 12,
     "cooldownGroup": "DragonBreathSmolder",
     "action": [
@@ -596,14 +594,6 @@
           "description": { "kind": "hit", "count": 1 },
           "route": {
             "legacySkillId": "DragonsBreathSmolder1",
-            "fields": {
-              "modifier": [
-                {
-                  "requirement": [{ "target": "self", "value": "Intoxicated" }],
-                  "effect": { "castTimeModifier": -0.6664461963636364 }
-                }
-              ]
-            },
             "actions": [
               0,
               1,
@@ -639,7 +629,12 @@
         "phyBonus": 214.20396226404,
         "attrBonus": 0,
         "time": 2.7276895800000003,
-        "attrCoef": 1.284130518867
+        "attrCoef": 1.284130518867,
+        "interrupt": {
+          "allow": ["DrunkenPoet", "WorldToSword", "EndOfGale"],
+          "description": { "kind": "hit", "count": 2 },
+          "route": { "legacySkillId": "DragonsBreathSmolder2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+        }
       },
       {
         "type": "damage",
@@ -666,9 +661,10 @@
         "effect": {
           "castTimeModifier": {
             "function": "segment",
+            "mode": "UpperBoundInclusive",
             "param1": "actionTime",
-            "param2": [1.2729253500000002],
-            "param3": [-0.6664461963636364, -1.0300926363636367]
+            "param2": [1.27292535, 2.5],
+            "param3": [-0.6664461963636364, -0.22, -1.0300926363636367]
           }
         }
       }
@@ -1568,7 +1564,11 @@
           }
         ]
       },
-      { "value": "DrunkenPoet1", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
+      {
+        "value": "DrunkenPoet1",
+        "requirement": [{ "target": "self", "value": "Intoxicated" }],
+        "interrupts": [{ "action": 2, "description": { "kind": "hit", "count": 1 }, "atEnd": [10] }]
+      },
       { "value": "DrunkenPoet2", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet3", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet4", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
@@ -1580,7 +1580,7 @@
     "interruptRoutes": [
       {
         "event": { "segment": 1, "action": 6, "fromSegment": 1 },
-        "description": { "kind": "hit", "count": 1 },
+        "description": { "kind": "recovery" },
         "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet1Hit",

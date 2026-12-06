@@ -7,11 +7,11 @@ import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 describe("Umbra preset endings", () => {
   it.each([
-    ["dummy-1-min-37-bb-dh", 37, "SecondTrackSlash2Casts1Hit", 5],
-    ["dummy-1-min-38-bb", 39, "InnerTrackSlash", 5],
+    ["dummy-1-min-37-bb-dh", 37, "CrisscrossSecondTrackSlash1", 1, "Deflect"],
+    ["dummy-1-min-38-bb", 39, "InnerTrackSlash", 5, undefined],
   ] as const)(
     "continues %s through its final in-battle hits",
-    async (rotationId, burstCount, finalSkill, finalHits) => {
+    async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
       const entry = (await loadDpsSnapshotFixtures()).find(entry => entry.id === `bellstrikeUmbra/${rotationId}`)!
       const bundle = buildPresetRotationBundle(
         { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },
@@ -25,7 +25,8 @@ describe("Umbra preset endings", () => {
         expect(tail[i].startTime - previousEnd).toBeGreaterThanOrEqual(-1e-10)
         expect(tail[i].startTime - previousEnd).toBeLessThanOrEqual(0.04 + 1e-10)
       }
-      const last = tail.at(-1)!
+      expect(tail.at(-1)?.step.skill).toBe(cancelSkill ?? finalSkill)
+      const last = tail.at(cancelSkill ? -2 : -1)!
       expect(last.step.skill).toBe(finalSkill)
       const hits = last.actions.flatMap((action, index) =>
         action.type === "damage" && (result.actionBreakdowns[`${last.id}:${index}`]?.total ?? 0) > 0
@@ -49,8 +50,11 @@ describe("Umbra preset endings", () => {
     const dragon = casts.find(row => row.step.skill === "DragonHeadTide")!
     const hitIndex = dragon.actions.findIndex(action => action.type === "damage")
     expect(dragon.actionStates[hitIndex].debuffs.has("Exhausted")).toBe(true)
-    const last = casts.at(-1)!
-    expect(last.startTime + last.effectiveCastTime).toBeLessThan(result.anchorTime + result.duration)
+    const [lastChargeHit, deflect] = casts.slice(-2)
+    const battleEnd = result.anchorTime + result.duration
+    expect(lastChargeHit.startTime + lastChargeHit.effectiveCastTime).toBeLessThan(battleEnd)
+    expect(deflect.step.skill).toBe("Deflect")
+    expect(deflect.startTime).toBeLessThan(battleEnd)
     const short = casts.filter(row => row.step.skill === "SoberSorrow5Hits")
     expect(short).toHaveLength(2)
     expect(short.every(row => row.debuffs.get("UmbraBleeding")?.stack === 5)).toBe(true)

@@ -18,7 +18,7 @@ describe("Umbra skill ID migration", () => {
       { skill: "InnerBalanceStrikeIII1", interruptAt: 1.063 },
       { skill: "CrisscrossInnerBalanceStrikeIII", interruptAt: 0.224 },
       { event: "Delay", duration: expect.closeTo(0.713, 9) },
-      { skill: "CrisscrossSecondTrackSlash1" },
+      { skill: "CrisscrossSecondTrackSlash2", interruptAt: "CrisscrossSecondTrackSlash1" },
     ])
     expect(migrated.start).toEqual({ step: 0, action: 1 })
     expect(migrateRotation(migrated)).toEqual(migrated)

@@ -10,15 +10,16 @@ const mysticDebuffs = asEffectDefinitions(mysticDebuffsJson)
 import mysticJson from "@gamedata/skill/mystic.json"
 const mystic = asSkillRecords(mysticJson)
 import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { rotationInterrupts } from "@/skillInterrupts"
 
-function castWithFollowup(skill: string, intoxicated = false) {
+function castWithFollowup(skill: string, intoxicated = false, interruptAt?: string) {
   const input: TimelineBuildInput = {
     rotation: {
       name: "Mystic timing",
       ping: 40,
       infiniteVitality: true,
       steps: [
-        { type: "skill", skill },
+        { type: "skill", skill, interruptAt },
         { type: "skill", skill: "Followup" },
       ],
     },
@@ -86,5 +87,18 @@ describe("Mystic cast timing with ping", () => {
     })
     expect(next.buffs.get("Turnaround")?.appliedAt).toBeCloseTo(cast.startTime + duration, 10)
     expect(next.buffs.has("Intoxicated")).toBe(true)
+  })
+
+  it.each(["DragonsBreath", "DragonsBreathSmolder"])("%s compares Hit 2 with the active recovery gate", skill => {
+    const interruptAt = `${skill}2`
+    const steps = [{ type: "skill", skill, interruptAt }] as const
+    const regular = castWithFollowup(skill, false, interruptAt).cast
+    const intoxicated = castWithFollowup(skill, true, interruptAt).cast
+    expect(regular.defaultInterruptTime).toBeCloseTo(2.5, 9)
+    expect(intoxicated.defaultInterruptTime).toBeCloseTo(2.28, 9)
+    expect(rotationInterrupts(steps, mystic, undefined, [regular]).invalidSteps.size).toBe(0)
+    expect(rotationInterrupts(steps, mystic, undefined, [intoxicated]).invalidSteps).toEqual(new Set([0]))
+    expect(castWithFollowup(skill).cast.effectiveCastTime).toBeCloseTo(2.72768958, 9)
+    expect(castWithFollowup(skill, true).cast.effectiveCastTime).toBeCloseTo(2.28, 9)
   })
 })

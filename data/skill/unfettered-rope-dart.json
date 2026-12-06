@@ -266,7 +266,6 @@
         "time": 0.796,
         "interrupt": {
           "description": { "kind": "hit", "count": 4 },
-          "completesCast": true,
           "route": {
             "legacySkillId": "PiercingDart4Hits",
             "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]

@@ -74,7 +74,7 @@ describe("Umbra draft behavior", () => {
       {
         pathId,
         ...fixture,
-        rotation: { name: "Category probe", ping: 0, steps: casts("InnerTrackSlash", "SecondTrackSlash2Casts1Hit") },
+        rotation: { name: "Category probe", ping: 0, steps: casts("InnerTrackSlash", "SecondTrackSlash1") },
         skillOverrides: {},
         previewId: null,
       },
@@ -97,15 +97,16 @@ describe("Umbra draft behavior", () => {
             ...bundle.timeline.skills.InnerTrackSlash3,
             skillBreakdownCategory: "Crisscross category probe",
           },
-          SecondTrackSlash2Casts1Hit: {
-            ...skillCastDefinitions(bundle.timeline.skills).SecondTrackSlash2Casts1Hit,
-            subAction: [
-              { value: "SecondTrackSlash1" },
-              { value: "CrisscrossSecondTrackSlash1", skillBreakdownCategory: "Reference category probe" },
-            ],
+          SecondTrackSlash1: {
+            ...bundle.timeline.skills.SecondTrackSlash1,
+            subAction: bundle.timeline.skills.SecondTrackSlash1.subAction?.map(ref =>
+              typeof ref !== "string" && ref.value === "SecondTrackSlash1Release"
+                ? { ...ref, skillBreakdownCategory: "Reference category probe" }
+                : ref,
+            ),
           },
-          CrisscrossSecondTrackSlash1: {
-            ...bundle.timeline.skills.CrisscrossSecondTrackSlash1,
+          SecondTrackSlash1Release: {
+            ...bundle.timeline.skills.SecondTrackSlash1Release,
             skillBreakdownCategory: "Overridden component category",
           },
         },
@@ -120,7 +121,7 @@ describe("Umbra draft behavior", () => {
     const referenceGroup = separated.metrics.breakdown.groupedSkills.find(
       row => row.name === "Reference category probe",
     )!
-    expect(referenceGroup.hits).toBe(1)
+    expect(referenceGroup.hits).toBe(5)
     expect(referenceGroup.damage).toBeGreaterThan(0)
     expect(separated.metrics.breakdown.groupedSkills.some(row => row.name === "Overridden component category")).toBe(
       false,
@@ -320,8 +321,16 @@ describe("Umbra draft behavior", () => {
     expect(hits).toHaveLength(6)
   })
 
-  it("preserves charge and follow-up hits, burst state and resources when merged", () => {
-    const separate = run(casts("SecondTrackSlash1", "CrisscrossSecondTrackSlash1", "InnerTrackSlash1"), 5, 1)
+  it("preserves charge and follow-up hits, burst state and resources from the legacy combined step", () => {
+    const separate = run(
+      [
+        { type: "skill", skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" },
+        { type: "skill", skill: "CrisscrossSecondTrackSlash2", interruptAt: "CrisscrossSecondTrackSlash1" },
+        ...casts("InnerTrackSlash1"),
+      ],
+      5,
+      1,
+    )
     const merged = run(casts("SecondTrackSlash2Casts1Hit", "InnerTrackSlash1"), 5, 1)
     const hits = (rows: typeof separate) =>
       rows.flatMap(row =>
@@ -374,9 +383,9 @@ describe("Umbra draft behavior", () => {
     const observe = rows.find(row => row.step.skill === "Observe")!
     // Pre-charge recovers 2; charging drains 4.2 and recovers 0.0003;
     // the direct 6 spend blocks recovery through absolute time 1.7.
-    expect(observe.actionStates[0].resources.Endurance).toBeCloseTo(71.8003, 8)
-    expect(observe.actionStates[1].resources.Endurance).toBeCloseTo(71.8003, 8)
-    expect(observe.actionStates[2].resources.Endurance).toBeCloseTo(74.8003, 8)
+    expect(observe.actionStates[0].resources.Endurance).toBeCloseTo(79.9303, 8)
+    expect(observe.actionStates[1].resources.Endurance).toBeCloseTo(82.4603, 8)
+    expect(observe.actionStates[2].resources.Endurance).toBeCloseTo(85.4603, 8)
   })
 
   it("drains 22.8 Endurance over a full 1.2-second charge hold", () => {

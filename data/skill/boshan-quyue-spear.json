@@ -158,7 +158,8 @@
           { "target": "self", "value": "FuLiangYiYeT6" },
           { "target": "self", "value": "BoltFengRui" },
           { "operator": "not", "operand": [{ "target": "self", "value": "BoltMingGeSpent" }] }
-        ]
+        ],
+        "afterCast": true
       },
       {
         "type": "damage",

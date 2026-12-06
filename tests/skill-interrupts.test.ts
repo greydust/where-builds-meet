@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { allSkillDefinitions } from "@/application/gameData/skills"
 import { defaultRotationEntries, migrateRotation } from "@/application/rotationCatalog"
+import { rotationSkillAliases, rotationSkillAliasValue } from "@/application/rotationSkillAliases"
 import {
   buildRotationTimeline,
   expandedSkillInterruptOptions,
   type RotationRecord,
   type SkillRecord,
+  type TimelineBuildInput,
 } from "@/calculations/rotationTimeline"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 import { migrateSkillTiming, rotationInterrupts, skillInterruptPoints } from "@/skillInterrupts"
@@ -34,7 +36,11 @@ const skills: Record<string, SkillRecord> = {
   Late: { castTime: 0, action: [{ type: "damage", time: 0, phyCoef: 1 }] },
 }
 
-const timeline = (rotation: RotationRecord, definitions = skills) =>
+const timeline = (
+  rotation: RotationRecord,
+  definitions = skills,
+  setup: Partial<Pick<TimelineBuildInput, "innerWayConditions" | "initialBuffs">> = {},
+) =>
   buildRotationTimeline({
     rotation,
     skills: definitions,
@@ -45,9 +51,107 @@ const timeline = (rotation: RotationRecord, definitions = skills) =>
     innerWayConditions: [],
     weapons: [],
     dots: {},
+    ...setup,
   })
 
 describe("skill interrupts", () => {
+  it("uses the saved-step migration for timing, miss, and compound picker aliases", () => {
+    const aliases = rotationSkillAliases(allSkillDefinitions).byValue
+    const alias = (id: string) => aliases.get(rotationSkillAliasValue(id))
+    expect(alias("DrunkenPoet1Hit")?.first).toEqual({
+      type: "skill",
+      skill: "DrunkenPoet",
+      interruptAt: "DrunkenPoet1Hit",
+    })
+    expect(alias("EmeraldBarrierMiss")?.first).toEqual({ type: "skill", skill: "EmeraldBarrier", hitModifier: "miss" })
+    expect(alias("InnerBalanceStrikeIII2")).toMatchObject({
+      first: { skill: "InnerBalanceStrikeIII1", interruptAt: 1.063 },
+      remaining: [{ skill: "CrisscrossInnerBalanceStrikeIII", interruptAt: 0.224 }],
+    })
+  })
+
+  it("omits full-cast shortcuts while preserving distinct timing and saved Poet steps", () => {
+    const aliases = rotationSkillAliases(allSkillDefinitions)
+    expect(aliases.bySkill.get("InnerTrackSlash")?.map(({ id }) => id)).toEqual(["InnerTrackSlashCancel"])
+    expect(aliases.byValue.has(rotationSkillAliasValue("DrunkenPoet5HitsCancel"))).toBe(false)
+    expect(migrateSkillTiming({ type: "skill", skill: "DrunkenPoet5HitsCancel" }, allSkillDefinitions)).toEqual({
+      type: "skill",
+      skill: "DrunkenPoet",
+      interruptAt: "DrunkenPoet5HitsCancel",
+    })
+  })
+
+  it("keeps the normal and guaranteed five-hit Sober Sorrow routes at the same timestamp", () => {
+    const skill = allSkillDefinitions.SoberSorrow
+    const points = skillInterruptPoints(skill, "SoberSorrow", allSkillDefinitions)
+    const routes = points.filter(point => point.time === 1.3743002960000001).map(point => point.route?.legacySkillId)
+    expect(routes).toEqual(["SoberSorrow5Hits", "SoberSorrow5Hits10Combos"])
+  })
+
+  it.each(["SoberSorrow5Hits", "SoberSorrow5Hits10Combos"])("requires an interrupt after %s", interruptAt => {
+    const cast = { type: "skill", skill: "SoberSorrow", interruptAt } as const
+    expect(rotationInterrupts([cast], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(rotationInterrupts([cast, { type: "skill", skill: "Deflect" }], allSkillDefinitions).invalidSteps.size).toBe(
+      0,
+    )
+    expect(
+      rotationInterrupts([cast, { type: "skill", skill: "InnerBalanceStrikeIII1" }], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+  })
+
+  it("opens Second Track Slash's separate Crisscross cast only at the perfect input", () => {
+    const opener = { type: "skill", skill: "SecondTrackSlash1" } as const
+    const followUp = { type: "skill", skill: "CrisscrossSecondTrackSlash2" } as const
+    const timedOpener = { ...opener, interruptAt: "SecondTrackSlashCrisscross" }
+    expect(rotationInterrupts([opener, followUp], allSkillDefinitions).invalidSteps).toEqual(new Set([1]))
+    expect(rotationInterrupts([timedOpener, followUp], allSkillDefinitions).invalidSteps.size).toBe(0)
+    expect(
+      rotationInterrupts([timedOpener, { type: "skill", skill: "Deflect" }], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+    const [normal] = timeline({ name: "Normal charge", ping: 0, steps: [opener] }, allSkillDefinitions)
+    const [early, full] = timeline(
+      { name: "Crisscross charge", ping: 0, steps: [timedOpener, followUp] },
+      allSkillDefinitions,
+    )
+    const hits = (row: typeof normal) => row.actions.filter(action => action.type === "damage")
+    expect(hits(normal)).toHaveLength(5)
+    expect(hits(early)).toHaveLength(4)
+    expect(hits(full)).toHaveLength(2)
+    expect(normal.effectiveCastTime).toBeCloseTo(2.513, 8)
+    expect(full.startTime - early.startTime).toBeCloseTo(1.447, 8)
+    expect(full.effectiveCastTime).toBeCloseTo(1.4391666666666667, 8)
+  })
+
+  it("requires a legal interrupt at the first hit of Crisscross - Second Track Slash", () => {
+    const opener = { type: "skill", skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" } as const
+    const crisscross = { type: "skill", skill: "CrisscrossSecondTrackSlash2" } as const
+    const firstHit = { ...crisscross, interruptAt: "CrisscrossSecondTrackSlash1" }
+    const invalid = (...steps: RotationRecord["steps"]) => rotationInterrupts(steps, allSkillDefinitions).invalidSteps
+    expect(invalid(opener, crisscross)).toEqual(new Set())
+    expect(invalid(opener, firstHit)).toEqual(new Set([1]))
+    expect(invalid(opener, firstHit, { type: "skill", skill: "SecondTrackSlash1" })).toEqual(new Set([1]))
+    expect(invalid(opener, firstHit, { type: "skill", skill: "Deflect" })).toEqual(new Set())
+  })
+
+  it("migrates saved five-hit Second Track Slash entries and preserves their action anchor", () => {
+    const old = "SecondTrackSlash2Casts1Hit"
+    const savedSteps = [
+      { type: "skill", skill: old },
+      { type: "skill", skill: "SecondTrackSlash1", interruptAt: old },
+      { type: "skill", skill: "SecondTrackSlash1", interruptAt: 1.6720464700000002 },
+    ] as const
+    for (const step of savedSteps) {
+      const saved = { name: "Old five-hit cast", start: { step: 0, action: 10 }, steps: [step] }
+      const migrated = migrateRotation(saved)
+      expect(migrated.start).toEqual({ step: 1, action: 1 })
+      expect(migrated.steps).toMatchObject([
+        { skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" },
+        { skill: "CrisscrossSecondTrackSlash2", interruptAt: "CrisscrossSecondTrackSlash1" },
+      ])
+      expect(migrateRotation(migrated)).toEqual(migrated)
+    }
+  })
+
   it("accepts the interrupt follow-ups in every bundled rotation", () => {
     const invalid = defaultRotationEntries.filter(
       entry => rotationInterrupts(entry.rotation.steps, allSkillDefinitions, entry.martialArts[0]).invalidSteps.size,
@@ -57,10 +161,53 @@ describe("skill interrupts", () => {
 
   it("allows Defense at Stonebreaker Cleave's hit with its native priority", () => {
     const defend = { type: "skill", skill: "Defense" } as const
-    const cleave = { type: "skill", skill: "StonebreakerCleave", interruptAt: 0.5 } as const
     const strike = { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt: 0.48 } as const
-    expect(rotationInterrupts([cleave, defend], allSkillDefinitions).invalidSteps.size).toBe(0)
+    for (const interruptAt of ["StonebreakerCleave1", "StonebreakerCleave"]) {
+      const cleave = { type: "skill", skill: "StonebreakerCleaveFull", interruptAt } as const
+      expect(rotationInterrupts([cleave, defend], allSkillDefinitions).invalidSteps.size).toBe(0)
+    }
     expect(rotationInterrupts([strike, defend], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+  })
+
+  it("preserves explicit earlier timings from before the full-cast split", () => {
+    const stones = { type: "skill", skill: "StonebreakerCleave", interruptAt: "StonebreakerCleave1" } as const
+    const breath = { type: "skill", skill: "DragonsBreath2", interruptAt: "DragonsBreath1" } as const
+    expect(migrateSkillTiming(stones, allSkillDefinitions)).toEqual({ ...stones, skill: "StonebreakerCleaveFull" })
+    expect(migrateSkillTiming(breath, allSkillDefinitions)).toEqual({ ...breath, skill: "DragonsBreath" })
+    const [row] = timeline({ name: "Saved Stonebreaker", ping: 0, steps: [stones] }, allSkillDefinitions)
+    expect(row.effectiveCastTime).toBeCloseTo(0.5, 9)
+  })
+
+  it("preserves the third Emerald Dewtouch heal when cutting to Deflect", () => {
+    const skill = "EmeraldDewtouch3"
+    const saved = { type: "skill", skill: "EmeraldDewtouch3Cancel" } as const
+    const short = migrateSkillTiming(saved, allSkillDefinitions)
+    const full = { type: "skill", skill } as const
+    expect(short).toEqual({ ...full, interruptAt: saved.skill })
+    expect(rotationInterrupts([short], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(
+      rotationInterrupts([short, { type: "skill", skill: "Deflect" }], allSkillDefinitions).invalidSteps.size,
+    ).toBe(0)
+    expect(
+      timeline({ name: "Full heal", ping: 0, steps: [full] }, allSkillDefinitions)[0].effectiveCastTime,
+    ).toBeCloseTo(0.7692307692307692, 9)
+    const [cancel] = timeline({ name: "Short heal", ping: 0, steps: [short] }, allSkillDefinitions)
+    expect(cancel.actions.filter(action => action.type === "heal").map(action => action.time)).toEqual([0.3375])
+    expect(cancel.effectiveCastTime).toBe(0.3375)
+  })
+
+  it("keeps Bladebound Thread's opening hit when Deflect cancels the boss continuation", () => {
+    const full = { type: "skill", skill: "BladeboundThread" } as const
+    const first = migrateSkillTiming({ type: "skill", skill: "BladeboundThreadCancel" }, allSkillDefinitions)
+    const deflect = { type: "skill", skill: "Deflect" } as const
+    expect(rotationInterrupts([first], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(rotationInterrupts([first, deflect], allSkillDefinitions).invalidSteps.size).toBe(0)
+    const [fullCast] = timeline({ name: "Bladebound", ping: 0, steps: [full] }, allSkillDefinitions)
+    const [shortCast] = timeline({ name: "Bladebound cancel", ping: 0, steps: [first, deflect] }, allSkillDefinitions)
+    expect(fullCast.effectiveCastTime).toBeCloseTo(1.144444444, 9)
+    expect(fullCast.actions.filter(action => action.type === "damage")).toHaveLength(3)
+    expect(shortCast.effectiveCastTime).toBeCloseTo(0.385, 9)
+    expect(shortCast.actions.filter(action => action.type === "damage")).toHaveLength(1)
   })
 
   it("only opens the Crisscross recast at Inner Balance Strike III's perfect input", () => {
@@ -88,6 +235,69 @@ describe("skill interrupts", () => {
     expect(option.elapsed).toBeCloseTo(0.7779487, 7)
     expect(cast.effectiveCastTime).toBeCloseTo(1.0066667, 7)
     expect(cast.actions.filter(action => action.type === "damage")).toHaveLength(1)
+  })
+
+  it("offers all three Vagrant Sword wave timings and respects the active release", () => {
+    const skill = "VagrantSword2"
+    const options = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    expect(options.map(({ description }) => description)).toEqual([1, 2, 3].map(count => ({ kind: "hit", count })))
+    expect(options[0].key).toBe("segment:2:1")
+    for (const [index, option] of options.entries()) {
+      const rotation: RotationRecord = {
+        name: "Vagrant Sword wave",
+        ping: 0,
+        steps: [{ type: "skill", skill, interruptAt: option.key }],
+      }
+      const [threeWaves] = timeline(rotation, allSkillDefinitions, {
+        innerWayConditions: ["SwordMorphT0"],
+        initialBuffs: [{ name: "Shield", stack: 1, appliedAt: 0 }],
+      })
+      const [singleWave] = timeline(rotation, allSkillDefinitions)
+      const hits = (row: typeof singleWave) => row.actions.filter(action => action.type === "damage")
+      expect(hits(threeWaves)).toHaveLength(index + 1)
+      expect(threeWaves.effectiveCastTime).toBeCloseTo([1.501, 1.667, 2.155][index], 9)
+      expect(threeWaves.effectiveCastTime).toBeCloseTo(option.elapsed, 9)
+      expect(hits(singleWave)).toHaveLength(1)
+      expect(singleWave.effectiveCastTime).toBeCloseTo(1.602307692, 9)
+      expect(rotationInterrupts(rotation.steps, allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    }
+  })
+
+  it("preserves Daunting Strike's saved first-hit cancel and admits the Vagrant Sword follow-up", () => {
+    const skill = "DauntingStrike"
+    const old = { type: "skill", skill: "DauntingStrikeCancel" } as const
+    const short = migrateSkillTiming(old, allSkillDefinitions)
+    const full = { type: "skill", skill } as const
+    const [option] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    expect(short).toEqual({ ...full, interruptAt: option.key })
+    expect(option).toMatchObject({ elapsed: 0.293, description: { kind: "hit", count: 1 } })
+    expect(rotationInterrupts([short], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(
+      rotationInterrupts([short, { type: "skill", skill: "VagrantSword2" }], allSkillDefinitions).invalidSteps.size,
+    ).toBe(0)
+    expect(
+      rotationInterrupts([short, { type: "skill", skill: "ShadowStep" }], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+    const [cast] = timeline({ name: "Daunting Strike Full cast", ping: 0, steps: [full] }, allSkillDefinitions)
+    expect(cast.effectiveCastTime).toBeCloseTo(0.9117647058823529, 9)
+    expect(cast.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.293])
+  })
+
+  it("keeps Shadow Step's old cancel timing and exposes its normal recovery as Full cast", () => {
+    const full = { type: "skill", skill: "ShadowStep" } as const
+    const saved = { type: "skill", skill: "ShadowStepCancel" } as const
+    const short = migrateSkillTiming(saved, allSkillDefinitions)
+    expect(short).toEqual({ ...full, interruptAt: saved.skill })
+    expect(rotationInterrupts([short], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(
+      rotationInterrupts([short, { type: "skill", skill: "Deflect" }], allSkillDefinitions).invalidSteps.size,
+    ).toBe(0)
+    const [fullCast] = timeline({ name: "Shadow Step", ping: 0, steps: [full] }, allSkillDefinitions)
+    const [shortCast] = timeline({ name: "Shadow Step [Cancel]", ping: 0, steps: [short] }, allSkillDefinitions)
+    expect(fullCast.effectiveCastTime).toBeCloseTo(0.737, 9)
+    expect(shortCast.effectiveCastTime).toBeCloseTo(0.287, 9)
+    expect(fullCast.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.287])
+    expect(shortCast.actions).toEqual(fullCast.actions)
   })
 
   it("restricts early follow-ups to the interrupted weapon, Mystic and General skills", () => {
@@ -206,6 +416,15 @@ describe("skill interrupts", () => {
     )
     expect(cast.effectiveCastTime).toBe(1.975)
     expect(cast.actions.filter(action => action.type === "damage")).toHaveLength(14)
+  })
+
+  it("distinguishes Soaring Spin's first-hit timing from the existing one-hit cancel alias", () => {
+    const skill = "SoaringSpin2"
+    const [hit, gate] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    expect(hit).toMatchObject({ elapsed: expect.closeTo(0.794697005, 9), description: { kind: "hit", count: 1 } })
+    expect(gate).toMatchObject({ elapsed: expect.closeTo(1.181818182, 9), description: { kind: "interrupt" } })
+    const alias = rotationSkillAliases(allSkillDefinitions).byValue.get(rotationSkillAliasValue("SoaringSpin1"))
+    expect(alias?.first).toEqual({ type: "skill", skill, interruptAt: gate.key })
   })
 
   it("uses Reveldrift's non-combat marker to open the Realmplay recast", () => {

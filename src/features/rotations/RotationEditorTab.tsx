@@ -71,6 +71,12 @@ import {
   rotationAvailableForWeapons,
   rotationRecordForEntry,
 } from "@/application/rotationCatalog"
+import {
+  rotationSkillAliasLabel,
+  rotationSkillAliasName,
+  rotationSkillAliases,
+  rotationSkillAliasValue,
+} from "@/application/rotationSkillAliases"
 import { calculationFingerprint, rotationBundleFingerprint } from "@/calculations/calculationFingerprint"
 import {
   bossDefinitionFor,
@@ -161,10 +167,14 @@ function interruptDescriptionText(description: SkillInterruptDescription) {
         skillFieldText(description.skillId, skill, "shortName") || skillFieldText(description.skillId, skill, "name")
       )
     }
+    case "alias":
+      return rotationSkillAliasName(description.skillId)
     case "startup":
       return t("ui.app.interruptStartup")
     case "recovery":
       return t("ui.app.interruptRecovery")
+    case "interrupt":
+      return t("ui.app.interruptTiming")
     case "summon":
       return t("ui.app.interruptSummon")
   }
@@ -221,6 +231,40 @@ function rotationUsesEndurance(timeline: readonly TimelineRow[]): boolean {
           ["consumeResource", "addResource", "setResource"].includes(action.type),
       ),
   )
+}
+
+function useRotationInterruptChecks(...args: Parameters<typeof rotationInterrupts>) {
+  const [steps, skills, weapon, timeline] = args
+  return useMemo(() => rotationInterrupts(steps, skills, weapon, timeline), [steps, skills, weapon, timeline])
+}
+
+function useRotationInterruptPickerGroups(
+  skills: Parameters<typeof rotationInterrupts>[1],
+  before: ReadonlyMap<number, InterruptContext>,
+  rotationSkillIds: readonly string[],
+  skillAliases: ReturnType<typeof rotationSkillAliases>,
+  skillPickerGroups: SkillPickerGroup[],
+) {
+  return useMemo(() => {
+    const pickerGroupsFor = (interrupt?: InterruptContext) => {
+      const unavailable = new Set(rotationSkillIds.filter(id => !canFollowInterrupt(interrupt, id, skills[id])))
+      if (!unavailable.size) return skillPickerGroups
+      const isUnavailable = (value: string) => unavailable.has(skillAliases.byValue.get(value)?.first.skill ?? value)
+      const disabledOptions = skillPickerGroups
+        .flatMap(group => group.options)
+        .filter(option => isUnavailable(option.value))
+        .map(option => ({ value: option.value, label: option.label, disabled: true }))
+      const groups = skillPickerGroups.map(group => ({
+        label: group.label,
+        options: group.options.filter(option => !isUnavailable(option.value)),
+      }))
+      return [...groups, { label: t("ui.app.unavailable"), options: disabledOptions }]
+    }
+    return {
+      defaultPickerGroups: pickerGroupsFor(),
+      interruptPickerGroups: new Map(Array.from(before, ([index, interrupt]) => [index, pickerGroupsFor(interrupt)])),
+    }
+  }, [skills, before, rotationSkillIds, skillAliases, skillPickerGroups])
 }
 
 export function RotationEditorTab({
@@ -281,6 +325,10 @@ export function RotationEditorTab({
       ),
     [preview, skillOverrides],
   )
+  const skillAliases = useMemo(
+    () => rotationSkillAliases(calculationDefinitions.skills),
+    [calculationDefinitions.skills],
+  )
   const interruptOptionsBySkill = useMemo(() => {
     const skills = calculationDefinitions.skills
     const optionsBySkill = new Map<string, ReturnType<typeof expandedSkillInterruptOptions>>()
@@ -317,11 +365,6 @@ export function RotationEditorTab({
   const [editingRotationId, setEditingRotationId] = useState(initialState.activeId)
   const rotationNameInputRef = useRef<HTMLInputElement>(null)
   const [rotation, setRotation] = useState<RotationRecord>(() => migrateRotation(initialState.rotation))
-  const interrupts = useMemo(
-    () => rotationInterrupts(rotation.steps, calculationDefinitions.skills, settings.weapons[0]),
-    [rotation.steps, calculationDefinitions.skills, settings.weapons],
-  )
-  const invalidInterrupt = interrupts.invalidSteps.size > 0
   const [editorStepReplacements] = useState(() => new WeakMap<RotationStep, RotationStep>())
   const [startAnchor, setStartAnchor] = useState<{ rowId: string; actionIndex?: number }>(initialState.startAnchor)
   const [expandedSkillRows, setExpandedSkillRows] = useState<Set<string>>(() => new Set())
@@ -502,9 +545,11 @@ export function RotationEditorTab({
     if (rotationLocked) return
     if (isAutomaticDelay(rotation.steps[index])) return
     const precedingInterrupt = interrupts.before.get(index)
+    const alias = skillAliases.byValue.get(value)
+    const skillId = alias?.first.skill ?? value
     if (
       !value.startsWith("__event:") &&
-      !canFollowInterrupt(precedingInterrupt, value, calculationDefinitions.skills[value])
+      !canFollowInterrupt(precedingInterrupt, skillId, calculationDefinitions.skills[skillId])
     )
       return
     if (
@@ -633,7 +678,7 @@ export function RotationEditorTab({
           case "__event:MartialArt":
             return { type: "event", event: "MartialArt", before: { action: "start" }, martialArt: settings.weapons[0] }
           default:
-            return createEditorSkillStep(value)
+            return { ...createEditorSkillStep(skillId), ...alias?.first }
         }
       }) as RotationStep[]
       const hasOrderedStep = steps.some(
@@ -658,7 +703,19 @@ export function RotationEditorTab({
       ].includes(value)
       if (attached && !steps.slice(index + 1).some(step => step.type === "skill"))
         steps.push(createEditorSkillStep(rotationSkillIds[0]))
-      const start = normalizeStartAction(normalizeRotationStart(current.start, steps), steps)
+      const additional = alias?.remaining.length ?? 0
+      if (alias && additional)
+        steps.splice(
+          index + 1,
+          0,
+          ...alias.remaining.map(step => Object.assign(createEditorSkillStep(step.skill), step)),
+        )
+      const previousStart = current.start
+      const shiftedStart =
+        previousStart && previousStart.step > index
+          ? { ...previousStart, step: previousStart.step + additional }
+          : previousStart
+      const start = normalizeStartAction(normalizeRotationStart(shiftedStart, steps), steps)
       return { ...current, steps, ...(start ? { start } : current.start ? { start: undefined } : {}) }
     })()
     if (nextRotation !== current) {
@@ -1241,6 +1298,13 @@ export function RotationEditorTab({
   const editorTimelineReady = Boolean(
     editorTimelineState && sameEditorRevision(editorTimelineState.revision, editorRevision),
   )
+  const interrupts = useRotationInterruptChecks(
+    rotation.steps,
+    calculationDefinitions.skills,
+    settings.weapons[0],
+    editorTimelineReady ? editorTimelineState?.timeline : undefined,
+  )
+  const invalidInterrupt = interrupts.invalidSteps.size > 0
   const {
     timeline,
     anchorTime,
@@ -1828,10 +1892,13 @@ export function RotationEditorTab({
     return [
       ...rotationSkillGroups.map(group => ({
         label: skillCategoryLabel(group.category),
-        options: group.skillIds.map(id => ({
-          value: id,
-          label: skillDisplayName(calculationDefinitions.skills[id], id),
-        })),
+        options: group.skillIds.flatMap(id => [
+          { value: id, label: skillDisplayName(calculationDefinitions.skills[id], id) },
+          ...(skillAliases.bySkill.get(id) ?? []).map(alias => ({
+            value: rotationSkillAliasValue(alias.id),
+            label: rotationSkillAliasLabel(alias.id),
+          })),
+        ]),
       })),
       {
         label: t("ui.app.events"),
@@ -1842,30 +1909,14 @@ export function RotationEditorTab({
         options: rotationActionOptionIds.map(id => ({ value: id, label: rotationEventDisplayName(id.slice(8)) })),
       },
     ]
-  }, [rotationSkillGroups, calculationDefinitions.skills, exportLocale])
-  const { defaultPickerGroups, interruptPickerGroups } = useMemo(() => {
-    const pickerGroupsFor = (interrupt?: InterruptContext) => {
-      const unavailable = new Set(
-        rotationSkillIds.filter(id => !canFollowInterrupt(interrupt, id, calculationDefinitions.skills[id])),
-      )
-      if (!unavailable.size) return skillPickerGroups
-      const disabledOptions = skillPickerGroups
-        .flatMap(group => group.options)
-        .filter(option => unavailable.has(option.value))
-        .map(option => ({ value: option.value, label: option.label, disabled: true }))
-      const groups = skillPickerGroups.map(group => ({
-        label: group.label,
-        options: group.options.filter(option => !unavailable.has(option.value)),
-      }))
-      return [...groups, { label: t("ui.app.unavailable"), options: disabledOptions }]
-    }
-    return {
-      defaultPickerGroups: pickerGroupsFor(),
-      interruptPickerGroups: new Map(
-        Array.from(interrupts.before, ([index, interrupt]) => [index, pickerGroupsFor(interrupt)]),
-      ),
-    }
-  }, [calculationDefinitions.skills, interrupts.before, rotationSkillIds, skillPickerGroups])
+  }, [rotationSkillGroups, calculationDefinitions.skills, skillAliases, exportLocale])
+  const { defaultPickerGroups, interruptPickerGroups } = useRotationInterruptPickerGroups(
+    calculationDefinitions.skills,
+    interrupts.before,
+    rotationSkillIds,
+    skillAliases,
+    skillPickerGroups,
+  )
   const exportItems = useMemo(() => {
     // Rebuild localized names when the selected language changes.
     void exportLocale

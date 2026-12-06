@@ -131,6 +131,8 @@ export type SkillRecord = {
   hideFromRotationEditor?: boolean
   editableCastTime?: EditableCastTimeOptions | boolean
   castTime?: number | SwitchValue
+  /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
+  defaultInterruptTime?: number | SwitchValue
   interruptPriority?: { sourceSkillId: number; priority: number }
   /** This skill can be used only when the previous interrupt point explicitly admits it. */
   requiresInterrupt?: boolean
@@ -353,6 +355,7 @@ export type TimelineRow = {
   currentMartialArt?: WeaponId
   currentWeapon?: WeaponFamily
   effectiveCastTime: number
+  defaultInterruptTime?: number
   skill?: SkillRecord
   actions: EditableObject[]
   buffs: EffectState
@@ -758,6 +761,14 @@ function resolveSkillCastTime(skill: SkillRecord | undefined, state: Requirement
   return typeof resolved === "number" && Number.isFinite(resolved) ? resolved : 0
 }
 
+export function fullCastEnd(defaultTime: number, actions: readonly EditableObject[]) {
+  return actions.reduce((end, action) => {
+    if (action.afterCast || action.type === "inactive" || action.type === "interrupt") return end
+    const time = typeof action.time === "number" ? action.time : 0
+    return time > end + 1e-9 ? time : end
+  }, defaultTime)
+}
+
 function editableCastTimeOptions(skill: SkillRecord | undefined) {
   const input = skill?.editableCastTime
   return input && typeof input === "object" ? input : undefined
@@ -858,8 +869,8 @@ function expandSkill(
     if (currentSkillId === skillId) skill = root
     const fallbackSkill = reference?.fallback ? skills[reference.fallback] : undefined
     if (!skill && !fallbackSkill) return
-    const baseCastTime = resolveSkillCastTime(skill)
     const baseActions = Array.isArray(skill?.action) ? (skill.action as EditableObject[]) : []
+    const baseCastTime = fullCastEnd(resolveSkillCastTime(skill), baseActions)
     if (skill?.silent && (baseActions.length || skill.cooldown !== undefined || skill.attackResponse))
       throw new Error(`Silent skill ${currentSkillId} cannot define actions, cooldowns, or attack responses.`)
     const fallbackActions = Array.isArray(fallbackSkill?.action) ? (fallbackSkill.action as EditableObject[]) : []
@@ -1073,7 +1084,7 @@ export function expandedSkillInterruptOptions(skillId: string, skills: Record<st
     .map(point => {
       const elapsed =
         point.time +
-        (point.segment === undefined || point.alternativeSegments
+        (point.segment === undefined || (point.alternativeSegments?.length ?? 0) > 1
           ? 0
           : (segments[point.segment + 1]?.baseStartOffset ?? 0))
       const hits = actions.filter(
@@ -1386,7 +1397,7 @@ export function buildRotationTimeline(
     return left.length - right.length
   }
   const { eventDefinitions, dots, effectDefinitions, innerWayRules, setupEffects, weapons } = input
-  const { rotation, skills } = resolveSkillCastRoutes(input.rotation, input.skills)
+  const { rotation, skills, timingRoutes } = resolveSkillCastRoutes(input.rotation, input.skills)
   const staticResourceCostRules = [
     ...setupEffects,
     ...innerWayRules.map(rule => ({ ...rule.effect, requirement: rule.requirement })),
@@ -3276,6 +3287,12 @@ export function buildRotationTimeline(
       if (time === undefined) return interruptedAction(action, row.effectiveCastTime)
       return Object.assign({}, action, Number.isFinite(time) ? { time: adjust(time) } : {})
     })
+    if (row.kind === "rotation" && row.step.type === "skill") {
+      const recoveryTime = resolveActionTime(row.skill?.defaultInterruptTime ?? row.skill?.castTime, requirementState())
+      row.defaultInterruptTime = adjust(recoveryTime)
+      if (!interrupt && row.step.duration === undefined && !timingRoutes.has(row.step.skill ?? ""))
+        row.effectiveCastTime = fullCastEnd(Math.max(row.effectiveCastTime, row.defaultInterruptTime), row.actions)
+    }
     if (interrupt)
       events.remove(queued => queued.row === row && Boolean(row.actions[queued.actionIndex ?? -1]?.interrupted))
     events.mutate(queued => {
@@ -4087,7 +4104,8 @@ export function buildRotationTimeline(
               ),
             }
           : undefined
-      segment.baseCastTime = segmentInterrupt?.time ?? resolveSkillCastTime(selectedSkill, requirementState())
+      const baseCastTime = resolveSkillCastTime(selectedSkill, requirementState())
+      segment.baseCastTime = segmentInterrupt?.time ?? baseCastTime
       registerEnduranceRates(segment.skill, event.time, segment.baseCastTime)
       segment.localActionTimes = segment.actionIndexes.map((_, localIndex) => {
         const action = selectedActions[localIndex]
@@ -4159,7 +4177,15 @@ export function buildRotationTimeline(
           }
         })
       })
-      const adjustedCastTime = adjust(segment.baseCastTime)
+      let adjustedCastTime = adjust(segment.baseCastTime)
+      if (!segmentInterrupt && !timingRoutes.has(event.row.step.skill ?? "")) {
+        const recoveryTime = resolveActionTime(selectedSkill?.defaultInterruptTime, requirementState(), baseCastTime)
+        const actions = segment.actionIndexes.map(index => {
+          const action = event.row.actions[index]
+          return { ...action, time: Number(action.time) - segmentStartOffset }
+        })
+        adjustedCastTime = fullCastEnd(Math.max(adjustedCastTime, adjust(recoveryTime)), actions)
+      }
       const shift = adjustedCastTime - segment.effectiveCastTime
       segment.effectiveCastTime = adjustedCastTime
       shiftSkillSegments(event.row, (event.subActionIndex ?? -1) + 1, shift)

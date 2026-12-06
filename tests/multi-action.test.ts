@@ -1,3 +1,4 @@
+import phalanxbaneSkillsJson from "@gamedata/skill/phalanxbane-blade.json" with { type: "json" }
 import { describe, expect, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
@@ -10,7 +11,6 @@ import type {
   TrackedEffect,
 } from "@/calculations/rotationTimeline"
 
-import phalanxbaneSkillsJson from "../data/skill/phalanxbane-blade.json" with { type: "json" }
 import { isClose } from "./helpers/floatEquality"
 import { castStep } from "./helpers/rotationSteps"
 import { asSkillRecords } from "./helpers/shippedData"
@@ -303,6 +303,7 @@ describe("multi-action", () => {
             value: { operator: "first", operand: ["InnerPassion", "ChargeEnhancement"], resolveAt: "skillStart" },
             stack: 1,
             time: 1.01,
+            afterCast: true,
           },
         ],
         modifier: [],

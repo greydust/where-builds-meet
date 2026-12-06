@@ -37,7 +37,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 1.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "heal",
@@ -46,7 +47,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 2.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "heal",
@@ -55,7 +57,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 3.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "heal",
@@ -64,7 +67,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 4.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "heal",
@@ -73,7 +77,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 5.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "heal",
@@ -82,7 +87,8 @@
         "phyBonus": 600,
         "attrBonus": 327,
         "time": 6.9,
-        "silkbindCoef": 2.1705
+        "silkbindCoef": 2.1705,
+        "afterCast": true
       },
       {
         "type": "addResource",
@@ -274,11 +280,11 @@
     "martialArt": "panaceaFan",
     "weapon": "Fan"
   },
-  "EmeraldDewtouch3Cancel": {
+  "EmeraldDewtouch3": {
     "interruptPriority": { "sourceSkillId": 20301055, "priority": 2 },
     "name": "Emerald Dewtouch 3rd Hit",
     "shortName": "Fan H3",
-    "castTime": 0.3375,
+    "castTime": 0.7692307692307692,
     "action": [
       {
         "type": "heal",
@@ -287,7 +293,11 @@
         "phyBonus": 928,
         "attrBonus": 506,
         "time": 0.3375,
-        "silkbindCoef": 3.3512
+        "silkbindCoef": 3.3512,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 1 },
+          "route": { "legacySkillId": "EmeraldDewtouch3Cancel" }
+        }
       },
       { "type": "addResource", "value": "Dew", "amount": 12, "time": 0.3375 }
     ],

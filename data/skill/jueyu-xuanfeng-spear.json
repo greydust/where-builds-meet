@@ -121,7 +121,8 @@
           { "target": "self", "value": "FuLiangYiYeT6" },
           { "target": "self", "value": "BoltFengRui" },
           { "operator": "not", "operand": [{ "target": "self", "value": "BoltMingGeSpent" }] }
-        ]
+        ],
+        "afterCast": true
       },
       { "type": "damage", "phyCoef": 0.48, "phyBonus": 134, "attrCoef": 0.48, "attrBonus": 73, "time": 0.29135472375 },
       { "type": "apply", "target": "target", "value": "BoltQuanWei", "stack": 1, "time": 0.29135472375 }

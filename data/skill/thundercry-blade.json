@@ -56,11 +56,11 @@
     "martialArt": "thundercry",
     "weapon": "MoBlade"
   },
-  "StonebreakerCleave": {
+  "StonebreakerCleaveFull": {
     "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
     "name": "Stonebreaker Cleave",
     "shortName": "VC",
-    "castTime": 0.788,
+    "castTime": 1.0909090909090908,
     "action": [
       {
         "type": "damage",
@@ -75,7 +75,17 @@
           "route": { "legacySkillId": "StonebreakerCleave1", "actions": [0] }
         }
       },
-      { "type": "trigger", "requirement": [], "value": "StonebreakerQuake", "time": 0.788 }
+      {
+        "type": "trigger",
+        "requirement": [],
+        "value": "StonebreakerQuake",
+        "time": 0.788,
+        "interrupt": {
+          "allow": ["Defense"],
+          "description": { "kind": "hit", "count": 2 },
+          "route": { "legacySkillId": "StonebreakerCleave" }
+        }
+      }
     ],
     "modifier": [],
     "tags": [

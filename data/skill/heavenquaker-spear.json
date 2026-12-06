@@ -91,7 +91,45 @@
     "tags": ["DirectDamage", "MartialArts", "Spear", "HeavenQuakerSpear", "MartialArt", "SoberSorrow"],
     "martialArt": "heavenquakerSpear",
     "weapon": "Spear",
-    "skillBreakdownCategory": "Sober Sorrow"
+    "skillBreakdownCategory": "Sober Sorrow",
+    "interruptRoutes": [
+      {
+        "event": { "action": 6 },
+        "description": { "kind": "alias", "skillId": "SoberSorrow5Hits10Combos" },
+        "allow": ["InnerBalanceStrikeIII1"],
+        "route": {
+          "legacySkillId": "SoberSorrow5Hits10Combos",
+          "fields": {
+            "tags": [
+              "DirectDamage",
+              "MartialArts",
+              "Spear",
+              "HeavenQuakerSpear",
+              "MartialArt",
+              "SoberSorrow",
+              "SoberSorrow5Hits10Combos"
+            ]
+          },
+          "actions": [
+            { "type": "setResource", "value": "SoberSorrowCombo", "amount": 5, "time": 0 },
+            1,
+            2,
+            3,
+            4,
+            5,
+            {
+              "type": "damage",
+              "phyCoef": 0.321033,
+              "attrCoef": 0.321033,
+              "phyBonus": 88.95,
+              "attrBonus": 48.45,
+              "time": 1.3743002960000001
+            },
+            { "type": "trigger", "value": "SoberSorrowResolve", "time": 1.3743002960000001 }
+          ]
+        }
+      }
+    ]
   },
   "SweepAllFull": {
     "interruptPriority": { "sourceSkillId": 20101107, "priority": 2 },
@@ -309,70 +347,6 @@
     "weapon": "Spear",
     "ignorePing": true,
     "skillBreakdownCategory": "Sweep All"
-  },
-  "SoberSorrow5Hits10Combos": {
-    "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
-    "name": "Sober Sorrow [5 Hits][10 Combos]",
-    "castTime": 1.3743002960000001,
-    "editableCastTime": true,
-    "action": [
-      { "type": "setResource", "value": "SoberSorrowCombo", "amount": 5, "time": 0 },
-      { "type": "apply", "target": "self", "value": "SoberSorrowComboWindow", "stack": 1, "time": 0 },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.232051435
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.5231152960000001
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.756165148
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 1.037226435
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 1.3743002960000001
-      },
-      { "type": "trigger", "value": "SoberSorrowResolve", "time": 1.3743002960000001 }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Spear",
-      "HeavenQuakerSpear",
-      "MartialArt",
-      "SoberSorrow",
-      "SoberSorrow5Hits10Combos"
-    ],
-    "martialArt": "heavenquakerSpear",
-    "weapon": "Spear",
-    "skillBreakdownCategory": "Sober Sorrow"
   },
   "SoberSorrowResolve": {
     "name": "Sober Sorrow (Combo Buff)",

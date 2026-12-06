@@ -78,7 +78,7 @@ describe("Vile Condemned pre-charge readiness", () => {
     data.skills.Pending = {
       castTime: 0,
       ignorePing: true,
-      action: [{ type: "addResource", value: "HeavensWill", amount: 1, time: 2 }],
+      action: [{ type: "addResource", value: "HeavensWill", amount: 1, time: 2, afterCast: true }],
     }
     data.rotation.steps.unshift(cast("Pending"))
     const { row: pendingRow } = verifyRelease(data, 2, 4)
@@ -92,7 +92,7 @@ describe("Vile Condemned pre-charge readiness", () => {
       castTime: 0,
       ignorePing: true,
       tags: ["Falcon"],
-      action: [{ type: "damage", phyCoef: 1, time: 2 }],
+      action: [{ type: "damage", phyCoef: 1, time: 2, afterCast: true }],
     }
     data.innerWayRules = [
       {
@@ -116,8 +116,8 @@ describe("Vile Condemned pre-charge readiness", () => {
       castTime: 0,
       ignorePing: true,
       action: [
-        { type: "addResource", value: "HeavensWill", amount: 1, time: 2 },
-        { type: "consumeResource", value: "HeavensWill", amount: 0.1, time: 2 },
+        { type: "addResource", value: "HeavensWill", amount: 1, time: 2, afterCast: true },
+        { type: "consumeResource", value: "HeavensWill", amount: 0.1, time: 2, afterCast: true },
       ],
     }
     data.rotation.steps.unshift(cast("Pending"))
@@ -153,8 +153,8 @@ describe("Vile Condemned pre-charge readiness", () => {
       ignorePing: true,
       castTime: 0,
       action: [
-        { type: "damage", phyCoef: 1, time: 2 },
-        { type: "addResource", value: "HeavensWill", amount: 2, time: 3 },
+        { type: "damage", phyCoef: 1, time: 2, afterCast: true },
+        { type: "addResource", value: "HeavensWill", amount: 2, time: 3, afterCast: true },
       ],
     }
     data.rotation.steps.unshift(cast("Pending"))

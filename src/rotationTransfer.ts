@@ -13,7 +13,7 @@ import {
   migrateAutomaticDelays,
   migrateDefenseActionAnchors,
   migrateGeneralsBaneSlides,
-  migrateInnerBalanceStrikeRoutes,
+  migrateCrisscrossRoutes,
   normalizeRotationStart,
 } from "./rotationEditing"
 import { validateUnknown } from "./schemas/json"
@@ -328,7 +328,7 @@ function parseRotation(value: unknown): RotationRecord | undefined {
           ...(typeof startValue.action === "number" ? { action: startValue.action } : {}),
         }
       : undefined
-  const split = migrateInnerBalanceStrikeRoutes({ name: candidate.name, steps: parsedSteps, start })
+  const split = migrateCrisscrossRoutes({ name: candidate.name, steps: parsedSteps, start })
   const normalizedStart = normalizeRotationStart(split.start, split.steps)
   const startStep = normalizedStart ? split.steps[normalizedStart.step] : undefined
   const resolvedStart =

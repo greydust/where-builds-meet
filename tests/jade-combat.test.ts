@@ -355,7 +355,7 @@ describe("Jade combat", () => {
       const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
       const lateSmolder = casts[casts.indexOf(goldenBodies[1]) + 1]
       expect(lateSmolder.step.skill).toBe("DragonsBreathSmolder1")
-      expect(lateSmolder.startTime).toBeCloseTo(goldenBodies[1].startTime + 0.5, 9)
+      expect(lateSmolder.startTime).toBeCloseTo(goldenBodies[1].startTime + 0.65, 9)
       const smolderHit = lateSmolder.actions.findIndex(action => action.type === "damage")
       expect(lateSmolder.actionStates[smolderHit].buffs.has("Shield")).toBe(true)
       const latePoet = casts.findLast(row => row.step.skill === "DrunkenPoet2Hits")!
@@ -895,7 +895,7 @@ describe("Jade combat", () => {
       const openingFanQ = casts[casts.indexOf(goldenBody) - 1]
       expect(openingFanQ.step.skill).toBe("EmeraldBarrier")
       expect(goldenBody.startTime).toBeCloseTo(openingFanQ.startTime + openingFanQ.effectiveCastTime, 9)
-      expect(openingQ.startTime).toBeCloseTo(goldenBody.startTime + 0.5 + 0.04, 9)
+      expect(openingQ.startTime).toBeCloseTo(goldenBody.startTime + 0.65 + 0.04, 9)
       expect(openingQ.buffs.has("Shield")).toBe(true)
       const shieldedHit = openingQ.actionStates[0].buffs.get("Shield")
       expect(shieldedHit?.expiresAt).toBeCloseTo(goldenBody.startTime + 0.5 + 10, 8)
@@ -964,10 +964,12 @@ describe("Jade combat", () => {
       const firstBone = casts.find(row => ["ForsakenFame", "ForsakenFameCancel"].includes(row.step.skill ?? ""))!
       for (const row of casts.filter(row => row.startTime > firstBone.startTime))
         expect(row.debuffs.has("LingeringBone")).toBe(true)
+      const jadebreakGaps: Array<string | undefined> = []
       for (const row of result.timeline) {
         for (const [index, action] of row.actions.entries()) {
           if (action.type !== "damage" || !result.actionBreakdowns[`${row.id}:${index}`]) continue
-          expect(row.step.skill === "EmeraldBarrier" || row.actionStates[index].buffs.has("Jadebreak")).toBe(true)
+          if (row.step.skill !== "EmeraldBarrier" && !row.actionStates[index].buffs.has("Jadebreak"))
+            jadebreakGaps.push(row.step.skill)
           if (row.startTime + Number(action.time ?? 0) <= firstBone.startTime + 1.19 + 1e-9) continue
           expect(row.actionStates[index].debuffs.has("LingeringBone")).toBe(true)
           expect(
@@ -976,6 +978,7 @@ describe("Jade combat", () => {
           ).toBe(true)
         }
       }
+      expect(jadebreakGaps).toEqual(["Smolder", "DivinecraftFire"])
       expect(result.metrics.totalDamage).toBeGreaterThan(0)
     },
   )

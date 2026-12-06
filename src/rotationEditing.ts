@@ -78,26 +78,81 @@ const legacyCombinedSpecial = "InnerBalanceStrikeIII2"
 const legacyCrisscrossSpecial = "CrisscrossInnerBalanceStrikeIIICancel"
 const crisscrossInputTime = 1.063
 const crisscrossHitTime = 0.224
-const legacyCrisscrossActionOffset = 10
-const legacyCrisscrossTriggerOffset = 3
 
-function legacyInnerBalanceRoute(step: RotationStep) {
+type CrisscrossCast = { skill: string; interruptAt: number | string }
+type LegacyCrisscrossRoute = {
+  opener?: CrisscrossCast
+  followUp?: CrisscrossCast
+  actionOffset: number
+  triggerOffset: number
+  hasStartAction: boolean
+  duration: number
+}
+
+const innerBalanceOpener = { skill: innerBalanceStrike, interruptAt: crisscrossInputTime }
+const innerBalanceFollowUp = { skill: crisscrossInnerBalanceStrike, interruptAt: crisscrossHitTime }
+const legacySecondTrackSlash = "SecondTrackSlash2Casts1Hit"
+const secondTrackSlashFiveHitDuration = 1.6720464700000002
+
+function legacyCrisscrossRoute(step: RotationStep): LegacyCrisscrossRoute | undefined {
   if (step.type !== "skill" || !step.skill) return undefined
+  if (
+    step.skill === legacySecondTrackSlash ||
+    (step.skill === "SecondTrackSlash1" &&
+      (step.interruptAt === legacySecondTrackSlash ||
+        (typeof step.interruptAt === "number" && Math.abs(step.interruptAt - secondTrackSlashFiveHitDuration) < 1e-9)))
+  )
+    return {
+      opener: { skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" },
+      followUp: { skill: "CrisscrossSecondTrackSlash2", interruptAt: "CrisscrossSecondTrackSlash1" },
+      actionOffset: 9,
+      triggerOffset: 0,
+      hasStartAction: false,
+      duration: secondTrackSlashFiveHitDuration,
+    }
+
   const skill = migrateSkillId(step.skill)
   if (
     skill === legacyCombinedSpecial ||
     (skill === innerBalanceStrike &&
       [legacyCombinedSpecial, 1.158977982, 1.158032667, 1.287].some(time => time === step.interruptAt))
   )
-    return "combined"
-  if (skill === legacyCrisscrossSpecial) return "crisscross"
-  if (skill === "InnerBalanceStrikeIII1ThreeHits") return "opener"
+    return {
+      opener: innerBalanceOpener,
+      followUp: innerBalanceFollowUp,
+      actionOffset: 10,
+      triggerOffset: 3,
+      hasStartAction: true,
+      duration: crisscrossInputTime + crisscrossHitTime,
+    }
+  if (skill === legacyCrisscrossSpecial)
+    return {
+      followUp: innerBalanceFollowUp,
+      actionOffset: 0,
+      triggerOffset: 0,
+      hasStartAction: true,
+      duration: crisscrossHitTime,
+    }
+  if (skill === "InnerBalanceStrikeIII1ThreeHits")
+    return {
+      opener: innerBalanceOpener,
+      actionOffset: 0,
+      triggerOffset: 0,
+      hasStartAction: false,
+      duration: crisscrossInputTime,
+    }
   return undefined
 }
 
-/** Split old special casts while retaining battle starts and action and trigger attachments. */
-export function migrateInnerBalanceStrikeRoutes(rotation: RotationRecord): RotationRecord {
-  const routes = rotation.steps.map(legacyInnerBalanceRoute)
+function crisscrossAction(route: LegacyCrisscrossRoute, action: number) {
+  const index = action - route.actionOffset
+  if (!route.hasStartAction) return index
+  return index === 0 ? "start" : index - 1
+}
+
+/** Split old Crisscross casts while retaining battle starts and event attachments. */
+export function migrateCrisscrossRoutes(rotation: RotationRecord): RotationRecord {
+  const routes = rotation.steps.map(legacyCrisscrossRoute)
   if (!routes.some(Boolean)) return rotation
   const steps: RotationStep[] = []
   const castIndexes: number[] = []
@@ -111,21 +166,15 @@ export function migrateInnerBalanceStrikeRoutes(rotation: RotationRecord): Rotat
         : -1
       const route = routes[anchor]
       const attachToCrisscross =
-        route === "crisscross" ||
-        (route === "combined" &&
+        route?.followUp &&
+        (!route.opener ||
           (target?.trigger !== undefined
-            ? target.trigger >= legacyCrisscrossTriggerOffset
-            : typeof target?.action === "number" && target.action >= legacyCrisscrossActionOffset))
-      if (target && attachToCrisscross) {
-        const trigger =
-          route === "combined" && target.trigger !== undefined
-            ? target.trigger - legacyCrisscrossTriggerOffset
-            : target.trigger
+            ? target.trigger >= route.triggerOffset
+            : typeof target?.action === "number" && target.action >= route.actionOffset))
+      if (route && target && attachToCrisscross) {
+        const trigger = target.trigger === undefined ? undefined : target.trigger - route.triggerOffset
         let action = target.action
-        if (trigger === undefined && typeof action === "number") {
-          const offset = route === "combined" ? legacyCrisscrossActionOffset : 0
-          action = action === offset ? "start" : action - offset - 1
-        }
+        if (trigger === undefined && typeof action === "number") action = crisscrossAction(route, action)
         const moved = { index, step, target: { action, ...(trigger === undefined ? {} : { trigger }) } }
         attachmentsByCast.set(anchor, [...(attachmentsByCast.get(anchor) ?? []), moved])
         continue
@@ -139,41 +188,31 @@ export function migrateInnerBalanceStrikeRoutes(rotation: RotationRecord): Rotat
       continue
     }
     const { skill: _skill, interruptAt: _point, duration, causesBreak, ...cast } = step
-    if (route !== "crisscross") {
-      steps.push({
-        ...cast,
-        skill: innerBalanceStrike,
-        interruptAt: crisscrossInputTime,
-        ...(route === "opener" ? { causesBreak } : {}),
-      })
+    if (route.opener) {
+      steps.push({ ...cast, ...route.opener, ...(!route.followUp ? { causesBreak } : {}) })
     }
-    if (route !== "opener") {
+    if (route.followUp) {
       for (const attachment of attachmentsByCast.get(index) ?? []) {
         castIndexes[attachment.index] = steps.length
         steps.push({ ...attachment.step, [attachedEventPhase(attachment.step)!]: attachment.target } as RotationStep)
       }
-      if (route === "crisscross") castIndexes[index] = steps.length
+      if (!route.opener) castIndexes[index] = steps.length
       crisscrossIndexes[index] = steps.length
-      steps.push({ ...cast, skill: crisscrossInnerBalanceStrike, interruptAt: crisscrossHitTime, causesBreak })
+      steps.push({ ...cast, ...route.followUp, causesBreak })
     }
-    let standardDuration = crisscrossInputTime + crisscrossHitTime
-    if (route === "opener") standardDuration = crisscrossInputTime
-    if (route === "crisscross") standardDuration = crisscrossHitTime
-    if (duration !== undefined && duration > standardDuration) {
-      steps.push({ type: "event", event: "Delay", duration: duration - standardDuration })
+    if (duration !== undefined && duration > route.duration) {
+      steps.push({ type: "event", event: "Delay", duration: duration - route.duration })
     }
   }
   let start = rotation.start
   if (start) {
     const { step, action } = start
-    const moveToCrisscross =
-      routes[step] === "crisscross" ||
-      (routes[step] === "combined" && action !== undefined && action >= legacyCrisscrossActionOffset)
-    if (moveToCrisscross) {
-      const offset = routes[step] === "combined" ? legacyCrisscrossActionOffset : 0
+    const route = routes[step]
+    if (route?.followUp && (!route.opener || (action !== undefined && action >= route.actionOffset))) {
+      const mappedAction = action === undefined ? undefined : crisscrossAction(route, action)
       start = {
         step: crisscrossIndexes[step] ?? castIndexes[step],
-        ...(action !== undefined && action > offset ? { action: action - offset - 1 } : {}),
+        ...(typeof mappedAction === "number" ? { action: mappedAction } : {}),
       }
     } else {
       start = { ...start, step: castIndexes[step] ?? start.step }
