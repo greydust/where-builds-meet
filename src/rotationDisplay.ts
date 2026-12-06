@@ -28,15 +28,15 @@ export function displayEntryKey(entry: TimelineDisplayEntry): string {
 }
 
 /** Inner Way totals are non-expandable footers; their internal actions never enter the display list. */
-export function buildTimelineDisplayEntries(
+export function indexTimelineDisplayEntries(
   timeline: TimelineRow[],
-  expanded: (rowId: string) => boolean,
   startAnchor: { rowId: string; actionIndex?: number },
-): TimelineDisplayEntry[] {
+) {
+  type IndexedEntry = { entry: TimelineDisplayEntry; owner?: string; source?: string }
   const rowsById = new Map(timeline.map(row => [row.id, row]))
   const pending = timeline.some(row => row.pendingCalculation)
   const headers: TimelineDisplayEntry[] = []
-  const entries: TimelineDisplayEntry[] = []
+  const entries: IndexedEntry[] = []
   const unexecuted: TimelineDisplayEntry[] = []
   for (const row of timeline) {
     if (row.kind === "damageGroup") headers.push({ row, kind: "skill", time: row.startTime, order: row.order })
@@ -51,30 +51,46 @@ export function buildTimelineDisplayEntries(
       continue
     const sourceRow = row.sourceRowId ? rowsById.get(row.sourceRowId) : undefined
     if (sourceRow?.kind === "damageGroup") continue
-    if (row.kind === "rotation") entries.push({ row, kind: "skill", time: row.startTime, order: row.order })
-    const derivedExpanded =
-      row.kind !== "rotation" && sourceRow && (sourceRow.step.type !== "skill" || expanded(sourceRow.id))
+    if (row.kind === "rotation") entries.push({ entry: { row, kind: "skill", time: row.startTime, order: row.order } })
+    const derivedSource = row.kind === "rotation" ? undefined : sourceRow
     row.actions.forEach((action, actionIndex) => {
+      if (action.type !== "damage" && action.type !== "replay" && action.type !== "heal") return
       // A visited action can fail its stack requirement or cooldown. Its state
       // exists for calculation, but only accepted actions receive combat order.
       const state = row.actionStates[actionIndex]
       if (!row.pendingCalculation && state && state.combatOrder === undefined) return
-      const visible =
-        derivedExpanded ||
+      const alwaysVisible =
         row.step.type !== "skill" ||
-        expanded(row.id) ||
+        (derivedSource && derivedSource.step.type !== "skill") ||
         (startAnchor.rowId === row.id && startAnchor.actionIndex === actionIndex)
-      if ((action.type === "damage" || action.type === "replay" || action.type === "heal") && visible)
-        entries.push({
+      entries.push({
+        entry: {
           row,
           kind: "action",
           actionIndex,
           time: row.startTime + Number(action.time ?? 0),
           order: row.order + 10 + actionIndex,
-        })
+        },
+        owner: alwaysVisible ? undefined : row.id,
+        source: derivedSource?.id,
+      })
     })
   }
   const compare = (left: TimelineDisplayEntry, right: TimelineDisplayEntry) =>
     pending ? left.order - right.order : compareTimelineTime(left.time, right.time) || left.order - right.order
-  return [...entries.sort(compare), ...unexecuted.sort((left, right) => left.order - right.order), ...headers]
+  unexecuted.sort((left, right) => left.order - right.order)
+  return (expanded: (rowId: string) => boolean): TimelineDisplayEntry[] => {
+    const visible: TimelineDisplayEntry[] = []
+    for (const { entry, owner, source } of entries)
+      if (owner === undefined || expanded(owner) || (source !== undefined && expanded(source))) visible.push(entry)
+    return [...visible.sort(compare), ...unexecuted, ...headers]
+  }
+}
+
+export function buildTimelineDisplayEntries(
+  timeline: TimelineRow[],
+  expanded: (rowId: string) => boolean,
+  startAnchor: { rowId: string; actionIndex?: number },
+): TimelineDisplayEntry[] {
+  return indexTimelineDisplayEntries(timeline, startAnchor)(expanded)
 }

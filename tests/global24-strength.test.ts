@@ -59,6 +59,28 @@ describe("Global 2.4 shipped combat behavior", () => {
     }
   })
 
+  it("reports both third-stage Burning Heart markers with the row's charge route and ping", () => {
+    const skill = "PhalanxbaneHeavyCharged3"
+    const input = timelineFor(current, {
+      name: "Burning Heart selector",
+      ping: 40,
+      steps: [
+        { type: "skill", skill, interruptAt: 0.7 },
+        { type: "skill", skill: "Deflect" },
+      ],
+    })
+    for (const [initialBuffs, expected] of [
+      [[], [2.69, 2.765]],
+      [[{ name: "InnerPassion", stack: 1 }], [2.1733333333, 2.2483333333]],
+    ] as const) {
+      const [row] = buildRotationTimeline({ ...input, collectInterruptTimes: true, initialBuffs: [...initialBuffs] })
+      expect(row.interruptTimes?.get(0.7)).toBeCloseTo(expected[0], 9)
+      expect(row.interruptTimes?.get(0.775)).toBeCloseTo(expected[1], 9)
+      expect(row.effectiveCastTime).toBeCloseTo(expected[0], 9)
+      expect(row.actions.filter(action => action.type === "damage")).toHaveLength(1)
+    }
+  })
+
   it("can finish Legion Summon at its one-second Iron Guard application", () => {
     const skill = "PhalanxbaneSpecial"
     const input = timelineFor(current, {

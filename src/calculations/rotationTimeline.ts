@@ -2,6 +2,7 @@ import {
   interruptedAction,
   interruptedActionTime,
   isInterruptEvent,
+  migrateSkillTiming,
   resolveSkillCastRoutes,
   skillCastDefinitions,
   skillInterruptKey,
@@ -67,6 +68,8 @@ export type EffectResourceRate = {
 export type PeriodicEffect = {
   interval?: number
   firstTick?: number
+  /** Healing ticks share the hit modifier of the cast that applies this effect. */
+  inheritHitModifier?: boolean
   /** Expected timelines only: share interval boundaries relative to battle start. */
   expectedTickAlignment?: "battle"
   resetOnRefresh?: boolean
@@ -108,6 +111,8 @@ export type SkillRecord = {
   ignorePing?: boolean
   /** Opt in to paying the rotation ping when this skill is started by a trigger. */
   triggerPing?: boolean
+  /** This triggered component shares the hit modifier of the cast that explicitly triggers it. */
+  inheritHitModifier?: boolean
   /** An inert charging component: no actions, cooldown, or skill-start notifications. */
   silent?: boolean
   attackResponse?: {
@@ -142,6 +147,8 @@ export type SkillRecord = {
   interruptAtActionTimes?: boolean
   /** Explicit times from older skill overrides. */
   interruptPoints?: SkillInterruptPoint[]
+  /** Show authored choices in the editor and keep automatic timings for saved steps. */
+  showOnlyAuthoredInterrupts?: boolean
   /** Alternate cast layouts whose endpoints reference their own timeline events. */
   interruptRoutes?: SkillInterruptRoute[]
   fullCastDescription?: SkillInterruptDescription
@@ -356,6 +363,8 @@ export type TimelineRow = {
   currentWeapon?: WeaponFamily
   effectiveCastTime: number
   defaultInterruptTime?: number
+  /** Seconds from input to each timing choice resolved for this cast. */
+  interruptTimes?: Map<number | string, number>
   skill?: SkillRecord
   actions: EditableObject[]
   buffs: EffectState
@@ -667,6 +676,8 @@ function boostDamageCollection(
 }
 
 export type TimelineBuildInput = {
+  /** Collect selector labels alongside the live schedule for the rotation editor. */
+  collectInterruptTimes?: boolean
   /** Maximum processed combat events; 0 disables the limit. */
   eventLimit?: number
   /** Storage comparison for the stack-indexed expected tracker. */
@@ -974,7 +985,11 @@ export function interruptRouteEventTime(
 }
 
 /** Project an authored reference's action slots onto the parent cast's segment indexes. */
-export function subActionInterruptPoints(skillId: string, skills: Record<string, SkillRecord>): SkillInterruptPoint[] {
+export function subActionInterruptPoints(
+  skillId: string,
+  skills: Record<string, SkillRecord>,
+  includeAutomatic = true,
+): SkillInterruptPoint[] {
   const { segments } = expandSkill(skillId, skills)
   const points: SkillInterruptPoint[] = []
   const alternatives = new Map<string, SkillInterruptPoint>()
@@ -999,6 +1014,7 @@ export function subActionInterruptPoints(skillId: string, skills: Record<string,
       points.push(point)
     }
 
+    if (!includeAutomatic) continue
     // Authored shared timings replace branch-local choices for those alternatives.
     if (segment.reference?.interrupts?.some(point => point.key)) continue
     if (segment.reference?.requirement !== undefined && skills[skillId]?.interruptRoutes?.length) continue
@@ -1046,6 +1062,49 @@ export function skillHasTimelineEvents(skillId: string, skills: Record<string, S
   )
 }
 
+export function skillOutcomeActions(
+  skillId: string,
+  skills: Record<string, SkillRecord>,
+  effects: Record<string, EffectDefinition>,
+) {
+  const outcomes = new Set<"damage" | "heal">()
+  const addOutcome = (action: EditableObject) => {
+    if (action?.type === "damage" || action?.type === "heal") outcomes.add(action.type)
+  }
+  const addSkillOutcomes = (skill: SkillRecord | undefined) => {
+    for (const action of (skill?.action as EditableObject[] | undefined) ?? []) {
+      addOutcome(action)
+      if (typeof action?.value !== "string") continue
+      switch (action.type) {
+        case "trigger": {
+          const triggeredSkill = skills[action.value]
+          if (triggeredSkill?.inheritHitModifier)
+            (triggeredSkill.action as EditableObject[] | undefined)?.forEach(addOutcome)
+          break
+        }
+        case "apply": {
+          const periodic = effects[action.value]?.periodic
+          if (
+            periodic?.inheritHitModifier &&
+            (periodic.action as EditableObject[] | undefined)?.some(tick => tick?.type === "heal")
+          )
+            outcomes.add("heal")
+          break
+        }
+      }
+    }
+  }
+  const skill = skills[skillId]
+  if (skill?.subAction?.length) {
+    for (const segment of expandSkill(skillId, skills).segments) {
+      addSkillOutcomes(segment.skill)
+      const fallback = segment.reference?.fallback
+      if (fallback !== undefined) addSkillOutcomes(skills[fallback])
+    }
+  } else addSkillOutcomes(skill)
+  return outcomes
+}
+
 /** Resolve the reserved action slots and local times produced by a composite skill. */
 export function expandedSkillActionLayout(skillId: string, skills: Record<string, SkillRecord>) {
   if (!skills[skillId]) skills = skillCastDefinitions(skills)
@@ -1077,7 +1136,8 @@ export function expandedSkillActionCount(skillId: string, skills: Record<string,
 
 /** Nominal cast-relative times for choices whose endpoint is inside a composite segment. */
 export function expandedSkillInterruptOptions(skillId: string, skills: Record<string, SkillRecord>) {
-  const points = skillInterruptPoints(skills[skillId], skillId, skills)
+  const skill = skills[skillId]
+  const points = skillInterruptPoints(skill, skillId, skills, !skill?.showOnlyAuthoredInterrupts)
   if (!points.length) return []
   const { segments, actions } = expandSkill(skillId, skills)
   return points
@@ -1350,9 +1410,10 @@ function resolveCastModifierEffect(effect: EditableObject, buffs: EffectState, d
   )
 }
 
-function authoredHitOverride(action: EditableObject, step: RotationStep) {
-  if (action.type !== "damage" || step.type !== "skill" || !step.hitModifier) return {}
-  return step.hitModifier === "miss" ? { type: "inactive" } : { hitModifier: step.hitModifier }
+function authoredHitOverride(action: EditableObject, hitModifier: RotationHitModifier | undefined) {
+  if (!hitModifier || (action.type !== "damage" && action.type !== "heal")) return {}
+  if (action.type === "heal" && hitModifier === "affinity") return {}
+  return hitModifier === "miss" ? { type: "inactive" } : { hitModifier }
 }
 
 export function buildRotationTimeline(
@@ -1518,7 +1579,7 @@ export function buildRotationTimeline(
       Object.assign(
         {},
         action,
-        authoredHitOverride(action, step),
+        authoredHitOverride(action, step.type === "skill" ? step.hitModifier : undefined),
         step.type === "event" &&
           (step.event === "Controlled" || step.event === "Exhausted") &&
           action.type === "apply" &&
@@ -3276,6 +3337,64 @@ export function buildRotationTimeline(
       return Math.max(0, time + modifier) * multiplier
     }
   }
+  const editorInterruptPoints = input.collectInterruptTimes
+    ? new Map<string, readonly SkillInterruptPoint[]>()
+    : undefined
+  const recordInterruptTimes = (
+    row: TimelineRow,
+    activeSkill: SkillRecord | undefined,
+    adjust: (time: number) => number,
+    segmentIndex = -1,
+    offset = 0,
+    usingFallback = false,
+  ) => {
+    if (!editorInterruptPoints || row.kind !== "rotation" || row.step.type !== "skill" || !activeSkill) return
+    const authoredStep = input.rotation.steps[row.rotationIndex ?? -1]
+    if (authoredStep?.type !== "skill" || !authoredStep.skill) return
+    const sourceId = input.skills[authoredStep.skill]
+      ? authoredStep.skill
+      : migrateSkillTiming(authoredStep, input.skills).skill
+    if (!sourceId) return
+    const source = input.skills[sourceId]
+    if (!source) return
+    let points = editorInterruptPoints.get(sourceId)
+    if (!points) {
+      points = skillInterruptPoints(source, sourceId, input.skills)
+      editorInterruptPoints.set(sourceId, points)
+    }
+    if (!points.length) return
+
+    const standalone = segmentIndex === -1 && !row.skill?.subAction?.length
+    const sameCast = row.step.skill === sourceId
+    // Direct variants with the same timing rules can share start-locked markers even if they truncate the actions.
+    const sharedDirectTiming =
+      standalone &&
+      !source.subAction?.length &&
+      source.modifier === activeSkill.modifier &&
+      skillPing(source) === skillPing(activeSkill)
+    const state = requirementState()
+    const inputOffset = skillPing(row.skill) + offset
+    for (const point of points) {
+      const activeRoute = point.route?.legacySkillId === row.step.skill && point.route !== undefined
+      if ((!sameCast && !activeRoute && !sharedDirectTiming) || (point.routeEvent && !activeRoute)) continue
+      const endpointSegment = point.routeEvent?.segment ?? point.segment ?? -1
+      const matchesSegment = point.alternativeSegments?.includes(segmentIndex) ?? endpointSegment === segmentIndex
+      if (!matchesSegment && !(standalone && activeRoute)) continue
+
+      let time: number
+      if (standalone && activeRoute) {
+        time = row.effectiveCastTime
+      } else if (point.routeEvent) {
+        const action = activeSkill.action?.[point.routeEvent.action] as EditableObject | undefined
+        time = adjust(resolveActionTime(action?.time, state, Number.NaN))
+      } else {
+        const eventSkill = sharedDirectTiming ? source : activeSkill
+        time = adjust(resolveInterruptEventTime(point, eventSkill, state, usingFallback))
+      }
+      if (!Number.isFinite(time)) continue
+      ;(row.interruptTimes ??= new Map()).set(skillInterruptKey(point), inputOffset + time)
+    }
+  }
   const applyCastTimingModifiers = (row: TimelineRow, baseCastTime: number) => {
     const adjust = castTimingAdjuster(row.modifierEffects)
     const point = skillInterruptPoint(row.step, row.skill, skills)
@@ -3293,6 +3412,7 @@ export function buildRotationTimeline(
       if (!interrupt && row.step.duration === undefined && !timingRoutes.has(row.step.skill ?? ""))
         row.effectiveCastTime = fullCastEnd(Math.max(row.effectiveCastTime, row.defaultInterruptTime), row.actions)
     }
+    recordInterruptTimes(row, row.skill, adjust)
     if (interrupt)
       events.remove(queued => queued.row === row && Boolean(row.actions[queued.actionIndex ?? -1]?.interrupted))
     events.mutate(queued => {
@@ -4125,7 +4245,10 @@ export function buildRotationTimeline(
             ? {
                 ...selectedAction,
                 time: segmentStartOffset + time,
-                ...authoredHitOverride(selectedAction, event.row.step),
+                ...authoredHitOverride(
+                  selectedAction,
+                  event.row.step.type === "skill" ? event.row.step.hitModifier : undefined,
+                ),
               }
             : { type: "inactive", time: segmentEnd }
       })
@@ -4162,6 +4285,14 @@ export function buildRotationTimeline(
       resolveStartBoundActionValues(event.row, segment.actionIndexes)
       const modifiers = modifiersFor(segment.skill)
       const adjust = castTimingAdjuster(modifiers)
+      recordInterruptTimes(
+        event.row,
+        selectedSkill,
+        adjust,
+        segmentIndex,
+        segmentStartOffset,
+        selectedId === reference?.fallback,
+      )
       event.row.actionModifierEffects ??= {}
       segment.actionIndexes.forEach((actionIndex, localIndex) => {
         const actionTime = segmentStartOffset + adjust(segment.localActionTimes[localIndex] ?? 0)
@@ -4521,6 +4652,7 @@ export function buildRotationTimeline(
       queuedFrom?: string,
       replaySourceActionIds?: string[],
       outcomeMachineToken?: string,
+      sourceHitModifier?: RotationHitModifier,
     ) => {
       const definition = skills[skillId]
       const triggeredSkill =
@@ -4533,6 +4665,8 @@ export function buildRotationTimeline(
       const uses = skillCooldownUses(triggeredSkill, event.time)
       if (compareTimelineTime(skillCooldownReadyAt(key, event.time, uses), event.time) > 0) return false
       const actions = Array.isArray(triggeredSkill.action) ? (triggeredSkill.action as EditableObject[]) : []
+      const hitModifier = triggeredSkill.inheritHitModifier ? sourceHitModifier : undefined
+      const step: RotationStep = { type: "skill", skill: skillId, ...(hitModifier ? { hitModifier } : {}) }
       const triggeredStartTime = event.time + (triggeredSkill.triggerPing ? skillPing(triggeredSkill) : 0)
       const derivedId = nextDerivedOrder++
       const derivedSortOrder = [...event.sortOrder, derivedId]
@@ -4547,7 +4681,7 @@ export function buildRotationTimeline(
         triggerSource,
         buffSourceSkillTags: event.row.buffSourceSkillTags ?? skillTags,
         order: rowOrder,
-        step: { type: "skill", skill: skillId },
+        step,
         startTime: triggeredStartTime,
         distance,
         currentHP,
@@ -4569,6 +4703,7 @@ export function buildRotationTimeline(
             probability !== undefined && item.type === "damage"
               ? { damageScale: Number(item.damageScale ?? 1) * probability, hitProbability: probability }
               : {},
+            authoredHitOverride(item, hitModifier),
           ),
         ),
         buffs,
@@ -5594,6 +5729,9 @@ export function buildRotationTimeline(
         undefined,
         false,
         queuedTrigger ? (event.row.sourceRowId ?? event.row.id) : undefined,
+        undefined,
+        undefined,
+        event.row.step.type === "skill" ? event.row.step.hitModifier : undefined,
       )
     }
     if (action.type === "emitEvent" && typeof action.value === "string") emitCustomEvent(action.value)
@@ -5676,11 +5814,25 @@ export function buildRotationTimeline(
       if (shouldApply && definition.periodic && appliedEffect) {
         const key = periodicEffectKey(periodicTarget, action.value, playerRecipientIndex)
         const effectSourceRowId = damageSource(definition, event.row.sourceRowId ?? event.row.id)
+        const periodic = definition.periodic
+        const hitModifier = event.row.step.type === "skill" ? event.row.step.hitModifier : undefined
+        const periodicDefinition =
+          periodic.inheritHitModifier && hitModifier && hitModifier !== "affinity"
+            ? {
+                ...definition,
+                periodic: {
+                  ...periodic,
+                  action: (periodic.action as EditableObject[] | undefined)?.map(tick =>
+                    tick.type === "heal" ? Object.assign({}, tick, authoredHitOverride(tick, hitModifier)) : tick,
+                  ),
+                },
+              }
+            : definition
         if (existing && activePeriodicEffects[key] && definition.refresh !== false) {
           transferAndReschedulePeriodicEffect(
             action.value,
             periodicTarget,
-            definition,
+            periodicDefinition,
             appliedEffect.expiresAt ?? Number.POSITIVE_INFINITY,
             event.time,
             effectSourceRowId,
@@ -5691,7 +5843,7 @@ export function buildRotationTimeline(
           )
         } else if (!existing || !activePeriodicEffects[key]) {
           const activeEffect: ActivePeriodicEffect = {
-            definition,
+            definition: periodicDefinition,
             appliedAt: event.time,
             expiresAt: appliedEffect.expiresAt ?? Number.POSITIVE_INFINITY,
             sourceRowId: effectSourceRowId,

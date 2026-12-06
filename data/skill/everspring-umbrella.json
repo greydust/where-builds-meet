@@ -57,6 +57,7 @@
     "skillBreakdownCategory": "Scarlet Spin"
   },
   "ScarletSpinStage1": {
+    "inheritHitModifier": true,
     "name": "Scarlet Spin Stage 1",
     "shortName": "Umbrella Q1",
     "castTime": 2.000769230769231,
@@ -201,6 +202,7 @@
     "skillBreakdownCategory": "Scarlet Spin"
   },
   "ScarletSpinStage2": {
+    "inheritHitModifier": true,
     "name": "Scarlet Spin Stage 2",
     "shortName": "Umbrella Q2",
     "castTime": 1.6675,
@@ -345,6 +347,7 @@
     "skillBreakdownCategory": "Scarlet Spin"
   },
   "ScarletSpinStage3": {
+    "inheritHitModifier": true,
     "name": "Scarlet Spin Stage 3",
     "shortName": "Umbrella Q3",
     "castTime": 1.909090909090909,
@@ -483,6 +486,7 @@
     "skillBreakdownCategory": "Scarlet Spin"
   },
   "ScarletSpinStage4": {
+    "inheritHitModifier": true,
     "name": "Scarlet Spin Stage 4",
     "shortName": "Umbrella Q4",
     "castTime": 1.5763636363636362,

@@ -39,7 +39,9 @@ const skills: Record<string, SkillRecord> = {
 const timeline = (
   rotation: RotationRecord,
   definitions = skills,
-  setup: Partial<Pick<TimelineBuildInput, "innerWayConditions" | "initialBuffs">> = {},
+  setup: Partial<
+    Pick<TimelineBuildInput, "innerWayConditions" | "initialBuffs" | "collectInterruptTimes" | "effectDefinitions">
+  > = {},
 ) =>
   buildRotationTimeline({
     rotation,
@@ -55,6 +57,41 @@ const timeline = (
   })
 
 describe("skill interrupts", () => {
+  it("reports start-locked hit timing with speed and input ping, including hits later than the selected cutoff", () => {
+    const [row] = timeline(
+      { name: "Selector timing", ping: 40, steps: [{ type: "skill", skill: "Cast", interruptAt: 0.25 }] },
+      skills,
+      { collectInterruptTimes: true },
+    )
+    expect(row.interruptTimes?.get(0.25)).toBeCloseTo(0.165, 9)
+    expect(row.interruptTimes?.get(1)).toBeCloseTo(0.54, 9)
+    expect(row.actions.filter(action => action.type === "damage")).toHaveLength(1)
+  })
+
+  it("shows only the authored Colorful Phoenix timing choices while keeping previous cutoffs playable", () => {
+    const skill = "ColorfulPhoenix"
+    const options = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    expect(options.map(({ description }) => description)).toEqual([
+      { kind: "hit", count: 1 },
+      { kind: "hit", count: 2 },
+      { kind: "blossoms", count: 35 },
+    ])
+    const [selected] = timeline(
+      { name: "Phoenix route", ping: 40, steps: [{ type: "skill", skill, interruptAt: options[1].key }] },
+      allSkillDefinitions,
+      { collectInterruptTimes: true },
+    )
+    expect(selected.interruptTimes?.get(options[0].key)).toBeCloseTo(0.3651, 9)
+    expect(selected.interruptTimes?.get(options[1].key)).toBeCloseTo(0.57, 9)
+    expect(selected.actions.filter(action => action.type === "damage")).toHaveLength(2)
+    const [saved] = timeline(
+      { name: "Saved Phoenix timing", ping: 0, steps: [{ type: "skill", skill, interruptAt: 0.4442 }] },
+      allSkillDefinitions,
+    )
+    expect(saved.effectiveCastTime).toBeCloseTo(0.4442, 9)
+    expect(saved.actions.filter(action => action.type === "damage")).toHaveLength(2)
+  })
+
   it("uses the saved-step migration for timing, miss, and compound picker aliases", () => {
     const aliases = rotationSkillAliases(allSkillDefinitions).byValue
     const alias = (id: string) => aliases.get(rotationSkillAliasValue(id))
@@ -194,6 +231,14 @@ describe("skill interrupts", () => {
     const [cancel] = timeline({ name: "Short heal", ping: 0, steps: [short] }, allSkillDefinitions)
     expect(cancel.actions.filter(action => action.type === "heal").map(action => action.time)).toEqual([0.3375])
     expect(cancel.effectiveCastTime).toBe(0.3375)
+    for (const step of [full, short, saved]) {
+      const [row] = timeline(
+        { name: "Fan H3 timing", ping: 40, steps: [step, { type: "skill", skill: "Deflect" }] },
+        allSkillDefinitions,
+        { collectInterruptTimes: true },
+      )
+      expect(row.interruptTimes?.get(saved.skill)).toBeCloseTo(0.3775, 9)
+    }
   })
 
   it("keeps Bladebound Thread's opening hit when Deflect cancels the boss continuation", () => {
@@ -231,9 +276,11 @@ describe("skill interrupts", () => {
     const [cast] = timeline(
       { name: "Spring Sorrow cancel", ping: 0, steps: [{ type: "skill", skill, interruptAt: option.key }] },
       allSkillDefinitions,
+      { collectInterruptTimes: true },
     )
     expect(option.elapsed).toBeCloseTo(0.7779487, 7)
     expect(cast.effectiveCastTime).toBeCloseTo(1.0066667, 7)
+    expect(cast.interruptTimes?.get(option.key)).toBeCloseTo(1.0066667, 7)
     expect(cast.actions.filter(action => action.type === "damage")).toHaveLength(1)
   })
 
@@ -589,6 +636,71 @@ describe("skill interrupts", () => {
       "affinity",
     ])
     expect(trigger.actions[0].hitModifier).toBeUndefined()
+  })
+
+  it("applies Force Critical to the delayed Flute ripples after a startup cancel", () => {
+    const rows = timeline(
+      {
+        name: "Forced Flute ripple",
+        ping: 0,
+        infiniteVitality: true,
+        steps: [
+          { type: "skill", skill: "FluteOfTheTides", interruptAt: "FluteOfTheTidesCancel", hitModifier: "critical" },
+          { type: "skill", skill: "Defense" },
+          { type: "event", event: "BattleEnd", startTime: 15 },
+        ],
+      },
+      allSkillDefinitions,
+    )
+    const ripple = rows.find(row => row.step.skill === "FluteRipple")
+    const hits = ripple?.actions.filter(action => action.type === "damage") ?? []
+    expect(hits).toHaveLength(5)
+    expect(hits.every(hit => hit.hitModifier === "critical")).toBe(true)
+  })
+
+  it.each([
+    ["PiercingDart", "PiercingDartSweep7"],
+    ["ScarletSpin", "ScarletSpinStage4"],
+    ["SpringAway", "SpringAwayProjectile"],
+    ["Whaledraft", "FalconsPursuit"],
+  ])("shares %s's forced critical outcome with its follow-up hits", (skill, followUp) => {
+    const rows = timeline(
+      {
+        name: "Forced follow-up",
+        ping: 0,
+        steps: [
+          { type: "skill", skill, hitModifier: "critical" },
+          { type: "event", event: "BattleEnd", startTime: 15 },
+        ],
+      },
+      allSkillDefinitions,
+      { effectDefinitions: { FlowerBurial: { duration: 12 }, SpringAwayChannel: { duration: 10 } } },
+    )
+    const hits = rows.filter(row => row.step.skill === followUp).flatMap(row => row.actions)
+    const outcomes = new Set(hits.filter(action => action.type === "damage").map(action => action.hitModifier))
+    expect(outcomes).toEqual(new Set(["critical"]))
+  })
+
+  it.each([
+    ...[1, 2, 3, 4].map(stage => `InfernalLight${stage}`),
+    ...[1, 2, 3, 4, 5].map(stage => `InfernalFlamelashLight${stage}`),
+  ])("forces Critical and Affinity on the Rodent triggered by %s", skill => {
+    for (const hitModifier of ["critical", "affinity"] as const) {
+      const rows = timeline(
+        {
+          name: "Forced Rodent",
+          ping: 0,
+          steps: [
+            { type: "skill", skill, interruptAt: `${skill}Rodent`, hitModifier },
+            { type: "event", event: "BattleEnd", startTime: 2 },
+          ],
+        },
+        allSkillDefinitions,
+        { initialBuffs: [{ name: "RodentRampage", stack: 1, appliedAt: 0 }] },
+      )
+      const rodent = rows.find(row => row.step.skill === "Rodent")
+      expect(rodent?.actions.find(action => action.type === "damage")?.hitModifier).toBe(hitModifier)
+    }
   })
 
   it("keeps a forced miss's cast duration and independent triggers while removing its direct hits", () => {

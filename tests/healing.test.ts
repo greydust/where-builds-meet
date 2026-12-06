@@ -205,6 +205,23 @@ describe("healing", () => {
       setupComparisons: {},
     }
     const result = calculateRotationBaseline(baselineInput)
+    const forceHealing = (hitModifier: "critical" | "miss") =>
+      calculateRotationBaseline({
+        ...baselineInput,
+        timeline: {
+          ...healingTimeline,
+          rotation: {
+            name: "Forced healing outcome",
+            steps: healingTimeline.rotation.steps.map(step => ({ ...step, hitModifier })),
+          },
+        },
+      })
+    const criticalHealing = forceHealing("critical")
+    expect(criticalHealing.metrics.totalHealing).toBeGreaterThan(result.metrics.totalHealing)
+    expect(criticalHealing.metrics.breakdown.healingSkills.map(skill => skill.criticalRate)).toEqual([100, 100])
+    const missedHealing = forceHealing("miss")
+    expect(missedHealing.metrics.totalHealing).toBe(0)
+    expect(missedHealing.duration).toBe(result.duration)
     const royalRemedyResult = calculateRotationBaseline({
       ...baselineInput,
       timeline: {
@@ -349,7 +366,7 @@ describe("healing", () => {
     const morningDrizzleTimeline = buildRotationTimeline({
       rotation: {
         name: "Morning Drizzle periodic healing probe",
-        steps: [castStep("MorningDrizzle"), castStep("Wait")],
+        steps: [{ type: "skill", skill: "MorningDrizzle", hitModifier: "critical" }, castStep("Wait")],
       },
       skills: { MorningDrizzle: panaceaFanSkills.MorningDrizzle, Wait: { name: "Wait", castTime: 6, action: [] } },
       eventDefinitions: {},
@@ -368,10 +385,18 @@ describe("healing", () => {
       morningDrizzleTicks.length === 6 && morningDrizzleTicks.every((time, index) => closeTo(time, 0.55 + index)),
       `Morning Drizzle must heal immediately on application and once per second through 5 seconds (${morningDrizzleTicks.join(", ")}).`,
     ).toBeTruthy()
+    const tickOutcomes = morningDrizzleTimeline
+      .filter(row => row.kind === "periodic")
+      .flatMap(row => row.actions.map(action => action.hitModifier))
+    expect(tickOutcomes).toEqual(Array(6).fill("critical"))
     const refreshedMorningDrizzleTimeline = buildRotationTimeline({
       rotation: {
         name: "Morning Drizzle refresh probe",
-        steps: [castStep("MorningDrizzle"), castStep("MorningDrizzle"), castStep("Wait")],
+        steps: [
+          { type: "skill", skill: "MorningDrizzle", hitModifier: "critical" },
+          castStep("MorningDrizzle"),
+          castStep("Wait"),
+        ],
       },
       skills: { MorningDrizzle: panaceaFanSkills.MorningDrizzle, Wait: { name: "Wait", castTime: 6, action: [] } },
       eventDefinitions: {},
@@ -392,6 +417,11 @@ describe("healing", () => {
         refreshedMorningDrizzleTicks.slice(1).every((time, index) => closeTo(time, 1.3125 + index)),
       `Refreshing Morning Drizzle must restart its six-tick cadence without retaining superseded ticks (${refreshedMorningDrizzleTicks.join(", ")}).`,
     ).toBeTruthy()
+    expect(
+      refreshedMorningDrizzleTimeline
+        .filter(row => row.kind === "periodic")
+        .flatMap(row => row.actions.map(action => action.hitModifier)),
+    ).toEqual(["critical", ...Array(6).fill(undefined)])
     const teamEndlessCloudTimeline = buildRotationTimeline({
       rotation: {
         name: "Team Endless Cloud Morning Drizzle probe",

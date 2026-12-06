@@ -339,6 +339,7 @@
     "name": "Colorful Phoenix",
     "shortName": "Colorful Phoenix",
     "castTime": 0.7442,
+    "showOnlyAuthoredInterrupts": true,
     "action": [
       { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.03 },
       { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.13 },
@@ -797,6 +798,7 @@
     "skillBreakdownCategory": "Spring Away"
   },
   "SpringAwayProjectile": {
+    "inheritHitModifier": true,
     "name": "Spring Away Projectile",
     "shortName": "Umbrella Light Charged",
     "castTime": 0,

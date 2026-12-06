@@ -751,6 +751,7 @@
     "ignorePing": true
   },
   "FluteRipple": {
+    "inheritHitModifier": true,
     "name": "Flute Chanting a thousand Waves",
     "castTime": 0,
     "action": [

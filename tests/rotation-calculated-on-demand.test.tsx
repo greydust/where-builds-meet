@@ -219,7 +219,7 @@ it("marks an ineligible interrupt and orders legal follow-ups before disabled sk
   expect(container.querySelector("[data-invalid-interrupt]")).toBeNull()
   expect(container.querySelector(".rotation-interrupt-error")).toBeNull()
   expect(container.querySelector('[data-rotation-step-index="1"] .rotation-interrupt-select')).toBeNull()
-  expect(container.querySelector('[data-rotation-step-index="1"] .rotation-hit-modifier')).not.toBeNull()
+  expect(container.querySelector('[data-rotation-step-index="1"] .rotation-hit-modifier')).toBeNull()
 
   await change(timing, "")
   expect(castTimeLabel()).toBe(fullCastTime)
@@ -243,10 +243,10 @@ it("shows only applicable modifier labels as plain text in a default rotation", 
     rows
       .find(row => row.querySelector(".rotation-skill-name")?.textContent?.includes(skill))
       ?.querySelector(".rotation-step-modifiers")
-  expect(modifiersFor("Deflect")?.textContent).toBe("Default")
-  expect(modifiersFor("Legion Summon")?.textContent).toBe("Full castDefault")
+  expect(modifiersFor("Deflect")?.textContent).toBe("")
+  expect(modifiersFor("Legion Summon")?.textContent).toBe("Full cast")
   expect(modifiersFor("Flute of the Tide")?.textContent).toBe("0.8s · StartupDefault")
-  expect(modifiersFor("Drunken Poet")?.textContent).toBe("0s · DrinkDefault")
+  expect(modifiersFor("Drunken Poet")?.textContent).toBe("0s · Drink")
   expect(container.querySelector(".rotation-step-modifiers select")).toBeNull()
 })
 
@@ -290,7 +290,7 @@ it("offers Realmplay as a selectable follow-up at Reveldrift's recast marker", a
     timing.dispatchEvent(new Event("change", { bubbles: true }))
   })
   await settle()
-  expect(timing.selectedOptions[0].textContent).toBe("0.63s · Realmplay")
+  expect(timing.selectedOptions[0].textContent).toBe("0.67s · Realmplay")
   await toggleFollowUpPicker()
   expect(realmplayOption().disabled).toBe(false)
   await act(async () => realmplayOption().click())
@@ -371,17 +371,56 @@ it("offers the one-hit Avalanche route with its millisecond timing in the editor
 
   const row = '.rotation-table-row[data-rotation-step-index="0"]'
   const timing = container.querySelector<HTMLSelectElement>(`${row} .rotation-interrupt-select`)!
-  const oneHit = [...timing.options].find(option => option.textContent === "2.318s · Hit 1")!
+  const oneHit = [...timing.options].find(option => option.value === "Avalanche1")!
   expect(oneHit).toBeDefined()
+  expect(oneHit.textContent).toBe("Hit 1")
   await act(async () => {
     timing.value = oneHit.value
     timing.dispatchEvent(new Event("change", { bubbles: true }))
   })
   await settle()
   expect(container.querySelector(`${row} .rotation-interrupt-select option:checked`)?.textContent).toBe(
-    oneHit.textContent,
+    "2.318s · Hit 1",
   )
   expect(container.querySelector(`${row} [data-mobile-label="Cast Time"]`)?.textContent).toBe("2.32s")
+})
+
+it.each([
+  {
+    path: "silkbindDeluge",
+    martialArts: ["panaceaFan", "soulshadeUmbrella"],
+    steps: [
+      { type: "skill", skill: "CloudburstHealing", hitModifier: "affinity" },
+      { type: "skill", skill: "MorningDrizzle" },
+    ],
+    choices: ["", "critical", "miss"],
+  },
+  {
+    path: "bamboocutWind",
+    martialArts: ["infernalTwinblades", "mortalRopeDart"],
+    steps: [{ type: "skill", skill: "InfernalLight1", interruptAt: "InfernalLight1Rodent" }],
+    choices: ["", "affinity", "critical", "miss"],
+  },
+] as const)("offers the supported outcomes for $path rotation rows", async ({ path, martialArts, steps, choices }) => {
+  localStorage.setItem("wwm-path-session-v1", path)
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ [path]: "outcome-options" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "outcome-options",
+        martialArts,
+        rotation: { name: "Outcome options", steps: [...steps, { type: "skill", skill: "Deflect" }] },
+      },
+    ]),
+  )
+  await act(async () => root.render(<App />))
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const selectors = [...container.querySelectorAll<HTMLSelectElement>(".rotation-hit-modifier")]
+  expect(selectors.map(select => [...select.options].map(option => option.value))).toEqual(steps.map(() => choices))
+  expect(selectors[0]?.value).toBe("")
 })
 
 it("resolves only the active rotation before the editor is opened", async () => {

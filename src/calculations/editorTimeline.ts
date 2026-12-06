@@ -9,5 +9,5 @@ export type EditorTimelineResult = { rotation: RotationRecord; timeline: Timelin
 
 /** Worker-only construction from authored input, using the baseline's live combat rules. */
 export function calculateEditorTimeline(input: TimelineBuildInput) {
-  return { rotation: input.rotation, timeline: buildRotationTimeline(input) }
+  return { rotation: input.rotation, timeline: buildRotationTimeline({ ...input, collectInterruptTimes: true }) }
 }

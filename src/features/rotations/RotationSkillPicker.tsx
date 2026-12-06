@@ -27,6 +27,7 @@ type RotationSkillPickerProps = {
   unavailableValue?: string
   unavailableLabel?: string
   groups: SkillPickerGroup[]
+  groupsForStep?: (stepIndex: number | undefined) => SkillPickerGroup[]
   stepIndex: number | undefined
   ariaLabel: string
   onSelect: (value: string, trigger: HTMLElement) => void
@@ -44,6 +45,7 @@ export function RotationSkillPicker({
   unavailableValue,
   unavailableLabel,
   groups,
+  groupsForStep,
   stepIndex,
   ariaLabel,
   onSelect,
@@ -61,14 +63,18 @@ export function RotationSkillPicker({
 
   const tokens = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query])
 
+  const openGroups = useMemo(
+    () => (open ? (groupsForStep?.(stepIndex) ?? groups) : undefined),
+    [groups, groupsForStep, open, stepIndex],
+  )
   const filteredGroups = useMemo(() => {
     const result: SkillPickerGroup[] = []
-    for (const group of groups) {
+    for (const group of openGroups ?? []) {
       const options = group.options.filter(option => matchesQuery(option.label, group.label, tokens))
       if (options.length > 0) result.push({ label: group.label, options })
     }
     return result
-  }, [groups, tokens])
+  }, [openGroups, tokens])
 
   const showUnavailable = Boolean(unavailableValue && unavailableLabel && matchesQuery(unavailableLabel, "", tokens))
 
@@ -139,7 +145,7 @@ export function RotationSkillPicker({
       setQuery(initialQuery)
       if (!initialQuery) {
         const flat: SkillPickerOption[] = []
-        for (const group of groups) {
+        for (const group of groupsForStep?.(stepIndex) ?? groups) {
           for (const option of group.options) {
             if (!option.disabled) flat.push(option)
           }
@@ -151,7 +157,7 @@ export function RotationSkillPicker({
       }
       setOpen(true)
     },
-    [groups, value],
+    [groups, groupsForStep, stepIndex, value],
   )
 
   const commitSelection = useCallback(

@@ -240,16 +240,13 @@ function Workspace({
   // Mount the simulator only on first use, then keep it mounted while hidden. Its module is preloaded below.
   // Remounting would cancel its worker and discard progress/results on every tab switch.
   const [simulationMounted, setSimulationMounted] = useState(requestedTab === "simulation")
-  // The rotation editor is deferred for a different reason: it is the largest module in the
-  // application, and its timeline editing UI is only needed on that tab. It is
-  // deliberately absent from the idle preload below, which would give back what deferring it
-  // saves. The active rotation's own totals are resolved by the application, so the headline
-  // number does not wait for it.
+  // Preload the module during idle time or tab intent. Mount the editor only
+  // when selected so its initial timeline work stays off the Main tab.
   const [rotationsMounted, setRotationsMounted] = useState(requestedTab === "rotations")
 
   useEffect(() => {
     const preloadDeferredTabs = () => {
-      void Promise.allSettled([loadBuildTab(), loadSimulationTab()])
+      void Promise.allSettled([loadRotationEditorTab(), loadBuildTab(), loadSimulationTab()])
     }
     if (typeof window.requestIdleCallback === "function") {
       const idleCallback = window.requestIdleCallback(preloadDeferredTabs, { timeout: 1500 })
@@ -801,6 +798,8 @@ function Workspace({
             <Tab
               active={activeTab === "rotations"}
               aria-current={activeTab === "rotations" ? "page" : undefined}
+              onPointerEnter={() => void loadRotationEditorTab().catch(() => undefined)}
+              onFocus={() => void loadRotationEditorTab().catch(() => undefined)}
               onClick={() => {
                 setRotationsMounted(true)
                 setActiveTab("rotations")
@@ -940,6 +939,7 @@ function Workspace({
                   pathId={pathId}
                   devMode={devMode}
                   active={activeTab === "rotations"}
+                  windowRows={layoutMode === "pc"}
                   aria-current={activeTab === "rotations" ? "page" : undefined}
                   defaultRotationId={defaultRotationIdForPath(pathId)}
                   selectedRotationId={selectedRotationId}

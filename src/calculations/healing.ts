@@ -135,7 +135,7 @@ function calculateHealingBreakdownInternal(
   healingBonus += attunement.healingBonus
 
   const rates = restrictedOutcomeRates(restrictedRateRouteFor(action.rateRoute) ?? "healing", derivedStats)
-  const criticalRate = rates.critRate
+  const criticalRate = action.hitModifier === "critical" ? 1 : rates.critRate
   const outcome = random && random() < criticalRate ? "critical" : "normal"
   const attackRoll = (attack: number) =>
     random ? attack * (1 - HEALING_ATTACK_FLUCTUATION + random() * HEALING_ATTACK_FLUCTUATION * 2) : attack
@@ -161,7 +161,7 @@ function calculateHealingBreakdownInternal(
     physical: Math.max(0, physical * finalMultiplier) + percentageHealing,
     silkbind: Math.max(0, silkbind * finalMultiplier),
     total: Math.max(0, (physical + silkbind) * finalMultiplier) + percentageHealing,
-    normalRate: rates.normalRate,
+    normalRate: 1 - criticalRate,
     criticalRate,
     ...(random ? { outcome } : {}),
   }

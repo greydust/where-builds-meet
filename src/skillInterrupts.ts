@@ -31,6 +31,8 @@ export type SkillInterruptPoint = {
     unset?: string[]
     actions?: Array<number | EditableObject>
   }
+  /** Endpoint on a separate cast definition. */
+  routeEvent?: InterruptRouteEvent
   /** A complete alternate route ends on its own and needs no interrupting input. */
   completesCast?: boolean
   /** Additional follow-ups admitted at this timing. */
@@ -97,6 +99,7 @@ export function skillInterruptPoints(
   skill: SkillRecord | undefined,
   skillId?: string,
   skills?: Record<string, SkillRecord>,
+  includeAutomatic = true,
 ): readonly SkillInterruptPoint[] {
   if (!skill) return []
   const routePoints = skill.interruptRoutes?.flatMap(({ event, route, ...metadata }) => {
@@ -109,11 +112,12 @@ export function skillInterruptPoints(
         : eventTime
     const resolvedRoute =
       event.segment === undefined ? { ...route, fields: { castTime: time, ...route.fields } } : route
-    return [{ ...metadata, time, route: resolvedRoute }]
+    return [{ ...metadata, time, route: resolvedRoute, routeEvent: event }]
   })
   const legacyPoints = skill.interruptPoints ?? []
   const explicit: SkillInterruptPoint[] = routePoints?.length ? [...legacyPoints, ...routePoints] : legacyPoints
-  const componentPoints = skillId && skills && skill.subAction?.length ? subActionInterruptPoints(skillId, skills) : []
+  const componentPoints =
+    skillId && skills && skill.subAction?.length ? subActionInterruptPoints(skillId, skills, includeAutomatic) : []
   const actionPoints = new Map<number, SkillInterruptPoint>()
   const actions = Array.isArray(skill.action) ? (skill.action as EditableObject[]) : []
   const end = fullCastEnd(
@@ -129,7 +133,7 @@ export function skillInterruptPoints(
       const point = { ...metadata, time }
       if (point.route) point.route = { ...point.route, fields: { castTime: time, ...point.route.fields } }
       actionPoints.set(time, point)
-    } else if (isInterruptEvent(action, skill) && time > 0 && time < end) {
+    } else if (includeAutomatic && isInterruptEvent(action, skill) && time > 0 && time < end) {
       if (!actionPoints.has(time)) {
         const point = typeof action.time === "number" ? { time } : { time, actionIndex, key: `event:${actionIndex}` }
         actionPoints.set(time, point)

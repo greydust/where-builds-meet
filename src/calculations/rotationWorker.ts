@@ -56,7 +56,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             },
           }
           const fingerprint = rotationBundleFingerprint(resolvedBundle)
-          const calculated = calculateRotationBaseline(resolvedBundle)
+          const calculated = calculateRotationBaseline(resolvedBundle, true)
           editorTimelineCache.set(fingerprint, calculated)
           if (editorTimelineCache.size > 8) editorTimelineCache.delete(editorTimelineCache.keys().next().value!)
           return {

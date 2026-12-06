@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react"
 
-import { rotationEventDefinitions } from "../../application/gameData/rotationEffects"
-import { timelineAnchorTime } from "../../application/rotationCatalog"
-import type { EditorTimelineResult } from "../../calculations/editorTimeline"
-import { type RotationSimulationResult } from "../../calculations/rotationCalculator"
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
+import { timelineAnchorTime } from "@/application/rotationCatalog"
+import type { EditorTimelineResult } from "@/calculations/editorTimeline"
+import { type RotationSimulationResult } from "@/calculations/rotationCalculator"
 import {
   compareTimelineTime,
   isAttachmentAnchorStep,
@@ -11,12 +11,12 @@ import {
   type RotationRecord,
   type RotationStep,
   type TimelineRow,
-} from "../../calculations/rotationTimeline"
-import { pendingEditorTimeline, withUnresolvedEditorSteps, type EditorRevision } from "../../editorTimelinePreview"
-import { readableRotationText } from "../../readableRotation"
-import { buildTimelineDisplayEntries } from "../../rotationDisplay"
-import type { RotationAttachmentTarget } from "../../rotationEditing"
-import { type SkillMap } from "../../skillOverrides"
+} from "@/calculations/rotationTimeline"
+import { pendingEditorTimeline, withUnresolvedEditorSteps, type EditorRevision } from "@/editorTimelinePreview"
+import { readableRotationText } from "@/readableRotation"
+import { indexTimelineDisplayEntries } from "@/rotationDisplay"
+import type { RotationAttachmentTarget } from "@/rotationEditing"
+import { type SkillMap } from "@/skillOverrides"
 
 export function useRotationTimelineDisplay({
   rotation,
@@ -175,10 +175,14 @@ export function useRotationTimelineDisplay({
       })
       .sort((left, right) => compareTimelineTime(left.time, right.time) || left.order - right.order)
   }, [timeline])
-  const displayEntries = useMemo(() => {
-    const actionsExpanded = (rowId: string) => expandedSkillRows.has(`${editingRotationId}:${rowId}`)
-    return buildTimelineDisplayEntries(timeline, actionsExpanded, startAnchor)
-  }, [editingRotationId, expandedSkillRows, startAnchor, timeline])
+  const displayEntriesForExpansion = useMemo(
+    () => indexTimelineDisplayEntries(timeline, startAnchor),
+    [startAnchor, timeline],
+  )
+  const displayEntries = useMemo(
+    () => displayEntriesForExpansion(rowId => expandedSkillRows.has(`${editingRotationId}:${rowId}`)),
+    [displayEntriesForExpansion, editingRotationId, expandedSkillRows],
+  )
   const readableRotation = useMemo(
     () => (readableDialogOpen ? readableRotationText(timeline, startAnchor, anchorTime) : ""),
     [anchorTime, readableDialogOpen, startAnchor, timeline],

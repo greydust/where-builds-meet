@@ -330,6 +330,7 @@
     ]
   },
   "FalconsPursuit": {
+    "inheritHitModifier": true,
     "name": "Falcon's Pursuit",
     "castTime": 0,
     "martialArt": "skystrikeGauntlets",

@@ -2549,10 +2549,14 @@ function rotationDamageResponse(baseline: RotationSimulationBaseline) {
   return total
 }
 
-export function calculateRotationBaseline(bundle: RotationSimulationBundle): RotationSimulationBaseline {
+export function calculateRotationBaseline(
+  bundle: RotationSimulationBundle,
+  collectInterruptTimes = false,
+): RotationSimulationBaseline {
   const timelineStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const state = rotationStatState(bundle)
-  const combatRuntime = resolveCombatTimeline(bundle.timeline, state, bundle.startAnchor)
+  const timelineInput = collectInterruptTimes ? { ...bundle.timeline, collectInterruptTimes } : bundle.timeline
+  const combatRuntime = resolveCombatTimeline(timelineInput, state, bundle.startAnchor)
   const timeline = combatRuntime.timeline
   if (import.meta.env.DEV) finishCalculationPhase("timelineConstruction", timelineStartedAt)
   const initialTimingStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0

@@ -707,6 +707,11 @@ Final Healing =
   × (1 + Healing Received Bonus)
 ```
 
+Force Critical sets Healing Critical Rate to 100% in both expected and sampled
+calculations. Force Miss suppresses the cast's healing actions while preserving
+its timing and other actions. The modifier also applies to healing ticks from
+periodic effects that declare `inheritHitModifier`, such as Morning Drizzle.
+
 The base Critical Healing Bonus is the `0.5` character stat supplied by
 `data/system.json`. Critical Healing Bonus effects add to that stat for their
 matching actions. The Healing Bonus Category adds General Healing Bonus, All Martial
@@ -1202,10 +1207,11 @@ the Normal attack range.
 
 A rotation step can also force Critical, Affinity or Miss. Critical and Affinity take
 precedence over the normal rate route and built-in guarantees for the step's
-direct damage actions, including its composite components. Triggered casts,
-periodic ticks and healing use their own formulas and rates. Force Miss
-suppresses the step's direct damage actions. Cast timing, resource costs and
-other authored actions still resolve.
+direct damage actions, including its composite components. Explicitly triggered
+skills with `inheritHitModifier: true` share the triggering cast's override. This
+covers Flute of the Tide's ripples, Scarlet Spin's later stages, and Rodent hits
+launched by the Infernal light attack routes. Force Miss suppresses the covered
+damage actions. Cast timing, resource costs and other authored actions still resolve.
 
 `SteadfastGuaranteedCrit` is a separate conditional rate override and only applies to skills tagged `BurningHeart` or `AnxiSoldier`:
 

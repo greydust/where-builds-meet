@@ -37,6 +37,7 @@
     "tags": ["MartialArts", "MortalRopeDart", "RopeDart", "Special"]
   },
   "Rodent": {
+    "inheritHitModifier": true,
     "name": "Rodent",
     "castTime": 0,
     "action": [

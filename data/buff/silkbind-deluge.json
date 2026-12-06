@@ -60,6 +60,7 @@
     "maxStack": 1,
     "refresh": true,
     "periodic": {
+      "inheritHitModifier": true,
       "interval": 1,
       "firstTick": 0,
       "resetOnRefresh": true,

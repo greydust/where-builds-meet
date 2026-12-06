@@ -44,6 +44,11 @@ describe("healing rates", () => {
     expect(expected.normalRate).toBeCloseTo(0.7, 12)
     expect(expected.total).toBeCloseTo(115, 12)
 
+    const forced = { ...action, hitModifier: "critical" as const }
+    expect(calculateHealingBreakdown(forced, context)).toMatchObject({ criticalRate: 1, normalRate: 0, total: 150 })
+    expect(calculateSimulatedHealingBreakdown(forced, context, () => 0.99).outcome).toBe("critical")
+    expect(calculateHealingBreakdown({ ...action, hitModifier: "affinity" }, context)).toEqual(expected)
+
     for (const [roll, outcome, total] of [
       [0.25, "critical", 150],
       [0.35, "normal", 100],

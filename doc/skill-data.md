@@ -382,8 +382,13 @@ with different event times, the same selector choice ends on the matching
 event in whichever component runs.
 Explicit `interruptPoints` times are supported for older skill
 overrides.
-The editor pairs nominal elapsed time with a hit ordinal, a resource or throw
-count, or a startup or recovery phase. A point can supply `description` when
+The editor pairs elapsed time from input, including ping and timing modifiers,
+with a hit ordinal, a resource or throw count, or a startup or recovery phase.
+The worker resolves these times for the active cast and its components, including
+saved legacy routes. Choices show their description alone when the worker
+cannot resolve their time from the current cast, such as on unreached rows or
+before a different cast is selected.
+A point can supply `description` when
 counting direct actions would give the wrong label. A `skillShortName`
 description uses the localized short name of its referenced component, such as
 Drunken Poet's Drink. The cast-time column shows
@@ -1488,6 +1493,9 @@ Colorful Phoenix uses explicit one-, two-, three-hit, and refill-threshold flat 
 no resource-based cancellation or component subactions. Their cast times are
 0.3251, 0.53, and 0.7442 seconds. The two-hit route retains the accepted
 0.53-second preset cancellation, including the target-check grant at that time.
+The selector offers the authored one-hit, two-hit, and 35-Blossom cutoffs
+alongside Full cast. `showOnlyAuthoredInterrupts` hides the automatically
+generated choices while preserving previously saved times.
 Seven independent four-Blossom target-check grants occur at 0.03, 0.13,
 0.23, 0.33, 0.43, 0.53, and 0.63 seconds. These are resource events, not
 damage hits. Each route includes only events through its cast end, earning

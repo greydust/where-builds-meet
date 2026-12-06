@@ -551,27 +551,22 @@ retain normal document scrolling.
 
 ### Rotation row windowing
 
-The rotation step list is windowed, but only after it has been measured. Row
-heights vary because cell contents wrap, and a windowed list only knows the
-height of rows it has actually rendered. Reserving space for the rest from an
-average is not stable: every newly measured row replaces an estimate and moves
-the total by (real − average), so the scroll extent swings, the browser clamps
-`scrollTop`, and the list appears to bounce back with its last row unreachable.
-So the list first renders in full, measures every row, and only then starts
-windowing; from then on the total height is exact and stops moving.
+The desktop editor windows the rotation step list from its first render.
+Unseen rows reserve a fixed height until measured. Changing an estimate above
+the viewport preserves the first visible row and its offset. Expanding a cast
+inserts its action rows into the same window and measures them as they appear.
+The editor indexes display entries once per resolved timeline, then filters
+and sorts the visible entries when a cast expands.
+Mobile uses the page's scroll and renders the list without windowing.
 
 Heights are collected during the commit, once per mounted row, and again when a
 row resizes through a `ResizeObserver`. Both paths coalesce into one state update
 per frame. The `ROW_GAP` in the windowing hook must match the list's CSS `gap`,
 or spacer padding stops reproducing the real rhythm.
 
-A changed column set re-wraps every cell, so `layoutKey` carries the resolved
-grid template and invalidates the measurements when it changes. That costs one
-full measuring pass per column change — which is what switching between an
-attacking and a non-attacking target does — and is unavoidable, because every
-row genuinely has a different height afterwards. Measurements are tagged with the
-layout they were taken in, so a stale layout is ignored rather than cleared by an
-effect.
+A changed column set or viewport width can rewrap cells. Measurements belong to
+one rotation and layout. The window remeasures visible rows after either changes
+and estimates the rest as it does on first open.
 
 Each display entry has a stable `displayEntryKey`, carried as `data-window-key`
 on the rendered row. The final row is marked `data-window-last`, because
@@ -852,7 +847,9 @@ practice target, group size, enemy count, Infinite Vitality, battle-start anchor
 reference. A rotation step stores its selected interrupt point and optional
 forced hit outcome alongside the skill ID. The editor displays the resolved
 cast duration as a numeric label and places both controls in the Modifiers
-column. When loading a rotation, legacy timing IDs migrate to the owning
+column. Damage routes offer Force Affinity, Force Critical, and Force Miss.
+Healing-only routes offer Force Critical and Force Miss. When loading a rotation,
+legacy timing IDs migrate to the owning
 skill and its selected point. The timeline resolves each migrated route to
 the historical cast schedule so attached events keep their action indexes.
 Duration-controlled skill steps use the same authored input for
@@ -2256,8 +2253,10 @@ maps retained controls to the latest draft step identities; removed steps become
 read-only until the replacement arrives. Repeated field edits preserve that identity.
 Only the initial load uses authored placeholders. A status notice marks stale values.
 After a 100 ms debounce, the existing deterministic worker calculates a complete
-baseline directly from authored input. Results
-are accepted only for the same rotation ID, combat-context key, and draft object
+baseline directly from authored input. As each cast or component locks its
+route and timing modifiers, the worker records elapsed interrupt times. The
+selector reads those times by choice key.
+The editor accepts results only for the same rotation ID, combat-context key, and draft object
 revision. A new edit cancels that editor's queued or running structural request;
 unrelated queued work remains scheduled. Saving and further edits do not wait for this request. Results never
 replace draft steps or remap editing state. Unreached steps after Battle End remain

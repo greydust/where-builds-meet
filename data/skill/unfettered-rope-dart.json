@@ -454,6 +454,7 @@
     "tags": ["Triggered"]
   },
   "PiercingDartSweep1": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 1",
     "castTime": 0,
     "action": [
@@ -473,6 +474,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep2": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 2",
     "castTime": 0,
     "action": [
@@ -492,6 +494,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep3": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 3",
     "castTime": 0,
     "action": [
@@ -511,6 +514,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep4": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 4",
     "castTime": 0,
     "action": [
@@ -530,6 +534,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep5": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 5",
     "shortName": "RD Heavy 5",
     "castTime": 0,
@@ -550,6 +555,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep6": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 6",
     "shortName": "RD Heavy 6",
     "castTime": 0,
@@ -570,6 +576,7 @@
     "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep7": {
+    "inheritHitModifier": true,
     "name": "Piercing Dart Sweep 7",
     "shortName": "RD Heavy 7",
     "castTime": 0,
