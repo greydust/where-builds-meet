@@ -127,7 +127,13 @@ const definitions = {
 } as const
 
 function permanentEffect(name: string, definition: { maxStack?: number }): TrackedEffect {
-  return { name, stack: definition.maxStack ?? 1, maxStack: definition.maxStack, persistent: true }
+  return {
+    name,
+    stack: definition.maxStack ?? 1,
+    maxStack: definition.maxStack,
+    persistent: true,
+    isGlobalFallback: true,
+  }
 }
 
 function averagedEffect(
@@ -161,11 +167,11 @@ function normalizeWingsSupport(value: unknown): GlobalDebuffState["silkbindWings
 function wingsSupportEffects(state: GlobalDebuffState): TrackedEffect[] {
   switch (state.silkbindWings) {
     case "yellow":
-      return [permanentEffect("WingsSupportYellow", { maxStack: 1 })]
+      return [{ name: "WingsSupportYellow", stack: 1, maxStack: 1, persistent: true }]
     case "blue":
-      return [permanentEffect("WingsSupportBlue", { maxStack: 1 })]
+      return [{ name: "WingsSupportBlue", stack: 1, maxStack: 1, persistent: true }]
     case "full":
-      return [permanentEffect("WingsSupportFull", { maxStack: 1 })]
+      return [{ name: "WingsSupportFull", stack: 1, maxStack: 1, persistent: true }]
     default:
       return []
   }

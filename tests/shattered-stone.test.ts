@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { buildRotationTimeline } from "@/calculations/rotationTimeline"
+import { defaultGlobalDebuffs, globalDebuffTimelineEffects } from "@/globalDebuffs"
 import { visibleTimelineEffects } from "@/rotationDisplay"
 
 function run(buff: string, persistent = false) {
@@ -28,7 +29,7 @@ function run(buff: string, persistent = false) {
     innerWayConditions: [],
     innerWayRules: [],
     initialBuffs: [{ name: buff }],
-    initialDebuffs: persistent ? [{ name: "ShatteredStone", stack: 1, persistent: true }] : [],
+    initialDebuffs: persistent ? globalDebuffTimelineEffects({ ...defaultGlobalDebuffs, soulShaken: true }) : [],
     initialResources: { Endurance: 200 },
     resourceMaximums: { Endurance: 200 },
   })
@@ -59,11 +60,13 @@ describe("Sweep All Shattered Stone", () => {
     expect(run("WaterDrop").every(row => !row.debuffs.has("ShatteredStone"))).toBe(true)
   })
 
-  it("preserves the permanent global selection without adding stacks", () => {
+  it("restores the global selection after the local debuff expires", () => {
     const observations = run("RiverFlow", true).filter(row => row.step.skill === "Observe")
-    for (const row of observations) {
-      expect(row.debuffs.get("ShatteredStone")?.persistent).toBe(true)
-      expect(row.debuffs.get("ShatteredStone")?.stack).toBe(1)
-    }
+    const [first, refreshed, fallback] = observations.map(row => row.debuffs.get("ShatteredStone")!)
+    expect(first.stack).toBe(1)
+    expect(first.expiresAt! - first.appliedAt!).toBeCloseTo(10, 8)
+    expect(refreshed.expiresAt!).toBeGreaterThan(first.expiresAt!)
+    expect(fallback.persistent).toBe(true)
+    expect(fallback.appliedEffectRules).toEqual([{ effect: { defenseBonus: -0.05 * (10 / 12) } }])
   })
 })

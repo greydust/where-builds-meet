@@ -46,7 +46,6 @@ import {
   effectKey,
   effectState,
   mapTrackedEffects,
-  filterTrackedEffects,
   type EffectState,
 } from "./trackedEffectState"
 import {
@@ -296,6 +295,9 @@ export type TrackedEffect = {
   /** Frozen attack conversion threshold for this activation. */
   accumulatorThreshold?: number
   persistent?: boolean
+  /** Externally maintained effect that yields to a rotation application. */
+  isGlobalFallback?: boolean
+  globalFallback?: TrackedEffect
   sourceRowId?: string
   collectBoostDamage?: string
   unconditionalDamageEffects?: UnconditionalDamageEffects
@@ -395,6 +397,7 @@ export type TimelineRow = {
       currentWeapon?: WeaponFamily
       unconditionalDamageEffects?: UnconditionalDamageEffects
       expectedEffects?: ExpectedEffectDistribution[]
+      expectedFallbackDebuffs?: string[]
       expectedDebuffStacks?: Record<string, number>
     }
   >
@@ -1337,7 +1340,9 @@ function applyTrackedEffect(
   playerRecipientIndex?: number,
   remainingTriggers?: number,
 ) {
-  const existing = effects.get(effectKey(name, playerRecipientIndex))
+  const active = effects.get(effectKey(name, playerRecipientIndex))
+  const existing = active?.isGlobalFallback ? undefined : active
+  const globalFallback = active?.isGlobalFallback ? active : active?.globalFallback
   const nextStack = Math.min(maxStackOverride ?? Number.POSITIVE_INFINITY, (existing?.stack ?? 0) + (stack ?? 1))
   const persistent = existing?.persistent === true
   const expiresAt =
@@ -1352,6 +1357,7 @@ function applyTrackedEffect(
     expiresAt,
     ...(persistent ? { persistent: true } : {}),
     ...(persistent && existing.appliedEffectRules ? { appliedEffectRules: existing.appliedEffectRules } : {}),
+    ...(globalFallback ? { globalFallback } : {}),
     ...(sourceRowId ? { sourceRowId } : existing?.sourceRowId ? { sourceRowId: existing.sourceRowId } : {}),
     ...(collectBoostDamage
       ? { collectBoostDamage }
@@ -1383,13 +1389,20 @@ function extendTrackedEffect(
 }
 
 function consumeTrackedEffect(effects: EffectState, name: string, stack: number | "all" | undefined) {
-  if (stack === "all") return filterTrackedEffects(effects, effect => effect.name !== name)
-  const amount = Math.max(1, stack ?? 1)
   return mapTrackedEffects(effects, effect => {
-    if (effect.name !== name || effect.persistent) return effect
-    const remaining = (effect.stack ?? 1) - amount
-    return remaining > 0 ? { ...effect, stack: remaining } : undefined
+    if (effect.name !== name || effect.isGlobalFallback) return effect
+    if (stack === "all") return effect.globalFallback
+    if (effect.persistent) return effect
+    const remaining = (effect.stack ?? 1) - Math.max(1, stack ?? 1)
+    return remaining > 0 ? { ...effect, stack: remaining } : effect.globalFallback
   })
+}
+
+function pruneTrackedEffects(effects: EffectState, time: number) {
+  if (trackedEffectMetadata(effects).nextExpiry > time) return effects
+  return mapTrackedEffects(effects, effect =>
+    effect.expiresAt !== undefined && effect.expiresAt <= time ? effect.globalFallback : effect,
+  )
 }
 
 function resolveCastModifierEffect(effect: EditableObject, buffs: EffectState, debuffs: EffectState) {
@@ -2000,9 +2013,15 @@ export function buildRotationTimeline(
       const start = Math.max(battleStartTime, debuffCoverageTime)
       for (const effect of debuffs.values()) {
         const definition = effectDefinitions[effect.name]
-        if (!definition?.showCoverage || (effect.stack ?? 1) !== (effect.maxStack ?? definition.maxStack ?? 1)) continue
+        if (!definition?.showCoverage) continue
         const end = Math.min(time, effect.expiresAt ?? time)
-        debuffMaxStackSeconds[effect.name] = (debuffMaxStackSeconds[effect.name] ?? 0) + Math.max(0, end - start)
+        const maxStack = effect.maxStack ?? definition.maxStack ?? 1
+        if ((effect.stack ?? 1) === maxStack)
+          debuffMaxStackSeconds[effect.name] = (debuffMaxStackSeconds[effect.name] ?? 0) + Math.max(0, end - start)
+        const fallback = effect.globalFallback
+        if (fallback && (fallback.stack ?? 1) === (fallback.maxStack ?? definition.maxStack ?? 1))
+          debuffMaxStackSeconds[effect.name] =
+            (debuffMaxStackSeconds[effect.name] ?? 0) + Math.max(0, time - Math.max(start, end))
       }
     }
     debuffCoverageTime = time
@@ -2193,7 +2212,7 @@ export function buildRotationTimeline(
     })
   }
   const resourceCostMultiplier = (resource: string, tags: string[], time: number) => {
-    const activeBuffs = filterTrackedEffects(buffs, buff => buff.expiresAt === undefined || buff.expiresAt > time)
+    const activeBuffs = pruneTrackedEffects(buffs, time)
     const rules = [
       ...staticResourceCostRules,
       ...Array.from(activeBuffs.values()).flatMap(buff => {
@@ -2721,10 +2740,7 @@ export function buildRotationTimeline(
       waitingCast.delay.until = readyAt
     }
   }
-  const prune = (effects: EffectState, time: number) =>
-    trackedEffectMetadata(effects).nextExpiry <= time
-      ? filterTrackedEffects(effects, effect => effect.expiresAt === undefined || effect.expiresAt > time)
-      : effects
+  const prune = pruneTrackedEffects
   const groupSize = input.rotation.groupSize === 5 || input.rotation.groupSize === 10 ? input.rotation.groupSize : 1
   const selectPlayerRecipient = (effects: EffectState, name: string) => {
     const copies = Array.from(effects.values()).filter(
@@ -2783,23 +2799,32 @@ export function buildRotationTimeline(
     dotSchedule?: { sortOrder: number[]; sourceOrder: number; enduranceLost: number; pendingEvents: TimelineEvent[] }
   }
   const activePeriodicEffects: Record<string, ActivePeriodicEffect> = {}
-  const expectedDebuffs = new Map<
-    string,
-    {
-      tracker: ExpectedPeriodicTracker
-      definition: EffectDefinition
-      linkedDot?: string
-      coverageTime: number
-      maxStackSeconds: number
-    }
-  >()
+  type ExpectedDebuffState = {
+    tracker: ExpectedPeriodicTracker
+    definition: EffectDefinition
+    linkedDot?: string
+    coverageTime: number
+    maxStackSeconds: number
+    globalFallback?: TrackedEffect
+  }
+  const expectedDebuffs = new Map<string, ExpectedDebuffState>()
+  const expectedMaxStackDuration = (state: ExpectedDebuffState, start: number, end: number) => {
+    const maxStack = state.definition.maxStack ?? 1
+    return state.globalFallback
+      ? Math.max(0, end - start) - state.tracker.stackDuration(start, end, 1, maxStack - 1)
+      : state.tracker.stackDuration(start, end, maxStack)
+  }
   const expectedDebuffSnapshot = (time: number, dot?: string) => {
     const expectedEffects: ExpectedEffectDistribution[] = []
     const expectedDebuffStacks: Record<string, number> = {}
+    const expectedFallbackDebuffs: string[] = []
     for (const [name, { tracker, definition, linkedDot }] of expectedDebuffs) {
-      if (debuffs.get(name)?.persistent) continue
+      const active = debuffs.get(name)
+      const fallback = active?.isGlobalFallback ? active : undefined
+      if (active?.persistent && !fallback) continue
       const probabilities =
         dot && dot === linkedDot ? tracker.tickStackProbabilities(time) : tracker.stackProbabilities(time)
+      if (fallback && (probabilities.get(0) ?? 0) >= 1) continue
       const distribution = [...probabilities].flatMap(([stack, probability]) => {
         if (probability <= 0) return []
         const lowerStack = Math.floor(stack)
@@ -2813,22 +2838,28 @@ export function buildRotationTimeline(
               ]
         return outcomes.map(([resolvedStack, weight]) => ({
           probability: weight,
-          effects:
-            resolvedStack === 0
-              ? []
-              : effectsForTrackedEffect(resolvedStack, definition).map(
-                  rule => (rule as { effect: EditableObject }).effect,
-                ),
+          effects: (resolvedStack === 0
+            ? (fallback?.appliedEffectRules ?? (fallback ? effectsForTrackedEffect(fallback.stack, definition) : []))
+            : effectsForTrackedEffect(resolvedStack, definition)
+          ).map(rule => (rule as { effect: EditableObject }).effect),
         }))
       })
-      if (distribution.length) expectedEffects.push(distribution)
+      if (distribution.length) {
+        expectedEffects.push(distribution)
+        if (fallback) expectedFallbackDebuffs.push(name)
+      }
       if (definition.showCoverage)
         expectedDebuffStacks[name] = [...tracker.stackProbabilities(time)].reduce(
-          (total, [stack, probability]) => total + probability * stack,
+          (total, [stack, probability]) =>
+            total + probability * (stack + Math.max(0, 1 - stack) * (fallback?.stack ?? 0)),
           0,
         )
     }
-    return { expectedEffects, expectedDebuffStacks }
+    return {
+      expectedEffects,
+      expectedDebuffStacks,
+      ...(expectedFallbackDebuffs.length ? { expectedFallbackDebuffs } : {}),
+    }
   }
 
   const expirationScheduleIds = new Map<string, number>()
@@ -4619,7 +4650,7 @@ export function buildRotationTimeline(
         )
         if (action.target === "target") setDebuffs(next)
         else setBuffs(next)
-        if (!next.has(value)) {
+        if (!next.has(value) || (next.get(value)?.isGlobalFallback && !removedEffect?.isGlobalFallback)) {
           const source = rows.find(row => row.id === removedEffect?.sourceRowId && row.kind === "rotation")
           const hold = editableCastTimeOptions(source?.skill)
           if (source && action.target !== "target" && hold?.effect === value && hold.endOnEffectRemoval) {
@@ -4775,7 +4806,11 @@ export function buildRotationTimeline(
       const threshold = maxStackActionFor(resultingStack, definition.maxStack, definition.onMaxStack)
       if (!threshold) return false
       const remaining = new Map(target === "target" ? debuffs : buffs)
-      remaining.delete(effectKey(name, playerRecipientIndex))
+      const effectId = effectKey(name, playerRecipientIndex)
+      const active = remaining.get(effectId)
+      const fallback = active?.isGlobalFallback ? active : active?.globalFallback
+      if (fallback) remaining.set(effectId, fallback)
+      else remaining.delete(effectId)
       if (target === "target") setDebuffs(remaining)
       else setBuffs(remaining)
       const key = periodicEffectKey(target, name, playerRecipientIndex)
@@ -5000,7 +5035,8 @@ export function buildRotationTimeline(
         )
         if (triggerAction.target === "target") setDebuffs(next)
         else setBuffs(next)
-        if (!next.has(triggerAction.value as string)) {
+        const remaining = next.get(triggerAction.value)
+        if (!remaining || (remaining.isGlobalFallback && !targetEffects.get(triggerAction.value)?.isGlobalFallback)) {
           const target = triggerAction.target === "target" ? "target" : "self"
           const key = periodicEffectKey(target, triggerAction.value)
           const activeEffect = activePeriodicEffects[key]
@@ -5046,7 +5082,8 @@ export function buildRotationTimeline(
         } else {
           const periodic = definition.periodic
           if (!periodic && triggerAction.target === "target" && duration && definition.refresh !== false) {
-            if (targetEffects.get(triggerAction.value)?.persistent) return
+            const active = targetEffects.get(triggerAction.value)
+            if (active?.persistent && !active.isGlobalFallback) return
             const stackRules = definition.stackEffects?.flat() ?? definition.effect ?? []
             if (
               definition.action?.length ||
@@ -5074,16 +5111,17 @@ export function buildRotationTimeline(
                 definition,
                 linkedDot,
                 coverageTime: event.time,
-                maxStackSeconds: 0,
+                maxStackSeconds: active?.isGlobalFallback ? Math.max(0, event.time - battleStartTime) : 0,
+                globalFallback: active?.isGlobalFallback ? active : undefined,
               }
               expectedDebuffs.set(triggerAction.value, expected)
             }
             expected.definition = definition
             if (definition.showCoverage && battleStartTime >= 0)
-              expected.maxStackSeconds += expected.tracker.maxStackDuration(
+              expected.maxStackSeconds += expectedMaxStackDuration(
+                expected,
                 Math.max(battleStartTime, expected.coverageTime),
                 event.time,
-                definition.maxStack ?? 1,
               )
             expected.coverageTime = event.time
             expected.tracker.apply(
@@ -5196,7 +5234,8 @@ export function buildRotationTimeline(
             fallbackSourceRowId,
         ),
       )
-      const existing = targetEffects.get(triggerAction.value as string)
+      const active = targetEffects.get(triggerAction.value)
+      const existing = active?.isGlobalFallback ? undefined : active
       if (existing && triggerAction.reapply === false) return
       if (
         resolveMaxStackApplication(
@@ -5753,7 +5792,8 @@ export function buildRotationTimeline(
       if (typeof modifierDuration?.duration === "number") duration = modifierDuration.duration
       if (typeof action.duration === "number") duration = action.duration
       if (action.type === "apply") duration = applicationDuration(duration, action.target, event.row, skillTags)
-      const existing = targetEffects.get(effectKey(action.value, playerRecipientIndex))
+      const active = targetEffects.get(effectKey(action.value, playerRecipientIndex))
+      const existing = active?.isGlobalFallback ? undefined : active
       const fallbackSourceRowId =
         event.row.step.type === "event" ? event.row.id : (event.row.sourceRowId ?? event.row.id)
       const collection = boostDamageCollection(
@@ -5988,11 +6028,7 @@ export function buildRotationTimeline(
           .map(([name, state]) => [
             name,
             state.maxStackSeconds +
-              state.tracker.maxStackDuration(
-                Math.max(battleStartTime, state.coverageTime),
-                timelineEndTime,
-                state.definition.maxStack ?? 1,
-              ),
+              expectedMaxStackDuration(state, Math.max(battleStartTime, state.coverageTime), timelineEndTime),
           ]),
       ),
     }

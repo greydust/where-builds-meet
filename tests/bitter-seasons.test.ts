@@ -170,14 +170,17 @@ describe("Bitter Seasons", () => {
     expect(coverage.maxStackCoverage).toBeCloseTo((100 * 0.1 ** 5 * 2) / 6, 12)
   })
 
-  it("reports permanent global Bitter Seasons as five stacks and full uptime", () => {
-    const input = inputFor([0], 6)
+  it("uses global Bitter Seasons only in outcomes without active local stacks", () => {
+    const input = inputFor([0, 1, 12], 6)
     input.initialDebuffs = globalDebuffTimelineEffects({ ...defaultGlobalDebuffs, qingyisCharm: "T6" })
-    const coverage = calculateRotationBaseline(bundleFor(input)).metrics.breakdown.debuffCoverage.find(
-      row => row.id === "QingyisCharmT6",
-    )!
-    expect(coverage.averageStacks).toBe(5)
-    expect(coverage.maxStackCoverage).toBe(100)
+    const result = calculateRotationBaseline(bundleFor(input))
+    const globalDamage = (1000 - 408 * 0.94) * 1.05
+    const localDamage = 1000 - 408 * 0.988
+    expect(result.actionBreakdowns["rotation-0:0"].total).toBeCloseTo(globalDamage, 10)
+    expect(result.actionBreakdowns["rotation-0:1"].total).toBeCloseTo(globalDamage * 0.85 + localDamage * 0.15, 10)
+    expect(result.actionBreakdowns["rotation-0:2"].total).toBeCloseTo(globalDamage, 10)
+    const coverage = rowWithId(result.metrics.breakdown.debuffCoverage, "QingyisCharmT6")!
+    expect(coverage.maxStackCoverage).toBeLessThan(100)
     input.initialDebuffs = []
     input.skills.Hits.tags = ["DOT"]
     expect(calculateRotationBaseline(bundleFor(input)).metrics.breakdown.debuffCoverage).toEqual([])

@@ -3368,7 +3368,7 @@ averages its `defenseBonus: -0.05` over 10/12 uptime, reducing target Physical
 Defense by 4.166666…% for all attackers. Sweep All applies Shattered Stone on its Spring Surge and River Flow hit (including
 Empowered River Flow), after damage resolves. The single-stack debuff lasts 10
 seconds and refreshes on reapplication. Water Drop does not apply it. A global
-Shattered Stone selection stays permanent and does not stack with rotation applications.
+Shattered Stone selection resumes when the rotation-applied debuff expires.
 
 ### Serene Breeze weapon timing
 

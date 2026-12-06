@@ -119,13 +119,13 @@ export class ExpectedPeriodicTracker {
     return probabilities
   }
 
-  /** Expected seconds at maximum stacks before the next application or expiration. */
-  maxStackDuration(start: number, end: number, maxStack: number) {
+  /** Expected seconds within the requested stack range during this interval. */
+  stackDuration(start: number, end: number, minStack: number, maxStack = minStack) {
     const from = outcomeBuffTick(start)
     const until = outcomeBuffTick(end)
     let activeTicks = 0
     this.visitLists((list, _source, stack) => {
-      if (stack !== maxStack) return
+      if (stack < minStack || stack > maxStack) return
       for (let index = list.head; index >= 0; index = list.next(index))
         activeTicks += list.mass[index] * Math.max(0, Math.min(until, list.expires[index]) - from)
     })

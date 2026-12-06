@@ -1,7 +1,14 @@
 import { assert, describe, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 import type { EditableObject, RotationStep, SkillRecord, TrackedEffect } from "@/calculations/rotationTimeline"
+import {
+  defaultGlobalDebuffs,
+  globalBuffTimelineEffects,
+  globalDebuffTimelineEffects,
+  normalizeGlobalDebuffs,
+} from "@/globalDebuffs"
 import type { CharacterStats } from "@/types"
 
 import { isClose } from "./helpers/floatEquality"
@@ -9,12 +16,41 @@ import { asEffectDefinitions } from "./helpers/shippedData"
 
 // Ported from script/probe/check-global-debuff-controls.mjs.
 describe("global-debuff-controls", () => {
+  it("uses only local stacks until they are consumed, then restores global stacks", () => {
+    const rows = buildRotationTimeline({
+      rotation: { name: "Local stack priority", steps: [{ type: "skill", skill: "Hit" }], start: { step: 0 } },
+      skills: {
+        Hit: {
+          castTime: 4,
+          action: [
+            { type: "damage", phyCoef: 1, time: 0 },
+            { type: "apply", target: "target", value: "PhantomChime", time: 1 },
+            { type: "apply", target: "target", value: "PhantomChime", time: 2 },
+            { type: "consume", target: "target", value: "PhantomChime", stack: "all", time: 3 },
+            { type: "damage", phyCoef: 1, time: 4 },
+          ],
+        },
+      },
+      effectDefinitions: { PhantomChime: { duration: 10, maxStack: 5 } },
+      dots: {},
+      eventDefinitions: {},
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: [],
+      weapons: [],
+      initialDebuffs: globalDebuffTimelineEffects({ ...defaultGlobalDebuffs, phantomChime: true }),
+    })
+    const cast = rows.find(row => row.step.skill === "Hit")!
+    assert.deepEqual(
+      Object.values(cast.actionStates).map(state => state.debuffs.get("PhantomChime")?.stack),
+      [5, 5, 1, 2, 5],
+    )
+  })
+
   it("Global debuff control and conditional-effect checks passed", async () => {
     const { calculateRotationBaseline } = await import("@/calculations/rotationCalculator.ts")
     const { calculateDerivedStats } = await import("@/calculations/effectiveStats.ts")
     const { emptyStats } = await import("@/data/statDefinitions.ts")
-    const { defaultGlobalDebuffs, globalBuffTimelineEffects, globalDebuffTimelineEffects, normalizeGlobalDebuffs } =
-      await import("@/globalDebuffs.ts")
     const delugeBuffs = (await import("@gamedata/buff/silkbind-deluge.json")).default
     const generalBuffs = (await import("@gamedata/buff/general.json")).default
     const generalDebuffs = (await import("@gamedata/debuff/general.json")).default
@@ -57,12 +93,18 @@ describe("global-debuff-controls", () => {
       action: [{ type: "apply", target: "target", value: "Exhausted", stack: 1, time: 0 }],
       tags: ["Event"],
     }
-    const hit = (tags: string[] = [], appliesFearful = false, appliesShattered = false): SkillRecord => ({
+    const hit = (
+      tags: string[] = [],
+      appliesFearful = false,
+      appliesShattered = false,
+      appliesGrace = false,
+    ): SkillRecord => ({
       name: "Hit",
       castTime: 1,
       action: [
         ...(appliesFearful ? [{ type: "apply", target: "target", value: "FearfulBlade", stack: 1, time: 0 }] : []),
         ...(appliesShattered ? [{ type: "apply", target: "target", value: "ShatteredStone", stack: 1, time: 0 }] : []),
+        ...(appliesGrace ? [{ type: "apply", target: "self", value: "FloatingGrace", stack: 1, time: 0 }] : []),
         { type: "damage", phyCoef: 1, attrCoef: 1, time: 1 },
       ],
       tags,
@@ -76,6 +118,7 @@ describe("global-debuff-controls", () => {
       nextStats: CharacterStats = stats,
       setupEffects: EditableObject[] = [],
       appliesShattered = false,
+      appliesGrace = false,
     ): number => {
       // Exhausted is a target debuff, so the fight has to start on the event
       // that applies it. Nothing reaches the target during prepull.
@@ -88,7 +131,7 @@ describe("global-debuff-controls", () => {
       return calculateRotationBaseline({
         timeline: {
           rotation: { name: "Probe", steps, start: { step: 0 } },
-          skills: { Hit: hit(tags, appliesFearful, appliesShattered) },
+          skills: { Hit: hit(tags, appliesFearful, appliesShattered, appliesGrace) },
           eventDefinitions: { Exhausted: exhaustedEvent },
           dots: {},
           effectDefinitions,
@@ -165,8 +208,11 @@ describe("global-debuff-controls", () => {
       "The Umbra toggle must combine Soul-Shaken's DoT bonus with Shattered Stone's defense reduction.",
     )
     assert(
-      closeTo(result(soulEffects, [], false, false, [], stats, [], true), result(soulEffects)),
-      "A rotation reapplication of Shattered Stone must preserve the global 10/12 uptime average.",
+      closeTo(
+        result(soulEffects, [], false, false, [], stats, [], true),
+        result([], [], false, false, [], stats, [], true),
+      ),
+      "A rotation application of Shattered Stone must use the full local defense reduction.",
     )
     const qingyiEffects = globalDebuffTimelineEffects({ ...defaultGlobalDebuffs, qingyisCharm: "T6" })
     assert(
@@ -198,6 +244,10 @@ describe("global-debuff-controls", () => {
     assert(
       closeTo(result([], [], false, false, mixedGraceEffects) / baseline, 1.04),
       "Floating Grace Mixed must average 10% general damage over 12 seconds every 30 seconds.",
+    )
+    assert(
+      closeTo(result([], [], false, false, mixedGraceEffects, stats, [], false, true) / baseline, 1.1),
+      "Rotation-applied Floating Grace must take precedence over the averaged global buff.",
     )
     assert(
       closeTo(result([], [], false, false, delugeGraceEffects) / baseline, 1.096),
@@ -240,8 +290,8 @@ describe("global-debuff-controls", () => {
       "Fearful Blade must give its conditional 8% to Strength damage at 75% uptime (6% average).",
     )
     assert(
-      closeTo(result(fearfulEffects, ["SnowpartingBlade"], false, true) / baseline, 1.06),
-      "A rotation-applied Fearful Blade must merge with the permanent global debuff instead of doubling it.",
+      closeTo(result(fearfulEffects, ["SnowpartingBlade"], false, true) / baseline, 1.08),
+      "Rotation-applied Fearful Blade must take precedence over the averaged global debuff.",
     )
 
     assert(

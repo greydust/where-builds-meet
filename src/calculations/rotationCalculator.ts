@@ -1935,7 +1935,11 @@ function createTimelineEntryBuilder(
       unconditionalDamageEffects: row.unconditionalDamageEffects,
     }
     const buffs = trackedEffectMetadata(actionState.buffs).self
-    const debuffs = actionState.debuffs
+    const expectedFallbackDebuffs =
+      "expectedFallbackDebuffs" in actionState ? actionState.expectedFallbackDebuffs : undefined
+    const debuffs = expectedFallbackDebuffs
+      ? filterTrackedEffects(actionState.debuffs, effect => !expectedFallbackDebuffs.includes(effect.name))
+      : actionState.debuffs
     const resources = actionState.resources
     const skillTags = row.actionSkillTags?.[actionIndex] ?? row.skill?.tags ?? []
     const attributeWeapons = actionState.currentMartialArt
@@ -2089,11 +2093,17 @@ function createTimelineEntryBuilder(
           return resolvedEffects
         },
       )
-    const aggregateKey = JSON.stringify([actionState.unconditionalDamageEffects, skillStaticEffects.aggregated])
+    let activeAggregate = actionState.unconditionalDamageEffects
+    for (const name of expectedFallbackDebuffs ?? [])
+      activeAggregate = subtractUnconditionalDamageEffects(
+        activeAggregate,
+        actionState.debuffs.get(name)?.unconditionalDamageEffects,
+      )
+    const aggregateKey = JSON.stringify([activeAggregate, skillStaticEffects.aggregated])
     let aggregate = preparedAggregates.get(aggregateKey)
     if (!aggregate) {
       aggregate = addUnconditionalDamageEffects(
-        subtractUnconditionalDamageEffects(actionState.unconditionalDamageEffects, globalStatContributions),
+        subtractUnconditionalDamageEffects(activeAggregate, globalStatContributions),
         skillStaticEffects.aggregated,
       )
       preparedAggregates.set(aggregateKey, aggregate)
