@@ -1,5 +1,24 @@
 # DPS regression snapshots
 
+## Interrupt preset timing acceptance (December 6, 2026)
+
+The user approved 64 build-and-level cases across eight presets. The
+event-based interrupt rollout retimed those presets through explicit cancel
+follow-ups, Defense holds, and revised Qi anchors. The rotation editor update
+reproduced the preceding `main` commit (`16304125`) exactly across all 64 cases.
+Only DPS and total damage changed in the approved cases.
+
+| Path and preset              | Cases | Example BT18 build | Previous DPS | Accepted DPS |
+| ---------------------------- | ----: | ------------------ | -----------: | -----------: |
+| Kite Infinite Vitality       |    10 | Full Min BP        |    73,453.25 |    73,417.85 |
+| Kite Infinite Vitality BP DH |     6 | Full Min BP        |    82,145.06 |    82,090.68 |
+| Kite Infinite Vitality BP    |     6 | Full Min BP        |    82,857.29 |    82,802.91 |
+| Splendor 81 Waves            |     4 | Full               |    91,243.85 |    91,302.82 |
+| Umbra 37 BB DH               |     8 | Full Max Mystic    |    93,171.47 |    92,776.68 |
+| Umbra 38 BB                  |     8 | Full Max Mystic    |    89,869.48 |    89,613.14 |
+| Jade Three Rounds            |    18 | BP Max             |   110,936.41 |   110,934.98 |
+| Might Dummy 1 Min            |     4 | Full Max           |    96,712.91 |    94,649.99 |
+
 ## Dust closing Burn and Bury acceptance (November 20, 2026)
 
 The user accepted 30 ms ping and the closing 2.816-second Cyclone Waltz →
