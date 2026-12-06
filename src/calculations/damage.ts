@@ -113,6 +113,7 @@ export type DamageAction = {
   averageAttack?: unknown
   /** Outcome-rate route. Omitted actions use the normal route's four outcomes. */
   rateRoute?: unknown
+  hitModifier?: Exclude<RotationHitModifier, "miss">
   /** Whole-hit multiplier, including authored PvE target corrections and runtime stack/probability weights. */
   damageScale?: unknown
   hitProbability?: unknown
@@ -121,6 +122,11 @@ export type DamageAction = {
   coef?: unknown
 }
 export type DamageOutcome = "abrasion" | "normal" | "critical" | "affinity"
+export type RotationHitModifier = "critical" | "affinity" | "miss"
+
+export function isRotationHitModifier(value: unknown): value is RotationHitModifier {
+  return value === "critical" || value === "affinity" || value === "miss"
+}
 export type DamageOutcomeRates = { abrasion: number; normal: number; critical: number; affinity: number }
 export type DamageBreakdown = {
   physical: number
@@ -672,10 +678,13 @@ function calculateDamageBreakdownInternal(
   const conversionEffects = effects.filter(
     (effect): effect is Record<string, unknown> & StatConversionEffectContainer => effect.convert !== undefined,
   )
-  const GuaranteedAffinity = effects.some(effect => effect.GuaranteedAffinity === true)
+  const forcedHit = action.hitModifier
+  const GuaranteedAffinity =
+    forcedHit === "affinity" || (forcedHit === undefined && effects.some(effect => effect.GuaranteedAffinity === true))
   const abrasionDamageBonus = resolvedEffects.abrasionDamageBonus
-  const rateRoute = restrictedRateRouteFor(action.rateRoute)
-  const GuaranteedCrit = effects.some(effect => effect.GuaranteedCrit === true)
+  const rateRoute = forcedHit === undefined ? restrictedRateRouteFor(action.rateRoute) : undefined
+  const GuaranteedCrit =
+    forcedHit === "critical" || (forcedHit === undefined && effects.some(effect => effect.GuaranteedCrit === true))
   const SteadfastGuaranteedCrit =
     effects.some(effect => effect.SteadfastGuaranteedCrit === true) &&
     (skillTags.includes("BurningHeart") || skillTags.includes("AnxiSoldier"))
@@ -876,7 +885,7 @@ function calculateDamageBreakdownInternal(
         enemy.addedCriticalResistance,
         enemy.addedAffinityResistance,
         conversionEffects,
-        action.rateRoute,
+        forcedHit === undefined ? action.rateRoute : undefined,
       ]),
       coefficients: outcomeDamage!.map(
         channels =>

@@ -1,6 +1,31 @@
 {
   "Avalanche": {
     "interruptAtActionTimes": true,
+    "interruptRoutes": [
+      {
+        "event": { "action": 1 },
+        "description": { "kind": "hit", "count": 1 },
+        "route": {
+          "legacySkillId": "Avalanche1",
+          "fields": {
+            "modifier": [
+              { "requirement": [{ "target": "self", "value": "Riposte" }], "effect": { "castTimeModifier": -2 } }
+            ]
+          },
+          "actions": [
+            0,
+            {
+              "type": "damage",
+              "phyCoef": 1.94838,
+              "phyBonus": 539,
+              "attrBonus": 293.65,
+              "time": 2.318,
+              "attrCoef": 1.94838
+            }
+          ]
+        }
+      }
+    ],
     "interruptPriority": { "sourceSkillId": 20401103, "priority": 2 },
     "name": "Avalanche",
     "shortName": "Charged",
@@ -31,51 +56,25 @@
     "martialArt": "thundercry",
     "weapon": "MoBlade"
   },
-  "Avalanche1": {
-    "interruptPriority": { "sourceSkillId": 20401103, "priority": 2 },
-    "name": "Avalanche 1-Hit [Cancel]",
-    "shortName": "Charged 1-Hit",
-    "castTime": 2.318,
-    "action": [
-      { "type": "consume", "target": "self", "value": "Riposte", "stack": 1, "time": 0 },
-      { "type": "damage", "phyCoef": 1.94838, "phyBonus": 539, "attrBonus": 293.65, "time": 2.318, "attrCoef": 1.94838 }
-    ],
-    "modifier": [{ "requirement": [{ "target": "self", "value": "Riposte" }], "effect": { "castTimeModifier": -2 } }],
-    "tags": ["DirectDamage", "MartialArts", "Heavy", "Charged", "MoBlade", "ThundercryBlade", "Avalanche"],
-    "martialArt": "thundercry",
-    "weapon": "MoBlade"
-  },
-  "StonebreakerCleave1": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
-    "name": "Stonebreaker Cleave 1-Hit [Cancel]",
-    "shortName": "VC",
-    "castTime": 0.5,
-    "action": [
-      { "type": "damage", "phyCoef": 1.7562, "phyBonus": 485, "attrBonus": 265, "time": 0.5, "attrCoef": 1.7562 }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Heavy",
-      "Charged",
-      "VariedCombo",
-      "MoBlade",
-      "ThundercryBlade",
-      "StonebreakerCleave"
-    ],
-    "martialArt": "thundercry",
-    "weapon": "MoBlade"
-  },
   "StonebreakerCleave": {
-    "interruptPoints": [{ "time": 0.5, "allow": ["ThunderShock", "ThunderShock1"] }],
     "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
-    "name": "Stonebreaker Cleave [Cancel]",
+    "name": "Stonebreaker Cleave",
     "shortName": "VC",
     "castTime": 0.788,
     "action": [
-      { "type": "damage", "phyCoef": 1.7562, "phyBonus": 485, "attrBonus": 265, "time": 0.5, "attrCoef": 1.7562 },
+      {
+        "type": "damage",
+        "phyCoef": 1.7562,
+        "phyBonus": 485,
+        "attrBonus": 265,
+        "time": 0.5,
+        "attrCoef": 1.7562,
+        "interrupt": {
+          "allow": ["ThunderShock", "ThunderShock1", "Defense"],
+          "description": { "kind": "hit", "count": 1 },
+          "route": { "legacySkillId": "StonebreakerCleave1", "actions": [0] }
+        }
+      },
       { "type": "trigger", "requirement": [], "value": "StonebreakerQuake", "time": 0.788 }
     ],
     "modifier": [],

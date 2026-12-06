@@ -23,7 +23,7 @@ it("keeps all 81 Splendor waves within one minute without Peerless Stance on the
         : [],
     )
     expect(hits).toHaveLength(81)
-    expect(hits.at(-1)).toBeCloseTo(58.272, 6)
+    expect(hits.at(-1)).toBeCloseTo(58.572, 6)
     expect(result.duration).toBe(60)
     for (const row of result.timeline) {
       expect(row.buffs.has("PeerlessStance")).toBe(false)

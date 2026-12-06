@@ -76,14 +76,21 @@
   },
   "InfernalLight1": {
     "interruptPriority": { "sourceSkillId": 20501001, "priority": 1 },
-    "interruptPoints": [{ "time": 0.339 }],
     "ignorePing": true,
     "name": "Light Attack 1",
     "shortName": "A1",
     "skillBreakdownCategory": "Light Attack",
     "castTime": 0.43,
     "action": [
-      { "type": "damage", "time": 0.339, "phyCoef": 0.42049, "attrCoef": 0.42049, "phyBonus": 117, "attrBonus": 64 },
+      {
+        "type": "damage",
+        "time": 0.339,
+        "phyCoef": 0.42049,
+        "attrCoef": 0.42049,
+        "phyBonus": 117,
+        "attrBonus": 64,
+        "interrupt": { "afterWait": { "Flamelash": 0.021 }, "route": { "legacySkillId": "InfernalLight1Cancel" } }
+      },
       { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.339 },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 2, "duration": 0.794, "time": 0 }
@@ -123,7 +130,6 @@
   },
   "InfernalLight2": {
     "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
-    "interruptPoints": [{ "time": 0.343 }],
     "ignorePing": true,
     "name": "Light Attack 2",
     "shortName": "A2",
@@ -131,7 +137,15 @@
     "castTime": 0.47,
     "action": [
       { "type": "damage", "time": 0.242, "phyCoef": 0.22542, "attrCoef": 0.22542, "phyBonus": 63, "attrBonus": 34 },
-      { "type": "damage", "time": 0.343, "phyCoef": 0.22542, "attrCoef": 0.22542, "phyBonus": 63, "attrBonus": 34 },
+      {
+        "type": "damage",
+        "time": 0.343,
+        "phyCoef": 0.22542,
+        "attrCoef": 0.22542,
+        "phyBonus": 63,
+        "attrBonus": 34,
+        "interrupt": { "route": { "legacySkillId": "InfernalLight2Cancel" } }
+      },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.242 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.343 },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
@@ -143,7 +157,6 @@
   },
   "InfernalLight3": {
     "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
-    "interruptPoints": [{ "time": 0.419 }],
     "ignorePing": true,
     "name": "Light Attack 3",
     "shortName": "A3",
@@ -151,27 +164,15 @@
     "castTime": 0.6,
     "action": [
       { "type": "damage", "time": 0.248, "phyCoef": 0.2886, "attrCoef": 0.2886, "phyBonus": 80.5, "attrBonus": 43.5 },
-      { "type": "damage", "time": 0.419, "phyCoef": 0.2886, "attrCoef": 0.2886, "phyBonus": 80.5, "attrBonus": 43.5 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.248 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.419 },
-      { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
-      { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 4, "duration": 1.059, "time": 0 }
-    ],
-    "martialArt": "infernalTwinblades",
-    "weapon": "DualBlades",
-    "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"]
-  },
-  "InfernalLight3Cancel": {
-    "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "ignorePing": true,
-    "name": "Light Attack 3 [Cancel]",
-    "shortName": "A3 [Cancel]",
-    "skillBreakdownCategory": "Light Attack",
-    "castTime": 0.419,
-    "action": [
-      { "type": "damage", "time": 0.248, "phyCoef": 0.2886, "attrCoef": 0.2886, "phyBonus": 80.5, "attrBonus": 43.5 },
-      { "type": "damage", "time": 0.419, "phyCoef": 0.2886, "attrCoef": 0.2886, "phyBonus": 80.5, "attrBonus": 43.5 },
+      {
+        "type": "damage",
+        "time": 0.419,
+        "phyCoef": 0.2886,
+        "attrCoef": 0.2886,
+        "phyBonus": 80.5,
+        "attrBonus": 43.5,
+        "interrupt": { "route": { "legacySkillId": "InfernalLight3Cancel" } }
+      },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.248 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.419 },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
@@ -212,33 +213,21 @@
   },
   "InfernalLight4": {
     "interruptPriority": { "sourceSkillId": 20501004, "priority": 1 },
-    "interruptPoints": [{ "time": 0.167 }],
     "ignorePing": true,
     "name": "Light Attack 4",
     "shortName": "A4",
     "skillBreakdownCategory": "Light Attack",
     "castTime": 0.529,
     "action": [
-      { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
-      { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
-      { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 }
-    ],
-    "martialArt": "infernalTwinblades",
-    "weapon": "DualBlades",
-    "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4"]
-  },
-  "InfernalLight4Cancel": {
-    "interruptPriority": { "sourceSkillId": 20501004, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "ignorePing": true,
-    "name": "Light Attack 4 [Cancel]",
-    "shortName": "A4 [Cancel]",
-    "skillBreakdownCategory": "Light Attack",
-    "castTime": 0.167,
-    "action": [
-      { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
+      {
+        "type": "damage",
+        "time": 0.167,
+        "phyCoef": 0.254095,
+        "attrCoef": 0.254095,
+        "phyBonus": 71,
+        "attrBonus": 38.5,
+        "interrupt": { "route": { "legacySkillId": "InfernalLight4Cancel" } }
+      },
       { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
@@ -575,7 +564,6 @@
   },
   "InfernalFlamelashLight5": {
     "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
-    "interruptPoints": [{ "time": 1.023 }],
     "ignorePing": true,
     "name": "Blade of Heaven's Wrath 5",
     "shortName": "FA5",
@@ -624,110 +612,8 @@
         "phyCoef": 0.506832,
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
-        "attrBonus": 76.4
-      },
-      {
-        "type": "trigger",
-        "value": "Rodent",
-        "time": 1.023,
-        "requirement": [
-          {
-            "operator": "or",
-            "operand": [
-              { "target": "self", "value": "RodentRampage" },
-              { "target": "self", "value": "EnhancedRodentRampage" }
-            ]
-          },
-          { "target": "self", "value": "Flamelash", "resolveAt": "skillStart" },
-          { "target": "self", "value": "EchoesOfOblivionT6" },
-          { "target": "distance", "comparison": "<", "amount": 12 }
-        ]
-      },
-      {
-        "type": "trigger",
-        "value": "Rodent",
-        "time": 1.023,
-        "requirement": [
-          {
-            "operator": "or",
-            "operand": [
-              { "target": "self", "value": "RodentRampage" },
-              { "target": "self", "value": "EnhancedRodentRampage" }
-            ]
-          },
-          { "target": "self", "value": "Flamelash", "resolveAt": "skillStart" },
-          { "target": "self", "value": "EchoesOfOblivionT6" },
-          { "target": "distance", "comparison": "<", "amount": 12 }
-        ]
-      },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 1.023 },
-      { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 }
-    ],
-    "martialArt": "infernalTwinblades",
-    "weapon": "DualBlades",
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "InfernalTwinblades",
-      "DualBlades",
-      "Light",
-      "InfernalFlamelashLight5",
-      "BladeOfHeavensWrath",
-      "Empowered"
-    ]
-  },
-  "InfernalFlamelashLight5Cancel": {
-    "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "ignorePing": true,
-    "name": "Blade of Heaven's Wrath 5 [Cancel]",
-    "shortName": "FA5 [Cancel]",
-    "skillBreakdownCategory": "Blade of Heaven's Wrath",
-    "castTime": 1.023,
-    "action": [
-      {
-        "type": "damage",
-        "time": 0.342,
-        "phyCoef": 0.506832,
-        "attrCoef": 0.506832,
-        "phyBonus": 140.4,
-        "attrBonus": 76.4
-      },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.342 },
-      {
-        "type": "damage",
-        "time": 0.443,
-        "phyCoef": 0.506832,
-        "attrCoef": 0.506832,
-        "phyBonus": 140.4,
-        "attrBonus": 76.4
-      },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.443 },
-      {
-        "type": "damage",
-        "time": 0.541,
-        "phyCoef": 0.506832,
-        "attrCoef": 0.506832,
-        "phyBonus": 140.4,
-        "attrBonus": 76.4
-      },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.541 },
-      {
-        "type": "damage",
-        "time": 0.641,
-        "phyCoef": 0.506832,
-        "attrCoef": 0.506832,
-        "phyBonus": 140.4,
-        "attrBonus": 76.4
-      },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.641 },
-      {
-        "type": "damage",
-        "time": 1.023,
-        "phyCoef": 0.506832,
-        "attrCoef": 0.506832,
-        "phyBonus": 140.4,
-        "attrBonus": 76.4
+        "attrBonus": 76.4,
+        "interrupt": { "route": { "legacySkillId": "InfernalFlamelashLight5Cancel" } }
       },
       {
         "type": "trigger",
@@ -1064,43 +950,5 @@
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"]
-  },
-  "InfernalLight1Cancel": {
-    "interruptPriority": { "sourceSkillId": 20501001, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "ignorePing": true,
-    "name": "Light Attack 1 [Cancel]",
-    "shortName": "A1 [Cancel]",
-    "skillBreakdownCategory": "Light Attack",
-    "castTime": 0.339,
-    "action": [
-      { "type": "damage", "time": 0.339, "phyCoef": 0.42049, "attrCoef": 0.42049, "phyBonus": 117, "attrBonus": 64 },
-      { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.339 },
-      { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
-      { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 2, "duration": 0.794, "time": 0 }
-    ],
-    "martialArt": "infernalTwinblades",
-    "weapon": "DualBlades",
-    "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"]
-  },
-  "InfernalLight2Cancel": {
-    "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "ignorePing": true,
-    "name": "Light Attack 2 [Cancel]",
-    "shortName": "A2 [Cancel]",
-    "skillBreakdownCategory": "Light Attack",
-    "castTime": 0.343,
-    "action": [
-      { "type": "damage", "time": 0.242, "phyCoef": 0.22542, "attrCoef": 0.22542, "phyBonus": 63, "attrBonus": 34 },
-      { "type": "damage", "time": 0.343, "phyCoef": 0.22542, "attrCoef": 0.22542, "phyBonus": 63, "attrBonus": 34 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.242 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.343 },
-      { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
-      { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 3, "duration": 0.797, "time": 0 }
-    ],
-    "martialArt": "infernalTwinblades",
-    "weapon": "DualBlades",
-    "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2"]
   }
 }

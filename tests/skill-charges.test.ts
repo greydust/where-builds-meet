@@ -196,23 +196,23 @@ describe("skill-charges", () => {
     const talentEffects = rankTalentEffects(talent.talent[13])
     const dodgeSteps = [
       ...more,
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
       delayStep(15),
       castStep("AddledMind"),
       castStep("AddledMind"),
       castStep("AddledMind"),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
     ]
     for (const procRoll of [undefined, () => 0.2]) {
       assert.deepEqual(
         times(build(dodgeSteps, { setupEffects: talentEffects }, procRoll)),
-        [0, 0, 0, 0, 15, 30, 30, 30, 30, 45],
+        [0, 0, 0, 0.1, 15, 30, 30, 30, 30.1, 45],
         "Actual talent restores exactly one charge with its shared 30-second cooldown in expected and sampled timelines",
       )
     }

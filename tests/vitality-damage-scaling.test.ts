@@ -6,16 +6,17 @@ import { emptyAttunementStats } from "@/calculations/attunementStats"
 import type { TimelineBuildInput } from "@/calculations/rotationTimeline"
 
 import { assertClose } from "./helpers/floatEquality"
+import { asSkillRecords } from "./helpers/shippedData"
 import { rowWithId } from "./helpers/timelineRows"
 
 // Ported from script/probe/check-vitality-damage-scaling.mjs.
 describe("vitality-damage-scaling", () => {
   it("Vitality resource ledger and final Mystic damage scaling checks passed", async () => {
-    const { calculateRotationBaseline } = await import("../src/calculations/rotationCalculator.ts")
-    const { calculateDerivedStats } = await import("../src/calculations/effectiveStats.ts")
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
-    const mysticSkills = (await import("../data/skill/mystic.json")).default
-    const mysticBuffs = (await import("../data/buff/mystic.json")).default
+    const { calculateRotationBaseline } = await import("@/calculations/rotationCalculator")
+    const { calculateDerivedStats } = await import("@/calculations/effectiveStats")
+    const { emptyStats } = await import("@/data/statDefinitions")
+    const mysticSkills = asSkillRecords((await import("@gamedata/skill/mystic.json")).default)
+    const mysticBuffs = (await import("@gamedata/buff/mystic.json")).default
     const closeTo = (actual: number, expected: number, message: string) => assertClose(actual, expected, 1e-8, message)
     const stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1 }
     const enemy = {

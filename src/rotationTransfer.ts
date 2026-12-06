@@ -1,24 +1,28 @@
-import { allSkillDefinitions } from "./application/gameData/skills"
-import { normalizeEnemyCount, normalizePing, resolveTargetType } from "./calculations/combatDefaults"
+import { allSkillDefinitions } from "@/application/gameData/skills"
+import { normalizeEnemyCount, normalizePing, resolveTargetType } from "@/calculations/combatDefaults"
+import { isRotationHitModifier } from "@/calculations/damage"
 import {
   editableCastTimeRequired,
   expandedSkillActionCount,
   type RotationRecord,
   type RotationStep,
-} from "./calculations/rotationTimeline"
+} from "@/calculations/rotationTimeline"
+
 import { migrateVendettaTokenStep } from "./rotationEditing"
 import {
   migrateAutomaticDelays,
   migrateDefenseActionAnchors,
   migrateGeneralsBaneSlides,
+  migrateInnerBalanceStrikeRoutes,
   normalizeRotationStart,
 } from "./rotationEditing"
 import { validateUnknown } from "./schemas/json"
 import { rotationExportInputSchema, rotationInputSchema, rotationStepInputSchema } from "./schemas/rotation"
+import { migrateSkillTiming, resolveSkillCastRoutes } from "./skillInterrupts"
 import { normalizeStoredWeaponIds, weaponIds, type WeaponId } from "./types"
 
 export const rotationExportFormat = "where-builds-meet-rotations"
-export const rotationExportVersion = 11
+export const rotationExportVersion = 13
 
 export type RotationEntry = {
   id: string
@@ -48,9 +52,11 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
   const step = value as Record<string, unknown>
   if (step.type === "skill" && typeof step.skill === "string" && step.skill) {
     const duration = typeof step.duration === "number" && Number.isFinite(step.duration) ? step.duration : undefined
+    const rawInterrupt = step.interruptAt
     const interruptAt =
-      typeof step.interruptAt === "number" && Number.isFinite(step.interruptAt) && step.interruptAt >= 0
-        ? step.interruptAt
+      (typeof rawInterrupt === "number" && Number.isFinite(rawInterrupt) && rawInterrupt >= 0) ||
+      (typeof rawInterrupt === "string" && rawInterrupt.length > 0)
+        ? rawInterrupt
         : undefined
     if (editableCastTimeRequired(allSkillDefinitions[step.skill]) && duration === undefined) return undefined
     return {
@@ -58,6 +64,7 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
       skill: step.skill,
       ...(duration === undefined ? {} : { duration: Math.max(0, duration) }),
       ...(interruptAt === undefined ? {} : { interruptAt }),
+      ...(isRotationHitModifier(step.hitModifier) ? { hitModifier: step.hitModifier } : {}),
       ...(typeof step.causesBreak === "boolean" ? { causesBreak: step.causesBreak } : {}),
       ...(typeof step.condition === "string" ? { condition: step.condition } : {}),
     }
@@ -321,21 +328,25 @@ function parseRotation(value: unknown): RotationRecord | undefined {
           ...(typeof startValue.action === "number" ? { action: startValue.action } : {}),
         }
       : undefined
-  const normalizedStart = normalizeRotationStart(start, parsedSteps)
-  const startStep = normalizedStart ? parsedSteps[normalizedStart.step] : undefined
-  const actionCount =
-    normalizedStart?.action !== undefined && startStep?.type === "skill"
-      ? expandedSkillActionCount(startStep.skill ?? "", allSkillDefinitions)
-      : 0
+  const split = migrateInnerBalanceStrikeRoutes({ name: candidate.name, steps: parsedSteps, start })
+  const normalizedStart = normalizeRotationStart(split.start, split.steps)
+  const startStep = normalizedStart ? split.steps[normalizedStart.step] : undefined
+  const resolvedStart =
+    startStep?.type === "skill" && normalizedStart?.action !== undefined
+      ? resolveSkillCastRoutes({ name: "", steps: [startStep] }, allSkillDefinitions)
+      : undefined
+  const actionCount = resolvedStart
+    ? expandedSkillActionCount(resolvedStart.rotation.steps[0].skill ?? "", resolvedStart.skills)
+    : 0
   const boundedStart =
     normalizedStart?.action !== undefined && normalizedStart.action >= actionCount
       ? { step: normalizedStart.step }
       : normalizedStart
-  return migrateGeneralsBaneSlides(
+  const rotation = migrateGeneralsBaneSlides(
     migrateDefenseActionAnchors(
       migrateAutomaticDelays({
         name: candidate.name,
-        steps: parsedSteps,
+        steps: split.steps,
         ...(typeof candidate.targetHP === "number" && Number.isFinite(candidate.targetHP) && candidate.targetHP > 0
           ? { targetHP: candidate.targetHP }
           : {}),
@@ -354,6 +365,7 @@ function parseRotation(value: unknown): RotationRecord | undefined {
       }),
     ),
   )
+  return { ...rotation, steps: rotation.steps.map(step => migrateSkillTiming(step, allSkillDefinitions)) }
 }
 
 function importedId(originalId: string, usedIds: Set<string>) {

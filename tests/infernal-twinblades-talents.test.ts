@@ -159,14 +159,12 @@ describe("infernal-twinblades-talents", () => {
       return duration
     }
 
-    for (const dodge of ["PerfectDodge", "PerfectDodgeCancel"]) {
-      for (const enabled of [false, true]) {
-        const [row] = observed(
-          build([castStep(dodge), castStep("Observe")], { setupEffects: enabled ? setupEffects : [] }),
-        )
-        for (const name of ["Etherwrath", "Disintegration", "MysteryDMGBoost"]) {
-          close(expiresAtOf(row, name), durationOf(name) * (enabled ? 1.4 : 1), `${dodge} ${name} duration`)
-        }
+    for (const enabled of [false, true]) {
+      const [row] = observed(
+        build([castStep("PerfectDodge"), castStep("Observe")], { setupEffects: enabled ? setupEffects : [] }),
+      )
+      for (const name of ["Etherwrath", "Disintegration", "MysteryDMGBoost"]) {
+        close(expiresAtOf(row, name), durationOf(name) * (enabled ? 1.4 : 1), `Perfect Dodge ${name} duration`)
       }
     }
     for (const procRoll of [undefined, () => 0.25]) {
@@ -220,29 +218,29 @@ describe("infernal-twinblades-talents", () => {
 
     const resetRows = build([
       castStep("AddledMind"),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
-      delayStep(29),
+      delayStep(28.6),
       castStep("PerfectDodge"),
       castStep("Observe"),
       delayStep(0.6),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
       delayStep(1),
-      castStep("PerfectDodgeCancel"),
+      castStep("PerfectDodge"),
       castStep("AddledMind"),
     ])
     assert.deepEqual(
-      resetRows.filter(row => row.step.skill === "AddledMind").map(row => row.startTime),
-      [0, 0, 30, 130],
-      "Reset is immediate, shared across dodge variants, and available exactly at 30 seconds",
+      resetRows.filter(row => row.step.skill === "AddledMind").map(row => Number(row.startTime.toFixed(9))),
+      [0, 0.4, 30.4, 130.4],
+      "A reset is available at 30 seconds, and Addled Mind starts after the dodge recovers",
     )
     close(
       expiresAtOf(observed(resetRows)[0], "Etherwrath"),
       29 + durationOf("Etherwrath") * 1.4,
       "Duration bonus remains active during reset cooldown",
     )
-    const unenhanced = build([castStep("AddledMind"), castStep("PerfectDodgeCancel"), castStep("AddledMind")], {
+    const unenhanced = build([castStep("AddledMind"), castStep("PerfectDodge"), castStep("AddledMind")], {
       setupEffects: [],
     })
     assert.equal(lastRow(unenhanced).startTime, 100, "Without talent a dodge cannot reset the skill")
@@ -257,7 +255,7 @@ describe("infernal-twinblades-talents", () => {
       skills: withImmediateAttacks({
         ...skills,
         AddledMind: { ...skills.AddledMind, action: [{ type: "trigger", value: "DelayedDodge", time: 0 }] },
-        DelayedDodge: { castTime: 0, action: [{ type: "trigger", value: "PerfectDodgeCancel", time: 5 }] },
+        DelayedDodge: { castTime: 0, action: [{ type: "trigger", value: "PerfectDodge", time: 5 }] },
       }),
     })
     assert.equal(rowWithIndex(waiting, 1).startTime, 5, "Triggered dodge wakes a pending cast before its old cooldown")

@@ -356,35 +356,102 @@ Forsaken Fame input on 20301001. Synthetic shield and Rodent-only rows have no
 native incoming priority. They cannot qualify through a priority comparison.
 
 A cast's `castTime`, actions and sub-actions define its timetable.
-`interruptAtActionTimes` exposes its existing positive action times before
-recovery when the source confirms the high-priority PRE, MOVEPRE and
-MOVEPOST/POST permissions. Explicit `interruptPoints` instead record
-verified or previously authored timing choices. Each point stores seconds
-from cast start, or from a zero-based sub-action segment when specified.
-The editor labels composite choices using nominal elapsed time. Runtime
-requirements, speed and input latency can move the resulting timestamp.
+The rotation editor offers Full cast for skills with timeline events. Full cast
+uses the recorded recovery boundary. Timed hits, heals, effects, triggers and
+resource gains before that boundary supply ordinary interrupt choices.
+`interruptAtActionTimes` also exposes other positive action times when the source
+confirms high-priority breaks through ordinary cast states.
+Mark an existing action with `interrupt` metadata
+to use its timestamp, or add an action of type `interrupt` to mark a time
+with no combat effect. These markers have no action snapshot or combat-log
+entry. A composite can use `interrupts` on a sub-action reference to mark
+an existing event for that parent cast. The `action` index is local to the
+referenced skill. In a sequence, `part` is the zero-based component index
+and defaults to the first component. Primary and fallback components share
+the referenced interrupt timestamp, as in Burning Heart's fast and normal
+slam routes. Mutually exclusive references such as the Sweep All stances can
+share an interrupt `key` at a common local time. The active stance uses
+that cutoff and the selector shows it once. When a reference has a fallback
+with different event times, the same selector choice ends on the matching
+event in whichever component runs.
+Explicit `interruptPoints` times are supported for older skill
+overrides.
+The editor pairs nominal elapsed time with a hit ordinal, a resource or throw
+count, or a startup or recovery phase. A point can supply `description` when
+counting direct actions would give the wrong label. A `skillShortName`
+description uses the localized short name of its referenced component, such as
+Drunken Poet's Drink. The cast-time column shows
+the resolved duration after combat requirements, speed and input latency.
 Use `atEnd` for cleanup that moves to the interrupt, `retain` for scheduled
 effects that continue after it, and `omit` for actions removed at the boundary.
 These arrays use the owning cast's action indexes.
 
-Higher priority grants the default follow-up permission. A point can `allow`
-named skills at other priorities, or use `only` for an exclusive route.
-`denyTags` records an excluded follow-up class. For example, the 0.3125s
-Endless Cloud point admits Emerald Dewtouch at equal priority. The 0.63s
-Reveldrift route names Realmplay; Realmplay itself is currently outside the
-simulator's selectable skill catalog. The 0.40194171s cut is a distinct timing.
+An early interrupt can use a skill from the same equipped weapon, a Mystic
+skill or a General skill. A Mystic or General cast uses the weapon active
+when its cast starts. An attached weapon switch between that cast and its
+follow-up does not change the required weapon.
+Among eligible skills, higher priority grants default follow-up permission.
+A point can `allow` named skills at other priorities, or use `only` for an
+exclusive route. These permissions also require weapon eligibility.
+`denyTags` records an excluded follow-up class. A skill with
+`requiresInterrupt` needs a previous point that explicitly admits it.
+The 0.3125s Endless Cloud point admits Emerald Dewtouch at equal priority.
+Reveldrift's 0.63s marker admits Realmplay, the second Q input, at equal
+priority. The 0.40194171s point derives from Reveldrift's second hit.
+Realmplay uses the Normal 20503102 recovery gate of 0.466s and applies
+Strayhunt on its single hit at 0.160908678s. The level-100 damage terms use
+hit 2050310201's 0.5 multiplier.
+The older simulator presets supply additional named follow-ups for Soaring
+Spin, Flute of the Tide, Dragon's Breath, Sober Sorrow, and Inner Track Slash.
+`afterWait` preserves the exact authored Soaring Spin follow-up in the Kite
+BP presets and the Flamelash follow-up in the Wind no-dodge preset.
+Bundled rotations with a cross-weapon interrupt are flagged by the editor.
+The editor displays DPS for the authored sequence alongside the invalid
+rotation warning.
 This model uses recorded Normal/PvE permissions and does not resolve further
 game-specific priority overrides, input buffers or PvP differences.
 
-Older cancel IDs remain usable in rotations and overrides. Equivalent versions
-are hidden from the skill picker when their timing is offered on the base
-skill. Skills whose only implemented route is already a cancel, and variants
-with distinct combat behavior such as a different charge or resource route,
-keep their existing definitions.
+Timing and hit-count variants live on the base cast. A point's optional
+`route` stores its previous skill ID and differences from the base record.
+Routes use the original skill name and short name. The editor shows the
+timing label separately and omits the timing control for full-cast-only skills.
+A direct action's interrupt route defaults its cast duration to that action's
+time. A sub-action interrupt route keeps the composite's own duration model.
+When the endpoint exists only on an alternate cast, use `interruptRoutes`.
+Each entry's `event.action` indexes the alternate cast's action list.
+For composites, `event.segment` selects a zero-based component in the
+flattened alternate cast, and `event.action` indexes that component's actions.
+The timing label includes the nominal duration of the preceding components.
+`event.fromSegment` starts that count at a later component, as Drunken Poet
+does to show the strike timing without its conditional Drink.
+Routes with the same timestamp remain separate choices through their saved IDs,
+as with Bursting Nine's 14-hit and 18-hit routes.
+Action indexes in a route refer to the base actions, and inline entries replace
+or add actions on that route. This preserves delayed actions, cooldowns and
+attachment indexes for older rotations and overrides. Loading a saved variant
+selects its base skill and point. A route marked `completesCast` ends at its
+own boundary, such as a released channel or a completed attack sequence.
+It can be followed by a wait or any skill. Skill definitions with a single
+modeled cast retain that cast's source-supported duration.
+The `legacyMissSkillId` routes old saved Emerald Barrier and Cyclone Waltz
+return misses to their base skill with Force Miss and preserves the previous
+action indexes.
+
+Avalanche's legacy one-hit route is a 2.318s timing on the base skill.
+Riposte removes 2s from that route and lands its only hit at 0.318s. The
+full cast retains both hits and its own 1.85s Riposte reduction.
+Each Burning Heart stage offers both direct-hit markers in its slam segment.
+Charge speed changes the cast-relative time of the markers. Legion Summon's
+1s timing coincides with its existing Iron Guard application.
+
+Flute of the Tide triggers its following ripple at 0.8s. The startup
+interruption keeps the trigger and its delayed hits. A cutoff earlier than
+0.8s drops the trigger. The first ripple hit lands 3.825s after cast start.
 
 Leaping Toad uses the user-confirmed 1.15-second lunge-hit cancel before
-Deflect. Keep this cancel boundary distinct from the export's contact-dependent
-recovery clocks. Bolt VCs/basic attacks have incoming priority 1; its Q,
+Deflect in the authored presets. Full cast uses the 2.333095643s Normal
+hit-recovery boundary for the modeled two-impact input (2300053).
+Bolt VCs/basic attacks have incoming priority 1; its Q,
 Special, Tab and charged attacks have priority 2, equal to Toad. All select
 the ordinary low-priority code-3 MOVEPOST/POST gate because the high-priority
 route requires a strictly greater value. None replaces Deflect at the authored
@@ -533,6 +600,7 @@ use `resolveAt: "skillStart"`.
 | `consume`                                       | Removes one stack by default, or all with `stack: "all"`. `value: { operator: "first", operand: [...] }` selects the first available effect.                                                                                                                                               |
 | `extend`                                        | Adds `duration` to an existing expiry; missing, expired, or permanent states are unchanged. Use `duration`, not `extension`.                                                                                                                                                               |
 | `trigger`                                       | Starts another skill at the event time without spending sequential cast time. The triggered skill's cooldown still applies. `sourceEffect` names a self effect whose application source must match the trigger row's source, preventing a delayed chain from attaching to a later refresh. |
+| `interrupt`                                     | Marks an interrupt timing in the cast's timetable. Optional `interrupt` metadata can name follow-ups or supply a display label. The marker has no combat effect.                                                                                                                           |
 | `clearCD`                                       | Resets the named skill/application cooldown. Optional positive integer `charges` restores only that many spent skill uses; `seconds` instead reduces pending recovery timestamps by that duration, clamped to the current time. Do not combine `seconds` and `charges`.                    |
 | `setResource`, `addResource`, `consumeResource` | Replace, add, or subtract numeric resource `amount`; consumption accepts `"all"`. A consumption that actually reduces a resource with a `resourceSpendRegenDelay` also suppresses its regeneration for that delay.                                                                         |
 | `setHP`, `takeDamage`                           | Set absolute Self HP or subtract absolute incoming damage.                                                                                                                                                                                                                                 |
@@ -1494,7 +1562,8 @@ status is not proof that any timing is verified.
 Sword casts, with battle start on the first cast's first damage hit (after its
 Endurance-spend action). It starts at 12 m and reasserts 12 m on Flute Full's
 last direct hit. The target is the non-attacking dummy, with preset ping of 15 ms. Qi break is attached after wave 3 of the Vagrant cast immediately before the
-second full Qiankun's Lock (the 11th Vagrant cast). The last Spear Q is a cancel.
+second full Qiankun's Lock (the 11th Vagrant cast). Deflect interrupts the last
+Spear Q before the rotation returns to Vagrant Sword.
 Battle ends at 60 seconds relative to the first-hit battle anchor. No
 additional movement is inferred. The break resolves at 21.338s after battle start.
 Qi 60% and 40% thresholds retain proportional timing at 8.5352s and 12.8028s.
@@ -1503,8 +1572,8 @@ The same depletion rate places the next 60% and 40% thresholds at 43.8732s
 and 48.1408s. No second break is authored.
 With automatic Peerless Stance grants removed from boss-classified practice
 targets, the production calculation still verifies all 81 waves. The final
-wave lands at 58.272s at the preset's 15 ms ping, leaving 1.728s before the
-cutoff. The original skill sequence is unchanged. All 27 casts use the
+wave lands at 58.572s at the preset's 15 ms ping, leaving 1.428s before the
+cutoff. All 27 casts use the
 three-wave route, which requires Sword Morph and either Shield, the T1
 out-of-combat exception, or the T4 follow-up window.
 
@@ -2099,33 +2168,39 @@ by Ghostly Step - Umbra. At its configured 40ms ping, the delay before the secon
 Sweep All is 1.342295293s, preserving its 12-second Empowered River Flow BB
 cooldown boundary and the rotation's 38 total Blood Bursts.
 
-Umbra's dummy Qi break is attached after the final direct hit of editor cast #34
-(zero-based skill numbering), Inner Balance Strike III [2 Casts][Cancel]. At the
-preset's 40ms ping it lands at battle time 30.197903827636353s. Pre-break Qi
-thresholds are authored at 40% and 60% of that time. Exhausted lasts ten seconds
-and its expiry restores Qi; the next ramp starts after the additional four-second
-immunity window. Only its 40% depletion milestone falls before the 60-second Battle End.
+Umbra's dummy Qi break is attached after a direct hit. It lands at
+29.394620882636357s on Crisscross in the 39 BB preset and at
+29.05192117863636s on Inner Balance Strike III in the 37 BB DH preset.
+Pre-break Qi thresholds are authored at 40% and 60% of that time.
+Exhausted lasts ten seconds and its expiry restores Qi. The next ramp begins
+after the four-second immunity window. Its 40% depletion milestone falls
+before the 60-second Battle End.
 
 Umbra is available without Dev mode. Its Fully Relayed Max Build and Full Max Build presets copy Splendor's gear,
 replace the four armor attunements with Strategic Sword - Bleeding DMG Boost,
 and use Hawkwing with Sword Horizon, Morale Chant, Insightful Strike, and
 Wolfchaser's Art at T6. `dummy-1-min-38-bb` is registered as a draft, with the
-requested ordered sequence and Battle End at battle-relative 60 seconds. BB
-means Blood Burst; 38 is the intended trigger count, not a validated result.
+requested ordered sequence and Battle End at battle-relative 60 seconds. Both
+presets use Deflect between the opening Second Track Slash cancel and Sober
+Sorrow. The 37 BB DH preset also uses Deflect before Inner Balance Strike III
+after its first five-hit Sober Sorrow. Its last Sober Sorrow resolves the
+combo on hit six at 1.640357722s and cancels into the existing Deflect. This
+keeps the final charge and its Blood Burst inside the 60-second window.
 The first four-hit sword charge's first damage marker anchors battle start.
 Zenith is a resource starting at 40, capped at 100 (20 per former stack).
 The preset has no opening Zenith buff. Smolder follows the first Sweep All,
 allowing the next full-Zenith burst to extend it through Sword Horizon T3.
-The wait before the second Sweep All is 0.2 seconds, preserving River Flow,
-its 12-second burst cooldown, and all 38 Blood Bursts.
+Both Umbra presets wait 0.21 seconds before the second Sweep All. With the
+5m Crisscross timing, this puts the second River Flow burst about 0.003s
+after its 12-second cooldown at the presets' 40ms ping.
 
 Umbra variants share `skillBreakdownCategory` by skill family: Inner Track
 Slash, Inner Balance Strike, Second Track Slash, Sober Sorrow, Sweep All, and
 Blood Burst. `SecondTrackSlash2Casts1Hit` composes the existing charge and
 one-hit follow-up; the preset replaces adjacent pairs with that composite.
 The component IDs remain available for stored rotations and overrides.
-Inner Balance Strike's second-cast variants use the separate breakdown category
-`Crisscross - Inner Balance Strike III`.
+Inner Balance Strike III and Crisscross - Inner Balance Strike III are separate
+rotation entries with separate breakdown categories.
 Composite damage and healing use the subaction reference's `skillBreakdownCategory`,
 then the component skill's category, then wrapper attribution. Reference overrides
 also propagate through nested composites. Cast statistics
@@ -2147,23 +2222,26 @@ cancel timing remains unmeasured. The first-stage special imports all four
 hits and its 1.4s interrupt boundary. Sober Sorrow now uses all six exported
 hit markers and the 1.996s full-cast interrupt boundary. Its five-hit cancel
 uses a temporary boundary at the fifth hit (1.374300296s); actual cancel timing
-remains unmeasured. Sweep All retains its 0.304s one-hit cancel duration. The
-2026-10-21 14:51 export supplies first-hit markers at 0.26737638636363636s for
-basic/Water Drop and 0.30375544363636364s for Spring Surge/River Flow; the user
-confirmed this buff mapping. Damage and hit-attached effects use these markers
-without shortening casts.
+remains unmeasured. Sweep All's first hit is at 0.26737638636363636s for
+basic/Water Drop and 0.30375544363636364s for Spring Surge/River Flow, as
+confirmed by the 2026-10-21 14:51 export and the user's buff mapping. The
+second hit is at 0.9685594372727272s. Full cast uses the Normal recovery
+boundary of 1.7036363636363636s. The presets and older saved Sweep All rows
+select the existing 0.304s one-hit cancel. Both hits use the Normal level-100
+coefficients for the active stance.
 These remaining placeholders cannot validate the proposed sequence within 60s,
 cooldown readiness, effect coverage, or its named 38 BB count.
 
-The user confirmed that Q Q Q uses all three stages, the combined special
-uses both stages, and the four-hit special uses only stage one. On 2026-10-08,
-the combined special was clarified to mean three stage-one hits plus one
-follow-up hit (four total). It advances at 1.063s and ends the follow-up at
-its first hit at 0.095977982s for the combined [2 Casts][Cancel] variant.
-The standalone second-stage definition retains its 0.946s interrupt boundary. Inner Track
+Inner Balance Strike III's full cast keeps all four hits and ends at 1.4s.
+The Sword Horizon perfect input switches to Crisscross at 1.063s, after the
+first three hits. Crisscross hits at 0.224s using the user-confirmed timing
+at 5m, and its full cast ends at the 0.946s recovery boundary. The Umbra
+presets cancel Crisscross on its hit with Deflect. That pair of casts takes
+1.287s before input latency or timing modifiers. Bleed and the Blood Burst
+check occur on the hit. Inner Track
 Slash's first two stages use the source one-plus-four hit series; the third
 stage is the two-hit Horizon follow-up. Second Track Slash is the charged route;
-Inner Balance Strike III is the special route. The combined special now applies
+Inner Balance Strike III is the special route. The special applies
 Bleed before checking for Blood Burst on each stage-one hit. Horizon follow-up
 hits also apply one stack and check at that same hit, including the second hit
 of a two-hit route if the first has not reached five. These application/order
@@ -2172,12 +2250,10 @@ tooltip ordering. Charged follow-ups expose one-hit and two-hit
 cancel variants; the rotation uses the one-hit variant. Their temporary cancel
 boundaries equal their last retained hit marker (0.22504647s or 0.68347914s).
 
-The 2026-10-21 14:51 export also moves Second Track Slash release's first hit
-to 0.094987652s and Inner Balance Strike III's follow-up hit to 0.095032667s.
-Their hit-attached Bleed and burst checks follow the corrected markers; existing
-cancel durations and combo transitions are preserved. The 38-BB preset's authored
-Qi thresholds retain their proportional placement against the corrected final-hit
-break anchor.
+The 2026-10-21 14:51 export records a first-hit marker of 0.094987652s for
+Second Track Slash's release and 0.095032667s for the Inner Balance Strike III
+follow-up animation. The 38-BB preset's authored Qi thresholds retain their
+proportional placement against the final-hit break anchor.
 
 Damage coverage and remaining omissions:
 
@@ -2706,23 +2782,26 @@ Vile Condemned End retains its existing resettable 18-second effect marker.
 The DH preset dodges the 41.5-second attack and uses Soaring Spin's first hit
 to trigger the authored Qi break, matching the BP preset. Dragon Head follows
 Soaring directly, then the third four-HW End. Both hit during Exhausted with
-five Disintegration stacks on BP builds. Q1/Q2, A5/A6, and the legal
-Snaring Lash / Deflect / Sky Grasped sequence follow that End.
+five Disintegration stacks on BP builds. Q1/Q2 and A5/A6 follow that End,
+then Deflect / Snaring Lash / Deflect / Sky Grasped.
 
 The preset intentionally does not reset End again during Exhausted. Its final
 ordinary Vile Condemned falls back to the two-HW hit while End cooldown remains
 active. The four charged casts spend 4 / 4 / 4 / 2 HW. At 40ms ping, the Qi
 break is at 41.894697 seconds, Dragon Head hits at 47.862429 seconds, and the
-third End hits at 51.639929 seconds, before Exhausted expires at 51.894697.
-The final weak hit lands at 59.940429 seconds; the 60-second cutoff leaves
+third End hits at 51.187929 seconds, before Exhausted expires at 51.894697.
+The final weak hit lands at 59.656429 seconds; the 60-second cutoff leaves
 little timing margin. Dragon Head already had five stacks in the old preset.
 
 Both Kite BP presets use Soaring's own dodge window for the 17.5, 29.5, and
 41.5-second attacks, without a preceding Perfect Dodge. A 0.45331818181819-second
 Delay before the first Soaring preserves the attack alignment formerly supplied
 by Perfect Dodge's automatic wait. Soaring starts at 17.1, 29.1, and 41.1 seconds.
-The DH preset retains its accepted damage totals; the non-DH BP builds gain a
-new, valid BP proc at 41.5 seconds that the old non-DH sequence lacked.
+Both BP presets retain the 41.5-second Breaking Point opportunity.
+
+All three Kite presets use Deflect wherever a 0.256s Righteous Reign A6
+cancel leads directly into Snaring Lash or Sky Grasped. Deflect is the
+interrupting skill and the Rope Dart input follows its recovery.
 
 ### Kite combo stage indicators
 
@@ -2814,8 +2893,10 @@ omitted; the fixed Battle End event still closes the measurement at 60 seconds.
 
 ### Might and Wings encounter alignment
 
-Might's first Defense hold includes the 0.1 seconds saved by Leaping Toad's
-user-confirmed cancel so it still covers the intended dummy attack pair. Wings'
+Defense holds for at least 0.2s. Its priority remains 1, and Stonebreaker Cleave's
+first-hit marker explicitly admits Defense at 0.5s. Might uses this cancel after
+the opening VC at skill index 5. The next two Defense holds absorb the additional
+time while preserving coverage of both dummy attack pairs. Wings'
 fixed Qi thresholds retain proportional depletion around the second Drum
 Special break and its recovery; changes to that break's time require recomputing
 both cycles of fixed thresholds.
@@ -2843,11 +2924,10 @@ do not fall back to an older overlapping window after the newest one succeeds.
 Offensive skill windows never grant rewards without an incoming attack. Explicit
 Perfect Dodge / successful-deflect rows retain their existing no-attack fallback.
 
-Perfect Dodge now uses the same weapon-dependent recovery as ordinary Dodge:
+Perfect Dodge uses the same weapon-dependent recovery as ordinary Dodge:
 0.4s for Spear, Sword, Umbrella, Rope Dart, Heng Blade and Gauntlets; 0.5s for
-Fan; 0.7s for Mo Blade; 0.3s for grounded Dual Blades. This changes recovery,
-not Perfect Dodge's existing response/fallback policy. Its cancel variant still
-has zero recovery and derives its response duration from Perfect Dodge.
+Fan; 0.7s for Mo Blade; 0.3s for grounded Dual Blades. Older saved and imported
+Perfect Dodge Cancel steps load as Perfect Dodge with its normal recovery.
 Ordinary Dodge separately limits its defensive window to 0.2s (0.25s for
 Gauntlets) and requires an incoming attack to award success.
 
@@ -2869,7 +2949,7 @@ timing while Kite's rotation checks continue to pass.
 Both Kite BP presets use ordinary Dodge for their two explicit defensive steps;
 Soaring Spin handles the other three selected attacks. Mixed Strength omits the
 redundant Perfect Dodge Cancel before Soaring Spin, which handles the 11.5s
-attack itself. Saved custom rotations retain their original skill selections.
+attack itself.
 
 ### Jade one-minute rotation continuity
 
@@ -2995,7 +3075,8 @@ On Fully Relayed Max TB, Flying starts its channels at 0.38s, 23.61s and
 
 ### Jade low-Qi filler review (2026-11-06)
 
-Flying sets distance to 9m before the opening Flute, Fan Q and Umbrella Q.
+Flying sets distance to 9m and switches to Inkwell Fan before the opening Flute.
+Emerald Barrier cancels Flute on the Fan before the first Umbrella Q.
 Both Peak casts cancel directly into three-hit pursuit. Removing Golden Body
 from the exhausted filler window advances the third full channel and UF.
 A short automatic wait for UF expiry remains before the third Umbrella Q.

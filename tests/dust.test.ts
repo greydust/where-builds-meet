@@ -42,6 +42,7 @@ import type { RotationRecord, RotationStep, SkillRecord, TimelineRow } from "@/c
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { emptyStats } from "@/data/statDefinitions"
 import { readableRotationText } from "@/readableRotation"
+import { migrateSkillTiming } from "@/skillInterrupts"
 
 import { castStep, delayStep } from "./helpers/rotationSteps"
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
@@ -547,7 +548,7 @@ describe("Dust mechanics", () => {
     assert(rotation.start, "The rotation must declare its start anchor.")
     input.startAnchor = { rowId: `rotation-${rotation.start.step}`, actionIndex: rotation.start.action }
     for (const step of rotation.steps.filter(step => step.type === "skill")) {
-      expect(input.timeline.skills[step.skill!]).toBeDefined()
+      expect(input.timeline.skills[migrateSkillTiming(step, input.timeline.skills).skill!]).toBeDefined()
     }
     expect(rotation.start).toEqual({ step: 5, action: 0 })
     const scarletSteps = castsOf(rotation.steps, "ScarletSpin")

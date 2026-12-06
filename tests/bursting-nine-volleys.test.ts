@@ -6,6 +6,10 @@ import { calculateDamageBreakdown, calculateSimulatedDamageBreakdown } from "@/c
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import { emptyStats } from "@/data/statDefinitions"
 
+import { asSkillRecords, skillActions } from "./helpers/shippedData"
+
+const skills = asSkillRecords(mystic)
+
 it.each([
   { singleId: "BurstingNine", doubleId: "BurstingNine2Shots", arrows: 9, damageRatio: 2.7 },
   { singleId: "BurstingNine7Hits", doubleId: "BurstingNine2Shots7Hits", arrows: 7, damageRatio: 2.3 },
@@ -33,8 +37,8 @@ it.each([
         judgementResistance: 0,
       },
     }
-    const single = mystic[singleId].action.filter(action => action.type === "damage")
-    const double = mystic[doubleId].action.filter(action => action.type === "damage")
+    const single = skillActions(skills[singleId]).filter(action => action.type === "damage")
+    const double = skillActions(skills[doubleId]).filter(action => action.type === "damage")
     expect(single).toHaveLength(arrows)
     expect(double).toHaveLength(arrows * 2)
     const volleys = [double.slice(0, arrows), double.slice(arrows)]

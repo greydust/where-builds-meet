@@ -54,7 +54,18 @@ describe("Umbra preset endings", () => {
     const short = casts.filter(row => row.step.skill === "SoberSorrow5Hits")
     expect(short).toHaveLength(2)
     expect(short.every(row => row.debuffs.get("UmbraBleeding")?.stack === 5)).toBe(true)
-    expect(casts.filter(row => row.step.skill === "SoberSorrow")).toHaveLength(1)
+    const soberSorrow = casts.filter(row => row.step.skill === "SoberSorrow")
+    expect(soberSorrow).toHaveLength(1)
+    const [sixHitCast] = soberSorrow
+    const sixHitDamage = sixHitCast.actions.filter(
+      (action, index) =>
+        action.type === "damage" && (result.actionBreakdowns[`${sixHitCast.id}:${index}`]?.total ?? 0) > 0,
+    )
+    expect(sixHitDamage).toHaveLength(6)
+    const combo = result.timeline.find(
+      row => row.step.skill === "SoberSorrowResolve" && row.sourceRowId === sixHitCast.id,
+    )
+    expect(combo?.startTime).toBeCloseTo(sixHitCast.startTime + sixHitCast.effectiveCastTime, 8)
     const smolder = result.timeline.filter(row => row.kind === "dot" && row.step.skill === "Smolder")
     expect(smolder.at(-1)!.startTime - result.anchorTime).toBeGreaterThan(59)
     for (let i = 1; i < smolder.length; i++)

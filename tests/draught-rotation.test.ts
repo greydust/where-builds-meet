@@ -82,7 +82,7 @@ describe("Draught timing", () => {
   ] as const)(
     "gates Inebriate dodge Binge by resource, Carouse and active art: %s/%s/%s",
     (binge, carouse, gauntlet, expected) => {
-      const fixture = input([castStep("PerfectDodgeCancel"), delayStep(0.1)], binge)
+      const fixture = input([castStep("PerfectDodge"), delayStep(0.1)], binge)
       fixture.initialBuffs = carouse ? [{ name: "Carouse", stack: 1 }] : []
       fixture.setupEffects = skystrike.talent[14][0].effect
       fixture.weapons = gauntlet ? ["skystrikeGauntlets", "rivenTwinblades"] : ["rivenTwinblades", "skystrikeGauntlets"]

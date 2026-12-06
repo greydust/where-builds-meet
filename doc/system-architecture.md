@@ -849,7 +849,13 @@ and Action groups. Battle-start markers and persisted starts are limited to orde
 or live-attached rows; fixed-time rows cannot establish the fight-start anchor. The
 rotation portion of the fingerprint includes its resolved ping, steps, target HP,
 practice target, group size, enemy count, Infinite Vitality, battle-start anchor, and event-time
-reference. Duration-controlled skill steps use the same authored input for
+reference. A rotation step stores its selected interrupt point and optional
+forced hit outcome alongside the skill ID. The editor displays the resolved
+cast duration as a numeric label and places both controls in the Modifiers
+column. When loading a rotation, legacy timing IDs migrate to the owning
+skill and its selected point. The timeline resolves each migrated route to
+the historical cast schedule so attached events keep their action indexes.
+Duration-controlled skill steps use the same authored input for
 editor display, anchor timing, sequential scheduling, and any named tracked
 effect; an omitted bounded input uses its configured maximum, and required
 inputs reject duration-less authored/imported steps. Their data-defined cap is

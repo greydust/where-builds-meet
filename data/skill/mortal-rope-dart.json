@@ -1,7 +1,7 @@
 {
   "RodentsResilienceCharge": {
     "interruptPriority": { "sourceSkillId": 20700101, "priority": 1 },
-    "name": "Rodent's Resilience [1.5s Charge]",
+    "name": "Rodent's Resilience",
     "shortName": "RD Charge",
     "castTime": 1.5,
     "action": [{ "type": "apply", "target": "self", "value": "RodentRampageEnhancement", "stack": 2, "time": 1.5 }],
@@ -51,7 +51,7 @@
   },
   "BladeboundThreadCancel": {
     "interruptPriority": { "sourceSkillId": 20701002, "priority": 2 },
-    "name": "Bladebound Thread [Cancel]",
+    "name": "Bladebound Thread",
     "shortName": "RD Q",
     "castTime": 0.385,
     "cooldown": 8,

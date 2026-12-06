@@ -12,7 +12,7 @@ describe("etherwrath", () => {
   it("Etherwrath Direct Damage stacks, DOT/non-direct exclusion, and dodge checks passed", async () => {
     const weaponSets = (await import("@gamedata/gear-set.json")).default
     const kiteBuffs = (await import("@gamedata/buff/bamboocut-kite.json")).default
-    const generalSkills = (await import("@gamedata/skill/general.json")).default
+    const generalSkills = asSkillRecords((await import("@gamedata/skill/general.json")).default)
     const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
     const { normalizeBuildSetup, normalizeBuildSetupOverrides } = await import("@/gear.ts")
 
@@ -75,11 +75,11 @@ describe("etherwrath", () => {
         {
           name: "Perfect Dodge probe",
           steps: [
-            { type: "skill", skill: "PerfectDodgeCancel" },
+            { type: "skill", skill: "PerfectDodge" },
             { type: "skill", skill: "Observe" },
           ],
         },
-        { PerfectDodgeCancel: generalSkills.PerfectDodgeCancel, Observe: observe },
+        { PerfectDodge: generalSkills.PerfectDodge, Observe: observe },
       ),
     )
     const dodgeObserver = rowCasting(dodgeTimeline, "Observe")

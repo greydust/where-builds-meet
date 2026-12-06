@@ -5,14 +5,14 @@ import { describe, expect, it } from "vitest"
 import type { InnerWayEffectRule, TimelineBuildInput, TimelineRow } from "@/calculations/rotationTimeline"
 
 import { withImmediateAttacks } from "./helpers/attack-response-fixtures"
-import { asEffectDefinitions } from "./helpers/shippedData"
+import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 import { actionStateAt } from "./helpers/timelineRows"
 
 // Ported from script/probe/check-fury-harvest.mjs.
 describe("fury-harvest", () => {
   it("Fury Harvest T1-T6 behavior checks passed", async () => {
-    const { buildRotationTimeline } = await import("../src/calculations/rotationTimeline.ts")
-    const generalSkills = JSON.parse(await readFile("data/skill/general.json", "utf8"))
+    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline")
+    const generalSkills = asSkillRecords(JSON.parse(await readFile("data/skill/general.json", "utf8")))
     const mysticSkills = JSON.parse(await readFile("data/skill/mystic.json", "utf8"))
     const generalBuffs = asEffectDefinitions(JSON.parse(await readFile("data/buff/general.json", "utf8")))
     const furyHarvest = JSON.parse(await readFile("data/innerway/fury-harvest.json", "utf8")) as {
@@ -42,14 +42,14 @@ describe("fury-harvest", () => {
       rotation: {
         name: "Fury Harvest vitality probe",
         steps: [
-          { type: "skill", skill: "PerfectDodgeCancel" },
+          { type: "skill", skill: "PerfectDodge" },
           { type: "skill", skill: "DeflectSuccessful" },
           { type: "skill", skill: "Exchange" },
           { type: "skill", skill: "Observe" },
         ],
       },
       skills: withImmediateAttacks({
-        PerfectDodgeCancel: generalSkills.PerfectDodgeCancel,
+        PerfectDodge: generalSkills.PerfectDodge,
         DeflectSuccessful: generalSkills.DeflectSuccessful,
         Exchange: {
           name: "Exchange",

@@ -1,12 +1,25 @@
 {
   "SoulSweep": {
-    "interruptPoints": [{ "time": 0, "omit": [1, 2, 3, 4, 5, 6], "allow": ["PiercingDartCharge"] }],
     "interruptPriority": { "sourceSkillId": 20702001, "priority": 2 },
     "name": "Soul Sweep",
     "shortName": "RD Q",
     "castTime": 1.75,
     "action": [
-      { "type": "apply", "target": "self", "value": "Soulbound", "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Soulbound",
+        "time": 0,
+        "interrupt": {
+          "omit": [1, 2, 3, 4, 5, 6],
+          "allow": ["PiercingDartCharge"],
+          "route": {
+            "legacySkillId": "SoulSweepCancel",
+            "fields": { "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "MartialArt", "SoulSweep"] },
+            "actions": [0]
+          }
+        }
+      },
       { "type": "damage", "time": 0, "phyCoef": 0.94284, "attrCoef": 0.94284, "phyBonus": 261, "attrBonus": 142.2 },
       { "type": "apply", "target": "target", "value": "SoulLoss", "stack": 1, "reapply": true, "time": 0 },
       { "type": "damage", "time": 0, "phyCoef": 1.09998, "attrCoef": 1.09998, "phyBonus": 304.5, "attrBonus": 165.9 },
@@ -59,7 +72,6 @@
     "weapon": "RopeDart"
   },
   "PiercingDart": {
-    "interruptPoints": [{ "time": 0.796 }],
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
     "name": "Piercing Dart",
     "castTime": 1.841,
@@ -248,7 +260,19 @@
           ]
         }
       },
-      { "type": "trigger", "value": "PiercingDartSweep4", "time": 0.796 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep4",
+        "time": 0.796,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 4 },
+          "completesCast": true,
+          "route": {
+            "legacySkillId": "PiercingDart4Hits",
+            "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+          }
+        }
+      },
       {
         "type": "apply",
         "target": "target",
@@ -409,23 +433,9 @@
     "modifier": [],
     "tags": ["Triggered", "Replayed"]
   },
-  "SoulSweepCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20702001, "priority": 2 },
-    "name": "Soul Sweep [Cancel]",
-    "shortName": "RD Q [Cancel]",
-    "castTime": 0,
-    "action": [{ "type": "apply", "target": "self", "value": "Soulbound", "time": 0 }],
-    "modifier": [],
-    "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "MartialArt", "SoulSweep"],
-    "martialArt": "unfettered",
-    "weapon": "RopeDart",
-    "cooldown": 10,
-    "cooldownGroup": "SoulSweep"
-  },
   "PiercingDartCharge": {
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
-    "name": "Piercing Dart [1.5s Charge]",
+    "name": "Piercing Dart",
     "shortName": "RD Heavy Charge",
     "castTime": 1.5,
     "action": [],
@@ -443,205 +453,6 @@
       { "type": "apply", "target": "self", "value": "SoulReturn", "time": 0, "reapply": true }
     ],
     "tags": ["Triggered"]
-  },
-  "PiercingDart4Hits": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
-    "name": "Piercing Dart [4 Hits]",
-    "castTime": 0.796,
-    "action": [
-      { "type": "consume", "target": "self", "value": "Soulbound", "stack": "all", "time": 0 },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 2,
-        "reapply": true,
-        "time": 0.099,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.099,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.099,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      { "type": "trigger", "value": "PiercingDartSweep1", "time": 0.099 },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 2,
-        "reapply": true,
-        "time": 0.298,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.298,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.298,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      { "type": "trigger", "value": "PiercingDartSweep2", "time": 0.298 },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 2,
-        "reapply": true,
-        "time": 0.498,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.498,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.498,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      { "type": "trigger", "value": "PiercingDartSweep3", "time": 0.498 },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 2,
-        "reapply": true,
-        "time": 0.796,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.796,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "self", "value": "Soulbound" },
-            { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
-          ]
-        }
-      },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "SoulLoss",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.796,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
-            { "target": "self", "value": "TowlineSweepT0" }
-          ]
-        }
-      },
-      { "type": "trigger", "value": "PiercingDartSweep4", "time": 0.796 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "Heavy", "Charged", "PiercingDart"],
-    "martialArt": "unfettered",
-    "weapon": "RopeDart",
-    "shortName": "RD Heavy 4 Hits",
-    "skillBreakdownCategory": "Piercing Dart"
   },
   "PiercingDartSweep1": {
     "name": "Piercing Dart Sweep 1",

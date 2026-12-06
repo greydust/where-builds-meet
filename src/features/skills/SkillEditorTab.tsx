@@ -55,6 +55,7 @@ const actionTypes = [
   "consume",
   "apply",
   "trigger",
+  "interrupt",
   "extend",
   "clearCD",
   "setResource",

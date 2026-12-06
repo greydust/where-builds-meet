@@ -22,6 +22,7 @@ beforeEach(async () => {
   resetDpsMock()
   localStorage.clear()
   sessionStorage.clear()
+  window.history.replaceState(null, "", "/")
   vi.useFakeTimers()
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal(
@@ -70,7 +71,7 @@ async function openRotationEditor() {
   assert(container.querySelector(".rotation-editor-panel") !== null, "the rotation editor did not finish loading")
 }
 
-it("displays the resolved composite duration instead of an editable zero-second wrapper", async () => {
+it("shows separate cast times for a saved Crisscross chain and exposes Sweep All timings", async () => {
   localStorage.setItem("wwm-dev-mode-v1", "true")
   localStorage.setItem("wwm-path-session-v1", "bellstrikeUmbra")
   localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ bellstrikeUmbra: "composite-timing" }))
@@ -88,6 +89,7 @@ it("displays the resolved composite duration instead of an editable zero-second 
             { type: "skill", skill: "InnerBalanceStrikeIII2" },
             { type: "skill", skill: "SweepAll" },
             { type: "skill", skill: "InnerBalanceStrikeIII1" },
+            { type: "skill", skill: "SweepAllFull" },
           ],
         },
       },
@@ -100,22 +102,101 @@ it("displays the resolved composite duration instead of an editable zero-second 
   await act(async () => root.render(<App />))
   await openRotationEditor()
   await act(async () => vi.advanceTimersByTimeAsync(300))
-  const rows = [...container.querySelectorAll(".rotation-table-row")]
-  for (const [name, duration] of [
-    ["InnerBalanceStrikeIII2", "1.31s"],
-    ["SweepAll", "0.3s"],
-  ]) {
-    const row = rows.find(
-      node => node.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')?.dataset.value === name,
-    )!
+  const rows = [...container.querySelectorAll(".rotation-table-row[data-rotation-step-index]")]
+  for (const [index, duration] of [
+    [0, "1.06s"],
+    [1, "0.22s"],
+    [2, "0.3s"],
+    [3, "1.4s"],
+    [4, "1.7s"],
+  ] as const) {
+    const row = rows.find(node => node.getAttribute("data-rotation-step-index") === String(index))!
     expect(row).toBeDefined()
     const cell = row.querySelector('[data-mobile-label="Cast Time"]')!
     expect(cell.textContent).toBe(duration)
     expect(cell.querySelector("input")).toBeNull()
   }
-  const single = rows.find(
-    node =>
-      node.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')?.dataset.value === "InnerBalanceStrikeIII1",
-  )!
-  expect(single.querySelector("input.rotation-event-time")).not.toBeNull()
+  expect(rows[1].textContent).toContain("Crisscross - Inner Balance Strike III")
+  const sweep = rows[4].querySelector<HTMLSelectElement>(".rotation-interrupt-select")!
+  expect([...sweep.options].map(option => option.value)).toEqual(["", "SweepAllFirstHit", "SweepAllSecondHit"])
+  expect(sweep.value).toBe("")
+})
+
+it("clamps Defense to 0.2 seconds in the editor and saves the corrected value", async () => {
+  localStorage.setItem("wwm-path-session-v1", "stonesplitMight")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitMight: "defense-minimum" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "defense-minimum",
+        martialArts: ["thundercry", "stormbreaker"],
+        rotation: { name: "Defense minimum", ping: 0, steps: [{ type: "skill", skill: "Defense", duration: 0.1 }] },
+      },
+    ]),
+  )
+  dpsResolves("editorTimeline", async request => ({
+    ...calculateEditorTimeline(request.build().timeline),
+    fingerprint: "defense-minimum",
+  }))
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+
+  const input = container.querySelector<HTMLInputElement>('[data-rotation-step-index="0"] input.rotation-event-time')!
+  expect(input.min).toBe("0.2")
+  expect(input.value).toBe("0.2")
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
+  await act(async () => {
+    setValue.call(input, "0.05")
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  expect(input.getAttribute("aria-invalid")).toBe("true")
+  await act(async () => input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })))
+  expect(input.value).toBe("0.2")
+  expect(input.getAttribute("aria-invalid")).toBeNull()
+  await click("Save")
+  const entries = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
+  expect(entries.find((entry: { id: string }) => entry.id === "defense-minimum").rotation.steps).toEqual([
+    { type: "skill", skill: "Defense", duration: 0.2 },
+  ])
+})
+
+it("selects Scarlet Spin's described full duration from a shorter hold", async () => {
+  localStorage.setItem("wwm-dev-mode-v1", "true")
+  localStorage.setItem("wwm-path-session-v1", "bamboocutDust")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ bamboocutDust: "scarlet-timing" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "scarlet-timing",
+        martialArts: ["everspring", "unfettered"],
+        rotation: { name: "Scarlet timing", ping: 0, steps: [{ type: "skill", skill: "ScarletSpin", duration: 4 }] },
+      },
+    ]),
+  )
+  dpsResolves("editorTimeline", async request => ({
+    ...calculateEditorTimeline(request.build().timeline),
+    fingerprint: "scarlet-timing",
+  }))
+
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+
+  const row = '.rotation-table-row[data-rotation-step-index="0"]'
+  const select = container.querySelector<HTMLSelectElement>(`${row} .rotation-interrupt-select`)!
+  const castTime = () =>
+    Number.parseFloat(container.querySelector(`${row} [data-mobile-label="Cast Time"]`)!.textContent!)
+  const earlier = castTime()
+  const full = [...select.options].find(option => option.textContent?.includes("14 throws"))!
+  expect(full.textContent).toContain("12s")
+  await act(async () => {
+    select.value = full.value
+    select.dispatchEvent(new Event("change", { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(300)
+  })
+  expect(castTime()).toBeGreaterThan(earlier)
+  expect(container.querySelector(`${row}[data-invalid-interrupt]`)).toBeNull()
 })

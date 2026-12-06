@@ -53,7 +53,6 @@
     "weapon": "Umbrella"
   },
   "UnfadingFlower": {
-    "interruptPoints": [{ "time": 0.6, "segment": 0 }],
     "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
     "name": "Unfading Flower",
     "shortName": "UF",
@@ -69,6 +68,26 @@
         "requirement": [
           { "target": "resource", "value": "Blossoms", "comparison": ">=", "amount": 50 },
           { "operator": "not", "operand": [{ "target": "self", "value": "UnfadingFlowerMode" }] }
+        ],
+        "interrupts": [
+          {
+            "action": 1,
+            "route": {
+              "legacySkillId": "UnfadingFlowerCancel",
+              "fields": {
+                "subAction": [
+                  {
+                    "value": "UnfadingFlowerReleaseCancel",
+                    "waitForRequirement": true,
+                    "requirement": [
+                      { "target": "resource", "value": "Blossoms", "comparison": ">=", "amount": 50 },
+                      { "operator": "not", "operand": [{ "target": "self", "value": "UnfadingFlowerMode" }] }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
         ]
       }
     ],
@@ -180,7 +199,13 @@
         "attrBonus": 81.4,
         "time": 0.5963992753846155
       },
-      { "type": "apply", "target": "self", "value": "UnfadingFlowerMode", "time": 0.6 }
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "UnfadingFlowerMode",
+        "time": 0.6,
+        "interrupt": { "route": { "legacySkillId": "UnfadingFlowerReleaseCancel" } }
+      }
     ],
     "modifier": [],
     "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Special", "SubAction"],
@@ -309,73 +334,7 @@
       }
     ]
   },
-  "colorfulphoenix1": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
-    "name": "Colorful Phoenix [1 hits]",
-    "shortName": "Colorful Phoenix [1 hits]",
-    "castTime": 0.3251,
-    "action": [
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.03 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.13 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.23 },
-      {
-        "type": "damage",
-        "phyCoef": 0.382932,
-        "attrCoef": 0.382932,
-        "phyBonus": 106.26,
-        "attrBonus": 57.75,
-        "time": 0.3251
-      },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.3251 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Light", "VariedCombo"],
-    "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella",
-    "skillBreakdownCategory": "Colorful Phoenix"
-  },
-  "colorfulphoenix2": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
-    "name": "Colorful Phoenix [2 hits]",
-    "shortName": "Colorful Phoenix [2 hits]",
-    "castTime": 0.53,
-    "action": [
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.03 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.13 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.23 },
-      {
-        "type": "damage",
-        "phyCoef": 0.382932,
-        "attrCoef": 0.382932,
-        "phyBonus": 106.26,
-        "attrBonus": 57.75,
-        "time": 0.3251
-      },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.3251 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.33 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.43 },
-      {
-        "type": "damage",
-        "phyCoef": 0.382932,
-        "attrCoef": 0.382932,
-        "phyBonus": 106.26,
-        "attrBonus": 57.75,
-        "time": 0.4442
-      },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.4442 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.53 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Light", "VariedCombo"],
-    "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella",
-    "skillBreakdownCategory": "Colorful Phoenix",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
-  },
   "ColorfulPhoenix": {
-    "interruptPoints": [{ "time": 0.3251 }, { "time": 0.53 }, { "time": 0.63 }],
     "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix",
     "shortName": "Colorful Phoenix",
@@ -390,7 +349,11 @@
         "attrCoef": 0.382932,
         "phyBonus": 106.26,
         "attrBonus": 57.75,
-        "time": 0.3251
+        "time": 0.3251,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 1 },
+          "route": { "legacySkillId": "colorfulphoenix1", "unset": ["attackResponse"], "actions": [0, 1, 2, 3, 4] }
+        }
       },
       { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.3251 },
       { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.33 },
@@ -404,8 +367,26 @@
         "time": 0.4442
       },
       { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.4442 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.53 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.63 },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 4,
+        "time": 0.53,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 2 },
+          "route": { "legacySkillId": "colorfulphoenix2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+        }
+      },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 4,
+        "time": 0.63,
+        "interrupt": {
+          "description": { "kind": "blossoms", "count": 35 },
+          "route": { "legacySkillId": "ColorfulPhoenix35Blossoms", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+        }
+      },
       {
         "type": "damage",
         "phyCoef": 0.382932,
@@ -422,51 +403,6 @@
     "weapon": "Umbrella",
     "skillBreakdownCategory": "Colorful Phoenix",
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
-  },
-  "UnfadingFlowerCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
-    "name": "Unfading Flower [Cancel]",
-    "shortName": "UF [Cancel]",
-    "castTime": 0,
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Special"],
-    "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella",
-    "subAction": [
-      {
-        "value": "UnfadingFlowerReleaseCancel",
-        "waitForRequirement": true,
-        "requirement": [
-          { "target": "resource", "value": "Blossoms", "comparison": ">=", "amount": 50 },
-          { "operator": "not", "operand": [{ "target": "self", "value": "UnfadingFlowerMode" }] }
-        ]
-      }
-    ],
-    "silent": true
-  },
-  "UnfadingFlowerReleaseCancel": {
-    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
-    "name": "Unfading Flower [Cancel]",
-    "shortName": "UF [Cancel]",
-    "castTime": 0.6,
-    "action": [
-      {
-        "type": "damage",
-        "phyCoef": 0.539718,
-        "attrCoef": 0.539718,
-        "phyBonus": 149.4,
-        "attrBonus": 81.4,
-        "time": 0.5963992753846155
-      },
-      { "type": "apply", "target": "self", "value": "UnfadingFlowerMode", "time": 0.6 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Special", "SubAction"],
-    "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella",
-    "ignorePing": true,
-    "skillBreakdownCategory": "Unfading Flower Heavy Attack"
   },
   "SpringAway": {
     "interruptPriority": { "sourceSkillId": 20601112, "priority": 2 },
@@ -891,45 +827,5 @@
     "martialArt": "vernalUmbrella",
     "weapon": "Umbrella",
     "skillBreakdownCategory": "Spring Away"
-  },
-  "ColorfulPhoenix35Blossoms": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
-    "name": "Colorful Phoenix [35 Blossoms]",
-    "shortName": "Colorful Phoenix [35 Blossoms]",
-    "castTime": 0.63,
-    "action": [
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.03 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.13 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.23 },
-      {
-        "type": "damage",
-        "phyCoef": 0.382932,
-        "attrCoef": 0.382932,
-        "phyBonus": 106.26,
-        "attrBonus": 57.75,
-        "time": 0.3251
-      },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.3251 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.33 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.43 },
-      {
-        "type": "damage",
-        "phyCoef": 0.382932,
-        "attrCoef": 0.382932,
-        "phyBonus": 106.26,
-        "attrBonus": 57.75,
-        "time": 0.4442
-      },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.4442 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.53 },
-      { "type": "addResource", "value": "Blossoms", "amount": 4, "time": 0.63 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Light", "VariedCombo"],
-    "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella",
-    "skillBreakdownCategory": "Colorful Phoenix",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   }
 }

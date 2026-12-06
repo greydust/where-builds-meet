@@ -1,5 +1,6 @@
 import type { SkillRecord } from "@/calculations/rotationTimeline"
 import { dataText, gameText, getLocale, t } from "@/i18n"
+import { migrateSkillTiming, skillCastDefinitions } from "@/skillInterrupts"
 import type { EditorCategory } from "@/skillOverrides"
 import type { WeaponId } from "@/types"
 
@@ -33,9 +34,12 @@ export function skillCategoryLabel(category: EditorCategory) {
   }
 }
 
-export function formatNumber(value: number) {
+export function formatNumber(value: number, precision = 2) {
   if (Number.isInteger(value)) return String(value)
-  const trimmed = value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")
+  const trimmed = value
+    .toFixed(precision)
+    .replace(/(\.\d*?)0+$/, "$1")
+    .replace(/\.$/, "")
   return trimmed === "-0" ? "0" : trimmed
 }
 
@@ -119,13 +123,18 @@ export function throughputDeltaClass(value: number, channel: ThroughputChannel) 
   return `${throughputChannelName[channel]}-${rounded > 0 ? "positive" : "negative"}`
 }
 
+const skillExecutionDefinitions = skillCastDefinitions(allSkillDefinitions)
+
 export function skillFieldText(skillId: string, skill: SkillRecord | undefined, field: "name" | "shortName") {
   const defaultEffect = defaultEditorMaps.Debuff[skillId] ?? defaultEditorMaps.Buff[skillId]
   const definition = skill ?? dotDefinitions[skillId] ?? defaultEffect
   const value = definition?.[field]?.trim()
   if (!value) return field === "name" ? skillId : ""
-  const namespace = skillDataNamespaceById.get(skillId)
-  const defaultValue = allSkillDefinitions[skillId]?.[field]?.trim()
+  const sourceId = migrateSkillTiming({ type: "skill", skill: skillId }, allSkillDefinitions).skill ?? skillId
+  const namespace = skillDataNamespaceById.get(sourceId)
+  const defaultValue = skillExecutionDefinitions[skillId]?.[field]?.trim()
+  if (sourceId !== skillId && value === allSkillDefinitions[sourceId]?.[field]?.trim())
+    return dataText(`data.skill.${namespace}.${sourceId}.${field}`, value)
   if (!namespace && value === (dotDefinitions[skillId] ?? defaultEffect)?.[field]?.trim()) return gameText(value)
   return namespace && value === defaultValue ? dataText(`data.skill.${namespace}.${skillId}.${field}`, value) : value
 }

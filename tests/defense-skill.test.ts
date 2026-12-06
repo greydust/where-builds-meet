@@ -1,14 +1,14 @@
+import buffsJson from "@gamedata/buff/stonesplit-strength.json"
 import { describe, expect, it } from "vitest"
-
-import buffsJson from "../data/buff/stonesplit-strength.json"
 const buffs = asEffectDefinitions(buffsJson)
-import generalJson from "../data/skill/general.json"
+import generalJson from "@gamedata/skill/general.json"
 const general = asSkillRecords(generalJson)
-import mightJson from "../data/skill/thundercry-blade.json"
+import mightJson from "@gamedata/skill/thundercry-blade.json"
+
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 const might = asSkillRecords(mightJson)
-import { buildRotationTimeline, type RotationStep, type TimelineBuildInput } from "../src/calculations/rotationTimeline"
-import { exportRotationEntries, mergeImportedRotationEntries } from "../src/rotationTransfer"
+import { buildRotationTimeline, type RotationStep, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 
 const cast = (duration: number): RotationStep => ({ type: "skill", skill: "Defense", duration })
 const attack = (startTime: number): RotationStep => ({ type: "event", event: "TakeDamage", startTime, damage: 200 })
@@ -29,6 +29,13 @@ const skillRows = (rows: ReturnType<typeof buildRotationTimeline>, skill: string
   rows.filter(row => row.step.type === "skill" && row.step.skill === skill)
 
 describe("held Defense", () => {
+  it("holds for at least 0.2 seconds even when a shorter duration was saved", () => {
+    const rows = buildRotationTimeline(input([cast(0.01), attack(0.15), { type: "skill", skill: "Probe" }]))
+    expect(skillRows(rows, "Defense")[0].effectiveCastTime).toBe(0.2)
+    expect(skillRows(rows, "DefenseSuccess")).toHaveLength(1)
+    expect(skillRows(rows, "Probe")[0].startTime).toBe(0.2)
+  })
+
   it("protects through the hold end and excludes attacks during the preceding ping gap", () => {
     const data = input([cast(0.8), attack(0.02), attack(0.05), attack(0.84), attack(0.85), end(1)])
     data.rotation.ping = 40

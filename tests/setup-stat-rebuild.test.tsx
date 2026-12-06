@@ -50,7 +50,7 @@ beforeEach(async () => {
           name: "Setup regression",
           eventTimeReference: "battleStart",
           start: { step: 0, action: 0 },
-          steps: [{ type: "skill", skill: "SoaringSpin1" }],
+          steps: [{ type: "skill", skill: "SoaringSpin2" }],
         },
       },
     ]),

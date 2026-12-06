@@ -81,6 +81,20 @@ describe("ordinary combat formulas", () => {
     expect(damage.outcomeRates?.abrasion).toBeCloseTo(0.95 * 0.75)
   })
 
+  it.each(["critical", "affinity"] as const)("forces a %s outcome in expected and sampled damage", hitModifier => {
+    const input = context({ precision: 0.05, crit: 0, affinity: 0 })
+    input.effects = [{ GuaranteedAffinity: hitModifier === "critical", GuaranteedCrit: hitModifier === "affinity" }]
+    const action = { phyCoef: 1, hitModifier }
+    const expected = calculateDamageBreakdown(action, input)
+    expect(expected.outcomeRates).toMatchObject({
+      critical: hitModifier === "critical" ? 1 : 0,
+      affinity: hitModifier === "affinity" ? 1 : 0,
+      normal: 0,
+      abrasion: 0,
+    })
+    expect(calculateSimulatedDamageBreakdown(action, input, () => 0.99).outcome).toBe(hitModifier)
+  })
+
   it("converts failed-precision abrasion to Normal, and applies the abrasion multiplier before settlement", () => {
     const input = context({ precision: 0.5, crit: 0.4, affinity: 0.2 })
     input.effects = [

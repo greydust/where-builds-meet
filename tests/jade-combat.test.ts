@@ -448,6 +448,9 @@ describe("Jade combat", () => {
         expect(flower.resources.Blossoms).toBe(100)
       }
       const openingQ = casts.find(row => row.step.skill === "SpringSorrow")!
+      expect(casts[0].step.skill).toBe("FluteOfTheTidesCancel")
+      expect(casts[0].currentMartialArt).toBe("inkwellFan")
+      expect(casts[1].step.skill).toBe("EmeraldBarrier")
       expect(casts[0].distance).toBe(9)
       expect(openingQ.distance).toBe(9)
       expect(openingQ.actionStates[0].distance).toBe(9)

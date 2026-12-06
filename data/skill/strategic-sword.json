@@ -104,7 +104,24 @@
         "attrCoef": 0.475366121633,
         "phyBonus": 0,
         "attrBonus": 0,
-        "time": 1.187704707
+        "time": 1.187704707,
+        "interrupt": {
+          "route": {
+            "legacySkillId": "InnerTrackSlash3Cancel",
+            "fields": {
+              "tags": [
+                "DirectDamage",
+                "MartialArts",
+                "Sword",
+                "StrategicSword",
+                "MartialArt",
+                "CrisscrossingSwords",
+                "SubAction",
+                "InnerTrackSlash3Cancel"
+              ]
+            }
+          }
+        }
       },
       { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 1.187704707 },
       {
@@ -134,9 +151,8 @@
     "skillBreakdownCategory": "Crisscross - Inner Track"
   },
   "InnerTrackSlash": {
-    "interruptPoints": [{ "time": 1.187704707, "segment": 2 }],
     "interruptPriority": { "sourceSkillId": 20202101, "priority": 2 },
-    "name": "Inner Track Slash [3 Casts]",
+    "name": "Inner Track Slash",
     "castTime": 0,
     "editableCastTime": true,
     "action": [],
@@ -144,15 +160,44 @@
     "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "MartialArt", "InnerTrackSlash"],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "subAction": [{ "value": "InnerTrackSlash1" }, { "value": "InnerTrackSlash2" }, { "value": "InnerTrackSlash3" }],
+    "subAction": [
+      { "value": "InnerTrackSlash1" },
+      { "value": "InnerTrackSlash2" },
+      {
+        "value": "InnerTrackSlash3",
+        "interrupts": [
+          {
+            "action": 4,
+            "allow": ["GhostlyStepsUmbra"],
+            "route": {
+              "legacySkillId": "InnerTrackSlashCancel",
+              "fields": {
+                "tags": [
+                  "DirectDamage",
+                  "MartialArts",
+                  "Sword",
+                  "StrategicSword",
+                  "MartialArt",
+                  "InnerTrackSlashCancel"
+                ],
+                "subAction": [
+                  { "value": "InnerTrackSlash1" },
+                  { "value": "InnerTrackSlash2" },
+                  { "value": "InnerTrackSlash3Cancel" }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
     "shortName": "Sword QQQ",
     "skillBreakdownCategory": "Inner Track Slash"
   },
   "InnerBalanceStrikeIII1": {
     "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
-    "name": "Inner Balance Strike III [1 Cast]",
+    "name": "Inner Balance Strike III",
     "castTime": 1.4,
-    "editableCastTime": true,
     "action": [
       { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
       {
@@ -214,101 +259,27 @@
         "value": "StrategicSwordSpecialBloodBurst",
         "time": 1.266,
         "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
+      },
+      {
+        "type": "interrupt",
+        "time": 1.063,
+        "interrupt": {
+          "description": { "kind": "skillShortName", "skillId": "CrisscrossInnerBalanceStrikeIII" },
+          "allow": ["CrisscrossInnerBalanceStrikeIII"]
+        }
       }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Special", "InnerBalanceStrikeIII1"],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "shortName": "Sword Special 1",
+    "shortName": "Sword Special",
     "skillBreakdownCategory": "Inner Balance Strike"
   },
-  "InnerBalanceStrikeIII2": {
-    "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
-    "name": "Inner Balance Strike III [2 Casts][Cancel]",
-    "castTime": 0,
-    "editableCastTime": true,
-    "action": [],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Special", "InnerBalanceStrikeIII2"],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "subAction": [{ "value": "InnerBalanceStrikeIII1ThreeHits" }, { "value": "CrisscrossInnerBalanceStrikeIIICancel" }],
-    "shortName": "Sword Special 2",
-    "skillBreakdownCategory": "Inner Balance Strike"
-  },
-  "InnerBalanceStrikeIII1ThreeHits": {
-    "name": "Inner Balance Strike III [3 Hits]",
-    "castTime": 1.063,
-    "editableCastTime": true,
+  "CrisscrossInnerBalanceStrikeIII": {
+    "name": "Crisscross - Inner Balance Strike III",
+    "castTime": 0.946,
     "action": [
-      { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
-      {
-        "type": "damage",
-        "phyCoef": 0.196354,
-        "attrCoef": 0.196354,
-        "phyBonus": 54.4,
-        "attrBonus": 29.6,
-        "time": 0.48
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.48 },
-      {
-        "type": "trigger",
-        "value": "StrategicSwordSpecialBloodBurst",
-        "time": 0.48,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.392708,
-        "attrCoef": 0.392708,
-        "phyBonus": 108.8,
-        "attrBonus": 59.2,
-        "time": 0.586
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.586 },
-      {
-        "type": "trigger",
-        "value": "StrategicSwordSpecialBloodBurst",
-        "time": 0.586,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.196354,
-        "attrCoef": 0.196354,
-        "phyBonus": 54.4,
-        "attrBonus": 29.6,
-        "time": 0.724
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.724 },
-      {
-        "type": "trigger",
-        "value": "StrategicSwordSpecialBloodBurst",
-        "time": 0.724,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
-      }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Sword",
-      "StrategicSword",
-      "Special",
-      "SubAction",
-      "InnerBalanceStrikeIII1ThreeHits"
-    ],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "ignorePing": true
-  },
-  "CrisscrossInnerBalanceStrikeIIICancel": {
-    "name": "Crisscross - Inner Balance Strike III [Cancel]",
-    "castTime": 0.244,
-    "editableCastTime": true,
-    "action": [
-      { "type": "skillStart", "time": 0 },
       {
         "type": "addResource",
         "value": "Endurance",
@@ -322,13 +293,13 @@
         "attrCoef": 0.625421412,
         "phyBonus": 0,
         "attrBonus": 0,
-        "time": 0.095032667
+        "time": 0.224
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.095032667 },
+      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.224 },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
-        "time": 0.095032667,
+        "time": 0.224,
         "requirement": [
           { "target": "target", "value": "UmbraBleeding", "stack": 5 },
           { "target": "self", "value": "SwordHorizonT0" }
@@ -343,35 +314,31 @@
       "StrategicSword",
       "Special",
       "CrisscrossingSwords",
-      "SubAction",
       "CrisscrossInnerBalanceStrikeIIICancel"
     ],
     "martialArt": "strategicSword",
     "weapon": "Sword",
     "ignorePing": true,
-    "skillBreakdownCategory": "Crisscross - Inner Balance Strike III"
-  },
-  "SecondTrackSlash1Cancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
-    "name": "Second Track Slash Stage 1 [Cancel]",
-    "castTime": 0,
-    "editableCastTime": false,
-    "action": [],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Charged", "SecondTrackSlash1"],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "subAction": [
-      { "value": "SecondTrackSlashPreCharge" },
-      { "value": "SecondTrackSlashCharge" },
-      { "value": "SecondTrackSlash1ReleaseCancel" }
-    ],
-    "skillBreakdownCategory": "Second Track Slash"
+    "skillBreakdownCategory": "Crisscross - Inner Balance Strike III",
+    "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
+    "requiresInterrupt": true
   },
   "SecondTrackSlash1": {
-    "interruptPoints": [
-      { "time": 0.8311389539999998, "segment": 2, "allow": ["InnerBalanceStrikeIII2", "SoberSorrow5Hits10Combos"] }
+    "interruptRoutes": [
+      {
+        "event": { "segment": 4, "action": 1 },
+        "description": { "kind": "hit", "count": 5 },
+        "completesCast": true,
+        "route": {
+          "legacySkillId": "SecondTrackSlash2Casts1Hit",
+          "fields": {
+            "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Charged", "SecondTrackSlash2Casts1Hit"],
+            "ignorePing": true,
+            "subAction": [{ "value": "SecondTrackSlash1" }, { "value": "CrisscrossSecondTrackSlash1" }]
+          },
+          "unset": ["editableCastTime", "modifier"]
+        }
+      }
     ],
     "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1",
@@ -385,12 +352,31 @@
     "subAction": [
       { "value": "SecondTrackSlashPreCharge" },
       { "value": "SecondTrackSlashCharge" },
-      { "value": "SecondTrackSlash1Release" }
+      {
+        "value": "SecondTrackSlash1Release",
+        "interrupts": [
+          {
+            "action": 6,
+            "allow": ["InnerBalanceStrikeIII1", "SoberSorrow5Hits10Combos"],
+            "description": { "kind": "hit", "count": 4 },
+            "route": {
+              "legacySkillId": "SecondTrackSlash1Cancel",
+              "fields": {
+                "subAction": [
+                  { "value": "SecondTrackSlashPreCharge" },
+                  { "value": "SecondTrackSlashCharge" },
+                  { "value": "SecondTrackSlash1ReleaseCancel" }
+                ]
+              }
+            }
+          }
+        ]
+      }
     ],
     "skillBreakdownCategory": "Second Track Slash"
   },
   "CrisscrossSecondTrackSlash1": {
-    "name": "Crisscross - Second Track Slash [1 Hit]",
+    "name": "Crisscross - Second Track Slash",
     "castTime": 0.22504647000000003,
     "editableCastTime": true,
     "action": [
@@ -499,7 +485,7 @@
     "weapon": "Sword"
   },
   "SecondTrackSlash1Release": {
-    "name": "Second Track Slash Stage 1 Release [4 Hits]",
+    "name": "Second Track Slash Stage 1 Release",
     "castTime": 0.947,
     "editableCastTime": true,
     "action": [
@@ -536,63 +522,11 @@
         "attrCoef": 0.268616,
         "phyBonus": 74.4,
         "attrBonus": 40.5,
-        "time": 0.8311389539999998
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.8311389539999998 }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Sword",
-      "StrategicSword",
-      "Charged",
-      "SubAction",
-      "SecondTrackSlash1Release"
-    ],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "ignorePing": true
-  },
-  "SecondTrackSlash1ReleaseCancel": {
-    "name": "Second Track Slash Stage 1 Release [4 Hits][Cancel]",
-    "castTime": 0.8311389539999998,
-    "editableCastTime": true,
-    "action": [
-      {
-        "type": "damage",
-        "phyCoef": 0.402924,
-        "attrCoef": 0.402924,
-        "phyBonus": 111.6,
-        "attrBonus": 60.75,
-        "time": 0.094987652
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.094987652 },
-      {
-        "type": "damage",
-        "phyCoef": 0.268616,
-        "attrCoef": 0.268616,
-        "phyBonus": 74.4,
-        "attrBonus": 40.5,
-        "time": 0.507586139
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.507586139 },
-      {
-        "type": "damage",
-        "phyCoef": 0.268616,
-        "attrCoef": 0.268616,
-        "phyBonus": 74.4,
-        "attrBonus": 40.5,
-        "time": 0.6649105629999998
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.6649105629999998 },
-      {
-        "type": "damage",
-        "phyCoef": 0.268616,
-        "attrCoef": 0.268616,
-        "phyBonus": 74.4,
-        "attrBonus": 40.5,
-        "time": 0.8311389539999998
+        "time": 0.8311389539999998,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 4 },
+          "route": { "legacySkillId": "SecondTrackSlash1ReleaseCancel" }
+        }
       },
       { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.8311389539999998 }
     ],
@@ -638,19 +572,6 @@
     "martialArt": "strategicSword",
     "weapon": "Sword",
     "ignorePing": true
-  },
-  "SecondTrackSlash2Casts1Hit": {
-    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
-    "name": "Second Track Slash Stage 1 [2 Casts][1 Hit]",
-    "shortName": "Charged 2 [1 Hit]",
-    "castTime": 0,
-    "action": [],
-    "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "Charged", "SecondTrackSlash2Casts1Hit"],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "ignorePing": true,
-    "subAction": [{ "value": "SecondTrackSlash1" }, { "value": "CrisscrossSecondTrackSlash1" }],
-    "skillBreakdownCategory": "Second Track Slash"
   },
   "BloodBurst": {
     "name": "Blood Burst",
@@ -823,89 +744,5 @@
       { "type": "trigger", "value": "BloodBurst", "time": 0 }
     ],
     "tags": ["Triggered", "SubAction", "StrategicSwordSpecialBloodBurst"]
-  },
-  "InnerTrackSlash3Cancel": {
-    "name": "Inner Track Slash 3rd [Cancel]",
-    "castTime": 1.187704707,
-    "editableCastTime": true,
-    "action": [
-      {
-        "type": "addResource",
-        "value": "Endurance",
-        "amount": 8,
-        "time": 0,
-        "requirement": [{ "target": "self", "value": "SwordHorizonT1" }]
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.316910747755,
-        "attrCoef": 0.316910747755,
-        "phyBonus": 0,
-        "attrBonus": 0,
-        "time": 0.5279576539999999
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.5279576539999999 },
-      {
-        "type": "trigger",
-        "value": "BloodBurst",
-        "time": 0.5279576539999999,
-        "requirement": [
-          { "target": "target", "value": "UmbraBleeding", "stack": 5 },
-          { "target": "self", "value": "SwordHorizonT0" }
-        ]
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.475366121633,
-        "attrCoef": 0.475366121633,
-        "phyBonus": 0,
-        "attrBonus": 0,
-        "time": 1.187704707
-      },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 1.187704707 },
-      {
-        "type": "trigger",
-        "value": "BloodBurst",
-        "time": 1.187704707,
-        "requirement": [
-          { "target": "target", "value": "UmbraBleeding", "stack": 5 },
-          { "target": "self", "value": "SwordHorizonT0" }
-        ]
-      }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Sword",
-      "StrategicSword",
-      "MartialArt",
-      "CrisscrossingSwords",
-      "SubAction",
-      "InnerTrackSlash3Cancel"
-    ],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "ignorePing": true,
-    "skillBreakdownCategory": "Crisscross - Inner Track"
-  },
-  "InnerTrackSlashCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20202101, "priority": 2 },
-    "name": "Inner Track Slash [3 Casts][Cancel]",
-    "castTime": 0,
-    "editableCastTime": true,
-    "action": [],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "MartialArt", "InnerTrackSlashCancel"],
-    "martialArt": "strategicSword",
-    "weapon": "Sword",
-    "subAction": [
-      { "value": "InnerTrackSlash1" },
-      { "value": "InnerTrackSlash2" },
-      { "value": "InnerTrackSlash3Cancel" }
-    ],
-    "shortName": "Sword QQQ [Cancel]",
-    "skillBreakdownCategory": "Inner Track Slash"
   }
 }

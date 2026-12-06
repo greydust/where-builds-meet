@@ -35,6 +35,7 @@ import {
   formatResourceRange,
   skillCategoryLabel,
   skillDisplayName,
+  skillFieldText,
   throughputDeltaClass,
 } from "@/application/formatting"
 import { martialArtDefinitions } from "@/application/gameData/martialArts"
@@ -43,6 +44,7 @@ import { combatDefinitionsFor, type PreviewId } from "@/application/gameData/pre
 import { rotationEventDisplayName } from "@/application/gameData/rotationEffects"
 import { breakthroughProfile, typedSystemStats } from "@/application/gameData/setup"
 import {
+  allSkillDefinitions,
   dotEffectIds,
   manualBuffDefinitions,
   manualDebuffDefinitions,
@@ -78,6 +80,7 @@ import {
   resolveTargetType,
   type TargetType,
 } from "@/calculations/combatDefaults"
+import { isRotationHitModifier, type RotationHitModifier } from "@/calculations/damage"
 import type { EditorTimelineResult } from "@/calculations/editorTimeline"
 import { buildRotationCalculationBundle, type CalculationSubject } from "@/calculations/rotationCalculationBundle"
 import {
@@ -88,8 +91,10 @@ import {
 import { emptyRotationBreakdown, type RotationMetrics, type RotationPriority } from "@/calculations/rotationMetrics"
 import {
   editableCastTimeMaximum,
+  editableCastTimeMinimum,
   editableCastTimeRequired,
   expandedSkillInterruptOptions,
+  skillHasTimelineEvents,
   isFixedTimeEvent,
   mergeEffectDefinition,
   type RotationRecord,
@@ -119,7 +124,14 @@ import {
   type RotationAttachmentTarget,
 } from "@/rotationEditing"
 import { exportRotationEntries, mergeImportedRotationEntries, type RotationEntry } from "@/rotationTransfer"
-import { canFollowInterrupt, rotationInterrupts } from "@/skillInterrupts"
+import {
+  canFollowInterrupt,
+  rotationInterrupts,
+  skillInterruptKey,
+  skillInterruptPoint,
+  type InterruptContext,
+  type SkillInterruptDescription,
+} from "@/skillInterrupts"
 import { resolveSkillCalculationDefinitions, type SkillOverrides } from "@/skillOverrides"
 import { useDpsStore } from "@/stores/dpsStore"
 import { useLoadoutStore } from "@/stores/loadoutStore"
@@ -133,6 +145,47 @@ import { NumberInput } from "@/ui/NumberInput"
 function rotationEntryDisplayName(entry: RotationEntry) {
   const name = entry.rotation.name || t("ui.app.unnamedRotation")
   return entry.isDefault ? gameText(name) : name
+}
+
+function interruptDescriptionText(description: SkillInterruptDescription) {
+  switch (description.kind) {
+    case "hit":
+      return t("ui.app.interruptHit", { count: description.count })
+    case "blossoms":
+      return `${description.count} ${t("system.resource.blossoms")}`
+    case "throws":
+      return t("ui.app.interruptThrows", { count: description.count })
+    case "skillShortName": {
+      const skill = allSkillDefinitions[description.skillId]
+      return (
+        skillFieldText(description.skillId, skill, "shortName") || skillFieldText(description.skillId, skill, "name")
+      )
+    }
+    case "startup":
+      return t("ui.app.interruptStartup")
+    case "recovery":
+      return t("ui.app.interruptRecovery")
+    case "summon":
+      return t("ui.app.interruptSummon")
+  }
+}
+
+function interruptTimingText(time: number, description?: SkillInterruptDescription) {
+  const seconds = `${formatNumber(time, 3)}${t("ui.app.s")}`
+  return description ? `${seconds} · ${interruptDescriptionText(description)}` : seconds
+}
+
+function hitModifierText(modifier: RotationHitModifier | undefined) {
+  switch (modifier) {
+    case "critical":
+      return t("ui.app.forceCritical")
+    case "affinity":
+      return t("ui.app.forceAffinity")
+    case "miss":
+      return t("ui.app.forceMiss")
+    default:
+      return t("ui.app.default")
+  }
 }
 import { Chip } from "@/ui/Chip"
 import { Panel } from "@/ui/Panel"
@@ -230,11 +283,12 @@ export function RotationEditorTab({
   )
   const interruptOptionsBySkill = useMemo(() => {
     const skills = calculationDefinitions.skills
-    return new Map(
-      Object.keys(skills)
-        .filter(id => skills[id].interruptPoints?.length || skills[id].interruptAtActionTimes)
-        .map(id => [id, expandedSkillInterruptOptions(id, skills)]),
-    )
+    const optionsBySkill = new Map<string, ReturnType<typeof expandedSkillInterruptOptions>>()
+    for (const id of Object.keys(skills)) {
+      const options = expandedSkillInterruptOptions(id, skills)
+      if (options.length || skillHasTimelineEvents(id, skills)) optionsBySkill.set(id, options)
+    }
+    return optionsBySkill
   }, [calculationDefinitions.skills])
   const manualEffectMaxStacks = useMemo(() => {
     const maxStacks = new Map<string, number>()
@@ -264,8 +318,8 @@ export function RotationEditorTab({
   const rotationNameInputRef = useRef<HTMLInputElement>(null)
   const [rotation, setRotation] = useState<RotationRecord>(() => migrateRotation(initialState.rotation))
   const interrupts = useMemo(
-    () => rotationInterrupts(rotation.steps, calculationDefinitions.skills),
-    [rotation.steps, calculationDefinitions.skills],
+    () => rotationInterrupts(rotation.steps, calculationDefinitions.skills, settings.weapons[0]),
+    [rotation.steps, calculationDefinitions.skills, settings.weapons],
   )
   const invalidInterrupt = interrupts.invalidSteps.size > 0
   const [editorStepReplacements] = useState(() => new WeakMap<RotationStep, RotationStep>())
@@ -419,7 +473,8 @@ export function RotationEditorTab({
     if (editingName) rotationNameInputRef.current?.focus()
   }, [editingName])
 
-  function createEditorSkillStep(skillId: string): RotationStep {
+  function createEditorSkillStep(skillId: string | undefined): RotationStep {
+    if (!skillId) return { type: "skill" }
     const skill = calculationDefinitions.skills[skillId]
     const maximum = editableCastTimeMaximum(skill)
     return {
@@ -448,14 +503,8 @@ export function RotationEditorTab({
     if (isAutomaticDelay(rotation.steps[index])) return
     const precedingInterrupt = interrupts.before.get(index)
     if (
-      precedingInterrupt &&
       !value.startsWith("__event:") &&
-      !canFollowInterrupt(
-        precedingInterrupt.point,
-        precedingInterrupt.source,
-        value,
-        calculationDefinitions.skills[value],
-      )
+      !canFollowInterrupt(precedingInterrupt, value, calculationDefinitions.skills[value])
     )
       return
     if (
@@ -643,10 +692,11 @@ export function RotationEditorTab({
     if (draft === undefined) return
     const duration = Number(draft)
     const step = rotation.steps[stepIndex]
-    const maximum =
-      step?.type === "skill" ? editableCastTimeMaximum(calculationDefinitions.skills[step.skill ?? ""]) : undefined
+    const skill = step?.type === "skill" ? calculationDefinitions.skills[step.skill ?? ""] : undefined
+    const maximum = editableCastTimeMaximum(skill)
+    const minimum = editableCastTimeMinimum(skill)
     if (Number.isFinite(duration))
-      updateStep(stepIndex, { duration: Math.max(0, maximum === undefined ? duration : Math.min(duration, maximum)) })
+      updateStep(stepIndex, { duration: Math.max(minimum, Math.min(duration, maximum ?? Infinity)) })
     setEventDurationDrafts(current => {
       const next = { ...current }
       delete next[rowId]
@@ -799,16 +849,14 @@ export function RotationEditorTab({
     pendingSkillFocusRef.current = index + 1
     const precedingInterrupt =
       index + 1 === rotation.steps.length ? interrupts.trailing : interrupts.before.get(index + 1)
-    const firstAvailableSkill = rotationSkillIds.find(
-      id =>
-        !precedingInterrupt ||
-        canFollowInterrupt(precedingInterrupt.point, precedingInterrupt.source, id, calculationDefinitions.skills[id]),
+    const firstAvailableSkill = rotationSkillIds.find(id =>
+      canFollowInterrupt(precedingInterrupt, id, calculationDefinitions.skills[id]),
     )
     setRotation(current => ({
       ...current,
       steps: [
         ...current.steps.slice(0, index + 1),
-        createEditorSkillStep(firstAvailableSkill ?? rotationSkillIds[0]),
+        createEditorSkillStep(firstAvailableSkill),
         ...current.steps.slice(index + 1),
       ],
     }))
@@ -1671,10 +1719,6 @@ export function RotationEditorTab({
         calculationContextKeyRef.current === contextKey &&
         resolvedActiveRotationIdRef.current === id
       const store = useRotationStore.getState()
-      if (rotationInterrupts(rotationRecord.steps, calculationDefinitions.skills).invalidSteps.size) {
-        if (current()) store.clear()
-        return "invalid" as const
-      }
       try {
         store.startCategory("baseline")
         const baseline = await calculateBaselineForRotation(id, rotationRecord, 400, prepared)
@@ -1799,6 +1843,29 @@ export function RotationEditorTab({
       },
     ]
   }, [rotationSkillGroups, calculationDefinitions.skills, exportLocale])
+  const { defaultPickerGroups, interruptPickerGroups } = useMemo(() => {
+    const pickerGroupsFor = (interrupt?: InterruptContext) => {
+      const unavailable = new Set(
+        rotationSkillIds.filter(id => !canFollowInterrupt(interrupt, id, calculationDefinitions.skills[id])),
+      )
+      if (!unavailable.size) return skillPickerGroups
+      const disabledOptions = skillPickerGroups
+        .flatMap(group => group.options)
+        .filter(option => unavailable.has(option.value))
+        .map(option => ({ value: option.value, label: option.label, disabled: true }))
+      const groups = skillPickerGroups.map(group => ({
+        label: group.label,
+        options: group.options.filter(option => !unavailable.has(option.value)),
+      }))
+      return [...groups, { label: t("ui.app.unavailable"), options: disabledOptions }]
+    }
+    return {
+      defaultPickerGroups: pickerGroupsFor(),
+      interruptPickerGroups: new Map(
+        Array.from(interrupts.before, ([index, interrupt]) => [index, pickerGroupsFor(interrupt)]),
+      ),
+    }
+  }, [calculationDefinitions.skills, interrupts.before, rotationSkillIds, skillPickerGroups])
   const exportItems = useMemo(() => {
     // Rebuild localized names when the selected language changes.
     void exportLocale
@@ -2116,7 +2183,7 @@ export function RotationEditorTab({
               </span>
               {invalidInterrupt && <output className="rotation-interrupt-error">{t("ui.app.invalidInterrupt")}</output>}
               <span className="rotation-results">
-                {currentCachedResult && !invalidInterrupt ? (
+                {currentCachedResult ? (
                   <>
                     <span>
                       {t("system.totalDamage")}: {formatThroughput(rotationCalculation.totalDamage)}{" "}
@@ -2162,7 +2229,7 @@ export function RotationEditorTab({
                     ) : null}
                   </>
                 ) : null}
-                {rotationResultPending && !invalidInterrupt ? (
+                {rotationResultPending ? (
                   <CalculationStatus
                     busy
                     label={calculationStatusLabel(true, undefined)}
@@ -2179,6 +2246,7 @@ export function RotationEditorTab({
                   <span>{t("ui.app.startTime")}</span>
                   <span>{t("ui.app.castTime")}</span>
                   <span>{t("ui.app.skill")}</span>
+                  <span>{t("ui.app.modifiers")}</span>
                   {showDistanceColumn && <span>{t("ui.app.distance")}</span>}
                   {showSelfHPColumn && <span>{t("ui.app.selfHp")}</span>}
                   {showTargetHPColumn && <span>{t("ui.app.hp")}</span>}
@@ -2219,6 +2287,7 @@ export function RotationEditorTab({
                             <span className="rotation-skill-name">
                               <RotationSkillName skill={row.skill} fallback={groupSkillId ?? ""} />
                             </span>
+                            <span aria-hidden="true" />
                             {showDistanceColumn && <span aria-hidden="true" />}
                             {showSelfHPColumn && <span aria-hidden="true" />}
                             {showTargetHPColumn && <span aria-hidden="true" />}
@@ -2443,39 +2512,35 @@ export function RotationEditorTab({
                     const editableCastTime =
                       step.type === "skill" && Boolean(skill?.editableCastTime) && !skill?.subAction?.length
                     const durationMaximum = step.type === "skill" ? editableCastTimeMaximum(row.skill) : undefined
-                    const stepInterruptAt = step.type === "skill" ? step.interruptAt : undefined
+                    const durationMinimum = step.type === "skill" ? editableCastTimeMinimum(row.skill) : 0
+                    const durationDraft = eventDurationDrafts[row.id]
+                    const belowMinimum =
+                      durationMinimum > 0 && durationDraft !== undefined && Number(durationDraft) < durationMinimum
+                    const selectedInterrupt = skillInterruptPoint(step, skill, calculationDefinitions.skills)
+                    const fullCastTiming =
+                      skill?.fullCastDescription && typeof skill.castTime === "number"
+                        ? { time: skill.castTime, description: skill.fullCastDescription }
+                        : undefined
+                    const stepInterruptAt = selectedInterrupt
+                      ? skillInterruptKey(selectedInterrupt)
+                      : step.type === "skill"
+                        ? step.interruptAt
+                        : undefined
                     const interruptPoints = stepSkill ? interruptOptionsBySkill.get(stepSkill) : undefined
-                    const showInterruptSelect =
-                      step.type === "skill" &&
+                    const showDurationInput =
                       !rowReadOnly &&
-                      Boolean(interruptPoints?.length || stepInterruptAt !== undefined)
-                    const showDuration = !showInterruptSelect || (editableCastTime && stepInterruptAt === undefined)
+                      !isProtectedDelay &&
+                      (durationEvent ||
+                        (editableCastTime &&
+                          stepInterruptAt === undefined &&
+                          (!interruptPoints || typeof row.skill?.editableCastTime === "object")))
                     const invalidStepInterrupt =
                       row.rotationIndex !== undefined && interrupts.invalidSteps.has(row.rotationIndex)
                     const precedingInterrupt =
                       row.rotationIndex === undefined ? undefined : interrupts.before.get(row.rotationIndex)
-                    const unavailableFollowUps = precedingInterrupt
-                      ? new Set(
-                          rotationSkillIds.filter(
-                            id =>
-                              !canFollowInterrupt(
-                                precedingInterrupt.point,
-                                precedingInterrupt.source,
-                                id,
-                                calculationDefinitions.skills[id],
-                              ),
-                          ),
-                        )
-                      : undefined
                     const invalidFollowUp = Boolean(
-                      precedingInterrupt &&
                       stepSkill &&
-                      !canFollowInterrupt(
-                        precedingInterrupt.point,
-                        precedingInterrupt.source,
-                        stepSkill,
-                        calculationDefinitions.skills[stepSkill],
-                      ),
+                      !canFollowInterrupt(precedingInterrupt, stepSkill, calculationDefinitions.skills[stepSkill]),
                     )
                     const durationLabel =
                       step.type === "skill" && typeof row.skill?.editableCastTime === "object"
@@ -2484,9 +2549,12 @@ export function RotationEditorTab({
                     let durationValue = 0
                     switch (step.type) {
                       case "skill":
-                        durationValue = Math.min(
-                          step.duration ?? durationMaximum ?? baseSkillCastTime(row.skill),
-                          durationMaximum ?? Number.POSITIVE_INFINITY,
+                        durationValue = Math.max(
+                          durationMinimum,
+                          Math.min(
+                            step.duration ?? durationMaximum ?? baseSkillCastTime(row.skill),
+                            durationMaximum ?? Number.POSITIVE_INFINITY,
+                          ),
                         )
                         break
                       case "event":
@@ -2496,6 +2564,20 @@ export function RotationEditorTab({
                             (durationEvent === "Delay" ? 1 : eventDefaultDuration(durationEvent))
                         break
                     }
+                    const hasSkillModifiers = step.type === "skill" && row.kind === "rotation"
+                    const hasTimingControl =
+                      hasSkillModifiers && Boolean(fullCastTiming || interruptPoints || stepInterruptAt !== undefined)
+                    const timingValue = stepInterruptAt ?? (fullCastTiming?.time === durationValue ? "full" : "")
+                    const defaultTimingLabel = fullCastTiming ? t("ui.app.duration") : t("ui.app.fullCast")
+                    const fullCastTimingLabel =
+                      fullCastTiming && interruptTimingText(fullCastTiming.time, fullCastTiming.description)
+                    const selectedTimingOption = interruptPoints?.find(point => point.key === stepInterruptAt)
+                    const missingTimingLabel =
+                      typeof stepInterruptAt === "number" ? interruptTimingText(stepInterruptAt) : stepInterruptAt
+                    const fullCastSelectionLabel = timingValue === "full" ? fullCastTimingLabel : undefined
+                    const readOnlyTimingLabel = selectedTimingOption
+                      ? interruptTimingText(selectedTimingOption.elapsed, selectedTimingOption.description)
+                      : (missingTimingLabel ?? fullCastSelectionLabel ?? defaultTimingLabel)
                     const actionBuffs =
                       Array.from(actionState?.buffs.values() ?? []).filter(
                         effect => effect.expiresAt === undefined || effect.expiresAt > actionTime,
@@ -2644,79 +2726,13 @@ export function RotationEditorTab({
                                 </span>
                               ) : null}
                             </span>
-                            <span
-                              className={`rotation-mobile-field ${showInterruptSelect ? "rotation-interrupt-control" : ""}`}
-                              data-mobile-label={durationLabel}
-                            >
-                              {showInterruptSelect && (
-                                <select
-                                  className="rotation-interrupt-select"
-                                  aria-label={t("ui.app.interruptTiming")}
-                                  aria-invalid={invalidStepInterrupt || undefined}
-                                  title={
-                                    invalidStepInterrupt ? t("ui.app.invalidInterrupt") : t("ui.app.interruptTiming")
-                                  }
-                                  value={stepInterruptAt ?? ""}
-                                  onChange={event => {
-                                    const value = event.currentTarget.value
-                                    updateStep(row.rotationIndex ?? 0, {
-                                      interruptAt: value ? Number(value) : undefined,
-                                    })
-                                  }}
-                                >
-                                  <option value="">
-                                    {t("ui.app.fullCast")}
-                                    {stepInterruptAt === undefined
-                                      ? ` · ${formatNumber(castTime)}${t("ui.app.s")}`
-                                      : ""}
-                                  </option>
-                                  {stepInterruptAt !== undefined &&
-                                    !interruptPoints?.some(point => point.time === stepInterruptAt) && (
-                                      <option disabled value={stepInterruptAt}>
-                                        {formatNumber(stepInterruptAt)}
-                                        {t("ui.app.s")}
-                                      </option>
-                                    )}
-                                  {interruptPoints?.map(point => (
-                                    <option key={point.time} value={point.time}>
-                                      {formatNumber(point.elapsed)}
-                                      {t("ui.app.s")}
-                                    </option>
-                                  ))}
-                                </select>
+                            <span className="rotation-mobile-field" data-mobile-label={t("ui.app.castTime")}>
+                              {(!isEventMovable || durationEvent) && (
+                                <>
+                                  {formatNumber(durationEvent ? durationValue : castTime)}
+                                  {t("ui.app.s")}
+                                </>
                               )}
-                              {showDuration &&
-                                (durationEvent || editableCastTime ? (
-                                  rowReadOnly || isProtectedDelay ? (
-                                    <span>
-                                      {formatNumber(durationValue)}
-                                      {t("ui.app.s")}
-                                    </span>
-                                  ) : (
-                                    <input
-                                      className="rotation-event-time"
-                                      type="number"
-                                      min="0"
-                                      max={durationMaximum}
-                                      step="0.01"
-                                      value={eventDurationDrafts[row.id] ?? String(durationValue)}
-                                      onChange={event =>
-                                        setEventDurationDrafts(current => ({
-                                          ...current,
-                                          [row.id]: event.target.value,
-                                        }))
-                                      }
-                                      onBlur={() => commitEventDuration(row.id, row.rotationIndex ?? 0)}
-                                      onKeyDown={event => {
-                                        if (event.key === "Enter") event.currentTarget.blur()
-                                      }}
-                                    />
-                                  )
-                                ) : isEventMovable ? null : (
-                                  <span>
-                                    {isManualEvent ? "" : row.kind === "rotation" ? `${formatNumber(castTime)}s` : "—"}
-                                  </span>
-                                ))}
                             </span>
                             {row.kind === "rotation" ? (
                               rowReadOnly || isProtectedDelay ? (
@@ -2738,26 +2754,7 @@ export function RotationEditorTab({
                                       ? `${skillDisplayName(calculationDefinitions.skills[stepSkill], stepSkill)} ${t("ui.app.unavailable")}`
                                       : undefined
                                   }
-                                  groups={
-                                    unavailableFollowUps?.size
-                                      ? [
-                                          ...skillPickerGroups.map(group => ({
-                                            label: group.label,
-                                            options: group.options.filter(option => !unavailableFollowUps.has(option.value)),
-                                          })),
-                                          {
-                                            label: t("ui.app.unavailable"),
-                                            options: rotationSkillIds
-                                              .filter(id => unavailableFollowUps.has(id))
-                                              .map(id => ({
-                                                value: id,
-                                                label: skillDisplayName(calculationDefinitions.skills[id], id),
-                                                disabled: true,
-                                              })),
-                                          },
-                                        ]
-                                      : skillPickerGroups
-                                  }
+                                  groups={interruptPickerGroups.get(row.rotationIndex ?? -1) ?? defaultPickerGroups}
                                   stepIndex={row.rotationIndex}
                                   ariaLabel={t("ui.app.skillOrEvent")}
                                   onSelect={(selectedValue, trigger) =>
@@ -2775,6 +2772,91 @@ export function RotationEditorTab({
                                 <RotationSkillName skill={skill} fallback={stepSkill ?? ""} />
                               </span>
                             )}
+                            <span className="rotation-step-modifiers" data-mobile-label={t("ui.app.modifiers")}>
+                              {(hasTimingControl || showDurationInput) && (
+                                <span className="rotation-timing-modifier">
+                                  {hasTimingControl && rowReadOnly && <span>{readOnlyTimingLabel}</span>}
+                                  {hasTimingControl && !rowReadOnly && (
+                                    <select
+                                      className="rotation-interrupt-select"
+                                      aria-label={t("ui.app.interruptTiming")}
+                                      aria-invalid={invalidStepInterrupt || undefined}
+                                      value={timingValue}
+                                      onChange={event => {
+                                        const value = event.currentTarget.value
+                                        if (value === "full" && fullCastTiming) {
+                                          updateStep(row.rotationIndex ?? 0, {
+                                            duration: fullCastTiming.time,
+                                            interruptAt: undefined,
+                                          })
+                                          return
+                                        }
+                                        updateStep(row.rotationIndex ?? 0, {
+                                          ...(value === "" && !fullCastTiming ? { duration: undefined } : {}),
+                                          interruptAt: interruptPoints?.find(point => String(point.key) === value)?.key,
+                                        })
+                                      }}
+                                    >
+                                      <option value="" disabled={Boolean(fullCastTiming && !interruptPoints?.length)}>
+                                        {defaultTimingLabel}
+                                      </option>
+                                      {fullCastTimingLabel && <option value="full">{fullCastTimingLabel}</option>}
+                                      {stepInterruptAt !== undefined && !selectedTimingOption && (
+                                        <option disabled value={stepInterruptAt}>
+                                          {missingTimingLabel}
+                                        </option>
+                                      )}
+                                      {interruptPoints?.map(point => (
+                                        <option key={point.key} value={point.key}>
+                                          {interruptTimingText(point.elapsed, point.description)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                  {showDurationInput && (
+                                    <input
+                                      aria-label={durationLabel}
+                                      aria-invalid={belowMinimum || undefined}
+                                      className="rotation-event-time"
+                                      type="number"
+                                      min={durationMinimum}
+                                      max={durationMaximum}
+                                      step="0.01"
+                                      value={durationDraft ?? String(durationValue)}
+                                      onChange={event =>
+                                        setEventDurationDrafts(current => ({
+                                          ...current,
+                                          [row.id]: event.target.value,
+                                        }))
+                                      }
+                                      onBlur={() => commitEventDuration(row.id, row.rotationIndex ?? 0)}
+                                      onKeyDown={event => {
+                                        if (event.key === "Enter") event.currentTarget.blur()
+                                      }}
+                                    />
+                                  )}
+                                </span>
+                              )}
+                              {hasSkillModifiers && rowReadOnly && <span>{hitModifierText(step.hitModifier)}</span>}
+                              {hasSkillModifiers && !rowReadOnly && (
+                                <select
+                                  className="rotation-hit-modifier"
+                                  aria-label={t("ui.app.hitModifier")}
+                                  value={step.hitModifier ?? ""}
+                                  onChange={event => {
+                                    const value = event.currentTarget.value
+                                    updateStep(row.rotationIndex ?? 0, {
+                                      hitModifier: isRotationHitModifier(value) ? value : undefined,
+                                    })
+                                  }}
+                                >
+                                  <option value="">{hitModifierText(undefined)}</option>
+                                  <option value="affinity">{hitModifierText("affinity")}</option>
+                                  <option value="critical">{hitModifierText("critical")}</option>
+                                  <option value="miss">{hitModifierText("miss")}</option>
+                                </select>
+                              )}
+                            </span>
                             {showDistanceColumn && (
                               <span data-mobile-label={t("ui.app.distance")}>
                                 {isManualEvent && step.event === "Move" ? (
@@ -3373,6 +3455,7 @@ export function RotationEditorTab({
                                 <span>
                                   <RotationSkillName skill={skill} fallback={stepSkill ?? ""} />
                                 </span>
+                                <span aria-hidden="true" />
                                 {showDistanceColumn && (
                                   <span data-mobile-label={t("ui.app.distance")}>
                                     {formatNumber(actionState?.distance ?? row.distance)}

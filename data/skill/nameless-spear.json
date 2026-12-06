@@ -1,38 +1,5 @@
 {
-  "QiankunsLockCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20102101, "priority": 2 },
-    "name": "Qiankun's Lock [Cancel]",
-    "shortName": "Spear Q [Cancel]",
-    "castTime": 0,
-    "cooldown": 12,
-    "cooldownGroup": "QiankunsLock",
-    "action": [
-      {
-        "type": "apply",
-        "target": "self",
-        "value": "EndlessGale",
-        "stack": 1,
-        "reapply": true,
-        "time": 0,
-        "requirement": [{ "target": "equippedMartialArt", "value": "namelessSword" }]
-      },
-      {
-        "type": "addResource",
-        "value": "Endurance",
-        "amount": 30,
-        "time": 0,
-        "requirement": [{ "target": "self", "value": "MountainsMightT3" }]
-      },
-      { "type": "addResource", "value": "Endurance", "amount": 30, "time": 0 }
-    ],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "MartialArt", "Spear", "NamelessSpear", "QiankunsLock"],
-    "martialArt": "namelessSpear",
-    "weapon": "Spear"
-  },
   "QiankunsLock": {
-    "interruptPoints": [{ "time": 0, "atEnd": [1], "allow": ["VagrantSword2"] }],
     "interruptPriority": { "sourceSkillId": 20102101, "priority": 2 },
     "name": "Qiankun's Lock",
     "shortName": "Spear Q",
@@ -55,7 +22,27 @@
         "value": "Endurance",
         "amount": 30,
         "time": 0,
-        "requirement": [{ "target": "self", "value": "MountainsMightT3" }]
+        "requirement": [{ "target": "self", "value": "MountainsMightT3" }],
+        "interrupt": {
+          "atEnd": [1],
+          "allow": ["VagrantSword2"],
+          "route": {
+            "legacySkillId": "QiankunsLockCancel",
+            "actions": [
+              {
+                "type": "apply",
+                "target": "self",
+                "value": "EndlessGale",
+                "stack": 1,
+                "reapply": true,
+                "time": 0,
+                "requirement": [{ "target": "equippedMartialArt", "value": "namelessSword" }]
+              },
+              2,
+              3
+            ]
+          }
+        }
       },
       { "type": "addResource", "value": "Endurance", "amount": 30, "time": 0 }
     ],

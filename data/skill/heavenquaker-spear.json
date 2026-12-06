@@ -1,70 +1,5 @@
 {
-  "SoberSorrow5Hits": {
-    "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
-    "name": "Sober Sorrow [5 Hits]",
-    "castTime": 1.3743002960000001,
-    "editableCastTime": true,
-    "action": [
-      { "type": "setResource", "value": "SoberSorrowCombo", "amount": 0, "time": 0 },
-      { "type": "apply", "target": "self", "value": "SoberSorrowComboWindow", "stack": 1, "time": 0 },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.232051435
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.5231152960000001
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 0.756165148
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 1.037226435
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.321033,
-        "attrCoef": 0.321033,
-        "phyBonus": 88.95,
-        "attrBonus": 48.45,
-        "time": 1.3743002960000001
-      },
-      { "type": "trigger", "value": "SoberSorrowResolve", "time": 1.3743002960000001 }
-    ],
-    "modifier": [],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "Spear",
-      "HeavenQuakerSpear",
-      "MartialArt",
-      "SoberSorrow",
-      "SoberSorrow5Hits"
-    ],
-    "martialArt": "heavenquakerSpear",
-    "weapon": "Spear",
-    "skillBreakdownCategory": "Sober Sorrow"
-  },
   "SoberSorrow": {
-    "interruptPoints": [{ "time": 1.3743002960000001, "atEnd": [8] }],
     "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow",
     "castTime": 1.996,
@@ -110,7 +45,36 @@
         "attrCoef": 0.321033,
         "phyBonus": 88.95,
         "attrBonus": 48.45,
-        "time": 1.3743002960000001
+        "time": 1.3743002960000001,
+        "interrupt": {
+          "atEnd": [8],
+          "allow": ["InnerBalanceStrikeIII1"],
+          "description": { "kind": "hit", "count": 5 },
+          "route": {
+            "legacySkillId": "SoberSorrow5Hits",
+            "fields": {
+              "tags": [
+                "DirectDamage",
+                "MartialArts",
+                "Spear",
+                "HeavenQuakerSpear",
+                "MartialArt",
+                "SoberSorrow",
+                "SoberSorrow5Hits"
+              ]
+            },
+            "actions": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              { "type": "trigger", "value": "SoberSorrowResolve", "time": 1.3743002960000001 }
+            ]
+          }
+        }
       },
       {
         "type": "damage",
@@ -118,7 +82,8 @@
         "attrCoef": 0.535055,
         "phyBonus": 148.25,
         "attrBonus": 80.75,
-        "time": 1.640357722
+        "time": 1.640357722,
+        "interrupt": { "atEnd": [8], "description": { "kind": "hit", "count": 6 } }
       },
       { "type": "trigger", "value": "SoberSorrowResolve", "time": 1.996 }
     ],
@@ -128,11 +93,10 @@
     "weapon": "Spear",
     "skillBreakdownCategory": "Sober Sorrow"
   },
-  "SweepAll": {
+  "SweepAllFull": {
     "interruptPriority": { "sourceSkillId": 20101107, "priority": 2 },
-    "name": "Sweep All [1 Hit]",
+    "name": "Sweep All",
     "castTime": 0,
-    "editableCastTime": true,
     "action": [],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Spear", "HeavenQuakerSpear", "Special", "SweepAll"],
@@ -149,6 +113,10 @@
               { "target": "self", "value": "EmpoweredRiverFlow" }
             ]
           }
+        ],
+        "interrupts": [
+          { "key": "SweepAllFirstHit", "action": 6, "description": { "kind": "hit", "count": 1 } },
+          { "key": "SweepAllSecondHit", "action": 7, "description": { "kind": "hit", "count": 2 } }
         ]
       },
       {
@@ -157,6 +125,10 @@
           { "target": "self", "value": "SpringSurge" },
           { "operator": "not", "operand": [{ "target": "self", "value": "RiverFlow" }] },
           { "operator": "not", "operand": [{ "target": "self", "value": "EmpoweredRiverFlow" }] }
+        ],
+        "interrupts": [
+          { "key": "SweepAllFirstHit", "action": 5, "description": { "kind": "hit", "count": 1 } },
+          { "key": "SweepAllSecondHit", "action": 6, "description": { "kind": "hit", "count": 2 } }
         ]
       },
       {
@@ -165,6 +137,10 @@
           { "operator": "not", "operand": [{ "target": "self", "value": "SpringSurge" }] },
           { "operator": "not", "operand": [{ "target": "self", "value": "RiverFlow" }] },
           { "operator": "not", "operand": [{ "target": "self", "value": "EmpoweredRiverFlow" }] }
+        ],
+        "interrupts": [
+          { "key": "SweepAllFirstHit", "action": 4, "description": { "kind": "hit", "count": 1 } },
+          { "key": "SweepAllSecondHit", "action": 5, "description": { "kind": "hit", "count": 2 } }
         ]
       }
     ],
@@ -172,8 +148,7 @@
   },
   "SweepAllWaterDrop": {
     "name": "Sweep All - WaterDrop",
-    "castTime": 0.304,
-    "editableCastTime": true,
+    "castTime": 1.7036363636363636,
     "action": [
       { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
       {
@@ -204,6 +179,15 @@
           { "target": "self", "value": "EmpoweredRiverFlow" },
           { "target": "self", "value": "WolfchasersArtT4" }
         ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.0273056,
+        "attrCoef": 1.0273056,
+        "phyBonus": 284.64,
+        "attrBonus": 155.04
       }
     ],
     "modifier": [],
@@ -215,8 +199,7 @@
   },
   "SweepAllSpringSurge": {
     "name": "Sweep All - SpringSurge",
-    "castTime": 0.304,
-    "editableCastTime": true,
+    "castTime": 1.7036363636363636,
     "action": [
       { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
       {
@@ -248,6 +231,15 @@
           { "target": "self", "value": "EmpoweredRiverFlow" },
           { "target": "self", "value": "WolfchasersArtT4" }
         ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.284132,
+        "attrCoef": 1.284132,
+        "phyBonus": 355.8,
+        "attrBonus": 193.8
       }
     ],
     "modifier": [],
@@ -267,8 +259,7 @@
   },
   "SweepAllRiverFlow": {
     "name": "Sweep All - RiverFlow",
-    "castTime": 0.304,
-    "editableCastTime": true,
+    "castTime": 1.7036363636363636,
     "action": [
       { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
       {
@@ -301,6 +292,15 @@
           { "target": "self", "value": "EmpoweredRiverFlow" },
           { "target": "self", "value": "WolfchasersArtT4" }
         ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.5409584,
+        "attrCoef": 1.5409584,
+        "phyBonus": 426.96,
+        "attrBonus": 232.56
       }
     ],
     "modifier": [],

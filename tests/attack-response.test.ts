@@ -28,6 +28,16 @@ const input = (steps: RotationStep[]): TimelineBuildInput => ({
     ...general,
     ...mystic,
     ...waistDrum,
+    WindowProbe: {
+      castTime: 0,
+      tags: ["General", "PerfectDodge"],
+      attackResponse: {
+        endMargin: 0.1,
+        durationFrom: "PerfectDodge",
+        onSuccess: "PerfectDodgeSuccess",
+        fallback: true,
+      },
+    },
     Follow: { castTime: 1, action: [0.06, 0.36, 0.47].map(time => ({ type: "damage", phyCoef: 1, time })) },
   }),
   eventDefinitions: { TakeDamage: { action: [{ type: "takeDamage", time: 0 }] }, BattleEnd: { action: [] } },
@@ -69,9 +79,7 @@ describe("attack response windows", () => {
   })
 
   it("awards one dodge when a canceled dodge overlaps Soaring and paired attacks", () => {
-    const rows = buildRotationTimeline(
-      input([cast("PerfectDodgeCancel"), cast("SoaringSpin2"), attack(5), attack(5), end(7)]),
-    )
+    const rows = buildRotationTimeline(input([cast("WindowProbe"), cast("SoaringSpin2"), attack(5), attack(5), end(7)]))
     const soaring = rowsFor(rows, "SoaringSpin2")[0]
     const success = rowsFor(rows, "PerfectDodgeSuccess")
     expect(success).toHaveLength(1)
@@ -89,9 +97,9 @@ describe("attack response windows", () => {
 
   it("keeps the canceled dodge window across the next cast and grants buffs exactly on the attack", () => {
     const rows = buildRotationTimeline(
-      input([cast("PerfectDodgeCancel"), cast("Follow"), attack(5), attack(5), attack(5.05), attack(5.2), end(6)]),
+      input([cast("WindowProbe"), cast("Follow"), attack(5), attack(5), attack(5.05), attack(5.2), end(6)]),
     )
-    const [dodge] = rowsFor(rows, "PerfectDodgeCancel")
+    const [dodge] = rowsFor(rows, "WindowProbe")
     const [follow] = rowsFor(rows, "Follow")
     expect(dodge.startTime).toBeCloseTo(4.7)
     expect(dodge.effectiveCastTime).toBe(0)
@@ -115,7 +123,7 @@ describe("attack response windows", () => {
     expect(rowsFor(rows, "BreakingPointT6Dodge")).toHaveLength(1)
   })
 
-  it.each(["PerfectDodge", "PerfectDodgeCancel", "DeflectSuccessful"])(
+  it.each(["PerfectDodge", "DeflectSuccessful"])(
     "%s triggers its defensive rewards from its no-attack fallback",
     skill => {
       const rows = buildRotationTimeline(input([cast(skill), cast("Follow"), end(3)]))
@@ -200,7 +208,7 @@ describe("attack response windows", () => {
   })
 
   it("resolves the canceled window from the normal dodge's weapon timing and modifiers", () => {
-    const data = input([cast("PerfectDodgeCancel"), cast("Follow"), attack(5), end(7)])
+    const data = input([cast("WindowProbe"), cast("Follow"), attack(5), end(7)])
     data.skills.PerfectDodge = {
       ...data.skills.PerfectDodge,
       castTime: { function: "switch", param1: "currentWeapon", param2: { Gauntlet: 0.8 }, fallback: 1 },
@@ -209,13 +217,13 @@ describe("attack response windows", () => {
     data.weapons = ["heavenwill"]
     data.martialArtState = { heavenwill: { weapon: "Gauntlet" } } as TimelineBuildInput["martialArtState"]
     const rows = buildRotationTimeline(data)
-    expect(rowsFor(rows, "PerfectDodgeCancel")[0].startTime).toBeCloseTo(4.7)
-    expect(rowsFor(rows, "PerfectDodgeCancel")[0].effectiveCastTime).toBe(0)
+    expect(rowsFor(rows, "WindowProbe")[0].startTime).toBeCloseTo(4.7)
+    expect(rowsFor(rows, "WindowProbe")[0].effectiveCastTime).toBe(0)
     expect(incoming(rows)).toEqual([0])
   })
 
   it("retains the defensive cast's weapon for success follow-ups without switching the active weapon back", () => {
-    const data = input([cast("PerfectDodgeCancel"), cast("Follow"), cast("Observe"), attack(5), end(7)])
+    const data = input([cast("WindowProbe"), cast("Follow"), cast("Observe"), attack(5), end(7)])
     data.weapons = ["heavenwill", "skygrasp"]
     data.martialArtState = {
       heavenwill: { weapon: "Gauntlet" },
@@ -228,56 +236,53 @@ describe("attack response windows", () => {
     const proc = rowsFor(rows, "GhostlyStepsUmbraDodgeGauntlet")
     expect(proc).toHaveLength(1)
     expect(proc[0].currentWeapon).toBe("Gauntlet")
-    expect(proc[0].sourceRowId).toBe(rowsFor(rows, "PerfectDodgeCancel")[0].id)
+    expect(proc[0].sourceRowId).toBe(rowsFor(rows, "WindowProbe")[0].id)
     expect(rowsFor(rows, "GhostlyStepsUmbraDodgeRopeDart")).toHaveLength(0)
     expect(rowsFor(rows, "Observe")[0].currentWeapon).toBe("RopeDart")
   })
 
-  it.each(["PerfectDodge", "PerfectDodgeCancel"])(
-    "%s creates one Dual Blades Umbra explosion for paired attacks",
-    skill => {
-      const data = input([cast(skill), cast("Follow"), cast("Observe"), attack(5), attack(5), end(7)])
-      data.weapons = ["infernalTwinblades", "mortalRopeDart"]
-      data.martialArtState = {
-        infernalTwinblades: { weapon: "DualBlades" },
-        mortalRopeDart: { weapon: "RopeDart" },
-      } as TimelineBuildInput["martialArtState"]
-      data.skills.Follow = {
-        ...data.skills.Follow,
-        tags: ["MartialArts"],
-        martialArt: "mortalRopeDart",
-        weapon: "RopeDart",
-      }
-      data.skills.Observe = { castTime: 0, action: [] }
-      data.initialBuffs = [{ name: "MysteryUmbra" }]
-      const rows = buildRotationTimeline(data)
-      const dodge = rowsFor(rows, skill)[0]
-      expect(dodge.startTime).toBeCloseTo(4.8)
-      expect(dodge.effectiveCastTime).toBeCloseTo(skill === "PerfectDodge" ? 0.3 : 0, 9)
-      expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(skill === "PerfectDodge" ? 5.14 : 4.84)
-      const procs = rowsFor(rows, "GhostlyStepsUmbraDodgeDualBlades")
-      expect(procs).toHaveLength(1)
-      expect(procs[0].currentWeapon).toBe("DualBlades")
-      expect(procs[0].currentMartialArt).toBe("infernalTwinblades")
-      expect(procs[0].sourceRowId).toBe(rowsFor(rows, skill)[0].id)
-      const damage = procs[0].actions.filter(action => action.type === "damage")
-      expect(damage).toHaveLength(1)
-      expect(procs[0].startTime + Number(damage[0].time)).toBeCloseTo(5.8)
-      expect(incoming(rows)).toEqual([0, 0])
-      expect(rowsFor(rows, "GhostlyStepsUmbraDodgeRopeDart")).toHaveLength(0)
-      expect(rowsFor(rows, "Observe")[0].currentWeapon).toBe("RopeDart")
-      data.rotation.steps = [cast(skill), cast("Follow"), end(7)]
-      expect(rowsFor(buildRotationTimeline(data), "GhostlyStepsUmbraDodgeDualBlades")).toHaveLength(1)
-    },
-  )
+  it.each(["PerfectDodge", "WindowProbe"])("%s creates one Dual Blades Umbra explosion for paired attacks", skill => {
+    const data = input([cast(skill), cast("Follow"), cast("Observe"), attack(5), attack(5), end(7)])
+    data.weapons = ["infernalTwinblades", "mortalRopeDart"]
+    data.martialArtState = {
+      infernalTwinblades: { weapon: "DualBlades" },
+      mortalRopeDart: { weapon: "RopeDart" },
+    } as TimelineBuildInput["martialArtState"]
+    data.skills.Follow = {
+      ...data.skills.Follow,
+      tags: ["MartialArts"],
+      martialArt: "mortalRopeDart",
+      weapon: "RopeDart",
+    }
+    data.skills.Observe = { castTime: 0, action: [] }
+    data.initialBuffs = [{ name: "MysteryUmbra" }]
+    const rows = buildRotationTimeline(data)
+    const dodge = rowsFor(rows, skill)[0]
+    expect(dodge.startTime).toBeCloseTo(4.8)
+    expect(dodge.effectiveCastTime).toBeCloseTo(skill === "PerfectDodge" ? 0.3 : 0, 9)
+    expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(skill === "PerfectDodge" ? 5.14 : 4.84)
+    const procs = rowsFor(rows, "GhostlyStepsUmbraDodgeDualBlades")
+    expect(procs).toHaveLength(1)
+    expect(procs[0].currentWeapon).toBe("DualBlades")
+    expect(procs[0].currentMartialArt).toBe("infernalTwinblades")
+    expect(procs[0].sourceRowId).toBe(rowsFor(rows, skill)[0].id)
+    const damage = procs[0].actions.filter(action => action.type === "damage")
+    expect(damage).toHaveLength(1)
+    expect(procs[0].startTime + Number(damage[0].time)).toBeCloseTo(5.8)
+    expect(incoming(rows)).toEqual([0, 0])
+    expect(rowsFor(rows, "GhostlyStepsUmbraDodgeRopeDart")).toHaveLength(0)
+    expect(rowsFor(rows, "Observe")[0].currentWeapon).toBe("RopeDart")
+    data.rotation.steps = [cast(skill), cast("Follow"), end(7)]
+    expect(rowsFor(buildRotationTimeline(data), "GhostlyStepsUmbraDodgeDualBlades")).toHaveLength(1)
+  })
 
   it("restores talent charges on the successful attack, not on cast start", () => {
-    const data = input([cast("Charged"), cast("PerfectDodgeCancel"), cast("Charged"), attack(5), end(6)])
+    const data = input([cast("Charged"), cast("PerfectDodge"), cast("Charged"), attack(5), end(6)])
     data.rotation.ping = 0
     data.skills.Charged = { castTime: 0, cooldown: 20, cooldownGroup: "AddledMind", action: [] }
     data.setupEffects = rankTalentEffects(infernal.talent[13])
     const rows = buildRotationTimeline(data)
-    expect(rowsFor(rows, "Charged").map(row => row.startTime)).toEqual([0, 5])
+    expect(rowsFor(rows, "Charged").map(row => row.startTime)).toEqual([0, 5.1])
   })
 
   it("keeps Dodge attack-gated without an incoming attack", () => {
@@ -341,10 +346,10 @@ it("starts a late dodge immediately, but skips attacks that land before its ping
     [4.9, 4.98],
     [5, 7.7],
   ]) {
-    const data = input([cast("Lead"), cast("PerfectDodgeCancel"), cast("Follow"), attack(5), attack(8), end(9)])
+    const data = input([cast("Lead"), cast("PerfectDodge"), cast("Follow"), attack(5), attack(8), end(9)])
     data.skills.Lead = { castTime: lead, action: [] }
     const rows = buildRotationTimeline(data)
-    expect(rowsFor(rows, "PerfectDodgeCancel")[0].startTime).toBeCloseTo(expected)
+    expect(rowsFor(rows, "PerfectDodge")[0].startTime).toBeCloseTo(expected)
     expect(rowsFor(rows, "PerfectDodgeSuccess")[0].startTime).toBe(lead === 4.9 ? 5 : 8)
   }
 })

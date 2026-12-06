@@ -1,6 +1,5 @@
 {
   "ThunderShock": {
-    "interruptPoints": [{ "time": 0.4 }],
     "interruptPriority": { "sourceSkillId": 20103104, "priority": 2 },
     "name": "Thunder Shock",
     "shortName": "Spear Special",
@@ -12,7 +11,11 @@
         "phyBonus": 134.55,
         "attrBonus": 73.35,
         "time": 0.4,
-        "attrCoef": 0.4842855
+        "attrCoef": 0.4842855,
+        "interrupt": {
+          "description": { "kind": "hit", "count": 1 },
+          "route": { "legacySkillId": "ThunderShock1", "actions": [0, 1] }
+        }
       },
       { "type": "apply", "target": "target", "value": "Vulnerable", "time": 0.4 },
       {
@@ -24,28 +27,6 @@
         "attrCoef": 1.1299995
       },
       { "type": "apply", "target": "target", "value": "Vulnerable", "time": 1.2 }
-    ],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "Special", "Spear", "StormbreakerSpear", "ThunderShock"],
-    "martialArt": "stormbreaker",
-    "weapon": "Spear"
-  },
-  "ThunderShock1": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20103104, "priority": 2 },
-    "name": "Thunder Shock 1-Hit [Cancel]",
-    "shortName": "Spear Special 1-Hit",
-    "castTime": 0.4,
-    "action": [
-      {
-        "type": "damage",
-        "phyCoef": 0.4842855,
-        "phyBonus": 134.55,
-        "attrBonus": 73.35,
-        "time": 0.4,
-        "attrCoef": 0.4842855
-      },
-      { "type": "apply", "target": "target", "value": "Vulnerable", "time": 0.4 }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Special", "Spear", "StormbreakerSpear", "ThunderShock"],

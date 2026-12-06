@@ -85,7 +85,7 @@ it.each(["19", "25"])(
     expect(ordered[secondFlute - 1].step.skill).toBe("BoltBlueVC")
     expect(ordered[secondFlute + 1].step.skill).toBe("Deflect")
     expect(flutes[1].startTime - flutes[0].startTime).toBeGreaterThanOrEqual(
-      Number(bundle.timeline.skills.FluteOfTheTidesCancel.cooldown),
+      Number(bundle.timeline.skills.FluteOfTheTides.cooldown),
     )
     for (const row of ordered) {
       if (row.step.type !== "skill") continue

@@ -6,6 +6,7 @@ import {
   type RotationRecord,
   type RotationStep,
 } from "@/calculations/rotationTimeline"
+import { migrateSkillId } from "@/skillIdMigrations"
 
 /** Replace legacy Slide openers without shifting battle or attached-event anchors. */
 export function migrateGeneralsBaneSlides(rotation: RotationRecord): RotationRecord {
@@ -22,7 +23,7 @@ export function migrateGeneralsBaneSlides(rotation: RotationRecord): RotationRec
 export function migrateDefenseActionAnchors(rotation: RotationRecord): RotationRecord {
   const isDefense = (step: RotationStep | undefined) =>
     step?.type === "skill" &&
-    ["Defense", "Dodge", "PerfectDodge", "PerfectDodgeCancel", "DeflectSuccessful"].includes(step.skill ?? "")
+    ["Defense", "Dodge", "PerfectDodge", "DeflectSuccessful"].includes(migrateSkillId(step.skill ?? ""))
   let changed = false
   const steps = rotation.steps.map((step, index) => {
     if (step.type !== "event") return step
@@ -68,6 +69,116 @@ export function migrateAutomaticDelays(rotation: RotationRecord): RotationRecord
   if (start && startIndex !== undefined) start = { ...start, step: startIndex }
   if (start && startIndex === undefined) start = { step: nextStartIndex ?? steps.length - 1 }
   if (!steps.length) start = undefined
+  return { ...rotation, steps, start }
+}
+
+const innerBalanceStrike = "InnerBalanceStrikeIII1"
+const crisscrossInnerBalanceStrike = "CrisscrossInnerBalanceStrikeIII"
+const legacyCombinedSpecial = "InnerBalanceStrikeIII2"
+const legacyCrisscrossSpecial = "CrisscrossInnerBalanceStrikeIIICancel"
+const crisscrossInputTime = 1.063
+const crisscrossHitTime = 0.224
+const legacyCrisscrossActionOffset = 10
+const legacyCrisscrossTriggerOffset = 3
+
+function legacyInnerBalanceRoute(step: RotationStep) {
+  if (step.type !== "skill" || !step.skill) return undefined
+  const skill = migrateSkillId(step.skill)
+  if (
+    skill === legacyCombinedSpecial ||
+    (skill === innerBalanceStrike &&
+      [legacyCombinedSpecial, 1.158977982, 1.158032667, 1.287].some(time => time === step.interruptAt))
+  )
+    return "combined"
+  if (skill === legacyCrisscrossSpecial) return "crisscross"
+  if (skill === "InnerBalanceStrikeIII1ThreeHits") return "opener"
+  return undefined
+}
+
+/** Split old special casts while retaining battle starts and action and trigger attachments. */
+export function migrateInnerBalanceStrikeRoutes(rotation: RotationRecord): RotationRecord {
+  const routes = rotation.steps.map(legacyInnerBalanceRoute)
+  if (!routes.some(Boolean)) return rotation
+  const steps: RotationStep[] = []
+  const castIndexes: number[] = []
+  const crisscrossIndexes: Array<number | undefined> = []
+  const attachmentsByCast = new Map<number, Array<{ index: number; step: RotationStep; target: AttachedEventTarget }>>()
+  for (const [index, step] of rotation.steps.entries()) {
+    if (step.type === "event") {
+      const target = attachedTargetForStep(step)
+      const anchor = target
+        ? rotation.steps.findIndex((candidate, next) => next > index && canAnchorAttachedEvent(candidate, target))
+        : -1
+      const route = routes[anchor]
+      const attachToCrisscross =
+        route === "crisscross" ||
+        (route === "combined" &&
+          (target?.trigger !== undefined
+            ? target.trigger >= legacyCrisscrossTriggerOffset
+            : typeof target?.action === "number" && target.action >= legacyCrisscrossActionOffset))
+      if (target && attachToCrisscross) {
+        const trigger =
+          route === "combined" && target.trigger !== undefined
+            ? target.trigger - legacyCrisscrossTriggerOffset
+            : target.trigger
+        let action = target.action
+        if (trigger === undefined && typeof action === "number") {
+          const offset = route === "combined" ? legacyCrisscrossActionOffset : 0
+          action = action === offset ? "start" : action - offset - 1
+        }
+        const moved = { index, step, target: { action, ...(trigger === undefined ? {} : { trigger }) } }
+        attachmentsByCast.set(anchor, [...(attachmentsByCast.get(anchor) ?? []), moved])
+        continue
+      }
+    }
+
+    castIndexes[index] = steps.length
+    const route = routes[index]
+    if (!route || step.type !== "skill") {
+      steps.push(step)
+      continue
+    }
+    const { skill: _skill, interruptAt: _point, duration, causesBreak, ...cast } = step
+    if (route !== "crisscross") {
+      steps.push({
+        ...cast,
+        skill: innerBalanceStrike,
+        interruptAt: crisscrossInputTime,
+        ...(route === "opener" ? { causesBreak } : {}),
+      })
+    }
+    if (route !== "opener") {
+      for (const attachment of attachmentsByCast.get(index) ?? []) {
+        castIndexes[attachment.index] = steps.length
+        steps.push({ ...attachment.step, [attachedEventPhase(attachment.step)!]: attachment.target } as RotationStep)
+      }
+      if (route === "crisscross") castIndexes[index] = steps.length
+      crisscrossIndexes[index] = steps.length
+      steps.push({ ...cast, skill: crisscrossInnerBalanceStrike, interruptAt: crisscrossHitTime, causesBreak })
+    }
+    let standardDuration = crisscrossInputTime + crisscrossHitTime
+    if (route === "opener") standardDuration = crisscrossInputTime
+    if (route === "crisscross") standardDuration = crisscrossHitTime
+    if (duration !== undefined && duration > standardDuration) {
+      steps.push({ type: "event", event: "Delay", duration: duration - standardDuration })
+    }
+  }
+  let start = rotation.start
+  if (start) {
+    const { step, action } = start
+    const moveToCrisscross =
+      routes[step] === "crisscross" ||
+      (routes[step] === "combined" && action !== undefined && action >= legacyCrisscrossActionOffset)
+    if (moveToCrisscross) {
+      const offset = routes[step] === "combined" ? legacyCrisscrossActionOffset : 0
+      start = {
+        step: crisscrossIndexes[step] ?? castIndexes[step],
+        ...(action !== undefined && action > offset ? { action: action - offset - 1 } : {}),
+      }
+    } else {
+      start = { ...start, step: castIndexes[step] ?? start.step }
+    }
+  }
   return { ...rotation, steps, start }
 }
 

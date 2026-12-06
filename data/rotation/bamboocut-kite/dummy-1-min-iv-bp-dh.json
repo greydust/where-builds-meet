@@ -69,6 +69,7 @@
     { "type": "skill", "skill": "CelestialMandate" },
     { "type": "skill", "skill": "RighteousReign5thHit" },
     { "type": "skill", "skill": "RighteousReign6thHitCancel" },
+    { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "SnaringLashCancel" },
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "SkyGrasped" },

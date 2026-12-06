@@ -9,6 +9,7 @@ import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { emptyStats } from "@/data/statDefinitions"
+import { skillCastDefinitions } from "@/skillInterrupts"
 
 import { dpsSnapshotEnvironment } from "./helpers/dps-snapshot-fixtures"
 import { rowCasting } from "./helpers/timelineRows"
@@ -54,6 +55,7 @@ describe("Wind dummy preset", () => {
     bundle.enemy = { ...bundle.enemy, defense: 0, physicalResistance: 0, judgementResistance: 0 }
     const passive = windBuffs.InfernalLightAttackPveBonus.effect[0]
     const productionRules = bundle.timeline.setupEffects!.filter(rule => rule === passive)
+    const skills = skillCastDefinitions(bundle.timeline.skills)
     const ids = ["InfernalLight1", "InfernalFlamelashLight1", "InfernalFlamelashLight5Cancel", "AddledMind", "Rodent"]
     bundle.stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1 }
     bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
@@ -77,7 +79,7 @@ describe("Wind dummy preset", () => {
           id,
           {
             castTime: 1,
-            tags: id === "OtherLight" ? ["MartialArts", "MortalRopeDart", "Light"] : bundle.timeline.skills[id].tags,
+            tags: id === "OtherLight" ? ["MartialArts", "MortalRopeDart", "Light"] : skills[id].tags,
             action: [{ type: "damage", time: 0, phyCoef: 1 }],
           },
         ]),

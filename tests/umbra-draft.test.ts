@@ -17,6 +17,7 @@ import {
 } from "@/calculations/rotationTimeline"
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { visibleTimelineEffects } from "@/rotationDisplay"
+import { migrateSkillTiming, skillCastDefinitions } from "@/skillInterrupts"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
@@ -97,7 +98,7 @@ describe("Umbra draft behavior", () => {
             skillBreakdownCategory: "Crisscross category probe",
           },
           SecondTrackSlash2Casts1Hit: {
-            ...bundle.timeline.skills.SecondTrackSlash2Casts1Hit,
+            ...skillCastDefinitions(bundle.timeline.skills).SecondTrackSlash2Casts1Hit,
             subAction: [
               { value: "SecondTrackSlash1" },
               { value: "CrisscrossSecondTrackSlash1", skillBreakdownCategory: "Reference category probe" },
@@ -176,18 +177,22 @@ describe("Umbra draft behavior", () => {
 
   it("matches the confirmed special sequence: hits one and four burst from four starting stacks", () => {
     const rows = run(casts("InnerBalanceStrikeIII2", "InnerTrackSlash1"), 4)
-    const special = rows.find(row => row.step.skill === "InnerBalanceStrikeIII2")!
-    const checks = special.actions.flatMap((action, index) =>
-      action.type === "trigger" && action.value === "StrategicSwordSpecialBloodBurst"
-        ? [special.actionStates[index].debuffs.get("UmbraBleeding")?.stack]
-        : [],
+    const special = rows.filter(row =>
+      ["InnerBalanceStrikeIII1", "CrisscrossInnerBalanceStrikeIII"].includes(row.step.skill ?? ""),
+    )
+    const checks = special.flatMap(row =>
+      row.actions.flatMap((action, index) =>
+        action.type === "trigger" && action.value === "StrategicSwordSpecialBloodBurst"
+          ? [row.actionStates[index].debuffs.get("UmbraBleeding")?.stack]
+          : [],
+      ),
     )
     expect(checks).toEqual([5, 3, 4, 5])
     const bursts = rows.filter(row => row.step.skill === "BloodBurstDamage")
-    const hits = special.actions.filter(action => action.type === "damage")
-    expect(bursts.map(row => row.startTime)).toEqual(
-      [hits[0], hits[3]].map(action => special.startTime + Number(action.time)),
+    const hits = special.flatMap(row =>
+      row.actions.filter(action => action.type === "damage").map(action => row.startTime + Number(action.time)),
     )
+    expect(bursts.map(row => row.startTime)).toEqual([hits[0], hits[3]])
     const next = rows.find(row => row.step.skill === "InnerTrackSlash1")!
     expect(next.debuffs.get("UmbraBleeding")?.stack).toBe(2)
     expect((next.resources.SwordsZenith ?? 0) / 20).toBe(2)
@@ -206,7 +211,7 @@ describe("Umbra draft behavior", () => {
   })
 
   it("counts all direct hits inside each cast window and resets between casts", () => {
-    const skill = allSkillDefinitions.SoberSorrow5Hits
+    const skill = skillCastDefinitions(allSkillDefinitions).SoberSorrow5Hits
     const rows = run(casts("SoberSorrow5Hits", "InnerTrackSlash1", "SoberSorrow5Hits", "InnerTrackSlash1"), 0, 0, [], {
       SoberSorrow5Hits: {
         ...skill,
@@ -254,26 +259,34 @@ describe("Umbra draft behavior", () => {
   })
 
   it("selects conditional base duration without summing mutually exclusive branches", () => {
-    const baseDuration = expandedSkillBaseCastTime("SweepAll", allSkillDefinitions)
+    const baseDuration = expandedSkillBaseCastTime("SweepAllFull", allSkillDefinitions)
     const skills = {
       ...allSkillDefinitions,
       SweepAllRiverFlow: { ...allSkillDefinitions.SweepAllRiverFlow, castTime: 2 },
     }
-    expect(expandedSkillBaseCastTime("SweepAll", skills)).toBe(baseDuration)
+    expect(expandedSkillBaseCastTime("SweepAllFull", skills)).toBe(baseDuration)
   })
 
-  it("reports the combined special duration consistently with the next cast", () => {
-    const layout = expandedSkillActionLayout("InnerBalanceStrikeIII2", allSkillDefinitions)
-    const rows = run(casts("InnerBalanceStrikeIII2", "InnerTrackSlash1"))
-    expect(layout.conditional).toBe(false)
-    expect(rows.find(row => row.step.skill === "InnerTrackSlash1")!.startTime).toBeCloseTo(layout.castTime, 8)
-    expect(expandedSkillActionLayout("SweepAll", allSkillDefinitions).conditional).toBe(true)
-  })
+  it.each([1.158977982, 1.158032667])(
+    "ends the combined special on its fourth hit for saved timing %s",
+    interruptAt => {
+      const savedStep = { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt } as const
+      const rows = run([savedStep, ...casts("InnerTrackSlash1")])
+      const special = rows.find(row => row.step.skill === "InnerBalanceStrikeIII1")!
+      const followup = rows.find(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")!
+      expect(special.actions.filter(action => action.type === "damage")).toHaveLength(3)
+      expect(followup.actions.filter(action => action.type === "damage")).toHaveLength(1)
+      const finalHitTime = followup.startTime + Number(followup.actions[1].time)
+      expect(finalHitTime - special.startTime).toBeCloseTo(1.287, 8)
+      expect(rows.find(row => row.step.skill === "InnerTrackSlash1")!.startTime).toBeCloseTo(finalHitTime, 8)
+      expect(expandedSkillActionLayout("SweepAllFull", allSkillDefinitions).conditional).toBe(true)
+    },
+  )
 
-  it.each(["SweepAll", "SweepAllWaterDrop", "SweepAllSpringSurge", "SweepAllRiverFlow"])(
+  it.each(["SweepAllFull", "SweepAllWaterDrop", "SweepAllSpringSurge", "SweepAllRiverFlow"])(
     "schedules %s independently of an earlier hit marker",
     skill => {
-      const route = skill === "SweepAll" ? "SweepAllWaterDrop" : skill
+      const route = skill === "SweepAllFull" ? "SweepAllWaterDrop" : skill
       const definition = allSkillDefinitions[route] as SkillRecord
       const castTime = Number(definition.castTime)
       const hitTime = castTime / 3
@@ -287,7 +300,7 @@ describe("Umbra draft behavior", () => {
       }
       const rows = run(casts(skill, "InnerTrackSlash1"), 0, 0, ways, overrides)
       const sweep = rows.find(row => row.step.skill === skill)!
-      expect(sweep.actions.filter(action => action.type === "damage")).toHaveLength(1)
+      expect(sweep.actions.filter(action => action.type === "damage")).toHaveLength(2)
       expect(sweep.resourceConsumption?.Endurance).toBe(40)
       expect(rows.find(row => row.step.skill === "InnerTrackSlash1")!.resources.Endurance).toBe(60)
       expect(sweep.actions.find(action => action.type === "damage")!.time).toBeCloseTo(hitTime, 8)
@@ -452,11 +465,15 @@ describe("Umbra draft behavior", () => {
     }
   })
 
-  it("preserves separate-cast refunds when the two special casts share one composite row", () => {
+  it("preserves separate-cast refunds when migrating a saved compound special", () => {
     const override = { Observe: { castTime: 0, action: [] } }
     const merged = run(casts("InnerBalanceStrikeIII2", "Observe"), 4, 1, ways, override)
     const separate = run(
-      casts("InnerBalanceStrikeIII1ThreeHits", "CrisscrossInnerBalanceStrikeIIICancel", "Observe"),
+      [
+        { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt: 1.063 },
+        { type: "skill", skill: "CrisscrossInnerBalanceStrikeIII", interruptAt: 0.224 },
+        ...casts("Observe"),
+      ],
       4,
       1,
       ways,
@@ -524,11 +541,11 @@ describe("Umbra draft behavior", () => {
       ),
     )
     const authored = rows.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    expect(authored.slice(0, 3).map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([
-      4, 1, 2,
+    expect(authored.slice(0, 4).map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([
+      3, 1, 1, 2,
     ])
     expect(authored[1].startTime - authored[0].startTime).toBeCloseTo(authored[0].effectiveCastTime, 8)
-    expect(authored[1].debuffs.get("UmbraBleeding")?.stack).toBe(4)
+    expect(authored[2].debuffs.get("UmbraBleeding")?.stack).toBe(4)
     expect(authored[2].startTime - authored[1].startTime).toBeCloseTo(authored[1].effectiveCastTime, 8)
     expect(authored[3].startTime - authored[2].startTime).toBeCloseTo(authored[2].effectiveCastTime, 8)
   })
@@ -591,15 +608,14 @@ describe("Umbra draft behavior", () => {
     expect(comboWindows.length).toBeGreaterThan(0)
     expect(visibleTimelineEffects(comboWindows, effectDefinitions)).toEqual([])
     const authoredCasts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const exhaustCast = authoredCasts[34]
-    expect(exhaustCast.step.skill).toBe("InnerBalanceStrikeIII2")
-    const lastHit = exhaustCast.actions.findLastIndex(action => action.type === "damage")
-    const breakTime = exhaustCast.startTime + Number(exhaustCast.actions[lastHit].time)
     const qiRows = result.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
     const breakRow = qiRows.find(
       row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
     )!
-    expect(breakRow.sourceRowId).toBe(exhaustCast.id)
+    const exhaustCast = authoredCasts.find(row => row.id === breakRow.sourceRowId)!
+    expect(exhaustCast.step.skill).toBe("CrisscrossInnerBalanceStrikeIII")
+    const lastHit = exhaustCast.actions.findLastIndex(action => action.type === "damage")
+    const breakTime = exhaustCast.startTime + Number(exhaustCast.actions[lastHit].time)
     expect(breakRow.startTime).toBeCloseTo(breakTime, 8)
     const relativeBreak = breakTime - result.anchorTime
     expect(qiRows.map(row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio)).toEqual([
@@ -632,7 +648,7 @@ describe("Umbra draft behavior", () => {
     expect(full.debuffs.get("UmbraBleeding")?.stack).toBe(5)
     expect(full.actionStates[full.actions.length - 1].resources?.SoberSorrowCombo).toBeGreaterThanOrEqual(10)
     const bursts = result.timeline.filter(row => row.step.type === "skill" && row.step.skill === "BloodBurstDamage")
-    const sweeps = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "SweepAll")
+    const sweeps = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "SweepAllFull")
     const secondSweepBurst = bursts.find(row => row.sourceRowId === sweeps[1].id)!
     const firstSweepBurst = bursts.find(row => row.sourceRowId === sweeps[0].id)!
     expect(secondSweepBurst).toBeDefined()
@@ -649,10 +665,9 @@ describe("Umbra draft behavior", () => {
     const fifthSweepBurst = bursts.find(row => row.sourceRowId === sweeps[4].id)!
     expect(fifthSweepBurst).toBeDefined()
     expect(fifthSweepBurst.startTime - fourthSweepBurst.startTime).toBeGreaterThanOrEqual(12)
-    const firstSpecial = result.timeline.find(
-      row => row.kind === "rotation" && row.step.skill === "InnerBalanceStrikeIII2",
-    )!
-    expect(bursts.filter(row => row.sourceRowId === firstSpecial.id)).toHaveLength(2)
+    const firstCrisscross = authoredCasts.findIndex(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")
+    const firstSpecial = authoredCasts.slice(firstCrisscross - 1, firstCrisscross + 1)
+    expect(bursts.filter(row => firstSpecial.some(cast => cast.id === row.sourceRowId))).toHaveLength(2)
     expect(bursts).toHaveLength(39)
     const specialRefunds = result.timeline.flatMap(row =>
       row.step.skill === "StrategicSwordSpecialBloodBurst"
@@ -712,7 +727,9 @@ describe("Umbra draft behavior", () => {
       innerWayRules: innerWayEffectRulesFor([...ways], 17),
     })
     const missingSkills = draft.steps.flatMap(step =>
-      step.type === "skill" && !allSkillDefinitions[step.skill!] ? [step.skill] : [],
+      step.type === "skill" && !allSkillDefinitions[migrateSkillTiming(step, allSkillDefinitions).skill!]
+        ? [step.skill]
+        : [],
     )
     expect(missingSkills).toEqual([])
     expect(rows[0].timelineEndTime! - rows[0].battleStartTime!).toBeCloseTo(60, 8)

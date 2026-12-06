@@ -535,7 +535,10 @@
   .layout-mobile .rotation-table-row,
   .layout-mobile .rotation-action-row {
     grid-template-columns:
-      2.75rem 2.25rem 4.75rem 4.75rem minmax(12rem, 1.5fr) var(--rotation-state-columns,) minmax(6.5rem, 0.9fr)
+      2.75rem 2.25rem 4.75rem 4.75rem minmax(12rem, 1.5fr) minmax(10rem, 1fr) var(--rotation-state-columns,) minmax(
+        6.5rem,
+        0.9fr
+      )
       minmax(9rem, 1.25fr) minmax(9rem, 1.25fr) 12.5rem;
     gap: var(--space-xs);
     padding-inline: var(--space-sm);

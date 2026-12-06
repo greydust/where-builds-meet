@@ -35,34 +35,7 @@
     "martialArt": "skygrasp",
     "weapon": "RopeDart"
   },
-  "SnaringLashCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20703101, "priority": 2 },
-    "name": "Snaring Lash [Cancel]",
-    "shortName": "RD Q [Cancel]",
-    "cooldown": 15,
-    "cooldownGroup": "SnaringLash",
-    "castTime": 0.365,
-    "action": [
-      { "type": "damage", "phyCoef": 0.49752, "phyBonus": 137.7, "attrBonus": 75, "time": 0.365, "attrCoef": 0.49752 },
-      { "type": "trigger", "target": "self", "value": "SnaringLashFalcon", "time": 0.365 },
-      {
-        "type": "apply",
-        "target": "target",
-        "value": "HeavensMight",
-        "stack": 1,
-        "reapply": true,
-        "time": 0.365,
-        "requirement": [{ "target": "self", "value": "SkyGrippedT0" }]
-      }
-    ],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "MartialArt", "RopeDart", "SkygraspRopeDart", "SnaringLash"],
-    "martialArt": "skygrasp",
-    "weapon": "RopeDart"
-  },
   "SnaringLash": {
-    "interruptPoints": [{ "time": 0.365 }],
     "interruptPriority": { "sourceSkillId": 20703101, "priority": 2 },
     "name": "Snaring Lash",
     "shortName": "RD Q",
@@ -70,7 +43,15 @@
     "cooldownGroup": "SnaringLash",
     "castTime": 1.315,
     "action": [
-      { "type": "damage", "phyCoef": 0.49752, "phyBonus": 137.7, "attrBonus": 75, "time": 0.365, "attrCoef": 0.49752 },
+      {
+        "type": "damage",
+        "phyCoef": 0.49752,
+        "phyBonus": 137.7,
+        "attrBonus": 75,
+        "time": 0.365,
+        "attrCoef": 0.49752,
+        "interrupt": { "route": { "legacySkillId": "SnaringLashCancel", "actions": [0, 1, 2] } }
+      },
       { "type": "trigger", "target": "self", "value": "SnaringLashFalcon", "time": 0.365 },
       {
         "type": "apply",
@@ -93,9 +74,9 @@
     "name": "Snaring Lash Falcon",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0.0, "attrBonus": 0.0, "time": 0.2875, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0.0, "attrBonus": 0.0, "time": 0.4125, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0.0, "attrBonus": 0.0, "time": 0.55, "attrCoef": 0.83776 },
+      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.2875, "attrCoef": 0.83776 },
+      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.4125, "attrCoef": 0.83776 },
+      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.55, "attrCoef": 0.83776 },
       { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.55 },
       {
         "type": "addResource",

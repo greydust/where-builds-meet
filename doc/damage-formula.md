@@ -1200,6 +1200,13 @@ the Normal attack range.
 
 `GuaranteedCrit` is an unconditional rate override: Critical Rate becomes 100% and every other outcome rate becomes zero.
 
+A rotation step can also force Critical, Affinity or Miss. Critical and Affinity take
+precedence over the normal rate route and built-in guarantees for the step's
+direct damage actions, including its composite components. Triggered casts,
+periodic ticks and healing use their own formulas and rates. Force Miss
+suppresses the step's direct damage actions. Cast timing, resource costs and
+other authored actions still resolve.
+
 `SteadfastGuaranteedCrit` is a separate conditional rate override and only applies to skills tagged `BurningHeart` or `AnxiSoldier`:
 
 - If the normal Final Critical is at least 75%, Critical Rate becomes 100% and every other outcome rate becomes zero.

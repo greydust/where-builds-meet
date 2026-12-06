@@ -124,7 +124,6 @@ describe("innerway-catalog", () => {
         durationBonus = 0,
         tags = ["DirectDamage"],
         enemyDefense = 0,
-        dodgeSkill = "PerfectDodge",
         actions,
       }: {
         dodge?: boolean
@@ -132,7 +131,6 @@ describe("innerway-catalog", () => {
         durationBonus?: number
         tags?: string[]
         enemyDefense?: number
-        dodgeSkill?: string
         actions?: EditableObject[]
       } = {},
     ) {
@@ -160,7 +158,10 @@ describe("innerway-catalog", () => {
             })),
           ),
       )
-      const rotation = { name: "Echoes probe", steps: [...(dodge ? [castStep(dodgeSkill)] : []), castStep("Probe")] }
+      const rotation = {
+        name: "Echoes probe",
+        steps: [...(dodge ? [castStep("PerfectDodge")] : []), castStep("Probe")],
+      }
       const timeline: TimelineBuildInput = {
         rotation,
         skills: withImmediateAttacks({
@@ -244,11 +245,6 @@ describe("innerway-catalog", () => {
       run(0, { tags: ["DirectDamage", "MortalRopeDart", "Light"], enemyDefense: 50 }).metrics.totalDamage,
       300,
       "Sin must not reduce defense for other martial arts",
-    )
-    close(
-      run(3, { dodge: true, dodgeSkill: "PerfectDodgeCancel" }).metrics.totalDamage,
-      610,
-      "Cancelled Perfect Dodge must also grant Samsara",
     )
 
     const markStates = (result: RotationSimulationBaseline) => {

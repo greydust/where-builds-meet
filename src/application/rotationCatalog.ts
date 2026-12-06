@@ -1,5 +1,13 @@
 import { nanoid } from "nanoid"
 
+import { rotationOverridesFor, type PreviewId } from "@/application/gameData/previews"
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
+import {
+  allSkillDefinitions,
+  dotDefinitions,
+  effectDefinitions,
+  martialArtBySkillId,
+} from "@/application/gameData/skills"
 import { normalizeEnemyCount, normalizePing, resolveTargetType } from "@/calculations/combatDefaults"
 import { resolveSwitchValue } from "@/calculations/dynamicValues"
 import {
@@ -22,22 +30,21 @@ import {
   migrateDefenseActionAnchors,
   migrateDrunkenPoetSequences,
   migrateGeneralsBaneSlides,
+  migrateInnerBalanceStrikeRoutes,
   migrateVendettaTokenStep,
   normalizeRotationStart,
 } from "@/rotationEditing"
 import type { RotationEntry } from "@/rotationTransfer"
 import { migrateSkillId } from "@/skillIdMigrations"
+import { migrateSkillTiming, resolveSkillCastRoutes } from "@/skillInterrupts"
 import { normalizeStoredWeaponIds, weaponIds as allWeaponIds, type WeaponId } from "@/types"
-
-import { rotationOverridesFor, type PreviewId } from "./gameData/previews"
-import { rotationEventDefinitions } from "./gameData/rotationEffects"
-import { allSkillDefinitions, dotDefinitions, effectDefinitions, martialArtBySkillId } from "./gameData/skills"
 
 export function normalizeStartAction(start: RotationRecord["start"], steps: RotationStep[]): RotationRecord["start"] {
   if (!start || start.action === undefined) return start
   const step = steps[start.step]
   if (step?.type !== "skill") return { step: start.step }
-  const actionCount = expandedSkillActionCount(step.skill ?? "", allSkillDefinitions)
+  const resolved = resolveSkillCastRoutes({ name: "", steps: [step] }, allSkillDefinitions)
+  const actionCount = expandedSkillActionCount(resolved.rotation.steps[0].skill ?? "", resolved.skills)
   if (start.action < 0 || start.action >= actionCount) return { step: start.step }
   return start
 }
@@ -61,10 +68,11 @@ export function normalizeRotation(rotation: RotationRecord): RotationRecord {
       })) as RotationStep[]
     },
   )
-  const start = normalizeStartAction(normalizeRotationStart(rotation.start, steps), steps)
+  const split = migrateInnerBalanceStrikeRoutes({ ...rotation, steps })
+  const start = normalizeStartAction(normalizeRotationStart(split.start, split.steps), split.steps)
   return {
     name: rotation.name,
-    steps,
+    steps: split.steps,
     ...(typeof rotation.targetHP === "number" && rotation.targetHP > 0 ? { targetHP: rotation.targetHP } : {}),
     ...(normalizePing(rotation.ping) !== undefined ? { ping: normalizePing(rotation.ping) } : {}),
     targetType: resolveTargetType(rotation),
@@ -90,39 +98,41 @@ export function baseSkillCastTime(skill: SkillRecord | undefined) {
   return typeof fallback === "number" && Number.isFinite(fallback) ? fallback : 0
 }
 
-function baseStepCastTime(step: RotationStep) {
+function baseStepCastTime(step: RotationStep, skills: Record<string, SkillRecord>) {
   if (step.type !== "skill") return 0
-  const skill = allSkillDefinitions[step.skill ?? ""]
-  return resolveSkillStepCastTime(step, skill) ?? baseSkillCastTime(skill)
+  const skill = skills[step.skill ?? ""]
+  return resolveSkillStepCastTime(step, skill, skills) ?? baseSkillCastTime(skill)
 }
 
 export function baseRotationAnchorTime(rotation: RotationRecord) {
   if (!rotation.start) return 0
+  const resolved = resolveSkillCastRoutes(rotation, allSkillDefinitions)
   let time = 0
-  for (const [stepIndex, step] of rotation.steps.entries()) {
+  for (const [stepIndex, step] of resolved.rotation.steps.entries()) {
     if (stepIndex === rotation.start.step) {
       if (step.type !== "skill") return time
-      const actionTimes = expandedSkillActionLayout(step.skill ?? "", allSkillDefinitions).actionTimes
+      const actionTimes = expandedSkillActionLayout(step.skill ?? "", resolved.skills).actionTimes
       return time + (rotation.start.action === undefined ? 0 : Number(actionTimes[rotation.start.action] ?? 0))
     }
-    if (step.type === "skill") time += baseStepCastTime(step)
+    if (step.type === "skill") time += baseStepCastTime(step, resolved.skills)
     else if (step.event === "Delay") time += Math.max(0, step.duration)
   }
   return 0
 }
 
 export function baseAttachedEventTime(rotation: RotationRecord, eventStepIndex: number, target: AttachedEventTarget) {
+  const resolved = resolveSkillCastRoutes(rotation, allSkillDefinitions)
   let elapsed = 0
-  for (const [stepIndex, step] of rotation.steps.entries()) {
+  for (const [stepIndex, step] of resolved.rotation.steps.entries()) {
     if (step.type === "skill") {
-      const skill = allSkillDefinitions[step.skill ?? ""]
+      const skill = resolved.skills[step.skill ?? ""]
       if (stepIndex > eventStepIndex) {
         if (target.action === "start") return elapsed
         const actions = Array.isArray(skill?.action) ? (skill.action as EditableObject[]) : []
         if (target.trigger === undefined) return elapsed + resolveActionTime(actions[target.action]?.time)
         const triggerAction = actions.filter(action => action.type === "trigger")[target.trigger]
         if (!triggerAction || typeof triggerAction.value !== "string") return elapsed
-        const triggeredSkill = allSkillDefinitions[triggerAction.value]
+        const triggeredSkill = resolved.skills[triggerAction.value]
         const triggeredActions = Array.isArray(triggeredSkill?.action)
           ? (triggeredSkill.action as EditableObject[])
           : []
@@ -130,7 +140,7 @@ export function baseAttachedEventTime(rotation: RotationRecord, eventStepIndex: 
           elapsed + resolveActionTime(triggerAction.time) + resolveActionTime(triggeredActions[target.action]?.time)
         )
       }
-      elapsed += baseStepCastTime(step)
+      elapsed += baseStepCastTime(step, resolved.skills)
     } else if (step.event === "Delay") {
       elapsed += Math.max(0, step.duration)
     }
@@ -240,12 +250,13 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
   )
   if (legacyEvents.length) {
     const anchor = baseRotationAnchorTime(migrated)
+    const resolved = resolveSkillCastRoutes(migrated, allSkillDefinitions)
     let elapsed = 0
-    const candidates = migrated.steps.flatMap((step, index) => {
+    const candidates = resolved.rotation.steps.flatMap((step, index) => {
       if (step.type !== "skill") return []
-      const skill = allSkillDefinitions[step.skill ?? ""]
+      const skill = resolved.skills[step.skill ?? ""]
       const castStart = elapsed
-      elapsed += baseStepCastTime(step)
+      elapsed += baseStepCastTime(step, resolved.skills)
       const actions = Array.isArray(skill?.action) ? (skill.action as EditableObject[]) : []
       return [{ index, time: castStart - anchor, before: { action: "start" } as AttachedEventTarget }].concat(
         actions.flatMap((action, actionIndex) => {
@@ -321,7 +332,7 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
     }
   }
   migrated.start = normalizeStartAction(normalizeRotationStart(migrated.start, migrated.steps), migrated.steps)
-  return migrated
+  return { ...migrated, steps: migrated.steps.map(step => migrateSkillTiming(step, allSkillDefinitions)) }
 }
 
 export type RotationPresetRecord = RotationRecord & { martialArts?: WeaponId[]; test?: boolean; order?: number }
@@ -334,7 +345,11 @@ export function rotationMartialArts(rotation: RotationRecord, explicit?: unknown
   if (configured.length) return configured
   const inferred = [
     ...new Set(
-      rotation.steps.flatMap(step => (step.type === "skill" ? (martialArtBySkillId.get(step.skill ?? "") ?? []) : [])),
+      rotation.steps.flatMap(step =>
+        step.type === "skill"
+          ? (martialArtBySkillId.get(migrateSkillTiming(step, allSkillDefinitions).skill ?? "") ?? [])
+          : [],
+      ),
     ),
   ]
   return inferred.length ? inferred : [...allWeaponIds]

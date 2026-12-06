@@ -1,7 +1,7 @@
 import umbrella from "@gamedata/martial-art/vernal-umbrella.json"
 import { describe, expect, it } from "vitest"
 
-import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
+import { allSkillDefinitions as canonicalSkills, effectDefinitions } from "@/application/gameData/skills"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { calculateDamageBreakdown, calculateSimulatedDamageBreakdown, type DamageContext } from "@/calculations/damage"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
@@ -9,7 +9,9 @@ import { requirementsPass, type EditableObject } from "@/calculations/rotationTi
 import { effectsForTrackedEffect } from "@/calculations/rotationTimeline"
 import { emptyStats } from "@/data/statDefinitions"
 
-import { skillActions, rankTalentEffects } from "./helpers/shippedData"
+import { asSkillRecords, skillActions, rankTalentEffects } from "./helpers/shippedData"
+
+const allSkillDefinitions = asSkillRecords(canonicalSkills)
 
 const stats = {
   ...emptyStats,

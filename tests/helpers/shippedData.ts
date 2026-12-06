@@ -1,5 +1,6 @@
 import type { EditableObject, EffectDefinition, SkillRecord } from "@/calculations/rotationTimeline"
 import type { EffectiveStatEffectContainer, StatEffectContainer } from "@/calculations/statEffects"
+import { skillCastDefinitions } from "@/skillInterrupts"
 
 /**
  * Narrow a shipped data file to the type the calculation takes.
@@ -12,7 +13,7 @@ import type { EffectiveStatEffectContainer, StatEffectContainer } from "@/calcul
  * needs is stated once with its reason rather than repeated at every import.
  */
 export function asSkillRecords(file: unknown): Record<string, SkillRecord> {
-  return file as Record<string, SkillRecord>
+  return skillCastDefinitions(file as Record<string, SkillRecord>)
 }
 
 export function asEffectDefinitions(file: unknown): Record<string, EffectDefinition> {

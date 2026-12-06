@@ -205,7 +205,7 @@
   },
   "DauntingStrikeCancel": {
     "interruptPriority": { "sourceSkillId": 20201101, "priority": 2 },
-    "name": "Daunting Strike [Cancel]",
+    "name": "Daunting Strike",
     "shortName": "Sword Q",
     "cooldown": 12,
     "castTime": 0.293,
@@ -238,7 +238,7 @@
   },
   "ShadowStepCancel": {
     "interruptPriority": { "sourceSkillId": 20201110, "priority": 2 },
-    "name": "Shadow Step [Cancel]",
+    "name": "Shadow Step",
     "shortName": "Sword E",
     "castTime": 0.287,
     "action": [

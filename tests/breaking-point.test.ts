@@ -75,79 +75,72 @@ describe("breaking-point", () => {
       JSON.stringify(stackStarts(6, true)) === JSON.stringify([0, 1, 2, 3, 4, 5]),
       "Breaking Point T4 must accumulate Disintegration to five stacks.",
     ).toBeTruthy()
-    for (const firstDodge of ["PerfectDodge", "PerfectDodgeCancel"]) {
-      const secondDodge = firstDodge === "PerfectDodge" ? "PerfectDodgeCancel" : "PerfectDodge"
-      const firstCastTime = firstDodge === "PerfectDodge" ? 0.4 : 0
-      const secondCastTime = secondDodge === "PerfectDodge" ? 0.4 : 0
-      const runDodgeProbe = (tier: number) =>
-        buildRotationTimeline({
-          rotation: {
-            name: "Breaking Point dodge cooldown probe",
-            steps: [
-              { type: "skill", skill: firstDodge },
-              { type: "skill", skill: "Observe" },
-              { type: "event", event: "Delay", duration: 4 - firstCastTime },
-              { type: "skill", skill: secondDodge },
-              { type: "skill", skill: "Observe" },
-              { type: "skill", skill: "Hit" },
-              { type: "skill", skill: "Observe" },
-              { type: "event", event: "Delay", duration: 10 - secondCastTime },
-              { type: "skill", skill: firstDodge },
-              { type: "skill", skill: "Observe" },
-              { type: "event", event: "Exhausted", startTime: 0 },
-            ],
-            eventTimeReference: "battleStart",
-          },
-          skills: withImmediateAttacks({
-            ...asSkillRecords(generalSkills),
-            Hit: hit,
-            Observe: { name: "Observe", castTime: 0, action: [], tags: [] },
-          }),
-          eventDefinitions: { Exhausted: exhausted },
-          dots: {},
-          effectDefinitions: asEffectDefinitions({ ...generalBuffs, ...buffs, Exhausted: exhaustion }),
-          innerWayConditions: Array.from({ length: tier + 1 }, (_, index) => `BreakingPointT${index}`),
-          innerWayRules: [triggerRule, maxStackRule],
-          setupEffects: [],
-          weapons: [],
-          initialResources: { Vitality: 0 },
-          resourceMaximums: { Vitality: 40 },
-        })
-      const timeline = runDodgeProbe(6)
-      const observations = timeline.filter(row => row.step.skill === "Observe")
-      expect(observations.map(row => row.buffs.get("BreakingPointCooldown")?.expiresAt)).toEqual([15, 15, 15, 30])
-      const procRows = timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
-      expect(procRows.map(row => row.startTime)).toEqual([0, 15])
-      expect(procRows[1].actionStates[0].buffs.has("BreakingPointCooldown")).toBe(false)
-      const finalObservation = timeline.findLast(row => row.step.skill === "Observe")
-      assert(finalObservation, "The dodge probe must observe the buff plate after its final dodge.")
-      assert(
-        finalObservation.resources.Vitality === 9,
-        "All three dodges must grant Vitality even when the BP T6 proc is on cooldown.",
-      )
-      const observedStacks = timeline
-        .filter(row => row.step.skill === "Observe")
-        .map(row => row.buffs.get("Disintegration")?.stack ?? 0)
-      expect(
-        JSON.stringify(observedStacks) === JSON.stringify([5, 0, 1, 5]),
-        "Dodge must share only the T6 proc cooldown, permit normal stacks during it, and proc again at 15 seconds.",
-      ).toBeTruthy()
-      const dodges = timeline.filter(
-        row => row.kind === "rotation" && [firstDodge, secondDodge].includes(row.step.skill ?? ""),
-      )
-      expect(
-        JSON.stringify(dodges.map(row => row.startTime)) === JSON.stringify([0, 4, 15]),
-        "The BP T6 proc cooldown must not delay either dodge variant.",
-      ).toBeTruthy()
-      const lowerTierTimeline = runDodgeProbe(5)
-      expect(lowerTierTimeline.every(row => !row.buffs.has("BreakingPointCooldown"))).toBe(true)
-      const belowT6 = lowerTierTimeline
-        .filter(row => row.step.skill === "Observe")
-        .map(row => row.buffs.get("Disintegration")?.stack ?? 0)
-      expect(
-        JSON.stringify(belowT6) === JSON.stringify([0, 0, 1, 0]),
-        "Dodges must not grant Disintegration below Breaking Point T6.",
-      ).toBeTruthy()
-    }
+    const runDodgeProbe = (tier: number) =>
+      buildRotationTimeline({
+        rotation: {
+          name: "Breaking Point dodge cooldown probe",
+          steps: [
+            { type: "skill", skill: "PerfectDodge" },
+            { type: "skill", skill: "Observe" },
+            { type: "event", event: "Delay", duration: 3.6 },
+            { type: "skill", skill: "PerfectDodge" },
+            { type: "skill", skill: "Observe" },
+            { type: "skill", skill: "Hit" },
+            { type: "skill", skill: "Observe" },
+            { type: "event", event: "Delay", duration: 9.6 },
+            { type: "skill", skill: "PerfectDodge" },
+            { type: "skill", skill: "Observe" },
+            { type: "event", event: "Exhausted", startTime: 0 },
+          ],
+          eventTimeReference: "battleStart",
+        },
+        skills: withImmediateAttacks({
+          ...asSkillRecords(generalSkills),
+          Hit: hit,
+          Observe: { name: "Observe", castTime: 0, action: [], tags: [] },
+        }),
+        eventDefinitions: { Exhausted: exhausted },
+        dots: {},
+        effectDefinitions: asEffectDefinitions({ ...generalBuffs, ...buffs, Exhausted: exhaustion }),
+        innerWayConditions: Array.from({ length: tier + 1 }, (_, index) => `BreakingPointT${index}`),
+        innerWayRules: [triggerRule, maxStackRule],
+        setupEffects: [],
+        weapons: [],
+        initialResources: { Vitality: 0 },
+        resourceMaximums: { Vitality: 40 },
+      })
+    const timeline = runDodgeProbe(6)
+    const observations = timeline.filter(row => row.step.skill === "Observe")
+    expect(observations.map(row => row.buffs.get("BreakingPointCooldown")?.expiresAt)).toEqual([15, 15, 15, 30])
+    const procRows = timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+    expect(procRows.map(row => row.startTime)).toEqual([0, 15])
+    expect(procRows[1].actionStates[0].buffs.has("BreakingPointCooldown")).toBe(false)
+    const finalObservation = timeline.findLast(row => row.step.skill === "Observe")
+    assert(finalObservation, "The dodge probe must observe the buff plate after its final dodge.")
+    assert(
+      finalObservation.resources.Vitality === 9,
+      "All three dodges must grant Vitality even when the BP T6 proc is on cooldown.",
+    )
+    const observedStacks = timeline
+      .filter(row => row.step.skill === "Observe")
+      .map(row => row.buffs.get("Disintegration")?.stack ?? 0)
+    expect(
+      JSON.stringify(observedStacks) === JSON.stringify([5, 0, 1, 5]),
+      "Dodge must share only the T6 proc cooldown, permit normal stacks during it, and proc again at 15 seconds.",
+    ).toBeTruthy()
+    const dodges = timeline.filter(row => row.kind === "rotation" && row.step.skill === "PerfectDodge")
+    expect(
+      JSON.stringify(dodges.map(row => row.startTime)) === JSON.stringify([0, 4, 15]),
+      "The BP T6 proc cooldown must not delay Perfect Dodge.",
+    ).toBeTruthy()
+    const lowerTierTimeline = runDodgeProbe(5)
+    expect(lowerTierTimeline.every(row => !row.buffs.has("BreakingPointCooldown"))).toBe(true)
+    const belowT6 = lowerTierTimeline
+      .filter(row => row.step.skill === "Observe")
+      .map(row => row.buffs.get("Disintegration")?.stack ?? 0)
+    expect(
+      JSON.stringify(belowT6) === JSON.stringify([0, 0, 1, 0]),
+      "Dodges must not grant Disintegration below Breaking Point T6.",
+    ).toBeTruthy()
   })
 })

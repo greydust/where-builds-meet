@@ -78,6 +78,7 @@ beforeEach(async () => {
   baselinePending = false
   localStorage.clear()
   sessionStorage.clear()
+  window.history.replaceState(null, "", "/")
   localStorage.setItem("wwm-path-session-v1", "stonesplitStrength")
   localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "dummy-1-min-wts" }))
   localStorage.setItem(
@@ -180,28 +181,207 @@ it("marks an ineligible interrupt and orders legal follow-ups before disabled sk
     })
     await settle()
   }
-  const timing = ".rotation-interrupt-select"
-  const nextSkill = 'select.rotation-skill-select[data-rotation-step-index="1"]'
-  await change(timing, "0.8")
+  const firstRow = '.rotation-table-row[data-rotation-step-index="0"]'
+  const timing = `${firstRow} .rotation-interrupt-select`
+  const nextSkill = 'button.rotation-skill-select[data-rotation-step-index="1"]'
+  const toggleNextSkill = async () => {
+    const picker = container.querySelector<HTMLButtonElement>(nextSkill)
+    expect(picker).not.toBeNull()
+    await act(async () => picker!.click())
+  }
+  const availableOptions = () => [...document.querySelectorAll<HTMLButtonElement>('[role="option"][data-value]')]
+  const castTimeLabel = () =>
+    container.querySelector(`${firstRow} [data-mobile-label="Cast Time"]`)?.textContent?.trim()
+  const fullCastTime = castTimeLabel()
+  const baselineCount = dpsRequests("baseline").length
+  await change(timing, "FluteOfTheTidesCancel")
 
-  const options = Array.from(container.querySelector<HTMLSelectElement>(nextSkill)!.options)
-  const equal = options.find(option => option.value === "SoaringSpin2")!
-  const higher = options.find(option => option.value === "Deflect")!
-  const exception = options.find(option => option.value === "GhostlyStepsUmbra")!
+  expect(castTimeLabel()).toMatch(/^0\.8/)
+  expect(castTimeLabel()).not.toBe(fullCastTime)
+  expect(container.querySelector(`${timing} option:checked`)?.textContent).toContain("Startup")
+  await toggleNextSkill()
+  const options = availableOptions()
+  const equal = options.find(option => option.dataset.value === "SoaringSpin2")!
+  const higher = options.find(option => option.dataset.value === "Deflect")!
+  const exception = options.find(option => option.dataset.value === "GhostlyStepsUmbra")!
   expect(equal.disabled).toBe(true)
   expect(higher.disabled).toBe(false)
   expect(exception.disabled).toBe(false)
-  expect(higher.index).toBeLessThan(equal.index)
-  expect(exception.index).toBeLessThan(equal.index)
+  expect(options.indexOf(higher)).toBeLessThan(options.indexOf(equal))
+  expect(options.indexOf(exception)).toBeLessThan(options.indexOf(equal))
   expect(container.querySelector('[data-rotation-step-index="0"][data-invalid-interrupt]')).not.toBeNull()
   expect(container.querySelector(".rotation-interrupt-error")?.textContent).toContain("Invalid rotation")
+  expect(dpsRequests("baseline").length).toBeGreaterThan(baselineCount)
+  expect(container.querySelector(".rotation-results-rate")?.textContent).toContain("DPS")
 
-  await change(nextSkill, "Deflect")
+  await act(async () => higher.click())
+  await settle()
   expect(container.querySelector("[data-invalid-interrupt]")).toBeNull()
   expect(container.querySelector(".rotation-interrupt-error")).toBeNull()
+  expect(container.querySelector('[data-rotation-step-index="1"] .rotation-interrupt-select')).toBeNull()
+  expect(container.querySelector('[data-rotation-step-index="1"] .rotation-hit-modifier')).not.toBeNull()
 
   await change(timing, "")
-  expect(container.querySelector<HTMLOptionElement>(`${nextSkill} option[value="SoaringSpin2"]`)?.disabled).toBe(false)
+  expect(castTimeLabel()).toBe(fullCastTime)
+  await toggleNextSkill()
+  expect(availableOptions().find(option => option.dataset.value === "SoaringSpin2")?.disabled).toBe(false)
+  await toggleNextSkill()
+  await change(`${firstRow} .rotation-hit-modifier`, "affinity")
+  expect(container.querySelector<HTMLSelectElement>(`${firstRow} .rotation-hit-modifier`)?.value).toBe("affinity")
+  await change(`${firstRow} .rotation-hit-modifier`, "miss")
+  expect(container.querySelector(`${firstRow} .rotation-hit-modifier option:checked`)?.textContent).toBe("Force Miss")
+})
+
+it("shows only applicable modifier labels as plain text in a default rotation", async () => {
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "mixed-dummy-1-min" }))
+  await act(async () => root.render(<App />))
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const rows = [...container.querySelectorAll(".rotation-table-row")]
+  const modifiersFor = (skill: string) =>
+    rows
+      .find(row => row.querySelector(".rotation-skill-name")?.textContent?.includes(skill))
+      ?.querySelector(".rotation-step-modifiers")
+  expect(modifiersFor("Deflect")?.textContent).toBe("Default")
+  expect(modifiersFor("Legion Summon")?.textContent).toBe("Full castDefault")
+  expect(modifiersFor("Flute of the Tide")?.textContent).toBe("0.8s · StartupDefault")
+  expect(modifiersFor("Drunken Poet")?.textContent).toBe("0s · DrinkDefault")
+  expect(container.querySelector(".rotation-step-modifiers select")).toBeNull()
+})
+
+it("offers Realmplay as a selectable follow-up at Reveldrift's recast marker", async () => {
+  localStorage.setItem("wwm-path-session-v1", "bamboocutDraught")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ bamboocutDraught: "recast" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "recast",
+        martialArts: ["skystrikeGauntlets", "rivenTwinblades"],
+        rotation: {
+          name: "Twinblade recast",
+          steps: [
+            { type: "skill", skill: "Reveldrift" },
+            { type: "skill", skill: "HeroesBlood" },
+          ],
+        },
+      },
+    ]),
+  )
+  await act(async () => root.render(<App />))
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const toggleFollowUpPicker = () =>
+    act(async () =>
+      container.querySelector<HTMLButtonElement>('button.rotation-skill-select[data-rotation-step-index="1"]')!.click(),
+    )
+  const realmplayOption = () => document.querySelector<HTMLButtonElement>('[role="option"][data-value="Realmplay"]')!
+  await toggleFollowUpPicker()
+  expect(realmplayOption().disabled).toBe(true)
+  await toggleFollowUpPicker()
+
+  const timing = container.querySelector<HTMLSelectElement>(
+    '[data-rotation-step-index="0"] .rotation-interrupt-select',
+  )!
+  await act(async () => {
+    timing.value = "0.63"
+    timing.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await settle()
+  expect(timing.selectedOptions[0].textContent).toBe("0.63s · Realmplay")
+  await toggleFollowUpPicker()
+  expect(realmplayOption().disabled).toBe(false)
+  await act(async () => realmplayOption().click())
+  await settle()
+  expect(container.querySelector("[data-invalid-interrupt]")).toBeNull()
+})
+
+it("disables Mo QQ after a Heng Q interrupt and allows it after a full cast", async () => {
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "weapon-interrupt" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "weapon-interrupt",
+        martialArts: ["snowparting", "phalanxbane"],
+        rotation: {
+          name: "Weapon interrupt",
+          steps: [
+            { type: "skill", skill: "SnowpartingQ", interruptAt: 0.526 },
+            { type: "skill", skill: "PhalanxbaneQ" },
+          ],
+        },
+      },
+    ]),
+  )
+  await act(async () => root.render(<App />))
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const source = '.rotation-table-row[data-rotation-step-index="0"]'
+  const togglePick = async () => {
+    const button = container.querySelector<HTMLButtonElement>(
+      'button.rotation-skill-select[data-rotation-step-index="1"]',
+    )!
+    await act(async () => button.click())
+  }
+  const option = (id: string) => document.querySelector<HTMLButtonElement>(`[role="option"][data-value="${id}"]`)!
+  expect(container.querySelector(`${source}[data-invalid-interrupt]`)).not.toBeNull()
+  await togglePick()
+  expect(option("PhalanxbaneQ").disabled).toBe(true)
+  expect(option("Deflect").disabled).toBe(false)
+  await togglePick()
+
+  const timing = container.querySelector<HTMLSelectElement>(`${source} .rotation-interrupt-select`)!
+  await act(async () => {
+    timing.value = ""
+    timing.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await settle()
+  expect(container.querySelector(`${source}[data-invalid-interrupt]`)).toBeNull()
+  await togglePick()
+  expect(option("PhalanxbaneQ").disabled).toBe(false)
+})
+
+it("offers the one-hit Avalanche route with its millisecond timing in the editor", async () => {
+  localStorage.setItem("wwm-path-session-v1", "stonesplitMight")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitMight: "avalanche-timing" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "avalanche-timing",
+        martialArts: ["thundercry", "stormbreaker"],
+        rotation: {
+          name: "Avalanche timing",
+          ping: 0,
+          steps: [
+            { type: "skill", skill: "Avalanche" },
+            { type: "skill", skill: "Deflect" },
+          ],
+        },
+      },
+    ]),
+  )
+  await act(async () => root.render(<App />))
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+
+  const row = '.rotation-table-row[data-rotation-step-index="0"]'
+  const timing = container.querySelector<HTMLSelectElement>(`${row} .rotation-interrupt-select`)!
+  const oneHit = [...timing.options].find(option => option.textContent === "2.318s · Hit 1")!
+  expect(oneHit).toBeDefined()
+  await act(async () => {
+    timing.value = oneHit.value
+    timing.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await settle()
+  expect(container.querySelector(`${row} .rotation-interrupt-select option:checked`)?.textContent).toBe(
+    oneHit.textContent,
+  )
+  expect(container.querySelector(`${row} [data-mobile-label="Cast Time"]`)?.textContent).toBe("2.32s")
 })
 
 it("resolves only the active rotation before the editor is opened", async () => {

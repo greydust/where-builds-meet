@@ -500,7 +500,11 @@
             ]
           }
         ],
-        "fallback": ["PhalanxbaneHeavySlam1"]
+        "fallback": ["PhalanxbaneHeavySlam1"],
+        "interrupts": [
+          { "action": 3, "description": { "kind": "hit", "count": 1 } },
+          { "action": 5, "description": { "kind": "hit", "count": 2 } }
+        ]
       }
     ],
     "modifier": [],
@@ -537,7 +541,11 @@
             ]
           }
         ],
-        "fallback": ["PhalanxbaneHeavyCharge2", "PhalanxbaneHeavySlam2"]
+        "fallback": ["PhalanxbaneHeavyCharge2", "PhalanxbaneHeavySlam2"],
+        "interrupts": [
+          { "part": 1, "action": 1, "description": { "kind": "hit", "count": 1 } },
+          { "part": 1, "action": 3, "description": { "kind": "hit", "count": 2 } }
+        ]
       }
     ],
     "modifier": [],
@@ -574,7 +582,11 @@
             ]
           }
         ],
-        "fallback": ["PhalanxbaneHeavyCharge3", "PhalanxbaneHeavySlam3"]
+        "fallback": ["PhalanxbaneHeavyCharge3", "PhalanxbaneHeavySlam3"],
+        "interrupts": [
+          { "part": 1, "action": 1, "description": { "kind": "hit", "count": 1 } },
+          { "part": 1, "action": 3, "description": { "kind": "hit", "count": 2 } }
+        ]
       }
     ],
     "modifier": [],
@@ -597,7 +609,17 @@
     "shortName": "Mo Special",
     "castTime": 1.167,
     "cooldown": 20,
-    "action": [{ "type": "apply", "requirement": [], "target": "self", "value": "IronGuard", "stack": 1, "time": 1 }],
+    "action": [
+      {
+        "type": "apply",
+        "requirement": [],
+        "target": "self",
+        "value": "IronGuard",
+        "stack": 1,
+        "time": 1,
+        "interrupt": { "description": { "kind": "summon" } }
+      }
+    ],
     "modifier": [
       {
         "requirement": [{ "target": "self", "value": "SteadfastDevotionT1" }],

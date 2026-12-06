@@ -1,12 +1,21 @@
 {
   "EmeraldBarrier": {
-    "interruptPoints": [{ "time": 0.167, "only": ["MoonShatterSpring"] }],
+    "legacyMissSkillId": "EmeraldBarrierMiss",
     "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
     "name": "Emerald Barrier",
     "shortName": "Fan Q",
     "castTime": 1.02,
     "action": [
-      { "type": "apply", "target": "self", "value": "Jadebreak", "time": 0.167 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Jadebreak",
+        "time": 0.167,
+        "interrupt": {
+          "only": ["MoonShatterSpring"],
+          "route": { "legacySkillId": "EmeraldBarrierCancel", "actions": [0, 1] }
+        }
+      },
       { "type": "damage", "phyCoef": 0.92712, "attrCoef": 0.92712, "phyBonus": 257, "attrBonus": 140, "time": 0.15006 },
       { "type": "apply", "target": "self", "value": "Windrider", "time": 1.02 }
     ],
@@ -21,28 +30,7 @@
     "skillBreakdownCategory": "Emerald Barrier",
     "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
   },
-  "EmeraldBarrierMiss": {
-    "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
-    "name": "Emerald Barrier [Miss]",
-    "shortName": "Fan Q Miss",
-    "castTime": 1.02,
-    "action": [
-      { "type": "apply", "target": "self", "value": "Jadebreak", "time": 0.167 },
-      { "type": "apply", "target": "self", "value": "Windrider", "time": 1.02 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "MartialArt"],
-    "martialArt": "inkwellFan",
-    "weapon": "Fan",
-    "cooldown": 15,
-    "cooldownUses": 2,
-    "cooldownRecovery": "sequential",
-    "cooldownGroup": "EmeraldBarrier",
-    "skillBreakdownCategory": "Emerald Barrier",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
-  },
   "ForsakenFame": {
-    "interruptPoints": [{ "time": 1.19, "denyTags": ["Umbrella"] }],
     "interruptPriority": { "sourceSkillId": 20301001, "priority": 1 },
     "name": "Forsaken Fame",
     "shortName": "Fan Light Charged",
@@ -55,7 +43,17 @@
         "phyBonus": 527,
         "attrBonus": 287,
         "time": 1.19,
-        "damageScale": 1.45
+        "damageScale": 1.45,
+        "interrupt": {
+          "denyTags": ["Umbrella"],
+          "route": {
+            "legacySkillId": "ForsakenFameCancel",
+            "fields": {
+              "description": "Ends at the damage hit. Follow immediately with Deflect or a skill other than Forsaken Fame or an Umbrella skill.",
+              "skillBreakdownCategory": "Forsaken Fame"
+            }
+          }
+        }
       },
       { "type": "apply", "target": "target", "value": "LingeringBone", "time": 1.19 },
       { "type": "addResource", "value": "Endurance", "amount": 10, "time": 1.19 }
@@ -73,41 +71,6 @@
     ],
     "martialArt": "inkwellFan",
     "weapon": "Fan"
-  },
-  "ForsakenFameCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20301001, "priority": 1 },
-    "name": "Forsaken Fame [Cancel]",
-    "shortName": "Fan Light Charged [Cancel]",
-    "description": "Ends at the damage hit. Follow immediately with Deflect or a skill other than Forsaken Fame or an Umbrella skill.",
-    "castTime": 1.19,
-    "action": [
-      {
-        "type": "damage",
-        "phyCoef": 1.9044,
-        "attrCoef": 1.9044,
-        "phyBonus": 527,
-        "attrBonus": 287,
-        "time": 1.19,
-        "damageScale": 1.45
-      },
-      { "type": "apply", "target": "target", "value": "LingeringBone", "time": 1.19 },
-      { "type": "addResource", "value": "Endurance", "amount": 10, "time": 1.19 }
-    ],
-    "modifier": [],
-    "tags": [
-      "MartialArts",
-      "DirectDamage",
-      "Fan",
-      "InkwellFan",
-      "Light",
-      "Charged",
-      "AppliesLingeringBone",
-      "JadebreakProjectile"
-    ],
-    "martialArt": "inkwellFan",
-    "weapon": "Fan",
-    "skillBreakdownCategory": "Forsaken Fame"
   },
   "StarReacherGrant": {
     "name": "Star Reacher",
@@ -181,27 +144,6 @@
     ],
     "cooldownGroup": "StarReacherGrant"
   },
-  "EmeraldBarrierCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20302116, "priority": 9 },
-    "name": "Emerald Barrier [Cancel]",
-    "shortName": "Fan Q [Cancel]",
-    "castTime": 0.167,
-    "action": [
-      { "type": "apply", "target": "self", "value": "Jadebreak", "time": 0.167 },
-      { "type": "damage", "phyCoef": 0.92712, "attrCoef": 0.92712, "phyBonus": 257, "attrBonus": 140, "time": 0.15006 }
-    ],
-    "modifier": [],
-    "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "MartialArt"],
-    "martialArt": "inkwellFan",
-    "weapon": "Fan",
-    "cooldown": 15,
-    "cooldownUses": 2,
-    "cooldownRecovery": "sequential",
-    "cooldownGroup": "EmeraldBarrier",
-    "skillBreakdownCategory": "Emerald Barrier",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
-  },
   "MoonShatterSpring": {
     "interruptPriority": { "sourceSkillId": 20302103, "priority": 10 },
     "name": "Moon Shatter Spring",
@@ -230,35 +172,21 @@
   },
   "MoonShatterSpringNormal": {
     "name": "Moon Shatter Spring",
-    "shortName": "Fan Heavy Pursuit [3 hits]",
+    "shortName": "Fan Heavy Pursuit",
     "castTime": 1.557,
     "action": [
-      {
-        "type": "damage",
-        "phyCoef": 0.93582,
-        "attrCoef": 0.93582,
-        "phyBonus": 259.5,
-        "attrBonus": 141.0,
-        "time": 0.161
-      },
+      { "type": "damage", "phyCoef": 0.93582, "attrCoef": 0.93582, "phyBonus": 259.5, "attrBonus": 141, "time": 0.161 },
       { "type": "apply", "target": "self", "value": "StartlingSpring", "time": 0.161 },
       {
         "type": "damage",
         "phyCoef": 0.93582,
         "attrCoef": 0.93582,
         "phyBonus": 259.5,
-        "attrBonus": 141.0,
+        "attrBonus": 141,
         "time": 0.5630000000000001
       },
       { "type": "apply", "target": "self", "value": "StartlingSpring", "time": 0.5630000000000001 },
-      {
-        "type": "damage",
-        "phyCoef": 1.24776,
-        "attrCoef": 1.24776,
-        "phyBonus": 346.0,
-        "attrBonus": 188.0,
-        "time": 1.197
-      },
+      { "type": "damage", "phyCoef": 1.24776, "attrCoef": 1.24776, "phyBonus": 346, "attrBonus": 188, "time": 1.197 },
       { "type": "apply", "target": "self", "value": "StartlingSpring", "time": 1.197 }
     ],
     "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "Heavy", "Pursuit", "MoonShatterSpring", "SubAction"],
@@ -269,7 +197,7 @@
   },
   "MoonShatterSpringWindrider": {
     "name": "Moon Shatter Spring [Windrider]",
-    "shortName": "Fan Heavy Pursuit [5 hits]",
+    "shortName": "Fan Heavy Pursuit",
     "castTime": 2.433,
     "action": [
       {
@@ -365,7 +293,6 @@
     "ignorePing": true
   },
   "PeaksSpringlessSilence": {
-    "interruptPoints": [{ "time": 0.557581475, "only": ["MoonShatterSpring"] }],
     "interruptPriority": { "sourceSkillId": 20302101, "priority": 9 },
     "name": "Peak's Springless Silence",
     "shortName": "Fan Special",
@@ -392,77 +319,8 @@
         "attrCoef": 1.273401,
         "phyBonus": 353.225,
         "attrBonus": 192.035,
-        "time": 0.557581475
-      },
-      {
-        "type": "apply",
-        "target": "self",
-        "value": "Windrider",
-        "duration": 3,
         "time": 0.557581475,
-        "requirement": [
-          {
-            "operator": "or",
-            "operand": [
-              { "target": "target", "value": "LingeringBone" },
-              { "target": "target", "value": "Airborne" }
-            ]
-          }
-        ]
-      },
-      { "type": "apply", "target": "target", "value": "LingeringBone", "time": 0.557581475 },
-      {
-        "type": "trigger",
-        "value": "StarReacherGrant",
-        "time": 0.557581475,
-        "requirement": [
-          { "target": "self", "value": "StarReacherT0" },
-          { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
-        ]
-      },
-      {
-        "type": "trigger",
-        "value": "StarReacherAirborneGrant",
-        "time": 0.557581475,
-        "requirement": [
-          { "target": "self", "value": "StarReacherT0" },
-          { "target": "target", "value": "Airborne" }
-        ]
-      }
-    ],
-    "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "Special"],
-    "martialArt": "inkwellFan",
-    "weapon": "Fan"
-  },
-  "PeaksSpringlessSilenceCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20302101, "priority": 9 },
-    "name": "Peak's Springless Silence [Cancel]",
-    "shortName": "Fan Special [Cancel]",
-    "castTime": 0.557581475,
-    "cooldown": 12,
-    "cooldownGroup": "PeaksSpringlessSilence",
-    "skillBreakdownCategory": "Peak's Springless Silence",
-    "action": [
-      {
-        "type": "damage",
-        "phyCoef": 0.006399,
-        "attrCoef": 0.006399,
-        "phyBonus": 1.775,
-        "attrBonus": 0.965,
-        "time": 0.35,
-        "requirement": [
-          { "target": "distance", "comparison": "<", "amount": 2.5 },
-          { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
-        ]
-      },
-      {
-        "type": "damage",
-        "phyCoef": 1.273401,
-        "attrCoef": 1.273401,
-        "phyBonus": 353.225,
-        "attrBonus": 192.035,
-        "time": 0.557581475
+        "interrupt": { "only": ["MoonShatterSpring"], "route": { "legacySkillId": "PeaksSpringlessSilenceCancel" } }
       },
       {
         "type": "apply",

@@ -46,7 +46,6 @@
     "weapon": "DualBlades"
   },
   "Reveldrift": {
-    "interruptPoints": [{ "time": 0.40194170999999995 }, { "time": 0.63, "allow": ["Realmplay"] }],
     "interruptPriority": { "sourceSkillId": 20503101, "priority": 2 },
     "name": "Reveldrift",
     "shortName": "TB Q",
@@ -67,9 +66,15 @@
         "phyCoef": 0.2640125,
         "phyBonus": 73.25,
         "attrCoef": 0.2640125,
-        "attrBonus": 40
+        "attrBonus": 40,
+        "interrupt": { "route": { "legacySkillId": "ReveldriftCancel", "fields": { "cooldownGroup": "Reveldrift" } } }
       },
-      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.331599348 }
+      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.331599348 },
+      {
+        "type": "interrupt",
+        "time": 0.63,
+        "interrupt": { "allow": ["Realmplay"], "description": { "kind": "skillShortName", "skillId": "Realmplay" } }
+      }
     ],
     "tags": [
       "DirectDamage",
@@ -83,6 +88,26 @@
     "martialArt": "rivenTwinblades",
     "weapon": "DualBlades",
     "cooldownUses": 2
+  },
+  "Realmplay": {
+    "interruptPriority": { "sourceSkillId": 20503102, "priority": 2 },
+    "requiresInterrupt": true,
+    "name": "Realmplay",
+    "castTime": 0.466,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.160908678,
+        "phyCoef": 0.402,
+        "phyBonus": 111.5,
+        "attrCoef": 0.402,
+        "attrBonus": 61
+      },
+      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.160908678 }
+    ],
+    "tags": ["DirectDamage", "MartialArts", "DualBlades", "RivenTwinblades", "MartialArt", "BamboocutDraught"],
+    "martialArt": "rivenTwinblades",
+    "weapon": "DualBlades"
   },
   "HeroesBloodInebriate": {
     "interruptPriority": { "sourceSkillId": 20503106, "priority": 2 },
@@ -205,46 +230,6 @@
     ],
     "martialArt": "rivenTwinblades",
     "weapon": "DualBlades"
-  },
-  "ReveldriftCancel": {
-    "hideFromRotationEditor": true,
-    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2 },
-    "name": "Reveldrift [Cancel]",
-    "shortName": "TB Q [Cancel]",
-    "castTime": 0.40194170999999995,
-    "cooldown": 15,
-    "action": [
-      {
-        "type": "damage",
-        "time": 0.331599348,
-        "phyCoef": 0.2640125,
-        "phyBonus": 73.25,
-        "attrCoef": 0.2640125,
-        "attrBonus": 40
-      },
-      {
-        "type": "damage",
-        "time": 0.40194170999999995,
-        "phyCoef": 0.2640125,
-        "phyBonus": 73.25,
-        "attrCoef": 0.2640125,
-        "attrBonus": 40
-      },
-      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.331599348 }
-    ],
-    "tags": [
-      "DirectDamage",
-      "MartialArts",
-      "DualBlades",
-      "RivenTwinblades",
-      "Reveldrift",
-      "MartialArt",
-      "BamboocutDraught"
-    ],
-    "martialArt": "rivenTwinblades",
-    "weapon": "DualBlades",
-    "cooldownUses": 2,
-    "cooldownGroup": "Reveldrift"
   },
   "DrunkslayDamage": {
     "name": "Drunkslay",

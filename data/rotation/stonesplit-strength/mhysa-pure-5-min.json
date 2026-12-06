@@ -27,6 +27,7 @@
     { "type": "skill", "skill": "SnowpartingHeavyVC" },
     { "type": "skill", "skill": "SnowpartingQ2" },
     { "type": "skill", "skill": "LeapingToad" },
+    { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "SnowpartingConversion" },
     { "type": "skill", "skill": "SnowpartingSpecial" },
     { "type": "skill", "skill": "SnowpartingHeavyVC" },
@@ -330,8 +331,8 @@
     { "type": "skill", "skill": "SnowpartingConversion" },
     { "type": "skill", "skill": "SnowpartingHeavyVC" },
     { "type": "event", "event": "BattleEnd", "startTime": 300 },
-    { "type": "event", "event": "Qi", "startTime": 82.49459357114297, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 123.74189035671445, "targetQiRatio": 0.3999 }
+    { "type": "event", "event": "Qi", "startTime": 82.53358523259752, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 123.80037784889626, "targetQiRatio": 0.3999 }
   ],
   "ping": 20,
   "targetType": "Dummy",

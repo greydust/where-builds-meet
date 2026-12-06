@@ -33,6 +33,7 @@
     "ignorePing": true,
     "shortName": "Umbrella Q",
     "castTime": 12,
+    "fullCastDescription": { "kind": "throws", "count": 14 },
     "editableCastTime": { "effect": "FlowerBurial", "max": 12, "required": true },
     "action": [
       { "type": "consume", "target": "self", "value": "PhantomUmbrellaThrow", "stack": "all", "time": 0 },
@@ -877,9 +878,10 @@
     "skillBreakdownCategory": "Cyclone Waltz"
   },
   "CycloneWaltzReturn": {
+    "legacyMissSkillId": "CycloneWaltzReturnNoHit",
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20603103, "priority": 3 },
-    "name": "Cyclone Waltz [Return]",
+    "name": "Cyclone Waltz",
     "shortName": "Umbrella Special Return",
     "castTime": 0.65,
     "martialArt": "everspring",
@@ -979,17 +981,5 @@
       },
       { "type": "consume", "target": "self", "value": "CyclonePhantomChime", "time": 0.01 }
     ]
-  },
-  "CycloneWaltzReturnNoHit": {
-    "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 20603103, "priority": 3 },
-    "name": "Cyclone Waltz [Return][No Hit]",
-    "shortName": "Umbrella Special Return [No Hit]",
-    "castTime": 0.65,
-    "martialArt": "everspring",
-    "weapon": "Umbrella",
-    "tags": ["MartialArts", "DirectDamage", "Umbrella", "EverspringUmbrella", "Special"],
-    "action": [{ "type": "consume", "target": "self", "value": "PhantomUmbrella", "stack": "all", "time": 0.2 }],
-    "skillBreakdownCategory": "Cyclone Waltz"
   }
 }

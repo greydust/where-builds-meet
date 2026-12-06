@@ -321,29 +321,22 @@
   },
   "RighteousReign6thHit": {
     "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
-    "interruptPoints": [{ "time": 0.256 }],
     "name": "Righteous Reign 6th Hit",
     "shortName": "Gauntlet A6",
     "castTime": 0.923,
     "action": [
-      { "type": "damage", "phyCoef": 0.8202, "phyBonus": 228, "attrBonus": 124, "time": 0.256, "attrCoef": 0.8202 },
-      { "type": "trigger", "target": "self", "value": "LightAttackFalcon", "time": 0.256 },
-      { "type": "consume", "target": "self", "value": "HeavenwillLightCombo", "stack": "all", "time": 0 },
-      { "type": "apply", "target": "self", "value": "HeavenwillLightCombo", "stack": 2, "time": 0 }
-    ],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
-    "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
-  },
-  "RighteousReign6thHitCancel": {
-    "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
-    "hideFromRotationEditor": true,
-    "name": "Righteous Reign 6th Hit [Cancel]",
-    "shortName": "Gauntlet A6",
-    "castTime": 0.256,
-    "action": [
-      { "type": "damage", "phyCoef": 0.8202, "phyBonus": 228, "attrBonus": 124, "time": 0.256, "attrCoef": 0.8202 },
+      {
+        "type": "damage",
+        "phyCoef": 0.8202,
+        "phyBonus": 228,
+        "attrBonus": 124,
+        "time": 0.256,
+        "attrCoef": 0.8202,
+        "interrupt": {
+          "afterWait": { "SoaringSpin2": 0.45331818181819 },
+          "route": { "legacySkillId": "RighteousReign6thHitCancel" }
+        }
+      },
       { "type": "trigger", "target": "self", "value": "LightAttackFalcon", "time": 0.256 },
       { "type": "consume", "target": "self", "value": "HeavenwillLightCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "HeavenwillLightCombo", "stack": 2, "time": 0 }
@@ -357,27 +350,20 @@
     "name": "Light Attack Falcon",
     "castTime": 0,
     "action": [
+      { "type": "damage", "phyCoef": 0.837676224, "phyBonus": 0, "attrBonus": 0, "time": 0.3, "attrCoef": 0.837676224 },
       {
         "type": "damage",
         "phyCoef": 0.837676224,
-        "phyBonus": 0.0,
-        "attrBonus": 0.0,
-        "time": 0.3,
-        "attrCoef": 0.837676224
-      },
-      {
-        "type": "damage",
-        "phyCoef": 0.837676224,
-        "phyBonus": 0.0,
-        "attrBonus": 0.0,
+        "phyBonus": 0,
+        "attrBonus": 0,
         "time": 0.45,
         "attrCoef": 0.837676224
       },
       {
         "type": "damage",
         "phyCoef": 0.837676224,
-        "phyBonus": 0.0,
-        "attrBonus": 0.0,
+        "phyBonus": 0,
+        "attrBonus": 0,
         "time": 0.5875,
         "attrCoef": 0.837676224
       },

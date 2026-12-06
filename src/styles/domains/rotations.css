@@ -403,13 +403,25 @@
     background: var(--error-soft);
   }
 
-  .rotation-interrupt-control {
-    display: flex;
-    flex-wrap: wrap;
+  .rotation-step-modifiers {
+    display: grid;
     gap: var(--space-2xs);
   }
 
-  .rotation-interrupt-select {
+  .rotation-timing-modifier {
+    display: flex;
+    gap: var(--space-2xs);
+
+    .rotation-event-time {
+      flex: 0 1 4rem;
+
+      &:only-child {
+        flex-grow: 1;
+      }
+    }
+  }
+
+  .rotation-step-modifiers select {
     inline-size: 100%;
     min-inline-size: 0;
     border: 1px solid var(--border);
@@ -513,7 +525,7 @@
   .rotation-action-row {
     display: grid;
     grid-template-columns:
-      1.75rem 2rem 4.75rem 4.75rem minmax(0, 1.5fr) var(--rotation-state-columns,) minmax(0, 0.9fr)
+      1.75rem 2rem 4.75rem 4.75rem minmax(0, 1.5fr) minmax(7rem, 1fr) var(--rotation-state-columns,) minmax(0, 0.9fr)
       minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 0.8fr);
     gap: var(--space-xs);
     align-items: center;

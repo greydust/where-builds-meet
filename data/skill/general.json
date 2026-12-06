@@ -11,7 +11,7 @@
     "interruptPriority": { "sourceSkillId": 20301011, "priority": 1 },
     "name": "Defense",
     "castTime": 0.3,
-    "editableCastTime": true,
+    "editableCastTime": { "min": 0.2 },
     "action": [],
     "modifier": [],
     "tags": ["General"],
@@ -132,20 +132,6 @@
       { "type": "apply", "target": "self", "value": "BreakingPointCooldown", "time": 0 }
     ],
     "tags": ["Triggered"]
-  },
-  "PerfectDodgeCancel": {
-    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
-    "name": "Perfect Dodge [Cancel]",
-    "castTime": 0,
-    "action": [],
-    "modifier": [],
-    "tags": ["General", "PerfectDodge"],
-    "attackResponse": {
-      "endMargin": 0.1,
-      "durationFrom": "PerfectDodge",
-      "onSuccess": "PerfectDodgeSuccess",
-      "fallback": true
-    }
   },
   "PerfectDodge": {
     "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },

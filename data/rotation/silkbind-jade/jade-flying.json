@@ -5,9 +5,10 @@
   "ping": 40,
   "infiniteVitality": false,
   "eventTimeReference": "battleStart",
-  "start": { "step": 3, "action": 0 },
+  "start": { "step": 4, "action": 0 },
   "steps": [
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 9 },
+    { "type": "event", "event": "MartialArt", "before": { "action": "start" }, "martialArt": "inkwellFan" },
     { "type": "skill", "skill": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "EmeraldBarrier" },
     { "type": "skill", "skill": "SpringSorrow" },

@@ -1,6 +1,7 @@
 import attunementJson from "@gamedata/attunement.json"
 
 import { emptyStats } from "@/data/statDefinitions"
+import { skillCastDefinitions } from "@/skillInterrupts"
 import type { CharacterStats, EnemyProfile, WeaponId } from "@/types"
 
 import { attunementDamageMultiplier, attunementPenetrationMultiplier } from "./attunementStats"
@@ -2629,6 +2630,7 @@ export function calculateRotationBaseline(bundle: RotationSimulationBundle): Rot
     baselineHealing,
     rawBaselineDamage,
   )
+  const castDefinitions = skillCastDefinitions(bundle.timeline.skills)
   metrics.breakdown = calculateBreakdown(
     timeline,
     actionBreakdowns,
@@ -2637,10 +2639,10 @@ export function calculateRotationBaseline(bundle: RotationSimulationBundle): Rot
     duration,
     rawBaselineDamage,
     baselineHealing,
-    bundle.timeline.skills,
+    castDefinitions,
   )
-  metrics.breakdown.groupedSkills = groupSkillBreakdown(metrics.breakdown.skills, bundle.timeline.skills)
-  metrics.breakdown.groupedHealingSkills = groupSkillBreakdown(metrics.breakdown.healingSkills, bundle.timeline.skills)
+  metrics.breakdown.groupedSkills = groupSkillBreakdown(metrics.breakdown.skills, castDefinitions)
+  metrics.breakdown.groupedHealingSkills = groupSkillBreakdown(metrics.breakdown.healingSkills, castDefinitions)
   metrics.expectedHawkwingStacks = averageExpectedBuffStack(resolvedSequence, "Hawkwing")
   if (import.meta.env.DEV) finishCalculationPhase("metricsAndBreakdown", metricsStartedAt)
   const result = {

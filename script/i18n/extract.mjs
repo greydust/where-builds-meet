@@ -49,6 +49,10 @@ function collectDataStrings(value, keyPrefix, entries, canonicalKeysByEnglish, o
   }
   Object.entries(value).forEach(([key, child]) => {
     const nextPath = [...objectPath, key]
+    if (keyPrefix.startsWith("data.skill.") && key === "route" && typeof child?.legacySkillId === "string") {
+      collectDataStrings(child.fields, keyPrefix, entries, canonicalKeysByEnglish, [child.legacySkillId])
+      return
+    }
     if (translatableDataFields.has(key) && typeof child === "string" && child.trim()) {
       const canonicalKey = keyPrefix.startsWith("data.skill.") ? undefined : canonicalKeysByEnglish.get(child)
       entries.set(canonicalKey ?? `${keyPrefix}.${nextPath.map(normalizeSegment).join(".")}`, child)

@@ -4,6 +4,7 @@ const renamedSkillIds: Record<string, string> = {
   CraneCry: "CranesCry",
   FiendishSquall: "EndOfGale",
   HarmoniousDrum: "RhythmOfAccord",
+  PerfectDodgeCancel: "PerfectDodge",
   InnerBalanceStrike1: "InnerBalanceStrikeIII1",
   InnerBalanceStrikeBoth: "InnerBalanceStrikeIII2",
   InnerBalanceStrike1ThreeHits: "InnerBalanceStrikeIII1ThreeHits",

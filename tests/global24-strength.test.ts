@@ -1,7 +1,11 @@
 import { assert, describe, expect, it } from "vitest"
 
 import { combatDefinitionsFor } from "@/application/gameData/previews"
-import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import {
+  buildRotationTimeline,
+  expandedSkillInterruptOptions,
+  type TimelineBuildInput,
+} from "@/calculations/rotationTimeline"
 import type { TrackedEffect } from "@/calculations/rotationTimeline"
 import { resolveSkillCalculationDefinitions } from "@/skillOverrides"
 
@@ -22,6 +26,59 @@ function timelineFor(definitions: typeof current, rotation: TimelineBuildInput["
 }
 
 describe("Global 2.4 shipped combat behavior", () => {
+  it.each([
+    ["PhalanxbaneHeavyCharged1", [0.7875, 0.8875], [0.7875, 0.8875]],
+    ["PhalanxbaneHeavyCharged2", [2.05, 2.2], [1.7333333333, 1.8833333333]],
+    ["PhalanxbaneHeavyCharged3", [2.65, 2.725], [2.1333333333, 2.2083333333]],
+  ] as const)("offers both direct hits on %s and preserves fast and regular charge timing", (skill, regular, fast) => {
+    const definitions = timelineFor(current, { name: "Burning Heart", steps: [] })
+    const options = expandedSkillInterruptOptions(skill, definitions.skills).filter(
+      option => option.description.kind === "hit",
+    )
+    expect(options.map(({ description }) => description)).toEqual([
+      { kind: "hit", count: 1 },
+      { kind: "hit", count: 2 },
+    ])
+    for (const [index, option] of options.entries()) {
+      for (const accelerated of [false, true]) {
+        const [cast] = buildRotationTimeline({
+          ...definitions,
+          rotation: {
+            ...definitions.rotation,
+            ping: 0,
+            steps: [
+              { type: "skill", skill, interruptAt: option.key },
+              { type: "skill", skill: "Deflect" },
+            ],
+          },
+          initialBuffs: accelerated ? [{ name: "InnerPassion", stack: 1 }] : [],
+        })
+        expect(cast.actions.filter(action => action.type === "damage")).toHaveLength(index + 1)
+        expect(cast.effectiveCastTime).toBeCloseTo((accelerated ? fast : regular)[index], 7)
+      }
+    }
+  })
+
+  it("can finish Legion Summon at its one-second Iron Guard application", () => {
+    const skill = "PhalanxbaneSpecial"
+    const input = timelineFor(current, {
+      name: "Legion Summon",
+      ping: 0,
+      steps: [
+        { type: "skill", skill, interruptAt: 1 },
+        { type: "skill", skill: "Deflect" },
+      ],
+    })
+    expect(expandedSkillInterruptOptions(skill, input.skills)[0]).toMatchObject({
+      key: 1,
+      elapsed: 1,
+      description: { kind: "summon" },
+    })
+    const [summon, followUp] = buildRotationTimeline(input)
+    expect(summon.effectiveCastTime).toBe(1)
+    expect(followUp.buffs.get("IronGuard")?.appliedAt).toBe(summon.startTime + 1)
+  })
+
   it("refreshes Iron Guard to 40 seconds under Steadfast Devotion and 30 without it", () => {
     // Both applies are always present in the row's action list, so neither the actions nor the
     // casting row can show which one ran: a row snapshots the buff as it resolves, and the

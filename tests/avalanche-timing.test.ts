@@ -1,31 +1,28 @@
+import buffs from "@gamedata/buff/stonesplit-strength.json"
+import skills from "@gamedata/skill/thundercry-blade.json"
 import { expect, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { calculateDamageBreakdown } from "@/calculations/damage"
+import { calculateDerivedStats } from "@/calculations/effectiveStats"
+import { buildRotationTimeline, expandedSkillInterruptOptions } from "@/calculations/rotationTimeline"
+import { emptyStats } from "@/data/statDefinitions"
+import { migrateSkillTiming } from "@/skillInterrupts"
 
-import buffs from "../data/buff/stonesplit-strength.json"
-import skills from "../data/skill/thundercry-blade.json"
-import { calculateDamageBreakdown } from "../src/calculations/damage"
-import { calculateDerivedStats } from "../src/calculations/effectiveStats"
-import { buildRotationTimeline } from "../src/calculations/rotationTimeline"
-import { emptyStats } from "../src/data/statDefinitions"
-import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
+import { asEffectDefinitions, asSkillRecords, skillActions } from "./helpers/shippedData"
 import { rowCasting } from "./helpers/timelineRows"
 it.each([
-  ["Avalanche", 1.85, 1.545, [0.318, 1]],
+  [undefined, 1.85, 1.545, [0.318, 1]],
   ["Avalanche1", 2, 0.318, [0.318]],
 ] as const)(
   "%s removes only its charge when Riposte is consumed",
-  (skill, chargeDuration, releaseDuration, hitOffsets) => {
+  (interruptAt, chargeDuration, releaseDuration, hitOffsets) => {
+    const cast = { type: "skill", skill: "Avalanche", interruptAt } as const
     const timeline = buildRotationTimeline({
       rotation: {
         name: "Avalanche charge",
         ping: 40,
-        steps: [
-          { type: "skill", skill: "Prepare" },
-          { type: "skill", skill },
-          { type: "skill", skill },
-          { type: "skill", skill: "Observe" },
-        ],
+        steps: [{ type: "skill", skill: "Prepare" }, cast, cast, { type: "skill", skill: "Observe" }],
       },
       skills: asSkillRecords({
         ...skills,
@@ -40,7 +37,7 @@ it.each([
       innerWayRules: [],
       setupEffects: [],
     })
-    const [fast, slow] = timeline.filter(row => row.step.skill === skill)
+    const [fast, slow] = timeline.filter(row => row.step.skill === (interruptAt ?? "Avalanche"))
     expect(fast.effectiveCastTime).toBeCloseTo(releaseDuration)
     expect(slow.effectiveCastTime).toBeCloseTo(chargeDuration + releaseDuration)
     expect(fast.actionStates[0].buffs.has("Riposte")).toBe(true)
@@ -56,6 +53,21 @@ it.each([
     )
   },
 )
+it("offers the legacy one-hit cast as a 2.318-second Avalanche timing", () => {
+  const definitions = asSkillRecords(skills)
+  expect(expandedSkillInterruptOptions("Avalanche", definitions)).toContainEqual({
+    key: "Avalanche1",
+    time: 2.318,
+    elapsed: 2.318,
+    description: { kind: "hit", count: 1 },
+  })
+  expect(migrateSkillTiming({ type: "skill", skill: "Avalanche1" }, definitions)).toEqual({
+    type: "skill",
+    skill: "Avalanche",
+    interruptAt: "Avalanche1",
+  })
+})
+
 it("resolves Avalanche hit damage from the corrected datamined coefficients and bonuses", () => {
   const stats = { ...emptyStats, minPhys: 1000, maxPhys: 1000, minStonesplit: 1000, maxStonesplit: 1000, precision: 1 }
   const context = {
@@ -85,6 +97,6 @@ it("resolves Avalanche hit damage from the corrected datamined coefficients and 
   expect(hits[0].stonesplit).toBeCloseTo(3363.045, 6)
   expect(hits[1].physical).toBeCloseTo(3672.08356, 6)
   expect(hits[1].stonesplit).toBeCloseTo(4964.81529, 6)
-  const canceled = calculateDamageBreakdown(skills.Avalanche1.action[1], context)
+  const canceled = calculateDamageBreakdown(skillActions(asSkillRecords(skills).Avalanche1)[1], context)
   expect(canceled.total).toBeCloseTo(hits[0].total, 6)
 })
