@@ -49,6 +49,7 @@
       "effect": [
         {
           "requirement": [
+            { "target": "skillTag", "value": "ThundercryBlade" },
             {
               "operator": "or",
               "operand": [

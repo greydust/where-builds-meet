@@ -556,9 +556,10 @@ plus the attack it charges: `Charged` and `Heavy` for Avalanche, Burning Heart, 
 Piercing Dart; `Charged` and `Light` for Snowparting's charged light. `Charged` alone
 is for a dedicated charged move that is neither, such as Vile Condemned.
 Grave Frost is a charged light attack, not a Varied Combo: it carries `Charged`
-and `Light`, without `VariedCombo`, so Varied Combo bonuses do not apply. Gate an
-effect on the combination when it should only cover one of them, as Exquisite
-Scenery's T6 does with `Heavy` and `Charged`.
+and `Light`, without `VariedCombo`, so Varied Combo bonuses do not apply.
+Exquisite Scenery T6 requires the hit's `ThundercryBlade` tag alongside a light
+or heavy charged attack or Varied Combo. Equipping Thundercry Blade does not
+grant the bonus to another weapon's attacks.
 
 ### Requirements and dynamic values
 
