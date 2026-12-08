@@ -50,6 +50,7 @@ const normalize = (value: string) =>
     .trim()
 const normalizeLabel = (value: string) =>
   normalize(value)
+    .replace(/\bpanacea far\b/g, "panacea fan")
     .replace(/\b(?:area|single target) mystic skill dmg boost\b/g, "all mystic skill dmg boost")
     .replace(/\b\d+\b/g, " ")
     .replace(/\s+/g, " ")
@@ -159,8 +160,10 @@ function isStandaloneNumericValue(text: string) {
   return /^[^0-9]*\d+(?:[.,]\d+)?%?[^0-9]*$/.test(text.trim())
 }
 
+const inlineValuePattern = /\+\s*\d[\d.,%]*$/
+
 function inlineValueWords(words: OcrWord[]) {
-  return words.filter(word => /^\+\s*\d/.test(word.text)).sort((left, right) => left.top - right.top)
+  return words.filter(word => inlineValuePattern.test(word.text)).sort((left, right) => left.top - right.top)
 }
 
 function storedValue(key: string, value: number, definitions: Record<string, { percentage?: boolean }>): GearValue {
@@ -242,31 +245,38 @@ export function parseGearOcrTsv(
         previousCenter === undefined
           ? center - ((nextCenter ?? center + numberWord.height * 2) - center) / 2
           : (previousCenter + center) / 2
-      // Armor attunement names can wrap onto a line below their value, so the
-      // final row must retain the remainder of the cropped card.
+      // Armor attunement names can wrap across lines, so the final row must
+      // retain the remainder of the cropped card.
       const bottom = nextCenter === undefined ? imageHeight : (center + nextCenter) / 2
       const label = words
-        .filter(
-          word =>
-            word.left < (inlineLayout ? numberWord.left : imageWidth * 0.7) &&
-            word.top + word.height / 2 >= top &&
-            word.top + word.height / 2 < bottom &&
-            word.confidence >= 20,
-        )
-        .sort((left, right) => (Math.abs(left.top - right.top) <= 12 ? left.left - right.left : left.top - right.top))
-        .map(word => word.text)
+        .filter(word => {
+          const wordCenter = word.top + word.height / 2
+          const wrappedInlineLabel = inlineLayout && nextCenter === undefined && wordCenter < center - 12
+          const beforeValue = word.left < (inlineLayout ? numberWord.left : imageWidth * 0.7)
+          return (
+            (beforeValue || wrappedInlineLabel || (inlineLayout && word === numberWord)) &&
+            wordCenter >= top &&
+            wordCenter < bottom &&
+            word.confidence >= 20
+          )
+        })
+        .sort((left, right) => {
+          const centerDifference = left.top + left.height / 2 - (right.top + right.height / 2)
+          return Math.abs(centerDifference) <= 12 ? left.left - right.left : centerDifference
+        })
+        .map(word => (inlineLayout && word === numberWord ? word.text.replace(inlineValuePattern, "") : word.text))
         .join(" ")
-      // Inline values can be split into adjacent OCR words, e.g. `+6 3.8`.
+      // Inline values can touch their labels or split across OCR words.
       const valueText = inlineLayout
         ? words
             .filter(
               word =>
                 word.left >= numberWord.left &&
                 Math.abs(word.top + word.height / 2 - center) <= numberWord.height / 2 &&
-                /^[+\d.,%]+$/.test(word.text),
+                (word === numberWord || /^[\d.,%]+$/.test(word.text)),
             )
             .sort((left, right) => left.left - right.left)
-            .map(word => word.text)
+            .map(word => (word === numberWord ? word.text.match(inlineValuePattern)?.[0] : word.text))
             .join("")
         : numberWord.text
       const value = numericValue(valueText)

@@ -217,6 +217,43 @@ describe("gear-ocr", () => {
     assert.deepEqual(result.attunement, { key: "physicalResistance", value: 7.2 })
   })
 
+  it("reads an attached initial roll and wrapped attunement in the progression view", () => {
+    const lines = [
+      [213, 120, "Power+55.9"],
+      [313, 120, "Min Silkbind Attack"],
+      [313, 293, "+51.4"],
+      [415, 120, "Max Physical Attack"],
+      [415, 304, "+90.6"],
+      [515, 120, "Physical Defense"],
+      [515, 290, "+45.4"],
+      [616, 120, "[Turn]Agility"],
+      [616, 247, "+57.4"],
+      [728, 122, "Panacea", 15],
+      [704, 203, "Far", 48],
+      [727, 243, "Martial", 21],
+      [704, 315, "Art", 48],
+      [704, 347, "Skill", 48],
+      [754, 120, "Healing Boost"],
+      [754, 251, "+6.4%"],
+    ] as const
+    const tsv = lines
+      .map(([top, left, value, height = 18], index) =>
+        [5, 1, 1, 1, index + 1, 1, left, top, 50, height, 95, value].join("\t"),
+      )
+      .join("\n")
+    const result = parseGearOcrTsv(tsv, "Fathomless Bracers\nTier 100", 535, 788)
+    assert.equal(result.level, 100)
+    assert.deepEqual(result.baseAffix, { key: "power", value: 55.9 })
+    assert.deepEqual(result.additionalAffixes, [
+      { key: "minSilkbind", value: 51.4 },
+      { key: "maxPhys", value: 90.6 },
+      { key: "physicalDefense", value: 45.4 },
+      { key: "agility", value: 57.4 },
+    ])
+    assert.equal(result.turnedAffixIndex, 3)
+    assert.deepEqual(result.attunement, { key: "panaceaMartialHealingBoost", value: 0.064 })
+  })
+
   it("imports the variable affixes on a card with a text-only attunement", () => {
     const lines = [
       [269, "Max HP", "6879"],
