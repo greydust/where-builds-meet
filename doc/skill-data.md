@@ -421,12 +421,12 @@ to validation for these casts. Soaring Spin offers **0s · dodge** at the start
 of its response window. An immediate interrupt spends Vitality and can dodge
 an attack only at that instant. Hit 1 is at 0.794697005s, and the modeled
 interrupt gate is at 1.181818182s. Existing one-hit steps and their shortcut
-use the gate. Full cast retains both hits.
+end at the gate, where ordinary follow-up rules apply. Full cast retains both hits.
 The December 6 export lists Emerald Dewtouch's third-hit recovery at
 0.769230769s. Full cast uses that gate. The earlier saved third-hit cut still
 uses the original heal timestamp and requires a follow-up.
-The older simulator presets supply additional named follow-ups for Soaring
-Spin, Flute of the Tide, Dragon's Breath, Sober Sorrow, and Inner Track Slash.
+The older simulator presets supply additional named follow-ups for Flute of
+the Tide, Dragon's Breath, Sober Sorrow, and Inner Track Slash.
 `afterWait` preserves the exact authored Soaring Spin follow-up in the Kite
 BP presets and the Flamelash follow-up in the Wind no-dodge preset.
 Bundled rotations with a cross-weapon interrupt are flagged by the editor.

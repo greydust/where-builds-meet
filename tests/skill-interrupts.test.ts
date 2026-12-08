@@ -474,6 +474,29 @@ describe("skill interrupts", () => {
     expect(alias?.first).toEqual({ type: "skill", skill, interruptAt: gate.key })
   })
 
+  it("accepts ordinary follow-ups at Soaring Spin's one-hit recovery gate", () => {
+    const cast = { type: "skill", skill: "SoaringSpin2", interruptAt: "SoaringSpin1" } as const
+    const followUps = ["DragonsBreathSmolder", "EmeraldBarrier"]
+    for (const skill of followUps) {
+      const steps: RotationRecord["steps"] = [cast, { type: "skill", skill }]
+      expect(rotationInterrupts(steps, allSkillDefinitions, "vernalUmbrella").invalidSteps.size).toBe(0)
+    }
+    const steps: RotationRecord["steps"] = [cast, { type: "skill", skill: "EmeraldBarrier" }]
+    const [soaring, fan] = timeline(
+      { name: "Soaring Spin recovery", ping: 0, infiniteVitality: true, steps },
+      allSkillDefinitions,
+    )
+    expect(soaring.actions.filter(action => action.type === "damage")).toHaveLength(1)
+    expect(fan.startTime - soaring.startTime).toBeCloseTo(1.181818182, 9)
+    expect(
+      rotationInterrupts(
+        [{ ...cast, interruptAt: 0.7946970054545454 }, steps[1]],
+        allSkillDefinitions,
+        "vernalUmbrella",
+      ).invalidSteps,
+    ).toEqual(new Set([0]))
+  })
+
   it("can interrupt Soaring Spin as soon as its dodge window opens", () => {
     const skill = "SoaringSpin2"
     const [dodge] = expandedSkillInterruptOptions(skill, allSkillDefinitions)

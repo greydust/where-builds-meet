@@ -24,8 +24,8 @@
     "interruptRoutes": [
       {
         "event": { "action": 3 },
+        "completesCast": true,
         "atEnd": [4],
-        "allow": ["LeapingToadFull"],
         "description": { "kind": "interrupt" },
         "route": {
           "legacySkillId": "SoaringSpin1",
