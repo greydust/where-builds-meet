@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs"
 
-import { createWorker, OEM, PSM } from "tesseract.js"
-import { assert, describe, it } from "vitest"
+import { createWorker, OEM, PSM, type Worker } from "tesseract.js"
+import { assert, describe, it, vi } from "vitest"
 
-import { gearRarityFromTitleColor, inferGearLevelAndRarity, parseGearOcrTsv } from "@/gearOcr"
+import { gearRarityFromTitleColor, inferGearLevelAndRarity, parseGearOcrTsv, recoverGearCardValues } from "@/gearOcr"
 import type { GearOcrResult } from "@/gearOcr"
 
 // Ported from script/probe/check-gear-ocr.mjs. Screenshot recognition needs
@@ -26,6 +26,60 @@ const attunementOf = (result: GearOcrResult) => {
 }
 
 describe("gear-ocr", () => {
+  it("recovers an attunement decimal confirmed by the block pass on the same row", async () => {
+    const lines = [
+      [322, "Max HP", "3194"],
+      [358, "[Turn]Min Physical Attack", "87.6"],
+      [394, "Agility", "56.9"],
+      [430, "Max Physical Attack", "89.8"],
+      [466, "Max Silkbind Attack", "50.7"],
+      [502, "Panacea Fan - Healing Skill", "59%"],
+      [532, "Boost", ""],
+    ] as const
+    const tsv = lines
+      .flatMap(([top, label, value], index) =>
+        [label, value].map((text, word) =>
+          [5, 1, 1, 1, index + 1, word + 1, word === 0 ? 49 : 360, top, 49, 16, text === "59%" ? 30 : 95, text].join(
+            "\t",
+          ),
+        ),
+      )
+      .join("\n")
+    const worker = { setParameters: vi.fn<Worker["setParameters"]>(), recognize: vi.fn<Worker["recognize"]>() }
+    const recovered = await recoverGearCardValues(worker, "unused.png", tsv, 424, 554, tsv.replace("59%", "[5.9%"))
+    const result = parseGearOcrTsv(recovered, "Fathomless Armor\nTier 100", 424, 554)
+    assert.deepEqual(result.baseAffix, { key: "maxHp", value: 3194 })
+    assert.equal(result.additionalAffixes.length, 4)
+    assert.equal(attunementOf(result).key, "panaceaHealingSkillBoost")
+    assert.closeTo(attunementOf(result).value, 0.059, 1e-9)
+    assert.equal(worker.recognize.mock.calls.length, 0)
+  })
+
+  it.each(["Area", "Single-Target"])("imports legacy %s Mystic labels as All Mystic", label => {
+    const lines = [
+      [325, "Critical Rate", "8.5%"],
+      [361, "Max HP", "2782"],
+      [397, "[Turn]Critical Rate", "8.5%"],
+      [433, "Max Physical Attack", "73.1"],
+      [469, `${label} Mystic Skill DMG Boost`, "9.2%"],
+      [505, "Panacea Fan Martial Art Skill", "5.6%"],
+      [535, "Healing Boost", ""],
+    ] as const
+    const tsv = lines
+      .flatMap(([top, name, value], index) =>
+        [name, value].map((text, word) =>
+          [5, 1, 1, 1, index + 1, word + 1, word === 0 ? 49 : 360, top, 49, 16, 95, text].join("\t"),
+        ),
+      )
+      .join("\n")
+    const result = parseGearOcrTsv(tsv, "Nightfarer Armor\nRelaying - Tier 96", 424, 558)
+    assert.isTrue(result.relayed)
+    assert.equal(result.additionalAffixes.length, 4)
+    assert.deepEqual(result.additionalAffixes.at(-1), { key: "allMysticDmgBoost", value: 0.092 })
+    assert.equal(result.turnedAffixIndex, 1)
+    assert.equal(attunementOf(result).key, "panaceaMartialHealingBoost")
+  })
+
   it("uses datamined item names ahead of the editor slot", () => {
     const tsv = "5\t1\t1\t1\t1\t1\t28\t20\t200\t40\t95\tMirage Ward"
     const result = parseGearOcrTsv(tsv, "Mirage Ward\nTier 96", 564, 811, "helmet")

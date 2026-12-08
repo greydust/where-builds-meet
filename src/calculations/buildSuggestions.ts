@@ -148,7 +148,7 @@ export function* fullItemCandidates(
     ]),
   )
   const allowed = (category: "baseAffixes" | "additionalAffixes") => {
-    const legal = affixOptionsForGearDefinition(definition, category, item.level, true).filter(
+    const legal = affixOptionsForGearDefinition(definition, category, item.level, true, false).filter(
       key => (available.get(keyFor(key)) ?? 0) > 0 && maxGearRoll(key, "affix", true, item.level) !== undefined,
     )
     const existing = category === "baseAffixes" ? [item.baseAffix] : item.additionalAffixes

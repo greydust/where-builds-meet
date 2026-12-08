@@ -50,6 +50,7 @@ const normalize = (value: string) =>
     .trim()
 const normalizeLabel = (value: string) =>
   normalize(value)
+    .replace(/\b(?:area|single target) mystic skill dmg boost\b/g, "all mystic skill dmg boost")
     .replace(/\b\d+\b/g, " ")
     .replace(/\s+/g, " ")
     .trim()
@@ -350,11 +351,12 @@ export function parseGearOcrTsv(
 }
 
 export async function recoverGearCardValues(
-  worker: Worker,
+  worker: Pick<Worker, "setParameters" | "recognize">,
   image: ImageLike,
   tsv: string,
   width: number,
   height: number,
+  blockTsv?: string,
 ) {
   const words = parseWords(tsv)
   if (inlineValueWords(words).length >= 2) return tsv
@@ -381,7 +383,26 @@ export async function recoverGearCardValues(
   const { PSM } = await import("tesseract.js")
   await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE, tessedit_char_whitelist: "0123456789.,%" })
   const lines = tsv.split(/\r?\n/)
+  const blockValues = parseWords(blockTsv ?? "").filter(
+    word => word.left >= valueColumnLeft && /^\D*\d+[.,]\d+%$/.test(word.text),
+  )
   for (const word of uncertain) {
+    // The block pass can retain a decimal point lost when the sparse pass
+    // groups a percentage with the recommendation icon. Require the same digits and position.
+    const blockValue = /^\d+%$/.test(word.text)
+      ? blockValues.find(
+          candidate =>
+            Math.abs(candidate.top + candidate.height / 2 - (word.top + word.height / 2)) <= lineHeight / 2 &&
+            Math.abs(candidate.left + candidate.width - (word.left + word.width)) <= lineHeight &&
+            candidate.text.replace(/\D/g, "") === word.text.replace(/\D/g, ""),
+        )
+      : undefined
+    const columns = lines[word.lineIndex].split("\t")
+    if (blockValue) {
+      columns[11] = blockValue.text.replace(/^\D+/, "")
+      lines[word.lineIndex] = columns.join("\t")
+      continue
+    }
     const top = Math.max(0, word.top - Math.floor(word.height / 2))
     // The Tesseract worker shares one recognition engine across requests.
     // eslint-disable-next-line no-await-in-loop
@@ -402,7 +423,6 @@ export async function recoverGearCardValues(
         value.confidence >= 80 && /^\d+[.,]\d+%?$/.test(value.text) && Math.abs(value.top - word.top) <= lineHeight / 2,
     )
     if (!recovered) continue
-    const columns = lines[word.lineIndex].split("\t")
     columns.splice(10, columns.length - 10, String(recovered.confidence), recovered.text)
     lines[word.lineIndex] = columns.join("\t")
   }
@@ -486,6 +506,7 @@ export async function recognizeGearImage(
       positionedResult.data.tsv,
       dimensions.width,
       dimensions.height,
+      metadataResult.data.tsv ?? undefined,
     )
     try {
       return parseGearOcrTsv(

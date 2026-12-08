@@ -46,6 +46,51 @@ describe("official defensive affixes", () => {
     })
   })
 
+  it("preserves tier 91 elemental initial and defensive rolls from a dashboard export", () => {
+    const parsed = parseOfficialGearExport(
+      {
+        wearEquipsDetailed: {
+          10: {
+            exVo: {
+              level: 91,
+              rarity: "Gold",
+              baseAffixes: [
+                [9231005, 33],
+                [9293006, 2200],
+              ],
+            },
+          },
+          3: {
+            exVo: {
+              level: 91,
+              rarity: "Gold",
+              baseAffixes: [
+                [9241001, 2250],
+                [9294009, 30],
+              ],
+            },
+          },
+        },
+      },
+      ["namelessSword", "snowparting"],
+    )
+    expect(parsed.warnings).toEqual([])
+    const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, parsed.exportValue)
+    expect(merged.importedGearCount).toBe(2)
+    expect(merged.state.gearItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          baseAffix: { key: "minStonesplit", value: 33 },
+          additionalAffixes: [{ key: "maxHp", value: 2200 }],
+        }),
+        expect.objectContaining({
+          baseAffix: { key: "maxHp", value: 2250 },
+          additionalAffixes: [{ key: "physicalDefense", value: 30 }],
+        }),
+      ]),
+    )
+  })
+
   it("imports tier 100 armor attunements with their percentage roll intact", () => {
     const parsed = parseOfficialGearExport(
       {
