@@ -281,8 +281,8 @@ when its label is unreadable. A successful import fills the ordinary gear draft
 and still requires the user to review it and press Save.
 
 The progression detail page is also supported: its values follow each label
-inline rather than aligning at the right edge. Adjacent numeric OCR fragments
-are joined before parsing, including split decimals. If the tier is missed,
+inline rather than aligning at the right edge. Inline values may share an OCR
+token with their label or span adjacent numeric tokens. If the tier is missed,
 a focused line scan reads the banner above the first attribute. These pages
 show an item name instead of a gear type. `data/ocr-item-names.json` maps
 unambiguous item names from the local Tier 91, Tier 96, and Tier 100 catalogs to existing
