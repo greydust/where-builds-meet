@@ -402,6 +402,19 @@ skill or a General skill. A Mystic or General cast uses the weapon active
 when its cast starts. An attached weapon switch between that cast and its
 follow-up does not change the required weapon.
 Among eligible skills, higher priority grants default follow-up permission.
+An authored `interruptPriority.windows` entry changes the outgoing cast's priority
+from its inclusive `from` offset until the exclusive `until` offset or the
+cast's ordinary recovery. These are unscaled action seconds. The incoming
+skill still uses its configured base priority. Explicit follow-up permissions
+still apply during an override.
+
+Dragon Head – Tide runs at priority 999 after its 0.015s startup marker and
+allows ordinary replacement from its 5.8s recovery. Deflect at its damage
+hit is rejected. Fleeting Trace and Realmplay use priority 1000 from release.
+Reveldrift uses priority 1000 from 0.466s and still admits Realmplay at 0.63s.
+Hero's Blood – Inebriate uses priority 1000 from 0.7727272727272726s until
+2.909090909090909s. Heavenfall Surge uses priority 1000 until 0.9s, then sets
+priority 2 before its second hit. Its Global and CN action graphs agree.
 A point can `allow` named skills at other priorities, or use `only` for an
 exclusive route. These permissions also require weapon eligibility.
 `denyTags` records an excluded follow-up class. A skill with

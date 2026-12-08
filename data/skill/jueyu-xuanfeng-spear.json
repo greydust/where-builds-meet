@@ -76,7 +76,11 @@
     "shortName": "Red Q"
   },
   "BoltRedSpecial": {
-    "interruptPriority": { "sourceSkillId": 20204105, "priority": 2 },
+    "interruptPriority": {
+      "sourceSkillId": 20204105,
+      "priority": 2,
+      "windows": [{ "from": 0, "until": 0.9, "priority": 1000 }]
+    },
     "hideFromRotationEditor": true,
     "name": "Heavenfall Surge",
     "castTime": 1.4,

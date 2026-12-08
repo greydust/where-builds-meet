@@ -194,7 +194,10 @@ export function canFollowInterrupt(
   if (point.only) return point.only.includes(followUpId)
   if (point.allow?.includes(followUpId)) return true
   if (followUp.requiresInterrupt || followUp.tags?.some(tag => point.denyTags?.includes(tag))) return false
-  const priority = source.interruptPriority?.priority
+  const window = source.interruptPriority?.windows?.find(
+    ({ from, until }) => from <= point.time && (until === undefined || point.time < until),
+  )
+  const priority = window?.priority ?? source.interruptPriority?.priority
   const nextPriority = followUp.interruptPriority?.priority
   return priority !== undefined && nextPriority !== undefined && nextPriority > priority
 }

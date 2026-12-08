@@ -131,8 +131,8 @@
     "weapon": "HengBlade"
   },
   "SnowpartingSpecial": {
-    "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 20801105, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": { "sourceSkillId": 20801105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "name": "Fleeting Trace",
     "shortName": "Heng Special",
     "castTime": 2.066,
