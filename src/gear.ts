@@ -215,12 +215,14 @@ export function affixOptionsForGearDefinition(
   category: "baseAffixes" | "additionalAffixes",
   level: GearLevel,
   relayed = false,
+  includeImportOnly = true,
 ) {
   const options = definition[category]
   const relayOnly = options[`${level}Relayed`] ?? []
   const standard = (options[String(level)] ?? []).filter(key => relayed || !relayOnly.includes(key))
   const universal = category === "additionalAffixes" ? (gearData.universalAdditionalAffixes[String(level)] ?? []) : []
-  return Array.from(new Set([...standard, ...(relayed ? relayOnly : []), ...universal]))
+  const importOnly = includeImportOnly ? (options[`${level}ImportOnly`] ?? []) : []
+  return Array.from(new Set([...standard, ...(relayed ? relayOnly : []), ...universal, ...importOnly]))
 }
 export type StatRollData = { affix: Record<string, number>; attunement: Record<string, number> }
 const statData = statJson as Record<string, StatRollData>

@@ -47,7 +47,7 @@
     "allMysticDmgBoost": { "name": "All Mystic Skill DMG Boost", "percentage": true }
   },
   "universalAdditionalAffixes": {
-    "91": ["body", "defense"],
+    "91": ["body", "defense", "maxHp", "physicalDefense"],
     "96": ["maxHp", "physicalDefense", "body", "defense"],
     "100": ["maxHp", "physicalDefense", "body", "defense"],
     "105": ["maxHp", "physicalDefense", "body", "defense"],
@@ -69,6 +69,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -291,6 +299,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -513,6 +529,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -735,6 +759,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -957,6 +989,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -1179,6 +1219,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -1401,6 +1449,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -1623,6 +1679,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -1845,6 +1909,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -2067,6 +2139,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [
@@ -2288,6 +2368,16 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut",
+          "minStonesplit",
+          "maxStonesplit"
+        ],
         "96": ["minPhys", "maxPhys"],
         "100": ["minPhys", "maxPhys"],
         "105": ["minPhys", "maxPhys"],
@@ -2437,6 +2527,16 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut",
+          "minStonesplit",
+          "maxStonesplit"
+        ],
         "96": ["minPhys", "maxPhys"],
         "100": ["minPhys", "maxPhys"],
         "105": ["minPhys", "maxPhys"],
@@ -2588,7 +2688,7 @@
         }
       },
       "baseAffixes": {
-        "91": ["crit", "precision", "affinity"],
+        "91": ["crit", "precision", "affinity", "maxHp", "physicalDefense"],
         "96": ["crit", "precision", "affinity", "maxHp", "physicalDefense"],
         "100": ["maxHp", "physicalDefense", "precision", "crit", "affinity"],
         "105": ["maxHp", "physicalDefense", "precision", "crit", "affinity"],
@@ -2752,7 +2852,7 @@
         }
       },
       "baseAffixes": {
-        "91": ["crit", "precision", "affinity"],
+        "91": ["crit", "precision", "affinity", "maxHp", "physicalDefense"],
         "96": ["crit", "precision", "affinity", "maxHp", "physicalDefense"],
         "100": ["maxHp", "physicalDefense", "precision", "crit", "affinity"],
         "105": ["maxHp", "physicalDefense", "precision", "crit", "affinity"],
@@ -2904,7 +3004,7 @@
         }
       },
       "baseAffixes": {
-        "91": ["crit", "precision", "affinity", "power"],
+        "91": ["crit", "precision", "affinity", "power", "maxHp", "physicalDefense", "body"],
         "96": ["crit", "precision", "affinity", "power", "maxHp", "physicalDefense", "body"],
         "100": ["maxHp", "physicalDefense", "precision", "crit", "affinity", "body", "power"],
         "105": ["maxHp", "physicalDefense", "precision", "crit", "affinity", "body", "power"],
@@ -3056,7 +3156,7 @@
         }
       },
       "baseAffixes": {
-        "91": ["crit", "precision", "affinity", "power"],
+        "91": ["crit", "precision", "affinity", "power", "maxHp", "physicalDefense", "body"],
         "96": ["crit", "precision", "affinity", "power", "maxHp", "physicalDefense", "body"],
         "100": ["maxHp", "physicalDefense", "precision", "crit", "affinity", "body", "power"],
         "105": ["maxHp", "physicalDefense", "precision", "crit", "affinity", "body", "power"],
@@ -3207,6 +3307,14 @@
       },
       "baseAffixes": {
         "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
         "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
         "96Relayed": [

@@ -1706,7 +1706,7 @@ function BuildManagement({
   }
 
   const baseAffixOptions = editorDefinition
-    ? affixOptionsForGearDefinition(editorDefinition, "baseAffixes", draft.level, draft.relayed)
+    ? affixOptionsForGearDefinition(editorDefinition, "baseAffixes", draft.level, draft.relayed, false)
     : noGearOptions
   const additionalAffixOptions = editorDefinition
     ? affixOptionsForGearDefinition(editorDefinition, "additionalAffixes", draft.level, draft.relayed)

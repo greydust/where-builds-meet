@@ -65,6 +65,9 @@ An existing defensive roll displays as a disabled selected option and keeps its 
 Tier 96 also supports Max HP and Physical Defense as universal additional rolls,
 and as armor base rolls; Greaves and Bracer additionally support Body base rolls.
 Their Tier 96 maximums are 2960 HP and 39 Physical Defense from the item catalog.
+Tier 91 also accepts those defensive rolls in the same slots. Tier 91 elemental
+initial rolls listed under `91ImportOnly` remain eligible for import and saved
+gear validation. The manual editor and build suggestions exclude those options.
 
 An attunement selector is matched against each definition's `tags` in
 `data/attunement.json`. Weapons, Disc, and Pendant select `Weapon`; Helmet,
@@ -267,9 +270,11 @@ be read. A focused pixel scan beside the first title word recognizes Gold and
 Purple markers; attribute colors farther down the page do not determine rarity. Labels
 are normalized to the existing IDs in `data/gear.json` and
 `data/attunement.json`; percentage points are converted to decimal ratios at
-this UI boundary. Sparse-layout recognition is preferred; if it misses a row,
-the importer also checks the block-layout result already produced during the same
-scan. Unclear metadata defaults to Tier 96 Gold. Unclear, duplicate, unavailable,
+this UI boundary. Legacy Area and Single-Target Mystic labels map to All Mystic
+Skill DMG Boost. Sparse-layout recognition is preferred. For an uncertain
+integer percentage, the importer can recover a decimal from the block pass
+when the digits and row position agree. If sparse parsing throws, it retries
+with the block-layout result. Unclear metadata defaults to Tier 96 Gold. Unclear, duplicate, unavailable,
 or missing affix and attunement rows remain empty for manual correction instead
 of rejecting the entire image. The current editor slot supplies the gear type
 when its label is unreadable. A successful import fills the ordinary gear draft
