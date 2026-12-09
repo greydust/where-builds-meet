@@ -660,8 +660,8 @@ describe("Dust mechanics", () => {
     expect(result.actionBreakdowns[`${cyclones[1].id}:10`].total).toBeGreaterThan(0)
     const readable = readableRotationText(result.timeline, input.startAnchor, result.anchorTime)
     expect(readable.match(/\bQ \(14 Throws\b/g)).toHaveLength(3)
-    expect(readable).toContain("Special (8 Hits)")
-    expect(readable).toContain("Special (9 Hits)")
+    expect(readable).toContain("Special (8 hits)")
+    expect(readable).toContain("Special (9 hits)")
     const secondReturn = result.timeline.filter(
       row => row.kind === "rotation" && row.step.skill === "CycloneWaltzReturnNoHit",
     )[1]

@@ -326,6 +326,7 @@
   "SecondTrackSlash1": {
     "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
     "name": "Second Track Slash Stage 1",
+    "shortName": "Sword Charged",
     "castTime": 0,
     "editableCastTime": false,
     "action": [],

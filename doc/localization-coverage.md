@@ -1,6 +1,12 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,240.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,243.
+
+The 25 ms Umbra Dragon Head preset reuses the existing localized rotation name,
+latency unit, and Swallow’s Agility name in all published locales.
+
+Sword Charged and Spear Q add two site-authored short names for Umbra skills.
+The published locales reuse the existing weapon names and rotation notation.
 
 The rotation picker restores historical variant labels for shortcuts with distinct
 casts or outcomes, reusing their localized names and short names.

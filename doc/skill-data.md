@@ -2223,15 +2223,15 @@ Its self Soul Return refresh and Burn and Bury damage bonus are not range-gated.
 ends that component at its second hit, 1.187704707s into cast three. Its total
 base duration is 2.510104707s. The component remains in the ordinary third-cast
 breakdown category and is hidden from rotation selection with `SubAction`.
-The 60-second preset uses this variant for the first QQQ, followed immediately
+The earlier 38 BB preset used this variant for the first QQQ, followed immediately
 by Ghostly Step - Umbra. At its configured 40ms ping, the delay before the second
 Sweep All is 1.342295293s, preserving its 12-second Empowered River Flow BB
 cooldown boundary and the rotation's 38 total Blood Bursts.
 
 Umbra's dummy Qi break is attached after a direct hit. It lands at
-29.394620882636357s on Crisscross in the 39 BB preset and at
-29.05192117863636s on Inner Balance Strike III in the 37 BB DH preset.
-Pre-break Qi thresholds are authored at 40% and 60% of that time.
+29.452916175636346s on Crisscross in the 40 BB preset and on Inner Balance
+Strike III in the Dragon Head presets. The 40 BB timed Qi events follow the
+retimed break and set the 60% and 40% pre-break thresholds.
 Exhausted lasts ten seconds and its expiry restores Qi. The next ramp begins
 after the four-second immunity window. Its 40% depletion milestone falls
 before the 60-second Battle End.
@@ -2240,19 +2240,37 @@ Umbra is available without Dev mode. Its Fully Relayed Max Build and Full Max Bu
 replace the four armor attunements with Strategic Sword - Bleeding DMG Boost,
 and use Hawkwing with Sword Horizon, Morale Chant, Insightful Strike, and
 Wolfchaser's Art at T6. `dummy-1-min-38-bb` is registered as a draft, with the
-requested ordered sequence and Battle End at battle-relative 60 seconds. Both
-presets use Deflect between the opening Second Track Slash cancel and Sober
-Sorrow. The 37 BB DH preset also uses Deflect before Inner Balance Strike III
+requested ordered sequence and Battle End at battle-relative 60 seconds. The
+40 BB and 37 BB DH presets use Deflect between the opening Second Track Slash
+cancel and Sober Sorrow. The 37 BB DH preset also uses Deflect before Inner Balance Strike III
 after its first five-hit Sober Sorrow. Its last Sober Sorrow resolves the
 combo on hit six at 1.640357722s and cancels into the existing Deflect. This
 keeps the final charge and its Blood Burst inside the 60-second window.
 The first four-hit sword charge's first damage marker anchors battle start.
+
+Dummy 1 Min IV 40 BB keeps the existing `dummy-1-min-38-bb` preset ID. In the
+last two Sword Special → charge sequences, the three-hit Special prefix
+and Special Crisscross retain four Bleed applications. Deflect cancels each
+Crisscross before the charged dash. The Crisscross restoration and its separate
+qualifying burst refund leave enough Endurance
+for a full Sword Special in place of the final Inner Track Slash. At 40 ms,
+the preset produces 40 Blood Bursts without Endurance food in the BT18 and BT19
+Umbra build fixtures. Ghostly Step follows the first full Sword QQQ and has a
+0.03-second recovery wait. The longer QQQ and the recovery replace the earlier
+delay before the second Sweep All.
+
+The separate 38 BB DH preset opens with four-hit Sword Charged into Sword
+Special and Crisscross before switching to Spear Q. Both Flutes cancel into
+Deflect. Ghostly Step follows a full Sword QQQ, and Dragon Head - Tide completes
+its full 5.8-second cast with the damage hit during Exhausted. The 25 ms preset
+uses Swallow’s Agility for its Endurance budget.
+
 Zenith is a resource starting at 40, capped at 100 (20 per former stack).
 The preset has no opening Zenith buff. Smolder follows the first Sweep All,
 allowing the next full-Zenith burst to extend it through Sword Horizon T3.
-Both Umbra presets wait 0.21 seconds before the second Sweep All. With the
-5m Crisscross timing, this puts the second River Flow burst about 0.003s
-after its 12-second cooldown at the presets' 40ms ping.
+The 37 BB DH preset waits 0.21 seconds before the second Sweep All. The 25 ms
+DH preset waits 0.045982 seconds there. Both waits put the second River Flow
+burst about 0.002–0.003 seconds after its 12-second cooldown.
 
 Umbra variants share `skillBreakdownCategory` by skill family: Inner Track
 Slash, Inner Balance Strike, Second Track Slash, Sober Sorrow, Sweep All, and

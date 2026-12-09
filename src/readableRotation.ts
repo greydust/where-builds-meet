@@ -1,8 +1,11 @@
-import { defaultSkillMaps, skillCategoryByWeapon } from "@/application/gameData/skills"
-import type { TimelineRow } from "@/calculations/rotationTimeline"
+import { interruptDescriptionText } from "@/application/formatting"
+import { allSkillDefinitions, defaultSkillMaps, skillCategoryByWeapon } from "@/application/gameData/skills"
+import { compareTimelineTime, type SkillRecord, type TimelineRow } from "@/calculations/rotationTimeline"
+import { migrateSkillTiming, skillInterruptKey, skillInterruptPoint } from "@/skillInterrupts"
 import { weaponIds, type WeaponId } from "@/types"
 
 const formatSeconds = (value: number) => `${Number(value.toFixed(3))}s`
+const formatHits = (count: number) => `${count} ${count === 1 ? "hit" : "hits"}`
 
 const weaponLabels: Record<WeaponId, string> = {
   boshanQuyueSpear: "Blue",
@@ -67,10 +70,45 @@ function readableAction(row: TimelineRow) {
   return { weapon, name, switchesWeapon: false }
 }
 
+function readableInterrupt(row: TimelineRow, skills: Record<string, SkillRecord>) {
+  const step = migrateSkillTiming(row.step, skills)
+  if (step.type !== "skill" || step.interruptAt === undefined) return
+  const point = skillInterruptPoint(step, skills[step.skill ?? ""] ?? row.skill, skills)
+  const description = point?.description
+  if (description?.kind === "hit") return formatHits(description.count)
+  if (description?.kind === "skillShortName" && skills[description.skillId]?.tags?.includes("CrisscrossingSwords"))
+    return "Crisscross"
+  if (description && description.kind !== "alias" && description.kind !== "interrupt")
+    return interruptDescriptionText(description)
+
+  // Resolved actions and the cast end are both relative to the cast start. Count
+  // only hits through the cutoff, since some actions can be retained after it.
+  let hitCount = 0
+  let endsOnHit = false
+  for (const [index, action] of row.actions.entries()) {
+    if (
+      action.type !== "damage" ||
+      typeof action.time !== "number" ||
+      row.actionStates[index]?.combatOrder === undefined
+    )
+      continue
+    const timing = compareTimelineTime(action.time, row.effectiveCastTime)
+    if (timing <= 0) hitCount++
+    if (timing === 0) endsOnHit = true
+  }
+  if (endsOnHit) return formatHits(hitCount)
+  if (description?.kind === "alias") return interruptDescriptionText(description)
+
+  const resolved = row.interruptTimes?.get(point ? skillInterruptKey(point) : step.interruptAt)
+  const time = resolved ?? point?.time ?? step.interruptAt
+  if (typeof time === "number") return `interrupt at ${formatSeconds(time)}`
+}
+
 export function readableRotationText(
   timeline: TimelineRow[],
   startAnchor: { rowId: string; actionIndex?: number },
   anchorTime: number,
+  skills: Record<string, SkillRecord> = allSkillDefinitions,
 ) {
   const rotationRows = timeline
     .filter(row => row.kind === "rotation" && !row.skipped)
@@ -111,6 +149,7 @@ export function readableRotationText(
   function annotatedName(row: TimelineRow, name: string) {
     const notes: string[] = []
     if (row.step.type === "skill") {
+      const interrupt = readableInterrupt(row, skills)
       switch (row.step.skill) {
         case "ScarletSpin": {
           const count = umbrellaThrows.get(row.id) ?? 0
@@ -121,12 +160,13 @@ export function readableRotationText(
           const count = row.actions.filter(
             (action, index) => action.type === "damage" && row.actionStates[index]?.combatOrder !== undefined,
           ).length
-          if (!row.pendingCalculation) notes.push(`${count} ${count === 1 ? "Hit" : "Hits"}`)
+          if (!row.pendingCalculation && !interrupt) notes.push(formatHits(count))
           break
         }
         default:
           if (row.step.duration !== undefined) notes.push(`hold ${formatSeconds(row.step.duration)}`)
       }
+      if (interrupt) notes.push(interrupt)
     }
     if (row.id === startAnchor.rowId) {
       const hitNumber =

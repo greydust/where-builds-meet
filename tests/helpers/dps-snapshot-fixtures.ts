@@ -7,12 +7,13 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 type Environment = Parameters<typeof buildPresetRotationBundle>[0]
 
 const dataRoot = new URL("../../data/", import.meta.url)
-// Rotations without an override use their path's default build.
-export const snapshotBuildOverrides: Record<string, string> = {
-  "silkbindJade/jade-three-rounds": "jade-fully-relayed-max-bp",
-  "bamboocutKite/dummy-1-min-infinite-vitality": "kite-fully-relayed-min",
-  "stonesplitStrength/pure-dummy-1-min": "pure-fully-relayed-min",
-  "stonesplitStrength/pure-dummy-1-min-infinite-vitality": "pure-fully-relayed-min",
+// Rotations without an override use their path's default build and the shared setup.
+const snapshotFixtureOverrides: Record<string, { build?: string; enduranceFood?: string }> = {
+  "silkbindJade/jade-three-rounds": { build: "jade-fully-relayed-max-bp" },
+  "bamboocutKite/dummy-1-min-infinite-vitality": { build: "kite-fully-relayed-min" },
+  "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
+  "stonesplitStrength/pure-dummy-1-min-infinite-vitality": { build: "pure-fully-relayed-min" },
+  "bellstrikeUmbra/dummy-1-min-38-bb-dh-25ms": { enduranceFood: "SwallowsAgility" },
 }
 export const dpsSnapshotEnvironment = {
   breakthrough: "17",
@@ -51,10 +52,11 @@ export async function loadDpsSnapshotFixtures(breakthrough = dpsSnapshotEnvironm
             buildGroup: definition.buildGroup as string,
             rotation,
             fixture: {
-              build: snapshotBuildOverrides[id] ?? (definition.defaultBuild as string),
+              build: definition.defaultBuild as string,
               rotation: rotationId,
               martialArts: rotation.martialArts!,
               ...dpsSnapshotEnvironment,
+              ...snapshotFixtureOverrides[id],
               breakthrough,
               ping: resolvePing(rotation.ping, dpsSnapshotEnvironment.ping),
             },
@@ -65,8 +67,8 @@ export async function loadDpsSnapshotFixtures(breakthrough = dpsSnapshotEnvironm
   )
   const cases = nested.flat().filter(entry => entry !== undefined)
   if (!cases.length) throw new Error("No preset rotations found for DPS snapshots.")
-  for (const id of Object.keys(snapshotBuildOverrides))
-    if (!cases.some(entry => entry.id === id)) throw new Error("Stale snapshot build override: " + id)
+  for (const id of Object.keys(snapshotFixtureOverrides))
+    if (!cases.some(entry => entry.id === id)) throw new Error("Stale snapshot fixture override: " + id)
   return cases
 }
 

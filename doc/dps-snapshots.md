@@ -1,5 +1,19 @@
 # DPS regression snapshots
 
+## Umbra 40 BB and 25 ms Dragon Head acceptance (December 9, 2026)
+
+The user approved eight BT18 and BT19 cases for each preset. The standard
+40 BB preset retains `dummy-1-min-38-bb` and uses full Sword QQQ before
+Ghostly Step. The revised ending reaches 40 bursts at 40 ms without Endurance
+food. The separate `dummy-1-min-38-bb-dh-25ms` preset equips Swallow’s Agility,
+keeps both Flutes with Deflect, and casts Dragon Head in full during Exhausted.
+Both rotations run for 60 seconds.
+
+| BT19 Fully Relayed | Previous DPS | Accepted DPS | Accepted damage |
+| ------------------ | -----------: | -----------: | --------------: |
+| 40 BB              |    92,234.39 |    93,303.55 |    5,598,213.23 |
+| 38 BB DH, 25 ms    |            — |    94,899.53 |    5,693,971.51 |
+
 ## Interrupt preset timing acceptance (December 6, 2026)
 
 The user approved 64 build-and-level cases across eight presets. The
