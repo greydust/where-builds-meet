@@ -662,7 +662,7 @@ describe("Umbra draft behavior", () => {
     const firstSweepBurst = bursts.find(row => row.sourceRowId === sweeps[0].id)!
     expect(secondSweepBurst).toBeDefined()
     expect(secondSweepBurst.startTime - firstSweepBurst.startTime).toBeGreaterThanOrEqual(12)
-    const firstQ = result.timeline.find(row => row.kind === "rotation" && row.step.skill === "InnerTrackSlashCancel")!
+    const firstQ = authoredCasts.find(row => row.step.skill === "InnerTrackSlash")!
     const ghostly = result.timeline.find(row => row.kind === "rotation" && row.step.skill === "GhostlyStepsUmbra")!
     expect(ghostly.rotationIndex).toBe(firstQ.rotationIndex! + 1)
     expect(ghostly.startTime - firstQ.startTime).toBeCloseTo(firstQ.effectiveCastTime, 8)
@@ -677,7 +677,7 @@ describe("Umbra draft behavior", () => {
     const firstCrisscross = authoredCasts.findIndex(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")
     const firstSpecial = authoredCasts.slice(firstCrisscross - 1, firstCrisscross + 1)
     expect(bursts.filter(row => firstSpecial.some(cast => cast.id === row.sourceRowId))).toHaveLength(2)
-    expect(bursts).toHaveLength(39)
+    expect(bursts).toHaveLength(40)
     const specialRefunds = result.timeline.flatMap(row =>
       row.step.skill === "StrategicSwordSpecialBloodBurst"
         ? row.actions.filter(
@@ -685,7 +685,7 @@ describe("Umbra draft behavior", () => {
           )
         : [],
     )
-    expect(specialRefunds).toHaveLength(21)
+    expect(specialRefunds).toHaveLength(24)
     expect(bursts.every(row => (result.actionBreakdowns[`${row.id}:0`]?.total ?? 0) > 0)).toBe(true)
   })
 

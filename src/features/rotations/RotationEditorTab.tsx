@@ -33,9 +33,9 @@ import {
   formatThroughputDelta,
   formatNumber,
   formatResourceRange,
+  interruptDescriptionText,
   skillCategoryLabel,
   skillDisplayName,
-  skillFieldText,
   throughputDeltaClass,
 } from "@/application/formatting"
 import { martialArtDefinitions } from "@/application/gameData/martialArts"
@@ -44,7 +44,6 @@ import { combatDefinitionsFor, type PreviewId } from "@/application/gameData/pre
 import { rotationEventDisplayName } from "@/application/gameData/rotationEffects"
 import { breakthroughProfile, typedSystemStats } from "@/application/gameData/setup"
 import {
-  allSkillDefinitions,
   dotEffectIds,
   manualBuffDefinitions,
   manualDebuffDefinitions,
@@ -73,7 +72,6 @@ import {
 } from "@/application/rotationCatalog"
 import {
   rotationSkillAliasLabel,
-  rotationSkillAliasName,
   rotationSkillAliases,
   rotationSkillAliasValue,
 } from "@/application/rotationSkillAliases"
@@ -153,37 +151,6 @@ import { NumberInput } from "@/ui/NumberInput"
 function rotationEntryDisplayName(entry: RotationEntry) {
   const name = entry.rotation.name || t("ui.app.unnamedRotation")
   return entry.isDefault ? gameText(name) : name
-}
-
-function interruptDescriptionText(description: SkillInterruptDescription) {
-  switch (description.kind) {
-    case "hit":
-      return t("ui.app.interruptHit", { count: description.count })
-    case "blossoms":
-      return `${description.count} ${t("system.resource.blossoms")}`
-    case "throws":
-      return t("ui.app.interruptThrows", { count: description.count })
-    case "skillShortName": {
-      const skill = allSkillDefinitions[description.skillId]
-      return (
-        skillFieldText(description.skillId, skill, "shortName") || skillFieldText(description.skillId, skill, "name")
-      )
-    }
-    case "alias":
-      return rotationSkillAliasName(description.skillId)
-    case "startup":
-      return t("ui.app.interruptStartup")
-    case "recovery":
-      return t("ui.app.interruptRecovery")
-    case "interrupt":
-      return t("ui.app.interruptTiming")
-    case "summon":
-      return t("ui.app.interruptSummon")
-    case "dodge": {
-      const label = skillFieldText("Dodge", allSkillDefinitions.Dodge, "name")
-      return getLocale() === "en" ? label.toLowerCase() : label
-    }
-  }
 }
 
 function interruptTimingText(time: number, description?: SkillInterruptDescription) {

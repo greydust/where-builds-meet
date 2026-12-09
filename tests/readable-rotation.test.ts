@@ -1,8 +1,18 @@
-import { describe, expect, it } from "vitest"
+// @vitest-environment jsdom
+import { readFile } from "node:fs/promises"
+
+import umbraRotation from "@gamedata/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
+import jadeRotation from "@gamedata/rotation/silkbind-jade/jade-grounded.json"
+import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import { defaultSkillMaps } from "@/application/gameData/skills"
-import type { TimelineRow } from "@/calculations/rotationTimeline"
+import { buildPresetRotationBundle } from "@/application/graduation"
+import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
+import type { RotationRecord, TimelineRow } from "@/calculations/rotationTimeline"
+import { initializeI18n } from "@/i18n"
 import { readableRotationText } from "@/readableRotation"
+
+import { dpsSnapshotEnvironment } from "./helpers/dps-snapshot-fixtures"
 
 // Ported from script/probe/check-readable-rotation.mjs.
 function skillRow(
@@ -66,6 +76,60 @@ describe("readableRotationText", () => {
     expect(readableRotationText(timeline, { rowId: "rotation-1" }, 1)).toBe(
       "One (-1s) > Two (start) > Three (break) > Four",
     )
+  })
+
+  beforeAll(async () => {
+    vi.stubGlobal("fetch", async (url: string) => ({
+      ok: true,
+      json: async () => JSON.parse(await readFile(`public/locales/${url.split("/").at(-1)}`, "utf8")),
+    }))
+    try {
+      await initializeI18n()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("shows hit counts and named timings in the Umbra preset", () => {
+    const bundle = buildPresetRotationBundle(
+      {
+        ...dpsSnapshotEnvironment,
+        pathId: "bellstrikeUmbra",
+        breakthrough: "19",
+        martialArts: ["strategicSword", "heavenquakerSpear"],
+        rotation: umbraRotation as RotationRecord,
+        skillOverrides: {},
+        previewId: null,
+      },
+      "umbra-fully-relayed",
+    )!
+    const result = calculateRotationBaseline(bundle)
+    const readable = readableRotationText(result.timeline, bundle.startAnchor, result.anchorTime)
+    expect(readable).toMatch(/^Poet \(Drink, -2s\) > Deflect \(-2s\) > Flute \(Startup, -1\.5s\)/)
+    expect(readable).toContain("Sword Charged (4 hits, start at hit 1)")
+    expect(readable).toContain("Spear Q (5 hits)")
+    expect(readable).toContain("Special (Crisscross), Crisscross - Inner Balance Strike III (1 hit)")
+    expect(readable).toContain("Charged (Crisscross), Crisscross - Second Track Slash (1 hit)")
+    expect(readable).not.toContain("interrupt at 0.224s")
+  })
+
+  it("distinguishes two hits from the 35-blossom timing in the Jade preset", () => {
+    const bundle = buildPresetRotationBundle(
+      {
+        ...dpsSnapshotEnvironment,
+        pathId: "silkbindJade",
+        breakthrough: "19",
+        martialArts: ["vernalUmbrella", "inkwellFan"],
+        rotation: jadeRotation as RotationRecord,
+        skillOverrides: {},
+        previewId: null,
+      },
+      "jade-fully-relayed-max",
+    )!
+    const result = calculateRotationBaseline(bundle)
+    const readable = readableRotationText(result.timeline, bundle.startAnchor, result.anchorTime)
+    expect(readable).toContain("Colorful Phoenix (2 hits)")
+    expect(readable).toContain("Colorful Phoenix (35 Blossoms)")
   })
 
   it("collapses consecutive identical skills without merging later occurrences", () => {

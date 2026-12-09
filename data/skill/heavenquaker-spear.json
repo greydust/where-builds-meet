@@ -2,6 +2,7 @@
   "SoberSorrow": {
     "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow",
+    "shortName": "Spear Q",
     "castTime": 1.996,
     "editableCastTime": true,
     "action": [

@@ -870,8 +870,8 @@
     "ignorePing": true
   },
   "DragonHeadTide": {
-    "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 2300064, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": { "sourceSkillId": 2300064, "priority": 2, "windows": [{ "from": 0.015, "priority": 999 }] },
     "name": "Dragon Head - Tide",
     "castTime": 5.8,
     "cooldown": 120,

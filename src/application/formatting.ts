@@ -1,6 +1,6 @@
 import type { SkillRecord } from "@/calculations/rotationTimeline"
 import { dataText, gameText, getLocale, t } from "@/i18n"
-import { migrateSkillTiming, skillCastDefinitions } from "@/skillInterrupts"
+import { migrateSkillTiming, skillCastDefinitions, type SkillInterruptDescription } from "@/skillInterrupts"
 import type { EditorCategory } from "@/skillOverrides"
 import type { WeaponId } from "@/types"
 
@@ -12,6 +12,7 @@ import {
   skillCategoryByWeapon,
   skillDataNamespaceById,
 } from "./gameData/skills"
+import { rotationSkillAliasName } from "./rotationSkillAliases"
 
 export function skillCategoryLabel(category: EditorCategory) {
   switch (category) {
@@ -143,6 +144,37 @@ export function skillDisplayName(skill: SkillRecord | undefined, fallback = "", 
   const name = skillFieldText(skillId, skill, "name")
   const shortName = skillFieldText(skillId, skill, "shortName")
   return shortName && shortName !== name ? `${name} (${shortName})` : name
+}
+
+export function interruptDescriptionText(description: SkillInterruptDescription) {
+  switch (description.kind) {
+    case "hit":
+      return t("ui.app.interruptHit", { count: description.count })
+    case "blossoms":
+      return `${description.count} ${t("system.resource.blossoms")}`
+    case "throws":
+      return t("ui.app.interruptThrows", { count: description.count })
+    case "skillShortName": {
+      const skill = allSkillDefinitions[description.skillId]
+      return (
+        skillFieldText(description.skillId, skill, "shortName") || skillFieldText(description.skillId, skill, "name")
+      )
+    }
+    case "alias":
+      return rotationSkillAliasName(description.skillId)
+    case "startup":
+      return t("ui.app.interruptStartup")
+    case "recovery":
+      return t("ui.app.interruptRecovery")
+    case "interrupt":
+      return t("ui.app.interruptTiming")
+    case "summon":
+      return t("ui.app.interruptSummon")
+    case "dodge": {
+      const label = skillFieldText("Dodge", allSkillDefinitions.Dodge, "name")
+      return getLocale() === "en" ? label.toLowerCase() : label
+    }
+  }
 }
 
 export function formatResourceRange(value: number, range: { minimum: number; maximum: number } | undefined) {

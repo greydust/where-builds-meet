@@ -184,8 +184,9 @@ export function useRotationTimelineDisplay({
     [displayEntriesForExpansion, editingRotationId, expandedSkillRows],
   )
   const readableRotation = useMemo(
-    () => (readableDialogOpen ? readableRotationText(timeline, startAnchor, anchorTime) : ""),
-    [anchorTime, readableDialogOpen, startAnchor, timeline],
+    () =>
+      readableDialogOpen ? readableRotationText(timeline, startAnchor, anchorTime, calculationDefinitions.skills) : "",
+    [anchorTime, calculationDefinitions.skills, readableDialogOpen, startAnchor, timeline],
   )
   return {
     timeline,

@@ -137,7 +137,12 @@ export type SkillRecord = {
   castTime?: number | SwitchValue
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
   defaultInterruptTime?: number | SwitchValue
-  interruptPriority?: { sourceSkillId: number; priority: number }
+  interruptPriority?: {
+    sourceSkillId: number
+    priority: number
+    /** Outgoing cast priority on [from, until) in unscaled action seconds. */
+    windows?: { from: number; until?: number; priority: number }[]
+  }
   /** This skill can be used only when the previous interrupt point explicitly admits it. */
   requiresInterrupt?: boolean
   /** Previous ID for a full miss with damage actions removed from its legacy action layout. */

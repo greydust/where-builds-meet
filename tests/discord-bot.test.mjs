@@ -655,7 +655,9 @@ it("answers per-slot gear questions from weapon pairs in the tracked catalog", a
 
 it("replays open-ended recommendations and partially answerable build questions from tracked evidence", async () => {
   const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim()
-  const repository = await openSnapshot(git("rev-parse", "--absolute-git-dir"), git("rev-parse", "HEAD"))
+  const commit = git("rev-parse", "HEAD")
+  const repository = await openSnapshot(git("rev-parse", "--absolute-git-dir"), commit)
+  const umbraRotation = JSON.parse(git("show", `${commit}:data/rotation/bellstrike-umbra/dummy-1-min-38-bb.json`))
   const answer = question =>
     answerQuestion(question, {
       repository,
@@ -682,7 +684,10 @@ it("replays open-ended recommendations and partially answerable build questions 
   expect(pvp).toContain("PvP or GvG ranking needs results for that mode")
   expect(pvp).not.toContain("DPS")
   expect(compound).toMatch(/37 BB DH.*\n- Highest saved of 4: \*\*Full Max Mystic Build\*\*/)
-  expect(compound).toMatch(/39 BB.*\n- Highest saved of 4: \*\*Full Max Build\*\*/)
+  const compoundLines = compound.split("\n")
+  const umbraLine = compoundLines.findIndex(line => line.includes(umbraRotation.name))
+  expect(umbraLine).toBeGreaterThanOrEqual(0)
+  expect(compoundLines[umbraLine + 1]).toContain("- Highest saved of 4: **Full Max Build**")
   expect(compound).toContain("PvP or GvG ranking needs results for that mode")
   expect(compound).toContain("2 rolls (3.384% on disc, 3.384% on pendant) · 6.768% in recorded rolls")
   expect(compound).toContain("applies to skills tagged MartialArts")

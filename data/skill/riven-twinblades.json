@@ -46,7 +46,7 @@
     "weapon": "DualBlades"
   },
   "Reveldrift": {
-    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20503101, "priority": 2, "windows": [{ "from": 0.466, "priority": 1000 }] },
     "name": "Reveldrift",
     "shortName": "TB Q",
     "castTime": 1.1,
@@ -90,7 +90,8 @@
     "cooldownUses": 2
   },
   "Realmplay": {
-    "interruptPriority": { "sourceSkillId": 20503102, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": { "sourceSkillId": 20503102, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "requiresInterrupt": true,
     "name": "Realmplay",
     "castTime": 0.466,
@@ -110,7 +111,12 @@
     "weapon": "DualBlades"
   },
   "HeroesBloodInebriate": {
-    "interruptPriority": { "sourceSkillId": 20503106, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPriority": {
+      "sourceSkillId": 20503106,
+      "priority": 2,
+      "windows": [{ "from": 0.7727272727272726, "until": 2.909090909090909, "priority": 1000 }]
+    },
     "name": "Hero's Blood - Inebriate",
     "shortName": "TB Deepdaze Special",
     "castTime": 2.949090909090909,

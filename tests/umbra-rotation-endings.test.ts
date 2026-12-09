@@ -5,19 +5,25 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
+async function calculateUmbraPreset(rotationId: string, breakthrough?: string) {
+  const entry = (await loadDpsSnapshotFixtures(breakthrough)).find(
+    entry => entry.id === `bellstrikeUmbra/${rotationId}`,
+  )!
+  const bundle = buildPresetRotationBundle(
+    { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },
+    entry.fixture.build,
+  )!
+  return calculateRotationBaseline(bundle)
+}
+
 describe("Umbra preset endings", () => {
   it.each([
     ["dummy-1-min-37-bb-dh", 37, "CrisscrossSecondTrackSlash1", 1, "Deflect"],
-    ["dummy-1-min-38-bb", 39, "InnerTrackSlash", 5, undefined],
+    ["dummy-1-min-38-bb", 40, "InnerBalanceStrikeIII1", 3, undefined],
   ] as const)(
     "continues %s through its final in-battle hits",
     async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
-      const entry = (await loadDpsSnapshotFixtures()).find(entry => entry.id === `bellstrikeUmbra/${rotationId}`)!
-      const bundle = buildPresetRotationBundle(
-        { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },
-        entry.fixture.build,
-      )!
-      const result = calculateRotationBaseline(bundle)
+      const result = await calculateUmbraPreset(rotationId)
       const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
       const tail = casts.slice(-4)
       for (let i = 1; i < tail.length; i++) {
@@ -39,13 +45,50 @@ describe("Umbra preset endings", () => {
       expect(result.timeline.filter(row => row.step.skill === "BloodBurstDamage")).toHaveLength(burstCount)
     },
   )
+  it("starts every Sword Special in the 40 BB rotation with at least 50 Endurance without Endurance food", async () => {
+    const { timeline } = await calculateUmbraPreset("dummy-1-min-38-bb")
+    const swordSpecials = timeline.filter(row => row.kind === "rotation" && row.step.skill === "InnerBalanceStrikeIII1")
+    expect(swordSpecials.length).toBeGreaterThan(0)
+    expect(Math.min(...swordSpecials.map(row => row.resources.Endurance))).toBeGreaterThanOrEqual(50)
+    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    const ghostly = casts.findIndex(row => row.step.skill === "GhostlyStepsUmbra")
+    expect(casts[ghostly - 1]?.step.skill).toBe("InnerTrackSlash")
+    expect(casts[ghostly - 1]?.effectiveCastTime).toBeCloseTo(2.7484, 8)
+  })
+
+  it("lands 38 bursts at 25 ms with two Flutes and a full Exhausted Dragon Head", async () => {
+    const result = await calculateUmbraPreset("dummy-1-min-38-bb-dh-25ms", "19")
+    const battleEnd = result.anchorTime + result.duration
+    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
+    expect(flutes).toHaveLength(2)
+    for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
+
+    const dragon = casts.find(row => row.step.skill === "DragonHeadTide")!
+    const hit = dragon.actions.findIndex(action => action.type === "damage")
+    expect(dragon.effectiveCastTime).toBeCloseTo(5.8, 8)
+    expect(dragon.actionStates[hit].debuffs.has("Exhausted")).toBe(true)
+    expect(result.duration).toBe(60)
+    expect(
+      result.timeline.filter(row => row.step.skill === "BloodBurstDamage" && row.startTime < battleEnd),
+    ).toHaveLength(38)
+
+    expect(casts.filter(cast => cast.skipped)).toHaveLength(0)
+    const specials = casts.filter(cast => cast.step.skill === "InnerBalanceStrikeIII1")
+    expect(Math.min(...specials.map(cast => cast.resources.Endurance))).toBeGreaterThanOrEqual(50)
+    for (const cast of casts) {
+      const enduranceCost = cast.actions.reduce((cost, action, index) => {
+        if (action.type !== "consumeResource" || action.value !== "Endurance" || typeof action.amount !== "number")
+          return cost
+        if (action.creditResourceSpend === false || cast.actionStates[index]?.combatOrder === undefined) return cost
+        return cost + action.amount
+      }, 0)
+      expect(cast.baseResourceConsumption?.Endurance ?? 0).toBeCloseTo(enduranceCost, 6)
+    }
+  })
+
   it("keeps Dragon Head exhausted, DOTs connected, and the final charge inside battle", async () => {
-    const entry = (await loadDpsSnapshotFixtures()).find(entry => entry.id === "bellstrikeUmbra/dummy-1-min-37-bb-dh")!
-    const bundle = buildPresetRotationBundle(
-      { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },
-      entry.fixture.build,
-    )!
-    const result = calculateRotationBaseline(bundle)
+    const result = await calculateUmbraPreset("dummy-1-min-37-bb-dh")
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const dragon = casts.find(row => row.step.skill === "DragonHeadTide")!
     const hitIndex = dragon.actions.findIndex(action => action.type === "damage")

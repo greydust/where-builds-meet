@@ -1,7 +1,7 @@
 import { IconChevronDown, IconChevronUp, IconX } from "@tabler/icons-react"
 import { useEffect, useMemo, useState } from "react"
 
-import { skillCategoryLabel, skillDisplayName } from "@/application/formatting"
+import { skillCategoryLabel, skillDisplayName, skillFieldText } from "@/application/formatting"
 import { currentCombatDefinitions, type CombatDefinitions } from "@/application/gameData/previews"
 import { defaultEditorMaps, editorSkillIds, skillCategoryByWeapon } from "@/application/gameData/skills"
 import { hasSkillOverrides } from "@/application/persistence/skillOverrides"
@@ -1511,7 +1511,11 @@ export function SkillEditorTab({
                   <label className="editor-field">
                     <span>{t("ui.app.shortName")}</span>
                     <input
-                      value={gameText(draft.shortName)}
+                      value={
+                        draft.shortName === draftSkill?.shortName
+                          ? skillFieldText(selectedSkill, draftSkill, "shortName")
+                          : draft.shortName
+                      }
                       onChange={event => setDraft({ ...draft, shortName: event.target.value })}
                     />
                   </label>
