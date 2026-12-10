@@ -99,8 +99,10 @@ export type AttunementStats = {
 export const ENEMY_DEFENSE = 405
 
 export type DamageAction = {
-  /** Additive Max-HP recovery. Only the ordinary attack terms roll/scale with healing bonuses. */
+  /** Fixed recovery proportional to Max HP. */
   maxHPRatio?: unknown
+  /** Fixed recovery in HP. Only the attack-based terms roll or scale with healing bonuses. */
+  flatHealing?: unknown
   type?: unknown
   phyCoef?: unknown
   attrCoef?: unknown

@@ -39,44 +39,37 @@
     "action": [
       {
         "type": "damage",
-        "phyCoef": 0.25682832,
-        "phyBonus": 71.232,
-        "attrBonus": 38.808,
+        "phyCoef": 0.2569365,
+        "phyBonus": 71.25,
+        "attrBonus": 38.7,
         "time": 0.45,
-        "attrCoef": 0.25682832
+        "attrCoef": 0.2569365
       },
       {
         "type": "damage",
-        "phyCoef": 0.25682832,
-        "phyBonus": 71.232,
-        "attrBonus": 38.808,
+        "phyCoef": 0.2569365,
+        "phyBonus": 71.25,
+        "attrBonus": 38.7,
         "time": 0.6,
-        "attrCoef": 0.25682832
+        "attrCoef": 0.2569365
       },
       {
         "type": "damage",
-        "phyCoef": 0.25682832,
-        "phyBonus": 71.232,
-        "attrBonus": 38.808,
+        "phyCoef": 0.2569365,
+        "phyBonus": 71.25,
+        "attrBonus": 38.7,
         "time": 0.683,
-        "attrCoef": 0.25682832
+        "attrCoef": 0.2569365
       },
       {
         "type": "damage",
-        "phyCoef": 0.25682832,
-        "phyBonus": 71.232,
-        "attrBonus": 38.808,
+        "phyCoef": 0.2569365,
+        "phyBonus": 71.25,
+        "attrBonus": 38.7,
         "time": 0.833,
-        "attrCoef": 0.25682832
+        "attrCoef": 0.2569365
       },
-      {
-        "type": "damage",
-        "phyCoef": 0.68487552,
-        "phyBonus": 189.952,
-        "attrBonus": 103.488,
-        "time": 1.2,
-        "attrCoef": 0.68487552
-      },
+      { "type": "damage", "phyCoef": 0.685164, "phyBonus": 190, "attrBonus": 103.2, "time": 1.2, "attrCoef": 0.685164 },
       { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 1.2 },
       {
         "type": "addResource",

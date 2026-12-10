@@ -95,15 +95,16 @@ function calculateHealingBreakdownInternal(
   random?: () => number,
 ): HealingBreakdown {
   const { stats, derivedStats, averagePhysicalAttack, averageSilkbindAttack } = resolveHealingAttackState(context)
-  const percentageHealing = Math.max(0, stats.maxHp * numberValue(action.maxHPRatio))
+  const fixedHealing =
+    Math.max(0, stats.maxHp * numberValue(action.maxHPRatio)) + Math.max(0, numberValue(action.flatHealing))
   const hasAttackHealing = [action.phyCoef, action.silkbindCoef, action.phyBonus, action.attrBonus].some(
     value => numberValue(value) !== 0,
   )
-  if (typeof action.maxHPRatio === "number" && !hasAttackHealing) {
+  if (!hasAttackHealing && (typeof action.maxHPRatio === "number" || typeof action.flatHealing === "number")) {
     return {
-      physical: percentageHealing,
+      physical: fixedHealing,
       silkbind: 0,
-      total: percentageHealing,
+      total: fixedHealing,
       normalRate: 1,
       criticalRate: 0,
       ...(random ? { outcome: "normal" as const } : {}),
@@ -158,9 +159,9 @@ function calculateHealingBreakdownInternal(
   const finalMultiplier = criticalMultiplier * generalMultiplier * (1 + healingReceivedBonus)
 
   return {
-    physical: Math.max(0, physical * finalMultiplier) + percentageHealing,
+    physical: Math.max(0, physical * finalMultiplier) + fixedHealing,
     silkbind: Math.max(0, silkbind * finalMultiplier),
-    total: Math.max(0, (physical + silkbind) * finalMultiplier) + percentageHealing,
+    total: Math.max(0, (physical + silkbind) * finalMultiplier) + fixedHealing,
     normalRate: 1 - criticalRate,
     criticalRate,
     ...(random ? { outcome } : {}),

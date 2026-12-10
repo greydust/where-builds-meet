@@ -679,6 +679,10 @@ Silkbind Healing =
 
 Healing uses `phyCoef` for Physical and `silkbindCoef` for Silkbind, with omitted coefficients treated as zero. It does not use `attrCoef` or other attribute attacks. Each attack range supplies its mean before any sampled fluctuation.
 
+Fixed healing adds `flatHealing` HP and `maxHPRatio × Max HP` after the
+attack-based healing calculation. Fixed-only actions use one deterministic
+Normal outcome. Use Medicine uses these two fields for its self heal.
+
 Calculation-time Physical and Silkbind Attack Bonus effects multiply their
 respective average attack before the coefficient. Matching healing attunements
 contribute General Healing Bonus: Martial Art Skill requires the owning martial

@@ -1985,13 +1985,15 @@ export function RotationEditorTab({
     return [
       ...rotationSkillGroups.map(group => ({
         label: skillCategoryLabel(group.category),
-        options: group.skillIds.flatMap(id => [
-          { value: id, label: skillDisplayName(calculationDefinitions.skills[id], id) },
-          ...(skillAliases.bySkill.get(id) ?? []).map(alias => ({
+        options: group.skillIds.flatMap(id => {
+          if (rotationActionOptionIds.includes(id)) return []
+          const option = { value: id, label: skillDisplayName(calculationDefinitions.skills[id], id) }
+          const aliases = (skillAliases.bySkill.get(id) ?? []).map(alias => ({
             value: rotationSkillAliasValue(alias.id),
             label: rotationSkillAliasLabel(alias.id),
-          })),
-        ]),
+          }))
+          return [option].concat(aliases)
+        }),
       })),
       {
         label: t("ui.app.events"),
@@ -1999,7 +2001,12 @@ export function RotationEditorTab({
       },
       {
         label: t("ui.app.action"),
-        options: rotationActionOptionIds.map(id => ({ value: id, label: rotationEventDisplayName(id.slice(8)) })),
+        options: rotationActionOptionIds.map(id => ({
+          value: id,
+          label: id.startsWith("__event:")
+            ? rotationEventDisplayName(id.slice(8))
+            : skillDisplayName(calculationDefinitions.skills[id], id),
+        })),
       },
     ]
   }, [rotationSkillGroups, calculationDefinitions.skills, skillAliases, exportLocale])

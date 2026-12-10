@@ -27,6 +27,11 @@ Grey cumulative progression at the same level, then the stored Normal
 progression when Grey is absent. Level 25 has a complete Normal talent row;
 no lower-level talent fallback is used.
 
+The December 11 Global Lite export `a88da978` confirms the calculator's
+Solo 24–25 player bonuses, cumulative Arsenal totals, and Enhancement
+100 and 105 totals. Its Global Inner Way T2 curves corroborate the
+high-level values checked against the matching in-game Inner Way IDs.
+
 Enemy Physical Defense follows the user-confirmed progression supplied on
 9 November 2026: Solo 18–19 use 500, 20–21 use 558, 22–23 use 619, and
 25 uses 687. Solo 24 retains the provisional 500-defense Dummy until its
