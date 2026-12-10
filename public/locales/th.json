@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "ขว้าง {count} ครั้ง",
   "ui.app.interruptTiming": "เวลาขัดจังหวะ",
   "ui.app.interval": "ช่วงเวลา",
+  "ui.app.invalidCombo": "ใช้คอมโบไม่ได้ · ตรวจสอบเงื่อนไขและจังหวะ",
   "ui.app.invalidInterrupt": "ลำดับสกิลไม่ถูกต้อง · ไม่มีสกิลถัดไปที่ขัดจังหวะได้ในเวลาที่เลือก",
   "ui.app.judgementResistance": "ความต้านทานการตัดสิน:",
   "ui.app.language": "ภาษา",

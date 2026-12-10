@@ -195,6 +195,27 @@ describe("Draught timing", () => {
     expect(rows.at(-1)!.buffs.has("InebriateDeepdaze")).toBe(false)
   })
 
+  it.each([false, true])("checks the Quick Whaledraft prerequisite with Inebriate=%s", inebriate => {
+    const skill = castStep("Whaledraft")
+    const peakfall = castStep("PeakfallSelect")
+    const simulate = (steps: TimelineBuildInput["rotation"]["steps"]) =>
+      buildRotationTimeline({
+        ...input([...steps, skill, delayStep(0.2)], 100),
+        collectInterruptTimes: true,
+        initialBuffs: [{ name: "Carouse", stack: 1 }, ...(inebriate ? [{ name: "Inebriate", stack: 1 }] : [])],
+      })
+
+    const afterPeakfall = simulate([peakfall])
+    expect(afterPeakfall.find(row => row.step.skill === "Whaledraft")?.invalidCombo).toBe(true)
+    expect(afterPeakfall.at(-1)?.resources.Binge).toBe(100)
+    expect(afterPeakfall.some(row => row.step.skill === "FalconsPursuit")).toBe(false)
+
+    const afterCastlink = simulate([peakfall, castStep("CastlinkSelect")])
+    expect(afterCastlink.find(row => row.step.skill === "Whaledraft")?.invalidCombo).toBeUndefined()
+    expect(afterCastlink.at(-1)?.resources.Binge).toBe(150)
+    expect(afterCastlink.some(row => row.step.skill === "FalconsPursuit")).toBe(true)
+  })
+
   it("uses the selected Q2 recovery and retains both hits", () => {
     const rows = buildRotationTimeline(input([castStep("Castlink")], 0))
     const cast = rows.find(row => row.step.type === "skill" && row.step.skill === "Castlink")!

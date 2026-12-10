@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "Бросков: {count}",
   "ui.app.interruptTiming": "Момент прерывания",
   "ui.app.interval": "Интервал",
+  "ui.app.invalidCombo": "Комбо недоступно · Проверьте условие и момент применения",
   "ui.app.invalidInterrupt": "Недопустимая ротация · В выбранный момент нет навыка, который может прервать текущий",
   "ui.app.judgementResistance": "Сопротивление суждению:",
   "ui.app.language": "Язык",

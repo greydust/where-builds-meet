@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "{count} lanzamientos",
   "ui.app.interruptTiming": "Momento de interrupción",
   "ui.app.interval": "Intervalo",
+  "ui.app.invalidCombo": "Combo no disponible · Revisa el requisito y el momento de activación",
   "ui.app.invalidInterrupt": "Rotación no válida · No hay una habilidad válida para interrumpir la actual en el momento elegido",
   "ui.app.judgementResistance": "Resistencia a evaluaciones de impacto:",
   "ui.app.language": "Idioma",

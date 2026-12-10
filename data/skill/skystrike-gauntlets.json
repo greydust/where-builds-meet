@@ -13,8 +13,7 @@
         "attrCoef": 0.91934,
         "attrBonus": 139,
         "damageScale": 1.4
-      },
-      { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 0.332085768 }
+      }
     ],
     "tags": [
       "DirectDamage",
@@ -158,8 +157,7 @@
         "attrCoef": 0.78782,
         "attrBonus": 119,
         "damageScale": 1.4
-      },
-      { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 0.5676215611111111 }
+      }
     ],
     "tags": [
       "DirectDamage",
@@ -277,7 +275,12 @@
     "weapon": "Gauntlet",
     "tags": ["MartialArts", "SkystrikeGauntlets", "Gauntlet", "Heavy", "Whaledraft", "BamboocutDraught"],
     "action": [
-      { "type": "trigger", "value": "FalconsPursuit", "time": 0.3 },
+      {
+        "type": "trigger",
+        "value": "FalconsPursuit",
+        "time": 0.3,
+        "requirement": [{ "target": "self", "value": "DraughtDrinkMarks" }]
+      },
       {
         "type": "addResource",
         "value": "Binge",

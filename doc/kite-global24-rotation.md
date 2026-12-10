@@ -34,19 +34,18 @@ The new finishing sequence after the third End is shared by both presets:
 4. All Under Justice, A5, A6 cancel.
 5. Sky Grasped, End [4 HW].
 
-Regular Kite moves its third Heavenwill Declared immediately after the second
-Soaring Spin, before Leaping Toad, making its next cast available during the
-finish. The late Bursting Nine is replaced by resource generators. BP shortens
+Regular Kite uses its third Heavenwill Declared after Leaping Toad and Deflect.
+Ghostly Step cancels A6 before the rope-dart casts, keeping the third Celestial
+Mandate within Declared's window while leaving the next Declared available
+during the finish. The late Bursting Nine is replaced by resource generators. BP shortens
 the Soaring Spin at the final Qi break from two stages to one, advancing its
 third End while retaining five Disintegration stacks and Exhausted. Its former
 final Soaring Spin is removed. Existing Qi event attachments are preserved.
 
-Celestial Mandate's two-second cooldown does not make it independently
-repeatable in game. Every Mandate in these presets consumes a preceding Declared
-continuation; no extra standalone Mandates are used. Preset readiness tests
-check that pairing and the resolved A5/A6 entry stages, because the shared
-calculator currently allows explicit Mandate rows without enforcing this
-prerequisite. This change does not alter that general calculator behavior.
+Celestial Mandate requires a preceding Declared continuation in addition to
+its two-second cooldown. The rotation editor validates that continuation within the
+four-second readiness window. Preset readiness tests check the pairing and
+the resolved A5/A6 entry stages.
 
 ## Accepted results and limits
 

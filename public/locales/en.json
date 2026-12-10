@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "{count} throws",
   "ui.app.interruptTiming": "Interrupt timing",
   "ui.app.interval": "Interval",
+  "ui.app.invalidCombo": "Combo unavailable · Check the prerequisite and timing",
   "ui.app.invalidInterrupt": "Invalid rotation · No valid follow-up at the selected interrupt timing",
   "ui.app.judgementResistance": "Judgement Resistance:",
   "ui.app.language": "Language",

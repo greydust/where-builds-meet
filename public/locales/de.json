@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "{count} Würfe",
   "ui.app.interruptTiming": "Abbruchzeitpunkt",
   "ui.app.interval": "Intervall",
+  "ui.app.invalidCombo": "Kombo nicht verfügbar · Prüfe die Voraussetzung und das Timing",
   "ui.app.invalidInterrupt": "Ungültige Rotation · Keine geeignete Folgefertigkeit zum gewählten Abbruchzeitpunkt",
   "ui.app.judgementResistance": "Urteilsresistenz:",
   "ui.app.language": "Sprache",

@@ -71,6 +71,46 @@ async function openRotationEditor() {
   assert(container.querySelector(".rotation-editor-panel") !== null, "the rotation editor did not finish loading")
 }
 
+it("flags saved out-of-order combo stages and disables them in the skill picker", async () => {
+  localStorage.setItem("wwm-path-session-v1", "bamboocutWind")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ bamboocutWind: "combo-eligibility" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "combo-eligibility",
+        martialArts: ["infernalTwinblades", "mortalRopeDart"],
+        rotation: {
+          name: "Combo eligibility",
+          ping: 0,
+          steps: [
+            { type: "skill", skill: "InfernalLight2" },
+            { type: "skill", skill: "InfernalLight1" },
+            { type: "skill", skill: "InfernalLight2" },
+          ],
+        },
+      },
+    ]),
+  )
+  dpsResolves("editorTimeline", async request => ({
+    ...calculateEditorTimeline(request.build().timeline),
+    fingerprint: "combo-eligibility",
+  }))
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+
+  const picker = (index: number) =>
+    container.querySelector<HTMLButtonElement>(`button.rotation-skill-select[data-rotation-step-index="${index}"]`)!
+  expect(container.textContent).toContain("Combo unavailable")
+  const warningId = picker(0).getAttribute("aria-describedby")
+  expect(document.getElementById(warningId ?? "")?.textContent).toContain("Combo unavailable")
+  expect(picker(2).hasAttribute("aria-describedby")).toBe(false)
+  await act(async () => picker(0).click())
+  const option = document.body.querySelector<HTMLButtonElement>('[role="option"][data-value="InfernalLight2"]')
+  expect(option?.disabled).toBe(true)
+})
+
 it("shows separate cast times for a saved Crisscross chain and exposes Sweep All timings", async () => {
   localStorage.setItem("wwm-dev-mode-v1", "true")
   localStorage.setItem("wwm-path-session-v1", "bellstrikeUmbra")

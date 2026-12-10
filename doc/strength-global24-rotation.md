@@ -90,9 +90,9 @@ raises DPS from 84,261.44610330438 to 86,641.71613698362. The added VC's direct
 hit lands at 59.15237352062631 seconds. At 60 ms it contributes no damage within
 the fixed minute. Pure Infinite Vitality is unchanged.
 
-The subsequent Pure spacing search treats Tab's VC enable as a roughly
-five-second window, not an adjacency requirement. Intervening Fleeting Trace
-and Stab casts are therefore allowed. Local moves, intact filler and summon/Tab
+The subsequent Pure spacing search used an estimated five-second Tab window.
+The native readiness buff lasts three seconds from application. Fleeting Trace
+and Stab can intervene within that window. Local moves, intact filler and summon/Tab
 blocks, LC/VC insertions, and cooldown-aligned waits did not establish a damage
 gain with both a fourteenth buffed LC and a twenty-fourth damaging VC. The
 installed Solo 19 baseline retains thirteen buffed LCs out of sixteen and

@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "投擲{count}回",
   "ui.app.interruptTiming": "中断タイミング",
   "ui.app.interval": "間隔",
+  "ui.app.invalidCombo": "コンボをつなげられません · 発動条件とタイミングを確認してください",
   "ui.app.invalidInterrupt": "スキル回しが無効です · 選択したタイミングで中断できる後続スキルがありません",
   "ui.app.judgementResistance": "判定耐性:",
   "ui.app.language": "言語",

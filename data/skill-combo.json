@@ -1,0 +1,436 @@
+{
+  "groups": {
+    "infernalLight": {
+      "skills": ["InfernalLight2", "InfernalLight3", "InfernalLight4"],
+      "consecutive": true,
+      "preserveThrough": { "Dodge": 3, "PerfectDodge": 3 }
+    },
+    "infernalFlamelash": {
+      "skills": [
+        "InfernalFlamelashLight2",
+        "InfernalFlamelashLight3",
+        "InfernalFlamelashLight4",
+        "InfernalFlamelashLight5"
+      ],
+      "consecutive": true,
+      "preserveThrough": { "Dodge": 3, "PerfectDodge": 3 }
+    },
+    "enhancedAddledMind": { "skills": [] },
+    "snowbreakSpring": { "cooldown": 2, "skills": ["SnowpartingHeavyVC"] },
+    "bolt": { "skills": ["BoltRedVC", "BoltBlueVC"] },
+    "boltBlueLight": { "skills": ["BoltBlueLight2", "BoltBlueLight3", "BoltBlueLight4"], "consecutive": true },
+    "boltBlueHeavy": { "skills": ["BoltBlueHeavy2", "BoltBlueHeavy3"], "consecutive": true },
+    "stonebreaker": { "skills": ["StonebreakerCleaveFull"] },
+    "colorfulPhoenix": { "skills": ["ColorfulPhoenix"], "consecutive": true },
+    "endlessCloud": { "skills": ["EndlessCloud"] },
+    "emeraldDewtouch": { "skills": ["EmeraldDewtouch2", "EmeraldDewtouch3"], "consecutive": true },
+    "rhythmOfAccord": { "skills": ["RhythmOfAccord"] },
+    "cranesCry": { "skills": ["CranesCry"] },
+    "endOfGale": { "skills": ["EndOfGale"] },
+    "celestialMandate": { "skills": ["CelestialMandate"] },
+    "wickedDefiance": { "skills": ["WickedDefiance"], "consecutive": true },
+    "heavenwillLight": {
+      "skills": [
+        "RighteousReign2ndHit",
+        "RighteousReign3rdHit",
+        "RighteousReign4thHit",
+        "RighteousReign5thHit",
+        "RighteousReign6thHit"
+      ],
+      "consecutive": true
+    },
+    "heavenwillHeavy": {
+      "skills": ["VirtuousEnthroned2ndHit", "VirtuousEnthroned3rdHit", "VirtuousEnthroned4thHit"],
+      "consecutive": true
+    },
+    "castlink": { "skills": ["CastlinkSelect"] },
+    "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true }
+  },
+  "grants": {
+    "InfernalLight1": [{ "group": "infernalLight", "from": 0.23, "skills": ["InfernalLight2"], "until": 0.794 }],
+    "InfernalLight2": [{ "group": "infernalLight", "from": 0.23, "skills": ["InfernalLight3"], "until": 0.797 }],
+    "InfernalLight3": [{ "group": "infernalLight", "from": 0.26, "skills": ["InfernalLight4"], "until": 1.059 }],
+    "InfernalFlamelashLight1": [
+      {
+        "group": "infernalFlamelash",
+        "from": 0.18571428571428572,
+        "skills": ["InfernalFlamelashLight2"],
+        "until": 0.5714285714285715
+      }
+    ],
+    "InfernalFlamelashLight2": [
+      { "group": "infernalFlamelash", "from": 0.26, "skills": ["InfernalFlamelashLight3"], "until": 0.75 }
+    ],
+    "InfernalFlamelashLight3": [
+      { "group": "infernalFlamelash", "from": 0.21666666666666667, "skills": ["InfernalFlamelashLight4"], "until": 1 }
+    ],
+    "InfernalFlamelashLight4": [
+      { "group": "infernalFlamelash", "from": 0.26, "skills": ["InfernalFlamelashLight5"], "until": 1.1 }
+    ],
+    "InfernalFlamelashLight5": [
+      {
+        "group": "enhancedAddledMind",
+        "from": 1.39,
+        "duration": 4,
+        "requirement": [{ "target": "self", "value": "Flamelash" }]
+      },
+      {
+        "group": "infernalFlamelash",
+        "from": 1.39,
+        "skills": ["InfernalFlamelashLight3"],
+        "until": 1.75,
+        "requirement": [{ "target": "self", "value": "Flamelash" }]
+      }
+    ],
+    "AddledMind": [
+      {
+        "group": "infernalFlamelash",
+        "from": 0.5,
+        "skills": ["InfernalFlamelashLight3"],
+        "until": 0.803,
+        "priorGroup": "enhancedAddledMind",
+        "requirement": [{ "target": "self", "value": "Flamelash" }]
+      }
+    ],
+    "SnowpartingConversion": [
+      {
+        "group": "snowbreakSpring",
+        "from": 0.36,
+        "duration": 3,
+        "requirement": [{ "target": "self", "value": "FrostCladNightT3" }]
+      }
+    ],
+    "SnowpartingLightCharged": [
+      {
+        "group": "snowbreakSpring",
+        "from": 1.3772727272727272,
+        "opens": 1.6045454545454545,
+        "duration": 3,
+        "requirement": [{ "target": "self", "value": "FrostCladNightT3" }]
+      },
+      {
+        "group": "snowbreakSpring",
+        "from": 1.3772727272727273,
+        "opens": 1.6045454545454545,
+        "duration": 3,
+        "resetsCooldown": true,
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT3" },
+          { "target": "self", "value": "Forgetfulness" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ForgetfulnessCooldown" }] }
+        ]
+      }
+    ],
+    "DeflectSuccess": [
+      {
+        "group": "snowbreakSpring",
+        "from": 0,
+        "duration": 3,
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT0" },
+          { "target": "currentMartialArt", "value": "snowparting" }
+        ]
+      }
+    ],
+    "BoltRedQ": [
+      { "group": "bolt", "from": 0.2, "skills": ["BoltRedVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 0.2,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltRedCharged": [
+      { "group": "bolt", "from": 1, "skills": ["BoltRedVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 1,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltRedTab": [
+      { "group": "bolt", "from": 0.125, "skills": ["BoltRedVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 0.125,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltBlueSpecial": [
+      { "group": "bolt", "from": 0.8571428571428571, "skills": ["BoltBlueVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 0.8571428571428571,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltBlueCharged": [
+      { "group": "bolt", "from": 0.65, "skills": ["BoltBlueVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 0.65,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltBlueTab": [
+      { "group": "bolt", "from": 0.16666666666666666, "skills": ["BoltBlueVC"], "duration": 5 },
+      {
+        "group": "bolt",
+        "from": 0.16666666666666666,
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "ShenDuanQingFengT0" },
+          { "target": "equippedMartialArt", "value": "jueyuXuanfengSpear" },
+          { "target": "equippedMartialArt", "value": "boshanQuyueSpear" }
+        ]
+      }
+    ],
+    "BoltRedVC": [
+      {
+        "group": "bolt",
+        "from": "end",
+        "skills": ["BoltBlueVC"],
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "BoltFengRui" },
+          { "target": "resource", "value": "SpearMomentum", "comparison": ">", "amount": 0 }
+        ]
+      }
+    ],
+    "BoltBlueVC": [
+      {
+        "group": "bolt",
+        "from": "end",
+        "skills": ["BoltRedVC"],
+        "duration": 5,
+        "requirement": [
+          { "target": "self", "value": "BoltFengRui" },
+          { "target": "resource", "value": "SpearMomentum", "comparison": ">", "amount": 0 }
+        ]
+      }
+    ],
+    "Avalanche": [{ "group": "stonebreaker", "from": 2.15, "until": 4.45 }],
+    "StonebreakerCleaveFull": [
+      {
+        "group": "stonebreaker",
+        "from": "end",
+        "duration": 8,
+        "uses": 2,
+        "cooldown": 30,
+        "hit": true,
+        "requirement": [{ "target": "target", "value": "Exhausted" }]
+      }
+    ],
+    "BoltBlueLight1": [
+      {
+        "group": "boltBlueLight",
+        "skills": ["BoltBlueLight2"],
+        "from": 0.038461538461538464,
+        "until": 0.9846153846153846
+      }
+    ],
+    "BoltBlueLight2": [{ "group": "boltBlueLight", "skills": ["BoltBlueLight3"], "from": 0.2, "until": 1.34 }],
+    "BoltBlueLight3": [
+      {
+        "group": "boltBlueLight",
+        "skills": ["BoltBlueLight4"],
+        "from": 0.44347826086956527,
+        "until": 1.1826086956521742
+      }
+    ],
+    "BoltBlueHeavy1": [{ "group": "boltBlueHeavy", "skills": ["BoltBlueHeavy2"], "from": 0.198, "until": 1.82 }],
+    "BoltBlueHeavy2": [
+      { "group": "boltBlueHeavy", "skills": ["BoltBlueHeavy3"], "from": 0.393093028, "until": 1.086258104 }
+    ],
+    "VernalHeavy": [{ "group": "colorfulPhoenix", "from": 0.0984, "until": 0.8024 }],
+    "CloudburstHealing": [{ "group": "endlessCloud", "from": 0.2, "duration": 20 }],
+    "EmeraldDewtouch1": [
+      {
+        "group": "emeraldDewtouch",
+        "from": 0.25846153846153846,
+        "skills": ["EmeraldDewtouch2"],
+        "until": 1.0553846153846154
+      }
+    ],
+    "EmeraldDewtouch2": [
+      {
+        "group": "emeraldDewtouch",
+        "from": 0.2777777777777778,
+        "skills": ["EmeraldDewtouch3"],
+        "until": 1.0516666666666667
+      }
+    ],
+    "RibbonLightCharged": [{ "group": "rhythmOfAccord", "from": 1.866, "opens": 2.033, "duration": 4 }],
+    "RibbonHeavy3": [
+      { "group": "rhythmOfAccord", "from": 0.3333333333333333, "opens": 0.5833333333333334, "duration": 4 }
+    ],
+    "RibbonHeavy3PreVC": [
+      { "group": "rhythmOfAccord", "from": 0.3333333333333333, "opens": 0.5833333333333334, "duration": 4 }
+    ],
+    "CraneWings": [{ "group": "cranesCry", "from": 0.5416666666666666, "duration": 4 }],
+    "BoundlessBloom": [
+      {
+        "group": "endOfGale",
+        "from": 1,
+        "duration": 4,
+        "hit": true,
+        "requirement": [{ "target": "self", "value": "ZephyrWhispersT0" }]
+      }
+    ],
+    "VerdantGust": [
+      {
+        "group": "endOfGale",
+        "from": "end",
+        "duration": 4,
+        "hit": true,
+        "requirement": [{ "target": "self", "value": "ZephyrWhispersT0" }]
+      }
+    ],
+    "HeavenwillDeclared": [{ "group": "celestialMandate", "from": 0.375, "duration": 4 }],
+    "PerfectDodgeSuccess": [
+      {
+        "group": "wickedDefiance",
+        "from": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "heavenwill" }]
+      }
+    ],
+    "RighteousReign1stHit": [
+      { "group": "heavenwillLight", "from": 0.2, "skills": ["RighteousReign2ndHit"], "until": 1.2 }
+    ],
+    "RighteousReign2ndHit": [
+      {
+        "group": "heavenwillLight",
+        "from": 0.1923076923076923,
+        "skills": ["RighteousReign3rdHit"],
+        "until": 1.3076923076923077
+      }
+    ],
+    "RighteousReign3rdHit": [
+      { "group": "heavenwillLight", "from": 0.08333333333333333, "skills": ["RighteousReign4thHit"], "until": 1 }
+    ],
+    "RighteousReign4thHit": [
+      {
+        "group": "heavenwillLight",
+        "from": 0.20666666666666667,
+        "skills": ["RighteousReign5thHit"],
+        "until": 0.9158333333333334
+      }
+    ],
+    "RighteousReign5thHit": [
+      { "group": "heavenwillLight", "from": 0, "skills": ["RighteousReign6thHit"], "until": 1.023076923076923 },
+      {
+        "group": "heavenwillLight",
+        "from": 0,
+        "skills": ["RighteousReign6thHit"],
+        "until": 0.923076923076923,
+        "requirement": [{ "target": "self", "value": "HeavenwillGauntletsA4" }]
+      }
+    ],
+    "RighteousReign6thHit": [
+      { "group": "heavenwillLight", "from": 0.07692307692307693, "skills": ["RighteousReign2ndHit"] }
+    ],
+    "VirtuousEnthroned1stHit": [
+      {
+        "group": "heavenwillHeavy",
+        "from": 0.09090909090909091,
+        "skills": ["VirtuousEnthroned2ndHit"],
+        "until": 0.4627272727272727
+      },
+      { "group": "heavenwillLight", "from": 0.09090909090909091, "skills": ["RighteousReign3rdHit"] }
+    ],
+    "VirtuousEnthroned2ndHit": [
+      {
+        "group": "heavenwillHeavy",
+        "from": 0.08846153846153847,
+        "skills": ["VirtuousEnthroned3rdHit"],
+        "until": 0.5546153846153846
+      },
+      { "group": "heavenwillLight", "from": 0.08846153846153847, "skills": ["RighteousReign3rdHit"] }
+    ],
+    "VirtuousEnthroned3rdHit": [
+      {
+        "group": "heavenwillHeavy",
+        "from": 0.4366666666666667,
+        "skills": ["VirtuousEnthroned4thHit"],
+        "until": 0.9975
+      },
+      { "group": "heavenwillLight", "from": 0.4366666666666667, "skills": ["RighteousReign5thHit"] }
+    ],
+    "VirtuousEnthroned4thHit": [{ "group": "heavenwillLight", "from": 0.105, "skills": ["RighteousReign5thHit"] }],
+    "AllUnderJustice": [{ "group": "heavenwillLight", "from": 0.7545454545454545, "skills": ["RighteousReign5thHit"] }],
+    "CelestialMandate": [
+      {
+        "group": "heavenwillLight",
+        "from": 1.001,
+        "skills": ["RighteousReign5thHit"],
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      }
+    ],
+    "WickedDefiance": [
+      {
+        "group": "heavenwillLight",
+        "from": 0.63,
+        "skills": ["RighteousReign5thHit"],
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      }
+    ],
+    "Peakfall": [{ "group": "castlink", "from": 0.283, "opens": 0.504, "until": 2.546 }],
+    "PeakfallJadeflush": [{ "group": "castlink", "from": 0.283, "opens": 0.504, "duration": 3 }],
+    "Dragonquench1": [{ "group": "dragonquench", "from": 0.222, "skills": ["Dragonquench2"], "until": 0.794 }],
+    "Dragonquench2": [{ "group": "dragonquench", "from": 0.212, "skills": ["Dragonquench3"], "until": 0.895 }],
+    "Dragonquench3": [{ "group": "dragonquench", "from": 0.13, "skills": ["Dragonquench4"], "until": 0.923 }]
+  },
+  "requirements": {
+    "InfernalLight1": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
+    "InfernalLight2": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
+    "InfernalLight3": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
+    "InfernalLight4": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
+    "InfernalFlamelashLight1": [{ "target": "self", "value": "Flamelash" }],
+    "InfernalFlamelashLight2": [{ "target": "self", "value": "Flamelash" }],
+    "InfernalFlamelashLight3": [{ "target": "self", "value": "Flamelash" }],
+    "InfernalFlamelashLight4": [{ "target": "self", "value": "Flamelash" }],
+    "InfernalFlamelashLight5": [{ "target": "self", "value": "Flamelash" }],
+    "SnowpartingHeavyVC": [{ "target": "self", "value": "FrostCladNightT0" }],
+    "MoonShatterSpring": [
+      {
+        "operator": "or",
+        "operand": [
+          { "target": "target", "value": "LingeringBone" },
+          { "target": "target", "value": "Airborne" }
+        ]
+      }
+    ],
+    "Whaledraft": [{ "target": "self", "value": "DraughtDrinkMarks" }],
+    "Dragonquench1": [{ "target": "self", "value": "InebriateDeepdaze" }],
+    "Dragonquench2": [{ "target": "self", "value": "InebriateDeepdaze" }],
+    "Dragonquench3": [{ "target": "self", "value": "InebriateDeepdaze" }],
+    "Dragonquench4": [{ "target": "self", "value": "InebriateDeepdaze" }],
+    "CrisscrossInnerBalanceStrikeIII": [{ "target": "self", "value": "SwordHorizonT0" }],
+    "CrisscrossSecondTrackSlash2": [{ "target": "self", "value": "SwordHorizonT0" }]
+  }
+}

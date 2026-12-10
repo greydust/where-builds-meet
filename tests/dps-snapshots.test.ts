@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url"
 import { assert, describe, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
+import { migrateRotation } from "@/application/rotationCatalog"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 import { loadDpsSnapshotCases, selectDpsSnapshotUpdates } from "./helpers/dps-snapshot-fixtures"
 import { compareDpsSnapshots, dpsSnapshotUlpBudget } from "./helpers/dps-snapshot-guard.mjs"
@@ -46,13 +48,28 @@ describe("dps-snapshots", () => {
         duration: number
       }
     > = {}
+    const ineligibleSteps: string[] = []
     for (const { id, pathId, rotation, fixture } of cases) {
       const bundle = buildPresetRotationBundle(
         { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },
         fixture.build,
       )
       assert(bundle, id + ": failed to build the production calculation bundle.")
-      const { metrics, duration } = calculateRotationBaseline(bundle)
+      const { metrics, duration, timeline } = calculateRotationBaseline(bundle, true)
+      const { steps } = migrateRotation(rotation)
+      const { invalidSteps } = rotationInterrupts(steps, bundle.timeline.skills, bundle.timeline.weapons[0], timeline)
+      for (const row of timeline) {
+        if (row.kind !== "rotation" || row.step.type !== "skill" || row.rotationIndex === undefined) continue
+        const reason = [
+          row.invalidCombo && "combo prerequisite",
+          invalidSteps.delete(row.rotationIndex) && "interrupt",
+          row.skipped && "skipped cast",
+        ].filter(Boolean)
+        if (reason.length)
+          ineligibleSteps.push(`${id} step ${row.rotationIndex + 1} (${row.step.skill}): ${reason.join(", ")}`)
+      }
+      for (const index of invalidSteps)
+        ineligibleSteps.push(`${id} step ${index + 1} (${steps[index].skill}): interrupt`)
       actual[id] = {
         fixture,
         dps: metrics.dps,
@@ -74,6 +91,7 @@ describe("dps-snapshots", () => {
     }
     const invalid = compareDpsSnapshots(actual, actual)
     assert(!invalid.length, invalid.join("\n"))
+    assert(!ineligibleSteps.length, ineligibleSteps.join("\n"))
     if (updateIds.length) {
       const next = { ...snapshot.cases }
       for (const id of updateIds) next[id] = actual[id]

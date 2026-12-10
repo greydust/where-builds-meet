@@ -1,5 +1,19 @@
 # DPS regression snapshots
 
+## Rotation combo and Quick Whaledraft acceptance (December 10, 2026)
+
+The release refresh covers 30 build-and-level cases across three one-minute
+presets. Draught BP restores Castlink before the first Quick Whaledraft of its
+second drink cycle. Kite IV fits Celestial Mandate into Declared's readiness
+window. Might breaks Qi on Stonebreaker Cleave's first contact, enabling the
+Mountain Shaker follow-ups and applying Exhausted before the Quake.
+
+| Preset     | Cases | Example BT19 build   | Previous DPS | Accepted DPS |
+| ---------- | ----: | -------------------- | -----------: | -----------: |
+| Draught BP |    16 | Fully Relayed Min BP |    97,881.98 |    98,171.20 |
+| Kite IV    |    10 | Fully Relayed Min    |    76,765.53 |    76,797.83 |
+| Might      |     4 | Fully Relayed Max    |    97,348.94 |    97,415.38 |
+
 ## Umbra 40 BB and 25 ms Dragon Head acceptance (December 9, 2026)
 
 The user approved eight BT18 and BT19 cases for each preset. The standard
@@ -221,10 +235,12 @@ further Flying/Hybrid optimization requires a new snapshot review. Other paths'
 accepted values are not refreshed by this approval.
 
 `npm run test:dps` compares every non-empty preset rotation, including WIP paths
-against `tests/snapshots/rotation-dps.json`. The release deployment workflow
-runs this guard before publishing, including manual deployments. Ordinary build,
-tests, watch mode, and PR/main CI exclude the accepted-DPS comparison while
-retaining its coverage, selector, and comparison-algorithm tests.
+against `tests/snapshots/rotation-dps.json`. It checks each resolved rotation
+for missing combo prerequisites, invalid interrupts, and skipped casts.
+The release deployment workflow runs this guard before publishing, including
+manual deployments. Ordinary build, tests, watch mode, and PR/main CI exclude
+the accepted-DPS comparison while retaining its coverage, selector, and
+comparison-algorithm tests.
 
 ## Fixture selection
 

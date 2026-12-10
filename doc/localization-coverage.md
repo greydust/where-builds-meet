@@ -1,6 +1,9 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,243.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,244.
+
+The editor's combo eligibility warning adds one message with independent AI
+language review in all eleven published non-English locales.
 
 The 25 ms Umbra Dragon Head preset reuses the existing localized rotation name,
 latency unit, and Swallow’s Agility name in all published locales.

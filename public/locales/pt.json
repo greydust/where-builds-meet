@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "{count} arremessos",
   "ui.app.interruptTiming": "Momento da interrupção",
   "ui.app.interval": "Intervalo",
+  "ui.app.invalidCombo": "Combo indisponível · Confira o pré-requisito e a janela de ativação",
   "ui.app.invalidInterrupt": "Rotação inválida · Nenhuma habilidade seguinte pode interromper a atual no momento escolhido",
   "ui.app.judgementResistance": "Resistência a Julgamento:",
   "ui.app.language": "Idioma",

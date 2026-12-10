@@ -1822,6 +1822,7 @@
   "ui.app.interruptThrows": "投擲 {count} 次",
   "ui.app.interruptTiming": "打斷時機",
   "ui.app.interval": "間隔",
+  "ui.app.invalidCombo": "連招無法使用 · 請確認前置條件與時機",
   "ui.app.invalidInterrupt": "循環無效 · 沒有後續技能能在選定時機打斷此技能",
   "ui.app.judgementResistance": "裁決抗性：",
   "ui.app.language": "語言",

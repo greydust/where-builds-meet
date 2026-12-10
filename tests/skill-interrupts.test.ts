@@ -736,7 +736,14 @@ describe("skill interrupts", () => {
         ],
       },
       allSkillDefinitions,
-      { effectDefinitions: { FlowerBurial: { duration: 12 }, SpringAwayChannel: { duration: 10 } } },
+      {
+        effectDefinitions: {
+          FlowerBurial: { duration: 12 },
+          SpringAwayChannel: { duration: 10 },
+          DraughtDrinkMarks: {},
+        },
+        initialBuffs: [{ name: "DraughtDrinkMarks", stack: 1 }],
+      },
     )
     const hits = rows.filter(row => row.step.skill === followUp).flatMap(row => row.actions)
     const outcomes = new Set(hits.filter(action => action.type === "damage").map(action => action.hitModifier))
