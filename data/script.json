@@ -106,6 +106,7 @@
   "Clarity": {
     "name": "Clarity Script",
     "description": "Using medicine in combat increases Critical DMG dealt by 20% for 10 seconds. This can be triggered up to three times per battle.",
+    "image": "clarity-script.png",
     "altersTimeline": true,
     "effect": {
       "trigger": {
@@ -118,6 +119,7 @@
   "HonedBlade": {
     "name": "Honed-Blade Script",
     "description": "Using medicine in combat increases Affinity DMG dealt by 20% for 10 seconds. This can be triggered up to three times per battle.",
+    "image": "honed-blade-script.png",
     "altersTimeline": true,
     "effect": {
       "trigger": {
@@ -130,6 +132,7 @@
   "Dusting": {
     "name": "Dusting Scroll",
     "description": "Using medicine in combat increases Mystic Skill damage dealt by 20% and restores 2 Vitality per second for 10 seconds. This can be triggered up to three times per battle.",
+    "image": "dusting-script.png",
     "altersTimeline": true,
     "effect": {
       "trigger": {
