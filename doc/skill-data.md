@@ -3417,6 +3417,13 @@ shifting its hit by -0.008s and its cast duration by -0.246s.
 
 ### Level-100 consumable scripts
 
+Waveborn (230022) and Clearfall (230023) use the Global layer-0 records and
+icons in `local/datamine/waveborn-clearfall/`. Their 30-minute timers start at
+the rotation's battle anchor. Every three seconds, current self HP above 50%
+adds one stack, HP below 50% removes one, and exactly 50% leaves stacks intact.
+Waveborn grants 1% Critical DMG per stack and Clearfall grants 1% Affinity DMG
+per stack. Both cap at ten stacks and clear at timer expiry.
+
 Voidsky (230019), Soullink (230020), and Purewrath (230021) use the Global
 layer-0 records in `local/datamine/2026-11-13_22-03-37-422_+0000-ObxwZA/`:
 `wwm-consumables-script.json`, `buff.json`, and `buff_passive_data.json`.

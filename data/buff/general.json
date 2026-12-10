@@ -546,6 +546,92 @@
     "shortName": "MW"
   },
   "BloomRecoveryRemaining": { "name": "Bloom", "duration": 12, "maxStack": 8, "hidden": true, "refresh": true },
+  "Waveborn": {
+    "name": "Waveborn Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Critical DMG, up to 10 stacks. Lasts 30 minutes.",
+    "maxStack": 10,
+    "showCoverage": true,
+    "stackEffects": [
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.01 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.02 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.03 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.04 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.05 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.06 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.07 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.08 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.09 } }],
+      [{ "requirement": [], "effect": { "critDmgBonus": 0.1 } }]
+    ]
+  },
+  "WavebornClock": {
+    "hidden": true,
+    "duration": 1800,
+    "action": [{ "type": "consume", "target": "self", "value": "Waveborn", "stack": "all", "time": "expire" }],
+    "periodic": {
+      "interval": 3,
+      "tickOnExpire": false,
+      "action": [
+        {
+          "type": "apply",
+          "target": "self",
+          "value": "Waveborn",
+          "stack": 1,
+          "requirement": [{ "target": "selfHPPercentage", "comparison": ">", "amount": 50 }]
+        },
+        {
+          "type": "consume",
+          "target": "self",
+          "value": "Waveborn",
+          "stack": 1,
+          "requirement": [{ "target": "selfHPPercentage", "comparison": "<", "amount": 50 }]
+        }
+      ]
+    }
+  },
+  "Clearfall": {
+    "name": "Clearfall Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Affinity DMG, up to 10 stacks. Lasts 30 minutes.",
+    "maxStack": 10,
+    "showCoverage": true,
+    "stackEffects": [
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.01 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.02 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.03 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.04 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.05 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.06 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.07 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.08 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.09 } }],
+      [{ "requirement": [], "effect": { "affinityDmgBonus": 0.1 } }]
+    ]
+  },
+  "ClearfallClock": {
+    "hidden": true,
+    "duration": 1800,
+    "action": [{ "type": "consume", "target": "self", "value": "Clearfall", "stack": "all", "time": "expire" }],
+    "periodic": {
+      "interval": 3,
+      "tickOnExpire": false,
+      "action": [
+        {
+          "type": "apply",
+          "target": "self",
+          "value": "Clearfall",
+          "stack": 1,
+          "requirement": [{ "target": "selfHPPercentage", "comparison": ">", "amount": 50 }]
+        },
+        {
+          "type": "consume",
+          "target": "self",
+          "value": "Clearfall",
+          "stack": 1,
+          "requirement": [{ "target": "selfHPPercentage", "comparison": "<", "amount": 50 }]
+        }
+      ]
+    }
+  },
   "Voidsky": {
     "name": "Voidsky Script",
     "description": "After dealing damage, gains 3.5% Critical DMG for 120 seconds, stacking up to 3 times. Triggers once every 60 seconds.",

@@ -1444,6 +1444,7 @@ export function buildRotationTimeline(
     sortOrder: number[]
     kind:
       | "start"
+      | "battleStart"
       | "castEnd"
       | "attackResponse"
       | "subActionStart"
@@ -3717,10 +3718,12 @@ export function buildRotationTimeline(
     targetAttackPatterns.length > 0 && !rows.length && timed[0]
       ? createRow(timed[0].index, timed[0].step, timed[0].time)
       : undefined
-  const startBattle = (time: number) => {
+  const startBattle = (time: number, row = rows[0] ?? initialTimedRow) => {
     battleStarted = true
     battleStartTime = time
     outcomeMachine?.startBattle(time)
+    if (row && effectTriggersByEvent.has("battleStart"))
+      events.push({ kind: "battleStart", time, sortOrder: [-3], row })
     if (rotation.eventTimeReference === "battleStart")
       for (const entry of timed)
         entry.time = time + (typeof entry.step.startTime === "number" ? entry.step.startTime : 0)
@@ -3851,7 +3854,7 @@ export function buildRotationTimeline(
       opensBattleStart(anchorEvent) &&
       (anchorEvent?.time ?? Infinity) <= (nextTimedEvent()?.time ?? Infinity)
     ) {
-      startBattle(anchorEvent!.time)
+      startBattle(anchorEvent!.time, anchorEvent!.row)
       continue
     }
     if (pendingCharge) {
@@ -4490,6 +4493,8 @@ export function buildRotationTimeline(
     // Lifecycle triggers share the ordinary action executor without adding a stored or displayed action.
     const lifecycleAction = () => {
       switch (event.kind) {
+        case "battleStart":
+          return { type: "battleStart" }
         case "start":
           return { type: "skillStart" }
         case "castEnd":
@@ -5460,6 +5465,11 @@ export function buildRotationTimeline(
     if (action.type === "outcomeMachineWake") {
       machineWake = undefined
       flushMachine()
+      continue
+    }
+    if (event.kind === "battleStart") {
+      runEffectTriggers("battleStart")
+      runEffectTriggers("battleStart", true)
       continue
     }
     if (event.kind === "start" || action.type === "skillStart") {

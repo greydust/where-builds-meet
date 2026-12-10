@@ -77,6 +77,24 @@
     }
   },
   "None": { "name": "None", "description": "No Script effect.", "effect": {} },
+  "Waveborn": {
+    "name": "Waveborn Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Critical DMG, up to 10 stacks. Lasts 30 minutes.",
+    "image": "waveborn-script.png",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": { "event": "battleStart", "action": { "type": "apply", "target": "self", "value": "WavebornClock" } }
+    }
+  },
+  "Clearfall": {
+    "name": "Clearfall Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Affinity DMG, up to 10 stacks. Lasts 30 minutes.",
+    "image": "clearfall-script.png",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": { "event": "battleStart", "action": { "type": "apply", "target": "self", "value": "ClearfallClock" } }
+    }
+  },
   "Voidsky": {
     "name": "Voidsky Script",
     "description": "After dealing damage, gains 3.5% Critical DMG for 120 seconds, stacking up to 3 times. Triggers once every 60 seconds.",

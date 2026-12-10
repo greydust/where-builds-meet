@@ -1,5 +1,11 @@
 # Localization translation review
 
+The Waveborn and Clearfall update adds 88 translated catalog cells across the
+11 published non-English locales. The Global export supplies the English names
+and mechanics. Each locale received a separate AI review of its four messages,
+which are shared by the selector and buff tooltips. Localized item names are
+provisional. No human or browser review was performed for these messages.
+
 On November 11, 2026, 14,531 previously empty cells were filled across nine
 languages using the repository `wwm-localization` skill. Each language received
 a separate-author AI review of its entire new batch. The integrating agent also

@@ -5,6 +5,7 @@ import poisonfireImage from "@/assets/divinecraft/poisonfire.png?quality=85&form
 import poisonwaterImage from "@/assets/divinecraft/poisonwater.png?quality=85&format=webp"
 import waterfireImage from "@/assets/divinecraft/waterfire.png?quality=85&format=webp"
 import waterpoisonImage from "@/assets/divinecraft/waterpoison.png?quality=85&format=webp"
+import clearfallScriptImage from "@/assets/script/clearfall-script.png?quality=85&format=webp"
 import convergenceScriptImage from "@/assets/script/convergence-script.png?quality=85&format=webp"
 import detachmentScriptImage from "@/assets/script/detachment-script.png?quality=85&format=webp"
 import insightScriptImage from "@/assets/script/insight-script.png?quality=85&format=webp"
@@ -14,10 +15,13 @@ import revelryScriptImage from "@/assets/script/revelry-script.png?quality=85&fo
 import soullinkScriptImage from "@/assets/script/soullink-script.png?quality=85&format=webp"
 import voidrotScriptImage from "@/assets/script/voidrot-script.png?quality=85&format=webp"
 import voidskyScriptImage from "@/assets/script/voidsky-script.png?quality=85&format=webp"
+import wavebornScriptImage from "@/assets/script/waveborn-script.png?quality=85&format=webp"
 import wraithstrikeScriptImage from "@/assets/script/wraithstrike-script.png?quality=85&format=webp"
 
 // Resolve data filenames through the build image pipeline without coupling game data to Vite.
 export const scriptImages: Record<string, string> = {
+  "waveborn-script.png": wavebornScriptImage,
+  "clearfall-script.png": clearfallScriptImage,
   "voidsky-script.png": voidskyScriptImage,
   "soullink-script.png": soullinkScriptImage,
   "purewrath-script.png": purewrathScriptImage,
