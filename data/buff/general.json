@@ -671,6 +671,36 @@
       [{ "requirement": [{ "target": "skillTag", "value": "Mystic" }], "effect": { "dmgBonus": 0.12 } }]
     ]
   },
+  "ClarityScript": {
+    "name": "Clarity Script",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [{ "effect": { "critDmgBonus": 0.2 } }]
+  },
+  "HonedBladeScript": {
+    "name": "Honed-Blade Script",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [{ "effect": { "affinityDmgBonus": 0.2 } }]
+  },
+  "DustingScript": {
+    "name": "Dusting Scroll",
+    "duration": 10.1,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [{ "requirement": [{ "target": "skillTag", "value": "Mystic" }], "effect": { "dmgBonus": 0.2 } }],
+    "periodic": {
+      "firstTick": 1,
+      "interval": 1,
+      "resetOnRefresh": true,
+      "action": [{ "type": "addResource", "value": "Vitality", "amount": 2 }]
+    }
+  },
   "PurewrathCounter": {
     "hidden": true,
     "maxStack": 1,

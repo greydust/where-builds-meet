@@ -20,5 +20,11 @@
     "castTime": 0,
     "action": [{ "type": "addResource", "value": "Blossoms", "time": 0 }],
     "tags": ["Event"]
+  },
+  "UseMedicine": {
+    "name": "Event: Use Medicine",
+    "castTime": 0,
+    "action": [{ "type": "useMedicine", "time": 0 }],
+    "tags": ["Event"]
   }
 }

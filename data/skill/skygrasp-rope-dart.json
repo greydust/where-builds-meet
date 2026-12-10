@@ -76,9 +76,30 @@
     "name": "Snaring Lash Falcon",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.2875, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.4125, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.55, "attrCoef": 0.83776 },
+      {
+        "type": "damage",
+        "phyCoef": 0.837676224,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.2875,
+        "attrCoef": 0.837676224
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.837676224,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.4125,
+        "attrCoef": 0.837676224
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.837676224,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.55,
+        "attrCoef": 0.837676224
+      },
       { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.55 },
       {
         "type": "addResource",

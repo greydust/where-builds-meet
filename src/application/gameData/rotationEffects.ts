@@ -90,5 +90,6 @@ export const rotationEventDefinitions: Record<string, SkillRecord> = {
 
 export function rotationEventDisplayName(eventId: string) {
   const key = `${eventId.charAt(0).toLowerCase()}${eventId.slice(1)}`
-  return dataText(`game.event.${key}`, rotationEventDefinitions[eventId]?.name ?? eventId)
+  const fallback = rotationEventDefinitions[eventId]?.name ?? eventId
+  return dataText(`game.event.${key}`, dataText(`data.event.${eventId}.name`, fallback))
 }

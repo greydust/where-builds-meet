@@ -121,6 +121,42 @@
       }
     }
   },
+  "Clarity": {
+    "name": "Clarity Script",
+    "description": "Using medicine in combat increases Critical DMG dealt by 20% for 10 seconds. This can be triggered up to three times per battle.",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": {
+        "event": "useMedicine",
+        "maxTriggers": 3,
+        "action": { "type": "apply", "target": "self", "value": "ClarityScript", "stack": 1 }
+      }
+    }
+  },
+  "HonedBlade": {
+    "name": "Honed-Blade Script",
+    "description": "Using medicine in combat increases Affinity DMG dealt by 20% for 10 seconds. This can be triggered up to three times per battle.",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": {
+        "event": "useMedicine",
+        "maxTriggers": 3,
+        "action": { "type": "apply", "target": "self", "value": "HonedBladeScript", "stack": 1 }
+      }
+    }
+  },
+  "Dusting": {
+    "name": "Dusting Scroll",
+    "description": "Using medicine in combat increases Mystic Skill damage dealt by 20% and restores 2 Vitality per second for 10 seconds. This can be triggered up to three times per battle.",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": {
+        "event": "useMedicine",
+        "maxTriggers": 3,
+        "action": { "type": "apply", "target": "self", "value": "DustingScript", "stack": 1 }
+      }
+    }
+  },
   "Purewrath": {
     "name": "Purewrath Script",
     "description": "Every 120 Vitality spent grants 4% Mystic Skill damage for 120 seconds, stacking up to 3 times.",

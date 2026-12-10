@@ -1,5 +1,19 @@
 # DPS regression snapshots
 
+## December 11 Global Kite coefficient acceptance (2026-12-11)
+
+The user approved 30 cases across the three 60-second Kite presets.
+The level-100 Celestial Mandate coefficient and Physical flat terms increase,
+with a smaller decrease in flat Bellstrike Attack. Falcon Pursuit's corrected
+one-third hit ratio slightly reduces Snaring Lash Falcon damage. The combined
+change increases total damage and DPS in every reviewed case.
+
+| Preset     | Cases | BT19 Fully Relayed Min before | BT19 Fully Relayed Min accepted | DPS gain across cases |
+| ---------- | ----: | ----------------------------: | ------------------------------: | --------------------: |
+| Kite IV    |    10 |                     76,797.83 |                       76,798.09 |             0.23–0.27 |
+| Kite BP    |    10 |                     80,362.32 |                       80,362.46 |             0.13–0.16 |
+| Kite BP DH |    10 |                     78,877.13 |                       78,877.25 |             0.11–0.14 |
+
 ## Rotation combo and Quick Whaledraft acceptance (December 10, 2026)
 
 The release refresh covers 30 build-and-level cases across three one-minute

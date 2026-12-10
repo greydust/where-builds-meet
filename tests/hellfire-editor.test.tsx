@@ -109,7 +109,7 @@ it.each(["Hellfire", "Blossoms"] as const)(
       expect(skillGroup.querySelectorAll('[role="option"]').length).toBeGreaterThan(0)
     expect(
       [...groups[groups.length - 1].querySelectorAll('[role="option"]')].map(option => option.textContent),
-    ).toEqual(["Action: Delay", "Action: Switch Martial Art"])
+    ).toEqual(["Action: Delay", "Action: Switch Martial Art", "Use Medicine"])
     const targetOption = listbox.querySelector<HTMLButtonElement>(`[role="option"][data-value="__event:${resource}"]`)!
     await act(async () => targetOption.click())
     const amount = container.querySelector<HTMLInputElement>(
@@ -145,7 +145,10 @@ it.each(["Hellfire", "Blossoms"] as const)(
   },
 )
 
-it("allows a Delay action in a one-skill rotation", async () => {
+it.each([
+  { value: "__event:Delay", step: { type: "event", event: "Delay" } },
+  { value: "UseMedicine", step: { type: "skill", skill: "UseMedicine" } },
+])("allows $value as an ordered action in a one-skill rotation", async ({ value, step }) => {
   localStorage.setItem("wwm-path-session-v1", "silkbindDeluge")
   localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ silkbindDeluge: "one-skill" }))
   localStorage.setItem(
@@ -168,14 +171,14 @@ it("allows a Delay action in a one-skill rotation", async () => {
   await act(async () => vi.advanceTimersByTimeAsync(200))
   const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
   expect(select).not.toBeNull()
-  await pickSkillOrEvent(select, "__event:Delay")
+  await pickSkillOrEvent(select, value)
   await act(async () => {
     await vi.advanceTimersByTimeAsync(200)
   })
   const bundle = dpsBundles("editorTimeline")
     .reverse()
-    .find(value => value?.timeline?.rotation?.name === "One skill")
-  expect(bundle?.timeline.rotation.steps[0]).toMatchObject({ type: "event", event: "Delay" })
+    .find(candidate => candidate?.timeline?.rotation?.name === "One skill")
+  expect(bundle?.timeline.rotation.steps[0]).toMatchObject(step)
 })
 
 it("keeps a sole ordered skill when replacing it with a fixed-time event", async () => {

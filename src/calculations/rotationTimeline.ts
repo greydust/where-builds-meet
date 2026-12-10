@@ -139,7 +139,7 @@ export type SkillRecord = {
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
   defaultInterruptTime?: number | SwitchValue
   interruptPriority?: {
-    sourceSkillId: number
+    sourceSkillId?: number
     priority: number
     /** Outgoing cast priority on [from, until) in unscaled action seconds. */
     windows?: { from: number; until?: number; priority: number }[]
@@ -199,6 +199,7 @@ type RotationEventStep =
   | { event: "SelfHP"; startTime: number; currentHP: number; currentHPRatio?: number }
   | { event: "SelfHP"; startTime: number; currentHPRatio: number; currentHP?: number }
   | { event: "TakeDamage"; startTime: number; damage: number; automatic?: "targetAttack" }
+  | { event: "UseMedicine"; startTime: number }
   | { event: "Hellfire" | "Blossoms"; startTime: number; amount: number }
   // Accepted only at persistence/import boundaries and migrated to startTime.
   | { event: "TakeDamage"; before: AttachedEventTarget; damage: number; startTime?: number }
@@ -2463,6 +2464,7 @@ export function buildRotationTimeline(
     | { recovery: "independent" | "sequential"; readyTimes: number[] }
   > = {}
   const effectTriggerCooldowns = new Map<number, number>()
+  const effectTriggerCounts = new Map<number, number>()
   const buffDurationRules = setupEffects.filter(effect => typeof effect.buffDurationBonus === "number")
   const prepareTriggerActions = (value: unknown) => {
     let declared: unknown[] = []
@@ -5411,7 +5413,10 @@ export function buildRotationTimeline(
             if (action.type !== "damage" || (!procRoll && action.hitProbability !== undefined)) return
             if (!isFirstDamageAction()) return
           }
+          const maxTriggers = typeof trigger.maxTriggers === "number" ? trigger.maxTriggers : Infinity
+          const triggerCount = effectTriggerCounts.get(triggerIndex) ?? 0
           if (
+            triggerCount >= maxTriggers ||
             (effectTriggerCooldowns.get(triggerIndex) ?? 0) > event.time ||
             !requirementsPass(
               trigger.requirement,
@@ -5431,6 +5436,7 @@ export function buildRotationTimeline(
           // see the buff before either queued row removed it.
           if (runnable.length) {
             for (const triggerAction of runnable) applyTriggerAction(triggerAction, "setup")
+            if (Number.isFinite(maxTriggers)) effectTriggerCounts.set(triggerIndex, triggerCount + 1)
             if (typeof trigger.cooldown === "number" && trigger.cooldown > 0)
               effectTriggerCooldowns.set(triggerIndex, event.time + trigger.cooldown)
           }
@@ -5554,6 +5560,13 @@ export function buildRotationTimeline(
     }
     onResourceSpent = (resource, amount) => accumulateEventValue(`resourceSpent:${resource}`, amount)
     if (applyResourceAction(action, event.row, skillTags)) continue
+    if (action.type === "useMedicine") {
+      if (battleStarted && compareTimelineTime(event.time, battleStartTime) >= 0) {
+        runEffectTriggers("useMedicine")
+        runEffectTriggers("useMedicine", true)
+      }
+      continue
+    }
     if (
       action.type === "switchMartialArt" &&
       typeof action.martialArt === "string" &&

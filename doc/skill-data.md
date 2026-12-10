@@ -2238,6 +2238,10 @@ Soulbreak's 5% applier damage bonus uses general `dmgBonus` (Category 1).
 Burn and Bury uses `baseDMGBonus: 0.3`, multiplying its direct base hit separately
 from Category 1; settlement does not receive this multiplier again. Towline T6
 retains its 12% replay and the shared Wildstride/Strayhunt replay adjustment.
+In the December 11 Global Lite snapshot `a88da978`, action `207020029` is
+counted under Burn and Bury `20702002`. It reuses the animation on timeline
+122 with targeting and visual effects. The damage graph belongs to the regular
+cast on timeline 156 and uses calcpoints `2070200201`–`2070200204`.
 Tang Melody requires HP above 50% through T4; T5 removes that restriction.
 Its critical bonus requires both singular `MartialArt` and `DirectDamage`,
 matching the modeled originating class-108 skill contexts. The broad
@@ -2890,6 +2894,13 @@ default global buffs, and the preset ping; other affixes and setup stay fixed.
 
 ### Kite skill cooldowns and DH finisher
 
+December 11 Global Normal supplies level-100 Celestial Mandate row
+`20901102100`. Its four opening hits each use a weight of 0.15 and its final
+hit uses 0.4. Snaring Lash and Righteous Reign share the 0.3333 Falcon Pursuit
+ratio and the non-player target correction. The raw Qi Damage Rate is 0.40
+for Celestial Mandate and 0.65 for the three Vile Condemned numerical variants.
+The simulator takes Qi and Exhausted timing from authored encounter events.
+
 Normal skill-export cooldowns are authored on the castable records:
 Heavenwill Declared (Q1) 15 seconds, Celestial Mandate (Q2) 2 seconds,
 All Under Justice 6 seconds, Sky Grasped 18 seconds, and Snaring Lash
@@ -3479,6 +3490,22 @@ buff nor its spending passive defines one; 1800 seconds is the consumable lifeti
 Vitality spending events use the same full cost as the existing consumption
 ledger, including with an empty or unlimited meter. The shared finite-Vitality
 DPS adjustment remains separate. These scripts rebuild comparison timelines.
+
+December 11 Global Lite snapshot `a88da978` supplies Clarity (230048),
+Honed-Blade (230049), and Dusting (230050). Select the Script on the
+character sheet and insert **Use Medicine** from the rotation editor's
+Actions group. Normal skill `57001001` has priority 2 and a one-second
+cooldown. Timeline 28 uses the item at 0.797 seconds and opens recovery at
+1.371 seconds. Fever-Clear Powder (item 203012, buff 300034) heals for 26%
+of Max HP plus 60,000 HP at item use. The Script passives listen for
+`skill_class_end` (trigger 108, class 61). The full cast ends at 1.623
+seconds and can trigger the Script up to three times per battle. Existing
+timestamped medicine events preserve the chosen Script activation time.
+Clarity and Honed-Blade use the Critical and Affinity damage bonuses from
+buffs 109816 and 109817. Dusting uses buff 109818's 10.1-second lifetime
+and ten one-second Vitality ticks. Its bonus requires the Mystic skill tag.
+Setup comparison rebuilds the timeline for all three choices.
+
 Script and Divinecraft selector icons are copied from the named PNGs in
 `local/datamine/2026-11-17_01-57-44-942_+0000-jLQVtC/image/script/`.
 Scorching Flame and Cinder Ash map to Fire-Water and Fire-Poison; Deep Pool

@@ -128,3 +128,11 @@ Realmplay's name comes from the November 26 Global localization snapshot,
 base reference `2067484244785855126`, in all eleven published non-English
 locales. German, Latin American Spanish, Brazilian Portuguese, and Russian
 use Realmplay in the source.
+
+The December 11 Global Lite snapshot `a88da978` supplies the three Script
+names from references `7346626755795800396`, `10735983503755289679`,
+and `13386166468602359070`. Their tooltip text comes from references
+`15899949850785250720`, `14990539184317922950`, and `14403802709115299371`.
+All eleven published non-English locales have the source text, with game
+color markers removed. The Use Medicine event label is authored for the
+rotation editor.

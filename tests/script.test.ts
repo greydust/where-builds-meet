@@ -1,8 +1,21 @@
+import generalBuffs from "@gamedata/buff/general.json"
+import scripts from "@gamedata/script.json"
 import { describe, expect, it } from "vitest"
 
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
+import { defaultSkillMaps } from "@/application/gameData/skills"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { calculateDerivedStats } from "@/calculations/effectiveStats"
+import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
+import {
+  buildRotationTimeline,
+  expandedSkillInterruptOptions,
+  type RotationStep,
+} from "@/calculations/rotationTimeline"
+import { effectState } from "@/calculations/trackedEffectState"
+import { emptyStats } from "@/data/statDefinitions"
+import { canFollowInterrupt } from "@/skillInterrupts"
 
-import { effectState } from "../src/calculations/trackedEffectState"
 import { probeLoad } from "./helpers/probe-loader.js"
 import { asEffectDefinitions } from "./helpers/shippedData"
 import { rowWithId } from "./helpers/timelineRows"
@@ -16,7 +29,7 @@ describe("setup timeline selection", () => {
     ["Timed", "Timed", false],
     ["Plain", "Plain", false],
   ])("%s -> %s rebuilds=%s", async (current, replacement, expected) => {
-    const { setupSelectionChangesTimeline } = await import("../src/data/scriptDefinitions")
+    const { setupSelectionChangesTimeline } = await import("@/data/scriptDefinitions")
     expect(
       setupSelectionChangesTimeline(current, replacement, {
         Plain: {},
@@ -30,14 +43,8 @@ describe("setup timeline selection", () => {
 describe("script", () => {
   it("Script thresholds, absolute self HP, Take Damage, and Revelry checks passed", async () => {
     const { buildRotationTimeline, requirementsPass } = await probeLoad<
-      typeof import("../src/calculations/rotationTimeline")
+      typeof import("@/calculations/rotationTimeline")
     >("/src/calculations/rotationTimeline.ts")
-    const { calculateRotationBaseline } = await import("../src/calculations/rotationCalculator.ts")
-    const { calculateDerivedStats } = await import("../src/calculations/effectiveStats.ts")
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
-    const scripts = (await import("../data/script.json")).default
-    const generalBuffs = (await import("../data/buff/general.json")).default
-
     expect(
       requirementsPass(
         scripts.Wraithstrike.effect.requirement,
@@ -167,5 +174,129 @@ describe("script", () => {
       thresholdResult.actionBreakdowns["rotation-0:0"].total > thresholdResult.actionBreakdowns["rotation-0:1"].total,
       `Target-HP Script requirements must be reevaluated after preceding calculated damage (${thresholdResult.actionBreakdowns["rotation-0:0"].total} -> ${thresholdResult.actionBreakdowns["rotation-0:1"].total}).`,
     ).toBeTruthy()
+  })
+})
+
+describe("medicine Scripts", () => {
+  const medicineAt = (startTime: number): RotationStep => ({ type: "event", event: "UseMedicine", startTime })
+  const observe = (script: keyof typeof scripts, uses: number[], observations: number[], anchorTime = 0) => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Medicine Script",
+        steps: [{ type: "skill", skill: "Observe" }, ...uses.map(medicineAt)],
+        start: { step: 0, action: observations.indexOf(anchorTime) },
+      },
+      skills: {
+        Observe: {
+          name: "Observe",
+          castTime: 40,
+          action: observations.map(time => ({ type: "damage", phyCoef: 1, time })),
+        },
+      },
+      eventDefinitions: rotationEventDefinitions,
+      dots: {},
+      effectDefinitions: asEffectDefinitions(generalBuffs),
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: [scripts[script].effect],
+      weapons: [],
+      initialResources: { Vitality: 0 },
+      resourceMaximums: { Vitality: 100 },
+      maxHP: 1000,
+    })
+    return rowWithId(rows, "rotation-0").actionStates
+  }
+
+  it.each([
+    ["Clarity", "ClarityScript"],
+    ["HonedBlade", "HonedBladeScript"],
+    ["Dusting", "DustingScript"],
+  ] as const)("%s ignores prep and stops applying after three uses", (script, buff) => {
+    const states = observe(script, [0.5, 1, 13, 25, 37], [1, 2, 12, 14, 26, 38], 1)
+    expect(Object.values(states).map(state => state.buffs.has(buff))).toEqual([true, true, false, true, true, false])
+  })
+
+  it("Dusting restores two Vitality on each of ten ticks", () => {
+    const states = observe("Dusting", [1], [0, 1.5, 2.1, 3.1, 11.2, 12])
+    expect(Object.values(states).map(state => state.resources.Vitality)).toEqual([0, 0, 2, 4, 20, 20])
+  })
+
+  it.each([
+    { route: "full cast", interruptAt: undefined, duration: 1.623, scriptExpiresAt: 12.623 },
+    { route: "recovery interrupt", interruptAt: 1.371, duration: 1.371, scriptExpiresAt: undefined },
+  ])("heals at item use and handles the Script after a $route", ({ interruptAt, duration, scriptExpiresAt }) => {
+    const stats = { ...emptyStats, maxHp: 200_000, crit: 0.8, criticalHealingBonus: 1.5 }
+    const result = calculateRotationBaseline({
+      timeline: {
+        rotation: {
+          name: "Use Medicine",
+          ping: 85,
+          groupSize: 5,
+          steps: [
+            { type: "skill", skill: "Prepare" },
+            { type: "event", event: "TakeDamage", startTime: 0.25, damage: 180_000 },
+            { type: "skill", skill: "UseMedicine", interruptAt },
+            { type: "skill", skill: "Observe" },
+          ],
+        },
+        skills: {
+          Prepare: { castTime: 1, ignorePing: true, action: [] },
+          UseMedicine: defaultSkillMaps.General.UseMedicine,
+          Observe: { castTime: 0, ignorePing: true, action: [{ type: "damage", time: 0, phyCoef: 1 }] },
+        },
+        eventDefinitions: rotationEventDefinitions,
+        dots: {},
+        effectDefinitions: asEffectDefinitions(generalBuffs),
+        innerWayConditions: [],
+        innerWayRules: [],
+        setupEffects: [scripts.Clarity.effect],
+        weapons: [],
+        maxHP: stats.maxHp,
+      },
+      startAnchor: { rowId: "rotation-0" },
+      stats,
+      derivedStats: calculateDerivedStats(stats, 0),
+      attunement: emptyAttunementStats,
+      enemy: {
+        name: "Probe",
+        level: 96,
+        defense: 0,
+        physicalResistance: 0,
+        bellstrikeResistance: 0,
+        stonesplitResistance: 0,
+        silkbindResistance: 0,
+        bamboocutResistance: 0,
+        judgementResistance: 0,
+      },
+      weapons: [],
+      statPriority: [],
+      attunementPriority: [],
+      innerWayPriority: [],
+      setupComparisons: {},
+    })
+    const medicine = rowWithId(result.timeline, "rotation-2")
+    const observation = rowWithId(result.timeline, "rotation-3")
+    expect(medicine.startTime).toBe(1)
+    expect(medicine.effectiveCastTime).toBeCloseTo(duration)
+    expect(medicine.actions[0].time).toBeCloseTo(0.797)
+    expect(medicine.actionStates[0].currentHP).toBe(20_000)
+    expect(medicine.actionStates[0].buffs.has("ClarityScript")).toBe(false)
+    expect(observation.startTime).toBeCloseTo(1 + duration)
+    expect(observation.actionStates[0].currentHP).toBe(132_000)
+    const expiresAt = observation.actionStates[0].buffs.get("ClarityScript")?.expiresAt
+    expect(expiresAt === undefined ? undefined : Number(expiresAt.toFixed(3))).toBe(scriptExpiresAt)
+    expect(result.metrics.totalHealing).toBe(112_000)
+  })
+
+  it("offers the exported recovery and uses medicine's ordinary priority", () => {
+    const { UseMedicine, Deflect } = defaultSkillMaps.General
+    const options = expandedSkillInterruptOptions("UseMedicine", defaultSkillMaps.General)
+    expect(options.map(option => option.time)).toEqual([1.371])
+    expect(canFollowInterrupt({ source: UseMedicine, point: { time: 1.371 }, waited: 0 }, "Deflect", Deflect)).toBe(
+      true,
+    )
+    expect(canFollowInterrupt({ source: Deflect, point: { time: 0 }, waited: 0 }, "UseMedicine", UseMedicine)).toBe(
+      false,
+    )
   })
 })

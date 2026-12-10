@@ -133,6 +133,9 @@ export const typedScriptDefinitions = scriptDefinitions as Record<string, Script
 export const scriptDisplayOrder = [
   "Waveborn",
   "Clearfall",
+  "Clarity",
+  "HonedBlade",
+  "Dusting",
   "Voidsky",
   "Soullink",
   "Purewrath",

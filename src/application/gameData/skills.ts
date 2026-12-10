@@ -228,7 +228,7 @@ export const martialArtBySkillId = new Map<string, WeaponId>([
   ...Object.keys(panaceaSkills).map(id => [id, "panaceaFan"] as const),
   ...Object.keys(soulshadeSkills).map(id => [id, "soulshadeUmbrella"] as const),
 ])
-export const rotationActionOptionIds = ["__event:Delay", "__event:MartialArt"]
+export const rotationActionOptionIds = ["__event:Delay", "__event:MartialArt", "UseMedicine"]
 export const rotationEventOptionIds = [
   "__event:Controlled",
   "__event:ShieldBroken",

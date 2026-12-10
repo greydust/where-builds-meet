@@ -1,4 +1,19 @@
 {
+  "UseMedicine": {
+    "name": "Use Medicine",
+    "castTime": 1.623,
+    "defaultInterruptTime": 1.371,
+    "cooldown": 1,
+    "ignorePing": true,
+    "interruptPriority": { "sourceSkillId": 57001001, "priority": 2 },
+    "showOnlyAuthoredInterrupts": true,
+    "interruptPoints": [{ "time": 1.371, "description": { "kind": "recovery" } }],
+    "action": [
+      { "type": "heal", "target": "self", "maxHPRatio": 0.26, "flatHealing": 60000, "time": 0.797 },
+      { "type": "useMedicine", "time": 1.623 }
+    ],
+    "tags": ["General"]
+  },
   "PiercingDamage": {
     "name": "Piercing Damage",
     "damageGroup": { "id": "FivefoldBleed", "name": "Fivefold Bleed" },
