@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "s",
   "ui.simulationTab.simulate": "Simulate",
   "ui.simulationTab.simulationCount": "Simulation count",
-  "ui.simulationTab.simulationPercentileResults": "Simulation percentile results"
+  "ui.simulationTab.simulationPercentileResults": "Simulation percentile results",
+  "ui.uidImport.invalidUid": "Enter the numeric UID shown in the game.",
+  "ui.uidImport.lookingUp": "Looking up…",
+  "ui.uidImport.lookUp": "Look up",
+  "ui.uidImport.notFound": "No loadout was found for this UID. Check the number and try again.",
+  "ui.uidImport.retryLater": "The lookup service is busy. Try again shortly.",
+  "ui.uidImport.saveFailed": "The UID loadout could not be saved.",
+  "ui.uidImport.title": "Import via UID",
+  "ui.uidImport.uid": "Character UID",
+  "ui.uidImport.unavailable": "The loadout could not be retrieved. Try again later.",
+  "ui.uidImport.unsupportedRegion": "This lookup supports Global EU characters only."
 }

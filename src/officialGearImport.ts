@@ -4,6 +4,8 @@ import officialProfileMapJson from "@gamedata/official/profile-map.json"
 import pathDefinitionsJson from "@gamedata/path.json"
 
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
+import { validateUnknown } from "@/schemas/json"
+import { officialGearRoleSchema, type UidLoadout } from "@/schemas/officialGear"
 
 import {
   attunementData,
@@ -23,8 +25,6 @@ import {
   type GearRarity,
   type GearSlot,
 } from "./gear"
-import { validateUnknown } from "./schemas/json"
-import { officialGearRoleSchema } from "./schemas/officialGear"
 import type { WeaponId } from "./types"
 
 type UnknownRecord = Record<string, unknown>
@@ -265,7 +265,43 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
   if (!validated.success) throw new Error("The pasted data does not contain wearEquipsDetailed gear data.")
   const detailed = asRecord(role.wearEquipsDetailed)
   if (!detailed) throw new Error("The pasted data does not contain wearEquipsDetailed gear data.")
+  return parseGearRole(role, detailed, weapons, "dashboard")
+}
 
+export function parseUidGearLoadout(loadout: UidLoadout, weapons: [WeaponId, WeaponId]): OfficialGearImport {
+  const { mainMartialArt, secondaryMartialArt, innerWaySlots } = loadout.combatPlan
+  const detailed = Object.fromEntries(
+    loadout.gear.map(({ slot, itemId, baseAttributes, affixes, suffixId }) => [
+      slot,
+      {
+        itemId,
+        exVo: {
+          baseAttrs: baseAttributes,
+          baseAffixes: affixes.map(({ affixId, value }) => [affixId, value]),
+          suffix: suffixId,
+        },
+      },
+    ]),
+  )
+  const indexedInnerWays = asRecord(innerWaySlots)
+  const passiveSlots = defaultBuildSetup.innerWays.map((_, index) =>
+    Array.isArray(innerWaySlots) ? innerWaySlots[index] : indexedInnerWays?.[String(index + 1)],
+  )
+  return parseGearRole(
+    { roleName: `UID ${loadout.uid}`, kongfuMain: mainMartialArt, kongfuSub: secondaryMartialArt, passiveSlots },
+    detailed,
+    weapons,
+    "uid",
+  )
+}
+
+function parseGearRole(
+  role: UnknownRecord,
+  detailed: UnknownRecord,
+  weapons: [WeaponId, WeaponId],
+  source: "dashboard" | "uid",
+): OfficialGearImport {
+  const byUid = source === "uid"
   const warnings: string[] = []
   const rawPieces: OfficialGearPiece[] = []
   for (const [officialSlot, rawDetail] of Object.entries(detailed)) {
@@ -280,7 +316,8 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
     }
     rawPieces.push({ slot, detail, exVo, rows })
   }
-  if (!rawPieces.length) warnings.push("No supported equipped gear was found; only the supported setup was imported.")
+  if (!byUid && !rawPieces.length)
+    warnings.push("No supported equipped gear was found; only the supported setup was imported.")
 
   const martialArtIds = [role.kongfuMain, role.kongfuSub].map(value =>
     typeof value === "number" || typeof value === "string" ? String(value) : "",
@@ -295,10 +332,15 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
     mappedMartialArts.length === 2 && mappedMartialArts.every(entry => entry?.weapon)
       ? (mappedMartialArts.map(entry => entry.weapon) as [WeaponId, WeaponId])
       : undefined
-  const importedWeaponHints: Array<WeaponId | undefined> = mappedWeaponPair ?? [
+  const weaponAffixHints = [
     weaponFromImportedAffixes(rawPieces.find(piece => piece.slot === "leftWeapon")?.rows ?? [], weapons),
     weaponFromImportedAffixes(rawPieces.find(piece => piece.slot === "rightWeapon")?.rows ?? [], weapons),
   ]
+  const importedWeaponHints =
+    mappedWeaponPair ??
+    (byUid ? mappedMartialArts.map((entry, index) => entry?.weapon ?? weaponAffixHints[index]) : weaponAffixHints)
+  if (byUid && !mappedWeaponPair)
+    warnings.push("The loadout did not identify both martial arts. Review the inferred weapon selection.")
   const remainingSelectedWeapons = [...weapons]
   for (const hint of importedWeaponHints) {
     if (!hint) continue
@@ -349,6 +391,12 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
       warnings.push(`${gearData.slots[piece.slot]} was skipped because gear level ${level} is unsupported.`)
       return undefined
     }
+    if (byUid && !piece.signature) {
+      warnings.push(
+        `${gearData.slots[piece.slot]} (item ${piece.detail.itemId}) was skipped because its gear tier and rarity could not be identified.`,
+      )
+      return undefined
+    }
     const resolvedLevel = isGearLevel(level) ? level : (piece.signature?.level ?? commonLevel)
     const rarity = explicitRarity(piece.exVo, piece.detail) ?? piece.signature?.rarity
     const resolvedRarity = rarity ?? "Gold"
@@ -376,7 +424,7 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
     if (!rarity) warnings.push(`${gearData.slots[piece.slot]} rarity was not exposed; Gold was used.`)
     const baseAffix = {
       key: baseEntry.key,
-      value: normalizedStoredValue(baseEntry.key, baseEntry.row.value, gearData.affixes),
+      value: byUid ? baseEntry.row.value : normalizedStoredValue(baseEntry.key, baseEntry.row.value, gearData.affixes),
     }
     const allowedAdditionalAffixes = affixOptionsForGearDefinition(
       definition,
@@ -397,7 +445,7 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
         return []
       }
       additionalKeys.add(key)
-      return [{ key, value: normalizedStoredValue(key, row.value, gearData.affixes) }]
+      return [{ key, value: byUid ? row.value : normalizedStoredValue(key, row.value, gearData.affixes) }]
     })
     if (attunementEntry?.row && attunementEntry.row.value < 0)
       warnings.push(`${gearData.slots[piece.slot]} skipped an invalid attunement value.`)
@@ -405,7 +453,9 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
       attunementEntry?.row && attunementEntry.row.value >= 0
         ? {
             key: attunementEntry.key as string,
-            value: normalizedStoredValue(attunementEntry.key as string, attunementEntry.row.value, attunementData),
+            value: byUid
+              ? attunementEntry.row.value
+              : normalizedStoredValue(attunementEntry.key as string, attunementEntry.row.value, attunementData),
           }
         : undefined
 
@@ -445,12 +495,16 @@ export function parseOfficialGearExport(value: unknown, weapons: [WeaponId, Weap
     suffix => officialProfileMap.armorSets[suffix]?.armorSet,
   )
   const bowRingSet = importedBowRingSet(detailed)
+  if (byUid && !parsedGearItems.some(Boolean))
+    warnings.push("No supported equipped gear could be imported from this UID.")
   const setup = normalizeBuildSetup({
     ...defaultBuildSetup,
-    ...(completeInnerWays ? { innerWays: completeInnerWays } : {}),
-    ...(Object.keys(importedWeaponSets).length ? { weaponSets: importedWeaponSets } : {}),
-    ...(Object.keys(importedArmorSets).length ? { armorSets: importedArmorSets } : {}),
-    ...(bowRingSet ? { bowRingSet } : {}),
+    innerWays:
+      completeInnerWays ??
+      (byUid ? defaultBuildSetup.innerWays.map(() => ({ innerWay: "", tier: "T6" })) : defaultBuildSetup.innerWays),
+    weaponSets: byUid || Object.keys(importedWeaponSets).length ? importedWeaponSets : defaultBuildSetup.weaponSets,
+    armorSets: byUid || Object.keys(importedArmorSets).length ? importedArmorSets : defaultBuildSetup.armorSets,
+    bowRingSet: bowRingSet ?? (byUid ? "None" : defaultBuildSetup.bowRingSet),
     ...(categorizedPath?.arsenal ? { arsenal: categorizedPath.arsenal } : {}),
   })
   const buildId = createId("official-build")

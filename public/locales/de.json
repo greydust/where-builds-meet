@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "s",
   "ui.simulationTab.simulate": "Simulieren",
   "ui.simulationTab.simulationCount": "Simulationsanzahl",
-  "ui.simulationTab.simulationPercentileResults": "Perzentilergebnisse der Simulation"
+  "ui.simulationTab.simulationPercentileResults": "Perzentilergebnisse der Simulation",
+  "ui.uidImport.invalidUid": "Gib die im Spiel angezeigte numerische UID ein.",
+  "ui.uidImport.lookingUp": "Suche läuft…",
+  "ui.uidImport.lookUp": "Suchen",
+  "ui.uidImport.notFound": "Für diese UID wurde kein Build gefunden. Prüfe die Nummer und versuche es erneut.",
+  "ui.uidImport.retryLater": "Der Suchdienst ist ausgelastet. Versuche es in Kürze erneut.",
+  "ui.uidImport.saveFailed": "Der per UID abgerufene Build konnte nicht gespeichert werden.",
+  "ui.uidImport.title": "Per UID importieren",
+  "ui.uidImport.uid": "Charakter-UID",
+  "ui.uidImport.unavailable": "Der Build konnte nicht abgerufen werden. Versuche es später erneut.",
+  "ui.uidImport.unsupportedRegion": "Die Suche ist nur für Charaktere aus der EU-Region der globalen Spielversion verfügbar."
 }

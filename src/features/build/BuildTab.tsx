@@ -96,6 +96,7 @@ import { GearOptimizationDialog } from "./GearOptimizationDialog"
 import { GearSuggestions } from "./GearSuggestions"
 import { officialImportPaths } from "./officialImportReview"
 import { BuildSuggestionSummary, suggestionAlternatives, type PresentedItemSuggestion } from "./OptimizationSuggestion"
+import { UidImport } from "./UidImport"
 import { useBuildSuggestions } from "./useBuildSuggestions"
 import { useBuildThroughputs } from "./useBuildThroughputs"
 import { useGearComparison } from "./useGearComparison"
@@ -207,6 +208,7 @@ export default function BuildTab({
   const [officialImportText, setOfficialImportText] = useState("")
   const [officialPreview, setOfficialPreview] = useState<OfficialGearImport>()
   const [activateOfficialImport, setActivateOfficialImport] = useState(false)
+  const [uidPreview, setUidPreview] = useState(false)
   const devMode = useSettingsStore(state => state.devMode)
   const [officialTargetPath, setOfficialTargetPath] = useState<PathId | "">("")
   const officialPaths = officialPreview ? officialImportPaths(officialPreview.weapons, devMode) : []
@@ -537,15 +539,21 @@ export default function BuildTab({
     officialImportDialogRef.current?.showModal()
   }
 
+  function reviewLoadout(loadout: OfficialGearImport, source: "dashboard" | "uid") {
+    const paths = officialImportPaths(loadout.weapons, devMode)
+    setOfficialTargetPath(paths[0] ?? "")
+    setActivateOfficialImport(false)
+    setUidPreview(source === "uid")
+    setOfficialPreview(loadout)
+  }
+
   async function importFromOfficial() {
     dismissNotice("official-import")
     try {
       const { parseOfficialGearExport } = await import("@/officialGearImport")
       const official = parseOfficialGearExport(JSON.parse(officialImportText), weapons)
-      const paths = officialImportPaths(official.weapons, devMode)
-      setOfficialTargetPath(paths[0] ?? "")
       officialImportDialogRef.current?.close()
-      setOfficialPreview(official)
+      reviewLoadout(official, "dashboard")
     } catch (error) {
       publishNotice({
         id: "official-import",
@@ -564,6 +572,7 @@ export default function BuildTab({
     )
       return
     const official = officialPreview
+    const saveFailed = uidPreview ? t("ui.uidImport.saveFailed") : t("ui.buildTab.dashboardImportError")
     try {
       const result = mergeImportedBuildState(
         useGearStore.getState().buildState,
@@ -574,7 +583,7 @@ export default function BuildTab({
         { reuseIdenticalGear: true },
       )
       if (result.importedGearCount + result.reusedGearCount !== official.gearCount || result.importedBuildCount !== 1)
-        throw new Error(t("ui.buildTab.dashboardValidationError"))
+        throw new Error(uidPreview ? t("ui.uidImport.saveFailed") : t("ui.buildTab.dashboardValidationError"))
       if (official.warnings.length) publishNotice({ id: "official-import", message: official.warnings.join("\n") })
       updateBuildState(officialTargetPath, () => result.state)
       if (activateOfficialImport) {
@@ -588,7 +597,7 @@ export default function BuildTab({
       publishNotice({
         id: "official-import",
         error: true,
-        message: error instanceof Error ? error.message : t("ui.buildTab.dashboardImportError"),
+        message: error instanceof Error ? error.message : saveFailed,
       })
     }
   }
@@ -761,6 +770,14 @@ export default function BuildTab({
                 hidden
               />
             </div>
+            <UidImport
+              disabled={Boolean(optimization)}
+              weapons={weapons}
+              onReview={loadout => {
+                dismissNotice("official-import")
+                reviewLoadout(loadout, "uid")
+              }}
+            />
             <Button
               className="build-official-import-button"
               variant="secondary"
@@ -1024,13 +1041,15 @@ export default function BuildTab({
             <div className={importStyles.noPathContent}>
               <div className="dialog-heading">
                 <div>
-                  <span className={`detail-kicker ${importStyles.kicker}`}>{t("ui.buildTab.officialDashboard")}</span>
+                  <span className={`detail-kicker ${importStyles.kicker}`}>
+                    {uidPreview ? t("ui.uidImport.title") : t("ui.buildTab.officialDashboard")}
+                  </span>
                   <h2>{t("ui.buildTab.officialImportPreview")}</h2>
                 </div>
                 <button
                   className="icon-button"
                   type="button"
-                  aria-label={t("ui.buildTab.closeOfficialImport")}
+                  aria-label={uidPreview ? t("ui.buildTab.close") : t("ui.buildTab.closeOfficialImport")}
                   onClick={() => setOfficialPreview(undefined)}
                 >
                   <IconX size="1.25rem" aria-hidden />
@@ -1059,13 +1078,15 @@ export default function BuildTab({
             <div className={importStyles.previewContent}>
               <div className="dialog-heading">
                 <div>
-                  <span className={`detail-kicker ${importStyles.kicker}`}>{t("ui.buildTab.officialDashboard")}</span>
+                  <span className={`detail-kicker ${importStyles.kicker}`}>
+                    {uidPreview ? t("ui.uidImport.title") : t("ui.buildTab.officialDashboard")}
+                  </span>
                   <h2>{t("ui.buildTab.officialImportPreview")}</h2>
                 </div>
                 <button
                   className="icon-button"
                   type="button"
-                  aria-label={t("ui.buildTab.closeOfficialImport")}
+                  aria-label={uidPreview ? t("ui.buildTab.close") : t("ui.buildTab.closeOfficialImport")}
                   onClick={() => setOfficialPreview(undefined)}
                 >
                   <IconX size="1.25rem" aria-hidden />

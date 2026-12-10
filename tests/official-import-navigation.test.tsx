@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react"
 import { createRoot } from "react-dom/client"
-import { expect, it, vi } from "vitest"
+import { expect, it, vi, type Mock } from "vitest"
 
 import App from "@/App"
 import { developmentModeStorageKey } from "@/application/persistence/keys"
@@ -16,15 +16,56 @@ vi.mock("@/stores/dpsStore", async () => {
   return mockDpsStore()
 })
 
-it("activates an import on explicitly selected Mixed rather than its matching named path", async () => {
+async function reviewUidImport(
+  container: HTMLElement,
+  button: (label: string) => HTMLButtonElement,
+  uid: string,
+  lookup: Mock<() => Promise<Response>>,
+) {
+  await act(async () => button(english["ui.uidImport.title"]).click())
+  const dialog = container.querySelector<HTMLDialogElement>(`[aria-label="${english["ui.uidImport.title"]}"]`)!
+  const input = dialog.querySelector("input")!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, uid)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  const submit = button(english["ui.uidImport.lookUp"])
+  vi.useFakeTimers()
+  try {
+    await act(async () => submit.click())
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toBe(english["ui.uidImport.retryLater"])
+    expect(submit.disabled).toBe(true)
+    expect(lookup).toHaveBeenCalledTimes(1)
+    await act(async () => vi.advanceTimersByTimeAsync(1_000))
+    expect(submit.disabled).toBe(false)
+  } finally {
+    vi.useRealTimers()
+  }
+  await act(async () => submit.click())
+  expect(lookup).toHaveBeenCalledTimes(2)
+  expect(dialog.open).toBe(false)
+}
+
+it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected Mixed path", async source => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   sessionStorage.clear()
   localStorage.setItem(developmentModeStorageKey, "true")
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<() => Promise<unknown>>(async () => ({ ok: true, json: async () => english })),
+  const uid = "1234567890"
+  const lookup = vi
+    .fn<() => Promise<Response>>()
+    .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "1" } }))
+    .mockResolvedValueOnce(
+      Response.json({
+        uid,
+        region: "EU",
+        gear: [],
+        combatPlan: { mainMartialArt: 20501, secondaryMartialArt: 20701, innerWaySlots: [1, 81, 4, 0] },
+      }),
+    )
+  vi.stubGlobal("fetch", async (url: URL | string) =>
+    url instanceof URL && url.pathname === `/v1/loadouts/${uid}` ? lookup() : Response.json(english),
   )
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
@@ -43,23 +84,30 @@ it("activates an import on explicitly selected Mixed rather than its matching na
   try {
     await act(async () => root.render(<App />))
     await act(async () => button(english["ui.app.build"]).click())
-    await act(async () => button(english["ui.buildTab.importFromOfficial"]).click())
-    const textarea = container.querySelector(".official-import-dialog textarea")!
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
-        textarea,
-        JSON.stringify({
-          source: "wwm-dashboard",
-          v: 2,
-          roleInfo: { roleName: "Mixed Review", kongfuMain: 20501, kongfuSub: 20701, wearEquipsDetailed: {} },
-        }),
-      )
-      textarea.dispatchEvent(new Event("input", { bubbles: true }))
-    })
-    await act(async () => button(english["ui.buildTab.importGear"]).click())
+    const initialBuildCount = useGearStore.getState().buildState.entries.length
+    if (source === "uid") {
+      await reviewUidImport(container, button, uid, lookup)
+    } else {
+      await act(async () => button(english["ui.buildTab.importFromOfficial"]).click())
+      const textarea = container.querySelector(".official-import-dialog textarea")!
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+          textarea,
+          JSON.stringify({
+            source: "wwm-dashboard",
+            v: 2,
+            roleInfo: { roleName: "Mixed Review", kongfuMain: 20501, kongfuSub: 20701, wearEquipsDetailed: {} },
+          }),
+        )
+        textarea.dispatchEvent(new Event("input", { bubbles: true }))
+      })
+      await act(async () => button(english["ui.buildTab.importGear"]).click())
+    }
     const review = container.querySelector<HTMLDialogElement>(
       `[aria-label="${english["ui.buildTab.officialImportPreview"]}"]`,
     )!
+    expect(review.open).toBe(true)
+    expect(useGearStore.getState().buildState.entries).toHaveLength(initialBuildCount)
     const destination = review.querySelector<HTMLSelectElement>("label select")!
     await act(async () => {
       destination.value = "mixed"
@@ -68,7 +116,8 @@ it("activates an import on explicitly selected Mixed rather than its matching na
     })
     await act(async () => review.querySelector<HTMLButtonElement>(".dialog-actions button:last-child")!.click())
     const state = useGearStore.getState()
-    const imported = state.buildState.entries.find(entry => entry.name === "Mixed Review Import")!
+    const importedName = source === "uid" ? `UID ${uid} Import` : "Mixed Review Import"
+    const imported = state.buildState.entries.find(entry => entry.name === importedName)!
     expect(imported).toBeDefined()
     expect(useLoadoutStore.getState().pathId).toBe("mixed")
     expect(useLoadoutStore.getState().settings.weapons).toEqual(["infernalTwinblades", "mortalRopeDart"])

@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "초",
   "ui.simulationTab.simulate": "시뮬레이션",
   "ui.simulationTab.simulationCount": "시뮬레이션 수",
-  "ui.simulationTab.simulationPercentileResults": "시뮬레이션 백분위수 결과"
+  "ui.simulationTab.simulationPercentileResults": "시뮬레이션 백분위수 결과",
+  "ui.uidImport.invalidUid": "게임에 표시된 캐릭터 번호를 숫자로 입력하세요.",
+  "ui.uidImport.lookingUp": "조회 중…",
+  "ui.uidImport.lookUp": "조회",
+  "ui.uidImport.notFound": "이 캐릭터 번호에 해당하는 장비 구성을 찾을 수 없습니다. 번호를 확인한 뒤 다시 시도하세요.",
+  "ui.uidImport.retryLater": "조회 서비스가 혼잡합니다. 잠시 후 다시 시도하세요.",
+  "ui.uidImport.saveFailed": "조회한 장비 구성을 저장하지 못했습니다.",
+  "ui.uidImport.title": "캐릭터 번호로 가져오기",
+  "ui.uidImport.uid": "캐릭터 번호",
+  "ui.uidImport.unavailable": "장비 구성을 불러오지 못했습니다. 나중에 다시 시도하세요.",
+  "ui.uidImport.unsupportedRegion": "글로벌 유럽 서버의 캐릭터만 조회할 수 있습니다."
 }

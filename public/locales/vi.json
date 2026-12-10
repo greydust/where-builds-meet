@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "s",
   "ui.simulationTab.simulate": "Mô phỏng",
   "ui.simulationTab.simulationCount": "Số lần mô phỏng",
-  "ui.simulationTab.simulationPercentileResults": "Kết quả phân vị mô phỏng"
+  "ui.simulationTab.simulationPercentileResults": "Kết quả phân vị mô phỏng",
+  "ui.uidImport.invalidUid": "Nhập UID dạng số hiển thị trong trò chơi.",
+  "ui.uidImport.lookingUp": "Đang tra cứu…",
+  "ui.uidImport.lookUp": "Tra cứu",
+  "ui.uidImport.notFound": "Không tìm thấy bộ trang bị cho UID này. Hãy kiểm tra UID rồi thử lại.",
+  "ui.uidImport.retryLater": "Dịch vụ tra cứu đang bận. Vui lòng thử lại sau giây lát.",
+  "ui.uidImport.saveFailed": "Không thể lưu bộ trang bị tìm được qua UID.",
+  "ui.uidImport.title": "Nhập bằng UID",
+  "ui.uidImport.uid": "UID nhân vật",
+  "ui.uidImport.unavailable": "Không thể lấy bộ trang bị. Vui lòng thử lại sau.",
+  "ui.uidImport.unsupportedRegion": "Chỉ có thể tra cứu nhân vật ở máy chủ châu Âu của bản quốc tế."
 }

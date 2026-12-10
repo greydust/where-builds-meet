@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "с",
   "ui.simulationTab.simulate": "Симулировать",
   "ui.simulationTab.simulationCount": "Число симуляций",
-  "ui.simulationTab.simulationPercentileResults": "Процентильные результаты симуляции"
+  "ui.simulationTab.simulationPercentileResults": "Процентильные результаты симуляции",
+  "ui.uidImport.invalidUid": "Введите числовой UID, указанный в игре.",
+  "ui.uidImport.lookingUp": "Поиск…",
+  "ui.uidImport.lookUp": "Найти",
+  "ui.uidImport.notFound": "Сборка для этого UID не найдена. Проверьте номер и попробуйте ещё раз.",
+  "ui.uidImport.retryLater": "Сервис поиска занят. Повторите попытку чуть позже.",
+  "ui.uidImport.saveFailed": "Не удалось сохранить сборку, найденную по UID.",
+  "ui.uidImport.title": "Импорт по UID",
+  "ui.uidImport.uid": "UID персонажа",
+  "ui.uidImport.unavailable": "Не удалось загрузить сборку. Попробуйте позже.",
+  "ui.uidImport.unsupportedRegion": "Поиск доступен только для персонажей европейского региона глобальной версии игры."
 }

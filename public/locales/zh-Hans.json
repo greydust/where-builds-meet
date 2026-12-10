@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "秒",
   "ui.simulationTab.simulate": "开始模拟",
   "ui.simulationTab.simulationCount": "模拟次数",
-  "ui.simulationTab.simulationPercentileResults": "模拟百分位数结果"
+  "ui.simulationTab.simulationPercentileResults": "模拟百分位数结果",
+  "ui.uidImport.invalidUid": "请输入游戏中显示的角色编号（仅限数字）。",
+  "ui.uidImport.lookingUp": "正在查询…",
+  "ui.uidImport.lookUp": "查询",
+  "ui.uidImport.notFound": "未找到该角色编号对应的配装。请核对编号后重试。",
+  "ui.uidImport.retryLater": "查询服务繁忙，请稍后重试。",
+  "ui.uidImport.saveFailed": "无法保存查到的配装。",
+  "ui.uidImport.title": "按角色编号导入",
+  "ui.uidImport.uid": "角色编号",
+  "ui.uidImport.unavailable": "无法获取配装，请稍后重试。",
+  "ui.uidImport.unsupportedRegion": "此查询仅支持国际服欧洲区的角色。"
 }

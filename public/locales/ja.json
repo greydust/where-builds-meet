@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "秒",
   "ui.simulationTab.simulate": "シミュレーションを実行",
   "ui.simulationTab.simulationCount": "シミュレーション回数",
-  "ui.simulationTab.simulationPercentileResults": "シミュレーションのパーセンタイル結果"
+  "ui.simulationTab.simulationPercentileResults": "シミュレーションのパーセンタイル結果",
+  "ui.uidImport.invalidUid": "ゲーム内に表示されるUIDを入力してください（数字のみ）。",
+  "ui.uidImport.lookingUp": "検索中…",
+  "ui.uidImport.lookUp": "検索",
+  "ui.uidImport.notFound": "このUIDの装備構成が見つかりませんでした。番号を確認して、もう一度お試しください。",
+  "ui.uidImport.retryLater": "検索サービスが混み合っています。しばらくしてからもう一度お試しください。",
+  "ui.uidImport.saveFailed": "UIDで取得した装備構成を保存できませんでした。",
+  "ui.uidImport.title": "UIDでインポート",
+  "ui.uidImport.uid": "キャラクターUID",
+  "ui.uidImport.unavailable": "装備構成を取得できませんでした。時間をおいて、もう一度お試しください。",
+  "ui.uidImport.unsupportedRegion": "グローバル版の欧州サーバーのキャラクターのみ検索できます。"
 }
