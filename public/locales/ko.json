@@ -1830,6 +1830,7 @@
   "ui.app.interruptThrows": "투척 {count}회",
   "ui.app.interruptTiming": "중단 시점",
   "ui.app.interval": "간격",
+  "ui.app.invalidCombo": "연계 불가 · 선행 조건과 사용 시점을 확인하세요",
   "ui.app.invalidInterrupt": "유효하지 않은 로테이션 · 선택한 시점에 현재 스킬의 시전을 중단할 수 있는 후속 스킬이 없습니다",
   "ui.app.judgementResistance": "저항판정",
   "ui.app.language": "언어",

@@ -114,7 +114,12 @@ are the export's nominal immediate-contact model, not client measurements.
 Binge uses the shared resource pipeline, starts at the user-confirmed 60, and
 caps at the source resource-151 maximum of 200. Quick Whaledraft grants 25, or
 50 during Carouse, at 0.315s on the modeled dummy; its interrupt time is 0.68s.
-This is Quick Drink 209020061, rather than held drink 20902006. The checked-space
+This is Quick Drink 209020061. The modeled skill-driven drink requires the
+readiness from Castlink or a supported Nightwick follow-up. Native Peakfall
+20902101 and Peakfall - Jadeflush 20902103 grant Castlink readiness. Castlink
+20902102 and Castlink - Jadeflush 20902104 attach the Whaledraft marker 200268
+and Binge bonus 200266. The ordinary and held drinking action 20902006 and
+light-attack Binge Marks are outside this route. The checked-space
 0.301s branch is not used by this preset. The full-meter check applies Deepdaze
 at the grant timestamp with no additional delay, as confirmed by the user.
 Inebriate starts at the source 50-percent resource threshold. Peakfall and
@@ -159,7 +164,7 @@ drink start, each with 0.487872 Physical and Attribute coefficients and zero fla
 
 `draught-dummy-1-min` uses three full Heavy 1–4 chains, then Hero's Blood - Inebriate in every Deepdaze window: twelve heavy casts per window, 48 casts / 72 damage contacts overall. Every Heavy 4 [Cancel] retains all three contacts and is followed by Deflect. Q [Cancel] / Deflect follows the enhanced Special. At 40ms ping, all 44 enhanced Special contacts land during Deepdaze and the final ordinary Hero's Blood settles Drunkslay at 59.675180s before the 60-second cutoff. Three full chains are the highest-DPS eligible one-minute combination among the 256 tested arrangements of three full chains, 2+4, 3+3 and 3+4 around Special. See [the timing and numerical review](draught-rotation-cancel-review.md).
 
-The two 10 ms presets use 4–4–2–Special–4 in all four Deepdaze windows. All 56 heavy casts and 44 enhanced Special contacts land inside their windows. The ordinary preset settles its final Drunkslay payout at 59.987488s. The attacking-dummy BP preset casts Ghostly Step - Umbra before Heavy 4 of the third window's first chain, then uses Deflect and Dodge. A 0.40s wait replaces the Q refresh after the fourth chain in that window. Umbra triggers at 35.5s, 47.5s and 53.5s. Breaking Point activates at 5.5s, 23.5s and 47.5s. The final payout lands at 59.818368s after Strayhunt expires.
+Both one-minute presets use 4–4–2–Special–4 in all four Deepdaze windows. All 56 heavy casts and 44 enhanced Special contacts land inside their windows. The ordinary 10 ms preset settles its final Drunkslay payout at 59.987488s. The attacking-dummy BP preset uses Peakfall, Hero's Blood, Castlink, then Whaledraft to begin the second drink cycle. Hero's Blood brings Binge to 100, Castlink enables the 50-point Quick Drink, and the Quick Drink after Nightwick - Primepick brings Binge to 200. Ghostly Step - Umbra starts before Heavy 1 of the third window's first chain, which leaves the four stages consecutive and catches the 35.5s attack. A 0.40s wait replaces the Q refresh after the fourth chain in that window. Umbra triggers at 35.5s and 53.5s. Breaking Point activates at 5.5s, 23.5s and 53.5s. At the preset's saved 25 ms ping, the final Drunkslay payout lands at 59.765983s after Strayhunt expires.
 
 Reveldrift's second contact at 0.401941710s is not an ordinary recovery gate: Deepdaze Special has the same native priority as Q, and the explicit early follow-up allowlist names Realmplay rather than Special. The initial Draught Q [Cancel] / Deflect pair remains unchanged.
 
@@ -183,9 +188,10 @@ The Draught gear presets target at least 99% effective Precision after enemy Jud
 
 The ordinary Mixed, Double Stab, and Infinite Vitality one-minute presets retain
 fifteen Burning Heart charged casts. Snowbreak Spring (VC) is enabled by
-Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect. Tab's
-enable window lasts roughly five seconds, so intervening skills such as Fleeting
-Trace or General's Bane: Stab do not by themselves invalidate the subsequent VC.
+Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect with
+Frost-Clad Night. Tab and Grave Frost require T3. The native readiness buff
+lasts three seconds from application. Intervening Fleeting Trace or General's
+Bane: Stab can fit within the window.
 Do not restrict rotation searches to immediately adjacent Tab/VC or LC/VC pairs.
 Tab must immediately follow a Mo Blade ability.
 
@@ -344,6 +350,36 @@ old expiry actions, and consumption does not count as natural expiration.
 Cast time excludes ping. `ignorePing: true` suppresses latency for that skill.
 All Mystic skills, including their composite components, and both castable
 Deflect variants ignore ping.
+
+#### Rotation combo eligibility
+
+`data/skill-combo.json` defines the follow-ups admitted by a source cast.
+Each group lists the skills that consume its readiness. A grant can restrict
+the choice to a subset of those skills. `from`, `opens`, and `until` are
+source-local timing markers adjusted by the cast's modifiers. When a buff grants
+readiness before the input can connect, `from` marks the grant and `opens`
+marks the later connection. `duration` is a fixed lifetime from the grant.
+`from: "end"` uses the resolved completion of the ordered cast. A grant with
+no authored close has an unknown deadline. A group can delay reuse after
+consumption. A grant can clear that delay, grant multiple uses, or carry a
+separate cooldown on reapplication. Ordinary successive attack groups
+clear on the next input, with explicit preservation rules such as the three
+seconds from an interrupted attack's end for Infernal Twinblades Dodge.
+
+Grant conditions and cast requirements use the shared combat requirement
+evaluator. Known delayed inputs are checked at the worker's resolved start
+after cooldown, resource, attack alignment, and ping. The current editor
+position uses the worker snapshot to offer skills, then the worker rechecks
+the actual cast when the selected skill changes timing. The existing
+interrupt rules independently determine whether the previous skill can be
+ended at its selected timing.
+
+The editor marks unavailable rows and disables unavailable choices. Existing
+rows, their action indexes, and their damage and healing remain available for
+inspection. Combo eligibility adds no combat events or damage modifiers.
+Composites such as Scarlet Spin and the Sword Morph Vagrant Sword branch keep
+their existing internal requirements. Only the modeled actions in the
+calculator participate in editor checks.
 
 #### Rotation interrupt timing
 
@@ -2890,11 +2926,10 @@ interrupting skill and the Rope Dart input follows its recovery.
 ### Kite combo stage indicators
 
 Heavenwill uses separate hidden `HeavenwillLightCombo` and
-`HeavenwillHeavyCombo` next-stage indicators. Like Wind's markers, applications
-replace the count at cast start and do not restrict skill selection. These
-indicators track stage only: expiry, input windows, and interruption admission
-are not modeled here. They must not be used as proof that a delayed follow-up
-is legal. Existing attack timings and A4's separate fast-A5 marker are unchanged.
+`HeavenwillHeavyCombo` next-stage indicators. Applications replace the count
+at cast start. The editor checks the action's cue independently using
+`data/skill-combo.json`. The separate A4 fast-A5 marker still selects that
+animation after ordinary A4.
 
 The normal skill export's six-stage Righteous Reign sequence advances A1–A5
 to A2–A6; its description and explicit action shortcut loop A6 back to A2,
@@ -2917,8 +2952,10 @@ A1 sets 2 for 0.794s, A2 sets 3 for 0.797s, A3 sets 4 for 1.059s, and A4 clears 
 Blade of Heaven's Wrath uses separate hidden `InfernalFlamelashCombo`: FA1 sets 2
 for 0.571s, FA2 sets 3 for 0.750s, FA3 sets 4 for 1.000s, FA4 sets 5 for 1.100s,
 and FA5 clears it. Each cast replaces the previous count at cast start, including
-Cancel, Rodent, and Combo variants. These markers do not restrict skill selection.
-Dodge does not clear them; expiry remains relative to the attack's start.
+Cancel, Rodent, and Combo variants. The editor admits the next stage once its
+cue opens and before its close. Ordinary or Perfect Dodge retains an existing
+cue for three seconds from the preceding cut. A Blade of Heaven's Wrath cast
+also requires Flamelash at its own start.
 
 `[Combo]` variants end at the window's opening: A1/A2/A3 at
 0.230/0.230/0.260s and FA1/FA2/FA3/FA4 at 0.186/0.260/0.217/0.260s.
@@ -2986,6 +3023,10 @@ before the 29.5s pair cancel on the first hit. Wings'
 fixed Qi thresholds retain proportional depletion around the second Drum
 Special break and its recovery; changes to that break's time require recomputing
 both cycles of fixed thresholds.
+
+Might attaches the second Qi break to Stonebreaker Cleave's first contact.
+Mountain Shaker then enables the two Cleaves after Defense. The second
+break follows the first contact and precedes the Quake.
 
 ### Golden Body precombat shield
 

@@ -12,6 +12,7 @@ import {
 import {
   useEffect,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -225,16 +226,35 @@ function useRotationInterruptChecks(...args: Parameters<typeof rotationInterrupt
   return useMemo(() => rotationInterrupts(steps, skills, weapon, timeline), [steps, skills, weapon, timeline])
 }
 
-function useRotationInterruptPickerGroups(
+function useRotationComboChecks(timeline: readonly TimelineRow[] | undefined) {
+  return useMemo(() => {
+    const unavailable = new Map<number, Set<string>>()
+    const invalid = new Set<number>()
+    for (const row of timeline ?? []) {
+      if (row.kind !== "rotation" || row.rotationIndex === undefined) continue
+      if (row.unavailableComboSkills) unavailable.set(row.rotationIndex, new Set(row.unavailableComboSkills))
+      if (row.invalidCombo) invalid.add(row.rotationIndex)
+    }
+    return { unavailable, invalid }
+  }, [timeline])
+}
+
+function useRotationSkillPickerGroups(
   skills: Parameters<typeof rotationInterrupts>[1],
   before: ReadonlyMap<number, InterruptContext>,
+  unavailableCombos: ReadonlyMap<number, ReadonlySet<string>>,
   rotationSkillIds: readonly string[],
   skillAliases: ReturnType<typeof rotationSkillAliases>,
   skillPickerGroups: SkillPickerGroup[],
 ) {
   return useMemo(() => {
-    const pickerGroupsFor = (interrupt?: InterruptContext) => {
-      const unavailable = new Set(rotationSkillIds.filter(id => !canFollowInterrupt(interrupt, id, skills[id])))
+    return (stepIndex: number | undefined) => {
+      if (stepIndex === undefined) return skillPickerGroups
+      const interrupt = before.get(stepIndex)
+      const combo = unavailableCombos.get(stepIndex)
+      const unavailable = new Set(
+        rotationSkillIds.filter(id => combo?.has(id) || !canFollowInterrupt(interrupt, id, skills[id])),
+      )
       if (!unavailable.size) return skillPickerGroups
       const isUnavailable = (value: string) => unavailable.has(skillAliases.byValue.get(value)?.first.skill ?? value)
       const disabledOptions = skillPickerGroups
@@ -247,9 +267,7 @@ function useRotationInterruptPickerGroups(
       }))
       return [...groups, { label: t("ui.app.unavailable"), options: disabledOptions }]
     }
-    return (stepIndex: number | undefined) =>
-      pickerGroupsFor(stepIndex === undefined ? undefined : before.get(stepIndex))
-  }, [skills, before, rotationSkillIds, skillAliases, skillPickerGroups])
+  }, [skills, before, unavailableCombos, rotationSkillIds, skillAliases, skillPickerGroups])
 }
 
 function useSkillModifierOptions(
@@ -616,7 +634,8 @@ export function RotationEditorTab({
     const skillId = alias?.first.skill ?? value
     if (
       !value.startsWith("__event:") &&
-      !canFollowInterrupt(precedingInterrupt, skillId, calculationDefinitions.skills[skillId])
+      (comboChecks.unavailable.get(index)?.has(skillId) ||
+        !canFollowInterrupt(precedingInterrupt, skillId, calculationDefinitions.skills[skillId]))
     )
       return
     if (
@@ -973,8 +992,9 @@ export function RotationEditorTab({
     pendingSkillFocusRef.current = index + 1
     const precedingInterrupt =
       index + 1 === rotation.steps.length ? interrupts.trailing : interrupts.before.get(index + 1)
-    const firstAvailableSkill = rotationSkillIds.find(id =>
-      canFollowInterrupt(precedingInterrupt, id, calculationDefinitions.skills[id]),
+    const unavailable = comboChecks.unavailable.get(index + 1)
+    const firstAvailableSkill = rotationSkillIds.find(
+      id => !unavailable?.has(id) && canFollowInterrupt(precedingInterrupt, id, calculationDefinitions.skills[id]),
     )
     setRotation(current => ({
       ...current,
@@ -1365,11 +1385,14 @@ export function RotationEditorTab({
   const editorTimelineReady = Boolean(
     editorTimelineState && sameEditorRevision(editorTimelineState.revision, editorRevision),
   )
+  const resolvedEditorTimeline = editorTimelineReady ? editorTimelineState?.timeline : undefined
+  const comboChecks = useRotationComboChecks(resolvedEditorTimeline)
+  const comboWarningId = useId()
   const interrupts = useRotationInterruptChecks(
     rotation.steps,
     calculationDefinitions.skills,
     settings.weapons[0],
-    editorTimelineReady ? editorTimelineState?.timeline : undefined,
+    resolvedEditorTimeline,
   )
   const invalidInterrupt = interrupts.invalidSteps.size > 0
   const {
@@ -1980,9 +2003,10 @@ export function RotationEditorTab({
       },
     ]
   }, [rotationSkillGroups, calculationDefinitions.skills, skillAliases, exportLocale])
-  const pickerGroupsForStep = useRotationInterruptPickerGroups(
+  const pickerGroupsForStep = useRotationSkillPickerGroups(
     calculationDefinitions.skills,
     interrupts.before,
+    comboChecks.unavailable,
     rotationSkillIds,
     skillAliases,
     skillPickerGroups,
@@ -2303,6 +2327,11 @@ export function RotationEditorTab({
                 {t("ui.app.sTotalTime")}
               </span>
               {invalidInterrupt && <output className="rotation-interrupt-error">{t("ui.app.invalidInterrupt")}</output>}
+              {comboChecks.invalid.size > 0 && (
+                <output id={comboWarningId} className="rotation-interrupt-error">
+                  {t("ui.app.invalidCombo")}
+                </output>
+              )}
               <span className="rotation-results">
                 {currentCachedResult ? (
                   <>
@@ -2665,6 +2694,7 @@ export function RotationEditorTab({
                       stepSkill &&
                       !canFollowInterrupt(precedingInterrupt, stepSkill, calculationDefinitions.skills[stepSkill]),
                     )
+                    const invalidCombo = row.rotationIndex !== undefined && comboChecks.invalid.has(row.rotationIndex)
                     const durationLabel =
                       step.type === "skill" && typeof row.skill?.editableCastTime === "object"
                         ? t("ui.app.duration")
@@ -2759,7 +2789,9 @@ export function RotationEditorTab({
                           <div
                             className={`rotation-table-row ${isManualEvent ? "rotation-event-row" : ""} ${isManualEvent && step.event === "Move" ? "rotation-move-event-row" : ""} ${isManualEvent && step.event === "TakeDamage" ? "rotation-take-damage-event-row" : ""} ${isFixedTime ? "rotation-fixed-time-event" : ""}`}
                             data-rotation-step-index={row.rotationIndex}
-                            data-invalid-interrupt={invalidStepInterrupt || invalidFollowUp ? "" : undefined}
+                            data-invalid-interrupt={
+                              invalidStepInterrupt || invalidFollowUp || invalidCombo ? "" : undefined
+                            }
                           >
                             {row.kind === "rotation" ? (
                               <button
@@ -2843,6 +2875,7 @@ export function RotationEditorTab({
                                   groupsForStep={pickerGroupsForStep}
                                   stepIndex={row.rotationIndex}
                                   ariaLabel={t("ui.app.skillOrEvent")}
+                                  describedBy={invalidCombo ? comboWarningId : undefined}
                                   onSelect={(selectedValue, trigger) =>
                                     selectRotationItem(row.rotationIndex ?? 0, selectedValue, trigger)
                                   }

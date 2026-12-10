@@ -1830,6 +1830,7 @@
   "ui.app.interruptThrows": "{count} lancers",
   "ui.app.interruptTiming": "Moment de l’interruption",
   "ui.app.interval": "Intervalle",
+  "ui.app.invalidCombo": "Enchaînement indisponible · Vérifiez le prérequis et le moment d’activation",
   "ui.app.invalidInterrupt": "Rotation invalide · Aucun enchaînement valide au moment d’interruption choisi",
   "ui.app.judgementResistance": "Résistance au jugement :",
   "ui.app.language": "Langue",

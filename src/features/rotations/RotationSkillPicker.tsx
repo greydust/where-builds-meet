@@ -30,6 +30,7 @@ type RotationSkillPickerProps = {
   groupsForStep?: (stepIndex: number | undefined) => SkillPickerGroup[]
   stepIndex: number | undefined
   ariaLabel: string
+  describedBy?: string
   onSelect: (value: string, trigger: HTMLElement) => void
 }
 
@@ -48,6 +49,7 @@ export function RotationSkillPicker({
   groupsForStep,
   stepIndex,
   ariaLabel,
+  describedBy,
   onSelect,
 }: RotationSkillPickerProps) {
   const listboxId = useId()
@@ -288,6 +290,7 @@ export function RotationSkillPicker({
         aria-controls={open ? listboxId : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-describedby={describedBy}
         aria-label={selectedLabel ? `${ariaLabel}: ${selectedLabel}` : ariaLabel}
         data-rotation-step-index={stepIndex}
         data-value={value}

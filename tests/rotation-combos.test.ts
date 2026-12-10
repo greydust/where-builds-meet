@@ -1,0 +1,145 @@
+import { describe, expect, it } from "vitest"
+
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
+import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
+import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+
+import { castStep, delayStep } from "./helpers/rotationSteps"
+
+const input = (
+  steps: TimelineBuildInput["rotation"]["steps"],
+  setup: Partial<TimelineBuildInput> = {},
+): TimelineBuildInput => ({
+  rotation: { name: "Combo eligibility", steps },
+  skills: allSkillDefinitions,
+  eventDefinitions: rotationEventDefinitions,
+  effectDefinitions,
+  innerWayConditions: [],
+  innerWayRules: [],
+  setupEffects: [],
+  weapons: [],
+  dots: {},
+  collectInterruptTimes: true,
+  ...setup,
+})
+
+const casts = (setup: TimelineBuildInput) =>
+  buildRotationTimeline(setup).filter(row => row.kind === "rotation" && row.step.type === "skill")
+
+describe("rotation combo eligibility", () => {
+  it("offers the next Wind stage and flags direct skips and expiry", () => {
+    const steps = [castStep("InfernalLight1"), castStep("InfernalLight2"), castStep("InfernalLight3")]
+    const valid = casts(input(steps, { weapons: ["infernalTwinblades"] }))
+    expect(valid.map(row => row.invalidCombo)).toEqual([undefined, undefined, undefined])
+    expect(valid[0].unavailableComboSkills).toContain("InfernalLight2")
+    expect(valid[1].unavailableComboSkills).toContain("InfernalLight3")
+    expect(valid[1].unavailableComboSkills).not.toContain("InfernalLight2")
+    expect(casts(input([steps[0], steps[2]]))[1].invalidCombo).toBe(true)
+    expect(casts(input([steps[0], delayStep(0.364), steps[1]]))[1].invalidCombo).toBe(true)
+  })
+
+  it("preserves a Wind successor through dodge after the cue and expires it from the interrupted cast end", () => {
+    const cut = { ...castStep("InfernalLight1"), interruptAt: "InfernalLight1Combo" }
+    const dodge = castStep("Dodge")
+    const next = castStep("InfernalLight2")
+    const setup: Partial<TimelineBuildInput> = { weapons: ["infernalTwinblades"] }
+    expect(casts(input([cut, dodge, delayStep(2.69), next], setup)).at(-1)?.invalidCombo).toBeUndefined()
+    expect(casts(input([cut, dodge, delayStep(2.7), next], setup)).at(-1)?.invalidCombo).toBe(true)
+    const skills = { ...allSkillDefinitions, InfernalLight1: { castTime: 0.1 } }
+    expect(casts(input([castStep("InfernalLight1"), dodge, next], { ...setup, skills })).at(-1)?.invalidCombo).toBe(
+      true,
+    )
+  })
+
+  it("uses Flamelash state at cast start and preserves saved cast results", () => {
+    const setup = input([castStep("InfernalFlamelashLight1"), castStep("InfernalFlamelashLight2")])
+    const invalid = casts(setup)
+    const baseline = casts({ ...setup, collectInterruptTimes: false })
+    expect(invalid[0].invalidCombo).toBe(true)
+    expect(invalid.map(row => row.actions)).toEqual(baseline.map(row => row.actions))
+    expect(invalid.map(row => row.startTime)).toEqual(baseline.map(row => row.startTime))
+    expect(casts({ ...setup, initialBuffs: [{ name: "Flamelash", stack: 1 }] }).map(row => row.invalidCombo)).toEqual([
+      undefined,
+      undefined,
+    ])
+  })
+
+  it("uses Strength's readiness grant time, tier, and resolved input latency", () => {
+    const tab = castStep("SnowpartingConversion")
+    const vc = castStep("SnowpartingHeavyVC")
+    const setup = input([tab, delayStep(2.79), vc], { innerWayConditions: ["FrostCladNightT0", "FrostCladNightT3"] })
+    expect(casts(setup).at(-1)?.invalidCombo).toBeUndefined()
+    expect(casts({ ...setup, rotation: { ...setup.rotation, ping: 40 } }).at(-1)?.invalidCombo).toBe(true)
+    expect(casts({ ...setup, innerWayConditions: ["FrostCladNightT0"] }).at(-1)?.invalidCombo).toBe(true)
+  })
+
+  it("honors Snowbreak's lockout and clears it for a qualifying Forgetfulness charge", () => {
+    const steps = [
+      castStep("SnowpartingConversion"),
+      castStep("SnowpartingHeavyVC"),
+      castStep("SnowpartingLightCharged"),
+      castStep("SnowpartingHeavyVC"),
+    ]
+    const setup = { innerWayConditions: ["FrostCladNightT0", "FrostCladNightT3", "FrostCladNightT6"] }
+    const rows = casts(input(steps, setup))
+    expect(rows[2].buffs.has("Forgetfulness")).toBe(true)
+    expect(rows[3].startTime - rows[1].startTime).toBeLessThan(2)
+    expect(rows[3].invalidCombo).toBeUndefined()
+  })
+
+  it("offers one Bolt color by default, both with Sacred Sunderpoint, and consumes the prompt", () => {
+    const steps = [castStep("BoltRedQ"), castStep("BoltBlueVC"), castStep("BoltRedVC")]
+    const setup = input(steps, { weapons: ["jueyuXuanfengSpear", "boshanQuyueSpear"] })
+    expect(casts(setup)[1].unavailableComboSkills).toContain("BoltBlueVC")
+    expect(casts(setup)[1].unavailableComboSkills).not.toContain("BoltRedVC")
+    const withInnerWay = casts({ ...setup, innerWayConditions: ["ShenDuanQingFengT0"] })
+    expect(withInnerWay[1].invalidCombo).toBeUndefined()
+    expect(withInnerWay[2].invalidCombo).toBe(true)
+    expect(casts(input([steps[0], delayStep(4.57), steps[2]], { weapons: setup.weapons })).at(-1)?.invalidCombo).toBe(
+      true,
+    )
+  })
+
+  it("checks Jade's stage window and Wings' qualifying hit", () => {
+    const heavy = castStep("VernalHeavy")
+    const phoenix = castStep("ColorfulPhoenix")
+    expect(casts(input([heavy, phoenix]))[1].invalidCombo).toBeUndefined()
+    expect(casts(input([heavy, delayStep(0.35), phoenix]))[1].invalidCombo).toBe(true)
+
+    const bloom = castStep("BoundlessBloom")
+    const gale = castStep("EndOfGale")
+    const setup = { innerWayConditions: ["ZephyrWhispersT0"] }
+    expect(casts(input([bloom, gale], setup))[1].invalidCombo).toBeUndefined()
+    expect(
+      casts(input([{ type: "skill", skill: "BoundlessBloom", hitModifier: "miss" }, gale], setup))[1].invalidCombo,
+    ).toBe(true)
+  })
+
+  it("grants two Mountain Shaker follow-ups against a weakened target", () => {
+    const avalanche = castStep("Avalanche")
+    const cleave = castStep("StonebreakerCleaveFull")
+    const steps = [avalanche, cleave, cleave, cleave, cleave]
+    const weakened = casts(input(steps, { initialDebuffs: [{ name: "Exhausted", stack: 1 }] }))
+    expect(weakened.map(row => row.invalidCombo)).toEqual([undefined, undefined, undefined, undefined, true])
+    expect(casts(input(steps))[2].invalidCombo).toBe(true)
+  })
+
+  it("checks Wings and Draught follow-ups inside composite casts", () => {
+    const drum = castStep("RibbonHeavyComboVC")
+    const peakfall = castStep("PeakfallSelect")
+    const castlink = castStep("CastlinkSelect")
+    expect(casts(input([drum]))[0].invalidCombo).toBeUndefined()
+    expect(casts(input([castStep("RhythmOfAccord")]))[0].invalidCombo).toBe(true)
+    expect(casts(input([peakfall, castlink]))[1].invalidCombo).toBeUndefined()
+    expect(casts(input([peakfall, delayStep(2), castlink]))[1].invalidCombo).toBe(true)
+  })
+
+  it("requires a preceding, unspent Kite opener even when Mandate's cooldown is ready", () => {
+    const declared = castStep("HeavenwillDeclared")
+    const mandate = castStep("CelestialMandate")
+    expect(casts(input([mandate]))[0].invalidCombo).toBe(true)
+    expect(casts(input([declared, mandate, mandate]))[1].invalidCombo).toBeUndefined()
+    expect(casts(input([declared, mandate, mandate]))[2].invalidCombo).toBe(true)
+    expect(casts(input([declared, delayStep(3.75), mandate]))[1].invalidCombo).toBe(true)
+  })
+})

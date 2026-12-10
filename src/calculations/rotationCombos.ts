@@ -1,0 +1,113 @@
+import comboData from "@gamedata/skill-combo.json"
+
+import type { SkillRecord } from "./rotationTimeline"
+
+type ComboGroup = {
+  skills: string[]
+  consecutive?: boolean
+  preserveThrough?: Record<string, number>
+  cooldown?: number
+}
+
+type ComboGrant = {
+  group: string
+  skills?: string[]
+  from: number | "end"
+  opens?: number
+  until?: number
+  duration?: number
+  requirement?: unknown
+  hit?: boolean
+  priorGroup?: string
+  uses?: number
+  cooldown?: number
+  resetsCooldown?: boolean
+}
+
+type ComboWindow = { skills: string[]; opensAt: number; expiresAt: number; sourceEnd: () => number; uses: number }
+
+const groups: Record<string, ComboGroup> = comboData.groups
+const grants = comboData.grants as Record<string, ComboGrant[]>
+const requirements: Record<string, unknown> = comboData.requirements
+const groupBySkill = new Map(Object.entries(groups).flatMap(([id, group]) => group.skills.map(skill => [skill, id])))
+const gatedSkills = new Set([...groupBySkill.keys(), ...Object.keys(requirements)])
+
+export function hasComboRule(skill: string) {
+  return gatedSkills.has(skill) || Object.hasOwn(grants, skill)
+}
+
+export function createRotationCombos(skills: Record<string, SkillRecord>) {
+  const candidates = [...gatedSkills].filter(id => skills[id] && !skills[id].hideFromRotationEditor)
+  const windows = new Map<string, ComboWindow>()
+  const blockedUntil = new Map<string, number>()
+  const nextGrant = new Map<ComboGrant, number>()
+  const isOpen = (window: ComboWindow, time: number) =>
+    window.opensAt <= time + 1e-9 && window.opensAt <= window.sourceEnd() + 1e-9 && time < window.expiresAt - 1e-9
+
+  const available = (id: string, time: number, passes: (requirement: unknown) => boolean) => {
+    const group = groupBySkill.get(id)
+    if (group) {
+      const window = windows.get(group)
+      if (time < (blockedUntil.get(group) ?? 0) - 1e-9 || !window?.skills.includes(id) || !isOpen(window, time))
+        return false
+    }
+    return passes(requirements[id])
+  }
+
+  return {
+    available,
+    unavailable(time: number, passes: (requirement: unknown) => boolean) {
+      return candidates.filter(id => !available(id, time, passes))
+    },
+    use(id: string, time: number, ordered: boolean) {
+      const consumedGroup = groupBySkill.get(id)
+      if (consumedGroup) {
+        const window = windows.get(consumedGroup)
+        if (window && --window.uses === 0) windows.delete(consumedGroup)
+        const cooldown = groups[consumedGroup].cooldown
+        if (cooldown) blockedUntil.set(consumedGroup, time + cooldown)
+      }
+      if (!ordered) return
+      for (const [groupId, window] of windows) {
+        const group = groups[groupId]
+        if (!group.consecutive) continue
+        const duration = group.preserveThrough?.[id]
+        if (duration !== undefined && isOpen(window, time)) window.expiresAt = window.sourceEnd() + duration
+        else windows.delete(groupId)
+      }
+    },
+    grant(
+      id: string,
+      time: number,
+      sourceEnd: () => number,
+      adjust: (offset: number) => number,
+      passes: (requirement: unknown) => boolean,
+      missed: boolean,
+      atEnd = false,
+    ) {
+      for (const rule of grants[id] ?? []) {
+        if ((rule.from === "end") !== atEnd || (rule.hit && missed) || !passes(rule.requirement)) continue
+        if (time < (nextGrant.get(rule) ?? 0) - 1e-9) continue
+        if (rule.priorGroup) {
+          const prior = windows.get(rule.priorGroup)
+          if (!prior || !isOpen(prior, time)) continue
+          windows.delete(rule.priorGroup)
+        }
+        const from = rule.from === "end" ? 0 : rule.from
+        const grantAt = time + adjust(from)
+        const opensAt = time + adjust(rule.opens ?? from)
+        if (opensAt > sourceEnd() + 1e-9) continue
+        const expiresAt = rule.until === undefined ? grantAt + (rule.duration ?? Infinity) : time + adjust(rule.until)
+        if (rule.cooldown) nextGrant.set(rule, grantAt + rule.cooldown)
+        if (rule.resetsCooldown) blockedUntil.delete(rule.group)
+        windows.set(rule.group, {
+          skills: rule.skills ?? groups[rule.group].skills,
+          opensAt,
+          expiresAt,
+          sourceEnd,
+          uses: rule.uses ?? 1,
+        })
+      }
+    },
+  }
+}
