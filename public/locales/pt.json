@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "s",
   "ui.simulationTab.simulate": "Simular",
   "ui.simulationTab.simulationCount": "Número de simulações",
-  "ui.simulationTab.simulationPercentileResults": "Resultados dos percentis da simulação"
+  "ui.simulationTab.simulationPercentileResults": "Resultados dos percentis da simulação",
+  "ui.uidImport.invalidUid": "Digite o UID numérico exibido no jogo.",
+  "ui.uidImport.lookingUp": "Consultando…",
+  "ui.uidImport.lookUp": "Consultar",
+  "ui.uidImport.notFound": "Nenhuma configuração foi encontrada para este UID. Confira o número e tente novamente.",
+  "ui.uidImport.retryLater": "O serviço de consulta está ocupado. Tente novamente em instantes.",
+  "ui.uidImport.saveFailed": "Não foi possível salvar a configuração obtida por UID.",
+  "ui.uidImport.title": "Importar por UID",
+  "ui.uidImport.uid": "UID do personagem",
+  "ui.uidImport.unavailable": "Não foi possível obter a configuração. Tente novamente mais tarde.",
+  "ui.uidImport.unsupportedRegion": "Só é possível consultar personagens do servidor europeu da versão global."
 }

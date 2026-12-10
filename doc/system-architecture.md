@@ -1363,6 +1363,14 @@ bookmarklet copies role gear JSON from the authenticated official origin, then
 snapshot. That snapshot enters the same validator and collision-safe merge path
 as a file import. The large official ID table is loaded only when the user
 submits the modal, keeping it out of the initial application chunk.
+
+The UID import requests a Global EU character snapshot from a third-party
+service. The browser validates the response against the requested UID and
+loads the gear adapter on a successful lookup. Its result uses the shared
+build review and import merge. For a busy response, the lookup observes
+`Retry-After` when available, with fallback waits when the browser cannot read
+the header.
+
 Official affix mappings also include relay-only records from the normal layer-zero
 `local/datamine/wwm-affixes.json` catalog for tiers 91, 96, and 100. Item roll pools
 omit zero-weight relay affixes, so they are not a complete source for import IDs.
@@ -2895,10 +2903,10 @@ about +0.000002%). The global tiny-state cutoff remains 1e-5. These measurements
 are not accepted DPS snapshots. These figures precede the later bracer
 Affinity-to-Power swap and editor skill #21 Blue Special refresh.
 
-## Official dashboard import review
+## Loadout import review
 
-The paste dialog parses the export without storing it, then closes and opens a
-separate build review with an editable import name and read-only gear and setup.
+Pasting a dashboard export or looking up a UID opens a separate build review
+with an editable name and read-only gear and setup.
 Confirmation trims the name and requires it to be non-empty. Destination options use the exported martial-art
 pair and path availability, independently of Inner Ways. Unlocked paths accept
 any pair; Mixed is available only in developer mode. No matching destination

@@ -314,6 +314,22 @@ in the export remains shared after import. Bundled default builds are skipped to
 avoid duplicating them. Importing the same file again therefore creates another
 independent copy of its custom builds and gear.
 
+### Import via UID
+
+Use **Import via UID** on the Build tab and enter the character's displayed
+UID. The browser sends the UID to a third-party lookup service for Global EU
+characters. The loadout snapshot opens in the same build review used for
+dashboard imports. Confirm the destination and gear before saving. The review
+can also activate the imported build.
+
+UID lookups use the same slot, affix, set suffix, and combat plan mappings as
+dashboard imports. Numeric base attribute IDs are resolved through the import
+catalog. Raw percentage affix and attunement amounts are already decimal ratios.
+The import leaves missing Inner Ways and set bonuses empty. Identified Inner
+Ways use T6 because the lookup returns selections without tiers. The preview
+warns about skipped items in supported slots when details are missing or the
+tier and rarity cannot be identified.
+
 ### Official dashboard import
 
 `Import from Official` opens a modal containing a draggable bookmarklet and a

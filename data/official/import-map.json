@@ -9,7 +9,16 @@
     "10": "disc",
     "11": "pendant"
   },
-  "baseAttributeKeys": { "MIN_W_ATK": "minPhys", "MAX_W_ATK": "maxPhys", "W_DEF": "physDef", "HP_MAX": "maxHp" },
+  "baseAttributeKeys": {
+    "MIN_W_ATK": "minPhys",
+    "MAX_W_ATK": "maxPhys",
+    "W_DEF": "physDef",
+    "HP_MAX": "maxHp",
+    "9": "maxHp",
+    "15": "minPhys",
+    "16": "maxPhys",
+    "38": "physDef"
+  },
   "baseStats": {
     "weapon": {
       "71": { "legendary": { "minPhys": 33, "maxPhys": 76 }, "epic": { "minPhys": 30, "maxPhys": 69 } },

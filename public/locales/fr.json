@@ -2241,5 +2241,15 @@
   "ui.simulationTab.s": "s",
   "ui.simulationTab.simulate": "Simuler",
   "ui.simulationTab.simulationCount": "Nombre de simulations",
-  "ui.simulationTab.simulationPercentileResults": "Résultats de simulation par percentile"
+  "ui.simulationTab.simulationPercentileResults": "Résultats de simulation par percentile",
+  "ui.uidImport.invalidUid": "Saisissez l’UID numérique affiché dans le jeu.",
+  "ui.uidImport.lookingUp": "Recherche…",
+  "ui.uidImport.lookUp": "Rechercher",
+  "ui.uidImport.notFound": "Aucune configuration trouvée pour cet UID. Vérifiez le numéro et réessayez.",
+  "ui.uidImport.retryLater": "Le service de recherche est occupé. Réessayez dans un instant.",
+  "ui.uidImport.saveFailed": "Impossible d’enregistrer la configuration trouvée par UID.",
+  "ui.uidImport.title": "Importer par UID",
+  "ui.uidImport.uid": "UID du personnage",
+  "ui.uidImport.unavailable": "Impossible de récupérer la configuration. Réessayez plus tard.",
+  "ui.uidImport.unsupportedRegion": "La recherche est réservée aux personnages du serveur européen de la version internationale."
 }
