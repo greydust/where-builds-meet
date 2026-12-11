@@ -44,18 +44,7 @@
     },
     "SkyGrippedT3": {
       "effect": [
-        {
-          "requirement": [
-            {
-              "operator": "or",
-              "operand": [
-                { "target": "skillTag", "value": "Falcon" },
-                { "target": "skillTag", "value": "VileCondemned" }
-              ]
-            }
-          ],
-          "effect": { "qiDMGBonus": 0.3 }
-        }
+        { "requirement": [{ "target": "skillTag", "value": "SkyGrippedQiHit" }], "effect": { "qiDMGBonus": 0.3 } }
       ]
     },
     "SkyGrippedT4": {},

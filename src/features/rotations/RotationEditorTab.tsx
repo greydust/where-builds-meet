@@ -79,8 +79,14 @@ import {
 } from "@/application/rotationSkillAliases"
 import { calculationFingerprint, rotationBundleFingerprint } from "@/calculations/calculationFingerprint"
 import {
+  automaticQiProfile,
   bossDefinitionFor,
-  bossDefinitions,
+  resolveTargetMaxHP,
+  TARGET_CATEGORIES,
+  targetProfiles,
+  targetAutoAttackEnabled,
+  targetAttackPatterns,
+  type TargetCategory,
   normalizeEnemyCount,
   resolvePing,
   resolveTargetType,
@@ -222,7 +228,7 @@ import { Panel } from "@/ui/Panel"
 import { Tooltip } from "@/ui/Tooltip"
 
 import { RotationEnemyCountField } from "./RotationEnemyCountField"
-import { RotationPingField } from "./RotationPingField"
+import { RotationOverrideField } from "./RotationOverrideField"
 import { RotationSkillPicker, type SkillPickerGroup } from "./RotationSkillPicker"
 import { useRotationTimelineDisplay } from "./useRotationTimelineDisplay"
 import { useVirtualRowWindow } from "./useVirtualRowWindow"
@@ -1457,27 +1463,31 @@ export function RotationEditorTab({
       ),
     [calculationDefinitions, rotation.steps],
   )
-  const practiceTarget = resolveTargetType(rotation)
+  const target = bossDefinitionFor(resolveTargetType(rotation))
+  const targetProfilesForCategory = targetProfiles.filter(profile => profile.type === target.type)
+  const profileId = targetProfilesForCategory.some(profile => profile.id === target.id) ? target.id : ""
+  const targetMaxHP = resolveTargetMaxHP(rotation)
+  const automaticQi = Boolean(automaticQiProfile(rotation))
   // A target whose declared attack pattern deals Self HP damage, so that target needs
   // the column. Reading the pattern keeps this a property of `data/boss.json` instead of
   // a target-ID special case, and it resolves without touching the timeline.
   const showSelfHPColumn = useMemo(
     () =>
-      bossDefinitionFor(practiceTarget).attackPattern.length > 0 ||
+      targetAttackPatterns(rotation).length > 0 ||
       rotation.steps.some(
         step =>
           (step.type === "event" && (step.event === "SelfHP" || step.event === "TakeDamage")) ||
           (step.type === "skill" && calculationDefinitions.skills[step.skill ?? ""]?.tags?.includes("HP")),
       ),
-    [calculationDefinitions, practiceTarget, rotation.steps],
+    [calculationDefinitions, rotation],
   )
   const showTargetHPColumn = useMemo(
-    () => rotation.targetHP !== undefined || rotation.steps.some(step => step.type === "event" && step.event === "HP"),
-    [rotation.steps, rotation.targetHP],
+    () => targetMaxHP !== undefined || rotation.steps.some(step => step.type === "event" && step.event === "HP"),
+    [rotation.steps, targetMaxHP],
   )
   const showQiColumn = useMemo(
-    () => rotation.steps.some(step => step.type === "event" && step.event === "Qi"),
-    [rotation.steps],
+    () => automaticQi || rotation.steps.some(step => step.type === "event" && step.event === "Qi"),
+    [automaticQi, rotation.steps],
   )
   const showHellfireColumn =
     settings.weapons.includes("infernalTwinblades") ||
@@ -2232,102 +2242,163 @@ export function RotationEditorTab({
               </div>
             </div>
             <div className="rotation-target-controls">
-              <label className="rotation-target-hp">
-                <span>{t("ui.app.targetHp")}</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
+              <div className="rotation-target-settings">
+                <label className="rotation-target-select">
+                  <span>{t("ui.app.target")}</span>
+                  <select
+                    disabled={rotationLocked}
+                    value={target.type}
+                    onChange={event => {
+                      const category = event.target.value as TargetCategory
+                      const profile = targetProfiles.find(candidate => candidate.type === category)
+                      if (!profile) return
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        targetType: profile.id,
+                        targetAutoAttack: targetAutoAttackEnabled(current),
+                      }))
+                    }}
+                  >
+                    {TARGET_CATEGORIES.map(category => (
+                      <option key={category} value={category}>
+                        {gameText(category)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="rotation-group-size">
+                  <span>{t("ui.app.groupType")}</span>
+                  <select
+                    disabled={rotationLocked}
+                    value={rotation.groupSize ?? 1}
+                    onChange={event => {
+                      const groupSize = Number(event.target.value)
+                      if (groupSize !== 1 && groupSize !== 5 && groupSize !== 10) return
+                      updateRotationCalculationSetting(current => ({ ...current, groupSize }))
+                    }}
+                  >
+                    <option value={1}>{t("ui.app.solo")}</option>
+                    <option value={5}>{t("ui.app.team")}</option>
+                    <option value={10}>{t("ui.app.group")}</option>
+                  </select>
+                </label>
+                <RotationEnemyCountField
+                  key={`enemy-count-${editingRotationId}`}
+                  value={normalizeEnemyCount(rotation.enemyCount)}
                   disabled={rotationLocked}
-                  placeholder={t("ui.app.notSpecified")}
-                  value={rotation.targetHP ?? ""}
-                  onChange={event => {
-                    const value = event.target.value
-                    const parsed = Number(value)
-                    if (value !== "" && !Number.isFinite(parsed)) return
-                    updateRotationCalculationSetting(current => ({
-                      ...current,
-                      ...(value === "" ? { targetHP: undefined } : { targetHP: Math.max(1, parsed) }),
-                    }))
-                  }}
+                  onCommit={enemyCount => updateRotationCalculationSetting(current => ({ ...current, enemyCount }))}
                 />
-              </label>
-              <label className="rotation-target-select">
-                <span>{t("ui.app.target")}</span>
-                <select
+                <RotationOverrideField
+                  label={t("ui.app.ping")}
+                  className="rotation-ping-field ping-field"
+                  resetTitle={t("ui.app.pingInherit")}
+                  min={0}
+                  max={999}
+                  step={1}
+                  inputMode="numeric"
+                  key={editingRotationId}
+                  value={rotation.ping}
+                  inheritedValue={settings.ping}
                   disabled={rotationLocked}
-                  value={practiceTarget}
-                  onChange={event =>
-                    updateRotationCalculationSetting(current => ({
-                      ...current,
-                      targetType: event.target.value as TargetType,
-                    }))
-                  }
-                >
-                  {bossDefinitions.map(definition => (
-                    <option key={definition.id} value={definition.id}>
-                      {gameText(definition.name)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="rotation-option-toggle">
-                <input
-                  type="checkbox"
-                  disabled={rotationLocked}
-                  checked={rotation.infiniteVitality === true}
-                  onChange={event =>
-                    updateRotationCalculationSetting(current => ({
-                      ...current,
-                      infiniteVitality: event.target.checked,
-                    }))
-                  }
+                  onCommit={ping => updateRotationCalculationSetting(current => ({ ...current, ping }))}
                 />
-                <span>{t("ui.app.infiniteVitality")}</span>
-              </label>
-              <label className="rotation-group-size">
-                <span>{t("ui.app.groupType")}</span>
-                <select
+                <label className="rotation-option-toggle">
+                  <input
+                    type="checkbox"
+                    disabled={rotationLocked}
+                    checked={rotation.divinecraftDamage !== false}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        divinecraftDamage: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{t("ui.app.divinecraftDamage")}</span>
+                </label>
+              </div>
+              <div className="rotation-target-profile">
+                <label className="rotation-target-select">
+                  <span>{t("ui.app.type")}</span>
+                  <select
+                    disabled={rotationLocked}
+                    value={profileId}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        targetType: event.target.value as TargetType,
+                        targetAutoAttack: targetAutoAttackEnabled(current),
+                      }))
+                    }
+                  >
+                    {profileId === "" && (
+                      <option value="" disabled>
+                        {t("ui.app.notSpecified")}
+                      </option>
+                    )}
+                    {targetProfilesForCategory.map(profile => (
+                      <option key={profile.id} value={profile.id}>
+                        {gameText(profile.name)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="rotation-option-toggle">
+                  <input
+                    type="checkbox"
+                    disabled={rotationLocked}
+                    checked={rotation.infiniteVitality === true}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        infiniteVitality: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{t("ui.app.infiniteVitality")}</span>
+                </label>
+                <label className="rotation-option-toggle">
+                  <input
+                    type="checkbox"
+                    disabled={rotationLocked || target.type === "Boss"}
+                    checked={target.type === "Dummy" && targetAutoAttackEnabled(rotation)}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        targetAutoAttack: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{t("ui.app.targetAutoAttack")}</span>
+                </label>
+                <label className="rotation-option-toggle">
+                  <input
+                    type="checkbox"
+                    disabled={rotationLocked || !target.qi || targetMaxHP === undefined}
+                    checked={automaticQi}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        automaticQiDamage: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{t("ui.app.targetQiCalculation")}</span>
+                </label>
+                <RotationOverrideField
+                  key={editingRotationId}
+                  label={t("ui.app.targetHp")}
+                  className="rotation-target-hp"
+                  inheritedValue={target.maxHP}
+                  value={rotation.targetHP}
+                  min={1}
+                  step="any"
+                  inputMode="decimal"
+                  formatDisplay={formatThroughput}
                   disabled={rotationLocked}
-                  value={rotation.groupSize ?? 1}
-                  onChange={event => {
-                    const groupSize = Number(event.target.value)
-                    if (groupSize !== 1 && groupSize !== 5 && groupSize !== 10) return
-                    updateRotationCalculationSetting(current => ({ ...current, groupSize }))
-                  }}
-                >
-                  <option value={1}>{t("ui.app.solo")}</option>
-                  <option value={5}>{t("ui.app.team")}</option>
-                  <option value={10}>{t("ui.app.group")}</option>
-                </select>
-              </label>
-              <RotationEnemyCountField
-                key={`enemy-count-${editingRotationId}`}
-                value={normalizeEnemyCount(rotation.enemyCount)}
-                disabled={rotationLocked}
-                onCommit={enemyCount => updateRotationCalculationSetting(current => ({ ...current, enemyCount }))}
-              />
-              <RotationPingField
-                key={editingRotationId}
-                value={rotation.ping}
-                inheritedValue={settings.ping}
-                disabled={rotationLocked}
-                onCommit={ping => updateRotationCalculationSetting(current => ({ ...current, ping }))}
-              />
-              <label className="rotation-option-toggle">
-                <input
-                  type="checkbox"
-                  disabled={rotationLocked}
-                  checked={rotation.divinecraftDamage !== false}
-                  onChange={event =>
-                    updateRotationCalculationSetting(current => ({
-                      ...current,
-                      divinecraftDamage: event.target.checked,
-                    }))
-                  }
+                  onCommit={targetHP => updateRotationCalculationSetting(current => ({ ...current, targetHP }))}
                 />
-                <span>{t("ui.app.divinecraftDamage")}</span>
-              </label>
+              </div>
             </div>
             <div className="rotation-toolbar">
               <span>
@@ -3101,7 +3172,7 @@ export function RotationEditorTab({
                             )}
                             {showQiColumn && (
                               <span data-mobile-label={t("ui.app.qi")}>
-                                {isManualEvent && step.event === "Qi" ? (
+                                {isManualEvent && step.event === "Qi" && !automaticQi ? (
                                   rotationLocked ? (
                                     <span>{formatNumber(step.targetQiRatio * 100)}%</span>
                                   ) : (

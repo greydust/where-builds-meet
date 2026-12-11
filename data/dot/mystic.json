@@ -10,6 +10,7 @@
       "action": [
         {
           "type": "damage",
+          "qi": { "rate": 0.6 },
           "phyCoef": 0.295559516,
           "phyBonus": 48.878032,
           "attrBonus": 0,
@@ -34,6 +35,7 @@
       "action": [
         {
           "type": "damage",
+          "qi": { "rate": 0.6 },
           "phyCoef": 0.278839769811,
           "phyBonus": 46.512860377334,
           "attrBonus": 0,

@@ -7,6 +7,49 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
+it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their automatic Qi damage", () => {
+  const bundle = buildPresetRotationBundle(
+    {
+      pathId: "silkbindWings",
+      martialArts: ["museflowWaistDrum", "willowbendFan"],
+      rotation: { ...jade, ping: 24, automaticQiDamage: true } as RotationRecord,
+      breakthrough: "19",
+      globalDebuffs: { ...defaultGlobalDebuffs },
+      food: "SimmeringFishSlices",
+      script: "Wraithstrike",
+      divinecraft: "FirePoison",
+      skillOverrides: {},
+      previewId: null,
+    },
+    "wings-fully-relayed-min",
+  )!
+  const skills = { ...bundle.timeline.skills }
+  for (const id of ["RippleJadebreaker", "JadebreakerEnhanced"]) {
+    const skill = skills[id]
+    const actions = skill.action as { modifier?: unknown }[]
+    skills[id] = { ...skill, action: actions.map(({ modifier: _modifier, ...action }) => action) }
+  }
+  const perfect = calculateRotationBaseline(bundle)
+  const ungraded = calculateRotationBaseline({ ...bundle, timeline: { ...bundle.timeline, skills } })
+  const ripple = perfect.timeline.find(row => row.step.skill === "RippleJadebreaker")!
+  const enhanced = perfect.timeline.find(
+    row => row.step.skill === "JadebreakerEnhanced" && row.sourceRowId === ripple.id,
+  )!
+  const [selection, ...graded] = [ripple, enhanced].flatMap(row =>
+    row.actions.flatMap((action, index) => (action.type === "damage" ? [`${row.id}:${index}`] : [])),
+  )
+  expect(perfect.actionBreakdowns[selection].total).toBe(ungraded.actionBreakdowns[selection].total)
+  expect(graded).toHaveLength(4)
+  for (const id of graded) {
+    expect(perfect.actionBreakdowns[id].total).toBeGreaterThan(ungraded.actionBreakdowns[id].total)
+  }
+  const secondFinisher = enhanced.actions.findLastIndex(action => action.type === "damage")
+  const ungradedFinisher = ungraded.timeline.find(row => row.id === enhanced.id)!
+  expect(enhanced.actionStates[secondFinisher].targetQiRatio).toBeLessThan(
+    ungradedFinisher.actionStates[secondFinisher].targetQiRatio,
+  )
+})
+
 it.each([jade, dawn])(
   "depletes Qi proportionally before and after the second Drum Special break in $name",
   rotation => {

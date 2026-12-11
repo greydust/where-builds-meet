@@ -15,6 +15,16 @@
       "action": [
         {
           "type": "damage",
+          "qi": { "rate": 0.2 },
+          "modifier": [
+            {
+              "requirement": [
+                { "target": "target", "value": "SoulShaken" },
+                { "target": "equippedMartialArt", "value": "strategicSword" }
+              ],
+              "effect": { "attackerQiCoefficientMultiplier": 3, "skillQiRateAdd": 0.4 }
+            }
+          ],
           "phyCoef": 0.132,
           "attrCoef": 0.132,
           "time": 0,
@@ -25,6 +35,16 @@
         },
         {
           "type": "damage",
+          "qi": { "rate": 0.2 },
+          "modifier": [
+            {
+              "requirement": [
+                { "target": "target", "value": "SoulShaken" },
+                { "target": "equippedMartialArt", "value": "strategicSword" }
+              ],
+              "effect": { "attackerQiCoefficientMultiplier": 3, "skillQiRateAdd": 0.4 }
+            }
+          ],
           "phyCoef": 0.165,
           "attrCoef": 0.165,
           "time": 0,
@@ -35,6 +55,16 @@
         },
         {
           "type": "damage",
+          "qi": { "rate": 0.2 },
+          "modifier": [
+            {
+              "requirement": [
+                { "target": "target", "value": "SoulShaken" },
+                { "target": "equippedMartialArt", "value": "strategicSword" }
+              ],
+              "effect": { "attackerQiCoefficientMultiplier": 3, "skillQiRateAdd": 0.4 }
+            }
+          ],
           "phyCoef": 0.198,
           "attrCoef": 0.198,
           "time": 0,
@@ -45,6 +75,16 @@
         },
         {
           "type": "damage",
+          "qi": { "rate": 0.2 },
+          "modifier": [
+            {
+              "requirement": [
+                { "target": "target", "value": "SoulShaken" },
+                { "target": "equippedMartialArt", "value": "strategicSword" }
+              ],
+              "effect": { "attackerQiCoefficientMultiplier": 3, "skillQiRateAdd": 0.4 }
+            }
+          ],
           "phyCoef": 0.264,
           "attrCoef": 0.264,
           "time": 0,
@@ -55,6 +95,16 @@
         },
         {
           "type": "damage",
+          "qi": { "rate": 0.2 },
+          "modifier": [
+            {
+              "requirement": [
+                { "target": "target", "value": "SoulShaken" },
+                { "target": "equippedMartialArt", "value": "strategicSword" }
+              ],
+              "effect": { "attackerQiCoefficientMultiplier": 3, "skillQiRateAdd": 0.4 }
+            }
+          ],
           "phyCoef": 0.33,
           "attrCoef": 0.33,
           "time": 0,

@@ -18,7 +18,20 @@ export function normalizeEnemyCount(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1
 }
 
-export const TARGET_TYPES = ["Dummy", "DummyAttack", "Boss"] as const
+export const TARGET_CATEGORIES = ["Dummy", "Boss"] as const
+export type TargetCategory = (typeof TARGET_CATEGORIES)[number]
+
+export const TARGET_TYPES = [
+  "Dummy",
+  "DummyAttack",
+  "SwordTrialDummy",
+  "HerosRealmDummy",
+  "Boss",
+  "RosyFaced",
+  "YeluAbuli",
+  "Wayfarer",
+  "Peng",
+] as const
 export type TargetType = (typeof TARGET_TYPES)[number]
 export const DEFAULT_TARGET_TYPE: TargetType = "Dummy"
 
@@ -31,8 +44,17 @@ export type TargetAttackPattern = { firstDelay: number; interval: number; count:
 export type BossDefinition = {
   id: TargetType
   name: string
-  type: "Dummy" | "Boss"
+  type: TargetCategory
   attackPattern: TargetAttackPattern[]
+  maxHP?: number
+  qi?: {
+    initial: number
+    max: number
+    hpDamageCoefficient: number
+    additionalDamageCoefficient: number
+    defense: number
+    recoveryImmunity: number
+  }
 }
 export const bossDefinitions: BossDefinition[] = bossData as BossDefinition[]
 export const bossDefinitionById = new Map(bossDefinitions.map(definition => [definition.id, definition]))
@@ -47,4 +69,39 @@ export function resolveTargetType(source: { targetType?: unknown; dummyAttack?: 
 /** The selected practice target's record, or the inert default when the stored ID is unknown. */
 export function bossDefinitionFor(type: TargetType): BossDefinition {
   return bossDefinitionById.get(type) ?? bossDefinitionById.get(DEFAULT_TARGET_TYPE)!
+}
+
+type RotationTarget = {
+  targetType?: TargetType
+  targetHP?: number
+  targetAutoAttack?: boolean
+  automaticQiDamage?: boolean
+}
+
+export const targetProfiles = bossDefinitions.filter(
+  ({ id }) => id !== "Dummy" && id !== "DummyAttack" && id !== "Boss",
+)
+
+export function resolveTargetCategory(rotation: RotationTarget): TargetCategory {
+  return bossDefinitionFor(resolveTargetType(rotation)).type
+}
+
+export function targetAutoAttackEnabled(rotation: RotationTarget) {
+  return rotation.targetAutoAttack ?? resolveTargetType(rotation) === "DummyAttack"
+}
+
+export function targetAttackPatterns(rotation: RotationTarget): TargetAttackPattern[] {
+  return resolveTargetCategory(rotation) === "Dummy" && targetAutoAttackEnabled(rotation)
+    ? bossDefinitionFor("DummyAttack").attackPattern
+    : []
+}
+
+export function resolveTargetMaxHP(rotation: RotationTarget) {
+  return rotation.targetHP ?? bossDefinitionFor(resolveTargetType(rotation)).maxHP
+}
+
+export function automaticQiProfile(rotation: RotationTarget) {
+  return rotation.automaticQiDamage && resolveTargetMaxHP(rotation)
+    ? bossDefinitionFor(resolveTargetType(rotation)).qi
+    : undefined
 }

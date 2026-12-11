@@ -9,7 +9,16 @@
       "interval": 1.023,
       "firstTick": 0.528,
       "resetOnRefresh": false,
-      "action": [{ "type": "damage", "phyCoef": 0.26, "rateRoute": "divinecraft", "averageAttack": true, "time": 0 }]
+      "action": [
+        {
+          "type": "damage",
+          "qi": { "rate": 0.6 },
+          "phyCoef": 0.26,
+          "rateRoute": "divinecraft",
+          "averageAttack": true,
+          "time": 0
+        }
+      ]
     },
     "modifier": [],
     "tags": ["DOT"]
@@ -24,7 +33,16 @@
       "interval": 1.023,
       "firstTick": 0.528,
       "resetOnRefresh": false,
-      "action": [{ "type": "damage", "phyCoef": 0.16, "rateRoute": "divinecraft", "averageAttack": true, "time": 0 }]
+      "action": [
+        {
+          "type": "damage",
+          "phyCoef": 0.16,
+          "rateRoute": "divinecraft",
+          "averageAttack": true,
+          "qi": { "rate": 1, "additionalDamage": 1, "hitWeight": 1 },
+          "time": 0
+        }
+      ]
     },
     "modifier": [],
     "tags": ["DOT"]

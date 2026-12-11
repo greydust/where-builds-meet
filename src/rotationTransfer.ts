@@ -294,11 +294,13 @@ function parseRotation(value: unknown): RotationRecord | undefined {
     steps?: unknown
     targetHP?: unknown
     targetType?: unknown
+    targetAutoAttack?: unknown
     dummyAttack?: unknown
     groupSize?: unknown
     enemyCount?: unknown
     ping?: unknown
     infiniteVitality?: unknown
+    automaticQiDamage?: unknown
     divinecraftDamage?: unknown
     start?: unknown
     eventTimeReference?: unknown
@@ -351,9 +353,11 @@ function parseRotation(value: unknown): RotationRecord | undefined {
           ? { targetHP: candidate.targetHP }
           : {}),
         targetType: resolveTargetType(candidate),
+        ...(typeof candidate.targetAutoAttack === "boolean" ? { targetAutoAttack: candidate.targetAutoAttack } : {}),
         ...(normalizePing(candidate.ping) !== undefined ? { ping: normalizePing(candidate.ping) } : {}),
         enemyCount: normalizeEnemyCount(candidate.enemyCount),
         groupSize: candidate.groupSize === 5 || candidate.groupSize === 10 ? candidate.groupSize : 1,
+        ...(candidate.automaticQiDamage === true ? { automaticQiDamage: true } : {}),
         ...(typeof candidate.infiniteVitality === "boolean"
           ? { infiniteVitality: candidate.infiniteVitality }
           : /\bIV\b|infinite vitality/i.test(candidate.name)

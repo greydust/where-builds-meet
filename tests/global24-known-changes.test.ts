@@ -226,9 +226,9 @@ describe("Global 2.4 known balance changes", () => {
   })
 
   it.each([
-    ["Light", 39, 0.12, 0.05],
-    ["Light", 40, 0.12, 0],
-    ["Heavy", 39, 0.02, 0],
+    ["Light", 39, 0.1, 0.05],
+    ["Light", 40, 0.1, 0],
+    ["Heavy", 39, 0, 0],
   ] as const)("keeps Bone Corrosion bonuses scoped to %s at %s%% Qi", (tag, qi, expectedQi, expectedHp) => {
     const rules = current.effectDefinitions.BoneCorrosion.effect as EditableObject[]
     const effects = rules

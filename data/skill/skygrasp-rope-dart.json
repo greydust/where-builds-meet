@@ -12,10 +12,21 @@
       {
         "type": "damage",
         "phyCoef": 2.0944,
+        "qi": { "rate": 0.4 },
         "time": 1.1,
         "requirement": [
           { "target": "self", "value": "SkyGrippedT3" },
           { "target": "equippedMartialArt", "value": "heavenwill" }
+        ],
+        "modifier": [
+          {
+            "requirement": [
+              { "target": "equippedMartialArt", "value": "heavenwill" },
+              { "target": "equippedMartialArt", "value": "skygrasp" }
+            ],
+            "effect": { "skillQiRateAdd": 0.625 }
+          },
+          { "requirement": [{ "target": "self", "value": "SkyGrippedT3" }], "effect": { "qiDMGBonus": 0.3 } }
         ],
         "attrCoef": 2.0944,
         "afterCast": true
@@ -76,9 +87,33 @@
     "name": "Snaring Lash Falcon",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.2875, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.4125, "attrCoef": 0.83776 },
-      { "type": "damage", "phyCoef": 0.83776, "phyBonus": 0, "attrBonus": 0, "time": 0.55, "attrCoef": 0.83776 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.4 },
+        "phyCoef": 0.83776,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.2875,
+        "attrCoef": 0.83776
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.4 },
+        "phyCoef": 0.83776,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.4125,
+        "attrCoef": 0.83776
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.4 },
+        "phyCoef": 0.83776,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.55,
+        "attrCoef": 0.83776
+      },
       { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.55 },
       {
         "type": "addResource",
@@ -89,6 +124,23 @@
       }
     ],
     "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "SkygraspRopeDart", "Falcon", "MartialArtEffect", "Triggered"]
+    "modifier": [
+      {
+        "requirement": [
+          { "target": "equippedMartialArt", "value": "heavenwill" },
+          { "target": "equippedMartialArt", "value": "skygrasp" }
+        ],
+        "effect": { "skillQiRateAdd": 0.625 }
+      }
+    ],
+    "tags": [
+      "SkyGrippedQiHit",
+      "DirectDamage",
+      "MartialArts",
+      "SkygraspRopeDart",
+      "Falcon",
+      "MartialArtEffect",
+      "Triggered"
+    ]
   }
 }

@@ -1492,3 +1492,43 @@ duration first. The stored `damageBonus` is a decimal ratio and adds to Category
 (`dmgBonus`) for hits during the active interval, including the start and
 excluding expiry. It does not consume cast time. Reapplying replaces the amount
 and restarts the duration; overlapping activations do not stack.
+
+## Automatic Qi damage
+
+The worker uses each damage action's settled HP damage and the encounter's
+maximum HP. It evaluates Qi before applying the hit's change to the target meter.
+
+```text
+HPpct = 100 × HPDamage / TargetMaxHP
+C = min(1.5, 1 + Enhancement / 1000) × max(0, 1 - Defense / 1000)
+    × (1 + sum of positive Qi ratios) × product of (1 + nonpositive Qi ratios)
+QiDamage = ((HPpct × AttackerCoefficient × TargetCoefficient + FlatQi) × SkillQiRate
+           + AdditionalQiDamage × TargetAdditionalCoefficient × HitWeight) × C
+           + FlatAdjustment
+```
+
+The live worker uses the base avatar values (attacker coefficient 3, flat Qi
+and enhancement 0) and the selected target's steady coefficients. The Sword Trial Dummy's steady
+`GP_BEHIT_DMG_IND` is 1 from `monster_attrs[10018]` × 9.6 from
+`proto_monsters[180000]` × 1 from the missing field in
+`rate_correct_monsters["22_100"]` × 1.8 from `entity_value[240000057]`.
+Hero's Realm uses 12 from `proto_monsters[250000]` with neutral remaining
+factors. Rosy-Faced and Yelu Abuli use 9.6 from prototype 180000, and Wayfarer
+uses 12 from prototype 250000. Each configured profile uses an additional
+coefficient of 1 and Qi defense of 0.
+The simulator uses steady profile values for other target factors.
+Only applicable `qiDMGBonus` effects enter the Qi correction. Active
+`skillQiRateAdd` effects add to the hit's authored rate, and
+`attackerQiCoefficientMultiplier` effects scale the attacker coefficient.
+These adjustments affect the HP-derived term. The live model supplies zero
+flat adjustment. The damage engine
+already probability-weights HP damage on expected proc hits, so only flat Qi
+terms are independently weighted by hit probability. The formula returns its
+unrounded result, and the encounter clamps the remaining meter separately.
+
+An eligible damage recording accumulates the smaller of each hit's computed
+Qi damage times its recording fraction and the target's current Qi. The
+recording uses its own eligibility rules and settles with the existing
+recording lifecycle. The holder's `recordedQiBonus` applies at settlement.
+Recorded Qi is indirect and shares the depletion and Exhausted logic without
+passing through the HP-derived formula again.

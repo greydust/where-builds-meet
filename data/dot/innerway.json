@@ -12,7 +12,7 @@
       "firstTick": 1.023,
       "resetOnRefresh": false,
       "tickOnExpire": false,
-      "action": [{ "type": "damage", "phyCoef": 0.02, "time": 0 }]
+      "action": [{ "type": "damage", "phyCoef": 0.02, "qi": { "rate": 0.6 }, "time": 0 }]
     },
     "modifier": [],
     "tags": ["DOT"]
@@ -26,7 +26,7 @@
     "periodic": {
       "interval": 1.023,
       "resetOnRefresh": false,
-      "action": [{ "type": "damage", "phyCoef": 0.02, "time": 0 }],
+      "action": [{ "type": "damage", "phyCoef": 0.02, "qi": { "rate": 0.6 }, "time": 0 }],
       "expectedTickAlignment": "battle"
     },
     "modifier": [],

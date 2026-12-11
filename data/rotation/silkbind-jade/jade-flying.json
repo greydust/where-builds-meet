@@ -1,4 +1,5 @@
 {
+  "targetType": "SwordTrialDummy",
   "name": "Flying Dummy 1 Min",
   "order": 200,
   "martialArts": ["vernalUmbrella", "inkwellFan"],

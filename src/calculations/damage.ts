@@ -7,6 +7,7 @@ import { DEFAULT_TARGET_HP_RATIO } from "./combatDefaults"
 import { resolveMultiplyValue, resolveSegmentValue } from "./dynamicValues"
 import { calculateRates, clampEffectivePrecision, mainAttributeForWeapons } from "./effectiveStats"
 import type { DerivedStats } from "./effectiveStats"
+import type { QiHit } from "./qiDamage"
 import { restrictedOutcomeRates, restrictedRateRouteFor, type OutcomeRates } from "./rateRoutes"
 import {
   applyStatConversions,
@@ -99,6 +100,7 @@ export type AttunementStats = {
 export const ENEMY_DEFENSE = 405
 
 export type DamageAction = {
+  qi?: QiHit | false
   /** Additive Max-HP recovery. Only the ordinary attack terms roll/scale with healing bonuses. */
   maxHPRatio?: unknown
   type?: unknown

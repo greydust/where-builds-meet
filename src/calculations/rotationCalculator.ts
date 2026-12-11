@@ -6,7 +6,13 @@ import type { CharacterStats, EnemyProfile, WeaponId } from "@/types"
 
 import { attunementDamageMultiplier, attunementPenetrationMultiplier } from "./attunementStats"
 import { finishCalculationPhase, startCalculationPhase } from "./calculationBenchmark"
-import { DEFAULT_TARGET_HP_RATIO, normalizeEnemyCount, resolveTargetType } from "./combatDefaults"
+import {
+  automaticQiProfile,
+  DEFAULT_TARGET_HP_RATIO,
+  normalizeEnemyCount,
+  resolveTargetMaxHP,
+  resolveTargetCategory,
+} from "./combatDefaults"
 import {
   CriticalHealingBuffTracker,
   CriticalHealingStackTracker,
@@ -47,6 +53,7 @@ import {
 import { outcomeStackBuffsFor, OutcomeStackBuffTracker, type OutcomeStackBuff } from "./outcomeStackBuffs"
 import { outcomeBuffTick, type ExpectedOutcomeBuffSchedule } from "./outcomeTriggeredBuffs"
 import { createPreparedEffectState } from "./preparedEffectState"
+import { calculateQiDamage } from "./qiDamage"
 import {
   attackStatFields,
   attackInputFields,
@@ -1952,7 +1959,7 @@ function createTimelineEntryBuilder(
       selfHPPercentage: actionState.currentHPRatio * 100,
       targetHPPercentage: actionState.targetHPRatio * 100,
       targetQiPercentage: actionState.targetQiRatio * 100,
-      targetType: resolveTargetType(input.rotation),
+      targetType: resolveTargetCategory(input.rotation),
       currentMartialArt: actionState.currentMartialArt,
       currentWeapon: actionState.currentWeapon,
     }
@@ -2308,6 +2315,8 @@ function resolveCombatTimeline(
           : { ...input.resourceMaximums, Endurance: input.resourceMaximums.Endurance + enduranceDelta },
     }
   }
+  const qiProfile = automaticQiProfile(input.rotation)
+  const targetMaxHP = resolveTargetMaxHP(input.rotation)
   const resolvedActions = new Map<string, ResolvedRotationDamage>()
   const seasonalEdge = seasonalEdgeEffectFor(overrides.innerWayRules ?? input.innerWayRules, input.effectDefinitions)
   const windows: SeasonalEdgeWindow[] = []
@@ -2343,7 +2352,7 @@ function resolveCombatTimeline(
     )
     const resolveAction = (row: TimelineRow, actionIndex: number) => {
       const startedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-      const entry = entriesForAction(row, actionIndex)[0]
+      const entry: RotationDamageEntry | undefined = entriesForAction(row, actionIndex)[0]
       if (import.meta.env.DEV) finishCalculationPhase("damageEntryConstruction", startedAt)
       if (!entry) {
         if (import.meta.env.DEV) finishCalculationPhase("liveActionResolution", startedAt)
@@ -2354,9 +2363,39 @@ function resolveCombatTimeline(
       resolvedActions.set(entry.id!, result)
       const { self = 1, teammates = 0, teammateOverhealRatio = 0 } = entry.healingRecipients ?? {}
       const recipients = result.breakdown.recipientHealing ?? []
+      const qiEffects = entry.context.effects
+      const qiHit = entry.action.qi
+      const recordedQi = row.actions[actionIndex]?.replaySourceQi
+      let qiDamage: number | undefined
+      if (qiProfile && entry.replay && typeof recordedQi === "number") {
+        const bonus = qiEffects.reduce((sum, effect) => sum + Number(effect.recordedQiBonus ?? 0), 0)
+        qiDamage = Math.max(0, recordedQi * (1 + bonus))
+      }
+      if (qiProfile && targetMaxHP && entry.action.type === "damage" && qiHit !== false) {
+        const rate = qiEffects.reduce((sum, effect) => sum + Number(effect.skillQiRateAdd ?? 0), qiHit?.rate ?? 1)
+        const attackerCoefficient = qiEffects.reduce(
+          (coefficient, effect) => coefficient * Number(effect.attackerQiCoefficientMultiplier ?? 1),
+          3,
+        )
+        qiDamage = calculateQiDamage({
+          hpDamage: result.breakdown.total,
+          targetMaxHP,
+          attackerCoefficient,
+          targetCoefficient: qiProfile.hpDamageCoefficient,
+          flatQi: 0,
+          enhancement: 0,
+          defense: qiProfile.defense,
+          additionalDamageCoefficient: qiProfile.additionalDamageCoefficient,
+          targetClass: "boss",
+          hit: { ...qiHit, rate },
+          hitProbability: typeof entry.action.hitProbability === "number" ? entry.action.hitProbability : undefined,
+          ratios: qiEffects.flatMap(effect => (typeof effect.qiDMGBonus === "number" ? [effect.qiDMGBonus] : [])),
+        })
+      }
       return {
         accumulatorThreshold: result.accumulatorThreshold,
         damage: result.breakdown.total,
+        qiDamage,
         selfRecovery: result.selfRecovery,
         outcomeRates: result.breakdown.outcomeRates,
         outcome: result.breakdown.outcome,
@@ -2733,7 +2772,7 @@ function requiresLiveRotationResolution(input: TimelineBuildInput, liveCollector
   return (
     input.innerWayRules.some(rule => Boolean(rule.effect?.outcomeMachine)) ||
     input.innerWayRules.some(rule => rule.trigger?.event === "skillStart") ||
-    Boolean(input.rotation.targetHP) ||
+    Boolean(resolveTargetMaxHP(input.rotation)) ||
     // Damage changes leech recovery, which can change later HP requirements and events.
     containsLeech([input.setupEffects, input.innerWayRules, input.effectDefinitions, input.skills]) ||
     // Outcome-triggered resource gains can change later spending and combat events.

@@ -18,12 +18,14 @@ import type { WeaponFamily, WeaponId } from "@/types"
 
 import { finishCalculationPhase, startCalculationPhase } from "./calculationBenchmark"
 import {
-  bossDefinitionFor,
+  automaticQiProfile,
+  targetAttackPatterns,
+  resolveTargetMaxHP,
   DEFAULT_TARGET_HP_RATIO,
   DEFAULT_ROTATION_EVENT_LIMIT,
   normalizeEnemyCount,
   normalizePing,
-  resolveTargetType,
+  resolveTargetCategory,
   type TargetAttackPattern,
   type TargetType,
 } from "./combatDefaults"
@@ -155,7 +157,7 @@ export type SkillRecord = {
    * Resource rates held for this skill's own cast. Regeneration replaces the
    * base rate and consumption drains on top of it; a direct spend suspends
    * regeneration without stopping consumption. A composite skill carries no
-   * rates here — each sub-skill owns the phase it covers.
+   * rates here â€” each sub-skill owns the phase it covers.
    */
   endurance?: { regeneration?: number; consumption?: number }
   cooldown?: number
@@ -267,11 +269,13 @@ export type RotationRecord = {
   targetHP?: number
   /** Practice target for the encounter; omitted records resolve to `DEFAULT_TARGET_TYPE`. */
   targetType?: TargetType
+  targetAutoAttack?: boolean
   groupSize?: 1 | 5 | 10
   enemyCount?: number
   /** Optional per-rotation latency override, in milliseconds. */
   ping?: number
   infiniteVitality?: boolean
+  automaticQiDamage?: boolean
   /**
    * Whether the selected Divinecraft contributes its burn, poison, and Solid
    * Foundation to this rotation. Omitted means damage applies.
@@ -632,7 +636,12 @@ export type EffectDefinition = {
   periodic?: PeriodicEffect
   /** Rates owned by this buff, independent of the currently casting skill. */
   resourceRates?: EffectResourceRate[]
-  recording?: { event: "damage"; requirement?: unknown; action: { type: "trigger"; value: string } }
+  recording?: {
+    event: "damage"
+    requirement?: unknown
+    qi?: { fraction: number; requirement?: unknown }[]
+    action: { type: "trigger"; value: string }
+  }
   incomingDamageReduction?: { chance: number; reduction: number }
   accumulator?: {
     threshold?: number | { physical: number; silkbind: number }
@@ -726,6 +735,7 @@ export type TimelineActionResolverFactory = (
       selfRecovery?: number
       outcomeRates?: Record<string, number>
       outcome?: string
+      qiDamage?: number
       outcomeRatesForState?: (
         effects: EditableObject[],
         distributionIndex: number,
@@ -1472,6 +1482,7 @@ export function buildRotationTimeline(
   }
   const { eventDefinitions, dots, effectDefinitions, innerWayRules, setupEffects, weapons } = input
   const { rotation, skills, timingRoutes } = resolveSkillCastRoutes(input.rotation, input.skills)
+  const qiProfile = automaticQiProfile(rotation)
   const staticResourceCostRules = [
     ...setupEffects,
     ...innerWayRules.map(rule => ({ ...rule.effect, requirement: rule.requirement })),
@@ -1583,11 +1594,14 @@ export function buildRotationTimeline(
     const castTime =
       resolveSkillStepCastTime(step, skill, skills) ?? expandedSkill?.castTime ?? sequentialCastTime(step)
     const durationEffect = editableCastTimeEffect(skill)
-    const sourceActions = expandedSkill?.isMultiAction
-      ? expandedSkill.actions
-      : Array.isArray(skill?.action)
-        ? (skill.action as EditableObject[])
-        : []
+    const sourceActions =
+      qiProfile && step.type === "event" && (step.event === "Qi" || step.event === "Exhausted")
+        ? []
+        : expandedSkill?.isMultiAction
+          ? expandedSkill.actions
+          : Array.isArray(skill?.action)
+            ? (skill.action as EditableObject[])
+            : []
     const actions: EditableObject[] = sourceActions.map(action =>
       Object.assign(
         {},
@@ -2043,8 +2057,11 @@ export function buildRotationTimeline(
     currentHP = Math.min(maxHP, Math.max(0, value))
     currentHPRatio = maxHP > 0 ? currentHP / maxHP : 0
   }
-  let targetHPRatio = input.rotation.targetHP ? 1 : DEFAULT_TARGET_HP_RATIO
-  let targetQiRatio = 1
+  const targetMaxHP = resolveTargetMaxHP(rotation)
+  let targetHPRatio = targetMaxHP ? 1 : DEFAULT_TARGET_HP_RATIO
+  let targetQi = qiProfile?.initial ?? 100
+  let targetQiRatio = targetQi / (qiProfile?.max ?? 100)
+  let qiImmuneUntil = -Infinity
   type AccumulatorState = {
     threshold: number
     accumulated: number
@@ -2059,6 +2076,7 @@ export function buildRotationTimeline(
     {
       id: number
       sourceDamage: number
+      sourceQi: number
       sourceActionIds: string[]
       hasMatchedDamage: boolean
       expiresAt: number
@@ -2084,7 +2102,10 @@ export function buildRotationTimeline(
     return Math.min(resourceMaximums[name] ?? Number.POSITIVE_INFINITY, Math.max(lowerBound, rounded))
   }
   let resources: ResourceState = Object.fromEntries(
-    Object.entries({ Qi: 100, ...input.initialResources }).map(([name, value]) => [name, clampResource(name, value)]),
+    Object.entries({ Qi: targetQiRatio * 100, ...input.initialResources }).map(([name, value]) => [
+      name,
+      clampResource(name, value),
+    ]),
   )
   for (const rule of innerWayRules) {
     if (!requirementIsUnconditional(rule.requirement)) continue
@@ -2575,7 +2596,7 @@ export function buildRotationTimeline(
     currentTime: currentTimelineTime,
     currentMartialArt,
     currentWeapon,
-    targetType: resolveTargetType(rotation),
+    targetType: resolveTargetCategory(rotation),
     battleStarted,
     ...responseContext,
   })
@@ -3646,7 +3667,7 @@ export function buildRotationTimeline(
     )
   let firstTargetAttack = Infinity
   // A target may declare several patterns; each repeats independently on its own cadence.
-  const targetAttackPatterns = bossDefinitionFor(resolveTargetType(rotation)).attackPattern
+  const attackPatterns = targetAttackPatterns(rotation)
   const battleEndTime = (pendingRow?: TimelineRow) => {
     const timedEnd = timed.find(entry => entry.step.event === "BattleEnd")?.time ?? Infinity
     const resolvedEnd = rows
@@ -3700,8 +3721,7 @@ export function buildRotationTimeline(
           compareTimelineTime(entry.time, time) >= 0 &&
           (includeReserved || !attackReserved(entry.time)),
       )?.time ?? Infinity
-    for (const pattern of targetAttackPatterns)
-      next = Math.min(next, nextTargetAttackAt(time, pattern, includeReserved))
+    for (const pattern of attackPatterns) next = Math.min(next, nextTargetAttackAt(time, pattern, includeReserved))
     return compareTimelineTime(next, battleEndTime(pendingRow)) < 0 ? next : undefined
   }
 
@@ -3709,7 +3729,7 @@ export function buildRotationTimeline(
   let targetAttackOccurrence = 0
   // A timed-only encounter still has a clock even without an ordered cast.
   const initialTimedRow =
-    targetAttackPatterns.length > 0 && !rows.length && timed[0]
+    attackPatterns.length > 0 && !rows.length && timed[0]
       ? createRow(timed[0].index, timed[0].step, timed[0].time)
       : undefined
   const startBattle = (time: number) => {
@@ -3720,7 +3740,7 @@ export function buildRotationTimeline(
       for (const entry of timed)
         entry.time = time + (typeof entry.step.startTime === "number" ? entry.step.startTime : 0)
     if (initialTimedRow) initialTimedRow.startTime = timed[0].time
-    for (const pattern of targetAttackPatterns) {
+    for (const pattern of attackPatterns) {
       firstTargetAttack = time + pattern.firstDelay
       if (rows[0])
         events.push({
@@ -4623,6 +4643,7 @@ export function buildRotationTimeline(
     }
     if (action.type === "setQi" && typeof action.targetQiRatio === "number" && Number.isFinite(action.targetQiRatio)) {
       targetQiRatio = Math.min(1, Math.max(0, action.targetQiRatio))
+      targetQi = targetQiRatio * (qiProfile?.max ?? 100)
       resources = { ...resources, Qi: targetQiRatio * 100 }
       continue
     }
@@ -4684,6 +4705,7 @@ export function buildRotationTimeline(
       replaySourceActionIds?: string[],
       outcomeMachineToken?: string,
       sourceHitModifier?: RotationHitModifier,
+      replaySourceQi?: number,
     ) => {
       const definition = skills[skillId]
       const triggeredSkill =
@@ -4730,6 +4752,7 @@ export function buildRotationTimeline(
             {},
             item,
             item.type === "replay" && replaySourceDamage !== undefined ? { replaySourceDamage } : {},
+            item.type === "replay" && replaySourceQi ? { replaySourceQi } : {},
             item.type === "replay" && replaySourceActionIds ? { replaySourceActionIds } : {},
             probability !== undefined && item.type === "damage"
               ? { damageScale: Number(item.damageScale ?? 1) * probability, hitProbability: probability }
@@ -4932,7 +4955,7 @@ export function buildRotationTimeline(
       const recording = recordings.get(key)
       if (!recording || (expectedId !== undefined && recording.id !== expectedId)) return
       recordings.delete(key)
-      if (recording.hasMatchedDamage)
+      if (recording.hasMatchedDamage || recording.sourceQi > 0)
         enqueueTriggeredSkill(
           recording.definition.action.value,
           settlementSourceRowId,
@@ -4945,6 +4968,9 @@ export function buildRotationTimeline(
           false,
           undefined,
           recording.sourceActionIds,
+          undefined,
+          undefined,
+          recording.sourceQi,
         )
     }
     const startRecording = (
@@ -4962,6 +4988,7 @@ export function buildRotationTimeline(
       recordings.set(key, {
         id: nextRecordingId++,
         sourceDamage: previous?.sourceDamage ?? 0,
+        sourceQi: previous?.sourceQi ?? 0,
         sourceActionIds: previous?.sourceActionIds ?? [],
         hasMatchedDamage: previous?.hasMatchedDamage ?? false,
         expiresAt: appliedEffect.expiresAt,
@@ -5584,9 +5611,21 @@ export function buildRotationTimeline(
         )
       continue
     }
+    const settleTargetQi = (damage: number | undefined, indirect: boolean) => {
+      if (!qiProfile || !damage || debuffs.has("Exhausted")) return
+      if (!indirect && compareTimelineTime(event.time, qiImmuneUntil) < 0) return
+      targetQi = Math.min(qiProfile.max, Math.max(0, targetQi - damage))
+      targetQiRatio = targetQi / qiProfile.max
+      resources = { ...resources, Qi: targetQiRatio * 100 }
+      if (targetQi === 0) {
+        applyTriggerAction({ type: "apply", target: "target", value: "Exhausted" }, "setup")
+        qiImmuneUntil = (debuffs.get("Exhausted")?.expiresAt ?? event.time) + qiProfile.recoveryImmunity
+      }
+    }
     if (action.type === "replay") {
-      if (resolvedAction?.damage && typeof input.rotation.targetHP === "number" && input.rotation.targetHP > 0)
-        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / input.rotation.targetHP)
+      if (resolvedAction?.damage && targetMaxHP && targetMaxHP > 0)
+        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / targetMaxHP)
+      settleTargetQi(resolvedAction?.qiDamage, true)
       continue
     }
     if (action.type === "damage") {
@@ -5636,10 +5675,10 @@ export function buildRotationTimeline(
         }
       }
       for (const recording of recordings.values()) {
-        if (
-          compareTimelineTime(event.time, recording.expiresAt) < 0 &&
+        if (compareTimelineTime(event.time, recording.expiresAt) >= 0) continue
+        const matches = (requirement: unknown) =>
           requirementsPass(
-            recording.definition.requirement,
+            requirement,
             buffs,
             debuffs,
             skillTags,
@@ -5648,10 +5687,16 @@ export function buildRotationTimeline(
             resources,
             requirementState(),
           )
-        ) {
+        if (matches(recording.definition.requirement)) {
           recording.sourceDamage += resolvedAction?.damage ?? 0
           if (resolvedAction) recording.sourceActionIds.push(`${event.row.id}:${event.actionIndex}`)
           recording.hasMatchedDamage = true
+        }
+        if (resolvedAction?.qiDamage && targetQi > 0 && recording.definition.qi) {
+          for (const rule of recording.definition.qi) {
+            if (matches(rule.requirement))
+              recording.sourceQi += Math.min(resolvedAction.qiDamage * rule.fraction, targetQi)
+          }
         }
       }
       const triggerStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
@@ -5703,8 +5748,9 @@ export function buildRotationTimeline(
       }
       if (import.meta.env.DEV) finishCalculationPhase("effectTriggering", triggerStartedAt)
       applyResourceEvent("damage", event.time, 0, Number(action.hitProbability ?? 1))
-      if (resolvedAction?.damage && typeof input.rotation.targetHP === "number" && input.rotation.targetHP > 0)
-        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / input.rotation.targetHP)
+      if (resolvedAction?.damage && targetMaxHP && targetMaxHP > 0)
+        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / targetMaxHP)
+      settleTargetQi(resolvedAction?.qiDamage, event.row.kind === "dot" || skillTags.includes("DOT"))
     }
     if (action.type === "heal") {
       const resolvedHealing = resolvedAction?.healing

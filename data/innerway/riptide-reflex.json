@@ -43,7 +43,17 @@
         }
       ]
     },
-    "RiptideReflexT3": {},
+    "RiptideReflexT3": {
+      "effect": [
+        {
+          "requirement": [
+            { "target": "target", "value": "BoneCorrosion" },
+            { "target": "skillTag", "value": "VariedCombo" }
+          ],
+          "effect": { "qiDMGBonus": 0.1 }
+        }
+      ]
+    },
     "RiptideReflexT4": {},
     "RiptideReflexT5": { "effect": [{ "rawStat": { "bamboocutPenetration": 6 } }] },
     "RiptideReflexT6": {}

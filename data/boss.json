@@ -6,5 +6,81 @@
     "type": "Dummy",
     "attackPattern": [{ "firstDelay": 5.5, "interval": 6, "count": 2, "damage": 200 }]
   },
-  { "id": "Boss", "name": "Boss", "type": "Boss", "attackPattern": [] }
+  {
+    "id": "SwordTrialDummy",
+    "name": "Sword Trial",
+    "type": "Dummy",
+    "attackPattern": [],
+    "maxHP": 12572847.6,
+    "qi": {
+      "initial": 800,
+      "max": 800,
+      "hpDamageCoefficient": 17.28,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 4
+    }
+  },
+  { "id": "Boss", "name": "Boss", "type": "Boss", "attackPattern": [] },
+  {
+    "id": "HerosRealmDummy",
+    "name": "Hero's Realm",
+    "type": "Dummy",
+    "attackPattern": [],
+    "maxHP": 45291951,
+    "qi": {
+      "initial": 1200,
+      "max": 1200,
+      "hpDamageCoefficient": 12,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 4
+    }
+  },
+  {
+    "id": "RosyFaced",
+    "name": "Rosy-Faced",
+    "type": "Boss",
+    "attackPattern": [],
+    "maxHP": 33946688.52,
+    "qi": {
+      "initial": 800,
+      "max": 800,
+      "hpDamageCoefficient": 9.6,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 4
+    }
+  },
+  {
+    "id": "YeluAbuli",
+    "name": "Yelu Abuli",
+    "type": "Boss",
+    "attackPattern": [],
+    "maxHP": 35832615.66,
+    "qi": {
+      "initial": 800,
+      "max": 800,
+      "hpDamageCoefficient": 9.6,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 4
+    }
+  },
+  {
+    "id": "Wayfarer",
+    "name": "Wayfarer",
+    "type": "Boss",
+    "attackPattern": [],
+    "maxHP": 80619672.78,
+    "qi": {
+      "initial": 1200,
+      "max": 1200,
+      "hpDamageCoefficient": 12,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 4
+    }
+  },
+  { "id": "Peng", "name": "Peng", "type": "Boss", "attackPattern": [], "maxHP": 91791687.36 }
 ]

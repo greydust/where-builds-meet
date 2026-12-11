@@ -1,7 +1,8 @@
 {
   "name": "Dummy 1 Min BP",
   "order": 2,
-  "targetType": "DummyAttack",
+  "targetAutoAttack": true,
+  "targetType": "SwordTrialDummy",
   "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
   "ping": 25,
   "eventTimeReference": "battleStart",

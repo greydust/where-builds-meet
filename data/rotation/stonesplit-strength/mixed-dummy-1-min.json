@@ -1,4 +1,5 @@
 {
+  "targetType": "SwordTrialDummy",
   "order": 0,
   "name": "Mixed Dummy 1 Min IV",
   "martialArts": ["snowparting", "phalanxbane"],

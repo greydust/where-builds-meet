@@ -9,6 +9,8 @@ type NumberInputProps = Omit<
   "value" | "onChange" | "type" | "min" | "max" | "step"
 > & {
   value: string | number | undefined
+  /** Read-only display text for the numeric value while the input is unfocused. */
+  formattedValue?: string
   /** Separate lower bound: rendered as the min attribute and used to clamp on commit. */
   min?: number
   /** Separate upper bound: rendered as the max attribute and used to clamp on commit. */
@@ -35,7 +37,7 @@ type NumberInputControllerProps = Pick<
 type NumberInputNativeProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "type" | "min" | "max" | "step" | "inputMode" | "className" | "onBlur" | "onKeyDown"
->
+> & { formattedValue?: string }
 
 type NumberInputElementProps = {
   nativeProps: NumberInputNativeProps
@@ -87,7 +89,7 @@ function useNumberInputController({
 }
 
 function NumberInputElement({
-  nativeProps,
+  nativeProps: { formattedValue, ...nativeProps },
   value,
   draft,
   min,
@@ -102,19 +104,26 @@ function NumberInputElement({
   onBlur,
   onKeyDown,
 }: NumberInputElementProps) {
+  const [focused, setFocused] = useState(false)
+  const showFormatted = !focused && draft === undefined && formattedValue !== undefined
   return (
     <input
       {...nativeProps}
-      type="number"
+      type={showFormatted ? "text" : "number"}
       min={min}
       max={max}
       step={step}
       inputMode={inputMode}
       aria-invalid={invalid || undefined}
       className={className ? `${styles.input} ${className}` : styles.input}
-      value={draft ?? value ?? ""}
+      value={showFormatted ? formattedValue : (draft ?? value ?? "")}
       onChange={event => onDraft(event.target.value)}
+      onFocus={event => {
+        setFocused(true)
+        nativeProps.onFocus?.(event)
+      }}
       onBlur={event => {
+        if (focused) setFocused(false)
         if (commitMode === "commit") onCommit()
         onBlur?.(event)
       }}

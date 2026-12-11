@@ -673,7 +673,15 @@
     "name": "Anxi Soldier Burning Heart 2nd Stage",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.5, "phyBonus": 0, "attrBonus": 0, "time": 0.45, "attrCoef": 0.5 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.5,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.45,
+        "attrCoef": 0.5
+      },
       {
         "type": "apply",
         "requirement": [
@@ -703,7 +711,15 @@
     "name": "Anxi Soldier Burning Heart 3rd Stage",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.9, "phyBonus": 0, "attrBonus": 0, "time": 0.45, "attrCoef": 0.9 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.9,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.45,
+        "attrCoef": 0.9
+      },
       {
         "type": "apply",
         "requirement": [
@@ -733,8 +749,24 @@
     "name": "Anxi Soldier Total Annihilation",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.5, "phyBonus": 0, "attrBonus": 0, "time": 0, "attrCoef": 0.5 },
-      { "type": "damage", "phyCoef": 0.5, "phyBonus": 0, "attrBonus": 0, "time": 0, "attrCoef": 0.5 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.5,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0,
+        "attrCoef": 0.5
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.5,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0,
+        "attrCoef": 0.5
+      },
       {
         "type": "apply",
         "requirement": [

@@ -84,6 +84,7 @@
     { "type": "skill", "skill": "VileCondemnedEnd4" },
     { "type": "event", "event": "BattleEnd", "startTime": 60 }
   ],
-  "targetType": "DummyAttack",
+  "targetAutoAttack": true,
+  "targetType": "SwordTrialDummy",
   "ping": 40
 }

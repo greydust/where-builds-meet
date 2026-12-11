@@ -12,14 +12,13 @@
   "BoneCorrosion": {
     "name": "Bone Corrosion",
     "shortName": "BC",
-    "description": "Increases Qi damage from the applier by 2%, with an additional 10% for Light Attacks. Light Attacks gain 5% HP damage against targets below 40% Qi.",
+    "description": "Increases Qi damage from the applier by 10% for Light Attacks. Light Attacks gain 5% HP damage against targets below 40% Qi.",
     "duration": 20,
     "maxStack": 1,
     "refresh": true,
     "shared": false,
     "showCoverage": true,
     "effect": [
-      { "qiDMGBonus": 0.02 },
       { "requirement": [{ "target": "skillTag", "value": "Light" }], "effect": { "qiDMGBonus": 0.1 } },
       {
         "requirement": [
@@ -59,6 +58,7 @@
     "showCoverage": true,
     "recording": {
       "event": "damage",
+      "qi": [{ "fraction": 0.18, "requirement": [{ "target": "skillTag", "value": "Rodent" }] }],
       "requirement": [{ "target": "skillTag", "value": "Rodent" }],
       "action": { "type": "trigger", "value": "RodentHuntDamage" }
     },

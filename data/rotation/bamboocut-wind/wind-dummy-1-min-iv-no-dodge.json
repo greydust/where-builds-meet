@@ -2,7 +2,7 @@
   "name": "Dummy 1 Min IV No Dodge",
   "martialArts": ["infernalTwinblades", "mortalRopeDart"],
   "ping": 30,
-  "targetType": "Dummy",
+  "targetType": "SwordTrialDummy",
   "infiniteVitality": true,
   "eventTimeReference": "battleStart",
   "start": { "step": 6, "action": 0 },

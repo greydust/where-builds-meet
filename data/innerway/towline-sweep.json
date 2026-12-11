@@ -63,7 +63,26 @@
         {
           "target": "Soulbreak",
           "modify": {
-            "recording": { "event": "damage", "action": { "type": "trigger", "value": "SoulbreakDamage" } },
+            "recording": {
+              "event": "damage",
+              "qi": [
+                {
+                  "fraction": 0.03,
+                  "requirement": [
+                    { "target": "skillTag", "value": "DirectDamage" },
+                    { "operator": "not", "operand": [{ "target": "self", "value": "TowlineSweepT6" }] }
+                  ]
+                },
+                {
+                  "fraction": 0.072,
+                  "requirement": [
+                    { "target": "skillTag", "value": "DirectDamage" },
+                    { "target": "self", "value": "TowlineSweepT6" }
+                  ]
+                }
+              ],
+              "action": { "type": "trigger", "value": "SoulbreakDamage" }
+            },
             "action": [{ "type": "resolveRecording", "target": "target", "value": "Soulbreak", "time": "expire" }]
           }
         }

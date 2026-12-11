@@ -1,4 +1,5 @@
 {
+  "targetType": "SwordTrialDummy",
   "name": "Dummy 1 Min IV",
   "infiniteVitality": true,
   "martialArts": ["heavenwill", "skygrasp"],
