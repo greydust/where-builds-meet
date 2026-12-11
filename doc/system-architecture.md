@@ -1364,7 +1364,7 @@ snapshot. That snapshot enters the same validator and collision-safe merge path
 as a file import. The large official ID table is loaded only when the user
 submits the modal, keeping it out of the initial application chunk.
 
-The UID import requests a Global EU character snapshot from a third-party
+The UID import requests a Global character snapshot from a third-party
 service. The browser validates the response against the requested UID and
 loads the gear adapter on a successful lookup. Its result uses the shared
 build review and import merge. For a busy response, the lookup observes

@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "조회한 장비 구성을 저장하지 못했습니다.",
   "ui.uidImport.title": "캐릭터 번호로 가져오기",
   "ui.uidImport.uid": "캐릭터 번호",
-  "ui.uidImport.unavailable": "장비 구성을 불러오지 못했습니다. 나중에 다시 시도하세요.",
-  "ui.uidImport.unsupportedRegion": "글로벌 유럽 서버의 캐릭터만 조회할 수 있습니다."
+  "ui.uidImport.unavailable": "장비 구성을 불러오지 못했습니다. 나중에 다시 시도하세요."
 }

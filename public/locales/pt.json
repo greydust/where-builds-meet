@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "Não foi possível salvar a configuração obtida por UID.",
   "ui.uidImport.title": "Importar por UID",
   "ui.uidImport.uid": "UID do personagem",
-  "ui.uidImport.unavailable": "Não foi possível obter a configuração. Tente novamente mais tarde.",
-  "ui.uidImport.unsupportedRegion": "Só é possível consultar personagens do servidor europeu da versão global."
+  "ui.uidImport.unavailable": "Não foi possível obter a configuração. Tente novamente mais tarde."
 }

@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "Không thể lưu bộ trang bị tìm được qua UID.",
   "ui.uidImport.title": "Nhập bằng UID",
   "ui.uidImport.uid": "UID nhân vật",
-  "ui.uidImport.unavailable": "Không thể lấy bộ trang bị. Vui lòng thử lại sau.",
-  "ui.uidImport.unsupportedRegion": "Chỉ có thể tra cứu nhân vật ở máy chủ châu Âu của bản quốc tế."
+  "ui.uidImport.unavailable": "Không thể lấy bộ trang bị. Vui lòng thử lại sau."
 }

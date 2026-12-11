@@ -11,75 +11,78 @@ const combatPlan = { mainMartialArt: 20701, secondaryMartialArt: "20501", innerW
 
 afterEach(() => vi.unstubAllGlobals())
 
-it("loads a UID as decimal text and imports raw gear, the combat plan, and set suffixes through the build merge", async () => {
-  const gear = [
-    {
-      slot: "1",
-      itemId: "9007199254740999",
-      baseAttributes: { 15: 65, 16: 151 },
-      affixes: [{ affixId: "110101", value: 53.125 }],
-      suffixId: "7",
-    },
-    {
-      slot: "2",
-      itemId: "9007199254741001",
-      baseAttributes: { 15: 59, 16: 136 },
-      affixes: [{ affixId: "110101", value: 47 }],
-      suffixId: "7",
-    },
-    {
-      slot: "3",
-      itemId: "1200000",
-      baseAttributes: { 9: 5774, 38: 22 },
-      affixes: [{ affixId: "120103", value: 0.067868 }],
-      suffixId: null,
-    },
-    { slot: "4", itemId: "1300000", baseAttributes: {}, affixes: [], suffixId: null },
-    { slot: "9", itemId: "2150001", baseAttributes: {}, affixes: [], suffixId: "45" },
-    { slot: "21", itemId: "2110001", baseAttributes: {}, affixes: [], suffixId: "45" },
-    { slot: "105", itemId: "2402001", baseAttributes: {}, affixes: [], suffixId: null },
-  ]
-  const fetchMock = vi.fn<() => Promise<Response>>(async () => Response.json({ uid, region: "EU", gear, combatPlan }))
-  vi.stubGlobal("fetch", fetchMock)
-  const imported = await lookupUidLoadout(uid, weapons, signal)
+it.each(["EU", "HMT", "NA_WEST", "GLOBAL"])(
+  "imports gear, the combat plan, and set suffixes for a %s UID",
+  async region => {
+    const gear = [
+      {
+        slot: "1",
+        itemId: "9007199254740999",
+        baseAttributes: { 15: 65, 16: 151 },
+        affixes: [{ affixId: "110101", value: 53.125 }],
+        suffixId: "7",
+      },
+      {
+        slot: "2",
+        itemId: "9007199254741001",
+        baseAttributes: { 15: 59, 16: 136 },
+        affixes: [{ affixId: "110101", value: 47 }],
+        suffixId: "7",
+      },
+      {
+        slot: "3",
+        itemId: "1200000",
+        baseAttributes: { 9: 5774, 38: 22 },
+        affixes: [{ affixId: "120103", value: 0.067868 }],
+        suffixId: null,
+      },
+      { slot: "4", itemId: "1300000", baseAttributes: {}, affixes: [], suffixId: null },
+      { slot: "9", itemId: "2150001", baseAttributes: {}, affixes: [], suffixId: "45" },
+      { slot: "21", itemId: "2110001", baseAttributes: {}, affixes: [], suffixId: "45" },
+      { slot: "105", itemId: "2402001", baseAttributes: {}, affixes: [], suffixId: null },
+    ]
+    const fetchMock = vi.fn<() => Promise<Response>>(async () => Response.json({ uid, region, gear, combatPlan }))
+    vi.stubGlobal("fetch", fetchMock)
+    const imported = await lookupUidLoadout(uid, weapons, signal)
 
-  expect(fetchMock).toHaveBeenCalledWith(
-    expect.objectContaining({ pathname: `/v1/loadouts/${uid}` }),
-    expect.objectContaining({ credentials: "omit", headers: { Accept: "application/json" } }),
-  )
-  expect(imported.gearCount).toBe(3)
-  expect(imported.warnings).toEqual([expect.stringContaining("1300000")])
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: `/v1/loadouts/${uid}` }),
+      expect.objectContaining({ credentials: "omit", headers: { Accept: "application/json" } }),
+    )
+    expect(imported.gearCount).toBe(3)
+    expect(imported.warnings).toEqual([expect.stringContaining("1300000")])
 
-  const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, imported.exportValue)
-  expect(merged.importedBuildCount).toBe(1)
-  expect(merged.importedGearCount).toBe(3)
-  const { entries, gearItems } = merged.state
-  const [build] = entries
-  expect(build.martialArts).toEqual(["infernalTwinblades", "mortalRopeDart"])
-  const itemInSlot = (slot: "leftWeapon" | "rightWeapon" | "helmet") =>
-    gearItems.find(item => item.id === build.equipped?.[slot])
-  expect(itemInSlot("leftWeapon")).toMatchObject({
-    level: 96,
-    rarity: "Purple",
-    baseAffix: { key: "minPhys", value: 47 },
-  })
-  expect(itemInSlot("rightWeapon")).toMatchObject({
-    level: 96,
-    rarity: "Gold",
-    baseAffix: { key: "minPhys", value: 53.125 },
-  })
-  expect(itemInSlot("helmet")?.baseAffix).toEqual({ key: "precision", value: 0.067868 })
-  expect(build.setup).toMatchObject({
-    innerWays: [
-      { innerWay: "BitterSeasons", tier: "T6" },
-      { innerWay: "MoraleChant", tier: "T6" },
-      { innerWay: "", tier: "T6" },
-      { innerWay: "WindBeneathWings", tier: "T6" },
-    ],
-    weaponSets: { RainWhisper: 2 },
-    bowRingSet: "Critical",
-  })
-})
+    const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, imported.exportValue)
+    expect(merged.importedBuildCount).toBe(1)
+    expect(merged.importedGearCount).toBe(3)
+    const { entries, gearItems } = merged.state
+    const [build] = entries
+    expect(build.martialArts).toEqual(["infernalTwinblades", "mortalRopeDart"])
+    const itemInSlot = (slot: "leftWeapon" | "rightWeapon" | "helmet") =>
+      gearItems.find(item => item.id === build.equipped?.[slot])
+    expect(itemInSlot("leftWeapon")).toMatchObject({
+      level: 96,
+      rarity: "Purple",
+      baseAffix: { key: "minPhys", value: 47 },
+    })
+    expect(itemInSlot("rightWeapon")).toMatchObject({
+      level: 96,
+      rarity: "Gold",
+      baseAffix: { key: "minPhys", value: 53.125 },
+    })
+    expect(itemInSlot("helmet")?.baseAffix).toEqual({ key: "precision", value: 0.067868 })
+    expect(build.setup).toMatchObject({
+      innerWays: [
+        { innerWay: "BitterSeasons", tier: "T6" },
+        { innerWay: "MoraleChant", tier: "T6" },
+        { innerWay: "", tier: "T6" },
+        { innerWay: "WindBeneathWings", tier: "T6" },
+      ],
+      weaponSets: { RainWhisper: 2 },
+      bowRingSet: "Critical",
+    })
+  },
+)
 
 it("keeps an empty gear snapshot from applying simulator default Inner Ways or set bonuses", async () => {
   const fetchMock = vi.fn<() => Promise<Response>>(async () =>
@@ -116,7 +119,7 @@ it("validates the request and rejects gateway data and a response for a differen
 it.each([
   { status: 400, kind: "invalidUid", retryAfterSeconds: 0 },
   { status: 404, kind: "notFound", retryAfterSeconds: 0 },
-  { status: 422, kind: "unsupportedRegion", retryAfterSeconds: 0 },
+  { status: 422, kind: "unavailable", retryAfterSeconds: 0 },
   { status: 429, kind: "retryLater", retryAfterSeconds: 2 },
   { status: 429, kind: "retryLater", header: "5", retryAfterSeconds: 5 },
   { status: 503, kind: "retryLater", retryAfterSeconds: 60 },

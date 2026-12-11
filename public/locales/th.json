@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "ไม่สามารถบันทึกชุดอุปกรณ์ที่ค้นหาด้วย UID ได้",
   "ui.uidImport.title": "นำเข้าด้วย UID",
   "ui.uidImport.uid": "UID ตัวละคร",
-  "ui.uidImport.unavailable": "ไม่สามารถดึงข้อมูลชุดอุปกรณ์ได้ โปรดลองอีกครั้งในภายหลัง",
-  "ui.uidImport.unsupportedRegion": "ค้นหาได้เฉพาะตัวละครบนเซิร์ฟเวอร์ยุโรปของเวอร์ชันโกลบอล"
+  "ui.uidImport.unavailable": "ไม่สามารถดึงข้อมูลชุดอุปกรณ์ได้ โปรดลองอีกครั้งในภายหลัง"
 }

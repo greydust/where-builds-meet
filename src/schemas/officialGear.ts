@@ -6,7 +6,7 @@ const decimalIdSchema = v.pipe(v.string(), v.regex(/^\d+$/))
 
 export const uidLoadoutSchema = v.object({
   uid: decimalIdSchema,
-  region: v.literal("EU"),
+  region: v.pipe(v.string(), v.nonEmpty()),
   gear: v.array(
     v.object({
       slot: decimalIdSchema,

@@ -1,6 +1,10 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,244.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,272.
+
+UID import removes the EU-only error from all published locales. Lookup
+failures outside the known API responses use the existing localized
+unavailable message.
 
 The editor's combo eligibility warning adds one message with independent AI
 language review in all eleven published non-English locales.

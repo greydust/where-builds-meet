@@ -23,8 +23,6 @@ function errorMessage(error: LookupError) {
       return t("ui.uidImport.invalidUid")
     case "notFound":
       return t("ui.uidImport.notFound")
-    case "unsupportedRegion":
-      return t("ui.uidImport.unsupportedRegion")
     case "retryLater":
       return t("ui.uidImport.retryLater")
     case "unavailable":

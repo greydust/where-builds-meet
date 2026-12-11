@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "Impossible d’enregistrer la configuration trouvée par UID.",
   "ui.uidImport.title": "Importer par UID",
   "ui.uidImport.uid": "UID du personnage",
-  "ui.uidImport.unavailable": "Impossible de récupérer la configuration. Réessayez plus tard.",
-  "ui.uidImport.unsupportedRegion": "La recherche est réservée aux personnages du serveur européen de la version internationale."
+  "ui.uidImport.unavailable": "Impossible de récupérer la configuration. Réessayez plus tard."
 }

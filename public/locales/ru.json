@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "Не удалось сохранить сборку, найденную по UID.",
   "ui.uidImport.title": "Импорт по UID",
   "ui.uidImport.uid": "UID персонажа",
-  "ui.uidImport.unavailable": "Не удалось загрузить сборку. Попробуйте позже.",
-  "ui.uidImport.unsupportedRegion": "Поиск доступен только для персонажей европейского региона глобальной версии игры."
+  "ui.uidImport.unavailable": "Не удалось загрузить сборку. Попробуйте позже."
 }

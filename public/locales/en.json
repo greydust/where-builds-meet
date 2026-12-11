@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "The UID loadout could not be saved.",
   "ui.uidImport.title": "Import via UID",
   "ui.uidImport.uid": "Character UID",
-  "ui.uidImport.unavailable": "The loadout could not be retrieved. Try again later.",
-  "ui.uidImport.unsupportedRegion": "This lookup supports Global EU characters only."
+  "ui.uidImport.unavailable": "The loadout could not be retrieved. Try again later."
 }

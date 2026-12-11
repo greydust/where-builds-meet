@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "無法儲存查到的配裝。",
   "ui.uidImport.title": "依角色編號匯入",
   "ui.uidImport.uid": "角色編號",
-  "ui.uidImport.unavailable": "無法取得配裝，請稍後再試。",
-  "ui.uidImport.unsupportedRegion": "此查詢僅支援國際服歐洲區的角色。"
+  "ui.uidImport.unavailable": "無法取得配裝，請稍後再試。"
 }

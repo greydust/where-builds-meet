@@ -317,7 +317,7 @@ independent copy of its custom builds and gear.
 ### Import via UID
 
 Use **Import via UID** on the Build tab and enter the character's displayed
-UID. The browser sends the UID to a third-party lookup service for Global EU
+UID. The browser sends the UID to a third-party lookup service for Global
 characters. The loadout snapshot opens in the same build review used for
 dashboard imports. Confirm the destination and gear before saving. The review
 can also activate the imported build.

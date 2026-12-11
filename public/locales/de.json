@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "Der per UID abgerufene Build konnte nicht gespeichert werden.",
   "ui.uidImport.title": "Per UID importieren",
   "ui.uidImport.uid": "Charakter-UID",
-  "ui.uidImport.unavailable": "Der Build konnte nicht abgerufen werden. Versuche es später erneut.",
-  "ui.uidImport.unsupportedRegion": "Die Suche ist nur für Charaktere aus der EU-Region der globalen Spielversion verfügbar."
+  "ui.uidImport.unavailable": "Der Build konnte nicht abgerufen werden. Versuche es später erneut."
 }

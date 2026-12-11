@@ -2270,6 +2270,5 @@
   "ui.uidImport.saveFailed": "无法保存查到的配装。",
   "ui.uidImport.title": "按角色编号导入",
   "ui.uidImport.uid": "角色编号",
-  "ui.uidImport.unavailable": "无法获取配装，请稍后重试。",
-  "ui.uidImport.unsupportedRegion": "此查询仅支持国际服欧洲区的角色。"
+  "ui.uidImport.unavailable": "无法获取配装，请稍后重试。"
 }

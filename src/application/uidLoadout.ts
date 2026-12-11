@@ -4,7 +4,7 @@ import type { WeaponId } from "@/types"
 
 const loadoutEndpoint = "https://d2t5fiqckj29w3.cloudfront.net/v1/loadouts/"
 
-type UidLoadoutErrorKind = "invalidUid" | "notFound" | "unsupportedRegion" | "retryLater" | "unavailable"
+type UidLoadoutErrorKind = "invalidUid" | "notFound" | "retryLater" | "unavailable"
 
 export class UidLoadoutError extends Error {
   readonly kind: UidLoadoutErrorKind
@@ -23,8 +23,6 @@ function lookupError(response: Response) {
       return new UidLoadoutError("invalidUid")
     case 404:
       return new UidLoadoutError("notFound")
-    case 422:
-      return new UidLoadoutError("unsupportedRegion")
     case 429:
     case 503: {
       const seconds = Number(response.headers.get("Retry-After"))
