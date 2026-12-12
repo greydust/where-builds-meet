@@ -1358,6 +1358,31 @@ last one. Zero starts Exhausted. Its expiry restores full Qi, and the baseline
 already accounts for direct immunity and indirect hits during recovery.
 The original baseline retains exact Qi values for inspection.
 
+### Fixed Qi thresholds for rotation evaluation
+
+With Automatic Qi damage off, authored Qi events control depletion. Use these
+ratios to preserve which effects apply to each hit when converting a simulated
+rotation to fixed events. Earlier presets may use only a subset of the markers.
+
+| Fixed Qi | Stored ratio | Affected mechanics                                            |
+| -------- | ------------ | ------------------------------------------------------------- |
+| 99.99%   | 0.9999       | Jadeware's below-full Qi condition                            |
+| 59.99%   | 0.5999       | Convergence Script stops applying                             |
+| 39.99%   | 0.3999       | Nameless Sword, Swallowcall, Wraithstrike and Voidrot Scripts |
+| 29.99%   | 0.2999       | Thunderous Bloom T6, Inkwell Fan and Star Reacher T3          |
+| 0%       | 0            | Exhausted and all Exhausted-dependent effects                 |
+
+Evaluate the rotation with automatic Qi at the intended build, target, ping and
+setup. Record each crossing **after** the hit that causes it, since that hit
+uses pre-hit Qi. Prefer an after-action attachment. For an independent tick or
+proc, place the timed event after settlement and before the next affected hit.
+Compare the fixed and automatic conditions on subsequent hits. Omit thresholds
+the target never reaches before Battle End.
+
+Exhausted expiry refills Qi. The target then has four seconds of immunity to
+direct Qi damage. Indirect damage can cross a threshold during that interval.
+Start the next sequence at the first actual loss of Qi.
+
 Damage actions may supply `qi` with `rate`, optional `additionalDamage`
 (a uniform amount or a `player`/`other`/`boss` map), and optional `hitWeight`.
 Use `qi: false` for explicitly ineligible actions. Hits without matched Qi
@@ -3509,23 +3534,29 @@ on top. These are sheet values; combat-only Direct Affinity increases resolve pe
 
 ### Bolt combat implementation
 
-`bolt-dummy-1-min` encodes the supplied sequence, starting combat on the first
-平風掃寶 contact and ending at 60 seconds. The final blue V is interpreted as
-blue VC. The first Qi break attaches to the last direct contact of the indicated 聽雨斷罪·鋒銳 cast. The nominal CN clocks allow the entire sequence inside
-one minute. Editor skill #21 (zero-based skill numbering) uses Blue Special
-in place of Tab to Red to refresh 王行 through the middle window. Full charging
-windows alternate Blue VC and Red VC to consume 神斷青鋒’s opposite-VC damage
-buffs. Flute Cancel → Deflect follows the Blue VC formerly numbered #24
-(zero-based editor numbering before moving the pair). At 40 ms ping,
-the two earlier Blue Tabs save 0.283333s before the second Flute.
-Three Blue Tabs save 0.425s overall. Red Q → Blue VC closes the rotation.
-Both ordinary Blue VC hits now land before 60 seconds and the second restores
-one more Spear Momentum, leaving three. Only the recovery is clipped by
-Battle End at 60 seconds. Heavy 1 cannot enter Blue VC; a fresh VC entry
-requires Red Q, Blue Special or Tab. The earlier Heavy 1 / VC ending was invalid.
-王行 remains active, all four 鋒銳 windows complete, and no cooldown waits occur.
+The 40 ms Sword Trial Dummy preset starts at the first 平風掃寶 hit and ends at 60 seconds.
+Flute Cancel → Deflect starts at −2.736 and 23.886 seconds with 100 and 74 Vitality.
+Five ordinary Blue VCs use Deflect after their second contact. The four 鋒銳
+windows complete at 12.203, 30.946, 40.556 and 58.122 seconds. 王行 stays active.
+Red Q → Red VC lands four direct contacts from the final VC, with the final
+載戈 at 59.947 seconds. Battle End cuts off recovery. A fresh VC entry in
+this route follows Red Q, Blue Special or Tab. Heavy 1 cannot enter Blue VC.
 
-Qi breaks at 25.240s. Exhausted ends at 35.240s and Qi protection ends at 39.240s. Reusing the first depletion duration gives second-ramp thresholds at 49.335 and 54.383s and a projected break at 64.479s, beyond Battle End. The fourth 鳴戈 lands below 40% Qi outside Exhausted. Threshold times are estimates.
+The [fixed Qi events](#fixed-qi-thresholds-for-rotation-evaluation) use BT19
+Fully Relayed Hawkwing, Simmering Fish Slices, Wraithstrike, Fire-Poison and
+default global debuffs. Times below are battle seconds.
+
+| Depletion | 99.99% | 59.99% | 39.99% | 29.99% | Exhausted         |
+| --------- | ------ | ------ | ------ | ------ | ----------------- |
+| First     | 0.000  | 10.220 | 12.204 | 15.085 | 25.361            |
+| Second    | 36.001 | 48.327 | 53.176 | 56.139 | Beyond Battle End |
+
+Direct crossings attach after the corresponding VC action. Timed markers
+follow the first 鳴戈, the recovery 潮湧 tick and the second depletion's 載戈
+by one millisecond on the rounded clock. Exhausted ends at 35.361 seconds.
+The periodic tick at 36 seconds lowers Qi during direct immunity. The
+simultaneous 洪波萬仞 proc still sees full Qi in fixed mode. The calibration
+build has no Jadeware bonus, and total damage matches automatic Qi.
 Animation/contact clocks remain `audit-provisional` in the export.
 
 槍勢 uses `SpearMomentum`, base initial 2 and cap 6. 浮梁一夜 T0 supplies an

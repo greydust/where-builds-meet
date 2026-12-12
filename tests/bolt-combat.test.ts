@@ -57,6 +57,8 @@ it.each(["19", "25"])(
     expect(ledger?.consumed).toBe(24)
     expect(ledger?.final).toBe(3)
     const ordered = result.timeline.filter(row => row.kind === "rotation")
+    const detonations = result.timeline.filter(row => row.step.skill === "BoltMingGe" && row.actionStates[0])
+    expect(detonations).toHaveLength(4)
     const finalSkill = ordered.findLast(row => row.step.type === "skill")!
     const finalCastEnd = finalSkill.startTime + finalSkill.effectiveCastTime - result.anchorTime
     expect(finalSkill.startTime - result.anchorTime).toBeLessThan(60)
@@ -64,10 +66,10 @@ it.each(["19", "25"])(
     const finalContacts = finalSkill.actions
       .filter((action, index) => action.type === "damage" && finalSkill.actionStates[index])
       .map(action => finalSkill.startTime + Number(action.time ?? 0) - result.anchorTime)
-    expect(finalContacts).toHaveLength(2)
+    expect(finalContacts).toHaveLength(4)
     const skillRows = ordered.filter(row => row.step.type === "skill")
     expect(skillRows.at(-2)?.step.skill).toBe("BoltRedQ")
-    expect(finalSkill.step.skill).toBe("BoltBlueVC")
+    expect(finalSkill.step.skill).toBe("BoltRedVC")
     expect(Math.max(...finalContacts)).toBeGreaterThan(59.5)
     expect(finalContacts.every(time => time < 60)).toBe(true)
     const charging = ordered.filter(
@@ -81,8 +83,10 @@ it.each(["19", "25"])(
     expect(ordered.filter(row => row.cooldownWait)).toHaveLength(0)
     const flutes = ordered.filter(row => row.step.skill === "FluteOfTheTidesCancel")
     expect(flutes).toHaveLength(2)
+    for (const flute of flutes)
+      expect(flute.resources.Vitality).toBeGreaterThanOrEqual(flute.baseResourceConsumption!.Vitality)
     const secondFlute = ordered.indexOf(flutes[1])
-    expect(ordered[secondFlute - 1].step.skill).toBe("BoltBlueVC")
+    expect(ordered[secondFlute - 1].step.skill).toBe("BoltRedVC")
     expect(ordered[secondFlute + 1].step.skill).toBe("Deflect")
     expect(flutes[1].startTime - flutes[0].startTime).toBeGreaterThanOrEqual(
       Number(bundle.timeline.skills.FluteOfTheTides.cooldown),
@@ -100,21 +104,8 @@ it.each(["19", "25"])(
       row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
     )
     expect(breaks).toHaveLength(1)
-    const thresholds = qiEvents.filter(
-      row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio > 0,
-    )
-    expect(thresholds).toHaveLength(4)
     const firstBreak = breaks[0].startTime
-    const depletionDuration = firstBreak - result.anchorTime
     const recoveryEnd = firstBreak + 10
-    const immunityEnd = recoveryEnd + 4
-    for (const [start, end, expected] of [
-      [result.anchorTime, firstBreak, thresholds.slice(0, 2)],
-      [immunityEnd, immunityEnd + depletionDuration, thresholds.slice(2)],
-    ] as const) {
-      for (const [index, row] of expected.entries())
-        expect(row.startTime).toBeCloseTo(start + (end - start) * [0.4, 0.6][index], 9)
-    }
     const hits = result.timeline.flatMap(row =>
       row.actions.flatMap((action, index) => {
         const state = row.actionStates[index]
@@ -123,24 +114,64 @@ it.each(["19", "25"])(
           : []
       }),
     )
-    const restored = hits.filter(hit => hit.time > recoveryEnd && hit.time < immunityEnd)
-    expect(restored.length).toBeGreaterThan(0)
-    expect(restored.every(hit => hit.qi === 1)).toBe(true)
+    const restored = hits.filter(hit => hit.time > recoveryEnd && hit.time < recoveryEnd + 4)
+    expect(restored.some(hit => hit.qi === 1)).toBe(true)
+    expect(restored.some(hit => hit.qi === 0.9999)).toBe(true)
     {
       const start = firstBreak
       const exhausted = hits.filter(hit => hit.time > start && hit.time < Math.min(start + 10, result.anchorTime + 60))
       expect(exhausted.length).toBeGreaterThan(0)
       expect(exhausted.every(hit => hit.qi === 0)).toBe(true)
     }
-    const finalDetonation = result.timeline.findLast(row => row.step.skill === "BoltMingGe")!
-    expect(finalDetonation.actionStates[0].targetQiRatio).toBe(0.3999)
-    const firstBurst = ordered.find(row => row.id === "rotation-7")!
-    expect(firstBurst.resources.SpearMomentum).toBe(6)
-    expect(firstBurst.resourceConsumption?.SpearMomentum).toBe(1)
-    const refill = ordered.find(row => row.id === "rotation-32")!
-    expect(refill.resources.SpearMomentum).toBe(6)
+    expect(detonations.at(-1)!.actionStates[0].targetQiRatio).toBe(0.2999)
+    const windows = ordered.filter(row => row.resourceConsumption?.SpearMomentum && row.resources.SpearMomentum === 6)
+    expect(windows).toHaveLength(4)
+    expect(windows[2].startTime).toBeGreaterThan(firstBreak)
+    expect(windows[2].startTime).toBeLessThan(recoveryEnd)
   },
 )
+
+it("matches automatic Qi gates on Bolt's BT19 Sword Trial hits with Wraithstrike and Fire-Poison", () => {
+  function simulate(automaticQiDamage: boolean) {
+    const bundle = buildPresetRotationBundle(
+      {
+        pathId: "bellstrikeBolt",
+        martialArts: ["jueyuXuanfengSpear", "boshanQuyueSpear"],
+        rotation: { ...rotation, automaticQiDamage } as RotationRecord,
+        breakthrough: "19",
+        globalDebuffs: defaultGlobalDebuffs,
+        food: "SimmeringFishSlices",
+        script: "Wraithstrike",
+        divinecraft: "FirePoison",
+        skillOverrides: {},
+        previewId: null,
+      },
+      "bolt-fully-relayed-hawkwing",
+    )!
+    const result = calculateRotationBaseline(bundle)
+    const gates = result.timeline.flatMap(row =>
+      row.actions.flatMap((action, index) => {
+        const state = row.actionStates[index]
+        if (action.type !== "damage" || !state) return []
+        const qi = state.targetQiRatio
+        return [
+          [
+            row.step.skill,
+            row.startTime + Number(action.time ?? 0),
+            // A timed marker cannot split simultaneous periodic procs. Check Jadeware on authored hits.
+            row.kind === "rotation" && qi === 1,
+            qi > 0.6,
+            qi < 0.4,
+            qi < 0.3,
+            state.debuffs.has("Exhausted"),
+          ],
+        ]
+      }),
+    )
+    return { gates, damage: result.metrics.totalDamage }
+  }
+  expect(simulate(false)).toEqual(simulate(true))
+})
 
 it.each([false, true])(
   "detonates 鳴戈 at most once per 鋒銳 and consumes every 載戈 stack (remove 神斷=%s)",

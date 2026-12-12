@@ -5,6 +5,8 @@ skills, explicit delays and attachments, plus encounter events with timestamps.
 Generated cooldown waits are output only; legacy automatic waits are removed at
 the load/import boundary with fight-start indexes remapped.
 
+For preset evaluation, see the [fixed Qi thresholds and affected mechanics](skill-data.md#fixed-qi-thresholds-for-rotation-evaluation). Each hit uses its pre-hit Qi state. Apply the marker after the crossing hit.
+
 ## Four collections
 
 1. Ordered input: skills and explicit delays, traversed with a cursor. Attachments

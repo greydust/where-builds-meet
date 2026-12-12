@@ -1,5 +1,20 @@
 # DPS regression snapshots
 
+## Bolt Double Flute (December 12, 2026)
+
+The reviewed `bellstrikeBolt/bolt-dummy-1-min` update covers eight 60-second
+fixtures. Five ordinary Blue VC recoveries end with Deflect. Moving Blue Special
+ahead of Red Q after the third detonation leaves room for a Red VC finish.
+Nine [fixed Qi events](skill-data.md#bolt-combat-implementation) reproduce the
+BT19 Wraithstrike and Fire-Poison calibration. The guard uses Fire without a script.
+
+| Build                  |        BT18 DPS |        BT19 DPS |
+| ---------------------- | --------------: | --------------: |
+| Full Hawkwing          | 93,385 → 93,823 | 97,868 → 98,328 |
+| Full                   | 92,792 → 93,239 | 97,261 → 97,730 |
+| Fully Relayed Hawkwing | 89,829 → 90,247 | 94,724 → 95,166 |
+| Fully Relayed          | 89,235 → 89,661 | 94,122 → 94,574 |
+
 ## Global action timing review (December 12, 2026)
 
 The reviewed update covers 88 of 364 fixtures across seven rotations. All

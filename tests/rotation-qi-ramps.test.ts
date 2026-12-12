@@ -151,6 +151,7 @@ describe("preset Qi ramp coverage", () => {
 
   function qiRamp(pathId: PathId) {
     switch (pathId) {
+      case "bellstrikeBolt":
       case "bellstrikeSplendor":
       case "bellstrikeUmbra":
       case "stonesplitMight":
