@@ -1278,10 +1278,11 @@ incoming hits consume one Light and add one Darkness. Each effect refreshes its
 five-second duration, caps at five stacks, and uses `stackEffects` to enhance
 its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 
-With Automatic Qi damage off, Qi events control depletion. A preset's Qi events read as repeating
+With Automatic Qi damage off, Qi events control depletion. Most presets use repeating
 ramps of `0.5999`, `0.3999`, `0`; the `0` event applies Exhausted, and its expiry is
-the only thing that refills the meter. The target is then immune to Qi damage
-for four seconds (user-confirmed). A following depletion ramp starts after both the Exhausted
+the only thing that refills the meter. The target is then immune to direct Qi damage
+for four seconds (user-confirmed). Umbra records the first indirect hit during this window.
+For presets based on proportional timing, the next ramp starts after both the Exhausted
 duration and that immunity window. Presets preserve each ramp's depletion gaps
 by shifting its thresholds four seconds later per preceding Exhausted window.
 Might retains its original hit-attached Qi timings by user instruction.
@@ -2338,49 +2339,51 @@ by Ghostly Step - Umbra. At its configured 40ms ping, the delay before the secon
 Sweep All is 1.342295293s, preserving its 12-second Empowered River Flow BB
 cooldown boundary and the rotation's 38 total Blood Bursts.
 
-Umbra's dummy Qi break is attached after a direct hit. It lands at
-29.452916175636346s on Crisscross in the 40 BB preset and on Inner Balance
-Strike III in the Dragon Head presets. The 40 BB timed Qi events follow the
-retimed break and set the 60% and 40% pre-break thresholds.
-Exhausted lasts ten seconds and its expiry restores Qi. The next ramp begins
-after the four-second immunity window. Its 40% depletion milestone falls
-before the 60-second Battle End.
+### Umbra Sword Trial dummy presets
 
-Umbra is available without Dev mode. Its Fully Relayed Max Build and Full Max Build presets copy Splendor's gear,
-replace the four armor attunements with Strategic Sword - Bleeding DMG Boost,
-and use Hawkwing with Sword Horizon, Morale Chant, Insightful Strike, and
-Wolfchaser's Art at T6. `dummy-1-min-38-bb` is registered as a draft, with the
-requested ordered sequence and Battle End at battle-relative 60 seconds. The
-40 BB and 37 BB DH presets use Deflect between the opening Second Track Slash
-cancel and Sober Sorrow. The 37 BB DH preset also uses Deflect before Inner Balance Strike III
-after its first five-hit Sober Sorrow. Its last Sober Sorrow resolves the
-combo on hit six at 1.640357722s and cancels into the existing Deflect. This
-keeps the final charge and its Blood Burst inside the 60-second window.
-The first four-hit sword charge's first damage marker anchors battle start.
+The four one-minute Infinite Vitality presets start battle on the first charged
+sword hit. The 41 BB preset remains the default. The Dragon Head
+routes use two Flutes and complete Dragon Head – Tide during Exhausted.
+All four use a full first Inner Track Slash before Ghostly Step.
 
-Dummy 1 Min IV 40 BB keeps the existing `dummy-1-min-38-bb` preset ID. In the
-last two Sword Special → charge sequences, the three-hit Special prefix
-and Special Crisscross retain four Bleed applications. Deflect cancels each
-Crisscross before the charged dash. The Crisscross restoration and its separate
-qualifying burst refund leave enough Endurance
-for a full Sword Special in place of the final Inner Track Slash. At 40 ms,
-the preset produces 40 Blood Bursts without Endurance food in the BT18 and BT19
-Umbra build fixtures. Ghostly Step follows the first full Sword QQQ and has a
-0.03-second recovery wait. The longer QQQ and the recovery replace the earlier
-delay before the second Sweep All.
+The 25 ms route uses Sober Sorrow before the first Sword Special so both
+opening bursts benefit from Empowered River Flow and five Soul-Shaken stacks.
+The first Special after Smolder uses Crisscross, which removes the need for
+a wait before the second Sweep All. After the last Inner Track Slash, use a
+full Special before the Crisscross route to preserve the final Special's
+50 Endurance activation budget. Its second hit lands burst 39 at 59.984s.
 
-The separate 38 BB DH preset opens with four-hit Sword Charged into Sword
-Special and Crisscross before switching to Spear Q. Both Flutes cancel into
-Deflect. Ghostly Step follows a full Sword QQQ, and Dragon Head - Tide completes
-its full 5.8-second cast with the damage hit during Exhausted. The 25 ms preset
-uses Swallow’s Agility for its Endurance budget.
+The 20 ms route cancels the second Sober Sorrow after five hits. Use Ghostly
+Step after the second Flute and Deflect to cover the final Specials. After
+the last Sweep All, chain three Specials with Crisscross and Deflect, then
+finish with a full Special. Burst 42 lands at 59.937s.
 
-Zenith is a resource starting at 40, capped at 100 (20 per former stack).
-The preset has no opening Zenith buff. Smolder follows the first Sweep All,
+| Preset ID                   | Blood Bursts |  Ping | Dragon Head |
+| --------------------------- | -----------: | ----: | ----------- |
+| `dummy-1-min-37-bb-dh`      |           38 | 40 ms | Yes         |
+| `dummy-1-min-38-bb-dh-25ms` |           39 | 25 ms | Yes         |
+| `dummy-1-min-38-bb`         |           41 | 40 ms | No          |
+| `dummy-1-min-42-bb-20ms`    |           42 | 20 ms | No          |
+
+For calibration, enable automatic Qi damage on the Sword Trial Dummy with
+BT19 Umbra Fully Relayed, Physical Attack Food (+140 to +280), Swallow’s Agility,
+Voidrot Script, Fire-Poison Divinecraft and default global debuffs. Record
+each settled hit that takes Qi below 100%, 60%, 40%, 30% or to zero.
+The fixed values are 99.99% for Jadeware, 59.99% for Convergence,
+39.99% for Nameless Sword, Swallowcall, Wraithstrike and Voidrot,
+29.99% for Thunderous Bloom T6, Inkwell Fan and Star Reacher T3, and
+0% for Exhausted. After Exhausted expires, repeat only the crossings reached
+before Battle End. DOTs can remove full Qi during direct-hit immunity.
+
+The bundled schedules use manual Qi events. Attach a direct crossing after
+its damage action, including the opening hit. For a DOT or triggered hit,
+schedule the event at the first whole millisecond beyond the timeline's
+0.1 ms equality tolerance. An event sorted before the crossing hit would
+apply bonuses to that hit too early. Compare the fixed and automatic
+results at the calibration setup after any timing or damage change.
+
+Zenith starts at 40 and caps at 100. Smolder follows the first Sweep All,
 allowing the next full-Zenith burst to extend it through Sword Horizon T3.
-The 37 BB DH preset waits 0.21 seconds before the second Sweep All. The 25 ms
-DH preset waits 0.045982 seconds there. Both waits put the second River Flow
-burst about 0.002–0.003 seconds after its 12-second cooldown.
 
 Umbra variants share `skillBreakdownCategory` by skill family: Inner Track
 Slash, Inner Balance Strike, Second Track Slash, Sober Sorrow, Sweep All, and
@@ -2422,8 +2425,6 @@ second hit is at 0.9685594372727272s. Full cast uses the Normal recovery
 boundary of 1.7036363636363636s. The presets and older saved Sweep All rows
 select the existing 0.304s one-hit cancel. Both hits use the Normal level-100
 coefficients for the active stance.
-These remaining placeholders cannot validate the proposed sequence within 60s,
-cooldown readiness, effect coverage, or its named 38 BB count.
 
 Inner Balance Strike III's full cast keeps all four hits and ends at 1.4s.
 The Sword Horizon perfect input switches to Crisscross at 1.063s, after the
@@ -2442,12 +2443,11 @@ semantics are user-confirmed from combat comparison, rather than explicit
 tooltip ordering. Crisscross - Second Track Slash has hit timings at
 0.22504647s and 0.68347914s and ends at the 1.439166667s Normal interrupt
 boundary on Full cast. Ending on either hit requires an interrupt. The Umbra
-presets use Deflect at the first hit, including at the end of the 37 BB DH preset.
+presets use Deflect at the first hit, when taking the one-hit charged follow-up.
 
 The 2026-10-21 14:51 export records a first-hit marker of 0.094987652s for
 Second Track Slash's release and 0.095032667s for the Inner Balance Strike III
-follow-up animation. The 38-BB preset's authored Qi thresholds retain their
-proportional placement against the final-hit break anchor.
+follow-up animation.
 
 Damage coverage and remaining omissions:
 
@@ -2519,7 +2519,7 @@ model does not branch buff selection at uncertain thresholds. Five-stack casts
 are deterministic. The counter resets on each cast and remains available for
 diagnostics after the window closes. The explicit five-hit/ten-combo variant
 starts with five extra combos and is used for the first Sober Sorrow in the
-draft (stored step index 8). River Flow and Empowered River Flow Sweep All fill
+opener. River Flow and Empowered River Flow Sweep All fill
 Bleed to five stacks, based on the user's confirmed behavior; the tooltip only
 says that Bleed is applied. Subsequent casts still require those stacks to
 remain present; expiry and intervening consumption are not bypassed. The second-cast special cancel
@@ -2575,8 +2575,7 @@ Endurance food rebuild combat with the variant’s starting Endurance and capaci
 
 `SecondTrackSlash1Cancel` uses the existing charge components and a four-hit
 release ending at 0.831138954 seconds. Its release preserves all damage and
-Bleed applications. The one-minute Umbra preset uses this cancel twice;
-its timed Qi ramps are recalibrated around the earlier attached Qi break.
+Bleed applications. The opening hit anchors battle start and the first loss of full Qi.
 
 ### Silkbind Wings Preview combat
 

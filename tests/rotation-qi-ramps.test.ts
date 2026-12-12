@@ -143,12 +143,16 @@ describe("preset Qi event attachments", () => {
 })
 
 describe("preset Qi ramp coverage", () => {
-  // The meter only ever moves where the rotation says so, so a preset's events have
-  // to descend through the 60% and 40% thresholds, plus 30% for Jade, then 0 applies
-  // Exhausted, whose expiry is what refills the meter for the next ramp. Values off
-  // this cycle silently skew every target-Qi requirement that data gates on.
-  const standardRamp = [0.5999, 0.3999, 0]
-  const jadeRamp = [0.5999, 0.3999, 0.2999, 0]
+  function qiRamp(pathId: PathId) {
+    switch (pathId) {
+      case "bellstrikeUmbra":
+        return [0.9999, 0.5999, 0.3999, 0.2999, 0]
+      case "silkbindJade":
+        return [0.5999, 0.3999, 0.2999, 0]
+      default:
+        return [0.5999, 0.3999, 0]
+    }
+  }
 
   it("descends each available preset through its Qi thresholds before exhaustion within the fight", async () => {
     // WIP paths can contain unmeasured drafts without an authored Qi schedule.
@@ -158,7 +162,7 @@ describe("preset Qi ramp coverage", () => {
     )
     expect(cases.length).toBeGreaterThan(0)
     for (const { id, pathId, rotation, fixture } of cases) {
-      const ramp = pathId === "silkbindJade" ? jadeRamp : standardRamp
+      const ramp = qiRamp(pathId)
       const bundle = buildPresetRotationBundle(
         { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },
         fixture.build,

@@ -7,7 +7,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it("keeps preset Qi depletion outside Exhausted and its four-second recovery immunity", async () => {
+it("respects Exhausted and the four-second immunity to direct Qi damage", async () => {
   for (const { id, pathId, rotation, fixture } of await loadDpsSnapshotFixtures()) {
     const bundle = buildPresetRotationBundle(
       { pathId, ...fixture, rotation, skillOverrides: {}, previewId: null },
@@ -20,7 +20,16 @@ it("keeps preset Qi depletion outside Exhausted and its four-second recovery imm
       if (row.step.type !== "event" || row.step.event !== "Qi") continue
       const time = row.startTime - battleStart
       assert(time < duration, id + ": Qi event must precede Battle End")
-      assert(time + 1e-8 >= immuneUntil, id + ": Qi depletion during recovery immunity")
+      if (time + 1e-8 < immuneUntil) {
+        // Indirect damage can take the target below full Qi during direct-hit immunity.
+        assert(time >= immuneUntil - 4 && row.step.targetQiRatio === 0.9999, id + ": unexpected Qi depletion")
+        assert(
+          timeline.some(
+            tick => tick.kind === "dot" && row.startTime >= tick.startTime && row.startTime - tick.startTime < 0.0012,
+          ),
+          id + ": expected a DOT tick at the first Qi loss",
+        )
+      }
       if (row.step.targetQiRatio === 0) {
         const nextState = timeline
           .flatMap(next => Object.values(next.actionStates))

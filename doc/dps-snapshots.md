@@ -1,5 +1,29 @@
 # DPS regression snapshots
 
+## Umbra Sword Trial dummy presets (December 12, 2026)
+
+The 24 reviewed cases cover four builds at BT18 and BT19. Each revised
+rotation adds one Blood Burst in 60 seconds. All three fixtures include
+Swallow’s Agility. The guard uses Fire and no script, while the fixed Qi
+events were measured with Fire-Poison and Voidrot as described in
+[the Umbra calibration](skill-data.md#umbra-sword-trial-dummy-presets).
+
+| Rotation        | BT19 Fully Relayed previous DPS | Updated DPS |
+| --------------- | ------------------------------: | ----------: |
+| 38 BB DH, 40 ms |                       95,420.43 |   96,906.67 |
+| 39 BB DH, 25 ms |                       94,899.53 |   96,938.36 |
+| 41 BB, 40 ms    |                       94,172.31 |   95,188.84 |
+
+The subsequent 25 ms revision moves Sober Sorrow before the first Sword
+Special, reorders later Specials and recalibrates the fixed Qi events.
+The eight approved cases gain 1.04–1.10% over the 39 BB DH result above.
+BT19 Fully Relayed rises from 96,938.36 to 97,986.16 DPS in 60 seconds.
+
+The additional 20 ms preset (`bellstrikeUmbra/dummy-1-min-42-bb-20ms`)
+adds eight approved baselines. It uses Swallow’s Agility and lands 42
+Blood Bursts without Dragon Head. Fully Relayed reaches 91,003.95 DPS at
+BT18 and 96,221.73 at BT19 under the same Fire and no-script settings.
+
 ## Splendor 84 waves (2026-12-12)
 
 The reviewed 40 ms Sword Trial dummy preset replaces the 15 ms 81-wave route

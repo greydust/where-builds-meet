@@ -16,7 +16,10 @@ const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<Setu
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min-infinite-vitality": { build: "pure-fully-relayed-min" },
   "bellstrikeSplendor/dummy-1-min-81-waves": splendorSetup,
+  "bellstrikeUmbra/dummy-1-min-37-bb-dh": { enduranceFood: "SwallowsAgility" },
+  "bellstrikeUmbra/dummy-1-min-38-bb": { enduranceFood: "SwallowsAgility" },
   "bellstrikeUmbra/dummy-1-min-38-bb-dh-25ms": { enduranceFood: "SwallowsAgility" },
+  "bellstrikeUmbra/dummy-1-min-42-bb-20ms": { enduranceFood: "SwallowsAgility" },
 }
 export const dpsSnapshotEnvironment = {
   breakthrough: "17",
