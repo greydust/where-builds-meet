@@ -1298,7 +1298,13 @@ conditional rules for the modeled practice targets:
   Drunkslay records 12% from the mapped Skystrike hits. Wildstride boosts
   eligible recorded Qi by 20% at settlement.
 
-The Draught paired-art +0.625 rule awaits the initial owner-buff grant. This
+Skystrike's permanent Qi passive represents Global Normal owner buff 200261.
+The simulator assumes the owner is active when Skystrike is equipped. Its
+initial grant in live Sword Trial remains unverified. Passives 2002615 and
+2002617 add 53.8% outgoing Qi correction against non-player targets to
+Dragonquench – Inebriate (native tag 1126) and Falcon's Pursuit (tag 1123).
+All current simulator targets are non-player targets. Passive 2002616 adds
+0.625 to Falcon's base Qi rate when Riven Twinblades is also equipped. This
 model uses Global Normal outside Equip PvP and reuses the existing simulator
 applications and lifetimes for modeled marks.
 

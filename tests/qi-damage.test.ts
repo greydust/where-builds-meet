@@ -2,7 +2,11 @@ import generalDebuffs from "@gamedata/debuff/general.json"
 import strategicSword from "@gamedata/skill/strategic-sword.json"
 import { expect, it } from "vitest"
 
-import { innerWayEffectRulesFor, selectedMartialArtEffects } from "@/application/characterComposition"
+import {
+  innerWayEffectRulesFor,
+  selectedMartialArtEffects,
+  selectedSetupEffects,
+} from "@/application/characterComposition"
 import { divinecraftEffectFor } from "@/application/gameData/setup"
 import { dotDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
@@ -10,6 +14,7 @@ import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import { calculateQiDamage } from "@/calculations/qiDamage"
 import { calculateRotationBaseline, type RotationSimulationBundle } from "@/calculations/rotationCalculator"
 import { emptyStats } from "@/data/statDefinitions"
+import { normalizeBuildSetup } from "@/gear"
 
 import { asEffectDefinitions } from "./helpers/shippedData"
 
@@ -196,6 +201,7 @@ function measureBoosts(tags: string[], settings: Partial<RotationSimulationBundl
     dots: dotDefinitions,
     ...settings,
   }
+  bundle.weapons = bundle.timeline.weapons
   bundle.stats = { ...emptyStats, minPhys: 1000, maxPhys: 1000 }
   bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
   const result = calculateRotationBaseline(bundle)
@@ -234,6 +240,30 @@ it("combines Nameless Sword, Sky Gripped and Fire-Poison in the same Qi bonus br
     innerWayRules: innerWayEffectRulesFor([{ innerWay: "SkyGripped", tier: "T3" }], 19),
   })
   expect(combined.qi / combined.hp).toBeCloseTo((base.qi / base.hp) * 1.44, 10)
+})
+
+it.each([
+  [["skystrikeGauntlets", "rivenTwinblades"], 1.578, 1.625],
+  [["skystrikeGauntlets", "heavenwill"], 1.578, 1],
+  [["heavenwill", "rivenTwinblades"], 1.04, 1],
+] as const)("applies the Skystrike Qi rules with %j equipped", (pair, correction, falconRate) => {
+  const weapons = [...pair]
+  const setupEffects = selectedSetupEffects(
+    { weapons: [...pair], breakthrough: "19", ping: 25 },
+    {},
+    normalizeBuildSetup(undefined),
+    { food: "None", script: "None", divinecraft: "FirePoison" },
+    "bamboocutDraught",
+  )
+  const base = measureBoosts([])
+  const baseQiPerHP = base.qi / base.hp
+  const qiPerHP = (tag: string) => {
+    const { hp, qi } = measureBoosts([tag], { weapons, setupEffects })
+    return qi / hp
+  }
+  expect(qiPerHP("DragonquenchInebriate")).toBeCloseTo(baseQiPerHP * correction, 10)
+  expect(qiPerHP("SkystrikeCoefficientEnhanced")).toBeCloseTo(baseQiPerHP * correction * falconRate, 10)
+  expect(qiPerHP("InebriateEnhanced")).toBeCloseTo(baseQiPerHP * 1.04, 10)
 })
 
 it.each([
