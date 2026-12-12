@@ -24,6 +24,20 @@ adds eight approved baselines. It uses Swallow’s Agility and lands 42
 Blood Bursts without Dragon Head. Fully Relayed reaches 91,003.95 DPS at
 BT18 and 96,221.73 at BT19 under the same Fire and no-script settings.
 
+## Splendor fixed Qi thresholds (2026-12-12)
+
+The 99.99% events let Jadeware respond to the first Qi loss of each bar.
+On BT19 Fully Relayed, removing those events restored the previous DPS exactly.
+The 29.99% events and regular Ghostly Step preserved that baseline. All four
+runs still last 60 seconds.
+
+| Build         | BT  | Previous DPS | Accepted DPS |
+| ------------- | --- | -----------: | -----------: |
+| Full          | 18  |   101,553.98 |   101,763.69 |
+| Fully Relayed | 18  |    98,263.50 |    98,464.75 |
+| Full          | 19  |   106,988.10 |   107,210.75 |
+| Fully Relayed | 19  |   103,645.61 |   103,859.58 |
+
 ## Splendor 84 waves (2026-12-12)
 
 The reviewed 40 ms Sword Trial dummy preset replaces the 15 ms 81-wave route

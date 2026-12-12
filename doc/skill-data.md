@@ -1719,7 +1719,7 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 ### Bellstrike Splendor
 
-The Splendor preset `Dummy 1 Min 84 Waves (40 ms, Swallow’s Agility)` keeps
+The Splendor preset `Dummy 1 Min 84 Waves` keeps
 the ID `dummy-1-min-81-waves` so existing selections continue to work. Select
 Swallow’s Agility in the Endurance food slot, Simmering Fish Slices, Fire-Poison
 Divinecraft and Voidrot Script to match the DPS fixtures. The preset preserves
@@ -1728,12 +1728,12 @@ the player’s saved setup.
 Start 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
 wait 2.3 seconds, then cancel Flute of the Tides with Deflect. The first
 Vagrant Sword hit starts the 60-second clock. Six Spear Q casts including the
-opener fund 28 tier-2 Vagrant Sword casts. The last wave lands at 59.936s.
+opener fund 28 tier-2 Vagrant Sword casts. Ghostly Step reduces Endurance costs. The last wave lands at 59.936s.
 
-Qi follows two fixed cycles for all builds. Each event is 1 ms after the
+All builds use fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two full cycles, then 99.99% again after the second recovery. Each event is 1 ms after the
 corresponding threshold hit in the BT19 Fully Relayed automatic Qi run with
 the setup above. Vagrant Sword breaks the first bar and Flute Ripple breaks the second.
-Fixed events at the same timestamp precede damage, so the offset keeps the
+Tidesurge and Divinecraft Fire deal periodic Qi damage during recovery immunity, which blocks direct hits. Fixed events at the same timestamp precede damage, so the offset keeps the
 breaking hit outside Exhausted. Simultaneous follow-up hits also resolve before
 the fixed event.
 
