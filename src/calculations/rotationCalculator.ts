@@ -78,6 +78,7 @@ import {
   type EditableObject,
   type InnerWayEffectRule,
   type TimelineBuildInput,
+  type QiTiming,
   type TimelineRow,
 } from "./rotationTimeline"
 import {
@@ -231,6 +232,7 @@ export type RotationSimulationResult = {
 }
 
 export type RotationSimulationBaseline = RotationSimulationResult & {
+  qiTimings?: readonly QiTiming[]
   baseline: RotationDamageEntry[]
   expectedOutcomeBuffSchedule: ExpectedOutcomeBuffSchedule
   mysticVitalityDamageScale: number
@@ -2315,7 +2317,7 @@ function resolveCombatTimeline(
           : { ...input.resourceMaximums, Endurance: input.resourceMaximums.Endurance + enduranceDelta },
     }
   }
-  const qiProfile = automaticQiProfile(input.rotation)
+  const qiProfile = input.fixedQi ? undefined : automaticQiProfile(input.rotation)
   const targetMaxHP = resolveTargetMaxHP(input.rotation)
   const resolvedActions = new Map<string, ResolvedRotationDamage>()
   const seasonalEdge = seasonalEdgeEffectFor(overrides.innerWayRules ?? input.innerWayRules, input.effectDefinitions)
@@ -2455,9 +2457,10 @@ function resolveCombatTimeline(
 export function calculateSimulatedRotationRun(
   bundle: RotationSimulationBundle,
   random: () => number,
+  fixedQi = automaticQiProfile(bundle.timeline.rotation) ? calculateRotationBaseline(bundle).qiTimings : undefined,
 ): { resolvedSequence: ResolvedRotationDamage[]; duration: number; mysticVitalityDamageScale: number } {
   const state = rotationStatState(bundle)
-  const structuralInput = { ...bundle.timeline }
+  const structuralInput = { ...bundle.timeline, fixedQi }
   const procRoll = () => random()
   const runtime = resolveCombatTimeline(
     structuralInput,
@@ -2601,10 +2604,17 @@ function rotationDamageResponse(baseline: RotationSimulationBaseline) {
 export function calculateRotationBaseline(
   bundle: RotationSimulationBundle,
   collectInterruptTimes = false,
+  fixedQi?: readonly QiTiming[],
 ): RotationSimulationBaseline {
   const timelineStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const state = rotationStatState(bundle)
-  const timelineInput = collectInterruptTimes ? { ...bundle.timeline, collectInterruptTimes } : bundle.timeline
+  const crossings: QiTiming[] = []
+  const timelineInput = {
+    ...bundle.timeline,
+    collectInterruptTimes: collectInterruptTimes || bundle.timeline.collectInterruptTimes,
+    fixedQi,
+    onQiCrossing: fixedQi ? undefined : (marker: QiTiming) => crossings.push(marker),
+  }
   const combatRuntime = resolveCombatTimeline(timelineInput, state, bundle.startAnchor)
   const timeline = combatRuntime.timeline
   if (import.meta.env.DEV) finishCalculationPhase("timelineConstruction", timelineStartedAt)
@@ -2699,6 +2709,7 @@ export function calculateRotationBaseline(
   metrics.expectedHawkwingStacks = averageExpectedBuffStack(resolvedSequence, "Hawkwing")
   if (import.meta.env.DEV) finishCalculationPhase("metricsAndBreakdown", metricsStartedAt)
   const result = {
+    qiTimings: fixedQi ?? (automaticQiProfile(timelineInput.rotation) ? crossings : undefined),
     metrics,
     timeline,
     anchorTime,
@@ -2934,6 +2945,7 @@ function createRotationVariantCalculator(
       ? resolveCombatTimeline(
           {
             ...timelineInput,
+            fixedQi: baselineResult.qiTimings,
             setupEffects: variant.setupEffects ?? timelineInput.setupEffects,
             innerWayRules: variant.innerWayRules ?? timelineInput.innerWayRules,
             innerWayConditions: variant.innerWayConditions ?? timelineInput.innerWayConditions,

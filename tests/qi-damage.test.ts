@@ -11,8 +11,14 @@ import { divinecraftEffectFor } from "@/application/gameData/setup"
 import { dotDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
+import { createGearCandidateEvaluator } from "@/calculations/gearCandidateEvaluator"
 import { calculateQiDamage } from "@/calculations/qiDamage"
-import { calculateRotationBaseline, type RotationSimulationBundle } from "@/calculations/rotationCalculator"
+import {
+  calculateRotationBaseline,
+  calculateRotationComparisons,
+  calculateSimulatedRotationRun,
+  type RotationSimulationBundle,
+} from "@/calculations/rotationCalculator"
 import { emptyStats } from "@/data/statDefinitions"
 import { normalizeBuildSetup } from "@/gear"
 
@@ -93,6 +99,39 @@ function qiBundle(): RotationSimulationBundle {
     setupComparisons: {},
   }
 }
+
+it("keeps baseline Qi crossings and recovery when a gear candidate no longer deals Qi damage", () => {
+  const original = qiBundle()
+  const { baseline, evaluate } = createGearCandidateEvaluator(original)
+  const candidate = qiBundle()
+  for (const action of candidate.timeline.skills.Test.action as { qi: unknown }[]) action.qi = false
+  const replay = calculateRotationBaseline(candidate, false, baseline.qiTimings)
+  const states = replay.timeline.find(row => row.id === "rotation-0")!.actionStates
+  expect(Object.values(states).map(state => state.targetQiRatio)).toEqual([1, 0.5999, 0, 1, 1, 1, 0.5999])
+  expect(states[1].debuffs.has("Exhausted")).toBe(false)
+  expect(states[2].debuffs.has("Exhausted")).toBe(true)
+  expect(states[3].debuffs.has("Exhausted")).toBe(false)
+  expect(evaluate(candidate).reading.totalDamage).toBe(baseline.metrics.totalDamage)
+  original.setupComparisons = { qi: [{ label: "No Qi damage", timeline: candidate.timeline }] }
+  expect(calculateRotationComparisons(original, baseline).setupComparisons.qi[0].dpsDifference).toBe(0)
+  const sample = calculateSimulatedRotationRun(candidate, () => 0.5, baseline.qiTimings)
+  expect(sample.resolvedSequence[2].breakdown.total).toBeGreaterThan(sample.resolvedSequence[1].breakdown.total)
+  expect(calculateRotationBaseline(candidate).metrics.totalDamage).toBeLessThan(baseline.metrics.totalDamage)
+})
+
+it("applies fixed Qi between simultaneous hits and skips bands crossed by a single hit", () => {
+  const bundle = qiBundle()
+  const actions = bundle.timeline.skills.Test.action as { time: number; qi: { additionalDamage: number } }[]
+  for (const [index, amount] of [10, 320, 160, 80, 240, 0, 0].entries()) {
+    actions[index].time = 0
+    actions[index].qi.additionalDamage = amount
+  }
+  const live = calculateRotationBaseline(bundle)
+  const replay = calculateRotationBaseline(bundle, false, live.qiTimings)
+  const states = replay.timeline.find(row => row.id === "rotation-0")!.actionStates
+  expect(Object.values(states).map(state => state.targetQiRatio)).toEqual([1, 0.9999, 0.5999, 0.3999, 0.2999, 0, 0])
+  expect(replay.metrics.totalDamage).toBe(live.metrics.totalDamage)
+})
 
 it("automatically exhausts and refills the Sword Trial Dummy, then protects it for four seconds", () => {
   const result = calculateRotationBaseline(qiBundle())

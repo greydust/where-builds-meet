@@ -1312,6 +1312,16 @@ The hit that empties Qi applies the existing 10-second Exhausted effect.
 Its expiration restores full Qi and starts four seconds of immunity to direct
 Qi damage. Qi percentage requirements read the live pre-hit value.
 
+The expected baseline records battle-relative crossings after each hit, including
+its queue order for simultaneous hits. Monte Carlo simulations, comparison
+variants and gear candidates replay those timings with fixed Qi. The first drop
+below full uses 99.99% (Jadeware), reaching or passing 60% uses 59.99%
+(Convergence requires strictly above 60%), and drops strictly below 40% and
+30% use 39.99% and 29.99%. A hit crossing multiple bands goes straight to the
+last one. Zero starts Exhausted. Its expiry restores full Qi, and the baseline
+already accounts for direct immunity and indirect hits during recovery.
+The original baseline retains exact Qi values for inspection.
+
 Damage actions may supply `qi` with `rate`, optional `additionalDamage`
 (a uniform amount or a `player`/`other`/`boss` map), and optional `hitWeight`.
 Use `qi: false` for explicitly ineligible actions. Hits without matched Qi

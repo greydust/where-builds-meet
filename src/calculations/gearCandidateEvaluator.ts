@@ -23,7 +23,7 @@ export function createGearCandidateEvaluator(original: RotationSimulationBundle)
         },
       }
     }
-    const result = calculateRotationBaseline(bundle).metrics
+    const result = calculateRotationBaseline(bundle, false, baseline.qiTimings).metrics
     return { fast, reading: { dps: result.dps, hps: result.hps, totalDamage: result.totalDamage } }
   }
   return { baseline, originalKey, evaluate }

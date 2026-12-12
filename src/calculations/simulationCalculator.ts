@@ -72,7 +72,8 @@ export function simulateRotation(
   onProgress?: (completed: number, total: number) => void,
 ): SimulationSummary {
   const count = Math.max(1, Math.floor(runCount))
-  const baseline = calculateRotationBaseline(bundle)
+  const initial = calculateRotationBaseline(bundle)
+  const baseline = initial.qiTimings ? calculateRotationBaseline(bundle, false, initial.qiTimings) : initial
   const samplesTimeline =
     baseline.metrics.totalHealing > 0 ||
     baseline.timeline.some(row =>
@@ -101,7 +102,7 @@ export function simulateRotation(
     let normalHeals = 0
     let criticalHeals = 0
     let healCount = 0
-    const simulated = samplesTimeline ? calculateSimulatedRotationRun(bundle, random) : undefined
+    const simulated = samplesTimeline ? calculateSimulatedRotationRun(bundle, random, baseline.qiTimings) : undefined
     const resolvedSequence = simulated?.resolvedSequence ?? calculateRotationDamageSequence(baseline.baseline, random)
     resolvedSequence.forEach(({ entry, breakdown }) => {
       // Replay damage resolves no sampled outcome and is credited to normal.
