@@ -1710,8 +1710,9 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 The Splendor preset `Dummy 1 Min 84 Waves (40 ms, Swallow’s Agility)` keeps
 the ID `dummy-1-min-81-waves` so existing selections continue to work. Select
-Swallow’s Agility in the Endurance food slot. The preset does not change saved
-food choices. The DPS fixtures include this food alongside Simmering Fish Slices.
+Swallow’s Agility in the Endurance food slot, Simmering Fish Slices, Fire-Poison
+Divinecraft and Voidrot Script to match the DPS fixtures. The preset preserves
+the player’s saved setup.
 
 Start 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
 wait 2.3 seconds, then cancel Flute of the Tides with Deflect. The first
@@ -1719,15 +1720,16 @@ Vagrant Sword hit starts the 60-second clock. Six Spear Q casts including the
 opener fund 28 tier-2 Vagrant Sword casts. The last wave lands at 59.936s.
 
 Qi follows two fixed cycles for all builds. Each event is 1 ms after the
-corresponding threshold hit in the BT19 Fully Relayed automatic Qi run.
+corresponding threshold hit in the BT19 Fully Relayed automatic Qi run with
+the setup above. Vagrant Sword breaks the first bar and Flute Ripple breaks the second.
 Fixed events at the same timestamp precede damage, so the offset keeps the
 breaking hit outside Exhausted. Simultaneous follow-up hits also resolve before
 the fixed event.
 
 | Cycle  |  59.99% |  39.99% |      0% |
 | ------ | ------: | ------: | ------: |
-| First  |  5.850s |  8.928s | 16.207s |
-| Second | 39.374s | 43.853s | 51.343s |
+| First  |  5.850s |  8.928s | 14.278s |
+| Second | 36.636s | 41.603s | 48.269s |
 
 Ghostly Step - Umbra is cast immediately after the fourth Vagrant Sword.
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs

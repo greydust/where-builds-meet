@@ -1,5 +1,20 @@
 # DPS regression snapshots
 
+## Splendor 84 waves (2026-12-12)
+
+The reviewed 40 ms Sword Trial dummy preset replaces the 15 ms 81-wave route
+under its existing ID. The new 60-second fixtures use Swallow’s Agility,
+Fire-Poison and Voidrot. Both Qi cycles use fixed times calibrated against the
+BT19 Fully Relayed build as described in [skill data](skill-data.md#bellstrike-splendor).
+The differences include setup and timing changes as well as the extra three waves.
+
+| Build         | BT  | Previous DPS | Accepted DPS |
+| ------------- | --- | -----------: | -----------: |
+| Full          | 18  |    91,302.82 |   101,553.98 |
+| Fully Relayed | 18  |    88,365.53 |    98,263.50 |
+| Full          | 19  |    96,290.29 |   106,988.10 |
+| Fully Relayed | 19  |    93,303.12 |   103,645.61 |
+
 ## December 11 Global Kite coefficient acceptance (2026-12-11)
 
 The user approved 30 cases across the three 60-second Kite presets.

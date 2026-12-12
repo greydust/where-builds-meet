@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises"
 
+import type { SetupSelections } from "@/application/contracts"
 import type { buildPresetRotationBundle } from "@/application/graduation"
 import { resolvePing } from "@/calculations/combatDefaults"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
@@ -8,12 +9,13 @@ type Environment = Parameters<typeof buildPresetRotationBundle>[0]
 
 const dataRoot = new URL("../../data/", import.meta.url)
 // Rotations without an override use their path's default build and the shared setup.
-const snapshotFixtureOverrides: Record<string, { build?: string; enduranceFood?: string }> = {
+export const splendorSetup = { enduranceFood: "SwallowsAgility", divinecraft: "FirePoison", script: "Voidrot" }
+const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<SetupSelections>> = {
   "silkbindJade/jade-three-rounds": { build: "jade-fully-relayed-max-bp" },
   "bamboocutKite/dummy-1-min-infinite-vitality": { build: "kite-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min-infinite-vitality": { build: "pure-fully-relayed-min" },
-  "bellstrikeSplendor/dummy-1-min-81-waves": { enduranceFood: "SwallowsAgility" },
+  "bellstrikeSplendor/dummy-1-min-81-waves": splendorSetup,
   "bellstrikeUmbra/dummy-1-min-38-bb-dh-25ms": { enduranceFood: "SwallowsAgility" },
 }
 export const dpsSnapshotEnvironment = {

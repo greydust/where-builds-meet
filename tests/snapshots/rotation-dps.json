@@ -2733,10 +2733,10 @@
         "rotation": "dummy-1-min-81-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "18",
-        "ping": 15,
+        "ping": 40,
         "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
+        "divinecraft": "FirePoison",
+        "script": "Voidrot",
         "globalDebuffs": {
           "bossTalent": 0,
           "draught": "none",
@@ -2748,13 +2748,14 @@
           "qingyisCharm": "none",
           "floatingGrace": "none",
           "silkbindWings": "none"
-        }
+        },
+        "enduranceFood": "SwallowsAgility"
       },
-      "dps": 91302.81909642128,
-      "totalDamage": 5478169.145785277,
+      "dps": 101553.98400329948,
+      "totalDamage": 6093239.040197969,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-full/19": {
       "fixture": {
@@ -2762,10 +2763,10 @@
         "rotation": "dummy-1-min-81-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "19",
-        "ping": 15,
+        "ping": 40,
         "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
+        "divinecraft": "FirePoison",
+        "script": "Voidrot",
         "globalDebuffs": {
           "bossTalent": 0,
           "draught": "none",
@@ -2777,13 +2778,14 @@
           "qingyisCharm": "none",
           "floatingGrace": "none",
           "silkbindWings": "none"
-        }
+        },
+        "enduranceFood": "SwallowsAgility"
       },
-      "dps": 96290.28699938487,
-      "totalDamage": 5777417.219963092,
+      "dps": 106988.10296244608,
+      "totalDamage": 6419286.177746765,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-fully-relayed/18": {
       "fixture": {
@@ -2791,10 +2793,10 @@
         "rotation": "dummy-1-min-81-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "18",
-        "ping": 15,
+        "ping": 40,
         "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
+        "divinecraft": "FirePoison",
+        "script": "Voidrot",
         "globalDebuffs": {
           "bossTalent": 0,
           "draught": "none",
@@ -2806,13 +2808,14 @@
           "qingyisCharm": "none",
           "floatingGrace": "none",
           "silkbindWings": "none"
-        }
+        },
+        "enduranceFood": "SwallowsAgility"
       },
-      "dps": 88365.5259556556,
-      "totalDamage": 5301931.557339336,
+      "dps": 98263.50329742367,
+      "totalDamage": 5895810.197845421,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-fully-relayed/19": {
       "fixture": {
@@ -2820,10 +2823,10 @@
         "rotation": "dummy-1-min-81-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "19",
-        "ping": 15,
+        "ping": 40,
         "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
+        "divinecraft": "FirePoison",
+        "script": "Voidrot",
         "globalDebuffs": {
           "bossTalent": 0,
           "draught": "none",
@@ -2835,13 +2838,14 @@
           "qingyisCharm": "none",
           "floatingGrace": "none",
           "silkbindWings": "none"
-        }
+        },
+        "enduranceFood": "SwallowsAgility"
       },
-      "dps": 93303.11568988799,
-      "totalDamage": 5598186.9413932795,
+      "dps": 103645.60686672073,
+      "totalDamage": 6218736.412003244,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-37-bb-dh/umbra-full-max-mystic/18": {
       "fixture": {
