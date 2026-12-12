@@ -143,6 +143,12 @@ describe("preset Qi event attachments", () => {
 })
 
 describe("preset Qi ramp coverage", () => {
+  it("keeps shipped presets independent of automatic Qi damage", () => {
+    const presets = import.meta.glob<RotationRecord>("../data/rotation/*/*.json", { eager: true, import: "default" })
+    expect(Object.keys(presets).length).toBeGreaterThan(0)
+    expect(Object.keys(presets).filter(path => presets[path].automaticQiDamage)).toEqual([])
+  })
+
   function qiRamp(pathId: PathId) {
     switch (pathId) {
       case "bellstrikeSplendor":
