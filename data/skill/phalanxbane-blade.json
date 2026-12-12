@@ -708,28 +708,33 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneQ": {
-    "interruptPriority": { "sourceSkillId": 20402103, "priority": 3 },
+    "interruptPriority": {
+      "sourceSkillId": 20402101,
+      "priority": 2,
+      "windows": [{ "segment": 0, "from": 0, "priority": 3 }]
+    },
     "name": "Total Annihilation",
     "shortName": "Mo QQ",
     "castTime": 0,
     "cooldown": 15,
-    "ignorePing": true,
     "subAction": [
       {
         "value": "PhalanxbaneQSoul",
         "requirement": [{ "target": "self", "value": "IronGuard" }],
-        "fallback": "PhalanxbaneQBase"
+        "fallback": "PhalanxbaneQBase",
+        "interrupts": [
+          {
+            "action": 1,
+            "actionIndex": 1,
+            "fallbackActionIndex": 1,
+            "key": "segment:0:0",
+            "retain": [0],
+            "description": { "kind": "hit", "count": 1 }
+          }
+        ]
       }
     ],
-    "action": [
-      {
-        "type": "trigger",
-        "requirement": [{ "target": "self", "value": "IronGuard" }],
-        "value": "AnxiSoldierTotalAnnihilation",
-        "time": 0.913,
-        "afterCast": true
-      }
-    ],
+    "action": [],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -868,7 +873,15 @@
     "name": "Total Annihilation",
     "castTime": 0.7,
     "action": [
-      { "type": "damage", "phyCoef": 1.8948, "phyBonus": 525, "attrBonus": 286, "time": 0.311, "attrCoef": 1.8948 }
+      { "type": "inactive", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.8948,
+        "phyBonus": 525,
+        "attrBonus": 286,
+        "time": 0.310754856,
+        "attrCoef": 1.8948
+      }
     ],
     "modifier": [],
     "tags": [
@@ -887,7 +900,21 @@
     "name": "Total Annihilation - Soul",
     "castTime": 0.7,
     "action": [
-      { "type": "damage", "phyCoef": 3.5256, "phyBonus": 975, "attrBonus": 532, "time": 0.311, "attrCoef": 3.5256 },
+      {
+        "type": "trigger",
+        "requirement": [{ "target": "self", "value": "IronGuard" }],
+        "value": "AnxiSoldierTotalAnnihilation",
+        "time": 0.913,
+        "afterCast": true
+      },
+      {
+        "type": "damage",
+        "phyCoef": 3.5256,
+        "phyBonus": 975,
+        "attrBonus": 532,
+        "time": 0.23939795133333333,
+        "attrCoef": 3.5256
+      },
       {
         "type": "apply",
         "requirement": [{ "target": "self", "value": "SteadfastDevotionT1" }],
@@ -895,7 +922,7 @@
         "value": "IronGuard",
         "stack": 1,
         "duration": 40,
-        "time": 0.311
+        "time": 0
       },
       {
         "type": "apply",
@@ -904,7 +931,7 @@
         "value": "IronGuard",
         "stack": 1,
         "duration": 30,
-        "time": 0.311
+        "time": 0
       }
     ],
     "modifier": [],

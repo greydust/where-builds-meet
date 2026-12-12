@@ -8,6 +8,7 @@ import {
   skillInterruptKey,
   skillInterruptPoint,
   skillInterruptPoints,
+  withInterruptRecovery,
   type InterruptRouteEvent,
   type SkillInterruptDescription,
   type SkillInterruptPoint,
@@ -1517,7 +1518,10 @@ export function buildRotationTimeline(
     return left.length - right.length
   }
   const { eventDefinitions, dots, effectDefinitions, innerWayRules, setupEffects, weapons } = input
-  const { rotation, skills, timingRoutes } = resolveSkillCastRoutes(input.rotation, input.skills)
+  const { rotation, skills, timingRoutes } = resolveSkillCastRoutes(
+    withInterruptRecovery(input.rotation, input.skills, weapons[0]),
+    input.skills,
+  )
   const qiProfile = automaticQiProfile(rotation)
   const staticResourceCostRules = [
     ...setupEffects,

@@ -254,6 +254,7 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
 // Numeric interrupt keys saved before the December 12 Global timing correction.
 const retimedInterrupts: Record<string, Record<number, number | string>> = {
   EchoesOfAThousandPlants: { 0.625: "EchoesOfAThousandPlantsCancel" },
+  PhalanxbaneQ: { 0.311: "segment:0:0" },
   PhalanxbaneHeavyCharged1: { 0.3875: 0.48175799, 0.4875: 0.60844938 },
   PhalanxbaneHeavyCharged2: { 0.7: 0.642618515, 0.85: 0.8001455641666667 },
   PhalanxbaneHeavyCharged3: { 0.7: 0.642618515, 0.775: 0.8001455641666667 },
@@ -362,6 +363,38 @@ export function resolveSkillCastRoutes(rotation: RotationRecord, skills: Record<
 
 type PendingInterrupt = InterruptContext & { index: number }
 
+/** A staged cast cannot borrow a later segment's priority to enter early.
+ * Keep the original cutoff in storage and in the editor for correction. */
+export function withInterruptRecovery(
+  rotation: RotationRecord,
+  skills: Record<string, SkillRecord>,
+  weapon?: WeaponId,
+) {
+  const staged = (step: RotationStep) => {
+    if (step.type !== "skill" || !step.skill) return false
+    const entry = skills[step.skill]?.interruptPriority
+    return entry?.windows?.some(window => window.segment !== undefined && window.priority > entry.priority)
+  }
+  if (!rotation.steps.some(staged)) return rotation
+  const steps = rotation.steps.map(step => migrateSkillTiming(step, skills))
+  if (!steps.some(step => step.type === "skill" && step.interruptAt !== undefined)) return rotation
+  const { before, invalidSteps } = rotationInterrupts(steps, skills, weapon)
+  let resolved: RotationStep[] | undefined
+  for (const [index, pending] of before) {
+    const next = steps[index]
+    if (next.type !== "skill" || !next.skill || !invalidSteps.has(pending.index)) continue
+    const source = steps[pending.index]
+    if (!staged(next) && !staged(source)) continue
+    if (source.type !== "skill" || !pending.source.interruptPriority || !skills[next.skill]?.interruptPriority) continue
+    // Recovery-relative windows need the live modifier state to judge the cutoff.
+    if (pending.source.interruptPriority.windows?.some(window => window.shiftEndWithRecovery)) continue
+    const { interruptAt: _cutoff, ...full } = source
+    resolved ??= rotation.steps.slice()
+    resolved[pending.index] = full
+  }
+  return resolved ? { ...rotation, steps: resolved } : rotation
+}
+
 export function rotationInterrupts(
   steps: readonly RotationStep[],
   skills: Record<string, SkillRecord>,
@@ -411,7 +444,9 @@ export function rotationInterrupts(
     }
     const resolved = resolvedTimings.get(index)
     const recovery = resolved?.defaultInterruptTime ?? resolveActionTime(skill.defaultInterruptTime ?? skill.castTime)
-    const cutoff = resolved?.effectiveCastTime ?? point.time
+    const restored =
+      resolved?.step.type === "skill" && resolved.step.skill === step.skill && resolved.step.interruptAt === undefined
+    const cutoff = restored ? point.time : (resolved?.effectiveCastTime ?? point.time)
     if (!point.only && point.segment === undefined && cutoff + 1e-9 >= recovery) continue
     pending = {
       index,

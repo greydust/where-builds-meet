@@ -302,7 +302,11 @@ it("offers Realmplay as a selectable follow-up at Reveldrift's recast marker", a
   expect(container.querySelector("[data-invalid-interrupt]")).toBeNull()
 })
 
-it("disables Mo QQ after a Heng Q interrupt and allows it after a full cast", async () => {
+it.each([
+  { skill: "SnowpartingQ", interruptAt: 0.526 },
+  { skill: "PhalanxbaneHeavyCharged3", interruptAt: 0.642618515 },
+  { skill: "DragonsBreath", interruptAt: "DragonsBreath1" },
+])("disables Mo QQ after a $skill interrupt and allows it after a full cast", async first => {
   localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "weapon-interrupt" }))
   localStorage.setItem(
     "wwm-rotation-list-session-v1",
@@ -313,7 +317,7 @@ it("disables Mo QQ after a Heng Q interrupt and allows it after a full cast", as
         rotation: {
           name: "Weapon interrupt",
           steps: [
-            { type: "skill", skill: "SnowpartingQ", interruptAt: 0.526 },
+            { type: "skill", ...first },
             { type: "skill", skill: "PhalanxbaneQ" },
           ],
         },

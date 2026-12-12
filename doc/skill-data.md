@@ -3093,8 +3093,23 @@ separate review.
   export one at 2s. The simulator has a tested two-use 12s window for the
   two slide animations and separate two-use windows for Slash and Stab.
   The animation alone does not establish which slide slot was consumed.
-- Phalanxbane Q represents the combined 15s Soul Burning opener 20402101
-  and Total Annihilation. Its priority source 20402103 is a 0.2s follow-up.
+- Mo QQ keeps the saved `PhalanxbaneQ` ID. The parent is Soul Burning
+  (20402101, priority 2, 15s cooldown). Only segment 0, Total Annihilation
+  (20402103), has priority 3. Its 0.2s cooldown is local to the follow-up.
+  Each input pays ping. Global HD/v2 `a88da978` Normal and Grey allow
+  higher-priority interrupts in PRE. Timeline 75 enters MOVEPOST at 0.666s.
+  Immediate QQ assumes no additional input delay. The held Supreme branch
+  and its later Endurance drain are outside this route.
+  In PvE timeline 129 checks Iron Guard (200153) on release and refreshes
+  it on the Soul branch. Timelines 131/132 recover at 0.7s. Their C1 markers
+  are 0.310754856s (base) and 0.23939795133333333s (Soul) from Q2.
+  Keep trigger slot 0, damage slot 1 and the saved `segment:0:0` hit key.
+  The guarded pair retains the existing 0.913s contact estimate from Q2.
+  Global's 0.450909091s request is a launch marker. A conditional second
+  request at 1s does not establish another guaranteed pair.
+  When a cast gains priority in a later segment, the simulator uses full
+  recovery for an invalid adjacent interrupt into or out of that cast.
+  The editor retains the authored cutoff and flags the invalid transition.
 - Blade of Heaven's Wrath, Fourfold Inquiry and Emerald Dewtouch reuse
   one priority source across combo stages. Only the opener starts the
   exported timer. Separate continuation cooldowns are unverified.

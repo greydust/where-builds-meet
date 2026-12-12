@@ -7,6 +7,7 @@ import {
   type TimelineBuildInput,
 } from "@/calculations/rotationTimeline"
 import type { TrackedEffect } from "@/calculations/rotationTimeline"
+import { migrateSkillTiming, rotationInterrupts } from "@/skillInterrupts"
 import { resolveSkillCalculationDefinitions } from "@/skillOverrides"
 
 const current = combatDefinitionsFor(null)
@@ -26,6 +27,36 @@ function timelineFor(definitions: typeof current, rotation: TimelineBuildInput["
 }
 
 describe("Global 2.4 shipped combat behavior", () => {
+  it.each([false, true])("times the second Q and its retained summon with Guard %s", guarded => {
+    const skill = "PhalanxbaneQ"
+    const input = timelineFor(current, { name: "Mo QQ", ping: 40, steps: [] })
+    const cast = migrateSkillTiming({ type: "skill", skill, interruptAt: 0.311 }, input.skills)
+    const check = (next: string) =>
+      rotationInterrupts([cast, { type: "skill", skill: next }], input.skills).invalidSteps
+    expect(check("Deflect").size).toBe(0)
+    input.skills.TestSweep = { martialArt: "phalanxbane", interruptPriority: { priority: 3 } }
+    expect(check("TestSweep")).toEqual(new Set([0]))
+    input.rotation.steps = [
+      cast,
+      { type: "skill", skill: "Deflect" },
+      { type: "skill", skill: "PhalanxbaneLight1" },
+      { type: "skill", skill: "PhalanxbaneLight1" },
+    ]
+    const rows = buildRotationTimeline({
+      ...input,
+      collectInterruptTimes: true,
+      initialBuffs: guarded ? [{ name: "IronGuard", stack: 1 }] : [],
+    })
+    const hit = guarded ? 0.23939795133333333 : 0.310754856
+    const row = rows[0]
+    expect(row.startTime).toBeCloseTo(0.04, 9)
+    expect(row.actions[1].time).toBeCloseTo(0.04 + hit, 9)
+    expect(row.effectiveCastTime).toBeCloseTo(0.04 + hit, 9)
+    expect(row.interruptTimes?.get("segment:0:0")).toBeCloseTo(0.08 + hit, 9)
+    const soldiers = rows.filter(entry => entry.step.skill === "AnxiSoldierTotalAnnihilation")
+    expect(soldiers.map(soldier => Number(soldier.startTime.toFixed(9)))).toEqual(guarded ? [0.993] : [])
+  })
+
   it.each([
     ["PhalanxbaneHeavyCharged1", [0.88175799, 1.00844938], [0.88175799, 1.00844938]],
     ["PhalanxbaneHeavyCharged2", [1.992618515, 2.150145564], [1.675951848, 1.833478898]],
