@@ -3242,8 +3242,10 @@ For the modeled grounded Dual Blades route, Dodge and Perfect Dodge set
 still-active dodge's recovery end with success time plus 0.1s, without a cap at
 the original recovery. It can shorten or extend the cast, but does not change
 the defensive window or duplicate rewards. An already-canceled dodge does not
-rewind a subsequent action. Wind uses ordinary Dodge and retains its seven
-selected successful responses at 5.5/11.5/17.5/23.5/29.5/41.5/47.5s.
+rewind a subsequent action. Wind uses ordinary Dodge at the six selected
+attack windows at 5.5/11.5/17.5/23.5/29.5/41.5s. After the last Addled Mind
+before the 47.5s attack, it starts FA1 directly. A Rodent-only FA1 followed
+by Dodge would spend the same 0.5s cooldown and delay FA5 past Flamelash expiry.
 
 Gauntlets' separate response animation is deliberately deferred. The reported
 response recovery is approximately 0.4167s from accepted response start (about

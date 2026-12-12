@@ -160,7 +160,7 @@ describe("Wind dummy preset", () => {
     expect(Number.isFinite(result.metrics.dps)).toBe(true)
   })
 
-  it("cancels completed FA5 casts and keeps the seven selected dodge windows", () => {
+  it("cancels completed FA5 casts and keeps the six selected dodge windows", () => {
     const { timeline } = calculateRotationBaseline(bundleFor(true))
     const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const firstQ = rowCasting(casts, "BladeboundThreadCancel")
@@ -168,9 +168,9 @@ describe("Wind dummy preset", () => {
     const dodges = casts.filter(row => row.step.skill === "Dodge")
     const successes = timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
     expect(successes.map(row => Number((row.startTime - anchor).toFixed(3)))).toEqual([
-      5.5, 11.5, 17.5, 23.5, 29.5, 41.5, 47.5,
+      5.5, 11.5, 17.5, 23.5, 29.5, 41.5,
     ])
-    expect(dodges).toHaveLength(7)
+    expect(dodges).toHaveLength(6)
     for (const [index, dodge] of dodges.entries()) {
       expect(successes[index].sourceRowId).toBe(dodge.id)
       expect(dodge.startTime + dodge.effectiveCastTime).toBeCloseTo(successes[index].startTime + 0.1, 9)

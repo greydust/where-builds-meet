@@ -109,8 +109,6 @@
     { "type": "skill", "skill": "InfernalFlamelashLight4" },
     { "type": "skill", "skill": "InfernalFlamelashLight5Cancel" },
     { "type": "skill", "skill": "AddledMind" },
-    { "type": "skill", "skill": "InfernalFlamelashLight1Rodent" },
-    { "type": "skill", "skill": "Dodge" },
     { "type": "skill", "skill": "InfernalFlamelashLight1" },
     { "type": "skill", "skill": "InfernalFlamelashLight2" },
     { "type": "skill", "skill": "InfernalFlamelashLight3" },
