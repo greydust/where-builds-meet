@@ -42,6 +42,7 @@
   },
   "Jadeware": {
     "name": "Jadeware",
+    "shortName": "JW",
     "duration": 12,
     "maxStack": 1,
     "refresh": true,

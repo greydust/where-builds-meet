@@ -32,8 +32,11 @@ it("every published locale has all required messages", async () => {
 })
 
 const technicalTerms = new Set([
-  // User-requested abbreviation for the simulator encounter buff.
+  // User-requested abbreviations for effect badges.
   "BGDB",
+  "SSDB",
+  "ES",
+  "JW",
   "DPS",
   "HPS",
   "OCR",

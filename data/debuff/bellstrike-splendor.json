@@ -17,6 +17,7 @@
   },
   "SwordSlashDamageBoost": {
     "name": "Sword Slash Damage Boost",
+    "shortName": "SSDB",
     "description": "Increases SwordEnergy skill damage by 10% per stack, up to 3 stacks. Hits refresh the 8-second duration.",
     "duration": 8,
     "maxStack": 3,

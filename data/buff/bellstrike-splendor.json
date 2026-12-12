@@ -11,6 +11,7 @@
   "SwordMorphWindow": { "name": "Sword Morph Window", "duration": 5, "maxStack": 1, "hidden": true, "refresh": true },
   "EnergySurge": {
     "name": "Energy Surge",
+    "shortName": "ES",
     "duration": 5,
     "maxStack": 1,
     "refresh": true,
