@@ -15,6 +15,19 @@ BT19 Wraithstrike and Fire-Poison calibration. The guard uses Fire without a scr
 | Fully Relayed Hawkwing | 89,829 → 90,247 | 94,724 → 95,166 |
 | Fully Relayed          | 89,235 → 89,661 | 94,122 → 94,574 |
 
+## Deluge Echoes timing review (December 12, 2026)
+
+Echoes now hits at 0.5963992753846155s and applies its buff at 0.600s.
+Previously both occurred at 0.625s. The automatic Fan QQ cast follows the
+same buff clock. These changes move damage and healing events within the
+same 60-second rotations.
+
+The approved refresh covers both builds at BT18 and BT19 for WTS and
+WTS Team. WTS changes by less than 0.001 DPS and 0.012 HPS. WTS Team gains
+38.79–43.35 DPS and loses 2.09–14.08 HPS. For example, Max Affinity BT18
+moves from 47,794.91 to 47,835.96 DPS and 85,703.23 to 85,701.15 HPS on
+WTS Team. Flamelash changes no preset results.
+
 ## Global action timing review (December 12, 2026)
 
 The reviewed update covers 88 of 364 fixtures across seven rotations. All

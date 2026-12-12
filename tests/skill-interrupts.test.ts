@@ -57,6 +57,48 @@ const timeline = (
   })
 
 describe("skill interrupts", () => {
+  it("uses Flamelash's active martial art for its outgoing priority only", () => {
+    const source = allSkillDefinitions.Flamelash
+    const allows = (martialArt: "infernalTwinblades" | "mortalRopeDart", priority: number) =>
+      canFollowInterrupt({ source, point: { time: 0.1 }, weapon: { martialArt }, waited: 0 }, "Probe", {
+        tags: ["General"],
+        interruptPriority: { priority },
+      })
+    expect(allows("infernalTwinblades", 8)).toBe(false)
+    expect(allows("infernalTwinblades", 9)).toBe(true)
+    expect(allows("mortalRopeDart", 9)).toBe(false)
+    expect(allows("mortalRopeDart", 1000)).toBe(false)
+    expect(allows("mortalRopeDart", 1001)).toBe(true)
+    const context = { point: { time: 0.1 }, weapon: { martialArt: "infernalTwinblades" as const }, waited: 0 }
+    const incoming = (priority: number) =>
+      canFollowInterrupt({ ...context, source: { interruptPriority: { priority } } }, "Flamelash", source)
+    expect(incoming(1)).toBe(true)
+    expect(incoming(2)).toBe(false)
+  })
+
+  it("cuts Echoes at contact without granting the buff, and preserves saved buff cancels", () => {
+    const skill = "EchoesOfAThousandPlants"
+    const [contact] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    const run = (cast: RotationRecord["steps"][number]) => {
+      const rotation = migrateRotation({ name: "Echoes", ping: 0, steps: [cast, { type: "skill", skill: "Deflect" }] })
+      const rows = timeline(rotation, allSkillDefinitions, { effectDefinitions: { [skill]: { duration: 60 } } })
+      expect(rotationInterrupts(rotation.steps, allSkillDefinitions, undefined, rows).invalidSteps.size).toBe(0)
+      expect(rows[0].actions.filter(action => action.type === "damage")).toHaveLength(1)
+      return rows.find(row => row.step.skill === "Deflect")!
+    }
+    const early = run({ type: "skill", skill, interruptAt: contact.key })
+    expect(early.startTime).toBeCloseTo(0.5963992753846155, 9)
+    expect(early.buffs.has(skill)).toBe(false)
+    for (const saved of [
+      { type: "skill", skill: "EchoesOfAThousandPlantsCancel" },
+      { type: "skill", skill, interruptAt: 0.625 },
+    ] as const) {
+      const next = run(saved)
+      expect(next.startTime).toBeCloseTo(0.6, 9)
+      expect(next.buffs.get(skill)?.appliedAt).toBeCloseTo(0.6, 9)
+    }
+  })
+
   it.each([1, 2, 3, 4])("resets End of Gale on return after %i dashes", enemyCount => {
     const skill = "EndOfGale"
     const options = expandedSkillInterruptOptions(skill, allSkillDefinitions)

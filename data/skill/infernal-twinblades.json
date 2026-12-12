@@ -1,6 +1,13 @@
 {
   "Flamelash": {
-    "interruptPriority": { "sourceSkillId": 20502003, "priority": 2 },
+    "interruptPriority": {
+      "sourceSkillId": 20502003,
+      "priority": 2,
+      "windows": [
+        { "from": 0, "martialArt": "infernalTwinblades", "priority": 8 },
+        { "from": 0, "priority": 1000 }
+      ]
+    },
     "name": "Flamelash",
     "shortName": "Flamelash",
     "castTime": 0.85,

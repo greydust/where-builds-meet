@@ -117,7 +117,7 @@ describe("Deluge Dew", () => {
     input.timeline.skills.Wait.castTime = 3
     input.timeline.resourceRegeneration = system.resourceRegeneration
     input.timeline.resourceRegenerationOutOfCombat = system.resourceRegenerationOutOfCombat
-    expect(ledger(input).final).toBeCloseTo(5 + 3.625 + 2, 10)
+    expect(ledger(input).final).toBeCloseTo(5 + 3.6 + 2, 10)
   })
   it("starts empty and grants 3/5/12 Dew from the fan's three heavy contacts", () => {
     const input = bundle(["EmeraldDewtouch1", "EmeraldDewtouch2Cancel", "EmeraldDewtouch3Cancel"])
@@ -280,7 +280,7 @@ describe("Deluge Dew", () => {
     expect(ticks.length).toBe(60)
     const dewTicks = result.timeline.filter(row => row.kind === "periodic" && row.step.skill === "HerbalResonanceDew")
     expect(dewTicks.length).toBe(59)
-    const applicationTime = 0.625
+    const applicationTime = 0.6
     dewTicks.forEach((row, index) => expect(row.startTime).toBeCloseTo(applicationTime + 1.113 + index, 10))
     expect(ticks[0].startTime).toBeCloseTo(applicationTime + 1, 10)
     const healing = Object.values(result.actionBreakdowns).filter(value => value.healing)

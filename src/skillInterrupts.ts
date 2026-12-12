@@ -195,11 +195,14 @@ export function canFollowInterrupt(
   if (point.only) return point.only.includes(followUpId)
   if (point.allow?.includes(followUpId)) return true
   if (followUp.requiresInterrupt || followUp.tags?.some(tag => point.denyTags?.includes(tag))) return false
-  const window = source.interruptPriority?.windows?.find(({ from, until, segment, shiftEndWithRecovery }) => {
-    if (segment !== undefined && segment !== point.segment) return false
-    const endTime = shiftEndWithRecovery ? (context.recoveryRelativeInterruptTime ?? point.time) : point.time
-    return from <= point.time && (until === undefined || endTime < until)
-  })
+  const window = source.interruptPriority?.windows?.find(
+    ({ from, until, segment, martialArt, shiftEndWithRecovery }) => {
+      if (martialArt !== undefined && martialArt !== (weapon?.martialArt ?? source.martialArt)) return false
+      if (segment !== undefined && segment !== point.segment) return false
+      const endTime = shiftEndWithRecovery ? (context.recoveryRelativeInterruptTime ?? point.time) : point.time
+      return from <= point.time && (until === undefined || endTime < until)
+    },
+  )
   const priority = window?.priority ?? source.interruptPriority?.priority
   const nextPriority = followUp.interruptPriority?.priority
   return priority !== undefined && nextPriority !== undefined && nextPriority > priority
@@ -249,7 +252,8 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
 }
 
 // Numeric interrupt keys saved before the December 12 Global timing correction.
-const retimedInterrupts: Record<string, Record<number, number>> = {
+const retimedInterrupts: Record<string, Record<number, number | string>> = {
+  EchoesOfAThousandPlants: { 0.625: "EchoesOfAThousandPlantsCancel" },
   PhalanxbaneHeavyCharged1: { 0.3875: 0.48175799, 0.4875: 0.60844938 },
   PhalanxbaneHeavyCharged2: { 0.7: 0.642618515, 0.85: 0.8001455641666667 },
   PhalanxbaneHeavyCharged3: { 0.7: 0.642618515, 0.775: 0.8001455641666667 },

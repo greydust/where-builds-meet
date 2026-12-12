@@ -143,8 +143,15 @@ export type SkillRecord = {
   interruptPriority?: {
     sourceSkillId?: number
     priority: number
-    /** Outgoing cast priority on [from, until) in unscaled action seconds. */
-    windows?: { from: number; until?: number; segment?: number; shiftEndWithRecovery?: boolean; priority: number }[]
+    /** First matching outgoing priority on [from, until) in unscaled action seconds. */
+    windows?: {
+      from: number
+      until?: number
+      segment?: number
+      martialArt?: WeaponId
+      shiftEndWithRecovery?: boolean
+      priority: number
+    }[]
   }
   /** This skill can be used only when the previous interrupt point explicitly admits it. */
   requiresInterrupt?: boolean

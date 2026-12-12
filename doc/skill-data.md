@@ -450,17 +450,29 @@ Burning Heart uses priority 2 during the slam only. The Normal action layers
 set it at different points before or on release. Both agree on release-local
 hits at 0.48175799 / 0.60844938s for stage one and 0.642618515 /
 0.8001455641666667s for stages two and three. MOVEPOST opens at 1s.
-Charge speed changes the hold duration. The modeled 0.4s precharge remains
-an estimate. Saved numeric cutoffs migrate to the corresponding hit.
+Charge speed changes the hold duration. The December 11 Global Normal row
+keeps priority 1 until the selected `e_hold_*` release sets 2. Its nominal
+setup is 0.312s or 0.322s. Keep the measured 0.4s opening until the time from
+input to the main charge is verified. Saved numeric cutoffs migrate to the
+corresponding hit.
 
 Second Track Slash uses charged carrier 20202006 at priority 1. The Crisscross
 recast uses its own action 20202111 at priority 2. The four ordinary Virtuous
 Enthroned inputs use 20901006 through 20901009 at priority 1. The hold events
 on the first action apply to charged releases only.
 
+Flamelash (20502003) enters at priority 2. SkillRelease writes 1000 and
+the queued martial-art check then writes 8 for Common or Valor (205010
+or 205011). Both map to `infernalTwinblades`. There is no timed interval
+between writes. Windows use the first matching entry, so the martial-art
+override precedes the release default. Other arts retain 1000.
+
 Echoes of a Thousand Plants uses timeline 105's 1.093s POST gate. Timeline
-106's priority 20 is outside this release. The 0.625s modeled contact stays
-unchanged pending confirmation of the provisional collider marker.
+106's priority 20 is outside this release. The Global collider activates at
+0.5963992753846155s and the buff applies at 0.600s. The earlier cutoff keeps
+damage only. The named cancel and saved 0.625s cutoff select buff application,
+preserving healing and Dew. The automatic Fan QQ alias shares the buff delay
+and deals no damage. These clocks exclude live input and contact delays.
 
 Dragon Head – Tide runs at priority 999 after its 0.015s startup marker and
 allows ordinary replacement from its 5.8s recovery. Deflect at its damage
@@ -2690,7 +2702,10 @@ Enemy count approximates eligible targets, capped at four. Only the first
 slash damages the selected target. Noble Recovery follows the dash requests.
 The `back` event restores priority 2 at 0.7s plus the extra dash duration.
 The return animation requests final damage at local 1.014545455s and opens
-MOVEPOST at 1.120909091s. These nominal times exclude synchronization waits.
+MOVEPOST at 1.120909091s. The reset requires teleport completion. The model
+assumes immediate server selection and teleport confirmation. The December 11
+Global branch with buff 1024001 can revisit targets, so distinct enemy count
+alone cannot predict the live dash count or reset time on that branch.
 `shiftEndWithRecovery` moves the priority reset by the same additive delay as
 recovery. The worker accounts for the delay already applied to the selected
 cutoff, so extra dashes stay locked and the final hit allows Deflect.
