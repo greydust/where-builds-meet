@@ -122,6 +122,7 @@
       { "type": "apply", "target": "target", "value": "Wildstride", "stack": 1, "time": 0.33006486 }
     ],
     "tags": [
+      "SkyspeakQiHit",
       "DirectDamage",
       "MartialArts",
       "Gauntlet",
@@ -160,6 +161,7 @@
       }
     ],
     "tags": [
+      "SkyspeakQiHit",
       "DirectDamage",
       "MartialArts",
       "Gauntlet",
@@ -235,6 +237,7 @@
       { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 1.22355507010101 }
     ],
     "tags": [
+      "SkyspeakQiHit",
       "DirectDamage",
       "MartialArts",
       "Gauntlet",
@@ -339,6 +342,7 @@
     "martialArt": "skystrikeGauntlets",
     "weapon": "Gauntlet",
     "tags": [
+      "SkyGrippedQiHit",
       "Triggered",
       "DirectDamage",
       "MartialArts",
@@ -349,9 +353,9 @@
       "SkystrikeCoefficientEnhanced"
     ],
     "action": [
-      { "type": "damage", "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.25 },
-      { "type": "damage", "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.383 },
-      { "type": "damage", "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.516 }
+      { "type": "damage", "qi": { "rate": 0.4 }, "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.25 },
+      { "type": "damage", "qi": { "rate": 0.4 }, "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.383 },
+      { "type": "damage", "qi": { "rate": 0.4 }, "phyCoef": 0.487872, "attrCoef": 0.487872, "time": 0.516 }
     ]
   },
   "Dragonquench1": {
@@ -364,6 +368,7 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.300090006,
         "phyCoef": 0.68814,
         "phyBonus": 191,
@@ -411,6 +416,7 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.26208633299999995,
         "phyCoef": 0.66144,
         "phyBonus": 184,
@@ -458,6 +464,7 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.316116016,
         "phyCoef": 0.80698,
         "phyBonus": 224,
@@ -505,6 +512,7 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.248999982,
         "phyCoef": 0.546408,
         "phyBonus": 151.5,
@@ -514,6 +522,7 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.364998788,
         "phyCoef": 0.546408,
         "phyBonus": 151.5,
@@ -523,6 +532,7 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.65 },
         "time": 0.4819980549999999,
         "phyCoef": 0.728544,
         "phyBonus": 202,

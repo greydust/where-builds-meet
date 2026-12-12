@@ -353,10 +353,42 @@
     "name": "Anxi Soldier Snowbreak Spring",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.16, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.4, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.46, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.7, "attrCoef": 0.35 }
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.16,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.4,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.46,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.7,
+        "attrCoef": 0.35
+      }
     ],
     "modifier": [],
     "tags": [
@@ -378,10 +410,42 @@
     "name": "Anxi Soldier General's Bane: Stab",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.16, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.4, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.46, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.7, "attrCoef": 0.35 }
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.16,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.4,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.46,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.7,
+        "attrCoef": 0.35
+      }
     ],
     "modifier": [],
     "tags": [
@@ -401,10 +465,42 @@
     "name": "Anxi Soldier Snowbreak Spring",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.16, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.4, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.46, "attrCoef": 0.35 },
-      { "type": "damage", "phyCoef": 0.35, "phyBonus": 0, "attrBonus": 0, "time": 0.7, "attrCoef": 0.35 }
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.16,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.4,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.46,
+        "attrCoef": 0.35
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 0.35,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.7,
+        "attrCoef": 0.35
+      }
     ],
     "modifier": [{ "effect": { "baseDMGBonus": 0.4 } }],
     "tags": [

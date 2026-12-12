@@ -619,10 +619,18 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.2 },
         "phyCoef": 2.4,
         "attrCoef": 2.4,
         "time": 0,
         "modifier": [
+          {
+            "requirement": [
+              { "target": "target", "value": "SoulShaken" },
+              { "target": "equippedMartialArt", "value": "strategicSword" }
+            ],
+            "effect": { "skillQiRateAdd": 0.3 }
+          },
           {
             "requirement": [{ "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }],
             "effect": { "GuaranteedAffinity": true }

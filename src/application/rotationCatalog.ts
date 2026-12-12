@@ -76,8 +76,10 @@ export function normalizeRotation(rotation: RotationRecord): RotationRecord {
     ...(typeof rotation.targetHP === "number" && rotation.targetHP > 0 ? { targetHP: rotation.targetHP } : {}),
     ...(normalizePing(rotation.ping) !== undefined ? { ping: normalizePing(rotation.ping) } : {}),
     targetType: resolveTargetType(rotation),
+    ...(typeof rotation.targetAutoAttack === "boolean" ? { targetAutoAttack: rotation.targetAutoAttack } : {}),
     enemyCount: normalizeEnemyCount(rotation.enemyCount),
     groupSize: rotation.groupSize === 5 || rotation.groupSize === 10 ? rotation.groupSize : 1,
+    ...(rotation.automaticQiDamage === true ? { automaticQiDamage: true } : {}),
     infiniteVitality:
       typeof rotation.infiniteVitality === "boolean"
         ? rotation.infiniteVitality
@@ -336,7 +338,7 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
 }
 
 export type RotationPresetRecord = RotationRecord & { martialArts?: WeaponId[]; test?: boolean; order?: number }
-export const rotationPresetModules = import.meta.glob("../../data/rotation/**/*.json", {
+export const rotationPresetModules = import.meta.glob("@gamedata/rotation/**/*.json", {
   eager: true,
   import: "default",
 }) as Record<string, RotationPresetRecord>

@@ -1,7 +1,7 @@
 {
   "name": "Dummy 1 Min IV Dawnsun",
   "martialArts": ["museflowWaistDrum", "willowbendFan"],
-  "targetType": "Dummy",
+  "targetType": "SwordTrialDummy",
   "eventTimeReference": "battleStart",
   "start": { "step": 5, "action": 0 },
   "steps": [

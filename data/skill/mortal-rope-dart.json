@@ -49,7 +49,16 @@
         "attrCoef": { "function": "segment", "param1": "distance", "param2": [12], "param3": [0.348974526316, 0] }
       }
     ],
-    "tags": ["DirectDamage", "MartialArts", "MortalRopeDart", "RopeDart", "MartialArtEffect", "Rodent", "Triggered"]
+    "tags": [
+      "SkyGrippedQiHit",
+      "DirectDamage",
+      "MartialArts",
+      "MortalRopeDart",
+      "RopeDart",
+      "MartialArtEffect",
+      "Rodent",
+      "Triggered"
+    ]
   },
   "BladeboundThread": {
     "interruptPriority": { "sourceSkillId": 20701002, "priority": 2 },

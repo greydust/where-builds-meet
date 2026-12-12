@@ -1,4 +1,5 @@
 {
+  "targetType": "SwordTrialDummy",
   "name": "Pure Dummy 1 Min IV",
   "martialArts": ["snowparting", "phalanxbane"],
   "eventTimeReference": "battleStart",

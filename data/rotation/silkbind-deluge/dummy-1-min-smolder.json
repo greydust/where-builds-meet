@@ -1,7 +1,8 @@
 {
   "name": "Dummy 1 Min Smolder",
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-  "targetType": "DummyAttack",
+  "targetAutoAttack": true,
+  "targetType": "SwordTrialDummy",
   "eventTimeReference": "battleStart",
   "start": { "step": 0 },
   "steps": [

@@ -180,7 +180,8 @@
         "phyBonus": 501.5,
         "attrCoef": 1.81254,
         "attrBonus": 273.7,
-        "time": 3.033
+        "time": 3.033,
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
       },
       {
         "type": "damage",
@@ -188,7 +189,8 @@
         "phyBonus": 501.5,
         "attrCoef": 1.81254,
         "attrBonus": 273.7,
-        "time": 4.089
+        "time": 4.089,
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
       },
       { "type": "trigger", "value": "JadebreakerEnhanced", "time": 5.235 },
       {
@@ -418,7 +420,8 @@
         "phyBonus": 611.15,
         "attrCoef": 2.209116,
         "attrBonus": 333.2,
-        "time": 0
+        "time": 0,
+        "modifier": [{ "effect": { "dmgBonus": 0.15 } }]
       },
       {
         "type": "damage",
@@ -427,6 +430,7 @@
         "attrCoef": 2.209116,
         "attrBonus": 333.2,
         "time": 0.2,
+        "modifier": [{ "effect": { "dmgBonus": 0.15 } }],
         "requirement": [
           { "target": "self", "value": "HarmonySongT6" },
           { "target": "self", "value": "RadiantDrum" }

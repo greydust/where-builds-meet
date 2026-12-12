@@ -71,6 +71,8 @@ describe("real preset rotations and saved inventories", () => {
     "$name",
     ({ index }) => {
       const input = realGearSearchInput(index)
+      // Keep the Strength case on fixed target HP to exercise the reuse path.
+      if (index === 0) input.rotation = { ...input.rotation, targetType: "Dummy" }
       const snapshot = structuredClone(input)
       const original = bundleFor(input)
       const baseline = calculateRotationBaseline(original)
@@ -117,6 +119,7 @@ describe("real preset rotations and saved inventories", () => {
 
   it("handles a legal Purple armor alternative that changes HP alongside ordinary fast-path gear", () => {
     const input = realGearSearchInput(0)
+    input.rotation = { ...input.rotation, targetType: "Dummy" }
     const helmet = input.items.find(item => item.id === "upgrade:helmet")!
     input.items.push({ ...helmet, id: "purple-helmet", rarity: "Purple" })
     expect(parseGearInventory({ items: input.items }).items).toHaveLength(input.items.length)

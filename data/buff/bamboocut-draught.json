@@ -1,4 +1,28 @@
 {
+  "SkystrikeQiPassive": {
+    "global": { "equippedMartialArt": "skystrikeGauntlets" },
+    "effect": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "skillTag", "value": "DragonquenchInebriate" },
+              { "target": "skillTag", "value": "SkystrikeCoefficientEnhanced" }
+            ]
+          }
+        ],
+        "effect": { "qiDMGBonus": 0.538 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "SkystrikeCoefficientEnhanced" },
+          { "target": "equippedMartialArt", "value": "rivenTwinblades" }
+        ],
+        "effect": { "skillQiRateAdd": 0.625 }
+      }
+    ]
+  },
   "Inebriate": {
     "name": "Inebriate",
     "maxStack": 1,

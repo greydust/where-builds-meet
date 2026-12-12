@@ -27,10 +27,12 @@
     max-inline-size: none;
   }
 
-  .viewport-page-shell .page-content {
-    flex: 0 0 auto;
+  .viewport-page-shell {
     block-size: 100dvh;
-    min-block-size: 0;
+  }
+
+  .viewport-page-shell .page-content {
+    flex: 1 1 0;
     padding-block-end: var(--space-md);
   }
 
@@ -65,6 +67,7 @@
   }
 
   .viewport-page-shell .page-footer {
+    flex: 0 0 auto;
     margin-block-start: 0;
   }
 

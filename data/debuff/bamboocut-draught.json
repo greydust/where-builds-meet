@@ -12,7 +12,7 @@
           { "target": "target", "value": "Strayhunt" },
           { "target": "skillTag", "value": "Replayed" }
         ],
-        "effect": { "replayDmgBonus": 0.2 }
+        "effect": { "replayDmgBonus": 0.2, "recordedQiBonus": 0.2 }
       }
     ],
     "refresh": true
@@ -46,6 +46,7 @@
     "shortName": "DS",
     "recording": {
       "event": "damage",
+      "qi": [{ "fraction": 0.12, "requirement": [{ "target": "skillTag", "value": "SkyspeakQiHit" }] }],
       "requirement": [{ "target": "skillTag", "value": "InebriateEnhanced" }],
       "action": { "type": "trigger", "value": "DrunkslayDamage" }
     },

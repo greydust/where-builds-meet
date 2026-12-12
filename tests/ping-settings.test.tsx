@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { assert, afterEach, beforeEach, expect, it, vi } from "vitest"
 
 import App from "@/App"
-import { bossDefinitions } from "@/calculations/combatDefaults"
+import { resolveTargetMaxHP, targetAttackPatterns } from "@/calculations/combatDefaults"
 import { initializeI18n } from "@/i18n"
 
 import english from "../public/locales/en.json"
@@ -165,36 +165,99 @@ it("defaults Enemy Count to one before Ping and persists edits into worker reque
   expect(getInput().value).toBe("1")
 })
 
-it("selects the practice target, orders it before Infinite Vitality, and persists it", async () => {
+it("selects a target category and profile, and persists the dummy's attack and Qi settings", async () => {
   await act(async () => root.render(<App />))
   await openRotationEditorTab(container, () => click("Rotation Editor"))
-  const select = () => container.querySelector<HTMLSelectElement>(".rotation-target-select select")!
-  expect([...select().options].map(option => option.value)).toEqual(bossDefinitions.map(definition => definition.id))
-  expect([...select().options].map(option => option.textContent)).toEqual(["Dummy", "Dummy (Attack)", "Boss"])
-  expect(select().disabled).toBe(true)
-  expect(container.querySelector(".rotation-target-select")?.nextElementSibling?.textContent).toContain(
+  const category = () => container.querySelector<HTMLSelectElement>(".rotation-target-settings > label select")!
+  const type = () => container.querySelector<HTMLSelectElement>(".rotation-target-profile select")!
+  const hp = () => container.querySelector<HTMLInputElement>(".rotation-target-profile .rotation-target-hp input")!
+  const checkbox = (labelText: string) =>
+    [...container.querySelectorAll<HTMLLabelElement>(".rotation-target-profile .rotation-option-toggle")]
+      .find(label => label.textContent?.trim() === labelText)!
+      .querySelector<HTMLInputElement>("input")!
+  const select = async (element: HTMLSelectElement, value: string) => {
+    await act(async () => {
+      element.value = value
+      element.dispatchEvent(new Event("change", { bubbles: true }))
+      await vi.advanceTimersByTimeAsync(300)
+    })
+  }
+  expect([...category().options].map(option => option.textContent)).toEqual(["Dummy", "Boss"])
+  const labelsIn = (selector: string) =>
+    [...container.querySelectorAll(`${selector} > label`)].map(label => label.querySelector("span")?.textContent)
+  expect(labelsIn(".rotation-target-settings")).toEqual([
+    "Target",
+    "Group Type",
+    "Enemy Count",
+    "Ping (ms)",
+    "Divinecraft damage",
+  ])
+  expect(labelsIn(".rotation-target-profile")).toEqual([
+    "Type",
     "Infinite Vitality",
-  )
+    "Auto Attack",
+    "Qi calculation",
+    "Target HP",
+  ])
+  expect(category().disabled).toBe(true)
+
   await click("Duplicate")
-  expect(select().disabled).toBe(false)
+  await select(category(), "Boss")
+  expect([...type().options].map(option => option.textContent)).toEqual([
+    "Rosy-Faced",
+    "Yelu Abuli",
+    "Wayfarer",
+    "Peng",
+  ])
+  expect(checkbox("Auto Attack").disabled).toBe(true)
+  await select(type(), "Peng")
+  expect(hp().placeholder).toBe("91,791,687.36")
+  expect(checkbox("Qi calculation").disabled).toBe(true)
+
+  await select(category(), "Dummy")
+  expect([...type().options].map(option => option.textContent)).toEqual(["Sword Trial", "Hero's Realm"])
+  expect(hp().placeholder).toBe("12,572,847.60")
+  await select(type(), "HerosRealmDummy")
+  expect(hp().placeholder).toBe("45,291,951.00")
+  const resetHP = () => container.querySelector<HTMLButtonElement>('button[aria-label="Reset Target HP"]')
+  expect(resetHP()).toBeNull()
+  await fill(hp(), "12345678.25")
+  expect(resetHP()).not.toBeNull()
+  await commit(hp())
+  expect(hp().value).toBe("12,345,678.25")
+  await act(async () => hp().focus())
+  expect(hp().value).toBe("12345678.25")
+  await act(async () => hp().blur())
+  expect(hp().value).toBe("12,345,678.25")
+  await act(async () => resetHP()!.click())
+  expect(resetHP()).toBeNull()
+  expect(hp().value).toBe("")
+  expect(hp().placeholder).toBe("45,291,951.00")
+  expect(checkbox("Auto Attack").disabled).toBe(false)
   await act(async () => {
-    select().value = "Boss"
-    select().dispatchEvent(new Event("change", { bubbles: true }))
+    checkbox("Auto Attack").click()
+    checkbox("Qi calculation").click()
     await vi.advanceTimersByTimeAsync(300)
   })
-  expect(select().value).toBe("Boss")
-  expect(dpsBundles("editorTimeline").some(bundle => bundle.timeline.rotation.targetType === "Boss")).toBe(true)
+  const latest = dpsBundles("editorTimeline").at(-1)!.timeline.rotation
+  expect(latest).toMatchObject({ targetType: "HerosRealmDummy", targetAutoAttack: true, automaticQiDamage: true })
+  expect(resolveTargetMaxHP(latest)).toBe(45291951)
+  expect(targetAttackPatterns(latest)).not.toHaveLength(0)
   await click("Save")
-  const saved = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
-  expect(saved.some((entry: { rotation: { targetType?: string } }) => entry.rotation.targetType === "Boss")).toBe(true)
-  await act(async () => {
-    select().value = "DummyAttack"
-    select().dispatchEvent(new Event("change", { bubbles: true }))
-    await vi.advanceTimersByTimeAsync(300)
-  })
-  await click("Save")
-  const resaved = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
-  expect(
-    resaved.some((entry: { rotation: { targetType?: string } }) => entry.rotation.targetType === "DummyAttack"),
-  ).toBe(true)
+  expect(JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        rotation: expect.objectContaining({
+          targetType: "HerosRealmDummy",
+          targetAutoAttack: true,
+          automaticQiDamage: true,
+        }),
+      }),
+    ]),
+  )
+
+  await select(category(), "Boss")
+  const boss = dpsBundles("editorTimeline").at(-1)!.timeline.rotation
+  expect(boss).toMatchObject({ targetType: "RosyFaced", targetAutoAttack: true })
+  expect(targetAttackPatterns(boss)).toHaveLength(0)
 })

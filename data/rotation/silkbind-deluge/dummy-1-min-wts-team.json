@@ -1,7 +1,8 @@
 {
   "name": "Dummy 1 Min WTS Team",
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-  "targetType": "DummyAttack",
+  "targetAutoAttack": true,
+  "targetType": "SwordTrialDummy",
   "groupSize": 5,
   "eventTimeReference": "battleStart",
   "start": { "step": 4 },

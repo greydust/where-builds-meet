@@ -39,6 +39,7 @@
     "action": [
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.2569365,
         "phyBonus": 71.25,
         "attrBonus": 38.7,
@@ -47,6 +48,7 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.2569365,
         "phyBonus": 71.25,
         "attrBonus": 38.7,
@@ -55,6 +57,7 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.2569365,
         "phyBonus": 71.25,
         "attrBonus": 38.7,
@@ -63,13 +66,22 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.2569365,
         "phyBonus": 71.25,
         "attrBonus": 38.7,
         "time": 0.833,
         "attrCoef": 0.2569365
       },
-      { "type": "damage", "phyCoef": 0.685164, "phyBonus": 190, "attrBonus": 103.2, "time": 1.2, "attrCoef": 0.685164 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.4 },
+        "phyCoef": 0.685164,
+        "phyBonus": 190,
+        "attrBonus": 103.2,
+        "time": 1.2,
+        "attrCoef": 0.685164
+      },
       { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 1.2 },
       {
         "type": "addResource",
@@ -95,8 +107,17 @@
         "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
       }
     ],
-    "modifier": [],
+    "modifier": [
+      {
+        "requirement": [
+          { "target": "equippedMartialArt", "value": "heavenwill" },
+          { "target": "equippedMartialArt", "value": "skygrasp" }
+        ],
+        "effect": { "skillQiRateAdd": 0.625 }
+      }
+    ],
     "tags": [
+      "SkyGrippedQiHit",
       "DirectDamage",
       "MartialArts",
       "MartialArt",
@@ -343,9 +364,18 @@
     "name": "Light Attack Falcon",
     "castTime": 0,
     "action": [
-      { "type": "damage", "phyCoef": 0.837676224, "phyBonus": 0, "attrBonus": 0, "time": 0.3, "attrCoef": 0.837676224 },
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
+        "phyCoef": 0.837676224,
+        "phyBonus": 0,
+        "attrBonus": 0,
+        "time": 0.3,
+        "attrCoef": 0.837676224
+      },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.837676224,
         "phyBonus": 0,
         "attrBonus": 0,
@@ -354,6 +384,7 @@
       },
       {
         "type": "damage",
+        "qi": { "rate": 0.4 },
         "phyCoef": 0.837676224,
         "phyBonus": 0,
         "attrBonus": 0,
@@ -369,8 +400,24 @@
         "requirement": [{ "target": "self", "value": "HeavensUnity" }]
       }
     ],
-    "modifier": [],
-    "tags": ["DirectDamage", "MartialArts", "HeavenwillGauntlets", "Falcon", "MartialArtEffect", "Triggered"]
+    "modifier": [
+      {
+        "requirement": [
+          { "target": "equippedMartialArt", "value": "heavenwill" },
+          { "target": "equippedMartialArt", "value": "skygrasp" }
+        ],
+        "effect": { "skillQiRateAdd": 0.625 }
+      }
+    ],
+    "tags": [
+      "SkyGrippedQiHit",
+      "DirectDamage",
+      "MartialArts",
+      "HeavenwillGauntlets",
+      "Falcon",
+      "MartialArtEffect",
+      "Triggered"
+    ]
   },
   "AllUnderJustice": {
     "interruptAtActionTimes": true,
@@ -482,7 +529,15 @@
         "time": 0.375,
         "requirement": [{ "target": "resource", "value": "HeavensWill", "comparison": ">=", "amount": 2 }]
       },
-      { "type": "damage", "phyCoef": 7.2178, "phyBonus": 1997, "attrBonus": 1088, "time": 1.9, "attrCoef": 7.2178 }
+      {
+        "type": "damage",
+        "qi": { "rate": 0.65 },
+        "phyCoef": 7.2178,
+        "phyBonus": 1997,
+        "attrBonus": 1088,
+        "time": 1.9,
+        "attrCoef": 7.2178
+      }
     ],
     "modifier": [],
     "tags": [
@@ -518,7 +573,15 @@
       },
       { "type": "consumeResource", "value": "HeavensWill", "amount": 3, "time": 0.375 },
       { "type": "apply", "target": "self", "value": "VileCondemnedEndCooldown", "time": 0.7375 },
-      { "type": "damage", "phyCoef": 11.7527, "phyBonus": 3250, "attrBonus": 1771, "time": 1.9, "attrCoef": 11.7527 },
+      {
+        "type": "damage",
+        "qi": { "rate": 0.65 },
+        "phyCoef": 11.7527,
+        "phyBonus": 3250,
+        "attrBonus": 1771,
+        "time": 1.9,
+        "attrCoef": 11.7527
+      },
       {
         "type": "apply",
         "target": "target",

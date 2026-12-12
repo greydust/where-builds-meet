@@ -166,6 +166,8 @@ describe("single-pass calculation", () => {
   )
   it("reuses a Wind comparison and resolves baseline, forced variant, and sampled run once each", async () => {
     const bundle = await windBundle()
+    // Fixed target HP lets the penetration comparison reuse the timeline.
+    bundle.timeline.rotation = { ...bundle.timeline.rotation, targetType: "Dummy" }
     const observed = observeTraversals()
     const baseline = calculateRotationBaseline(bundle)
     expect(observed.build).toHaveBeenCalledTimes(1)

@@ -18,7 +18,7 @@
     "name": "Piercing Damage",
     "damageGroup": { "id": "FivefoldBleed", "name": "Fivefold Bleed" },
     "castTime": 0,
-    "action": [{ "type": "damage", "phyCoef": 1, "time": 0 }],
+    "action": [{ "type": "damage", "qi": { "rate": 0.6 }, "phyCoef": 1, "time": 0 }],
     "modifier": [],
     "tags": ["Triggered", "DirectDamage", "PiercingDamage"]
   },

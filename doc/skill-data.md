@@ -1264,8 +1264,8 @@ combat on their own; see [combat cutoff](rotation-event-loop.md#combat-cutoff).
 Self HP events store absolute HP; the UI percentage is only an input boundary.
 Take Damage is an independent timed event. A manually authored event with zero
 damage still dispatches defensive responses and Take Damage effects even though
-it removes no HP. Target HP is depleted only when the rotation supplies maximum
-`targetHP`; otherwise it stays at the implicit state unless explicitly set.
+it removes no HP. Target HP depletes when the rotation supplies `targetHP` or the
+selected target defines `maxHP`. A rotation override takes precedence.
 
 `directDamageReduction` is an additive ratio on setup, innerway, or tracked
 self-effect rules. It accepts a fixed ratio or a `segment` on
@@ -1278,7 +1278,7 @@ incoming hits consume one Light and add one Darkness. Each effect refreshes its
 five-second duration, caps at five stacks, and uses `stackEffects` to enhance
 its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 
-Qi depletion is authored rather than calculated. A preset's Qi events read as repeating
+With Automatic Qi damage off, Qi events control depletion. A preset's Qi events read as repeating
 ramps of `0.5999`, `0.3999`, `0`; the `0` event applies Exhausted, and its expiry is
 the only thing that refills the meter. The target is then immune to Qi damage
 for four seconds (user-confirmed). A following depletion ramp starts after both the Exhausted
@@ -1286,10 +1286,80 @@ duration and that immunity window. Presets preserve each ramp's depletion gaps
 by shifting its thresholds four seconds later per preceding Exhausted window.
 Might retains its original hit-attached Qi timings by user instruction.
 Shifted hit attachments become battle-relative timestamps; thresholds at or
-beyond Battle End are omitted. This is authored encounter timing, not an
-automatic Qi-damage calculation or a restriction on custom editor events. A rotation may stop its last ramp early, but every
+beyond Battle End are omitted. A rotation may stop its last ramp early, but every
 authored event must fall inside the fight. Move events use nonnegative whole-meter
 distances, including zero meters. Initial distance is one meter.
+
+The rotation editor groups target profiles under Dummy and Boss. Legacy generic
+targets retain their authored encounter behavior until a named type is selected.
+The Dummy Auto Attack checkbox uses the existing practice attack pattern for
+either type. Boss attack patterns are unavailable.
+
+The Sword Trial and Hero's Realm dummies use the Lv. 100 fixed BT18 Emberbearer
+profiles. Sword Trial has 12,572,847.6 max HP and 800 Qi. Hero's Realm has
+45,291,951 max HP and 1,200 Qi.
+
+Named bosses use the steady layer-0 values in the Global `wwm-boss-hp.json`
+export. Rosy-Faced has 33,946,688.52 HP, Yelu Abuli has 35,832,615.66 HP,
+Wayfarer has 80,619,672.78 HP, and Peng has 91,791,687.36 HP. These values
+precede live encounter scaling. Peng's HP comes from the Horizon's Chart actor
+`130000300`. Peng still uses authored Qi events pending a verified Qi profile
+for that actor.
+
+With Qi calculation enabled for a profile, authored Qi and Exhausted
+events have no combat effect. Hits deplete the live meter after settlement.
+The hit that empties Qi applies the existing 10-second Exhausted effect.
+Its expiration restores full Qi and starts four seconds of immunity to direct
+Qi damage. Qi percentage requirements read the live pre-hit value.
+
+Damage actions may supply `qi` with `rate`, optional `additionalDamage`
+(a uniform amount or a `player`/`other`/`boss` map), and optional `hitWeight`.
+Use `qi: false` for explicitly ineligible actions. Hits without matched Qi
+metadata use rate 1 and zero Additional Qi Damage. Resolve a hit through its
+calcpoint to the numerical skill selected by the applicable variant and layer.
+Use `SKILL_GP_RATE` as the rate. The calcpoint's `gp_damage_pct` weights only the
+additional Qi term.
+
+| Action                                                                          |      Qi rate | Source                                                                                    |
+| ------------------------------------------------------------------------------- | -----------: | ----------------------------------------------------------------------------------------- |
+| Umbra Bleeding and Blood Burst                                                  |          0.2 | Calcpoints 2038001–2038006 select numerical skills 20380 and 20381.                       |
+| Qingyi's Poison, Weeping Blood, and Piercing Damage                             |          0.6 | Numerical skills 20371–20374.                                                             |
+| Divinecraft Fire burn                                                           |          0.6 | Level-five numerical skill 57002105, calcpoint 5700200105.                                |
+| Dragon's Breath Combustion and Smolder ticks                                    |          0.6 | Current Global Normal calcpoints 230003211 and 230003212 select 2300033.                  |
+| Skystrike Falcon's Pursuit and Dragonquench – Inebriate                         | 0.4 and 0.65 | Numerical skills 20902814 and 20902206–20902209.                                          |
+| Celestial Mandate, Light Attack Falcon, Snaring Lash Falcon, and Vile Condemned | 0.4 and 0.65 | December 11 Global Normal numerical skills 20901102, 2090110911, and 209011092–209011094. |
+| Heng Blade and Mo Blade Anxi Soldier                                            |          0.3 | Numerical skills 102552101–102552105.                                                     |
+| Bolt Poised Thrust and Moonlit Expanse Tidesurge                                |  0.4 and 0.6 | Numerical skills 20204203/20204204 and 2038023.                                           |
+
+The December 11 Global Normal `wwm-qi-damage-rules.json` also supplies
+conditional rules for the modeled practice targets:
+
+- Bleed Detonation checks Soul-Shaken at the hit. Regular Bleeding gets a
+  triple attacker Qi coefficient and +0.4 to the skill Qi rate. Blood Burst
+  gets +0.3 to the skill Qi rate.
+- Heavenwill and Skygrasp together add 0.625 to Celestial Mandate and the
+  modeled Light Attack and Snaring Lash Falcons. Sky Gripped's +30% correction
+  follows the source hit tag, which also covers eligible Rodent and Skystrike Falcon hits.
+- Rodent Hunt records 18% of eligible Rodent Qi. Bone Corrosion uses the
+  outside-Equip-PvP Light Attack correction of 10%; Riptide adds its own 10%
+  for Varied Combos against Bone Corrosion.
+- Soulbreak records 3% of eligible direct-hit Qi, or 7.2% at Towline Sweep T6.
+  Drunkslay records 12% from the mapped Skystrike hits. Wildstride boosts
+  eligible recorded Qi by 20% at settlement.
+
+Skystrike's permanent Qi passive represents Global Normal owner buff 200261.
+The simulator assumes the owner is active when Skystrike is equipped. Its
+initial grant in live Sword Trial remains unverified. Passives 2002615 and
+2002617 add 53.8% outgoing Qi correction against non-player targets to
+Dragonquench – Inebriate (native tag 1126) and Falcon's Pursuit (tag 1123).
+All current simulator targets are non-player targets. Passive 2002616 adds
+0.625 to Falcon's base Qi rate when Riven Twinblades is also equipped. This
+model uses Global Normal outside Equip PvP and reuses the existing simulator
+applications and lifetimes for modeled marks.
+
+Level-five Divinecraft Poison ticks use rate 1 and an Additional Qi Damage
+input of 1 at hit weight 1, from numerical skill 57002305 and calcpoint 5700200115. The additional term receives the same applicable Qi correction
+as the HP-derived term.
 
 Preset `martialArts` controls eligibility. Presets remain immutable; editor
 changes and imports produce custom records. Skill overrides replace records in
@@ -1327,7 +1397,7 @@ below keeps cross-cutting blockers and outstanding skill evidence.
 
 ### Model limitations
 
-- Qi damage bonuses are data-only. Endurance is a tracked resource seeded from
+- Endurance is a tracked resource seeded from
   `maxEndurance`, so `endurancePercentage` and `enduranceLost` both resolve, but
   no authored skill spends Endurance yet. Those effects therefore read zero:
   Battle Anthem T6, and every Wildfire Spark tier. Wildfire Spark T3 additionally
@@ -2563,6 +2633,13 @@ cancel is available at 5.920 seconds. The selection milestone is documentation,
 not an additional delay on these skill-start-relative times. Buff applications and other
 mechanic-event clocks are unchanged where unresolved.
 
+Jadebreaker's modeled Perfect inputs grant 10% Category 1 damage on the two
+ordinary waves after graded inputs and 15% on both enhanced finisher waves.
+The opening melody-selection wave has no graded input. Buff 200243 and
+passives 2002431/2002432 check wave tags 21001105011/21001105012. The finisher's
+second wave still requires Harmony Song T6 and Radiant Drum. The damage
+increase feeds automatic Qi through the settled HP damage.
+
 Both presets use heavy 1–3 / VC for every drum combo, followed by movement to 1m,
 and enable infinite Vitality. After the opening Ripple, the first round uses
 Drum Q1/Q2, two heavy/VC combos, Leaping Toad / Deflect, Boundless Blossom,
@@ -2803,7 +2880,7 @@ below.
 | Splendor            | Jadeware lasts 12 seconds. Mountain's Might T0 makes Endless Gale last 12 seconds. Both Qiankun's Lock variants require Nameless Sword equipped to grant Endless Gale.                                                                                                                                                      |
 | Jade pursuit talent | The existing low-Qi pursuit condition grants 15% Critical DMG instead of 30% Critical Rate. Other talent bonuses and the existing low-Qi threshold remain unchanged.                                                                                                                                                        |
 | Thunderous Bloom    | The active Spring Thunder damage window grants 10 Physical and Silkbind Penetration instead of 15% HP damage. T1 inherits the former T4 five-stack cap. T4 adds 10 more penetration. T6's existing refund rule also accepts Qi Imbalance, Bone Corrosion and Empty Peak, sharing its existing two-second cooldown.          |
-| Wind                | Bone Corrosion lasts 20 seconds against modeled PvE targets, grants 2% Qi damage plus an additional 10% for Light Attacks, and grants Light Attacks 5% HP damage below 40% target Qi. Mortal Rope Dart's talent accepts Bladebound Thread or Coiled Dragon. Coiled Dragon itself remains unimplemented.                     |
+| Wind                | Bone Corrosion lasts 20 seconds against modeled PvE targets, grants 10% Qi damage for Light Attacks outside Equip PvP, and grants Light Attacks 5% HP damage below 40% target Qi. Mortal Rope Dart's talent accepts Bladebound Thread or Coiled Dragon. Coiled Dragon itself remains unimplemented.                         |
 | Kite                | The one-Heaven's-Will refund belongs to T4 and triggers once per End cast without the former 18-second cooldown. T6 retains the existing four-bar consumption/enhancement and adds a 25-second target debuff after a four-bar End hit. The applier's subsequent End hits gain 8% HP damage per stack, capped at two stacks. |
 
 Qi bonuses remain data-only: they do not reschedule authored Qi depletion events.

@@ -1,4 +1,5 @@
 {
+  "targetType": "SwordTrialDummy",
   "name": "Dummy 1 Min 100% PC",
   "martialArts": ["everspring", "unfettered"],
   "ping": 40,

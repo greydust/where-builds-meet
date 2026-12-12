@@ -89,5 +89,6 @@
   "start": { "step": 4, "action": 1 },
   "eventTimeReference": "battleStart",
   "ping": 30,
-  "targetType": "DummyAttack"
+  "targetAutoAttack": true,
+  "targetType": "SwordTrialDummy"
 }

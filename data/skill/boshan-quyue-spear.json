@@ -486,7 +486,7 @@
       "SubAction"
     ],
     "action": [
-      { "type": "damage", "phyCoef": 0.276, "attrCoef": 0.276, "attrBonus": 0, "time": 0 },
+      { "type": "damage", "qi": { "rate": 0.4 }, "phyCoef": 0.276, "attrCoef": 0.276, "attrBonus": 0, "time": 0 },
       {
         "type": "apply",
         "target": "target",
@@ -736,7 +736,17 @@
     "castTime": 0,
     "ignorePing": true,
     "tags": ["Triggered", "SubAction", "InnerWayProc", "MoonDamage", "DOT", "MoonTide"],
-    "action": [{ "type": "damage", "phyCoef": 0.04, "phyBonus": 0, "attrCoef": 0.04, "attrBonus": 0, "time": 0 }],
+    "action": [
+      {
+        "type": "damage",
+        "qi": { "rate": 0.6 },
+        "phyCoef": 0.04,
+        "phyBonus": 0,
+        "attrCoef": 0.04,
+        "attrBonus": 0,
+        "time": 0
+      }
+    ],
     "modifier": [
       {
         "requirement": [{ "target": "self", "value": "YueYongFangYuanT6" }],
