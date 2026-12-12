@@ -50,70 +50,73 @@ it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their au
   )
 })
 
-it.each([jade, dawn])(
-  "depletes Qi proportionally before and after the second Drum Special break in $name",
-  rotation => {
+it.each([
+  { rotation: jade, resetAfter: 2 },
+  { rotation: dawn, resetAfter: 3 },
+])(
+  "uses calibrated exhaustion to reset Ripple after cast $resetAfter in $rotation.name",
+  ({ rotation, resetAfter }) => {
     const bundle = buildPresetRotationBundle(
       {
         pathId: "silkbindWings",
         martialArts: ["museflowWaistDrum", "willowbendFan"],
         rotation: rotation as RotationRecord,
-        breakthrough: "17",
+        breakthrough: "19",
         globalDebuffs: { ...defaultGlobalDebuffs },
         food: "SimmeringFishSlices",
-        script: "None",
-        divinecraft: "Fire",
+        script: "Wraithstrike",
+        divinecraft: "FirePoison",
         skillOverrides: {},
         previewId: null,
       },
       "wings-fully-relayed-min",
     )!
-    const result = calculateRotationBaseline(bundle)
-    const start = result.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
-    const qi = result.timeline
-      .filter(row => row.step.type === "event" && row.step.event === "Qi" && !row.skipped)
-      .sort((a, b) => a.startTime - b.startTime)
-    expect(qi.map(row => (row.step as { targetQiRatio: number }).targetQiRatio)).toEqual([
-      0.5999, 0.3999, 0, 0.5999, 0.3999,
-    ])
-    const exhaustion = qi[2].startTime - start
-    for (const [index, fraction] of [
-      [0, 0.4],
-      [1, 0.6],
-    ]) {
-      expect(qi[index].startTime - start).toBeCloseTo(exhaustion * fraction, 8)
-      const action = qi[index].actions.findIndex(action => action.type === "setQi")
-      expect(qi[index].actionStates[action + 1].targetQiRatio).toBe(
-        (qi[index].step as { targetQiRatio: number }).targetQiRatio,
-      )
-    }
-    const exhausted = result.timeline
-      .flatMap(row => Object.values(row.actionStates).map(state => state.debuffs.get("Exhausted")))
-      .find(effect => effect?.expiresAt !== undefined)!
-    const recovery = exhausted.expiresAt! - start
-    expect(recovery).toBeGreaterThan(exhaustion)
-    expect(qi[3].targetQiRatio).toBe(1)
-    for (const [index, fraction] of [
-      [3, 0.4],
-      [4, 0.6],
-    ]) {
-      expect(qi[index].startTime - start).toBeCloseTo(recovery + exhaustion * fraction, 8)
-      expect(qi[index].debuffs.has("Exhausted")).toBe(false)
-      const action = qi[index].actions.findIndex(action => action.type === "setQi")
-      expect(qi[index].actionStates[action + 1].targetQiRatio).toBe(
-        (qi[index].step as { targetQiRatio: number }).targetQiRatio,
-      )
-    }
-    const specials = result.timeline.filter(
-      row => row.step.skill === "RippleJadebreaker" || row.step.skill === "RippleDawnsun",
+    const { timeline, duration, metrics } = calculateRotationBaseline(bundle)
+    const casts = timeline.filter(row => row.kind === "rotation" && !row.skipped)
+    const specials = casts.filter(row => row.step.skill?.startsWith("Ripple"))
+    expect(specials.map(row => row.resourceConsumption?.NobleWill)).toEqual([100, 100, 100, 100])
+    const before = specials[resetAfter - 1]
+    const after = specials[resetAfter]
+    const reset = casts.find(
+      row => row.step.skill === "CranesCry" && row.startTime > before.startTime && row.startTime < after.startTime,
+    )!
+    expect(reset.debuffs.has("Exhausted")).toBe(true)
+    expect(after.startTime - before.startTime).toBeLessThan(20)
+    const simulated = calculateRotationBaseline({
+      ...bundle,
+      timeline: { ...bundle.timeline, rotation: { ...bundle.timeline.rotation, automaticQiDamage: true } },
+    })
+    expect(metrics.totalDamage).toBe(simulated.metrics.totalDamage)
+    const battleStart = timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
+    const events = timeline.flatMap(row =>
+      row.step.type === "event" && row.step.event === "Qi"
+        ? [{ time: row.startTime - battleStart, ratio: row.step.targetQiRatio }]
+        : [],
     )
-    const second = specials[1]
-    const lastHitRow =
-      rotation === jade
-        ? result.timeline.find(row => row.step.skill === "JadebreakerEnhanced" && row.sourceRowId === second.id)!
-        : second
-    const lastHit = lastHitRow.actions.findLast(action => action.type === "damage")!
-    expect(qi[2].startTime).toBeCloseTo(lastHitRow.startTime + Number(lastHit.time), 8)
-    expect(result.duration).toBe(60)
+    const crossings = simulated.qiTimings!.filter(
+      marker => [0.5999, 0.3999, 0].includes(marker.ratio) && marker.time < duration,
+    )
+    expect(events.map(event => event.ratio)).toEqual(crossings.map(marker => marker.ratio))
+    events.forEach((event, index) => expect(event.time).toBeCloseTo(crossings[index].time, 5))
+    expect(specials[0].debuffs.has("InkRhyme")).toBe(true)
+    expect(specials.every(row => row.buffs.has("Cloudshear"))).toBe(true)
+    const skills = casts.filter(row => row.step.type === "skill")
+    const followingHeavy = skills.flatMap((row, index) =>
+      row.step.skill === "RibbonHeavyComboVC" ? [skills[index + 1]] : [],
+    )
+    expect(followingHeavy).toHaveLength(4)
+    expect(followingHeavy.every(row => row.distance === 1)).toBe(true)
+    const volleys = casts.filter(row => row.step.skill?.startsWith("BurstingNine"))
+    expect(volleys).toHaveLength(2)
+    for (const volley of volleys) {
+      const hits = volley.actions.flatMap((action, index) =>
+        action.type === "damage" && volley.actionStates[index]?.combatOrder !== undefined
+          ? [volley.actionStates[index].distance]
+          : [],
+      )
+      expect(hits).toHaveLength(14)
+      expect(new Set(hits)).toEqual(new Set([1]))
+    }
+    expect(duration).toBe(60)
   },
 )

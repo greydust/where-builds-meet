@@ -2692,22 +2692,25 @@ passives 2002431/2002432 check wave tags 21001105011/21001105012. The finisher's
 second wave still requires Harmony Song T6 and Radiant Drum. The damage
 increase feeds automatic Qi through the settled HP damage.
 
-Both presets use heavy 1–3 / VC for every drum combo, followed by movement to 1m,
-and enable infinite Vitality. After the opening Ripple, the first round uses
-Drum Q1/Q2, two heavy/VC combos, Leaping Toad / Deflect, Boundless Blossom,
-End of Gale, Smolder 2-hit cancel / Deflect, and the second Ripple. This ordering
-leaves a roughly 0.67-second Jadebreaker / 0.74-second Dawnsun Cloudshear gap
-before Boundless Blossom. Smolder at skill 25 also leaves roughly 0.56 seconds
-without Cloudshear before the fourth Ripple refresh. Qi breaks after the second Ripple's last hit: the second
-enhanced Jadebreaker beat at T6, or Dawnsun's final wave. The following Drum
-Q1/Q2 restores 100 Noble Will and resets the shared Ripple cooldown through
-Harmony Song T4. Flute cancel / Deflect then precedes the third Ripple, followed
-by Boundless Blossom, Smolder 2-hit cancel, End of Gale, heavy/VC, Leaping Toad / Deflect,
-Drum Q1/Q2, heavy/VC, and the fourth Ripple. Both presets share this sequence,
-with only the Ripple skill and its last-hit Qi anchor/times differing.
-The proportional Qi markers use 40% and 60% of the second Ripple's last-hit time.
-After the ten-second Exhausted window restores Qi, another pair of 59.99% and
-39.99% markers uses that same depletion rate, measured from Qi recovery.
+Both one-minute Wings presets use fixed Qi events against the non-attacking
+Sword Trial dummy with infinite Vitality. The first arrow of Bursting Nine starts
+the clock. Both casts use two seven-hit volleys at 1m. The first Ripple starts
+at 6m and heavy 1–3 / VC combos return to 1m. Only hits before Battle End count.
+
+With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
+Fire-Poison, each route casts Ripple four times at 100 Noble Will. Harmony Song
+T4 resets the cooldown and refills Noble Will when Crane's Cry hits during
+Exhausted. The fixed events reproduce the 40ms automatic Qi simulation for this setup.
+Jadebreaker breaks at 29.392s and crosses 60% again at 59.154s after recovery.
+Dawnsun breaks at 45.156s. Recalculate both schedules when changing the routes.
+
+- Jadebreaker waits 0.15s after the opening Flute cancel and Deflect, uses
+  Serene Breeze after the first Ripple and casts Flute three times. The second
+  Bursting Nine follows the second Ripple, before the reset.
+- Dawnsun resets after the third Ripple. Bursting Nine follows Crane's Cry,
+  then Boundless Bloom and Soaring Spin lead into the final Ripple. Only its
+  opening wave lands before the cutoff in the BT19 setup.
+
 Charged light
 羅袖動香 followed by VC remains selectable. Charged light uses numerical skill `2100100101`: five
 0.135 hits and one 0.19 final hit, following the explicit damage table rather
@@ -2728,14 +2731,6 @@ presets use these composites. Wings damage skills and components carry their wea
 Wings skills omit descriptions; unresolved timing
 details are maintained here.
 
-These presets remain drafts; their DPS is not an accepted timing benchmark.
-Both use the non-attacking dummy. Exhausted is attached after the second Ripple's
-last damage action, including the triggered enhanced beat for Jadebreaker.
-The reset occurs once per 60 seconds on the following Q2 hit. The final Ripple
-finishes before the unchanged 60-second BattleEnd;
-only hits within that battle window contribute. The opener uses Drink cancel, Deflect, Fan Special, Flute cancel, Deflect, Boundless Blossom (granting
-Rustling), and End of Gale. Combat starts on Boundless Blossom's first hit,
-which enables End of Gale. The first Drum Special starts at 6m.
 `EndOfGale` is the internal ID for End of Gale (formerly `FiendishSquall`).
 End of Gale is a Heavy Varied Combo and carries both `Heavy` and `VariedCombo`
 for damage-bonus matching. 墨韻 is displayed in English as Ink Rhythm; its
@@ -3152,17 +3147,14 @@ The preset ends its authored skill sequence on the final in-battle FA4.
 The post-battle RD Q / Deflect / RD Special refresh and its expiry wait are
 omitted; the fixed Battle End event still closes the measurement at 60 seconds.
 
-### Might and Wings encounter alignment
+### Might encounter alignment
 
 Defense holds for at least 0.2s. Its priority remains 1. Stonebreaker Cleave
 admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
 1.090909091s Normal recovery boundary. Might inserts 0.2s Defense after the
 saved Quake cancels and reuses the longer holds already in the sequence. Those
 holds are retimed for the six dummy attack pairs. The opening VC and the VC
-before the 29.5s pair cancel on the first hit. Wings'
-fixed Qi thresholds retain proportional depletion around the second Drum
-Special break and its recovery; changes to that break's time require recomputing
-both cycles of fixed thresholds.
+before the 29.5s pair cancel on the first hit.
 
 Might attaches the second Qi break to Stonebreaker Cleave's first contact.
 Mountain Shaker then enables the two Cleaves after Defense. The second
