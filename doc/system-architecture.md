@@ -775,7 +775,7 @@ optimization calculation is introduced.
 
 All bundled rotation presets explicitly store ping, including the empty planner
 preset, so changes to Settings ping do not change their timelines. Most use
-40 ms; the Might dummy preset uses 30 ms.
+40 ms, including the Might dummy preset.
 Preset ping is displayed in a disabled input with muted text. A custom rotation inheriting
 Settings shows the current default as a muted input placeholder.
 Custom rotations can override ping; an explicit override uses the Main tab's

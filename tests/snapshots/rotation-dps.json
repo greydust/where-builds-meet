@@ -7873,7 +7873,7 @@
         "rotation": "dummy-1-min",
         "martialArts": ["thundercry", "stormbreaker"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -7890,8 +7890,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 94714.58077910074,
-      "totalDamage": 5682874.846746044,
+      "dps": 98314.67230636,
+      "totalDamage": 5898880.3383816,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7902,7 +7902,7 @@
         "rotation": "dummy-1-min",
         "martialArts": ["thundercry", "stormbreaker"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -7919,8 +7919,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 100137.31830243945,
-      "totalDamage": 6008239.098146367,
+      "dps": 103939.03403320536,
+      "totalDamage": 6236342.041992322,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7931,7 +7931,7 @@
         "rotation": "dummy-1-min",
         "martialArts": ["thundercry", "stormbreaker"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -7948,8 +7948,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 92126.95125215084,
-      "totalDamage": 5527617.075129051,
+      "dps": 95633.42215484203,
+      "totalDamage": 5738005.329290522,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7960,7 +7960,7 @@
         "rotation": "dummy-1-min",
         "martialArts": ["thundercry", "stormbreaker"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -7977,8 +7977,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 97415.38065487279,
-      "totalDamage": 5844922.839292367,
+      "dps": 101120.04109276985,
+      "totalDamage": 6067202.465566191,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60

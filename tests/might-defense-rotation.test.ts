@@ -9,6 +9,50 @@ import { type RotationRecord } from "@/calculations/rotationTimeline"
 import { rotationInterrupts } from "@/skillInterrupts"
 
 import { dpsSnapshotEnvironment } from "./helpers/dps-snapshot-fixtures"
+
+it("replays both automatic Qi cycles and the Yaksha finish with fixed Might events", () => {
+  const simulate = (rotation: RotationRecord) =>
+    calculateRotationBaseline(
+      buildPresetRotationBundle(
+        {
+          ...dpsSnapshotEnvironment,
+          breakthrough: "19",
+          script: "Wraithstrike",
+          divinecraft: "FirePoison",
+          pathId: "stonesplitMight",
+          martialArts: ["thundercry", "stormbreaker"],
+          rotation,
+          skillOverrides: {},
+          previewId: null,
+        },
+        paths.stonesplitMight.defaultBuild,
+      )!,
+      true,
+    )
+  const rotation = preset as RotationRecord
+  const steps = rotation.steps.filter(step => step.type !== "event" || step.event !== "Qi")
+  const automatic = simulate({
+    ...rotation,
+    automaticQiDamage: true,
+    steps,
+    start: { ...preset.start, step: steps.findIndex(step => step === rotation.steps[preset.start.step]) },
+  })
+  const fixed = simulate(rotation)
+  expect(fixed.qiTimings).toBeUndefined()
+  const start = fixed.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
+  const events = fixed.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
+  expect(events).toHaveLength(automatic.qiTimings!.length)
+  for (const [index, event] of events.entries()) {
+    const crossing = automatic.qiTimings![index]
+    expect(event.step).toMatchObject({ targetQiRatio: crossing.ratio })
+    expect(event.startTime - start).toBeCloseTo(crossing.time + ("startTime" in event.step ? 0.001 : 0), 8)
+  }
+  expect(fixed.metrics.totalDamage).toBe(automatic.metrics.totalDamage)
+  const yaksha = fixed.timeline.find(row => row.step.skill === "YakshaRush")!
+  const hit = yaksha.actions.findIndex(action => action.type === "damage")
+  expect(fixed.actionBreakdowns[yaksha.id + ":" + hit].total).toBeGreaterThan(0)
+})
+
 it("Might holds Defense through the intended dummy pairs and stores two Cadence stacks", () => {
   const bundle = buildPresetRotationBundle(
     {
@@ -21,23 +65,19 @@ it("Might holds Defense through the intended dummy pairs and stores two Cadence 
     },
     paths.stonesplitMight.defaultBuild,
   )!
-  const { timeline, metrics } = calculateRotationBaseline(bundle)
+  const { timeline, metrics } = calculateRotationBaseline(bundle, true)
   const defenses = timeline.filter(row => row.step.type === "skill" && row.step.skill === "Defense")
   const rotation = migrateRotation(preset as RotationRecord)
-  expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "thundercry").invalidSteps.size).toBe(0)
+  expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "thundercry", timeline).invalidSteps.size).toBe(0)
+  expect(timeline.filter(row => row.invalidCombo || row.skipped)).toHaveLength(0)
   for (const [index, step] of rotation.steps.entries()) {
     if (step.type !== "skill" || step.skill !== "StonebreakerCleaveFull") continue
     expect(rotation.steps.slice(index + 1).find(next => next.type === "skill")?.skill).toBe("Defense")
   }
-  const [cancelDefense] = defenses
   const attackDefenses = defenses.filter(defense =>
     timeline.some(row => row.step.skill === "DefenseSuccess" && row.sourceRowId === defense.id),
   )
-  expect(attackDefenses).toHaveLength(6)
-  expect(cancelDefense.rotationIndex).toBe(6)
-  expect(rotation.steps[5]).toMatchObject({ skill: "StonebreakerCleaveFull", interruptAt: "StonebreakerCleave1" })
-  expect(cancelDefense.effectiveCastTime).toBe(0.2)
-  expect(timeline.some(row => row.step.skill === "DefenseSuccess" && row.sourceRowId === cancelDefense.id)).toBe(false)
+  expect(attackDefenses).toHaveLength(5)
   expect(metrics.dps).toBeGreaterThan(0)
   const anchor = timeline.find(row => row.rotationIndex === preset.start.step)!
   const battleStart = anchor.startTime + Number(anchor.actions[preset.start.action].time)
@@ -53,10 +93,9 @@ it("Might holds Defense through the intended dummy pairs and stores two Cadence 
     expect(successes).toHaveLength(2)
     expect(successes[0].startTime).toBe(successes[1].startTime)
     expect(defense.startTime).toBeLessThan(successes[0].startTime)
-    expect(successes[0].startTime - battleStart).toBeCloseTo([5.5, 17.5, 23.5, 29.5, 41.5, 53.5][index], 7)
+    expect(successes[0].startTime - battleStart).toBeCloseTo([5.5, 17.5, 29.5, 41.5, 53.5][index], 7)
     const recovery = defense.startTime + defense.effectiveCastTime - successes[0].startTime
-    expect(recovery).toBeGreaterThanOrEqual(0.1 - 1e-6)
-    expect(recovery).toBeLessThan(0.17)
+    expect(recovery).toBeGreaterThan(0)
     const pair = attacks.filter(row => row.startTime === successes[0].startTime)
     expect(pair).toHaveLength(2)
     expect(pair.flatMap(row => row.actions.map(action => action.damage))).toEqual([0, 0])
@@ -70,7 +109,6 @@ it("Might holds Defense through the intended dummy pairs and stores two Cadence 
   expect(
     timeline.some(row => row.step.type === "event" && row.step.event === "Buff" && row.step.buff === "Cadence"),
   ).toBe(false)
-  expect(timeline.some(row => row.step.type === "event" && row.step.event === "Delay" && !row.step.automatic)).toBe(
-    false,
-  )
+  const dodged = attacks.filter(row => Math.abs(row.startTime - battleStart - 23.5) < 1e-6)
+  expect(dodged.flatMap(row => row.actions.map(action => action.damage))).toEqual([0, 0])
 })

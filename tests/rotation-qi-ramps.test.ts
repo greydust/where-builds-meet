@@ -153,6 +153,7 @@ describe("preset Qi ramp coverage", () => {
     switch (pathId) {
       case "bellstrikeSplendor":
       case "bellstrikeUmbra":
+      case "stonesplitMight":
         return [0.9999, 0.5999, 0.3999, 0.2999, 0]
       case "silkbindJade":
         return [0.5999, 0.3999, 0.2999, 0]

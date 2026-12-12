@@ -1321,7 +1321,6 @@ for four seconds (user-confirmed). Umbra records the first indirect hit during t
 For presets based on proportional timing, the next ramp starts after both the Exhausted
 duration and that immunity window. Presets preserve each ramp's depletion gaps
 by shifting its thresholds four seconds later per preceding Exhausted window.
-Might retains its original hit-attached Qi timings by user instruction.
 Shifted hit attachments become battle-relative timestamps; thresholds at or
 beyond Battle End are omitted. A rotation may stop its last ramp early, but every
 authored event must fall inside the fight. Move events use nonnegative whole-meter
@@ -3198,14 +3197,19 @@ omitted; the fixed Battle End event still closes the measurement at 60 seconds.
 
 Defense holds for at least 0.2s. Its priority remains 1. Stonebreaker Cleave
 admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
-1.090909091s Normal recovery boundary. Might inserts 0.2s Defense after the
-saved Quake cancels and reuses the longer holds already in the sequence. Those
-holds are retimed for the six dummy attack pairs. The opening VC and the VC
-before the 29.5s pair cancel on the first hit.
+1.090909091s Normal recovery boundary. Might's 40 ms Sword Trial Dummy preset
+holds Defense through the attack pairs at 5.5, 17.5, 29.5, 41.5 and 53.5s
+and uses Perfect Dodge for the 23.5s pair. Avalanche leads directly into
+Stonebreaker Cleave without an intervening Deflect. Mountain Shaker enables
+the additional Cleaves during Exhausted. The last Avalanche leads to Yaksha Rush.
 
-Might attaches the second Qi break to Stonebreaker Cleave's first contact.
-Mountain Shaker then enables the two Cleaves after Defense. The second
-break follows the first contact and precedes the Quake.
+Calibrate with BT19 Might Fully Relayed Max, Simmering Fish Slices,
+Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
+39.99%, 29.99% and 0% in each cycle. Attach direct hits and the triggered
+Quake using `after`. Place periodic damage crossings 1 ms after the tick,
+including Combustion during recovery immunity. The first break must follow
+Quake at 20.659958s before the Cleave ends for Mountain Shaker to activate.
+The second follows Avalanche's second hit at 54.737917s.
 
 ### Golden Body precombat shield
 
