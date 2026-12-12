@@ -5,8 +5,8 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it("aligns Splendor Qi thresholds with the third wave before the second full Spear Q", async () => {
-  const { pathId, rotation, fixture } = (await loadDpsSnapshotFixtures()).find(
+it("resolves both fixed Splendor Qi breaks after their triggering hits", async () => {
+  const { pathId, rotation, fixture } = (await loadDpsSnapshotFixtures("19")).find(
     entry => entry.pathId === "bellstrikeSplendor",
   )!
   const bundle = buildPresetRotationBundle(
@@ -14,30 +14,22 @@ it("aligns Splendor Qi thresholds with the third wave before the second full Spe
     fixture.build,
   )!
   const { timeline } = calculateRotationBaseline(bundle)
-  const battleStart = timeline[0].battleStartTime!
-  const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-  const secondQ = casts.filter(row => row.step.type === "skill" && row.step.skill === "QiankunsLock")[1]
-  const sword = casts[casts.indexOf(secondQ) - 1]
-  expect(sword.step).toMatchObject({ skill: "VagrantSword2" })
-  const hits = sword.actions.filter(action => action.type === "damage")
-  expect(hits).toHaveLength(3)
-  const breakTime = sword.startTime + Number(hits[2].time) - battleStart
-  const qiRows = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-  const firstBreak = qiRows.find(
-    row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
-  )
-  expect(firstBreak!.startTime - battleStart).toBeCloseTo(breakTime, 8)
-  const recoveryTime = secondQ.debuffs.get("Exhausted")!.expiresAt! - battleStart
-  expect(recoveryTime - breakTime).toBeCloseTo(10, 8)
-  for (const [ratio, fraction] of [
-    [0.5999, 0.4],
-    [0.3999, 0.6],
-  ]) {
-    const thresholds = qiRows.filter(
-      row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === ratio,
+  const swords = timeline.filter(row => row.step.skill === "VagrantSword2")
+  const waves = swords.flatMap(row => {
+    return row.actions.flatMap((action, index) =>
+      action.type === "damage" && row.actionStates[index]?.combatOrder !== undefined
+        ? [{ time: row.startTime + Number(action.time), exhausted: row.actionStates[index].debuffs.has("Exhausted") }]
+        : [],
     )
-    expect(thresholds).toHaveLength(2)
-    expect(thresholds[0].startTime - battleStart).toBeCloseTo(breakTime * fraction, 8)
-    expect(thresholds[1].startTime - battleStart).toBeCloseTo(recoveryTime + 4 + breakTime * fraction, 8)
+  })
+  const qi = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
+  const crossings = [11, 15, 25, 57, 61, 70]
+  expect(qi).toHaveLength(crossings.length)
+  for (const [index, wave] of crossings.entries()) {
+    expect(qi[index].startTime - waves[wave - 1].time).toBeCloseTo(0.001, 8)
+  }
+  for (const wave of [25, 70]) {
+    expect(waves[wave - 1].exhausted).toBe(false)
+    expect(waves[wave].exhausted).toBe(true)
   }
 })

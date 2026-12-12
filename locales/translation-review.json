@@ -1,4 +1,13 @@
 {
+  "splendor84Waves": {
+    "date": "2026-12-12",
+    "key": "data.rotation.bellstrikeSplendor.dummy1Min81Waves.name",
+    "source": "Dummy 1 Min 84 Waves (40 ms, Swallow’s Agility)",
+    "locales": ["zh-Hant", "zh-Hans", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"],
+    "origin": "Adapted the existing Splendor label and the Umbra ping and food qualifier.",
+    "review": "Independent AI review of all 11 localized labels.",
+    "humanReview": false
+  },
   "date": "2026-11-11",
   "sourceSnapshot": "2026-11-09_05-54-00-540_+0000-FVu9ar",
   "scope": "Only cells missing before the run; existing translations were preserved",

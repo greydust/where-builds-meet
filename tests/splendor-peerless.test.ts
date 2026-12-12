@@ -5,7 +5,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
-it("keeps all 81 Splendor waves within one minute without Peerless Stance on the dummy", async () => {
+it("keeps all 84 Splendor waves within one minute without Peerless Stance on the dummy", async () => {
   const cases = (await loadDpsSnapshotCases()).filter(entry => entry.pathId === "bellstrikeSplendor")
   expect(cases).toHaveLength(4)
   for (const entry of cases) {
@@ -14,6 +14,12 @@ it("keeps all 81 Splendor waves within one minute without Peerless Stance on the
       entry.fixture.build,
     )!
     const result = calculateRotationBaseline(bundle)
+    for (const sword of result.timeline.filter(row => row.step.skill === "VagrantSword2")) {
+      expect(sword.baseResourceConsumption?.Endurance).toBeCloseTo(20, 6)
+    }
+    for (const row of result.timeline.filter(row => row.baseResourceConsumption?.Vitality)) {
+      expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.baseResourceConsumption!.Vitality)
+    }
     const hits = result.timeline.flatMap(row =>
       row.step.skill === "VagrantSword2"
         ? row.actions.flatMap(action => {
@@ -22,9 +28,9 @@ it("keeps all 81 Splendor waves within one minute without Peerless Stance on the
           })
         : [],
     )
-    expect(hits).toHaveLength(81)
-    expect(hits.at(-1)).toBeCloseTo(58.572, 6)
-    expect(result.duration).toBe(60)
+    expect(hits).toHaveLength(84)
+    expect(hits.at(-1)).toBeCloseTo(59.936, 6)
+    expect(result.duration).toBeCloseTo(60, 8)
     for (const row of result.timeline) {
       expect(row.buffs.has("PeerlessStance")).toBe(false)
       for (const state of Object.values(row.actionStates)) expect(state.buffs.has("PeerlessStance")).toBe(false)

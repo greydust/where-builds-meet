@@ -1708,28 +1708,26 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 ### Bellstrike Splendor
 
-Splendor is `available`: it has talent, Inner Way, attunement, and skill data,
-preset builds, and the accepted `dummy-1-min-81-waves` DPS snapshot. Its path
-status is not proof that any timing is verified.
+The Splendor preset `Dummy 1 Min 84 Waves (40 ms, Swallow’s Agility)` keeps
+the ID `dummy-1-min-81-waves` so existing selections continue to work. Select
+Swallow’s Agility in the Endurance food slot. The preset does not change saved
+food choices. The DPS fixtures include this food alongside Simmering Fish Slices.
 
-`Dummy 1 min 81 waves` preserves the user-proposed sequence: 27 tier-2 Vagrant
-Sword casts, with battle start on the first cast's first damage hit (after its
-Endurance-spend action). It starts at 12 m and reasserts 12 m on Flute Full's
-last direct hit. The target is the non-attacking dummy, with preset ping of 15 ms. Qi break is attached after wave 3 of the Vagrant cast immediately before the
-second full Qiankun's Lock (the 11th Vagrant cast). Deflect interrupts the last
-Spear Q before the rotation returns to Vagrant Sword.
-Battle ends at 60 seconds relative to the first-hit battle anchor. No
-additional movement is inferred. The break resolves at 21.338s after battle start.
-Qi 60% and 40% thresholds retain proportional timing at 8.5352s and 12.8028s.
-After Exhausted ends at 31.338s, Qi damage immunity lasts until 35.338s.
-The same depletion rate places the next 60% and 40% thresholds at 43.8732s
-and 48.1408s. No second break is authored.
-With automatic Peerless Stance grants removed from boss-classified practice
-targets, the production calculation still verifies all 81 waves. The final
-wave lands at 58.572s at the preset's 15 ms ping, leaving 1.428s before the
-cutoff. All 27 casts use the
-three-wave route, which requires Sword Morph and either Shield, the T1
-out-of-combat exception, or the T4 follow-up window.
+Start 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
+wait 2.3 seconds, then cancel Flute of the Tides with Deflect. The first
+Vagrant Sword hit starts the 60-second clock. Six Spear Q casts including the
+opener fund 28 tier-2 Vagrant Sword casts. The last wave lands at 59.936s.
+
+Qi follows two fixed cycles for all builds. Each event is 1 ms after the
+corresponding threshold hit in the BT19 Fully Relayed automatic Qi run.
+Fixed events at the same timestamp precede damage, so the offset keeps the
+breaking hit outside Exhausted. Simultaneous follow-up hits also resolve before
+the fixed event.
+
+| Cycle  |  59.99% |  39.99% |      0% |
+| ------ | ------: | ------: | ------: |
+| First  |  5.850s |  8.928s | 16.207s |
+| Second | 39.374s | 43.853s | 51.343s |
 
 Ghostly Step - Umbra is cast immediately after the fourth Vagrant Sword.
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs

@@ -17,6 +17,7 @@ export const realGearSearchScenarios: Array<{
   pathId: PathId
   preset: string
   rotation: RotationRecord
+  enduranceFood?: string
 }> = [
   {
     name: "Strength: full 60-second rotation",
@@ -25,9 +26,10 @@ export const realGearSearchScenarios: Array<{
     rotation: strengthRotation as RotationRecord,
   },
   {
-    name: "Splendor: Moonlit Expanse and 81 Waves",
+    name: "Splendor: Moonlit Expanse and 84 Waves",
     pathId: "bellstrikeSplendor",
     preset: "splendor-fully-relayed",
+    enduranceFood: "SwallowsAgility",
     rotation: splendorRotation as RotationRecord,
   },
   {
@@ -90,7 +92,12 @@ export function realGearSearchInput(
         pathId: scenario.pathId,
         settings,
         enemy: breakthroughProfile(settings),
-        setupSelections: { food: "SimmeringFishSlices", script: "None", divinecraft: "Fire" },
+        setupSelections: {
+          food: "SimmeringFishSlices",
+          enduranceFood: scenario.enduranceFood,
+          script: "None",
+          divinecraft: "Fire",
+        },
         globalDebuffs: { ...defaultGlobalDebuffs },
         skillOverrides: {},
         previewId: null,
