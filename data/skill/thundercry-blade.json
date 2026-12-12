@@ -54,7 +54,8 @@
     ],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Charged", "MoBlade", "ThundercryBlade", "Avalanche"],
     "martialArt": "thundercry",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 0.2
   },
   "StonebreakerCleaveFull": {
     "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
@@ -99,7 +100,8 @@
       "StonebreakerCleave"
     ],
     "martialArt": "thundercry",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 0.5
   },
   "StonebreakerQuake": {
     "name": "Stonebreaker Quake",
@@ -198,6 +200,7 @@
     "modifier": [],
     "tags": ["MartialArts", "MartialArt", "MoBlade", "ThundercryBlade", "Shield"],
     "martialArt": "thundercry",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 12
   }
 }

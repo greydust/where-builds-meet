@@ -7,14 +7,15 @@
     "action": [{ "type": "apply", "target": "self", "value": "RodentRampageEnhancement", "stack": 2, "time": 1.5 }],
     "martialArt": "mortalRopeDart",
     "weapon": "RopeDart",
-    "tags": ["MartialArts", "MortalRopeDart", "RopeDart", "Charged"]
+    "tags": ["MartialArts", "MortalRopeDart", "RopeDart", "Charged"],
+    "cooldown": 1
   },
   "RodentRampage": {
     "interruptPriority": { "sourceSkillId": 20701001, "priority": 2 },
     "name": "Rodent Rampage",
     "shortName": "RD Special",
     "castTime": 0.541,
-    "cooldown": 0,
+    "cooldown": 0.5,
     "action": [
       {
         "type": "apply",

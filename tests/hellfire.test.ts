@@ -153,6 +153,8 @@ describe("Hellfire", () => {
       80,
       [0.849, 0.851, 0.983, 1.115],
     )
+    // Make an early reactivation possible while the first drain is still running.
+    data.skills.Refill.action?.push({ type: "clearCD", value: "Flamelash", time: 0 })
     const states = Object.values(observer(buildRotationTimeline(data)).actionStates)
     ;[73.25, 80, 79, 77.95].forEach((value, index) => expect(states[index].resources.Hellfire).toBeCloseTo(value))
     // Refill alone must keep the seventh tick's accumulated cost (1.3), not restart at 1.

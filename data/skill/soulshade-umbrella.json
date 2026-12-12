@@ -91,7 +91,8 @@
     "modifier": [],
     "tags": ["Heal", "MartialArts", "MartialArt", "Umbrella", "SoulshadeUmbrella", "FloatingGrace"],
     "martialArt": "soulshadeUmbrella",
-    "weapon": "Umbrella"
+    "weapon": "Umbrella",
+    "cooldown": 30
   },
   "MendingLoomHealing": {
     "name": "Mending Loom",

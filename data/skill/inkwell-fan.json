@@ -70,7 +70,8 @@
       "JadebreakProjectile"
     ],
     "martialArt": "inkwellFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 0.1
   },
   "StarReacherGrant": {
     "name": "Star Reacher",
@@ -149,7 +150,7 @@
     "name": "Moon Shatter Spring",
     "shortName": "Fan Heavy Pursuit",
     "castTime": 0,
-    "cooldown": 6,
+    "cooldown": 0,
     "action": [],
     "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "Heavy", "Pursuit", "MoonShatterSpring"],
     "martialArt": "inkwellFan",

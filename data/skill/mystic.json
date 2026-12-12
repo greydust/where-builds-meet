@@ -577,7 +577,7 @@
     "shortName": "Smolder",
     "castTime": 2.5,
     "cooldown": 12,
-    "cooldownGroup": "DragonBreathSmolder",
+    "cooldownGroup": "DragonBreath",
     "action": [
       { "type": "consumeResource", "value": "Vitality", "amount": 20, "time": 0 },
       {
@@ -867,7 +867,8 @@
     ],
     "modifier": [],
     "tags": ["Mystic", "GhostlySteps"],
-    "ignorePing": true
+    "ignorePing": true,
+    "cooldownGroup": "GhostlySteps"
   },
   "DragonHeadTide": {
     "showOnlyAuthoredInterrupts": true,
@@ -933,7 +934,7 @@
       },
       "fallback": 0.475
     },
-    "cooldown": 30,
+    "cooldown": 20,
     "action": [
       {
         "type": "damage",
@@ -1461,7 +1462,8 @@
     ],
     "modifier": [],
     "tags": ["Mystic", "SingleTargetMystic", "WorldToSword"],
-    "ignorePing": true
+    "ignorePing": true,
+    "cooldown": 40
   },
   "QiBlade": {
     "name": "Qi Blade",
@@ -1665,6 +1667,7 @@
         "completesCast": true,
         "route": { "legacySkillId": "DrunkenPoet5HitsCancel" }
       }
-    ]
+    ],
+    "cooldown": 0.1
   }
 }

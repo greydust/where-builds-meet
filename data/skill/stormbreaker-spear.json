@@ -31,7 +31,8 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Special", "Spear", "StormbreakerSpear", "ThunderShock"],
     "martialArt": "stormbreaker",
-    "weapon": "Spear"
+    "weapon": "Spear",
+    "cooldown": 0.2
   },
   "StormRoar": {
     "interruptAtActionTimes": true,
@@ -46,6 +47,7 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Spear", "StormbreakerSpear", "StormRoar"],
     "martialArt": "stormbreaker",
-    "weapon": "Spear"
+    "weapon": "Spear",
+    "cooldown": 20
   }
 }

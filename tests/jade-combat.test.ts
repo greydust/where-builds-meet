@@ -720,8 +720,8 @@ describe("Jade combat", () => {
       ),
     ).toHaveLength(hits as number)
     expect(pursuits[0].effectiveCastTime).toBeCloseTo(duration as number, 9)
-    expect(pursuits[1].startTime - pursuits[0].startTime).toBeCloseTo(6, 9)
     const charged = rows.filter(row => row.step.skill === "ForsakenFame")[1]
+    expect(pursuits[1].startTime).toBeCloseTo(charged.startTime + charged.effectiveCastTime, 9)
     expect(charged.buffs.get("StartlingSpring")?.stack).toBe(hits)
     expect(charged.startTime).toBeCloseTo(pursuits[0].startTime + (duration as number), 9)
   })

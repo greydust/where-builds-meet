@@ -7,7 +7,8 @@
     "action": [{ "type": "apply", "target": "self", "value": "Flamelash", "time": 0 }],
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
-    "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Special"]
+    "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Special"],
+    "cooldown": 5
   },
   "AddledMind": {
     "interruptAtActionTimes": true,
@@ -134,7 +135,8 @@
         "completesCast": true,
         "route": { "legacySkillId": "InfernalLight1Combo", "actions": [2, 3], "fields": { "castTime": 0.23 } }
       }
-    ]
+    ],
+    "cooldown": 0.3
   },
   "InfernalLight2": {
     "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
@@ -402,7 +404,8 @@
           "actions": [0, 2, 4, 5]
         }
       }
-    ]
+    ],
+    "cooldown": 0.5
   },
   "InfernalFlamelashLight2": {
     "interruptAtActionTimes": true,

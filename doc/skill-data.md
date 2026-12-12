@@ -3016,6 +3016,53 @@ Momentum, three Affinity, one Max Void Attack, and no All Mystic additional
 rolls. Comparison uses breakthrough 18, Clay Oven Flatbread, Fire, no script,
 default global buffs, and the preset ping; other affixes and setup stay fixed.
 
+### Global cast cooldown audit (2026-12-12)
+
+The verified Global export `2026-12-12_01-19-36-731_+0000-3d6FGJ`
+(manifest `78177b4d619b847ef725bd4ad691979312bcb785237787e486f3b55c3a55a55f`)
+covers normal, Mystic, mechanism and Inner Way skills. Compare
+`cooldowns[].seconds` and `charges[].count` for the normal variant, including
+layer 1 for Bolt. Of 304 definitions in 27 skill files, 158 have an interrupt
+source (129 distinct IDs), and 148 of those definitions have an exported
+cooldown row. This includes zeroes and repeated timing sources. The other
+definitions include components, generated damage and proc helpers. Do not
+assign an opener's cooldown to every damage event.
+
+Timing and miss routes inherit their source's cooldown group, defaulting to
+the source ID. This also applies to saved legacy IDs. Keep explicit groups
+for distinct definitions that spend the same use. For example, both Ghostly
+Steps forms use 2300065 (60s). Dragon's Breath 2300032 starts a 6s window
+or 12s with the Smolder enlightenment, as specified by its upgrade. Serene
+Breeze 20000104 uses 20s and World to Sword 2300082 uses 40s. Dragon Head
+Tide's upgrade removes the base skill's miss refund. Summon Lightning is
+mechanism 75120051 (30s).
+
+| Owner                                   | How to reconcile the export                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panacea and Soulshade                   | Morning Drizzle 20301102 (14s), Cloudburst Healing 20301101 (20s), Endless Cloud 20301121 (1s) and Floating Grace 20602101 (30s) have separate clocks. Echoes and its Fan QQ route share 30s with a Mending Loom T1 override.                                                                                 |
+| Inkwell and Vernal                      | Moon Shatter Spring's pursuit 20302105 and timing source 20302103 both export zero. Unfading Flower spends 20601103 on release after the silent resource wait. Spring Sorrow starts at one use and Blossom Barrage raises the cap to two or three. Its five-second reductions carry into sequential recovery. |
+| Bolt and Wind                           | Bolt light attacks 20204001 and 20205001–4 and counter 20205401 use 0.1s. Red Q stores two sequential uses. Addled Mind stores three independent uses and its charge refunds restore one at a time. Flamelash 20502003 uses 5s.                                                                               |
+| Thundercry, Stormbreaker and Unfettered | Predator's Shield 20401101 (12s), Storm Roar 20103101 (20s), Burn and Bury 20702002 (12s). Piercing Dart charge and cast share 20702101 (1s). Dart hits can reduce Soul Sweep by 0.5s at most once per 0.5s.                                                                                                  |
+| Other shared uses                       | Emerald Barrier stores two sequential uses including misses. Reveldrift stores two uses. Peakfall and Castlink selectors spend their selected base or Jadeflush clock (10s and 2s). Harmony Song resets all three Ripple branches through the Jadebreaker group.                                              |
+
+The charge count alone does not specify the recharge algorithm or grant
+conditions. Retain existing recovery and reset rules unless the corresponding
+talent, buff or action establishes a change. The following mappings require
+separate review.
+
+- General's Bane 20801101 exports one use at 12s, and 20801102–4 each
+  export one at 2s. The simulator has a tested two-use 12s window for the
+  two slide animations and separate two-use windows for Slash and Stab.
+  The animation alone does not establish which slide slot was consumed.
+- Phalanxbane Q represents the combined 15s Soul Burning opener 20402101
+  and Total Annihilation. Its priority source 20402103 is a 0.2s follow-up.
+- Blade of Heaven's Wrath, Fourfold Inquiry and Emerald Dewtouch reuse
+  one priority source across combo stages. Only the opener starts the
+  exported timer. Separate continuation cooldowns are unverified.
+- No direct normal cooldown rows were found for Deflect 23727001,
+  Virtuous Enthroned 20901007–9, Infernal lights 20501002–4 or Second
+  Track Slash timing sources 20202006 and 20202111.
+
 ### Kite skill cooldowns and DH finisher
 
 December 11 Global Normal supplies level-100 Celestial Mandate row

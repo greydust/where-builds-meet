@@ -69,7 +69,8 @@
     "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
     "tags": ["MartialArts", "DirectDamage", "RopeDart", "UnfetteredRopeDart", "Special", "BurnAndBury"],
     "martialArt": "unfettered",
-    "weapon": "RopeDart"
+    "weapon": "RopeDart",
+    "cooldown": 12
   },
   "PiercingDart": {
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
@@ -415,7 +416,8 @@
     "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "Heavy", "Charged", "PiercingDart"],
     "martialArt": "unfettered",
     "weapon": "RopeDart",
-    "skillBreakdownCategory": "Piercing Dart"
+    "skillBreakdownCategory": "Piercing Dart",
+    "cooldown": 1
   },
   "SoulbreakDamage": {
     "name": "Soulbreak",
@@ -442,7 +444,9 @@
     "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "Heavy", "Charged"],
     "martialArt": "unfettered",
     "weapon": "RopeDart",
-    "skillBreakdownCategory": "Piercing Dart"
+    "skillBreakdownCategory": "Piercing Dart",
+    "cooldown": 1,
+    "cooldownGroup": "PiercingDart"
   },
   "SoulbreakGrant": {
     "name": "Soulbreak Application",

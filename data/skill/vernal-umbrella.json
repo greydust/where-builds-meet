@@ -50,7 +50,8 @@
     "modifier": [],
     "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Heavy"],
     "martialArt": "vernalUmbrella",
-    "weapon": "Umbrella"
+    "weapon": "Umbrella",
+    "cooldown": 0.1
   },
   "UnfadingFlower": {
     "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
@@ -212,7 +213,8 @@
     "martialArt": "vernalUmbrella",
     "weapon": "Umbrella",
     "ignorePing": true,
-    "skillBreakdownCategory": "Unfading Flower Heavy Attack"
+    "skillBreakdownCategory": "Unfading Flower Heavy Attack",
+    "cooldown": 0.5
   },
   "JadeComboExtension": {
     "name": "Combo Extension",
@@ -403,7 +405,8 @@
     "martialArt": "vernalUmbrella",
     "weapon": "Umbrella",
     "skillBreakdownCategory": "Colorful Phoenix",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
+    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" },
+    "cooldown": 0.2
   },
   "SpringAway": {
     "interruptPriority": { "sourceSkillId": 20601112, "priority": 2 },

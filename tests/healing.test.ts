@@ -389,6 +389,8 @@ describe("healing", () => {
       .filter(row => row.kind === "periodic")
       .flatMap(row => row.actions.map(action => action.hitModifier))
     expect(tickOutcomes).toEqual(Array(6).fill("critical"))
+    // Overlap applications to exercise tick refresh and recipient replacement before the normal 14s recast.
+    const overlappingDrizzle = { ...panaceaFanSkills.MorningDrizzle, cooldown: 0 }
     const refreshedMorningDrizzleTimeline = buildRotationTimeline({
       rotation: {
         name: "Morning Drizzle refresh probe",
@@ -398,7 +400,7 @@ describe("healing", () => {
           castStep("Wait"),
         ],
       },
-      skills: { MorningDrizzle: panaceaFanSkills.MorningDrizzle, Wait: { name: "Wait", castTime: 6, action: [] } },
+      skills: { MorningDrizzle: overlappingDrizzle, Wait: { name: "Wait", castTime: 6, action: [] } },
       eventDefinitions: {},
       dots: {},
       effectDefinitions: { MorningDrizzle: delugeBuffs.MorningDrizzle },
@@ -453,10 +455,7 @@ describe("healing", () => {
         groupSize: 5,
         steps: [...Array.from({ length: 6 }, () => castStep("MorningDrizzle")), castStep("Observe")],
       },
-      skills: {
-        MorningDrizzle: panaceaFanSkills.MorningDrizzle,
-        Observe: { name: "Observe", castTime: 0, action: [] },
-      },
+      skills: { MorningDrizzle: overlappingDrizzle, Observe: { name: "Observe", castTime: 0, action: [] } },
       eventDefinitions: {},
       dots: {},
       effectDefinitions: { MorningDrizzle: delugeBuffs.MorningDrizzle },

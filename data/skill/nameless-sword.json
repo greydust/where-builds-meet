@@ -274,6 +274,7 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Special", "Sword", "NamelessSword", "ShadowStep", "SwordEnergy"],
     "martialArt": "namelessSword",
-    "weapon": "Sword"
+    "weapon": "Sword",
+    "cooldown": 1
   }
 }

@@ -12,7 +12,8 @@
     "modifier": [],
     "tags": ["Heal", "MartialArts", "Special", "Fan", "PanaceaFan", "MorningDrizzle"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 14
   },
   "CloudburstHealing": {
     "interruptPriority": { "sourceSkillId": 20301101, "priority": 2 },
@@ -101,7 +102,8 @@
     "modifier": [],
     "tags": ["Heal", "HOT", "MartialArts", "MartialArt", "Fan", "PanaceaFan", "CloudburstHealing"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 20
   },
   "EndlessCloud": {
     "interruptPriority": { "sourceSkillId": 20301121, "priority": 2 },
@@ -152,7 +154,8 @@
     "modifier": [],
     "tags": ["Heal", "MartialArts", "MartialArt", "Fan", "PanaceaFan", "EndlessCloud"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 1
   },
   "FourfoldInquiry1": {
     "interruptPriority": { "sourceSkillId": 20301051, "priority": 1 },
@@ -172,7 +175,8 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Fan", "PanaceaFan", "FourfoldInquiry"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 0.2
   },
   "FourfoldInquiry2": {
     "interruptPriority": { "sourceSkillId": 20301051, "priority": 1 },
@@ -255,7 +259,8 @@
     "modifier": [],
     "tags": ["Heal", "MartialArts", "Heavy", "Fan", "PanaceaFan", "EmeraldDewtouch"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 0.2
   },
   "EmeraldDewtouch2": {
     "interruptPriority": { "sourceSkillId": 20301055, "priority": 2 },
@@ -317,6 +322,7 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Fan", "PanaceaFan", "JumpHeavy"],
     "martialArt": "panaceaFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "cooldown": 0.2
   }
 }

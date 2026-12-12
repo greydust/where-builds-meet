@@ -583,7 +583,8 @@
       "TriggerAnxiSolder"
     ],
     "martialArt": "phalanxbane",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 0.1
   },
   "PhalanxbaneHeavyCharged2": {
     "interruptPriority": {
@@ -628,7 +629,9 @@
       "TriggerAnxiSolder"
     ],
     "martialArt": "phalanxbane",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 0.1,
+    "cooldownGroup": "PhalanxbaneHeavyCharged1"
   },
   "PhalanxbaneHeavyCharged3": {
     "interruptPriority": {
@@ -673,7 +676,9 @@
       "TriggerAnxiSolder"
     ],
     "martialArt": "phalanxbane",
-    "weapon": "MoBlade"
+    "weapon": "MoBlade",
+    "cooldown": 0.1,
+    "cooldownGroup": "PhalanxbaneHeavyCharged1"
   },
   "PhalanxbaneSpecial": {
     "interruptPriority": { "sourceSkillId": 20402102, "priority": 2 },

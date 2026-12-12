@@ -20,7 +20,18 @@ describe("explicit Ghostly Step attribution", () => {
           skill => ({ type: "skill", skill }),
         ),
       },
-      skills: { ...mystic, ...general, Observe: { castTime: 1, action: [{ type: "damage", time: 0 }] } },
+      skills: {
+        ...mystic,
+        ...general,
+        // Reset the shared cooldown so the counterpart can replace a still-active buff.
+        Observe: {
+          castTime: 1,
+          action: [
+            { type: "damage", time: 0 },
+            { type: "clearCD", value: first, time: 0.5 },
+          ],
+        },
+      },
       effectDefinitions: effects,
       eventDefinitions: {},
       dots: {},

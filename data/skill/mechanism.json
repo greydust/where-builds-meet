@@ -7,6 +7,7 @@
       { "type": "apply", "target": "self", "value": "ThunderSummoning", "stack": 1, "reapply": true, "time": 0.403 }
     ],
     "modifier": [],
-    "tags": ["Mechanism"]
+    "tags": ["Mechanism"],
+    "cooldown": 30
   }
 }

@@ -311,7 +311,13 @@ export function skillCastDefinitions(skills: Record<string, SkillRecord>) {
   const casts = legacySkillCasts(skills)
   if (!casts.size) return skills
   const resolved = { ...skills }
-  for (const [id, cast] of casts) resolved[id] ??= skillCastRouteDefinition(cast)
+  for (const [id, cast] of casts) {
+    if (resolved[id]) continue
+    const definition = skillCastRouteDefinition(cast)
+    // A timing or miss route spends the same charge as the original cast.
+    if (definition.cooldown !== undefined) definition.cooldownGroup ??= cast.sourceId
+    resolved[id] = definition
+  }
   return resolved
 }
 

@@ -42,7 +42,8 @@
       }
     ],
     "martialArt": "jueyuXuanfengSpear",
-    "shortName": "Red Charged"
+    "shortName": "Red Charged",
+    "cooldown": 0.1
   },
   "BoltRedQ": {
     "interruptPriority": { "sourceSkillId": 20204101, "priority": 2 },
@@ -146,7 +147,8 @@
       { "type": "damage", "phyCoef": 0.3828, "phyBonus": 107, "attrCoef": 0.3828, "attrBonus": 58, "time": 0.367121333 }
     ],
     "martialArt": "jueyuXuanfengSpear",
-    "shortName": "Red Light 1"
+    "shortName": "Red Light 1",
+    "cooldown": 0.1
   },
   "BoltRedHeavy1": {
     "interruptPriority": { "sourceSkillId": 20204005, "priority": 1 },
@@ -167,7 +169,8 @@
       }
     ],
     "martialArt": "jueyuXuanfengSpear",
-    "shortName": "Red Heavy 1"
+    "shortName": "Red Heavy 1",
+    "cooldown": 0.1
   },
   "BoltRedVC": {
     "interruptPriority": { "sourceSkillId": 20204201, "priority": 1, "windows": [{ "from": 0, "priority": 2 }] },
@@ -202,7 +205,8 @@
         "fallback": "BoltRedVCBase"
       }
     ],
-    "shortName": "Red VC"
+    "shortName": "Red VC",
+    "cooldown": 0.1
   },
   "BoltRedVCBase": {
     "name": "Rainhush Verdict",
@@ -361,6 +365,7 @@
     ],
     "ignorePing": true,
     "modifier": [{ "effect": { "targetCorrectionBonus": 0.5 } }],
-    "shortName": "Red VC"
+    "shortName": "Red VC",
+    "cooldown": 0.1
   }
 }
