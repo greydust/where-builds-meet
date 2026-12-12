@@ -7,7 +7,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it("respects Exhausted and the four-second immunity to direct Qi damage", async () => {
+it("allows only DOT-triggered preset Qi loss during the four seconds after Exhausted", async () => {
   for (const { id, pathId, rotation, fixture } of await loadDpsSnapshotFixtures()) {
     const bundle = buildPresetRotationBundle(
       { pathId, ...fixture, rotation, skillOverrides: {}, previewId: null },
@@ -21,14 +21,22 @@ it("respects Exhausted and the four-second immunity to direct Qi damage", async 
       const time = row.startTime - battleStart
       assert(time < duration, id + ": Qi event must precede Battle End")
       if (time + 1e-8 < immuneUntil) {
-        // Indirect damage can take the target below full Qi during direct-hit immunity.
-        assert(time >= immuneUntil - 4 && row.step.targetQiRatio === 0.9999, id + ": unexpected Qi depletion")
-        assert(
-          timeline.some(
-            tick => tick.kind === "dot" && row.startTime >= tick.startTime && row.startTime - tick.startTime < 0.0012,
-          ),
-          id + ": expected a DOT tick at the first Qi loss",
+        assert(time + 1e-8 >= immuneUntil - 4, id + ": Qi depletion during Exhausted")
+        const dotHit = timeline.some(source =>
+          source.actions.some((action, index) => {
+            const tags = source.actionSkillTags?.[index] ?? source.skill?.tags
+            return (
+              action.type === "damage" &&
+              (source.kind === "dot" || tags?.includes("DOT")) &&
+              source.actionStates[index]?.combatOrder !== undefined &&
+              (pathId === "bellstrikeUmbra"
+                ? row.startTime > source.startTime + Number(action.time) &&
+                  row.startTime - source.startTime - Number(action.time) < 0.0012
+                : Math.abs(row.startTime - source.startTime - Number(action.time) - 0.001) < 1e-8)
+            )
+          }),
         )
+        assert(dotHit && row.step.targetQiRatio === 0.9999, id + ": recovery Qi loss requires a triggering DOT hit")
       }
       if (row.step.targetQiRatio === 0) {
         const nextState = timeline

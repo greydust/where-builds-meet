@@ -145,6 +145,7 @@ describe("preset Qi event attachments", () => {
 describe("preset Qi ramp coverage", () => {
   function qiRamp(pathId: PathId) {
     switch (pathId) {
+      case "bellstrikeSplendor":
       case "bellstrikeUmbra":
         return [0.9999, 0.5999, 0.3999, 0.2999, 0]
       case "silkbindJade":
