@@ -59,6 +59,7 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
     .mockResolvedValueOnce(
       Response.json({
         uid,
+        playerName: "River Moon",
         region: "EU",
         gear: [],
         combatPlan: { mainMartialArt: 20501, secondaryMartialArt: 20701, innerWaySlots: [1, 81, 4, 0] },
@@ -116,7 +117,7 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
     })
     await act(async () => review.querySelector<HTMLButtonElement>(".dialog-actions button:last-child")!.click())
     const state = useGearStore.getState()
-    const importedName = source === "uid" ? `UID ${uid} Import` : "Mixed Review Import"
+    const importedName = source === "uid" ? "River Moon Import" : "Mixed Review Import"
     const imported = state.buildState.entries.find(entry => entry.name === importedName)!
     expect(imported).toBeDefined()
     expect(useLoadoutStore.getState().pathId).toBe("mixed")

@@ -57,6 +57,7 @@ it.each(["EU", "HMT", "NA_WEST", "GLOBAL"])(
     expect(merged.importedGearCount).toBe(3)
     const { entries, gearItems } = merged.state
     const [build] = entries
+    expect(build.name).toBe(`UID ${uid} Import`)
     expect(build.martialArts).toEqual(["infernalTwinblades", "mortalRopeDart"])
     const itemInSlot = (slot: "leftWeapon" | "rightWeapon" | "helmet") =>
       gearItems.find(item => item.id === build.equipped?.[slot])
