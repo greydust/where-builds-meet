@@ -288,7 +288,12 @@ export function parseUidGearLoadout(loadout: UidLoadout, weapons: [WeaponId, Wea
     Array.isArray(innerWaySlots) ? innerWaySlots[index] : indexedInnerWays?.[String(index + 1)],
   )
   return parseGearRole(
-    { roleName: `UID ${loadout.uid}`, kongfuMain: mainMartialArt, kongfuSub: secondaryMartialArt, passiveSlots },
+    {
+      roleName: loadout.playerName?.trim() || `UID ${loadout.uid}`,
+      kongfuMain: mainMartialArt,
+      kongfuSub: secondaryMartialArt,
+      passiveSlots,
+    },
     detailed,
     weapons,
     "uid",
