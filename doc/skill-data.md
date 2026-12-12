@@ -1761,14 +1761,25 @@ Swallow’s Agility in the Endurance food slot, Simmering Fish Slices, Fire-Pois
 Divinecraft and Voidrot Script to match the DPS fixtures. The preset preserves
 the player’s saved setup.
 
-Start 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
-wait 2.3 seconds, then cancel Flute of the Tides with Deflect. The first
-Vagrant Sword hit starts the 60-second clock. Six Spear Q casts including the
-opener fund 28 tier-2 Vagrant Sword casts. Ghostly Step reduces Endurance costs. The last wave lands at 59.936s.
+Stay 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
+wait 2.15 seconds, cancel Flute of the Tides with Deflect and wait 0.15 seconds.
+The first Vagrant Sword hit starts the 60-second clock. This timing lets Flute
+buff the third wave of the opener. The last of 84 waves lands at 59.924s.
+
+Count the 28 tier-2 Vagrant Sword casts from the opener. At 12 m, Spear Q
+restores Endurance but misses, while Sword Q hits. Cancel Spear Q with Deflect
+after casts 4, 10 and 27. Use full Spear Q after 16 and 21, with the second
+Flute and its Deflect cancel immediately before the latter. Deflect avoids
+the risk of Defense blocking a queued heavy charge.
+
+Use Ghostly Step after cast 6. Use Daunting Strike after casts 1, 8, 14, 19
+and 25, cancelling its first hit into the next Vagrant Sword. Wait 0.20s
+after cast 19 and 0.055s after cast 25 before pressing Sword Q. Splitting
+the wait gives more Endurance for the 27th release.
 
 All builds use fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two full cycles, then 99.99% again after the second recovery. Each event is 1 ms after the
 corresponding threshold hit in the BT19 Fully Relayed automatic Qi run with
-the setup above. Vagrant Sword breaks the first bar and Flute Ripple breaks the second.
+the setup above. Vagrant Sword breaks both bars.
 Tidesurge and Divinecraft Fire deal periodic Qi damage during recovery immunity, which blocks direct hits. Fixed events at the same timestamp precede damage, so the offset keeps the
 breaking hit outside Exhausted. Simultaneous follow-up hits also resolve before
 the fixed event.
@@ -1776,9 +1787,8 @@ the fixed event.
 | Cycle  |  59.99% |  39.99% |      0% |
 | ------ | ------: | ------: | ------: |
 | First  |  5.850s |  8.928s | 14.278s |
-| Second | 36.636s | 41.603s | 48.269s |
+| Second | 36.636s | 40.103s | 48.693s |
 
-Ghostly Step - Umbra is cast immediately after the fourth Vagrant Sword.
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs
 by 10%. This combines additively with Endless Gale's general 20% reduction:
 the shared general factor is 0.7. Mountain's Might's charge-only 10% reduction
@@ -1786,7 +1796,7 @@ remains in the separate charge category, giving a combined 0.63 charge factor.
 At T6, a full ordinary charge therefore spends 15.12 Endurance with both buffs,
 and Sword Morph's separate release costs 14. Qi Surge's base 1 cost becomes
 0.63. Existing charge-start snapshots and release-time cost evaluation apply.
-The Fully Relayed preset equips Sword Morph, Mountain's Might, Battle Anthem, and Insightful Strike at T6, Jadeware, and Affinity bow/ring. Its fixed core is 12 max Physical, 8 Momentum, 2 All Martial Arts, 1 Art of Sword, and 2 vs Boss rolls. Comparing all legal Power/Affinity fills and offensive armor bases gives 6 Affinity and 9 Power rolls; optimization rebuilds the live timeline for each candidate.
+The Fully Relayed preset equips Sword Morph, Mountain's Might, Battle Anthem, and Moonlit Expanse at T6, Jadeware, and Affinity bow/ring. Its fixed core is 12 max Physical, 8 Momentum, 2 All Martial Arts, 1 Art of Sword, and 2 vs Boss rolls. Comparing all legal Power/Affinity fills and offensive armor bases gives 6 Affinity and 9 Power rolls; optimization rebuilds the live timeline for each candidate.
 
 Only the skills the Inner Ways reference are authored, at the user's direction:
 

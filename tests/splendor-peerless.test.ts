@@ -29,7 +29,13 @@ it("keeps all 84 Splendor waves within one minute without Peerless Stance on the
         : [],
     )
     expect(hits).toHaveLength(84)
-    expect(hits.at(-1)).toBeCloseTo(59.936, 6)
+    expect(hits.at(-1)).toBeCloseTo(59.924, 6)
+    const damageHits = (skill: string) =>
+      result.timeline.flatMap(row =>
+        row.step.skill === skill ? row.actions.filter(action => action.type === "damage") : [],
+      )
+    expect(damageHits("QiankunsLock")).toHaveLength(0)
+    expect(damageHits("DauntingStrikeCancel")).toHaveLength(5)
     expect(result.duration).toBeCloseTo(60, 8)
     for (const row of result.timeline) {
       expect(row.buffs.has("PeerlessStance")).toBe(false)
