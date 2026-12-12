@@ -269,7 +269,7 @@
     ]
   },
   "Whaledraft": {
-    "interruptPriority": { "sourceSkillId": 20902006, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 209020061, "priority": 1, "windows": [{ "from": 0, "priority": 2 }] },
     "name": "Whaledraft",
     "shortName": "Gauntlet Heavy Drink",
     "attackResponse": { "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" },

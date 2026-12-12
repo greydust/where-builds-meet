@@ -375,7 +375,7 @@ describe("multi-action", () => {
       action.type === "damage" ? [index] : [],
     )
     expect(
-      closeTo(fastBurning?.effectiveCastTime, 0.4 + 0.95 / 1.5 + 1.05),
+      closeTo(fastBurning?.effectiveCastTime, 0.4 + 0.95 / 1.5 + 1),
       "Inner Passion at the end of PreCharge must lock Burning Heart's exact fast sequence timing.",
     ).toBeTruthy()
     expect(
@@ -409,7 +409,7 @@ describe("multi-action", () => {
       action.type === "damage" ? [index] : [],
     )
     expect(
-      closeTo(slowBurning?.effectiveCastTime, 0.4 + 0.95 + 1.05),
+      closeTo(slowBurning?.effectiveCastTime, 0.4 + 0.95 + 1),
       "Burning Heart without Inner Passion or Charge Enhancement must lock the slow sequence.",
     ).toBeTruthy()
     expect(
@@ -429,8 +429,8 @@ describe("multi-action", () => {
     const afterCharged = rowWithId(phalanxbane.timeline, "rotation-1")
     expect(charged && afterCharged, "The Phalanxbane charged and following rows must exist.").toBeTruthy()
     expect(
-      closeTo(charged.effectiveCastTime, 1.4375) && closeTo(afterCharged.startTime, 1.4375),
-      "Burning Heart 1st Stage must preserve its previous total cast time.",
+      closeTo(charged.effectiveCastTime, 1.4) && closeTo(afterCharged.startTime, 1.4),
+      "The next cast starts after the 0.4s precharge and the one-second slam.",
     ).toBeTruthy()
     expect(
       charged.actions

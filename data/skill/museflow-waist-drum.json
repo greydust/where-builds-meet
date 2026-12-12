@@ -136,7 +136,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack"
   },
   "RippleJadebreaker": {
-    "interruptPriority": { "sourceSkillId": 21001106, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "name": "Ripple: Jadebreaker",
     "shortName": "Drum Special (Jadebreaker)",
     "castTime": 5.852,
@@ -230,7 +230,7 @@
     "skillBreakdownCategory": "Ripple: Jadebreaker"
   },
   "RippleDawnsun": {
-    "interruptPriority": { "sourceSkillId": 21001107, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "name": "Ripple: Dawnsun",
     "shortName": "Drum Special (Dawnsun)",
     "castTime": 5.92,
@@ -582,7 +582,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack"
   },
   "RippleFlourishingNotes": {
-    "interruptPriority": { "sourceSkillId": 21001108, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "name": "Ripple: Toneflux",
     "shortName": "Drum Special (Toneflux)",
     "castTime": 0,

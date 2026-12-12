@@ -3,7 +3,7 @@
     "interruptPriority": { "sourceSkillId": 20602103, "priority": 2 },
     "name": "Echoes of a Thousand Plants",
     "shortName": "Umbrella Special",
-    "castTime": 1.2,
+    "castTime": 1.093,
     "cooldown": 30,
     "cooldownGroup": "EchoesOfAThousandPlants",
     "action": [

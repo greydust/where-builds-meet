@@ -324,7 +324,7 @@
     "requiresInterrupt": true
   },
   "SecondTrackSlash1": {
-    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20202006, "priority": 1 },
     "name": "Second Track Slash Stage 1",
     "shortName": "Sword Charged",
     "castTime": 0,
@@ -413,7 +413,7 @@
     "skillBreakdownCategory": "Crisscross - Second Track"
   },
   "CrisscrossSecondTrackSlash2": {
-    "interruptPriority": { "sourceSkillId": 20202102, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20202111, "priority": 2 },
     "name": "Crisscross - Second Track Slash",
     "castTime": 1.4391666666666667,
     "editableCastTime": true,

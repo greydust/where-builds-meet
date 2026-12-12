@@ -31,7 +31,7 @@
   "PhalanxbaneHeavySlam1": {
     "ignorePing": true,
     "name": "Burning Heart Slam 1",
-    "castTime": 1.0375,
+    "castTime": 1,
     "action": [
       {
         "type": "consume",
@@ -56,9 +56,9 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.3875
+        "time": 0.48175799
       },
-      { "type": "damage", "phyCoef": 0.3972, "phyBonus": 110, "attrBonus": 60, "time": 0.3875, "attrCoef": 0.3972 },
+      { "type": "damage", "phyCoef": 0.3972, "phyBonus": 110, "attrBonus": 60, "time": 0.48175799, "attrCoef": 0.3972 },
       {
         "type": "apply",
         "requirement": [
@@ -68,9 +68,9 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.4875
+        "time": 0.60844938
       },
-      { "type": "damage", "phyCoef": 0.9269, "phyBonus": 256, "attrBonus": 140, "time": 0.4875, "attrCoef": 0.9269 }
+      { "type": "damage", "phyCoef": 0.9269, "phyBonus": 256, "attrBonus": 140, "time": 0.60844938, "attrCoef": 0.9269 }
     ],
     "modifier": [],
     "tags": [
@@ -90,7 +90,7 @@
   "PhalanxbaneHeavyFastSlam1": {
     "ignorePing": true,
     "name": "Burning Heart Fast Slam 1",
-    "castTime": 1.0375,
+    "castTime": 1,
     "action": [
       {
         "type": "consume",
@@ -115,9 +115,9 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.3875
+        "time": 0.48175799
       },
-      { "type": "damage", "phyCoef": 0.3972, "phyBonus": 110, "attrBonus": 60, "time": 0.3875, "attrCoef": 0.3972 },
+      { "type": "damage", "phyCoef": 0.3972, "phyBonus": 110, "attrBonus": 60, "time": 0.48175799, "attrCoef": 0.3972 },
       {
         "type": "apply",
         "requirement": [
@@ -127,9 +127,9 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.4875
+        "time": 0.60844938
       },
-      { "type": "damage", "phyCoef": 0.9269, "phyBonus": 256, "attrBonus": 140, "time": 0.4875, "attrCoef": 0.9269 }
+      { "type": "damage", "phyCoef": 0.9269, "phyBonus": 256, "attrBonus": 140, "time": 0.60844938, "attrCoef": 0.9269 }
     ],
     "modifier": [
       { "requirement": [{ "target": "self", "value": "SteadfastDevotionT4" }], "effect": { "baseDMGBonus": 0.32 } }
@@ -221,7 +221,7 @@
   "PhalanxbaneHeavySlam2": {
     "ignorePing": true,
     "name": "Burning Heart Slam 2",
-    "castTime": 1.05,
+    "castTime": 1,
     "action": [
       {
         "type": "apply",
@@ -232,9 +232,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.7
+        "time": 0.642618515
       },
-      { "type": "damage", "phyCoef": 0.8827, "phyBonus": 244, "attrBonus": 133, "time": 0.7, "attrCoef": 0.8827 },
+      {
+        "type": "damage",
+        "phyCoef": 0.8827,
+        "phyBonus": 244,
+        "attrBonus": 133,
+        "time": 0.642618515,
+        "attrCoef": 0.8827
+      },
       {
         "type": "apply",
         "requirement": [
@@ -244,9 +251,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.85
+        "time": 0.8001455641666667
       },
-      { "type": "damage", "phyCoef": 2.0597, "phyBonus": 569, "attrBonus": 310, "time": 0.85, "attrCoef": 2.0597 }
+      {
+        "type": "damage",
+        "phyCoef": 2.0597,
+        "phyBonus": 569,
+        "attrBonus": 310,
+        "time": 0.8001455641666667,
+        "attrCoef": 2.0597
+      }
     ],
     "modifier": [],
     "tags": [
@@ -266,7 +280,7 @@
   "PhalanxbaneHeavyFastSlam2": {
     "ignorePing": true,
     "name": "Burning Heart Fast Slam 2",
-    "castTime": 1.05,
+    "castTime": 1,
     "action": [
       {
         "type": "apply",
@@ -277,9 +291,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.7
+        "time": 0.642618515
       },
-      { "type": "damage", "phyCoef": 0.8827, "phyBonus": 244, "attrBonus": 133, "time": 0.7, "attrCoef": 0.8827 },
+      {
+        "type": "damage",
+        "phyCoef": 0.8827,
+        "phyBonus": 244,
+        "attrBonus": 133,
+        "time": 0.642618515,
+        "attrCoef": 0.8827
+      },
       {
         "type": "apply",
         "requirement": [
@@ -289,9 +310,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.85
+        "time": 0.8001455641666667
       },
-      { "type": "damage", "phyCoef": 2.0597, "phyBonus": 569, "attrBonus": 310, "time": 0.85, "attrCoef": 2.0597 }
+      {
+        "type": "damage",
+        "phyCoef": 2.0597,
+        "phyBonus": 569,
+        "attrBonus": 310,
+        "time": 0.8001455641666667,
+        "attrCoef": 2.0597
+      }
     ],
     "modifier": [
       { "requirement": [{ "target": "self", "value": "SteadfastDevotionT4" }], "effect": { "baseDMGBonus": 0.32 } }
@@ -395,7 +423,7 @@
   "PhalanxbaneHeavySlam3": {
     "ignorePing": true,
     "name": "Burning Heart Slam 3",
-    "castTime": 0.9875,
+    "castTime": 1,
     "action": [
       {
         "type": "apply",
@@ -406,9 +434,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.7
+        "time": 0.642618515
       },
-      { "type": "damage", "phyCoef": 1.7199, "phyBonus": 475, "attrBonus": 259, "time": 0.7, "attrCoef": 1.7199 },
+      {
+        "type": "damage",
+        "phyCoef": 1.7199,
+        "phyBonus": 475,
+        "attrBonus": 259,
+        "time": 0.642618515,
+        "attrCoef": 1.7199
+      },
       {
         "type": "apply",
         "requirement": [
@@ -418,9 +453,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.775
+        "time": 0.8001455641666667
       },
-      { "type": "damage", "phyCoef": 4.0131, "phyBonus": 1110, "attrBonus": 604, "time": 0.775, "attrCoef": 4.0131 }
+      {
+        "type": "damage",
+        "phyCoef": 4.0131,
+        "phyBonus": 1110,
+        "attrBonus": 604,
+        "time": 0.8001455641666667,
+        "attrCoef": 4.0131
+      }
     ],
     "modifier": [],
     "tags": [
@@ -440,7 +482,7 @@
   "PhalanxbaneHeavyFastSlam3": {
     "ignorePing": true,
     "name": "Burning Heart Fast Slam 3",
-    "castTime": 0.9875,
+    "castTime": 1,
     "action": [
       {
         "type": "apply",
@@ -451,9 +493,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.7
+        "time": 0.642618515
       },
-      { "type": "damage", "phyCoef": 1.7199, "phyBonus": 475, "attrBonus": 259, "time": 0.7, "attrCoef": 1.7199 },
+      {
+        "type": "damage",
+        "phyCoef": 1.7199,
+        "phyBonus": 475,
+        "attrBonus": 259,
+        "time": 0.642618515,
+        "attrCoef": 1.7199
+      },
       {
         "type": "apply",
         "requirement": [
@@ -463,9 +512,16 @@
         "target": "self",
         "value": "ChargeEnhancement",
         "stack": 3,
-        "time": 0.775
+        "time": 0.8001455641666667
       },
-      { "type": "damage", "phyCoef": 4.0131, "phyBonus": 1110, "attrBonus": 604, "time": 0.775, "attrCoef": 4.0131 }
+      {
+        "type": "damage",
+        "phyCoef": 4.0131,
+        "phyBonus": 1110,
+        "attrBonus": 604,
+        "time": 0.8001455641666667,
+        "attrCoef": 4.0131
+      }
     ],
     "modifier": [
       { "requirement": [{ "target": "self", "value": "SteadfastDevotionT4" }], "effect": { "baseDMGBonus": 0.32 } }
@@ -485,7 +541,11 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged1": {
-    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
+    "interruptPriority": {
+      "sourceSkillId": 20402002,
+      "priority": 1,
+      "windows": [{ "segment": 1, "from": 0, "priority": 2 }]
+    },
     "ignorePing": true,
     "name": "Burning Heart 1st Stage",
     "shortName": "Mo Charged",
@@ -526,7 +586,11 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged2": {
-    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
+    "interruptPriority": {
+      "sourceSkillId": 20402002,
+      "priority": 1,
+      "windows": [{ "segment": 2, "from": 0, "priority": 2 }]
+    },
     "ignorePing": true,
     "name": "Burning Heart 2nd Stage",
     "shortName": "Mo Charged",
@@ -567,7 +631,11 @@
     "weapon": "MoBlade"
   },
   "PhalanxbaneHeavyCharged3": {
-    "interruptPriority": { "sourceSkillId": 20402002, "priority": 1 },
+    "interruptPriority": {
+      "sourceSkillId": 20402002,
+      "priority": 1,
+      "windows": [{ "segment": 2, "from": 0, "priority": 2 }]
+    },
     "ignorePing": true,
     "name": "Burning Heart 3rd Stage",
     "shortName": "Mo Charged",

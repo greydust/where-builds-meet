@@ -207,7 +207,7 @@ describe("ping scheduling", () => {
       delayedHits.forEach((time, index) => expect(time - zeroHits[index]).toBeCloseTo(0.04, 8))
       if (stage === 3 && fast)
         assert(
-          Math.abs(delayed[0].effectiveCastTime - 2.4608333333333334) < 5e-9,
+          Math.abs(delayed[0].effectiveCastTime - (0.4 + 1.55 / 1.5 + 1 + 0.04)) < 5e-9,
           "Stage 3 fast cast must account for the full ping delay.",
         )
     },

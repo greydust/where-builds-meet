@@ -55,7 +55,7 @@ it.each(["19", "25"])(
     const ledger = result.timeline[0].timelineResourceSummary?.SpearMomentum
     expect(ledger?.initial).toBe(4)
     expect(ledger?.consumed).toBe(24)
-    expect(ledger?.final).toBe(2)
+    expect(ledger?.final).toBe(3)
     const ordered = result.timeline.filter(row => row.kind === "rotation")
     const finalSkill = ordered.findLast(row => row.step.type === "skill")!
     const finalCastEnd = finalSkill.startTime + finalSkill.effectiveCastTime - result.anchorTime
@@ -64,7 +64,7 @@ it.each(["19", "25"])(
     const finalContacts = finalSkill.actions
       .filter((action, index) => action.type === "damage" && finalSkill.actionStates[index])
       .map(action => finalSkill.startTime + Number(action.time ?? 0) - result.anchorTime)
-    expect(finalContacts).toHaveLength(1)
+    expect(finalContacts).toHaveLength(2)
     const skillRows = ordered.filter(row => row.step.type === "skill")
     expect(skillRows.at(-2)?.step.skill).toBe("BoltRedQ")
     expect(finalSkill.step.skill).toBe("BoltBlueVC")

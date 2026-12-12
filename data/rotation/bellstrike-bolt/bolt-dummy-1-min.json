@@ -62,10 +62,10 @@
     { "type": "skill", "skill": "BoltRedVC" },
     { "type": "skill", "skill": "BoltRedQ" },
     { "type": "skill", "skill": "BoltBlueVC" },
-    { "type": "event", "event": "Qi", "startTime": 10.209170354341733, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 15.313755531512598, "targetQiRatio": 0.3999 },
-    { "type": "event", "event": "Qi", "startTime": 49.7320962401961, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 54.8366814173669, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 10.0958370210084, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 15.143755531512596, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 49.335429573529396, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 54.38334808403359, "targetQiRatio": 0.3999 },
     { "type": "event", "event": "BattleEnd", "startTime": 60 }
   ]
 }

@@ -124,10 +124,11 @@ describe("Wings preset combat", () => {
       )
       const extra = (Math.min(enemyCount, 4) - 1) * 0.4
       expect(hits).toHaveLength(2)
-      expect(Number(hits[0].time)).toBeCloseTo(0.566)
-      expect(Number(hits[1].time)).toBeCloseTo(1.816 + extra)
+      expect(Number(hits[0].time)).toBeCloseTo(0.3 + 0.17733333333333334, 9)
+      expect(Number(hits[1].time)).toBeCloseTo(0.7 + 1.0145454545454546 + extra, 9)
       expect(rows.find(row => row.step.skill === "CraneWings")!.startTime - perception.startTime).toBeCloseTo(
-        1.933 + extra,
+        0.7 + 1.1209090909090909 + extra,
+        9,
       )
     },
   )
@@ -153,9 +154,9 @@ describe("Wings preset combat", () => {
     const hits = perception.actions
       .filter((action, index) => action.type === "damage" && perception.actionStates[index]?.combatOrder !== undefined)
       .map(action => perception.startTime - fan.startTime + Number(action.time))
-    expect(hits[0]).toBeCloseTo(1.566)
-    expect(hits[1]).toBeCloseTo(2.816)
-    expect(rows.find(row => row.step.skill === "CraneWings")!.startTime - fan.startTime).toBeCloseTo(2.933)
+    expect(hits[0]).toBeCloseTo(1.477333333, 8)
+    expect(hits[1]).toBeCloseTo(2.714545455, 8)
+    expect(rows.find(row => row.step.skill === "CraneWings")!.startTime - fan.startTime).toBeCloseTo(2.820909091, 8)
   })
   it("connects charged light to VC after pre-charge and release", () => {
     const rows = timeline({

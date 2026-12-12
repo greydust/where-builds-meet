@@ -156,6 +156,7 @@ type InterruptWeapon = { martialArt?: WeaponId; family?: WeaponFamily }
 export type InterruptContext = {
   source: SkillRecord
   point: SkillInterruptPoint
+  recoveryRelativeInterruptTime?: number
   waited: number
   weapon?: InterruptWeapon
 }
@@ -194,9 +195,11 @@ export function canFollowInterrupt(
   if (point.only) return point.only.includes(followUpId)
   if (point.allow?.includes(followUpId)) return true
   if (followUp.requiresInterrupt || followUp.tags?.some(tag => point.denyTags?.includes(tag))) return false
-  const window = source.interruptPriority?.windows?.find(
-    ({ from, until }) => from <= point.time && (until === undefined || point.time < until),
-  )
+  const window = source.interruptPriority?.windows?.find(({ from, until, segment, shiftEndWithRecovery }) => {
+    if (segment !== undefined && segment !== point.segment) return false
+    const endTime = shiftEndWithRecovery ? (context.recoveryRelativeInterruptTime ?? point.time) : point.time
+    return from <= point.time && (until === undefined || endTime < until)
+  })
   const priority = window?.priority ?? source.interruptPriority?.priority
   const nextPriority = followUp.interruptPriority?.priority
   return priority !== undefined && nextPriority !== undefined && nextPriority > priority
@@ -245,9 +248,28 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
   return casts
 }
 
+// Numeric interrupt keys saved before the December 12 Global timing correction.
+const retimedInterrupts: Record<string, Record<number, number>> = {
+  PhalanxbaneHeavyCharged1: { 0.3875: 0.48175799, 0.4875: 0.60844938 },
+  PhalanxbaneHeavyCharged2: { 0.7: 0.642618515, 0.85: 0.8001455641666667 },
+  PhalanxbaneHeavyCharged3: { 0.7: 0.642618515, 0.775: 0.8001455641666667 },
+  EndOfGale: {
+    0.566: 0.47733333333333333,
+    0.966: 0.8773333333333333,
+    1.366: 1.2773333333333334,
+    1.766: 1.6773333333333333,
+    1.816: 1.7145454545454546,
+  },
+}
+
 export function migrateSkillTiming(step: RotationStep, skills: Record<string, SkillRecord>): RotationStep {
   if (step.type !== "skill" || !step.skill) return step
   const skill = migrateSkillId(step.skill)
+  if (typeof step.interruptAt === "number") {
+    const interruptAt = retimedInterrupts[skill]?.[step.interruptAt]
+    if (interruptAt !== undefined && !skillInterruptPoint(step, skills[skill], skills))
+      return { ...step, skill, interruptAt }
+  }
   if (skill === "SweepAll" && skills.SweepAllFull)
     return { ...step, skill: "SweepAllFull", interruptAt: step.interruptAt ?? "SweepAllFirstHit" }
   if (
@@ -381,7 +403,14 @@ export function rotationInterrupts(
     const recovery = resolved?.defaultInterruptTime ?? resolveActionTime(skill.defaultInterruptTime ?? skill.castTime)
     const cutoff = resolved?.effectiveCastTime ?? point.time
     if (!point.only && point.segment === undefined && cutoff + 1e-9 >= recovery) continue
-    pending = { index, source: skill, point, weapon: activeWeapon, waited: 0 }
+    pending = {
+      index,
+      source: skill,
+      point,
+      weapon: activeWeapon,
+      waited: 0,
+      recoveryRelativeInterruptTime: resolved?.recoveryRelativeInterruptTime,
+    }
   }
   if (pending) invalidSteps.add(pending.index)
   return { invalidSteps, before, trailing: pending }

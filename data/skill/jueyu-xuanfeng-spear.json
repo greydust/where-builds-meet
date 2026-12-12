@@ -170,7 +170,7 @@
     "shortName": "Red Heavy 1"
   },
   "BoltRedVC": {
-    "interruptPriority": { "sourceSkillId": 20204201, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 20204201, "priority": 1, "windows": [{ "from": 0, "priority": 2 }] },
     "name": "Rainhush Verdict",
     "castTime": 0,
     "editableCastTime": true,

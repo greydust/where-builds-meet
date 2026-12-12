@@ -1,6 +1,13 @@
 {
   "BoltBlueCharged": {
-    "interruptPriority": { "sourceSkillId": 20205008, "priority": 2 },
+    "interruptPriority": {
+      "sourceSkillId": 20205001,
+      "priority": 1,
+      "windows": [
+        { "priority": 9, "from": 0.2, "until": 0.955 },
+        { "priority": 2, "from": 0.955 }
+      ]
+    },
     "hideFromRotationEditor": true,
     "name": "Beastheave Cleave",
     "castTime": 1.2,
@@ -145,7 +152,7 @@
   "BoltBlueTab": {
     "interruptPriority": { "sourceSkillId": 20205110, "priority": 2 },
     "name": "Thief's Tread",
-    "castTime": 0.85,
+    "castTime": 0.7083333333333334,
     "weapon": "Spear",
     "tags": ["DirectDamage", "MartialArts", "Spear", "Bolt", "DualWeapon", "Tab"],
     "action": [
@@ -370,7 +377,7 @@
     "shortName": "Blue VC"
   },
   "BoltBlueVC": {
-    "interruptPriority": { "sourceSkillId": 20205201, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 20205201, "priority": 1, "windows": [{ "from": 0, "priority": 2 }] },
     "name": "Windcalm Plunder",
     "castTime": 0,
     "editableCastTime": true,

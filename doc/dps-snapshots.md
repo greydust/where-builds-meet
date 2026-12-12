@@ -1,5 +1,30 @@
 # DPS regression snapshots
 
+## Global action timing review (December 12, 2026)
+
+The reviewed update covers 88 of 364 fixtures across seven rotations. All
+durations remain unchanged. The [action timing changes](skill-data.md)
+move hits and recovery gates. The priority changes affect early follow-up
+eligibility. All bundled transitions remain eligible.
+
+| Rotation                   | Cases |           DPS change |
+| -------------------------- | ----: | -------------------: |
+| Bolt Dummy 1 Min           |     8 | +0.7050% to +0.7137% |
+| Deluge WTS                 |    12 | −0.0216% to +0.0294% |
+| Deluge WTS Team            |    12 | −1.7119% to +0.0275% |
+| Wings Dawnsun              |    10 | +0.0146% to +0.0170% |
+| Wings Jadebreaker          |    10 | +0.0055% to +0.0063% |
+| Strength Mhysa 5 Min       |    18 | −0.3070% to −0.0036% |
+| Strength Mixed Dummy 1 Min |    18 | −1.0193% to −0.0050% |
+
+Three faster Blue Tabs let Bolt's last Blue VC land twice. Earlier End of
+Gale returns move both Wings breaks. The Bolt and Wings fixed Qi thresholds
+follow their respective breaks. Echoes' 1.093s gate changes healing in eight
+Deluge cases and reduces Qi Blade hits from 34 to 32 in WTS Team Fully
+Relayed Min IB at BT19. In Strength Mixed Fully Relayed Min at BT18, fifteen
+third-stage slams retain all 30 hits. Their total recovery increases by
+0.1875s, pushing one Snowparting charged hit past 60 seconds.
+
 ## Umbra Sword Trial dummy presets (December 12, 2026)
 
 The 24 reviewed cases cover four builds at BT18 and BT19. Each revised

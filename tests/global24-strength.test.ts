@@ -27,9 +27,9 @@ function timelineFor(definitions: typeof current, rotation: TimelineBuildInput["
 
 describe("Global 2.4 shipped combat behavior", () => {
   it.each([
-    ["PhalanxbaneHeavyCharged1", [0.7875, 0.8875], [0.7875, 0.8875]],
-    ["PhalanxbaneHeavyCharged2", [2.05, 2.2], [1.7333333333, 1.8833333333]],
-    ["PhalanxbaneHeavyCharged3", [2.65, 2.725], [2.1333333333, 2.2083333333]],
+    ["PhalanxbaneHeavyCharged1", [0.88175799, 1.00844938], [0.88175799, 1.00844938]],
+    ["PhalanxbaneHeavyCharged2", [1.992618515, 2.150145564], [1.675951848, 1.833478898]],
+    ["PhalanxbaneHeavyCharged3", [2.592618515, 2.750145564], [2.075951848, 2.233478898]],
   ] as const)("offers both direct hits on %s and preserves fast and regular charge timing", (skill, regular, fast) => {
     const definitions = timelineFor(current, { name: "Burning Heart", steps: [] })
     const options = expandedSkillInterruptOptions(skill, definitions.skills).filter(
@@ -65,17 +65,17 @@ describe("Global 2.4 shipped combat behavior", () => {
       name: "Burning Heart selector",
       ping: 40,
       steps: [
-        { type: "skill", skill, interruptAt: 0.7 },
+        { type: "skill", skill, interruptAt: 0.642618515 },
         { type: "skill", skill: "Deflect" },
       ],
     })
     for (const [initialBuffs, expected] of [
-      [[], [2.69, 2.765]],
-      [[{ name: "InnerPassion", stack: 1 }], [2.1733333333, 2.2483333333]],
+      [[], [2.632618515, 2.790145564166667]],
+      [[{ name: "InnerPassion", stack: 1 }], [2.115951848333333, 2.2734788975]],
     ] as const) {
       const [row] = buildRotationTimeline({ ...input, collectInterruptTimes: true, initialBuffs: [...initialBuffs] })
-      expect(row.interruptTimes?.get(0.7)).toBeCloseTo(expected[0], 9)
-      expect(row.interruptTimes?.get(0.775)).toBeCloseTo(expected[1], 9)
+      expect(row.interruptTimes?.get(0.642618515)).toBeCloseTo(expected[0], 9)
+      expect(row.interruptTimes?.get(0.8001455641666667)).toBeCloseTo(expected[1], 9)
       expect(row.effectiveCastTime).toBeCloseTo(expected[0], 9)
       expect(row.actions.filter(action => action.type === "damage")).toHaveLength(1)
     }

@@ -144,7 +144,7 @@ export type SkillRecord = {
     sourceSkillId?: number
     priority: number
     /** Outgoing cast priority on [from, until) in unscaled action seconds. */
-    windows?: { from: number; until?: number; priority: number }[]
+    windows?: { from: number; until?: number; segment?: number; shiftEndWithRecovery?: boolean; priority: number }[]
   }
   /** This skill can be used only when the previous interrupt point explicitly admits it. */
   requiresInterrupt?: boolean
@@ -376,6 +376,8 @@ export type TimelineRow = {
   currentWeapon?: WeaponFamily
   effectiveCastTime: number
   defaultInterruptTime?: number
+  /** Priority comparison time on the authored clock, undoing delays shared with recovery. */
+  recoveryRelativeInterruptTime?: number
   /** Seconds from input to each timing choice resolved for this cast. */
   interruptTimes?: Map<number | string, number>
   /** Follow-up restrictions at this row's resolved input time. */
@@ -3406,13 +3408,15 @@ export function buildRotationTimeline(
       })
     })
   }
+  const timingValue = (value: unknown, actionTime: number, fallback: number) =>
+    typeof value === "number" && Number.isFinite(value)
+      ? value
+      : (resolveSegmentValue(value, { actionTime }) ?? fallback)
+  const castOffset = (modifiers: EditableObject[], time: number) =>
+    modifiers.reduce((total, effect) => total + timingValue(effect.castTimeModifier, time, 0), 0)
   const castTimingAdjuster = (modifiers: EditableObject[]) => {
-    const timingValue = (value: unknown, actionTime: number, fallback: number) =>
-      typeof value === "number" && Number.isFinite(value)
-        ? value
-        : (resolveSegmentValue(value, { actionTime }) ?? fallback)
     return (time: number) => {
-      const modifier = modifiers.reduce((total, effect) => total + timingValue(effect.castTimeModifier, time, 0), 0)
+      const modifier = castOffset(modifiers, time)
       const multiplier = modifiers.reduce((total, effect) => total * timingValue(effect.castTimeMultiplier, time, 1), 1)
       return Math.max(0, time + modifier) * multiplier
     }
@@ -3503,6 +3507,11 @@ export function buildRotationTimeline(
     if (row.kind === "rotation" && row.step.type === "skill") {
       const recoveryTime = resolveActionTime(row.skill?.defaultInterruptTime ?? row.skill?.castTime, requirementState())
       row.defaultInterruptTime = adjust(recoveryTime)
+      if (interrupt && row.skill?.interruptPriority?.windows?.some(window => window.shiftEndWithRecovery))
+        row.recoveryRelativeInterruptTime =
+          interrupt.time +
+          castOffset(row.modifierEffects, interrupt.time) -
+          castOffset(row.modifierEffects, recoveryTime)
       if (!interrupt && row.step.duration === undefined && !timingRoutes.has(row.step.skill ?? ""))
         row.effectiveCastTime = fullCastEnd(Math.max(row.effectiveCastTime, row.defaultInterruptTime), row.actions)
     }

@@ -384,9 +384,10 @@ calculator participate in editor checks.
 #### Rotation interrupt timing
 
 Selectable cast definitions store `interruptPriority` with the datamined
-controller skill ID and its priority. Global records use the Normal layer-zero
-`skill_breakdown_priority` from the November 23 export and the datamine site's
-processed catalog. Bolt uses the audited CN cast records. Use the controller
+controller skill ID and its priority. The December 12 Global Normal audit
+cross-checks `priorities` against the executing action's `priorityOverrides`
+and raw skill definitions. Bolt retains the audited CN clocks except where
+Global measurements are specified below. Use the controller
 carrier where it differs from the owner of the damage, such as the grounded
 Forsaken Fame input on 20301001. Synthetic shield and Rodent-only rows have no
 native incoming priority. They cannot qualify through a priority comparison.
@@ -443,6 +444,23 @@ from its inclusive `from` offset until the exclusive `until` offset or the
 cast's ordinary recovery. These are unscaled action seconds. The incoming
 skill still uses its configured base priority. Explicit follow-up permissions
 still apply during an override.
+
+For a composite, `segment` limits the window to that zero-based component.
+Burning Heart uses priority 2 during the slam only. The Normal action layers
+set it at different points before or on release. Both agree on release-local
+hits at 0.48175799 / 0.60844938s for stage one and 0.642618515 /
+0.8001455641666667s for stages two and three. MOVEPOST opens at 1s.
+Charge speed changes the hold duration. The modeled 0.4s precharge remains
+an estimate. Saved numeric cutoffs migrate to the corresponding hit.
+
+Second Track Slash uses charged carrier 20202006 at priority 1. The Crisscross
+recast uses its own action 20202111 at priority 2. The four ordinary Virtuous
+Enthroned inputs use 20901006 through 20901009 at priority 1. The hold events
+on the first action apply to charged releases only.
+
+Echoes of a Thousand Plants uses timeline 105's 1.093s POST gate. Timeline
+106's priority 20 is outside this release. The 0.625s modeled contact stays
+unchanged pending confirmation of the provisional collider marker.
 
 Dragon Head – Tide runs at priority 999 after its 0.015s startup marker and
 allows ordinary replacement from its 5.8s recovery. Deflect at its damage
@@ -539,6 +557,21 @@ route requires a strictly greater value. None replaces Deflect at the authored
 ordinary recovery marker is relative to hit recovery, not a 1.2-second cast.
 Source: the datamine repository's `notes/skill-state-timing.md` and
 `reports/leaping-toad-state-transitions.md` (Global Normal lunge configuration).
+
+The December 12 Global Normal export gives both Bolt VCs incoming priority 1
+and outgoing priority 2 from SkillRelease. Actions 20205201 and 20204201 set
+it in graph 1 before the normal and Lethal routes diverge. The Lethal hit
+records 20205202 and 20204202 share those actions. The selectable parent owns
+the window so both branches reject early Toad and admit Deflect.
+Whaledraft models Quick Drink 209020061 (timeline 148, graph 14 at zero,
+0.68s recovery). It has the same 1 incoming and 2 outgoing priorities.
+The held drink 20902006 uses a different action.
+
+Blue Charged uses 20205001 at incoming priority 1. Its release at 0.2s
+sets 9 and the loop's 0.755s marker sets 2 at 0.955s from input. Blue Tab
+uses the Global 0.7083333333333334s MOVEPOST and the 0.2225593975s ordinary
+contact. The conditional 1.1s attack belongs to a separate effect.
+
 `triggerPing: true` opts a triggered skill into paying the rotation ping when
 it is dispatched; ordinary triggered effects remain latency-free unless they
 declare it. Composite parents and components must declare exemptions
@@ -738,7 +771,10 @@ attack means no success reward. `durationFrom` shares a response window without
 forcing the same blocking cast duration. Full alignment rules are in the
 [event-loop reference](rotation-event-loop.md#incoming-attack-readiness-and-success).
 
-Rippling Dew uses the November 23 normal action data for skill `21001105`.
+Rippling Dew uses the shared Normal action `21001105` at incoming priority 2.
+The melody IDs 21001106 through 21001108 have no attackline. The release starts
+timeline 676 and sets outgoing priority 1000 in graph 1, node 82. The three
+melody choices share that lock through ordinary recovery.
 Each modeled route includes the 0.566-second QTE window start and the drumbeat
 window starts for that rhythm. Each window lasts 0.5 seconds. The rotation
 selects the rhythm and uses the exported beat clocks as fixed offsets. Toneflux
@@ -2613,20 +2649,17 @@ first heavy uses its own animation's interrupt clock, never the unrelated
 `skill_20901001_2` route; its hit clock stays zero. Northwind Sweep uses the shorter `skill_20303105_2` animation route by
 explicit selection: its cast duration and three hit clocks are imported. Enhanced Fan Q uses two attack requests at 0.5 and 1.0 seconds, splitting the
 existing combined coefficients into the first and second wind fields. Its
-connection to Perception is at 1.0 seconds. The one-dash Fan Perception route
-uses a 1.933-second cast with slash and final damage requests at 0.566 and
-1.816 seconds relative to Perception start: 1.566, 2.816, and 2.933 seconds
-from enhanced Fan Q start for slash, final damage, and ordinary interrupt.
-After each slash, another eligible target allows another dash, up to four
-executed dashes. Each additional dash adds 0.4 seconds to the final damage
-request and ordinary interrupt gate; the first slash clock is unchanged.
-For one through four dashes, final damage / interrupt times from Perception
-start are 1.816 / 1.933, 2.216 / 2.333, 2.616 / 2.733, and 3.016 / 3.133
-seconds respectively. The rotation editor’s enemy count selects the dash count,
-capped at four, through existing enemy-count requirements and segmented timing
-modifiers. Extra dashes strike other targets, so they extend timing without
-adding slash damage to the selected target. The first slash and unspecified
-resource/buff clocks are unchanged.
+connection to Perception is at 1.0 seconds. Global Normal End of Gale
+(20303206) sets priority 1000 at release. After a 0.3s delay, the first
+dash requests damage at local 0.177333333s. Each additional dash adds 0.4s.
+Enemy count approximates eligible targets, capped at four. Only the first
+slash damages the selected target. Noble Recovery follows the dash requests.
+The `back` event restores priority 2 at 0.7s plus the extra dash duration.
+The return animation requests final damage at local 1.014545455s and opens
+MOVEPOST at 1.120909091s. These nominal times exclude synchronization waits.
+`shiftEndWithRecovery` moves the priority reset by the same additive delay as
+recovery. The worker accounts for the delay already applied to the selected
+cutoff, so extra dashes stay locked and the final hit allows Deflect.
 These are nominal callback/request times; unspecified buff and resource event
 clocks remain unchanged. Jadebreaker uses user-supplied nominal timings from skill start: ordinary hits
 at 0.982, 3.033, and 4.089 seconds; the enhanced wave at 5.235 seconds; and
@@ -3429,15 +3462,15 @@ in place of Tab to Red to refresh 王行 through the middle window. Full chargin
 windows alternate Blue VC and Red VC to consume 神斷青鋒’s opposite-VC damage
 buffs. Flute Cancel → Deflect follows the Blue VC formerly numbered #24
 (zero-based editor numbering before moving the pair). At 40 ms ping,
-Flute starts at 22.64 seconds without a cooldown wait. The fourth 鋒銳 window
-completes at 58.90 seconds. Red Q → Blue VC closes the rotation:
-both Q contacts land at 59.237 / 59.504 seconds, then the first Blue VC
-contact lands at 59.949 seconds. The next hit and recovery are clipped by
+the two earlier Blue Tabs save 0.283333s before the second Flute.
+Three Blue Tabs save 0.425s overall. Red Q → Blue VC closes the rotation.
+Both ordinary Blue VC hits now land before 60 seconds and the second restores
+one more Spear Momentum, leaving three. Only the recovery is clipped by
 Battle End at 60 seconds. Heavy 1 cannot enter Blue VC; a fresh VC entry
 requires Red Q, Blue Special or Tab. The earlier Heavy 1 / VC ending was invalid.
 王行 remains active, all four 鋒銳 windows complete, and no cooldown waits occur.
 
-Qi breaks at 25.523 s. Exhausted ends at 35.523 s and Qi protection ends at 39.523 s. Reusing the first depletion duration gives second-ramp thresholds at 49.732 and 54.837 s and a projected break at 65.046 s, beyond Battle End. The fourth 鳴戈 lands below 40% Qi outside Exhausted, consistent with the observed absence of Exhausted. Threshold times are estimates.
+Qi breaks at 25.240s. Exhausted ends at 35.240s and Qi protection ends at 39.240s. Reusing the first depletion duration gives second-ramp thresholds at 49.335 and 54.383s and a projected break at 64.479s, beyond Battle End. The fourth 鳴戈 lands below 40% Qi outside Exhausted. Threshold times are estimates.
 Animation/contact clocks remain `audit-provisional` in the export.
 
 槍勢 uses `SpearMomentum`, base initial 2 and cap 6. 浮梁一夜 T0 supplies an

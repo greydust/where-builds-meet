@@ -148,7 +148,7 @@
     "weapon": "Gauntlet"
   },
   "VirtuousEnthroned2ndHit": {
-    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 20901007, "priority": 1 },
     "name": "Virtuous Enthroned 2nd Hit",
     "shortName": "Gauntlet H2",
     "castTime": 0.4375,
@@ -166,7 +166,7 @@
   },
   "VirtuousEnthroned3rdHit": {
     "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 20901008, "priority": 1 },
     "name": "Virtuous Enthroned 3rd Hit",
     "shortName": "Gauntlet H3",
     "castTime": 0.9625,
@@ -707,7 +707,7 @@
   },
   "VirtuousEnthroned4thHit": {
     "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
+    "interruptPriority": { "sourceSkillId": 20901009, "priority": 1 },
     "name": "Virtuous Enthroned 4th Hit",
     "shortName": "Gauntlet H4",
     "castTime": 0.75,

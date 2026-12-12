@@ -136,7 +136,7 @@ describe("Wings supported Inner Way effects", () => {
         ],
       },
     }).timeline.find(row => row.step.skill === "Probe")!
-    expect(observed.debuffs.get("InkRhyme")!.expiresAt).toBeCloseTo(1.816 + 0.4 * (enemyCount - 1) + 18)
+    expect(observed.debuffs.get("InkRhyme")!.expiresAt).toBeCloseTo(1.7145454545454546 + 0.4 * (enemyCount - 1) + 18)
   })
   it.each(["WillowbendFan", "DrumSeries", "Heavy"])("limits T4 Ink Rhyme bonus to its skill scope (%s)", tag => {
     const actions = [{ type: "apply", target: "target", value: "InkRhyme", time: 0 }, hit(1)]
