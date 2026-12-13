@@ -19,14 +19,28 @@ async function calculateUmbraPreset(rotationId: string, automaticQiDamage = fals
     },
     entry.fixture.build,
   )!
-  return calculateRotationBaseline(bundle)
+  return calculateRotationBaseline(bundle, true)
 }
 
 describe("Umbra preset endings", () => {
+  it("leaves room for every Sword Charged in the 41 BB preset", async () => {
+    const result = await calculateUmbraPreset("dummy-1-min-38-bb")
+    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    const charges = casts.filter(row => row.step.skill?.startsWith("SecondTrackSlash1"))
+    expect(charges.length).toBeGreaterThan(0)
+    for (const charge of charges) {
+      const index = casts.indexOf(charge)
+      const previous = casts[index - 1]
+      const fullSpecial = previous.step.skill === "InnerBalanceStrikeIII1" && previous.effectiveCastTime >= 1.4 - 1e-8
+      const flute = previous.step.skill === "Deflect" && casts[index - 2]?.step.skill === "FluteOfTheTidesCancel"
+      const retreat = charge.startTime - previous.startTime - previous.effectiveCastTime
+      expect(fullSpecial || flute || retreat >= 0.5 - 1e-8).toBe(true)
+    }
+  })
+
   it.each([
     ["dummy-1-min-37-bb-dh", 39, "CrisscrossInnerBalanceStrikeIII", 1, "Deflect"],
     ["dummy-1-min-38-bb", 41, "InnerBalanceStrikeIII1", 3, undefined],
-    ["dummy-1-min-42-bb-20ms", 42, "InnerBalanceStrikeIII1", 3, undefined],
   ] as const)(
     "continues %s through its final in-battle hits",
     async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
@@ -82,12 +96,14 @@ describe("Umbra preset endings", () => {
         firstSlash.startTime + firstSlash.effectiveCastTime - 1e-8,
       )
       const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
-      expect(flutes).toHaveLength(2)
+      const dragonHead = rotationId.includes("-dh")
+      expect(flutes).toHaveLength(dragonHead ? 2 : 1)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
-      expect(ghostly).toBe(rotationId === "dummy-1-min-42-bb-20ms" ? flutes[1] + 2 : casts.indexOf(firstSlash) + 1)
+      const slashes = casts.filter(row => row.step.skill === "InnerTrackSlash")
+      expect(ghostly).toBe(casts.indexOf(slashes[dragonHead ? 0 : 1]) + 1)
 
       const dragons = casts.filter(row => row.step.skill === "DragonHeadTide")
-      expect(dragons).toHaveLength(rotationId.includes("-dh") ? 1 : 0)
+      expect(dragons).toHaveLength(dragonHead ? 1 : 0)
       for (const dragon of dragons) {
         const hit = dragon.actions.findIndex(action => action.type === "damage")
         expect(dragon.effectiveCastTime).toBeCloseTo(5.8, 8)
@@ -102,7 +118,7 @@ describe("Umbra preset endings", () => {
         expect(burst.actionStates[hit].debuffs.get("SoulShaken")?.stack).toBe(5)
       }
 
-      expect(casts.filter(cast => cast.skipped)).toHaveLength(0)
+      expect(casts.filter(cast => cast.skipped || cast.invalidCombo)).toHaveLength(0)
       const specials = casts.filter(cast => cast.step.skill === "InnerBalanceStrikeIII1")
       expect(Math.min(...specials.map(cast => cast.resources.Endurance))).toBeGreaterThanOrEqual(50)
       for (const cast of casts) {

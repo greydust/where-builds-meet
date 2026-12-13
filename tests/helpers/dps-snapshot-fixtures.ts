@@ -18,7 +18,6 @@ const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<Setu
   "bellstrikeSplendor/dummy-1-min-81-waves": splendorSetup,
   "bellstrikeUmbra/dummy-1-min-37-bb-dh": { enduranceFood: "SwallowsAgility" },
   "bellstrikeUmbra/dummy-1-min-38-bb": { enduranceFood: "SwallowsAgility" },
-  "bellstrikeUmbra/dummy-1-min-42-bb-20ms": { enduranceFood: "SwallowsAgility" },
 }
 export const dpsSnapshotEnvironment = {
   breakthrough: "17",

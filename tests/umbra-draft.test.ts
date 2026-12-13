@@ -653,10 +653,9 @@ describe("Umbra draft behavior", () => {
       row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
     )!
     const breakTime = breakRow.startTime
-    const afterRecovery = authoredCasts.find(row => row.startTime > breakTime + 10)!
-    expect(afterRecovery.targetQiRatio).toBe(1)
-    expect(afterRecovery.debuffs.has("Exhausted")).toBe(false)
     const nextCrossing = qiRows.find(row => row.startTime > breakTime + 10)!
+    expect(nextCrossing.targetQiRatio).toBe(1)
+    expect(nextCrossing.debuffs.has("Exhausted")).toBe(false)
     expect(authoredCasts.find(row => row.startTime > nextCrossing.startTime)!.targetQiRatio).toBe(0.9999)
     const duringExhaust = authoredCasts.find(row => row.startTime > breakTime && row.startTime < breakTime + 10)!
     expect(duringExhaust.debuffs.get("Exhausted")!.expiresAt).toBeCloseTo(breakTime + 10, 8)
@@ -675,10 +674,9 @@ describe("Umbra draft behavior", () => {
     const firstSweepBurst = bursts.find(row => row.sourceRowId === sweeps[0].id)!
     expect(secondSweepBurst).toBeDefined()
     expect(secondSweepBurst.startTime - firstSweepBurst.startTime).toBeGreaterThanOrEqual(12)
-    const firstQ = authoredCasts.find(row => row.step.skill === "InnerTrackSlash")!
+    const secondQ = authoredCasts.filter(row => row.step.skill === "InnerTrackSlash")[1]
     const ghostly = result.timeline.find(row => row.kind === "rotation" && row.step.skill === "GhostlyStepsUmbra")!
-    expect(ghostly.rotationIndex).toBe(firstQ.rotationIndex! + 1)
-    expect(ghostly.startTime - firstQ.startTime).toBeCloseTo(firstQ.effectiveCastTime, 8)
+    expect(ghostly.startTime - secondQ.startTime).toBeCloseTo(secondQ.effectiveCastTime, 8)
     expect(secondSweepBurst.resources.SwordsZenith).toBe(100)
     const thirdSweepBurst = bursts.find(row => row.sourceRowId === sweeps[2].id)!
     const fourthSweepBurst = bursts.find(row => row.sourceRowId === sweeps[3].id)!
@@ -698,7 +696,7 @@ describe("Umbra draft behavior", () => {
           )
         : [],
     )
-    expect(specialRefunds).toHaveLength(27)
+    expect(specialRefunds).toHaveLength(26)
     expect(bursts.every(row => (result.actionBreakdowns[`${row.id}:0`]?.total ?? 0) > 0)).toBe(true)
   })
 

@@ -1,5 +1,19 @@
 # DPS regression snapshots
 
+## Umbra charged spacing (December 13, 2026)
+
+The approved 40 ms [41 BB route](skill-data.md#umbra-sword-trial-dummy-presets)
+uses two half-second retreats and full Specials to restore range for Sword
+Charged. Dropping the second Flute and changing the attack sequence preserves
+41 bursts while reducing Fire-only DPS by 2.61–2.89% across the eight BT18
+and BT19 cases. BT19 Fully Relayed moves from 95,192.49 to 92,702.11 DPS.
+The separate 20 ms route and its eight snapshots were retired. Dragon Head
+is unchanged.
+
+The independent BT19 Fully Relayed Fire-Poison and Voidrot calibration
+exhausts Qi at 29.375216s. Three further thresholds are reached after
+recovery. The fixed schedule reproduces all 5,657,305.60 damage.
+
 ## Umbra cooldowns and Qi recovery (December 13, 2026)
 
 The 39 BB Dragon Head preset replaces both earlier DH routes at the default

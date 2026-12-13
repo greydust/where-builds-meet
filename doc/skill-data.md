@@ -2435,8 +2435,8 @@ cooldown boundary and the rotation's 38 total Blood Bursts.
 
 ### Umbra Sword Trial dummy presets
 
-The three one-minute Infinite Vitality presets start battle on the first charged
-sword hit. The 41 BB preset remains the default. All three use Sober Sorrow
+Both one-minute Infinite Vitality presets start battle on the first charged
+sword hit. The 41 BB preset remains the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
@@ -2445,20 +2445,19 @@ Track Slash, then waits 30 ms. The second Flute covers Dragon Head – Tide
 during Exhausted. Take two hits on the fifth Sweep All. The final Crisscross
 lands burst 39 at 59.978s.
 
-The default 41 BB route uses Ghostly Step immediately after the first full
-Inner Track Slash. Cancel the second and subsequent Sober Sorrow casts after
-five hits with Deflect. The second Sweep All precedes the second Sober Sorrow.
+The default 41 BB route replaces the separate 20 ms variant. At 40 ms, move
+back during the opening Flute. Sword Special followed by Crisscross ends
+too close for Sword Charged, even after Deflect. Retreat for 0.5 seconds
+before the second and third charges. The remaining three charges follow
+full Sword Specials. Use Ghostly Step after the second full Inner Track Slash
+and wait 150 ms before each of the last two Inner Track Slashes. Cancel
+subsequent Sober Sorrow casts after five hits with Deflect. Burst 41 lands
+at 59.607s.
 
-The 20 ms route waits 10 ms before the first Inner Track Slash. Cancel the
-second Sober Sorrow after six hits. After the second Flute and Deflect, use
-Ghostly Step and a full Special between two Crisscross sequences. Wait 101 ms
-before the fourth Inner Track Slash. Burst 42 lands at 59.939s.
-
-| Preset ID                | Blood Bursts |  Ping | Dragon Head |
-| ------------------------ | -----------: | ----: | ----------- |
-| `dummy-1-min-37-bb-dh`   |           39 | 40 ms | Yes         |
-| `dummy-1-min-38-bb`      |           41 | 40 ms | No          |
-| `dummy-1-min-42-bb-20ms` |           42 | 20 ms | No          |
+| Preset ID              | Blood Bursts |  Ping | Dragon Head |
+| ---------------------- | -----------: | ----: | ----------- |
+| `dummy-1-min-37-bb-dh` |           39 | 40 ms | Yes         |
+| `dummy-1-min-38-bb`    |           41 | 40 ms | No          |
 
 For calibration, enable automatic Qi damage on the Sword Trial Dummy with
 BT19 Umbra Fully Relayed, Physical Attack Food (+140 to +280), Swallow’s Agility,
