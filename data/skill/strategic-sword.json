@@ -151,6 +151,8 @@
     "skillBreakdownCategory": "Crisscross - Inner Track"
   },
   "InnerTrackSlash": {
+    "cooldown": 12,
+    "cooldownGroup": "InnerTrackSlash",
     "interruptPriority": { "sourceSkillId": 20202101, "priority": 2 },
     "name": "Inner Track Slash",
     "castTime": 0,
@@ -195,6 +197,7 @@
     "skillBreakdownCategory": "Inner Track Slash"
   },
   "InnerBalanceStrikeIII1": {
+    "cooldown": 1,
     "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
     "name": "Inner Balance Strike III",
     "castTime": 1.4,
@@ -324,6 +327,8 @@
     "requiresInterrupt": true
   },
   "SecondTrackSlash1": {
+    "cooldown": 1,
+    "cooldownGroup": "SecondTrackSlash1",
     "interruptPriority": { "sourceSkillId": 20202006, "priority": 1 },
     "name": "Second Track Slash Stage 1",
     "shortName": "Sword Charged",

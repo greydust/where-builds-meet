@@ -65,6 +65,32 @@ function casts(...skills: string[]): RotationStep[] {
 }
 
 describe("Umbra draft behavior", () => {
+  it.each([
+    ["InnerTrackSlash", "InnerTrackSlash"],
+    ["InnerTrackSlashCancel", "InnerTrackSlash"],
+    ["SoberSorrow5Hits10Combos", "SoberSorrow5Hits"],
+    ["SoberSorrow5Hits", "SoberSorrow"],
+  ])("waits for the same 12-second opener after %s before %s", (first, second) => {
+    const rows = run(casts(first, second)).filter(row => row.kind === "rotation" && row.step.type === "skill")
+    expect(rows[1].startTime - rows[0].startTime).toBeCloseTo(12, 8)
+  })
+
+  it("allows another Sweep after one second but waits 12 seconds between empowered bursts and refunds", () => {
+    const rows = run([
+      ...casts("SoberSorrow5Hits10Combos", "SweepAll", "Deflect", "SweepAll", "Deflect"),
+      { type: "event", event: "Delay", duration: 10.5 },
+      ...casts("SweepAll", "Deflect"),
+    ])
+    const sweeps = rows.filter(row => row.step.skill === "SweepAllFull")
+    expect(sweeps[1].startTime - sweeps[0].startTime).toBeCloseTo(1, 8)
+    expect(sweeps[2].startTime - sweeps[0].startTime).toBeGreaterThan(12)
+    expect(rows.filter(row => row.step.skill === "BloodBurstDamage").map(row => row.sourceRowId)).toEqual([
+      sweeps[0].id,
+      sweeps[2].id,
+    ])
+    expect(rows.filter(row => row.step.skill === "Deflect").map(row => row.resources.Endurance)).toEqual([80, 40, 20])
+  })
+
   it("attributes composite component categories without changing damage or composite cast statistics", async () => {
     const fixtureCase = (await loadDpsSnapshotFixtures()).find(
       entry => entry.id === "bellstrikeUmbra/dummy-1-min-38-bb",
@@ -244,7 +270,11 @@ describe("Umbra draft behavior", () => {
 
   it("fills Bleed with empowered Sweep All and guarantees ordinary five-hit combo", () => {
     const rows = run(
-      casts("SoberSorrow5Hits10Combos", "SweepAll", "SoberSorrow5Hits", "InnerTrackSlash1"),
+      [
+        ...casts("SoberSorrow5Hits10Combos"),
+        { type: "event", event: "Delay", duration: 9 },
+        ...casts("SweepAll", "SoberSorrow5Hits", "InnerTrackSlash1"),
+      ],
       0,
       0,
       ways,
@@ -310,14 +340,15 @@ describe("Umbra draft behavior", () => {
   )
 
   it("resolves timed Sober Sorrow hits and its full or five-hit cancel boundary", () => {
-    const rows = run(casts("SoberSorrow5Hits", "SoberSorrow", "InnerTrackSlash1"))
+    const rows = run(casts("SoberSorrow5Hits", "Deflect", "SoberSorrow", "InnerTrackSlash1"))
     const castsOnly = rows.filter(
       row =>
-        row.step.type === "skill" && ["SoberSorrow5Hits", "SoberSorrow", "InnerTrackSlash1"].includes(row.step.skill!),
+        row.step.type === "skill" &&
+        ["SoberSorrow5Hits", "Deflect", "SoberSorrow", "InnerTrackSlash1"].includes(row.step.skill!),
     )
     expect(castsOnly[1].startTime).toBeCloseTo(castsOnly[0].effectiveCastTime, 8)
-    expect(castsOnly[2].startTime - castsOnly[1].startTime).toBeCloseTo(castsOnly[1].effectiveCastTime, 8)
-    const hits = castsOnly[1].actions.filter(action => action.type === "damage")
+    expect(castsOnly[3].startTime - castsOnly[2].startTime).toBeCloseTo(castsOnly[2].effectiveCastTime, 8)
+    const hits = castsOnly[2].actions.filter(action => action.type === "damage")
     expect(hits).toHaveLength(6)
   })
 
@@ -621,16 +652,12 @@ describe("Umbra draft behavior", () => {
     const breakRow = qiRows.find(
       row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
     )!
-    const exhaustCast = authoredCasts.find(row => row.id === breakRow.sourceRowId)!
     const breakTime = breakRow.startTime
-    expect(
-      exhaustCast.actions.some(
-        action => action.type === "damage" && Math.abs(exhaustCast.startTime + Number(action.time) - breakTime) < 1e-8,
-      ),
-    ).toBe(true)
     const afterRecovery = authoredCasts.find(row => row.startTime > breakTime + 10)!
-    expect(afterRecovery.targetQiRatio).toBe(0.9999)
+    expect(afterRecovery.targetQiRatio).toBe(1)
     expect(afterRecovery.debuffs.has("Exhausted")).toBe(false)
+    const nextCrossing = qiRows.find(row => row.startTime > breakTime + 10)!
+    expect(authoredCasts.find(row => row.startTime > nextCrossing.startTime)!.targetQiRatio).toBe(0.9999)
     const duringExhaust = authoredCasts.find(row => row.startTime > breakTime && row.startTime < breakTime + 10)!
     expect(duringExhaust.debuffs.get("Exhausted")!.expiresAt).toBeCloseTo(breakTime + 10, 8)
     expect(result.metrics.totalDamage).toBeGreaterThan(0)
@@ -638,14 +665,10 @@ describe("Umbra draft behavior", () => {
       row => row.kind === "rotation" && ["SoberSorrow", "SoberSorrow5Hits"].includes(row.step.skill!),
     )
     expect(ordinary).toHaveLength(3)
-    expect(
-      ordinary
-        .filter(row => row.step.skill === "SoberSorrow5Hits")
-        .every(row => row.debuffs.get("UmbraBleeding")?.stack === 5),
-    ).toBe(true)
-    const full = ordinary.find(row => row.step.skill === "SoberSorrow")!
-    expect(full.debuffs.get("UmbraBleeding")?.stack).toBe(5)
-    expect(full.actionStates[full.actions.length - 1].resources?.SoberSorrowCombo).toBeGreaterThanOrEqual(10)
+    for (const cast of ordinary) {
+      expect(cast.debuffs.get("UmbraBleeding")?.stack).toBe(5)
+      expect(cast.actionStates[cast.actions.length - 1].resources?.SoberSorrowCombo).toBeGreaterThanOrEqual(10)
+    }
     const bursts = result.timeline.filter(row => row.step.type === "skill" && row.step.skill === "BloodBurstDamage")
     const sweeps = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "SweepAllFull")
     const secondSweepBurst = bursts.find(row => row.sourceRowId === sweeps[1].id)!

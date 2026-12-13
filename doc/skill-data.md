@@ -1328,7 +1328,9 @@ its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 
 With Automatic Qi damage off, Qi events control depletion. Most presets use repeating
 ramps of `0.5999`, `0.3999`, `0`; the `0` event applies Exhausted, and its expiry is
-the only thing that refills the meter. The target is then immune to direct Qi damage
+the only thing that refills the meter. The refill runs before damage triggered by
+other effects expiring at the same time. An indirect hit at that boundary depletes
+the refilled meter. The target is then immune to direct Qi damage
 for four seconds (user-confirmed). Umbra records the first indirect hit during this window.
 For presets based on proportional timing, the next ramp starts after both the Exhausted
 duration and that immunity window. Presets preserve each ramp's depletion gaps
@@ -2433,29 +2435,30 @@ cooldown boundary and the rotation's 38 total Blood Bursts.
 
 ### Umbra Sword Trial dummy presets
 
-The four one-minute Infinite Vitality presets start battle on the first charged
-sword hit. The 41 BB preset remains the default. The Dragon Head
-routes use two Flutes and complete Dragon Head – Tide during Exhausted.
-All four use a full first Inner Track Slash before Ghostly Step.
+The three one-minute Infinite Vitality presets start battle on the first charged
+sword hit. The 41 BB preset remains the default. All three use Sober Sorrow
+before the first Sword Special so the first two bursts benefit from Empowered
+River Flow and five Soul-Shaken stacks.
 
-The 25 ms route uses Sober Sorrow before the first Sword Special so both
-opening bursts benefit from Empowered River Flow and five Soul-Shaken stacks.
-The first Special after Smolder uses Crisscross, which removes the need for
-a wait before the second Sweep All. After the last Inner Track Slash, use a
-full Special before the Crisscross route to preserve the final Special's
-50 Endurance activation budget. Its second hit lands burst 39 at 59.984s.
+The 39 BB DH route uses Ghostly Step immediately after the first full Inner
+Track Slash, then waits 30 ms. The second Flute covers Dragon Head – Tide
+during Exhausted. Take two hits on the fifth Sweep All. The final Crisscross
+lands burst 39 at 59.978s.
 
-The 20 ms route cancels the second Sober Sorrow after five hits. Use Ghostly
-Step after the second Flute and Deflect to cover the final Specials. After
-the last Sweep All, chain three Specials with Crisscross and Deflect, then
-finish with a full Special. Burst 42 lands at 59.937s.
+The default 41 BB route uses Ghostly Step immediately after the first full
+Inner Track Slash. Cancel the second and subsequent Sober Sorrow casts after
+five hits with Deflect. The second Sweep All precedes the second Sober Sorrow.
 
-| Preset ID                   | Blood Bursts |  Ping | Dragon Head |
-| --------------------------- | -----------: | ----: | ----------- |
-| `dummy-1-min-37-bb-dh`      |           38 | 40 ms | Yes         |
-| `dummy-1-min-38-bb-dh-25ms` |           39 | 25 ms | Yes         |
-| `dummy-1-min-38-bb`         |           41 | 40 ms | No          |
-| `dummy-1-min-42-bb-20ms`    |           42 | 20 ms | No          |
+The 20 ms route waits 10 ms before the first Inner Track Slash. Cancel the
+second Sober Sorrow after six hits. After the second Flute and Deflect, use
+Ghostly Step and a full Special between two Crisscross sequences. Wait 101 ms
+before the fourth Inner Track Slash. Burst 42 lands at 59.939s.
+
+| Preset ID                | Blood Bursts |  Ping | Dragon Head |
+| ------------------------ | -----------: | ----: | ----------- |
+| `dummy-1-min-37-bb-dh`   |           39 | 40 ms | Yes         |
+| `dummy-1-min-38-bb`      |           41 | 40 ms | No          |
+| `dummy-1-min-42-bb-20ms` |           42 | 20 ms | No          |
 
 For calibration, enable automatic Qi damage on the Sword Trial Dummy with
 BT19 Umbra Fully Relayed, Physical Attack Food (+140 to +280), Swallow’s Agility,
@@ -2644,11 +2647,22 @@ Flow component, once per cast. This direct spend also starts the shared
 Endurance checks remain draft diagnostics with the remaining timing gaps,
 not validation of the final measured rotation.
 
-Umbra cooldowns, incoming mitigation/Tenacity, and missing
-stage-specific Bleed grants still need source records. General and Mystic
-skills retain their existing definitions. The draft has no accepted DPS
-snapshot; its incomplete damage and zero timings cannot establish either a
-useful DPS recommendation or the intended 38 Blood Bursts.
+The December 12 verified Global `wwm-skills-normal-all.json` export gives
+each Umbra opener one charge in both normal and grey variants. Inner Track
+Slash (20202101) and Sober Sorrow (20101101) recover in 12 seconds. Second
+Track Slash (20202102), Inner Balance Strike III (20202109) and Sweep All
+(20101107) recover in one second. Start the cooldown at the opener. Full
+and canceled casts share readiness. Combo stages and Crisscross follow-ups
+do not spend another charge.
+
+Empowered River Flow's Blood Burst and 20 Endurance refund each have a
+12-second action cooldown measured from the qualifying Sweep All hit.
+An intervening Sweep can still apply Bleed without triggering either benefit
+or restarting either timer. The timeline records the cooldown when it
+processes a resource action after its requirements pass.
+
+Incoming mitigation/Tenacity and missing stage-specific Bleed grants still
+need source records. General and Mystic skills retain their existing definitions.
 
 ### Food choices
 

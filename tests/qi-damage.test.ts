@@ -150,6 +150,27 @@ it("automatically exhausts and refills the Sword Trial Dummy, then protects it f
   expect(states[1].targetHPRatio).toBeLessThan(1)
 })
 
+it("refills Qi before an indirect hit triggered by another effect expiring at the same time", () => {
+  const bundle = qiBundle()
+  bundle.timeline.effectDefinitions.Pulse = {
+    duration: 11,
+    action: [{ type: "trigger", value: "Tick", time: "expire" }],
+  }
+  bundle.timeline.skills.Tick = {
+    castTime: 0,
+    tags: ["DOT"],
+    action: [{ type: "damage", time: 0, phyBonus: 1000, qi: { rate: 0, additionalDamage: 80, hitWeight: 1 } }],
+  }
+  const skill = bundle.timeline.skills.Test
+  skill.action = [{ type: "apply", target: "self", value: "Pulse", time: 0 }, ...skill.action!]
+  const result = calculateRotationBaseline(bundle)
+  const tick = result.timeline.find(row => row.step.skill === "Tick")!
+  expect(tick.actionStates[0].targetQiRatio).toBe(1)
+  const following = result.timeline.find(row => row.id === "rotation-0")!.actionStates[5]
+  expect(following.targetQiRatio).toBeCloseTo(0.9, 8)
+  expect(following.debuffs.has("Exhausted")).toBe(false)
+})
+
 it("uses the Hero's Realm profile for both the HP denominator and Qi capacity", () => {
   const bundle = qiBundle()
   bundle.timeline.rotation.targetType = "HerosRealmDummy"

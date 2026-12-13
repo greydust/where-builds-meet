@@ -24,10 +24,9 @@ async function calculateUmbraPreset(rotationId: string, automaticQiDamage = fals
 
 describe("Umbra preset endings", () => {
   it.each([
-    ["dummy-1-min-37-bb-dh", 38, "CrisscrossInnerBalanceStrikeIII", 1, "Deflect"],
-    ["dummy-1-min-38-bb-dh-25ms", 39, "InnerBalanceStrikeIII1", 2, undefined],
+    ["dummy-1-min-37-bb-dh", 39, "CrisscrossInnerBalanceStrikeIII", 1, "Deflect"],
     ["dummy-1-min-38-bb", 41, "InnerBalanceStrikeIII1", 3, undefined],
-    ["dummy-1-min-42-bb-20ms", 42, "InnerBalanceStrikeIII1", 4, undefined],
+    ["dummy-1-min-42-bb-20ms", 42, "InnerBalanceStrikeIII1", 3, undefined],
   ] as const)(
     "continues %s through its final in-battle hits",
     async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
@@ -52,6 +51,29 @@ describe("Umbra preset endings", () => {
       expect(result.duration).toBe(60)
       const automatic = await calculateUmbraPreset(rotationId, true)
       expect(result.metrics.totalDamage).toBe(automatic.metrics.totalDamage)
+      const crossings = automatic.qiTimings!
+      const markers = result.timeline
+        .flatMap(row => (row.step.event === "Qi" ? [{ row, ratio: row.step.targetQiRatio }] : []))
+        .sort((a, b) => a.row.startTime - b.row.startTime)
+      expect(markers).toHaveLength(crossings.length)
+      for (const [index, { row: marker, ratio }] of markers.entries()) {
+        const crossing = crossings[index]
+        expect(ratio).toBe(crossing.ratio)
+        const nextMillisecond = (Math.floor((crossing.time + 0.0001) * 1000) + 1) / 1000
+        expect(marker.startTime - result.anchorTime).toBeCloseTo(
+          marker.sourceRowId ? crossing.time : nextMillisecond,
+          8,
+        )
+      }
+      for (const { row: marker } of markers.filter(({ row }) => row.sourceRowId)) {
+        const source = casts.find(cast => cast.id === marker.sourceRowId)!
+        expect(
+          source.actions.some(
+            action =>
+              action.type === "damage" && Math.abs(source.startTime + Number(action.time) - marker.startTime) < 1e-8,
+          ),
+        ).toBe(true)
+      }
       const battleEnd = result.anchorTime + result.duration
       const ghostly = casts.findIndex(row => row.step.skill === "GhostlyStepsUmbra")
       const firstSlash = casts.find(row => row.step.skill === "InnerTrackSlash")!

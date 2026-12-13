@@ -1,5 +1,7 @@
 {
   "SoberSorrow": {
+    "cooldown": 12,
+    "cooldownGroup": "SoberSorrow",
     "interruptPriority": { "sourceSkillId": 20101101, "priority": 2 },
     "name": "Sober Sorrow",
     "shortName": "Spear Q",
@@ -133,6 +135,7 @@
     ]
   },
   "SweepAllFull": {
+    "cooldown": 1,
     "interruptPriority": { "sourceSkillId": 20101107, "priority": 2 },
     "name": "Sweep All",
     "castTime": 0,

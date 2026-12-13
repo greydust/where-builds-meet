@@ -1,5 +1,23 @@
 # DPS regression snapshots
 
+## Umbra cooldowns and Qi recovery (December 13, 2026)
+
+The 39 BB Dragon Head preset replaces both earlier DH routes at the default
+40 ms. The 41 BB default uses Early Ghostly Step and cancels the second Sober
+Sorrow after five hits. The 42 BB route at 20 ms takes six hits on that cast.
+All three use the [fixed Qi calibration](skill-data.md#umbra-sword-trial-dummy-presets)
+with the refill processed before simultaneous expiration damage. This prevents
+Tidesurge from breaking an empty meter again when Exhausted ends.
+
+The 24 retained cases cover four builds at BT18 and BT19. The eight cases for
+the retired 25 ms route are removed. The guard uses Fire without a script.
+
+| Preset                      | Previous BT19 Fully Relayed DPS | Updated DPS |
+| --------------------------- | ------------------------------: | ----------: |
+| 39 BB DH (previously 38 BB) |                       96,906.67 |   98,417.49 |
+| 41 BB                       |                       95,188.84 |   95,192.49 |
+| 42 BB, 20 ms                |                       96,220.20 |   96,931.99 |
+
 ## Bolt Double Flute (December 12, 2026)
 
 The reviewed `bellstrikeBolt/bolt-dummy-1-min` update covers eight 60-second
@@ -76,6 +94,12 @@ The additional 20 ms preset (`bellstrikeUmbra/dummy-1-min-42-bb-20ms`)
 adds eight approved baselines. It uses Swallow’s Agility and lands 42
 Blood Bursts without Dragon Head. Fully Relayed reaches 91,003.95 DPS at
 BT18 and 96,221.73 at BT19 under the same Fire and no-script settings.
+
+After applying the exported 12-second cooldowns, the 20 ms preset moves
+the first Inner Track Slash earlier and updates the first 60% and second
+40% Qi crossings. The automatic wait before the last Sober Sorrow is
+about 8 ms. All eight revised cases were approved. Fully Relayed now
+reaches 91,002.50 DPS at BT18 and 96,220.20 at BT19 with 42 bursts.
 
 ## Splendor fixed Qi thresholds (2026-12-12)
 

@@ -3338,12 +3338,19 @@ export function buildRotationTimeline(
     row.actions.forEach((action, actionIndex) => {
       const definitionAction = actions[actionIndex]
       if (definitionAction.time === "expire" && expiresAt === undefined) return
+      // Refill Qi before same-time expiration hits can break the empty meter again.
+      const expirationOrder = definitionAction.type === "setQi" ? -2 : -1
       events.push({
         time:
           definitionAction.time === "expire"
             ? expiresAt!
             : eventTime + (typeof action.time === "number" ? action.time : 0),
-        sortOrder: [...(definitionAction.time === "expire" ? [-1] : []), ...derivedSortOrder, 1, actionIndex],
+        sortOrder: [
+          ...(definitionAction.time === "expire" ? [expirationOrder] : []),
+          ...derivedSortOrder,
+          1,
+          actionIndex,
+        ],
         kind: "action",
         row,
         actionIndex,
@@ -5633,7 +5640,10 @@ export function buildRotationTimeline(
       continue
     }
     onResourceSpent = (resource, amount) => accumulateEventValue(`resourceSpent:${resource}`, amount)
-    if (applyResourceAction(action, event.row, skillTags)) continue
+    if (applyResourceAction(action, event.row, skillTags)) {
+      if (typeof action.cooldown === "number") cooldowns[actionCooldownKey] = event.time + action.cooldown
+      continue
+    }
     if (action.type === "useMedicine") {
       if (battleStarted && compareTimelineTime(event.time, battleStartTime) >= 0) {
         runEffectTriggers("useMedicine")
