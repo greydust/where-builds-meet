@@ -524,7 +524,7 @@ describe("skill interrupts", () => {
     }
   })
 
-  it("preserves Daunting Strike's saved first-hit cancel and admits the Vagrant Sword follow-up", () => {
+  it("preserves Daunting Strike's saved first-hit cancel but requires Deflect before Vagrant Sword", () => {
     const skill = "DauntingStrike"
     const old = { type: "skill", skill: "DauntingStrikeCancel" } as const
     const short = migrateSkillTiming(old, allSkillDefinitions)
@@ -534,7 +534,13 @@ describe("skill interrupts", () => {
     expect(option).toMatchObject({ elapsed: 0.293, description: { kind: "hit", count: 1 } })
     expect(rotationInterrupts([short], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
     expect(
-      rotationInterrupts([short, { type: "skill", skill: "VagrantSword2" }], allSkillDefinitions).invalidSteps.size,
+      rotationInterrupts([short, { type: "skill", skill: "VagrantSword2" }], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+    expect(
+      rotationInterrupts(
+        [short, { type: "skill", skill: "Deflect" }, { type: "skill", skill: "VagrantSword2" }],
+        allSkillDefinitions,
+      ).invalidSteps.size,
     ).toBe(0)
     expect(
       rotationInterrupts([short, { type: "skill", skill: "ShadowStep" }], allSkillDefinitions).invalidSteps,

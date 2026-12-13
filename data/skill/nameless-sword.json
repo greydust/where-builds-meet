@@ -1,6 +1,6 @@
 {
   "VagrantSword2": {
-    "interruptPriority": { "sourceSkillId": 20201102, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20201006, "priority": 1 },
     "name": "Vagrant Sword",
     "shortName": "Sword Charged",
     "castTime": 0,
@@ -224,7 +224,6 @@
         "time": 0.293,
         "interrupt": {
           "description": { "kind": "hit", "count": 1 },
-          "allow": ["VagrantSword2"],
           "route": { "legacySkillId": "DauntingStrikeCancel" }
         }
       }

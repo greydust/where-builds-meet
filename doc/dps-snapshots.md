@@ -1,5 +1,22 @@
 # DPS regression snapshots
 
+## Splendor 84 waves at 40 and 25 ms (December 14, 2026)
+
+The previous default allowed Vagrant Sword to cancel Daunting Strike at
+its projectile request. The [revised presets](skill-data.md#bellstrike-splendor)
+use Deflect at that point. Moving Sword Q ahead of the instant releases
+preserves Mountain's Might refunds. The 40 ms route drops the fifth Sword Q
+to keep all 84 waves inside 60 seconds. The 25 ms variant keeps it.
+Each uses its own fixed BT19 Fully Relayed Qi schedule with Fire-Poison
+and Voidrot Script.
+
+| Build         |  BT | Previous DPS |  40 ms DPS |  25 ms DPS |
+| ------------- | --: | -----------: | ---------: | ---------: |
+| Full          |  18 |   102,332.97 | 100,473.82 | 101,169.95 |
+| Full          |  19 |   107,806.17 | 105,849.96 | 106,584.45 |
+| Fully Relayed |  18 |    99,015.01 |  97,215.85 |  97,890.27 |
+| Fully Relayed |  19 |   104,435.79 | 102,538.92 | 103,252.77 |
+
 ## Umbra charged spacing (December 13, 2026)
 
 The approved 40 ms [41 BB route](skill-data.md#umbra-sword-trial-dummy-presets)

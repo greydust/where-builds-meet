@@ -640,6 +640,7 @@
   "data.rotation.bamboocutWind.windDummy1MinIvNoDodge.name": "Деревянный манекен — 1 мин, Бесконечная живучесть, без уклонений",
   "data.rotation.bellstrikeBolt.boltDummy1Min.name": "Деревянный манекен — 1 мин",
   "data.rotation.bellstrikeSplendor.dummy1Min81Waves.name": "Деревянный манекен — 1 мин, 84 волны",
+  "data.rotation.bellstrikeSplendor.dummy1Min84Waves25ms.name": "Деревянный манекен — 1 мин, 84 волны (25 мс)",
   "data.rotation.bellstrikeUmbra.dummy1Min37BbDh.name": "39 BB DH",
   "data.rotation.bellstrikeUmbra.dummy1Min38Bb.name": "41 BB",
   "data.rotation.empty.name": "Пустая ротация",
