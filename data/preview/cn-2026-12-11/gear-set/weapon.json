@@ -1,0 +1,181 @@
+{
+  "HanMang": {
+    "name": "Frostgleam",
+    "altersTimeline": false,
+    "tags": ["BellstrikeBolt", "JueyuXuanfengSpear", "BoshanQuyueSpear"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "maxPhys": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  77.8,
+                  90.6,
+                  90.6,
+                  105.6,
+                  105.6,
+                  121.4,
+                  121.4,
+                  139.6,
+                  139.6
+                ]
+              }
+            }
+          },
+          { "hpDMGBonus": 0.1 },
+          { "requirement": [{ "target": "skillTag", "value": "VariedCombo" }], "effect": { "affinityDmgBonus": 0.08 } }
+        ]
+      }
+    }
+  },
+  "Starweave": {
+    "name": "Starweave",
+    "altersTimeline": true,
+    "tags": ["BamboocutDust", "EverspringUmbrella", "UnfetteredRopeDart"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "minPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "minPhys": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  77.8,
+                  90.6,
+                  90.6,
+                  105.6,
+                  105.6,
+                  121.4,
+                  121.4,
+                  139.6,
+                  139.6
+                ]
+              }
+            },
+            "condition": "Starweave4P"
+          },
+          {
+            "condition": "Starweave4P",
+            "trigger": {
+              "event": "damage",
+              "cooldown": 0.5,
+              "action": { "type": "apply", "target": "self", "value": "Starweave", "stack": 1, "reapply": true }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

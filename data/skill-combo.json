@@ -140,22 +140,9 @@
         "requirement": [{ "target": "self", "value": "Flamelash" }]
       }
     ],
-    "SnowpartingConversion": [
-      {
-        "group": "snowbreakSpring",
-        "from": 0.36,
-        "duration": 3,
-        "requirement": [{ "target": "self", "value": "FrostCladNightT3" }]
-      }
-    ],
+    "SnowpartingConversion": [{ "group": "snowbreakSpring", "from": 0.36, "duration": 3 }],
     "SnowpartingLightCharged": [
-      {
-        "group": "snowbreakSpring",
-        "from": 1.3772727272727272,
-        "opens": 1.6045454545454545,
-        "duration": 3,
-        "requirement": [{ "target": "self", "value": "FrostCladNightT3" }]
-      },
+      { "group": "snowbreakSpring", "from": 1.3772727272727272, "opens": 1.6045454545454545, "duration": 3 },
       {
         "group": "snowbreakSpring",
         "from": 1.3772727272727273,
@@ -163,7 +150,6 @@
         "duration": 3,
         "resetsCooldown": true,
         "requirement": [
-          { "target": "self", "value": "FrostCladNightT3" },
           { "target": "self", "value": "Forgetfulness" },
           { "operator": "not", "operand": [{ "target": "self", "value": "ForgetfulnessCooldown" }] }
         ]

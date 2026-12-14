@@ -1219,7 +1219,7 @@ covers Flute of the Tide's ripples, Scarlet Spin's later stages, and Rodent hits
 launched by the Infernal light attack routes. Force Miss suppresses the covered
 damage actions. Cast timing, resource costs and other authored actions still resolve.
 
-`SteadfastGuaranteedCrit` is a separate conditional rate override and only applies to skills tagged `BurningHeart` or `AnxiSoldier`:
+`SteadfastGuaranteedCrit` is a separate conditional rate override and applies to `BurningHeart` and `AnxiSoldier` in Current. In the CN 2026-12-11 preview, Frost-Clad Night T3 grants the same rule to both tags and `SnowbreakSpring` without requiring Mountain Splitter or Exhausted. Mountain Splitter retains its 10% Critical DMG bonus for Burning Heart and Anxi Soldier.
 
 - If the normal Final Critical is at least 75%, Critical Rate becomes 100% and every other outcome rate becomes zero.
 - Otherwise, 15% Direct Critical is added and the rates are recalculated; this fallback does not guarantee a critical hit.
@@ -1230,6 +1230,8 @@ In sampled ordinary damage, the client settles the combined hit with
 `ceil(max(0, total))`. The simulator allocates that result proportionally across
 its component breakdown. Expected damage uses unrounded outcome values at the
 representative attacks above.
+
+The CN 2026-12-11 preview treats Spring Might’s shared 6% as an ordinary damage bonus and as a replay bonus at replay settlement. Only the applier receives its separate Physical and Bellstrike channel multipliers.
 
 ## Expected action damage
 

@@ -1,5 +1,6 @@
 {
   "SnowpartingLightCharged": {
+    "comboGrantRequirement": [{ "target": "self", "value": "FrostCladNightT3" }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20801001, "priority": 1 },
     "name": "Grave Frost",
@@ -336,6 +337,7 @@
     "weapon": "HengBlade"
   },
   "SnowpartingConversion": {
+    "comboGrantRequirement": [{ "target": "self", "value": "FrostCladNightT3" }],
     "interruptPriority": { "sourceSkillId": 20801110, "priority": 2 },
     "name": "Snowparting Conversion",
     "shortName": "Heng Tab",

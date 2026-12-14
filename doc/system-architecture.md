@@ -1248,18 +1248,24 @@ name each is offered under.
 shipped data for no selection, and otherwise lays the preview over it, caching one
 result per id. Merge depth follows how each registry is keyed:
 
-| Registry             | Key                 | What a preview supplies              |
-| -------------------- | ------------------- | ------------------------------------ |
-| Skills               | Skill category      | Whole records within that category   |
-| Buffs, debuffs, DOTs | Record id           | The whole record                     |
-| Inner Ways           | Definition and tier | Individual tiers within a definition |
-| Martial arts         | Weapon id           | The whole definition                 |
-| Rotation presets     | Preset id           | Whole rotation, or null to hide it   |
+| Registry               | Key                 | What a preview supplies                |
+| ---------------------- | ------------------- | -------------------------------------- |
+| Skills                 | Skill category      | Whole records within that category     |
+| Buffs, debuffs, DOTs   | Record id           | The whole record                       |
+| Inner Ways             | Definition and tier | Individual tiers within a definition   |
+| Martial arts           | Weapon id           | The whole definition                   |
+| Weapon sets            | Set id              | Whole set, including every piece count |
+| System resource events | `resourceEvents`    | Complete list of recovery rules        |
+| Rotation presets       | Preset id           | Whole rotation, or null to hide it     |
 
 A preview supplies a version of a record rather than a delta, so a previewed
 record reads exactly as it would in `data/` and an omitted field is genuinely
 absent rather than inherited. A preview cannot introduce an Inner Way the shipped
 data does not define, which keeps the selectors enumerating the same names.
+
+The weapon-set records live in `gear-set/weapon.json`. The active calculation and its setup and Inner Way comparisons resolve the same preview. `system/resourceEvents.json` replaces resource events for the editor, worker and graduation presets. Rules with a `targetType` filter run only for the resolved target category, so attacking and stationary dummies share a rule. Preview-only triggered skills use `hideFromRotationEditor` to stay out of the cast picker.
+
+A shared Spring Might definition enables the optional `springMight` global debuff. Only effect rules marked `shared` enter its external fallback. Current ignores this setting. The local version temporarily replaces the fallback through the normal tracked-effect lifecycle.
 
 Records resolve in one order: shipped data, then the preview, then the user's own
 Skill Editor overrides. The preview therefore sets the baseline a user edits

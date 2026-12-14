@@ -1,0 +1,407 @@
+{
+  "RippleJadebreaker": {
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
+    "name": "Ripple: Jadebreaker",
+    "shortName": "Drum Special (Jadebreaker)",
+    "castTime": 5.852,
+    "attackResponse": {
+      "duration": 0.5,
+      "starts": [0.566, 2.3503333333333334, 3.4063333333333334, 4.2523333333333335],
+      "onSuccess": "PerfectDodgeSuccess"
+    },
+    "action": [
+      { "type": "consumeResource", "value": "NobleWill", "amount": "all", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.81254,
+        "phyBonus": 501.5,
+        "attrCoef": 1.81254,
+        "attrBonus": 273.7,
+        "time": 0.982
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.81254,
+        "phyBonus": 501.5,
+        "attrCoef": 1.81254,
+        "attrBonus": 273.7,
+        "time": 3.033,
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.81254,
+        "phyBonus": 501.5,
+        "attrCoef": 1.81254,
+        "attrBonus": 273.7,
+        "time": 4.089,
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
+      },
+      { "type": "trigger", "value": "JadebreakerEnhanced", "time": 5.235 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "Cloudshear4P" },
+          { "target": "self", "value": "RadiantDrum" }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "DrumSpecialDefense",
+        "time": 0,
+        "duration": 5.852,
+        "requirement": [{ "target": "self", "value": "HarmonySongT1" }]
+      }
+    ],
+    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "MuseflowWaistDrum",
+      "Special",
+      "DrumSeries",
+      "RippleJadebreaker",
+      "JadebreakerNormal",
+      "RibbonAndDrum"
+    ],
+    "martialArt": "museflowWaistDrum",
+    "weapon": "RibbonAndDrum",
+    "cooldown": 20,
+    "cooldownGroup": "RipplingDew",
+    "skillBreakdownCategory": "Ripple: Jadebreaker"
+  },
+  "RippleDawnsun": {
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
+    "name": "Ripple: Dawnsun",
+    "shortName": "Drum Special (Dawnsun)",
+    "castTime": 5.92,
+    "attackResponse": {
+      "duration": 0.5,
+      "starts": [0.566, 2.147, 4.0489999999999995],
+      "onSuccess": "PerfectDodgeSuccess"
+    },
+    "action": [
+      { "type": "consumeResource", "value": "NobleWill", "amount": "all", "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "RadiantDrum",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT0" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          }
+        ]
+      },
+      { "type": "consume", "target": "self", "value": "Tailwind", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.540659,
+        "phyBonus": 426.275,
+        "attrCoef": 1.540659,
+        "attrBonus": 232.645,
+        "time": 0.982
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.540659,
+        "phyBonus": 426.275,
+        "attrCoef": 1.540659,
+        "attrBonus": 232.645,
+        "time": 2.963
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.8777486,
+        "phyBonus": 519.4775,
+        "attrCoef": 1.8777486,
+        "attrBonus": 283.22,
+        "time": 5.165
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "Cloudshear4P" },
+          { "target": "self", "value": "RadiantDrum" }
+        ]
+      },
+      {
+        "type": "extend",
+        "target": "self",
+        "value": "RadiantDrum",
+        "duration": 4,
+        "time": 5.165,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          {
+            "operator": "not",
+            "operand": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "WingsSupportBlue" },
+                  { "target": "self", "value": "WingsSupportFull" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "RadiantDrum",
+        "duration": 4,
+        "time": 5.165,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          { "target": "self", "value": "Tailwind" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "RadiantDrum" }] },
+          {
+            "operator": "not",
+            "operand": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "WingsSupportBlue" },
+                  { "target": "self", "value": "WingsSupportFull" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "DrumSpecialDefense",
+        "time": 0,
+        "duration": 5.92,
+        "requirement": [{ "target": "self", "value": "HarmonySongT1" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "DawnsunDefense",
+        "time": 5.165,
+        "duration": 4,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "RadiantDrum" },
+              { "target": "self", "value": "Tailwind" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Shield",
+        "time": 0.982,
+        "duration": 2,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT3" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "RadiantDrum" },
+              { "target": "self", "value": "Tailwind" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Shield",
+        "time": 2.963,
+        "duration": 2,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT3" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "RadiantDrum" },
+              { "target": "self", "value": "Tailwind" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Shield",
+        "time": 5.165,
+        "duration": 4,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "RadiantDrum" },
+              { "target": "self", "value": "Tailwind" }
+            ]
+          }
+        ]
+      }
+    ],
+    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "MuseflowWaistDrum",
+      "Special",
+      "DrumSeries",
+      "RippleDawnsun",
+      "RibbonAndDrum"
+    ],
+    "martialArt": "museflowWaistDrum",
+    "weapon": "RibbonAndDrum",
+    "cooldown": 20,
+    "cooldownGroup": "RipplingDew"
+  },
+  "RippleFlourishingNotes": {
+    "interruptPriority": { "sourceSkillId": 21001105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
+    "name": "Ripple: Toneflux",
+    "shortName": "Drum Special (Toneflux)",
+    "castTime": 0,
+    "attackResponse": {
+      "duration": 0.5,
+      "starts": [0.566, 2.3360000000000003, 4.1690000000000005],
+      "onSuccess": "PerfectDodgeSuccess"
+    },
+    "action": [
+      { "type": "consumeResource", "value": "NobleWill", "amount": "all", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.540659,
+        "phyBonus": 426.275,
+        "attrCoef": 1.540659,
+        "attrBonus": 232.645,
+        "time": 0
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.540659,
+        "phyBonus": 426.275,
+        "attrCoef": 1.540659,
+        "attrBonus": 232.645,
+        "time": 0
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.8777486,
+        "phyBonus": 519.4775,
+        "attrCoef": 1.8777486,
+        "attrBonus": 283.22,
+        "time": 0
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "Cloudshear4P" },
+          { "target": "self", "value": "RadiantDrum" }
+        ]
+      },
+      {
+        "type": "trigger",
+        "value": "FlourishingNotesField",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          }
+        ]
+      }
+    ],
+    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "MuseflowWaistDrum",
+      "Special",
+      "DrumSeries",
+      "RippleFlourishingNotes",
+      "RibbonAndDrum"
+    ],
+    "martialArt": "museflowWaistDrum",
+    "weapon": "RibbonAndDrum",
+    "cooldown": 20,
+    "cooldownGroup": "RipplingDew"
+  },
+  "JadebreakerEnhanced": {
+    "name": "Ripple: Jadebreaker · Enhanced Sound Wave",
+    "silent": true,
+    "ignorePing": true,
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.209116,
+        "phyBonus": 611.15,
+        "attrCoef": 2.209116,
+        "attrBonus": 333.2,
+        "time": 0,
+        "modifier": [{ "effect": { "dmgBonus": 0.15 } }]
+      },
+      {
+        "type": "damage",
+        "phyCoef": 2.209116,
+        "phyBonus": 611.15,
+        "attrCoef": 2.209116,
+        "attrBonus": 333.2,
+        "time": 0.2,
+        "modifier": [{ "effect": { "dmgBonus": 0.15 } }],
+        "requirement": [
+          { "target": "self", "value": "HarmonySongT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          }
+        ]
+      }
+    ],
+    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "MuseflowWaistDrum",
+      "Special",
+      "DrumSeries",
+      "JadebreakerEnhanced",
+      "Triggered",
+      "RibbonAndDrum"
+    ],
+    "martialArt": "museflowWaistDrum",
+    "weapon": "RibbonAndDrum",
+    "skillBreakdownCategory": "Ripple: Jadebreaker"
+  }
+}

@@ -6,16 +6,18 @@ import type { SkillCategory, SkillMap } from "@/skillOverrides"
 import type { WeaponId } from "@/types"
 
 import { martialArtDefinitions, type MartialArtDefinition } from "./martialArts"
+import { typedSystemStats, typedWeaponSetDefinitions } from "./setup"
 import { defaultSkillMaps, dotDefinitions, effectDefinitions } from "./skills"
 
 export type PreviewId = string
 
 /**
- * Every combat-data registry a preview may overlay. A preview supplies records; it never
- * introduces a record the shipped data does not already define, so the selection UI, the
- * Skill Editor, and the rotation step picker keep enumerating the same set of names.
+ * Previews share the shipped selection catalogs. Extra triggered skills stay hidden
+ * from rotation pickers and are resolved only in that preview.
  */
 export type CombatDefinitions = {
+  resourceEvents: typeof typedSystemStats.resourceEvents
+  weaponSetDefinitions: typeof typedWeaponSetDefinitions
   skillMaps: Record<SkillCategory, SkillMap>
   effectDefinitions: Record<string, EffectDefinition>
   dotDefinitions: SkillMap
@@ -29,6 +31,8 @@ export type CombatDefinitions = {
  * each registry is keyed; the flat effect registries merge by record id.
  */
 type PreviewOverlay = {
+  resourceEvents?: typeof typedSystemStats.resourceEvents
+  weaponSetDefinitions: typeof typedWeaponSetDefinitions
   rotations: Record<string, RotationRecord | null>
   skillMaps: Partial<Record<SkillCategory, SkillMap>>
   effectDefinitions: Record<string, EffectDefinition>
@@ -44,6 +48,8 @@ type PreviewOverlay = {
  * as it would in `data/`.
  */
 export const currentCombatDefinitions: CombatDefinitions = {
+  resourceEvents: typedSystemStats.resourceEvents,
+  weaponSetDefinitions: typedWeaponSetDefinitions,
   skillMaps: defaultSkillMaps,
   effectDefinitions,
   dotDefinitions,
@@ -70,6 +76,7 @@ const previewFiles = import.meta.glob("../../../data/preview/*/*/*.json", { eage
 
 function emptyOverlay(): PreviewOverlay {
   return {
+    weaponSetDefinitions: {},
     rotations: {},
     skillMaps: {},
     effectDefinitions: {},
@@ -96,6 +103,12 @@ function buildOverlay(previewId: PreviewId): PreviewOverlay {
     if (filePreviewId !== previewId || !records || typeof records !== "object") continue
     const entries = records as Record<string, unknown>
     switch (registry) {
+      case "system":
+        if (Array.isArray(entries.resourceEvents)) overlay.resourceEvents = entries.resourceEvents
+        break
+      case "gear-set":
+        Object.assign(overlay.weaponSetDefinitions, entries)
+        break
       case "rotation":
         Object.assign(overlay.rotations, entries)
         break
@@ -148,6 +161,10 @@ function applyOverlay(base: CombatDefinitions, overlay: PreviewOverlay): CombatD
   }
   return {
     skillMaps,
+    resourceEvents: overlay.resourceEvents ?? base.resourceEvents,
+    weaponSetDefinitions: Object.keys(overlay.weaponSetDefinitions).length
+      ? { ...base.weaponSetDefinitions, ...overlay.weaponSetDefinitions }
+      : base.weaponSetDefinitions,
     effectDefinitions: Object.keys(overlay.effectDefinitions).length
       ? { ...base.effectDefinitions, ...overlay.effectDefinitions }
       : base.effectDefinitions,

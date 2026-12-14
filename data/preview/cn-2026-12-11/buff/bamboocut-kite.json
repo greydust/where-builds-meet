@@ -1,0 +1,13 @@
+{
+  "WickedDefianceBonus": {
+    "name": "Wicked Defiance",
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [{ "requirement": [{ "target": "skillTag", "value": "VileCondemned" }], "effect": { "dmgBonus": 0.1 } }],
+    "trigger": {
+      "event": "damage",
+      "requirement": [{ "target": "skillTag", "value": "VileCondemned" }],
+      "action": { "type": "consume", "target": "self", "value": "WickedDefianceBonus", "stack": "all" }
+    }
+  }
+}

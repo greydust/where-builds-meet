@@ -1,0 +1,68 @@
+{
+  "BitterSeasons": {
+    "effect": {
+      "BitterSeasonsT1": {
+        "trigger": [
+          {
+            "event": "damage",
+            "requirement": [
+              { "operator": "not", "operand": [{ "target": "self", "value": "BitterSeasonsT6" }] },
+              { "target": "skillTag", "value": "DirectDamage" }
+            ],
+            "action": [
+              {
+                "type": "apply",
+                "target": "target",
+                "value": ["QingyisPoison", "QingyisCharmT1"],
+                "chance": {
+                  "function": "switch",
+                  "param1": "BitterSeasonsT3",
+                  "param2": { "true": 0.3 },
+                  "fallback": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "event": "takeDamage",
+            "requirement": [
+              { "operator": "not", "operand": [{ "target": "self", "value": "BitterSeasonsT6" }] },
+              { "target": "self", "value": "BitterSeasonsT3" }
+            ],
+            "action": [
+              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT1"], "chance": 0.1 }
+            ]
+          }
+        ]
+      },
+      "BitterSeasonsT6": {
+        "trigger": [
+          {
+            "event": "damage",
+            "requirement": [{ "target": "skillTag", "value": "DirectDamage" }],
+            "action": [
+              {
+                "type": "apply",
+                "target": "target",
+                "value": ["QingyisPoison", "QingyisCharmT6"],
+                "chance": {
+                  "function": "switch",
+                  "param1": "BitterSeasonsT3",
+                  "param2": { "true": 0.3 },
+                  "fallback": 0.1
+                }
+              }
+            ]
+          },
+          {
+            "event": "takeDamage",
+            "requirement": [{ "target": "self", "value": "BitterSeasonsT3" }],
+            "action": [
+              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT6"], "chance": 0.1 }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

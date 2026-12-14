@@ -177,12 +177,35 @@ attunements remain unchanged.
 
 The Draught gear presets target at least 99% effective Precision after enemy Judgement Resistance. The ordinary fully relayed builds target 79–80% effective Critical Rate. The BP Min and Max builds target approximately 76.24% because direct critical chance also contributes to the critical outcome after affinity. BP gear tuning replaces whole Critical rolls and preserves the existing Agility, Power, and physical attack rolls. At BT18 this yields 74.44% and 76.91% effective crit on fully relayed Min and Max, and 77.26% and 76.71% on full Min and Max. Each affix uses its tier maximum, multiplied by 94% on relayed gear. Tier 96 is tuned at BT17 and tier 100 at BT18. BT19 shares tier 100 and grants additional crit through level stats and talents.
 
+### CN 2026-12-11 preview
+
+The selectable overlay in `data/preview/cn-2026-12-11/` follows Aurore虎胜’s translated December 11 notes. Current keeps its original records. The simulator retains existing values where the notes give no amount.
+
+- Dummies no longer return Vitality on taking damage. Boss targets retain the incoming hit rule. Bitter Seasons rolls 30% on outgoing direct hits from T3 and keeps 10% on incoming hits. At T6 five stacks reduce all four attribute resistances by 10 alongside Physical Resistance.
+- Wolfchaser's Art T4 uses the existing Sweep All High Bleed trigger, its 12-second cooldown and its 20 Endurance refund. During Exhausted it also refreshes Empowered River Flow and reapplies Soul-Shaken. The same burst only refunds Endurance once.
+- Bolt already models 15 seconds of Lethal and two seconds of Spring Might extension at Fuliang T3. Spring Might retains the [Global channel values](bolt-combat-audit.md) of 8% Physical and Bellstrike damage, rising to 14% for Fuliang T3 Hush and Calm hits. All attackers also gain 6% on all damage settlements, including replays, while Spring Might is active. This interpretation follows the translated party-wide wording. The preview’s Spring Might global option models an ally maintaining the shared 6% at full uptime. Local applications replace it until expiry and add the caster-only channel bonuses. Frostgleam grants 8% Affinity damage to Varied Combos.
+- Spring Sorrow's T6 refund of 25 Blossoms and five seconds of cooldown no longer requires Combo. Actions marked `requiresHit` are skipped on an explicit miss. Star Reacher keeps its target debuff gate and low-HP leech while granting damage at any HP.
+- Dawnsun grants Radiant at melody selection. Jadebreaker and Toneflux retain Rustling and accept it for Harmony Song enhancements. All three receive 45% base damage. Rustling uses the current 3% standalone and 6% paired values for all attack types. Zephyr Whispers T6 adds another 6%.
+- Art of Resistance T6 adds ten points to T3's five for 15% while shielded. Hardened Foe gives 15% after the shield breaks.
+- Vendetta durations become 20 and 25 seconds. Breaking Point’s Disintegration grants 3 Physical and Bamboocut Penetration and 3% Critical damage per stack. At T6 a Light hit outside Exhausted extends it once per second. `maxExtension` caps the **total time added** to one application at ten seconds. A fresh application resets that counter. `maxRemaining` still limits time remaining from an individual extension.
+- Phantom Rally T3 keeps the conversion damage and skips stack consumption when local Phantom Chime overlaps a globally supplied copy. The `multipleSources` requirement checks the local debuff's external fallback. The simulator has no separate party actor timelines. Soulbreak gives the applier 10% and Starweave no longer loses stacks on taking damage.
+- Wicked Defiance primes the next Vile Condemned hit for 10% extra damage. Soaring High uses Physical and Bamboocut damage bonuses. Wildstride applies 25% to recorded damage and Qi. Eonpour T6 grants 25% ordinary and 35% Deepdaze base damage, leaving T3 unchanged.
+
+#### Deferred CN details
+
+- Training dummy recovery lockout, Vitality per second and Deflect amount are unspecified.
+- Sword Morph's separate cooldown and stack cap are unknown. The simulator has no charge or swap input buffer. The same limitation applies to Jade input buffering.
+- Trialedge VC speed, proportional damage scaling and damage reduction need numerical values. The simulator models the active character's damage and cannot report actual party-wide gain.
+- The exhausted Spring Sorrow talent needs a Blossom amount. The multiplayer charge refund needs a low-Qi threshold and cooldown. Soulshade's Vitality refund needs an amount per recipient.
+- Harmony Song's two offensive melodies and the drum talent need their new bonus values. The revised Rustling ratios are unknown. Dawnsun models the caster’s Radiant effect only.
+- Bone Corrosion's new duration and Wicked Defiance's increased Heaven’s Will amount are unknown. Riptide Reflex needs the missing Bone Grinding starting duration and Control skill list before the 20% Martial Art bonus, T6 Light bonus and extension can be simulated.
+
 ### Strength mixed preset fillers
 
 The Mixed IV one-minute preset retains
 fifteen Burning Heart charged casts. Snowbreak Spring (VC) is enabled by
 Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect with
-Frost-Clad Night. Tab and Grave Frost require T3. The native readiness buff
+Frost-Clad Night. Tab and Grave Frost require T3 in Current. The CN 2026-12-11 preview unlocks both at T1 and moves the Iron Guard soldier follow-ups for Stab and Snowbreak Spring to T0. Steadfast Devotion T1 adds 10% base damage to all Anxi Soldier hits in PvE. Cleftpeak lasts eight seconds and adds 1.2% HP damage per stack, plus 10% for eligible hits at five stacks. The native readiness buff
 lasts three seconds from application. Intervening Fleeting Trace or General's
 Bane: Stab can fit within the window.
 Do not restrict rotation searches to immediately adjacent Tab/VC or LC/VC pairs.
@@ -345,6 +368,7 @@ Deflect variants ignore ping.
 #### Rotation combo eligibility
 
 `data/skill-combo.json` defines the follow-ups admitted by a source cast.
+The source skill's optional `comboGrantRequirement` gates all of its grants before their individual requirements are checked. This lets previews change a tier unlock while sharing timing and cooldown rules.
 Each group lists the skills that consume its readiness. A grant can restrict
 the choice to a subset of those skills. `from`, `opens`, and `until` are
 source-local timing markers adjusted by the cast's modifiers. When a buff grants

@@ -11,6 +11,7 @@ import {
   throughputDeltaClass,
 } from "@/application/formatting"
 import { artStatByWeaponFamily, martialArtDefinitions } from "@/application/gameData/martialArts"
+import type { CombatDefinitions } from "@/application/gameData/previews"
 import {
   breakthroughProfile,
   foodAvailableForPath,
@@ -45,7 +46,7 @@ import {
 } from "@/characterProfiles"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
 import { attunementData, selectSetTier, type BuildSetup, type BuildSetupOverrides } from "@/gear"
-import { globalDebuffRows, type GlobalDebuffState } from "@/globalDebuffs"
+import { globalDebuffRowsFor, type GlobalDebuffState } from "@/globalDebuffs"
 import { dataText, gameText, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
 import { useLoadoutStore } from "@/stores/loadoutStore"
@@ -62,6 +63,7 @@ import { StatPair } from "./StatPair"
 const foodCalculationCategories = ["food", "enduranceFood"] as const
 
 export function StatsTab({
+  preview,
   character,
   pathId,
   statOverrides,
@@ -84,6 +86,7 @@ export function StatsTab({
   onInnerWayChange,
   onSetupSelectionChange,
 }: {
+  preview: CombatDefinitions
   character: CharacterState
   pathId: PathId
   statOverrides: CharacterStatOverrides
@@ -117,6 +120,7 @@ export function StatsTab({
   const showHealingStats = pathId === "silkbindDeluge"
   const breakthrough = breakthroughProfile(settings)
   const { script, divinecraft } = character.setupSelections
+  const globalDebuffRows = globalDebuffRowsFor(preview.effectDefinitions)
   const globalDebuffs = useLoadoutStore(state => state.globalDebuffs)
   const [attunementDrafts, setAttunementDrafts] = useState<Partial<Record<keyof AttunementStats, string>>>({})
   const [newProfileName, setNewProfileName] = useState("")
@@ -400,7 +404,7 @@ export function StatsTab({
     </Panel>
   )
   const globalDebuffOption = (key: (typeof globalDebuffRows)[number]["key"], value: boolean, label: string) => {
-    const active = globalDebuffs[key] === value
+    const active = Boolean(globalDebuffs[key]) === value
     const optionValue = value ? "on" : "off"
     return (
       <GlobalBuffOption

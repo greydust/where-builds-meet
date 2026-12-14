@@ -1,0 +1,108 @@
+{
+  "SpringSorrowNormal": {
+    "name": "Spring Sorrow",
+    "shortName": "Umbrella Q",
+    "castTime": 1.4583333333333335,
+    "ignorePing": true,
+    "tags": [
+      "MartialArts",
+      "DirectDamage",
+      "Umbrella",
+      "VernalUmbrella",
+      "MartialArt",
+      "Ballistic",
+      "SpringSorrow",
+      "SubAction"
+    ],
+    "martialArt": "vernalUmbrella",
+    "weapon": "Umbrella",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.3396925,
+        "attrCoef": 2.3396925,
+        "phyBonus": 648.41,
+        "attrBonus": 353.25,
+        "time": 1.0066666666666666,
+        "requirement": []
+      },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 25,
+        "time": 1.0066666666666666,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requiresHit": true
+      },
+      {
+        "type": "clearCD",
+        "value": "SpringSorrow",
+        "seconds": 5,
+        "time": 1.0066666666666666,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requiresHit": true
+      },
+      { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 1.0066666666666666, "requirement": [] },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "JadeCombo",
+        "time": 1.0066666666666666,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT0" }]
+      }
+    ]
+  },
+  "SpringSorrowBarrage": {
+    "name": "Spring Sorrow",
+    "shortName": "Umbrella Q",
+    "castTime": 1.1217948717948718,
+    "ignorePing": true,
+    "tags": [
+      "MartialArts",
+      "DirectDamage",
+      "Umbrella",
+      "VernalUmbrella",
+      "MartialArt",
+      "Ballistic",
+      "SpringSorrow",
+      "SubAction"
+    ],
+    "martialArt": "vernalUmbrella",
+    "weapon": "Umbrella",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.3396925,
+        "attrCoef": 2.3396925,
+        "phyBonus": 648.41,
+        "attrBonus": 353.25,
+        "time": 0.7779487179487179,
+        "requirement": []
+      },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 25,
+        "time": 0.7779487179487179,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requiresHit": true
+      },
+      {
+        "type": "clearCD",
+        "value": "SpringSorrow",
+        "seconds": 5,
+        "time": 0.7779487179487179,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requiresHit": true
+      },
+      { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 0.7779487179487179, "requirement": [] },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "JadeCombo",
+        "time": 0.7779487179487179,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT0" }]
+      }
+    ]
+  }
+}

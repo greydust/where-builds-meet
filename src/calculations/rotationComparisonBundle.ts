@@ -8,6 +8,7 @@ import {
   setupConditionsFor,
 } from "@/application/characterComposition"
 import type { SetupSelections } from "@/application/contracts"
+import { combatDefinitionsFor } from "@/application/gameData/previews"
 import {
   breakthroughProfile,
   foodAvailableForPath,
@@ -19,12 +20,10 @@ import {
   typedDivinecraftDefinitions,
   typedFoodDefinitions,
   typedScriptDefinitions,
-  typedWeaponSetDefinitions,
 } from "@/application/gameData/setup"
 import { percentageAttunementKeys } from "@/application/persistence/attunements"
 import { correctedAttunement } from "@/calculations/attunementStats"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
-import { innerWayDefinitions } from "@/data/innerWayDefinitions"
 import { setupSelectionChangesTimeline } from "@/data/scriptDefinitions"
 import { allStatDefinitions } from "@/data/statDefinitions"
 import {
@@ -36,7 +35,7 @@ import {
   statRollsForLevel,
 } from "@/gear"
 import type { BuildSetup } from "@/gear"
-import { globalDebuffRows } from "@/globalDebuffs"
+import { globalDebuffRowsFor } from "@/globalDebuffs"
 import type { CharacterStats } from "@/types"
 
 import type { AttunementStats } from "./damage"
@@ -68,9 +67,14 @@ export function buildRotationComparisonBundle(
 ): RotationSimulationBundle {
   const { settings, setupSelections, pathId } = subject
   const { buildSetup, gearStatEffect, baseStats: rawCharacterStats, attunement: attunementStats } = subject.build
+  const preview = combatDefinitionsFor(subject.previewId)
   const currentGlobalDebuffs = subject.globalDebuffs
   const { script: currentScript, divinecraft: currentDivinecraft } = setupSelections
-  const innerWayEffectRules = innerWayEffectRulesFor(buildSetup.innerWays, breakthroughProfile(settings).soloLevel)
+  const innerWayEffectRules = innerWayEffectRulesFor(
+    buildSetup.innerWays,
+    breakthroughProfile(settings).soloLevel,
+    preview,
+  )
   const makeTimelineInput = (_rotation: RotationRecord, overrides: TimelineOverrides = {}): TimelineBuildInput =>
     buildRotationTimeline(subject, overrides)
   const applyPriorityStatLine = (key: keyof CharacterStats, amount: number) => {
@@ -93,16 +97,21 @@ export function buildRotationComparisonBundle(
   // Every setup variant compared for a rotation inherits that rotation's
   // Divinecraft damage flag, so a comparison delta isolates the varying option.
   const setupEffectsForRotation = (overrides: Partial<BuildSetup & SetupSelections> = {}) =>
-    selectedSetupEffects(settings, gearStatEffect, buildSetup, setupSelections, pathId, {
-      ...overrides,
-      divinecraftDamage: subject.rotation.divinecraftDamage,
-    })
+    selectedSetupEffects(
+      settings,
+      gearStatEffect,
+      buildSetup,
+      setupSelections,
+      pathId,
+      { ...overrides, divinecraftDamage: subject.rotation.divinecraftDamage },
+      preview,
+    )
   const baselineSetupEffects = setupEffectsForRotation()
   const setComparisonGroups = includeDiffs
     ? Object.fromEntries(
         (
           [
-            ["weaponSets", typedWeaponSetDefinitions],
+            ["weaponSets", preview.weaponSetDefinitions],
             ["armorSets", typedArmorSetDefinitions],
           ] as const
         ).flatMap(([key, definitions]) =>
@@ -162,7 +171,7 @@ export function buildRotationComparisonBundle(
       : [],
     innerWayPriority: includeDiffs
       ? selectedInnerWays.map(selected => {
-          const definition = innerWayDefinitions[selected.innerWay as keyof typeof innerWayDefinitions]
+          const definition = preview.innerWayDefinitions[selected.innerWay]
           const variantRules = innerWayEffectRules.filter(rule => rule.source !== selected.innerWay)
           const variantConditions = innerWayConditionsFor(buildSetup.innerWays, selected.innerWay)
           const setupEffects = baselineSetupEffects
@@ -235,10 +244,10 @@ export function buildRotationComparisonBundle(
               )
             }),
           ...Object.fromEntries(
-            globalDebuffRows.map(({ key }) => [
+            globalDebuffRowsFor(preview.effectDefinitions).map(({ key }) => [
               `debuff:${key}`,
               [false, true]
-                .filter(enabled => enabled !== currentGlobalDebuffs[key])
+                .filter(enabled => enabled !== Boolean(currentGlobalDebuffs[key]))
                 .map(enabled => {
                   const globalDebuffs = { ...currentGlobalDebuffs, [key]: enabled }
                   return {

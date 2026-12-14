@@ -1,0 +1,11 @@
+{
+  "resourceEvents": [
+    {
+      "event": "damage",
+      "resource": "Vitality",
+      "amount": { "function": "switch", "param1": "FuryHarvestT3", "param2": { "true": 2.1 }, "fallback": 2 },
+      "cooldown": 2
+    },
+    { "event": "takeDamage", "resource": "Vitality", "amount": 4, "perMaxHPRatio": 0.1, "targetType": "Boss" }
+  ]
+}

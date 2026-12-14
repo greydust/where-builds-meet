@@ -1,0 +1,11 @@
+{
+  "Soulbreak": {
+    "name": "Soulbreak",
+    "shortName": "SB",
+    "maxStack": 1,
+    "showCoverage": true,
+    "refresh": true,
+    "duration": 12,
+    "effect": [{ "effect": { "dmgBonus": 0.1 } }]
+  }
+}

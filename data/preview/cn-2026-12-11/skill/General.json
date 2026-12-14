@@ -1,0 +1,12 @@
+{
+  "DisintegrationExtension": {
+    "name": "Disintegration",
+    "castTime": 0,
+    "hideFromRotationEditor": true,
+    "ignorePing": true,
+    "tags": ["Triggered"],
+    "action": [
+      { "type": "extend", "target": "self", "value": "Disintegration", "duration": 1, "maxExtension": 10, "time": 0 }
+    ]
+  }
+}

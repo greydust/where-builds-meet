@@ -1,0 +1,49 @@
+{
+  "WickedDefiance": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901201, "priority": 2 },
+    "name": "Wicked Defiance",
+    "shortName": "Gauntlet VC",
+    "castTime": 0.9,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.4836,
+        "phyBonus": 134,
+        "attrCoef": 0.4836,
+        "attrBonus": 73.2,
+        "time": 0.216078956
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.7254,
+        "phyBonus": 201,
+        "attrCoef": 0.7254,
+        "attrBonus": 109.8,
+        "time": 0.6023075699130436
+      },
+      { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.6023075699130436 },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "HeavenwillLightCombo",
+        "stack": "all",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "HeavenwillLightCombo",
+        "stack": 5,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      },
+      { "type": "apply", "target": "self", "value": "WickedDefianceBonus", "time": 0.216078956, "requiresHit": true }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "VariedCombo", "Gauntlet", "HeavenwillGauntlets", "WickedDefiance"],
+    "martialArt": "heavenwill",
+    "weapon": "Gauntlet"
+  }
+}

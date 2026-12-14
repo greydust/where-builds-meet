@@ -1,0 +1,83 @@
+{
+  "Starweave": {
+    "name": "Starweave",
+    "shortName": "Sw",
+    "showCoverage": true,
+    "description": "Martial Art Skills deal 3% increased damage per stack, plus distance-scaled bonus damage beyond 4 meters, up to 1% at 8 meters. Stacks up to 5 times, and at most 2 stacks can be gained per second.",
+    "duration": 5,
+    "maxStack": 5,
+    "refresh": true,
+    "stackEffects": [
+      [
+        { "requirement": [{ "target": "skillTag", "value": "MartialArt" }], "effect": { "dmgBonus": 0.03 } },
+        {
+          "requirement": [{ "target": "skillTag", "value": "MartialArt" }],
+          "effect": {
+            "dmgBonus": {
+              "function": "segment",
+              "param1": "distance",
+              "param2": [4, 5, 6, 7, 8],
+              "param3": [0, 0.0025, 0.005, 0.0075, 0.01, 0.01]
+            }
+          }
+        }
+      ],
+      [
+        { "requirement": [{ "target": "skillTag", "value": "MartialArt" }], "effect": { "dmgBonus": 0.06 } },
+        {
+          "requirement": [{ "target": "skillTag", "value": "MartialArt" }],
+          "effect": {
+            "dmgBonus": {
+              "function": "segment",
+              "param1": "distance",
+              "param2": [4, 5, 6, 7, 8],
+              "param3": [0, 0.005, 0.01, 0.015, 0.02, 0.02]
+            }
+          }
+        }
+      ],
+      [
+        { "requirement": [{ "target": "skillTag", "value": "MartialArt" }], "effect": { "dmgBonus": 0.09 } },
+        {
+          "requirement": [{ "target": "skillTag", "value": "MartialArt" }],
+          "effect": {
+            "dmgBonus": {
+              "function": "segment",
+              "param1": "distance",
+              "param2": [4, 5, 6, 7, 8],
+              "param3": [0, 0.0075, 0.015, 0.0225, 0.03, 0.03]
+            }
+          }
+        }
+      ],
+      [
+        { "requirement": [{ "target": "skillTag", "value": "MartialArt" }], "effect": { "dmgBonus": 0.12 } },
+        {
+          "requirement": [{ "target": "skillTag", "value": "MartialArt" }],
+          "effect": {
+            "dmgBonus": {
+              "function": "segment",
+              "param1": "distance",
+              "param2": [4, 5, 6, 7, 8],
+              "param3": [0, 0.01, 0.02, 0.03, 0.04, 0.04]
+            }
+          }
+        }
+      ],
+      [
+        { "requirement": [{ "target": "skillTag", "value": "MartialArt" }], "effect": { "dmgBonus": 0.15 } },
+        {
+          "requirement": [{ "target": "skillTag", "value": "MartialArt" }],
+          "effect": {
+            "dmgBonus": {
+              "function": "segment",
+              "param1": "distance",
+              "param2": [4, 5, 6, 7, 8],
+              "param3": [0, 0.0125, 0.025, 0.0375, 0.05, 0.05]
+            }
+          }
+        }
+      ]
+    ]
+  }
+}

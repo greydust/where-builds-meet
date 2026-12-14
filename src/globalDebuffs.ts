@@ -9,7 +9,7 @@ import vulnerableDefinitions from "@gamedata/debuff/stonesplit-might.json"
 import fearfulBladeDefinitions from "@gamedata/debuff/stonesplit-strength.json"
 
 import { globalDebuffStorageKey } from "@/application/persistence/keys"
-import type { TrackedEffect } from "@/calculations/rotationTimeline"
+import type { EffectDefinition, TrackedEffect } from "@/calculations/rotationTimeline"
 import { getPersistentItem } from "@/persistentStorage"
 
 export { globalDebuffStorageKey }
@@ -17,6 +17,7 @@ export { globalDebuffStorageKey }
 export type GlobalDebuffState = {
   bossTalent: 0 | 0.15
   draught: "none" | "strayhunt" | "both"
+  springMight?: boolean
   phantomChime: boolean
   qiImbalance: boolean
   soulShaken: boolean
@@ -40,13 +41,19 @@ export const defaultGlobalDebuffs: GlobalDebuffState = {
   silkbindWings: "none",
 }
 
-export const globalDebuffRows = [
+const globalDebuffRows = [
   { key: "phantomChime", name: "Phantom Chime", path: "Dust" },
   { key: "qiImbalance", name: "Qi Imbalance", path: "Splendor" },
   { key: "soulShaken", name: "Soul-Shaken + Shattered Stone", path: "Umbra" },
   { key: "vulnerable", name: "Vulnerable", path: "Might" },
   { key: "fearfulBlade", name: "Fearful Blade", path: "Strength" },
 ] as const
+
+export function globalDebuffRowsFor(definitions: Record<string, EffectDefinition>) {
+  return definitions.BoltQuanWei?.shared
+    ? [...globalDebuffRows, { key: "springMight", name: "Spring Might", path: "Bolt" } as const]
+    : globalDebuffRows
+}
 
 function normalizeDraught(source: Record<string, unknown>): GlobalDebuffState["draught"] {
   switch (source.draught) {
@@ -83,6 +90,7 @@ export function normalizeGlobalDebuffs(value: unknown): GlobalDebuffState {
   return {
     bossTalent: source.bossTalent === 0.15 ? 0.15 : 0,
     draught: normalizeDraught(source),
+    ...(source.springMight === true ? { springMight: true } : {}),
     phantomChime: source.phantomChime === true,
     qiImbalance: source.qiImbalance === true,
     soulShaken: source.soulShaken === true,
@@ -200,7 +208,15 @@ function floatingGraceTimelineEffects(state: GlobalDebuffState): TrackedEffect[]
   return [averagedEffect(name, definitions[name], 12 / 30)]
 }
 
-export function globalDebuffTimelineEffects(state: GlobalDebuffState): TrackedEffect[] {
+export function globalDebuffTimelineEffects(
+  state: GlobalDebuffState,
+  effects?: Record<string, EffectDefinition>,
+): TrackedEffect[] {
+  const springMight = effects?.BoltQuanWei
+  const sharedRules =
+    state.springMight && springMight?.shared
+      ? springMight.effect?.filter(rule => rule && typeof rule === "object" && "shared" in rule && rule.shared === true)
+      : undefined
   const selectedDefinitions = [
     state.phantomChime ? (["PhantomChime", definitions.PhantomChime] as const) : undefined,
     state.qiImbalance ? (["QiImbalance", definitions.QiImbalance] as const) : undefined,
@@ -215,6 +231,9 @@ export function globalDebuffTimelineEffects(state: GlobalDebuffState): TrackedEf
         : undefined,
   ]
   return [
+    ...(sharedRules?.length
+      ? [{ ...permanentEffect("BoltQuanWei", springMight!), appliedEffectRules: sharedRules }]
+      : []),
     ...draughtTimelineEffects(normalizeDraught(state)),
     ...selectedDefinitions.flatMap(entry => {
       if (!entry) return []

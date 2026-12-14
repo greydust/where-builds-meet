@@ -1,0 +1,190 @@
+{
+  "SweepAllWaterDrop": {
+    "name": "Sweep All - WaterDrop",
+    "castTime": 1.7036363636363636,
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 0.6848704,
+        "attrCoef": 0.6848704,
+        "phyBonus": 189.76,
+        "attrBonus": 103.36,
+        "time": 0.26737638636363636
+      },
+      {
+        "type": "trigger",
+        "value": "SweepAllBloodBurst",
+        "time": 0.26737638636363636,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      {
+        "type": "addResource",
+        "value": "Endurance",
+        "amount": 20,
+        "time": 0.26737638636363636,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.0273056,
+        "attrCoef": 1.0273056,
+        "phyBonus": 284.64,
+        "attrBonus": 155.04
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Spear", "HeavenQuakerSpear", "Special", "SubAction", "SweepAllWaterDrop"],
+    "martialArt": "heavenquakerSpear",
+    "weapon": "Spear",
+    "ignorePing": true,
+    "skillBreakdownCategory": "Sweep All"
+  },
+  "SweepAllSpringSurge": {
+    "name": "Sweep All - SpringSurge",
+    "castTime": 1.7036363636363636,
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 0.856088,
+        "attrCoef": 0.856088,
+        "phyBonus": 237.2,
+        "attrBonus": 129.2,
+        "time": 0.30375544363636364
+      },
+      { "type": "apply", "target": "target", "value": "ShatteredStone", "stack": 1, "time": 0.30375544363636364 },
+      {
+        "type": "trigger",
+        "value": "SweepAllBloodBurst",
+        "time": 0.30375544363636364,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      {
+        "type": "addResource",
+        "value": "Endurance",
+        "amount": 20,
+        "time": 0.30375544363636364,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.284132,
+        "attrCoef": 1.284132,
+        "phyBonus": 355.8,
+        "attrBonus": 193.8
+      }
+    ],
+    "modifier": [],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "Spear",
+      "HeavenQuakerSpear",
+      "Special",
+      "SubAction",
+      "SweepAllSpringSurge"
+    ],
+    "martialArt": "heavenquakerSpear",
+    "weapon": "Spear",
+    "ignorePing": true,
+    "skillBreakdownCategory": "Sweep All"
+  },
+  "SweepAllRiverFlow": {
+    "name": "Sweep All - RiverFlow",
+    "castTime": 1.7036363636363636,
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 40, "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.0273056,
+        "attrCoef": 1.0273056,
+        "phyBonus": 284.64,
+        "attrBonus": 155.04,
+        "time": 0.30375544363636364
+      },
+      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 5, "time": 0.30375544363636364 },
+      { "type": "apply", "target": "target", "value": "ShatteredStone", "stack": 1, "time": 0.30375544363636364 },
+      {
+        "type": "trigger",
+        "value": "SweepAllBloodBurst",
+        "time": 0.30375544363636364,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      {
+        "type": "addResource",
+        "value": "Endurance",
+        "amount": 20,
+        "time": 0.30375544363636364,
+        "cooldown": 12,
+        "requirement": [
+          { "target": "self", "value": "EmpoweredRiverFlow" },
+          { "target": "self", "value": "WolfchasersArtT4" }
+        ]
+      },
+      { "type": "interrupt", "time": 0.304, "interrupt": { "description": { "kind": "hit", "count": 1 } } },
+      {
+        "type": "damage",
+        "time": 0.9685594372727272,
+        "phyCoef": 1.5409584,
+        "attrCoef": 1.5409584,
+        "phyBonus": 426.96,
+        "attrBonus": 232.56
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Spear", "HeavenQuakerSpear", "Special", "SubAction", "SweepAllRiverFlow"],
+    "martialArt": "heavenquakerSpear",
+    "weapon": "Spear",
+    "ignorePing": true,
+    "skillBreakdownCategory": "Sweep All"
+  },
+  "SweepAllBloodBurst": {
+    "name": "Sweep All",
+    "castTime": 0,
+    "hideFromRotationEditor": true,
+    "ignorePing": true,
+    "tags": ["Triggered"],
+    "action": [
+      { "type": "trigger", "value": "BloodBurstDamage", "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "EmpoweredRiverFlow",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "Exhausted" }]
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SoulShaken",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "Exhausted" }]
+      }
+    ]
+  }
+}

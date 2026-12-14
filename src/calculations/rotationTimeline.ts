@@ -28,6 +28,7 @@ import {
   normalizePing,
   resolveTargetCategory,
   type TargetAttackPattern,
+  type TargetCategory,
   type TargetType,
 } from "./combatDefaults"
 import type { RotationHitModifier } from "./damage"
@@ -318,6 +319,7 @@ export type TrackedEffect = {
   persistent?: boolean
   /** Externally maintained effect that yields to a rotation application. */
   isGlobalFallback?: boolean
+  extensionSeconds?: number
   globalFallback?: TrackedEffect
   sourceRowId?: string
   collectBoostDamage?: string
@@ -784,6 +786,7 @@ export type TimelineActionResolverFactory = (
 }
 
 export type ResourceEventRule = {
+  targetType?: TargetCategory
   event: "damage" | "takeDamage"
   resource: string
   amount: number | SwitchValue
@@ -1263,6 +1266,8 @@ export function requirementsPass(
         return skillTags.includes(value)
       case "equippedMartialArt":
         return weapons.includes(value as WeaponId)
+      case "multipleSources":
+        return Boolean(debuffs.get(value)?.globalFallback)
       case "currentMartialArt":
         return state.currentMartialArt === value
       case "currentWeapon":
@@ -1420,18 +1425,22 @@ function extendTrackedEffect(
   duration: number,
   time: number,
   maxRemaining?: number,
+  maxExtension?: number,
 ) {
-  return mapTrackedEffects(effects, effect =>
-    effect.name !== name || effect.expiresAt === undefined || effect.expiresAt <= time
-      ? effect
-      : {
-          ...effect,
-          expiresAt: Math.max(
-            effect.expiresAt,
-            Math.min(effect.expiresAt + duration, time + (maxRemaining ?? Infinity)),
-          ),
-        },
-  )
+  return mapTrackedEffects(effects, effect => {
+    if (effect.name !== name || effect.expiresAt === undefined || effect.expiresAt <= time) return effect
+    const extended = effect.extensionSeconds ?? 0
+    const available = maxExtension === undefined ? duration : Math.min(duration, maxExtension - extended)
+    const expiresAt = Math.max(
+      effect.expiresAt,
+      Math.min(effect.expiresAt + available, time + (maxRemaining ?? Infinity)),
+    )
+    return {
+      ...effect,
+      expiresAt,
+      ...(maxExtension !== undefined ? { extensionSeconds: extended + (expiresAt - effect.expiresAt) } : {}),
+    }
+  })
 }
 
 function consumeTrackedEffect(effects: EffectState, name: string, stack: number | "all" | undefined) {
@@ -1470,6 +1479,7 @@ function resolveCastModifierEffect(effect: EditableObject, buffs: EffectState, d
 }
 
 function authoredHitOverride(action: EditableObject, hitModifier: RotationHitModifier | undefined) {
+  if (hitModifier === "miss" && action.requiresHit === true) return { type: "inactive" }
   if (!hitModifier || (action.type !== "damage" && action.type !== "heal")) return {}
   if (action.type === "heal" && hitModifier === "affinity") return {}
   return hitModifier === "miss" ? { type: "inactive" } : { hitModifier }
@@ -2238,6 +2248,7 @@ export function buildRotationTimeline(
   const regenSuppressedUntil = new Map<string, number>()
   const resourceEventParameters = Object.fromEntries([...innerWayConditions].map(condition => [condition, true]))
   const resourceEventRules = (input.resourceEvents ?? [])
+    .filter(rule => !rule.targetType || rule.targetType === resolveTargetCategory(rotation))
     .map(rule =>
       Object.assign({}, rule, {
         amount:
@@ -6066,6 +6077,7 @@ export function buildRotationTimeline(
               duration,
               event.time,
               typeof action.maxRemaining === "number" ? action.maxRemaining : undefined,
+              typeof action.maxExtension === "number" ? action.maxExtension : undefined,
             )
           : shouldApply
             ? applyTrackedEffect(

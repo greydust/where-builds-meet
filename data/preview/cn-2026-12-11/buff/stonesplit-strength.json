@@ -1,0 +1,84 @@
+{
+  "Cleftpeak": {
+    "name": "Cleftpeak",
+    "shortName": "Cp",
+    "showCoverage": true,
+    "description": "Increase HP damage by 1.2% per stack. Additional 10% to Light VC, Heavy VC, Anxi Soldier, and its triggering skill at max stack.",
+    "duration": 8,
+    "maxStack": 5,
+    "stackEffects": [
+      [{ "effect": { "hpDMGBonus": 0.012 } }],
+      [{ "effect": { "hpDMGBonus": 0.024 } }],
+      [{ "effect": { "hpDMGBonus": 0.036 } }],
+      [{ "effect": { "hpDMGBonus": 0.048 } }],
+      [
+        { "effect": { "hpDMGBonus": 0.06 } },
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                [
+                  { "target": "skillTag", "value": "Light" },
+                  { "target": "skillTag", "value": "VariedCombo" },
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "martialArt", "value": "SnowpartingBlade" },
+                      { "target": "martialArt", "value": "ThundercryBlade" },
+                      { "target": "martialArt", "value": "VernalUmbrella" }
+                    ]
+                  }
+                ],
+                [
+                  { "target": "skillTag", "value": "Heavy" },
+                  { "target": "skillTag", "value": "VariedCombo" },
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "martialArt", "value": "SnowpartingBlade" },
+                      { "target": "martialArt", "value": "ThundercryBlade" },
+                      { "target": "martialArt", "value": "VernalUmbrella" }
+                    ]
+                  }
+                ],
+                {
+                  "operator": "or",
+                  "operand": [
+                    { "target": "skillTag", "value": "AnxiSoldier" },
+                    { "target": "skillTag", "value": "TriggerAnxiSolder" }
+                  ]
+                }
+              ]
+            }
+          ],
+          "effect": { "hpDMGBonus": 0.1 }
+        }
+      ]
+    ],
+    "refresh": true
+  },
+  "MountainSplitter": {
+    "name": "Mountain Splitter",
+    "shortName": "MS",
+    "description": "Increase the critical damage of Burning Heart and Anxi Soldier by 10%.",
+    "duration": 10,
+    "cooldown": 15,
+    "maxStack": 1,
+    "effect": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "skillTag", "value": "BurningHeart" },
+              { "target": "skillTag", "value": "AnxiSoldier" }
+            ]
+          }
+        ],
+        "effect": { "critDmgBonus": 0.1 }
+      }
+    ],
+    "refresh": true
+  }
+}

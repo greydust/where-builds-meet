@@ -1,0 +1,36 @@
+{
+  "Eonpour": {
+    "effect": {
+      "EonpourT6": {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "self", "value": "InebriateDeepdaze" },
+              { "target": "skillTag", "value": "BamboocutDraught" }
+            ],
+            "effect": { "baseDMGBonus": 0.35 }
+          },
+          {
+            "trigger": {
+              "event": "damage",
+              "requirement": [
+                { "target": "skillTag", "value": "DraughtExhaustedTrigger" },
+                { "target": "target", "value": "Exhausted" },
+                { "operator": "not", "operand": [{ "target": "self", "value": "EonpourExhaustedCooldown" }] }
+              ],
+              "action": { "type": "trigger", "value": "EonpourExhausted", "time": 0 }
+            }
+          },
+          {
+            "requirement": [
+              { "target": "self", "value": "Inebriate" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "InebriateDeepdaze" }] },
+              { "target": "skillTag", "value": "BamboocutDraught" }
+            ],
+            "effect": { "baseDMGBonus": 0.05 }
+          }
+        ]
+      }
+    }
+  }
+}

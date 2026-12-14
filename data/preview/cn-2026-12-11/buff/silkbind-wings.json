@@ -1,0 +1,24 @@
+{
+  "Tailwind": {
+    "name": "Rustling",
+    "duration": 12,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "equippedMartialArt", "value": "museflowWaistDrum" }] }
+        ],
+        "effect": {
+          "bellstrikeAttackBonus": 0.03,
+          "stonesplitAttackBonus": 0.03,
+          "silkbindAttackBonus": 0.03,
+          "bamboocutAttackBonus": 0.03,
+          "physicalAttackBonus": 0.03
+        }
+      }
+    ],
+    "showCoverage": true,
+    "description": "Increases all attacks by 3% (6% when paired with Ribbon & Drum). With Ribbon & Drum talents, also increases Drum Series base damage by 40%."
+  }
+}

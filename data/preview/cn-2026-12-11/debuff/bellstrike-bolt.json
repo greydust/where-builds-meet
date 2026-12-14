@@ -1,0 +1,21 @@
+{
+  "BoltQuanWei": {
+    "name": "Spring Might",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      { "effect": { "stat": { "physDmgBonus": 0.08, "bellstrikeDmgBonus": 0.08 } } },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltVCSeries" },
+          { "target": "self", "value": "FuLiangYiYeT3" }
+        ],
+        "effect": { "stat": { "physDmgBonus": 0.06, "bellstrikeDmgBonus": 0.06 } }
+      },
+      { "shared": true, "effect": { "dmgBonus": 0.06, "replayDmgBonus": 0.06 } }
+    ],
+    "description": "All attackers deal 6% more damage. The applier gains 8% Physical and Bellstrike damage, rising to 14% for Hush and Calm with Fuliang Nocturne T3.",
+    "shared": true
+  }
+}

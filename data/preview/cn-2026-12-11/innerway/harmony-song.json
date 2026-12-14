@@ -1,0 +1,56 @@
+{
+  "HarmonySong": {
+    "effect": {
+      "HarmonySongT3": {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "JadebreakerNormal" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "RadiantDrum" }
+                ]
+              }
+            ],
+            "effect": { "critDmgBonus": 0.1 }
+          }
+        ]
+      },
+      "HarmonySongT6": {
+        "effect": [
+          {
+            "target": "RadiantDrum",
+            "modify": {
+              "effect": [
+                {
+                  "effect": {
+                    "physicalAttackBonus": 0.06,
+                    "bellstrikeAttackBonus": 0.06,
+                    "stonesplitAttackBonus": 0.06,
+                    "silkbindAttackBonus": 0.06,
+                    "bamboocutAttackBonus": 0.06
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "JadebreakerEnhanced" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "RadiantDrum" }
+                ]
+              }
+            ],
+            "effect": { "critDmgBonus": 0.1 }
+          }
+        ]
+      }
+    }
+  }
+}

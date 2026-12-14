@@ -1,0 +1,18 @@
+{
+  "Disintegration": {
+    "name": "Disintegration",
+    "shortName": "Dis",
+    "showCoverage": true,
+    "description": "Each stack grants 3 Physical Penetration, 3 Bamboocut Penetration and 3% Critical DMG.",
+    "duration": 3,
+    "maxStack": 3,
+    "stackEffects": [
+      [{ "effect": { "physicalPenetration": 3, "bamboocutPenetration": 3, "critDmgBonus": 0.03 } }],
+      [{ "effect": { "physicalPenetration": 6, "bamboocutPenetration": 6, "critDmgBonus": 0.06 } }],
+      [{ "effect": { "physicalPenetration": 9, "bamboocutPenetration": 9, "critDmgBonus": 0.09 } }],
+      [{ "effect": { "physicalPenetration": 12, "bamboocutPenetration": 12, "critDmgBonus": 0.12 } }],
+      [{ "effect": { "physicalPenetration": 15, "bamboocutPenetration": 15, "critDmgBonus": 0.15 } }]
+    ],
+    "refresh": true
+  }
+}

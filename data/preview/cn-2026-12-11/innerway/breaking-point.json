@@ -1,0 +1,20 @@
+{
+  "BreakingPoint": {
+    "effect": {
+      "BreakingPointT6": {
+        "trigger": [
+          {
+            "event": "damage",
+            "cooldown": 1,
+            "requirement": [
+              { "target": "skillTag", "value": "Light" },
+              { "target": "self", "value": "Disintegration" },
+              { "operator": "not", "operand": [{ "target": "target", "value": "Exhausted" }] }
+            ],
+            "action": [{ "type": "trigger", "value": "DisintegrationExtension" }]
+          }
+        ]
+      }
+    }
+  }
+}

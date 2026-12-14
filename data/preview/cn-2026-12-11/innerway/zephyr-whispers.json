@@ -1,0 +1,36 @@
+{
+  "ZephyrWhispers": {
+    "effect": {
+      "ZephyrWhispersT6": {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "Tailwind" }],
+            "effect": {
+              "bellstrikeAttackBonus": 0.06,
+              "stonesplitAttackBonus": 0.06,
+              "silkbindAttackBonus": 0.06,
+              "bamboocutAttackBonus": 0.06,
+              "physicalAttackBonus": 0.06
+            }
+          },
+          {
+            "target": "RadiantDrum",
+            "modify": {
+              "effect": [
+                {
+                  "effect": {
+                    "physicalAttackBonus": 0.06,
+                    "bellstrikeAttackBonus": 0.06,
+                    "stonesplitAttackBonus": 0.06,
+                    "silkbindAttackBonus": 0.06,
+                    "bamboocutAttackBonus": 0.06
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -121,7 +121,7 @@ export function buildRotationTimeline(
       weapons.map(martialArt => [martialArt, { weapon: definitions.martialArtDefinitions[martialArt].weapon }]),
     ),
     initialBuffs: globalBuffTimelineEffects(globalDebuffs),
-    initialDebuffs: globalDebuffTimelineEffects(globalDebuffs),
+    initialDebuffs: globalDebuffTimelineEffects(globalDebuffs, definitions.effectDefinitions),
     initialResources: {
       ...typedSystemStats.initialResources,
       Vitality: build.stats.maxVitality,
@@ -135,7 +135,7 @@ export function buildRotationTimeline(
       Vitality: build.stats.maxVitality,
       Endurance: build.stats.maxEndurance,
     },
-    resourceEvents: typedSystemStats.resourceEvents,
+    resourceEvents: definitions.resourceEvents,
     maxHP: build.stats.maxHp,
   }
 }

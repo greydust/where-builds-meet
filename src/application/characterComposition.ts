@@ -34,7 +34,6 @@ import {
   systemStatEffectsForProgression,
   typedArmorSetDefinitions,
   typedFoodDefinitions,
-  typedWeaponSetDefinitions,
   type GearSetDefinition,
   type SetupEffect,
 } from "./gameData/setup"
@@ -209,7 +208,7 @@ export function selectedSetupEffects(
     ...selectedMartialArtEffects(settings, definitions),
     arsenalEffectFor(selectedBuildSetup.arsenal, settings),
     bowRingSetEffectFor(selectedBuildSetup.bowRingSet, settings),
-    ...setEffectsFor(selectedBuildSetup.weaponSets, typedWeaponSetDefinitions, settings, pathId),
+    ...setEffectsFor(selectedBuildSetup.weaponSets, definitions.weaponSetDefinitions, settings, pathId),
     ...setEffectsFor(selectedBuildSetup.armorSets, typedArmorSetDefinitions, settings, pathId),
     ...foodEffects,
     scriptEffect,

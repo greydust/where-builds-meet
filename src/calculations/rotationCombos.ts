@@ -91,6 +91,8 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
       missed: boolean,
       phase: "start" | "end" | "hit" | "miss" = "start",
     ) {
+      const requirement = skills[id]?.comboGrantRequirement
+      if (requirement && !passes(requirement)) return
       for (const rule of grants[id] ?? []) {
         const trigger = typeof rule.from === "number" ? "start" : rule.from
         if (trigger !== phase || (rule.hit && missed) || !passes(rule.requirement)) continue

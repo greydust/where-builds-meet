@@ -160,7 +160,7 @@ export function buildPresetRotationBundle(
         weapons.map(martialArt => [martialArt, { weapon: preview.martialArtDefinitions[martialArt].weapon }]),
       ),
       initialBuffs: globalBuffTimelineEffects(environment.globalDebuffs),
-      initialDebuffs: globalDebuffTimelineEffects(environment.globalDebuffs),
+      initialDebuffs: globalDebuffTimelineEffects(environment.globalDebuffs, preview.effectDefinitions),
       initialResources: {
         ...typedSystemStats.initialResources,
         Vitality: statState.stats.maxVitality,
@@ -174,7 +174,7 @@ export function buildPresetRotationBundle(
         Vitality: statState.stats.maxVitality,
         Endurance: statState.stats.maxEndurance,
       },
-      resourceEvents: typedSystemStats.resourceEvents,
+      resourceEvents: preview.resourceEvents,
       maxHP: statState.stats.maxHp,
     },
     startAnchor: rotationAnchor,

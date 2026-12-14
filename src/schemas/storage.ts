@@ -28,6 +28,7 @@ export const simulationPercentilesSchema = v.array(v.pipe(finiteNumber, v.minVal
 export const globalDebuffStateSchema = v.looseObject({
   bossTalent: v.optional(finiteNumber),
   draught: v.optional(v.string()),
+  springMight: v.optional(v.boolean()),
   phantomChime: v.optional(v.boolean()),
   qiImbalance: v.optional(v.boolean()),
   soulShaken: v.optional(v.boolean()),
