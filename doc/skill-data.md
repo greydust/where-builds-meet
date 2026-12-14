@@ -1381,8 +1381,12 @@ incoming hits consume one Light and add one Darkness. Each effect refreshes its
 five-second duration, caps at five stacks, and uses `stackEffects` to enhance
 its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 
-With Automatic Qi damage off, Qi events control depletion. Most presets use repeating
-ramps of `0.5999`, `0.3999`, `0`; the `0` event applies Exhausted, and its expiry is
+With Automatic Qi damage off, Qi events control depletion. New and updated presets must record
+`0.9999`, `0.5999`, `0.3999`, `0.2999`, `0` in order. After recovery, repeat only the
+crossings reached before Battle End, including the first indirect Qi loss.
+Older partial schedules are listed in `legacyQiPresets` in `tests/rotation-qi-ramps.test.ts`.
+Remove the exemption when editing the preset and calibrate the full schedule.
+The `0` event applies Exhausted, and its expiry is
 the only thing that refills the meter. The refill runs before damage triggered by
 other effects expiring at the same time. An indirect hit at that boundary depletes
 the refilled meter. The target is then immune to direct Qi damage

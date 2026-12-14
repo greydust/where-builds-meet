@@ -93,11 +93,15 @@ it.each([
         ? [{ time: row.startTime - battleStart, ratio: row.step.targetQiRatio }]
         : [],
     )
-    const crossings = simulated.qiTimings!.filter(
-      marker => [0.5999, 0.3999, 0].includes(marker.ratio) && marker.time < duration,
-    )
+    const crossings = simulated.qiTimings!.filter(marker => marker.time < duration)
     expect(events.map(event => event.ratio)).toEqual(crossings.map(marker => marker.ratio))
-    events.forEach((event, index) => expect(event.time).toBeCloseTo(crossings[index].time, 5))
+    events.forEach((event, index) => {
+      const time = crossings[index].time
+      // Post-recovery indirect hits use the first millisecond beyond the timeline's 0.1 ms tolerance.
+      const afterRecovery = event.ratio === 0.9999 && index > 0
+      const expected = afterRecovery ? (Math.floor(time * 1000 + 0.1) + 1) / 1000 : time
+      expect(event.time).toBeCloseTo(expected, 5)
+    })
     expect(specials[0].debuffs.has("InkRhyme")).toBe(true)
     expect(specials.every(row => row.buffs.has("Cloudshear"))).toBe(true)
     const skills = casts.filter(row => row.step.type === "skill")
