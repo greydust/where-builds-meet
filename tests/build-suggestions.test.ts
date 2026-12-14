@@ -591,3 +591,46 @@ describe("complete replacement item suggestions", () => {
     expect(["mixed-full-min", "pure-full-min"]).not.toContain(graduateResult.presetId)
   })
 })
+
+it("keeps scarce Max Bamboocut and groups interchangeable Precision swaps by step", () => {
+  const armor = (definitionId: string, keys: string[], relayed = false): GearItem => ({
+    ...item(definitionId),
+    definitionId,
+    relayed,
+    baseAffix: rolled(keys[0]),
+    additionalAffixes: keys.slice(1).map(rolled),
+  })
+  const original = [
+    armor("chestpiece", ["crit", "precision", "agility", "crit", "minPhys"]),
+    armor("helmet", ["crit", "precision", "agility", "crit", "minPhys"], true),
+    armor("pendant", ["minPhys", "maxBamboocut", "allMartialArts", "minPhys", "agility"]),
+    armor("greaves", ["precision", "agility", "minPhys", "minBamboocut", "vsBossDmg"]),
+  ]
+  const targetCounts = new Map([
+    ["crit", 5],
+    ["precision", 1],
+    ["agility", 4],
+    ["minPhys", 5],
+    ["maxBamboocut", 3],
+    ["allMartialArts", 1],
+    ["vsBossDmg", 1],
+  ])
+  // The pendant offers a tempting immediate Crit gain at the cost of a needed copy.
+  const measure = (gear: GearItem[]) =>
+    100 + count(gear, "maxBamboocut") * 3 + count(gear, "crit") * 4 + (count(gear, "maxBamboocut") < 1 ? 10 : 0)
+  const result = planBuildSuggestions({ items: original, targetCounts, pathId: "bamboocutDraught", measure })
+  expect(result.items.some(row => row.itemId === "pendant")).toBe(false)
+  const swaps = result.items.filter(row => row.itemId === "chestpiece" || row.itemId === "helmet")
+  expect(swaps).toHaveLength(2)
+  expect(new Set(swaps.map(row => row.alternativeFor ?? row.itemId)).size).toBe(1)
+  expect(swaps.find(row => row.itemId === "helmet")!.options[0].action).toBe("newItem")
+  expect(swaps.find(row => row.itemId === "chestpiece")!.options[0].action).toBe("retune")
+  for (const swap of swaps) {
+    const final = result.order!.reduce((gear, id) => {
+      const row = id === (swap.alternativeFor ?? swap.itemId) ? swap : result.items.find(row => row.itemId === id)!
+      return applySuggestion(gear, row.options[0])
+    }, original)
+    for (const [key, n] of targetCounts) expect(count(final, key)).toBe(n)
+    expect(result.combinedGain).toBeCloseTo(measure(final) / measure(original) - 1, 10)
+  }
+})

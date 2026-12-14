@@ -50,6 +50,8 @@ export type SuggestionOption = AffixReplacement & {
 }
 export type ItemSuggestion = {
   itemId: string
+  /** ID of the primary item whose step this choice replaces. */
+  alternativeFor?: string
   position: number
   options: SuggestionOption[]
   /** A cheaper choice for the same physical item, never a second planned change. */
@@ -240,6 +242,7 @@ export function planBuildSuggestions(input: {
       (sum, key) => sum + Math.abs((counts.get(key) ?? 0) - (target.get(key) ?? 0)),
       0,
     )
+  let allowRegression = false
   const permitsCounts = (
     before: ReadonlyMap<string, number>,
     after: ReadonlyMap<string, number>,
@@ -247,9 +250,9 @@ export function planBuildSuggestions(input: {
   ) =>
     distanceTo(after, targetCounts) <= distanceTo(before, targetCounts) &&
     [...targetCounts].every(([key, target]) => {
-      const floor =
-        action === "retune" ? Math.min(before.get(key) ?? 0, target) : (before.get(key) ?? 0) >= target ? target : 0
-      return (after.get(key) ?? 0) >= floor
+      const held = before.get(key) ?? 0
+      if (allowRegression && action === "newItem" && held < target) return true
+      return (after.get(key) ?? 0) >= Math.min(held, target)
     })
   const domains = original.map(item => {
     const old = [item.baseAffix, ...item.additionalAffixes]
@@ -261,25 +264,16 @@ export function planBuildSuggestions(input: {
   const complete = createPresetCompletion(domains, targetCounts, keyFor)
   const initialCompletion = complete()
   if (!initialCompletion) return { targets: [], items: [] }
-  let completion = initialCompletion
-
   const avoidLosses = new Set<string>()
   const originalCounts = countsFor(original)
   const choicesFor = (
     item: GearItem,
     current: GearItem[],
-    limits: ReadonlyMap<string, number>,
-    fixed: GearItem[] = [],
-    standalone = false,
+    fixed: GearItem[],
+    match?: ReadonlyMap<string, number>,
   ): ItemChoices => {
     const before = measure(current)
     const counts = countsFor(current)
-    // Partial and standalone changes cannot spend a needed copy elsewhere.
-    // Coordinated rerolls additionally validate their actual combined result.
-    const preservesProgress = (candidateCounts: ReadonlyMap<string, number>) =>
-      [...targetCounts].every(
-        ([key, target]) => (candidateCounts.get(key) ?? 0) >= Math.min(counts.get(key) ?? 0, target),
-      )
     let full: SuggestionOption | undefined
     let fullDistance = Infinity
     let completedDps = -Infinity
@@ -287,7 +281,7 @@ export function planBuildSuggestions(input: {
     let retune: SuggestionOption | undefined
     const local = countsFor([item])
     const beforeDistance = distanceTo(counts, targetCounts)
-    for (const replacement of fullItemCandidates(item, limits, [], keyFor)) {
+    for (const replacement of fullItemCandidates(item, targetCounts, [], keyFor)) {
       const oldRows = [item.baseAffix, ...item.additionalAffixes]
       const changes = [replacement.baseAffix, ...replacement.additionalAffixes].flatMap(
         (affix, position): AffixReplacement[] => {
@@ -309,14 +303,7 @@ export function planBuildSuggestions(input: {
       const candidate = current.map(existing => (existing.id === item.id ? replacement : existing))
       const candidateCounts = countsFor(candidate)
       if (!permitsCounts(counts, candidateCounts, "newItem")) continue
-      if (standalone && !preservesProgress(candidateCounts)) continue
-      if (
-        standalone &&
-        [...targetCounts].some(
-          ([key, target]) => Math.min(candidateCounts.get(key) ?? 0, target) > (limits.get(key) ?? 0),
-        )
-      )
-        continue
+      if (match && distanceTo(candidateCounts, match) !== 0) continue
       const distance = distanceTo(candidateCounts, targetCounts)
       if (distance > beforeDistance) continue
       const finished = complete([...fixed, replacement])
@@ -343,7 +330,7 @@ export function planBuildSuggestions(input: {
         supportedCompletion = finished
       }
     }
-    const needed = [...limits].filter(([key, count]) => count > (counts.get(key) ?? 0)).map(([key]) => key)
+    const needed = [...targetCounts].filter(([key, count]) => count > (counts.get(key) ?? 0)).map(([key]) => key)
     const destinationCompletion = supportedCompletion ?? complete(fixed)
     const destination = destinationCompletion?.find(recipe => recipe.id === item.id)
     const destinationCounts = destination ? countsFor([destination]) : new Map<string, number>()
@@ -355,6 +342,7 @@ export function planBuildSuggestions(input: {
       )
         continue
       const candidate = applySuggestion(current, change)
+      if (match && distanceTo(countsFor(candidate), match) !== 0) continue
       if (!permitsCounts(counts, countsFor(candidate), "retune")) continue
       // A partial choice must approach this item's recipe, not discard an affix
       // it would have to restore in the eventual full replacement.
@@ -391,51 +379,62 @@ export function planBuildSuggestions(input: {
       completedDps: destinationCompletion ? measure(destinationCompletion) : completedDps,
     }
   }
-  const observations = new Map<string, ItemChoices>()
-  const selected = new Map<string, ItemChoices>()
-  const fixed: GearItem[] = []
-  let current = original
-  // A hypothetical completion may require unshown actions below the gain
-  // threshold. Validate the actually selected result, then replan while retaining
-  // any needed stat that was lost. Each retry protects at least one new stat.
-  while (true) {
-    selected.clear()
-    observations.clear()
-    fixed.length = 0
-    current = original
-    completion = initialCompletion
-    while (selected.size < original.length) {
-      let best: SuggestionOption | undefined
-      let bestChoices: ItemChoices | undefined
-      for (const item of current) {
-        if (selected.has(item.id)) continue
-        const choices = choicesFor(item, current, targetCounts, fixed)
-        if (!observations.has(item.id)) observations.set(item.id, choices)
-        const candidate = choices.full ?? choices.retune
-        if (
-          candidate &&
-          (!best ||
-            (choices.completedDps ?? -Infinity) > (bestChoices?.completedDps ?? -Infinity) + 1e-10 ||
-            (choices.completedDps === bestChoices?.completedDps && betterOption(best, candidate) === candidate))
-        ) {
-          best = candidate
-          bestChoices = choices
+  const plan = () => {
+    let completion: GearItem[] = initialCompletion
+    const selected = new Map<string, ItemChoices>()
+    const fixed: GearItem[] = []
+    let current = original
+    // A hypothetical completion may require unshown actions below the gain
+    // threshold. Validate the actually selected result, then replan while retaining
+    // any needed stat that was lost. Each retry protects at least one new stat.
+    while (true) {
+      selected.clear()
+      fixed.length = 0
+      current = original
+      completion = initialCompletion
+      while (selected.size < original.length) {
+        let best: SuggestionOption | undefined
+        let bestChoices: ItemChoices | undefined
+        for (const item of current) {
+          if (selected.has(item.id)) continue
+          const choices = choicesFor(item, current, fixed)
+          const candidate = choices.full ?? choices.retune
+          if (
+            candidate &&
+            (!best ||
+              (choices.completedDps ?? -Infinity) > (bestChoices?.completedDps ?? -Infinity) + 1e-10 ||
+              (choices.completedDps === bestChoices?.completedDps && betterOption(best, candidate) === candidate))
+          ) {
+            best = candidate
+            bestChoices = choices
+          }
         }
+        if (!best || !bestChoices) break
+        selected.set(best.itemId, bestChoices)
+        if (bestChoices.completion) completion = bestChoices.completion
+        const plannedItem = completion.find(item => item.id === best!.itemId)!
+        fixed.push(plannedItem)
+        current = applySuggestion(current, best)
       }
-      if (!best || !bestChoices) break
-      selected.set(best.itemId, bestChoices)
-      if (bestChoices.completion) completion = bestChoices.completion
-      const plannedItem = completion.find(item => item.id === best!.itemId)!
-      fixed.push(plannedItem)
-      current = applySuggestion(current, best)
+      const actual = countsFor(current)
+      const lost = [...targetCounts].filter(
+        ([key, target]) => (actual.get(key) ?? 0) < Math.min(originalCounts.get(key) ?? 0, target),
+      )
+      if (!lost.length) break
+      for (const [key] of lost) avoidLosses.add(key)
     }
-    const actual = countsFor(current)
-    const lost = [...targetCounts].filter(
-      ([key, target]) => (actual.get(key) ?? 0) < Math.min(originalCounts.get(key) ?? 0, target),
-    )
-    if (!lost.length) break
-    for (const [key] of lost) avoidLosses.add(key)
+    return { selected, completion, current, distance: distanceTo(countsFor(current), targetCounts) }
   }
+  const safe = plan()
+  let route = safe
+  // A coordinated relocation must close more deficits than the safe route.
+  if (safe.distance && [...targetCounts].some(([, n]) => n > 1)) {
+    allowRegression = true
+    const coordinated = plan()
+    if (coordinated.distance < safe.distance) route = coordinated
+    allowRegression = route === coordinated
+  }
+  const { selected, current } = route
   const finalCounts = countsFor(current)
   // Relocations can temporarily add surplus copies. Those are not missing
   // affixes the user should fill again at every alternative location.
@@ -443,48 +442,82 @@ export function planBuildSuggestions(input: {
     const added = Math.min(finalCounts.get(key) ?? 0, count) - Math.min(originalCounts.get(key) ?? 0, count)
     return added > 0 ? [{ key, count: added }] : []
   })
-  // Unselected items are alternative locations. They may not add more than the shared net target.
-  const alternativeLimits = new Map(
-    [...targetCounts].map(([key, count]) => [
-      key,
-      Math.min(count, (originalCounts.get(key) ?? 0) + (targets.find(target => target.key === key)?.count ?? 0)),
-    ]),
-  )
-  const items = original.flatMap((item): ItemSuggestion[] => {
-    let choices = selected.get(item.id)
-    if (!choices) {
-      const observed = observations.get(item.id)
-      if (!observed?.full && !observed?.retune) return []
-      choices = choicesFor(item, original, alternativeLimits, [], true)
+  const rowFor = (choices: ItemChoices): ItemSuggestion => {
+    const primary = (choices.full ?? choices.retune)!
+    const row: ItemSuggestion = { itemId: primary.itemId, position: primary.position, options: [primary] }
+    if (choices.full && choices.retune)
+      row.retuneAlternative = { position: choices.retune.position, options: [choices.retune] }
+    return row
+  }
+  const steps = [...selected.values()].map(choice => [rowFor(choice)])
+  const canApply = (before: GearItem[], after: GearItem[], option: SuggestionOption) =>
+    permitsCounts(countsFor(before), countsFor(after), option.action) && qualifies(measure(before), measure(after))
+  const recipes = new Map([...selected.keys()].map(id => [id, route.completion.find(item => item.id === id)!]))
+  // Test the entire numbered sequence, including combinations of choices at different steps.
+  const replay = (rows: ItemSuggestion[]) => {
+    let gear = original
+    for (const row of rows) {
+      const next = applySuggestion(gear, row.options[0])
+      if (!canApply(gear, next, row.options[0])) return
+      gear = next
     }
-    const primary = choices.full ?? choices.retune
-    if (!primary) return []
-    const result: ItemSuggestion = { itemId: item.id, position: primary.position, options: [primary] }
-    if (primary.action === "newItem" && choices.retune)
-      result.retuneAlternative = { position: choices.retune.position, options: [choices.retune] }
-    return [result]
-  })
-  const order = [...selected.keys()]
-  const targetBudget = new Map(targets.map(row => [row.key, row.count]))
+    const completion = complete(rows.map(row => recipes.get(row.itemId)!))
+    if (completion) return { rows, gear, completion }
+  }
+  const primary = steps.map(step => step[0])
+  let combinations = [replay(primary)!]
+  let before = original
+  for (const [index, step] of steps.entries()) {
+    const after = applySuggestion(before, step[0].options[0])
+    const match = countsFor(after)
+    const fixed = primary.filter(row => row !== step[0]).map(row => recipes.get(row.itemId)!)
+    for (const item of original) {
+      if (recipes.has(item.id)) continue
+      // The same resulting counts require both the same removals and the same additions.
+      const choices = choicesFor(item, before, fixed, match)
+      if (!choices.full && !choices.retune) continue
+      const row = rowFor(choices)
+      recipes.set(
+        item.id,
+        choices.completion!.find(recipe => recipe.id === item.id)!,
+      )
+      const variants = combinations
+        .filter(plan => plan.rows[index] === step[0])
+        .map(plan => replay(plan.rows.map((other, i) => (i === index ? row : other))))
+      if (variants.some(plan => !plan)) {
+        recipes.delete(item.id)
+        continue
+      }
+      combinations = combinations.concat(variants.map(plan => plan!))
+      step.push(row)
+    }
+    before = after
+  }
+  const best = combinations.reduce((a, b) => (measure(b.gear) > measure(a.gear) ? b : a))
+  const { completion } = best
+  const order = best.rows.map(row => row.itemId)
+  const items = steps.flatMap((step, index) =>
+    step.map(row => {
+      if (row !== best.rows[index]) row.alternativeFor = order[index]
+      return row
+    }),
+  )
+  // Recompute marginal gains in the winning sequence after swapping locations.
+  before = original
+  for (const row of best.rows) {
+    for (const option of [...row.options, ...(row.retuneAlternative?.options ?? [])])
+      option.gain = gainFor(measure(before), measure(applySuggestion(before, option)))
+    before = applySuggestion(before, row.options[0])
+  }
   const combinedGain = annotateSuggestionGains({
     original,
     items,
     order,
     measure,
-    canApply: (before, after, option) =>
-      permitsCounts(countsFor(before), countsFor(after), option.action) && qualifies(measure(before), measure(after)),
-    compatibleAlternative: (option, applied, before) => {
-      const after = countsFor(applySuggestion(before, option))
-      const prior = countsFor(before)
-      if (
-        [...targetCounts].some(
-          ([key, target]) =>
-            (originalCounts.get(key) ?? 0) < target &&
-            (after.get(key) ?? 0) > Math.min(target, (originalCounts.get(key) ?? 0) + (targetBudget.get(key) ?? 0)) &&
-            (after.get(key) ?? 0) > (prior.get(key) ?? 0),
-        )
-      )
-        return false
+    canApply,
+    compatibleAlternative: (option, applied) => {
+      const row = items.find(item => item.itemId === option.itemId)!
+      if (row.alternativeFor && applied.includes(row.alternativeFor)) return false
       const fixed = applied.map(id => completion.find(item => item.id === id)!)
       if (option.replacement) return complete([...fixed, option.replacement]) !== undefined
       const index = original.findIndex(item => item.id === option.itemId)

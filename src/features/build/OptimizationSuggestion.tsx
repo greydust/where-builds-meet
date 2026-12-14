@@ -71,23 +71,43 @@ export function BuildSuggestionSummary({ result }: { result: BuildSuggestionResu
           ))}
           <span className={styles.option}>
             {result.order?.map((id, index) => {
-              const item = result.items.find(item => item.itemId === id)!
-              const gear = result.completion?.find(gear => gear.id === id)
-              const option = item.options[0]
-              const name = gear ? gameText(gearData.gear[gear.definitionId].name) : ""
-              const stat = gameText(gearData.affixes[option.to]?.name ?? option.to)
-              const parameters = { stat, gain: displayGain(option) }
+              const primary = result.items.find(item => item.itemId === id)!
+              const choices = [primary, ...result.items.filter(item => item.alternativeFor === id)]
               return (
-                <span data-suggestion-step={index + 1} key={id}>
-                  <strong>
-                    {index + 1}. {name}
-                  </strong>
-                  :{" "}
-                  {option.replacement ? (
-                    t("ui.buildTab.suggestionFullItem", { gain: parameters.gain })
-                  ) : (
-                    <HighlightedStat message={t("ui.buildTab.suggestionRetune", parameters)} stat={stat} />
-                  )}
+                <span data-suggestion-step={index + 1} key={id} className={styles.option}>
+                  {choices.map((item, choice) => {
+                    const gear = result.completion?.find(gear => gear.id === item.itemId)
+                    const option = item.options[0]
+                    const name = gear ? gameText(gearData.gear[gear.definitionId].name) : ""
+                    const statName = (key: string) => gameText(gearData.affixes[key]?.name ?? key)
+                    const parameters = { stat: statName(option.to), gain: displayGain(option) }
+                    return (
+                      <span key={item.itemId}>
+                        <strong>
+                          {choice === 0 ? `${index + 1}. ` : " / "}
+                          {name}
+                        </strong>
+                        {": "}
+                        {option.replacement ? (
+                          <>
+                            {t("ui.buildTab.suggestionFullItem", { gain: parameters.gain })}
+                            {" · "}
+                            {option.changes
+                              .map(change => `${statName(change.from)} → ${statName(change.to)}`)
+                              .join(", ")}
+                          </>
+                        ) : (
+                          <>
+                            {statName(option.from)} →{" "}
+                            <HighlightedStat
+                              message={t("ui.buildTab.suggestionRetune", parameters)}
+                              stat={parameters.stat}
+                            />
+                          </>
+                        )}
+                      </span>
+                    )
+                  })}
                 </span>
               )
             })}

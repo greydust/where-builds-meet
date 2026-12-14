@@ -135,14 +135,14 @@ it("suggests the Heng Blade upgrade for a copy of the old Double Min build", () 
   )
 })
 
-it("rerolls the left weapon and keeps the Mo Blade's equivalent Max Void using a Min Void retune", () => {
+it("excludes the competing left weapon reroll and keeps the Mo Blade's equivalent Max Void using a Min Void retune", () => {
   const { input, inventory } = screenshotBuild()
   const snapshot = structuredClone(input)
   const result = calculateBuildSuggestions(input)
   const left = result.items.find(item => item.itemId === inventory.equipped.leftWeapon)!
-  expect(left).toBeDefined()
-  expect(left.options[0].replacement).toBeDefined()
-  expect(left.options[0].replacement!.baseAffix.key).toBe("minPhys")
+  // The left weapon would sacrifice Max Stonesplit, whereas the Mo Blade
+  // supplies Min Physical by removing Min Void. They are different steps.
+  expect(left).toBeUndefined()
   const right = result.items.find(item => item.itemId === inventory.equipped.rightWeapon)!
   expect(right.options[0].action).toBe("retune")
   expect(right.options[0].from).toBe("minVoidAttack")
@@ -186,7 +186,7 @@ it("reports combined gain and the chest retune range across the real Steadfast t
   const { input, inventory } = screenshotBuild()
   input.rotation = fullRotation as RotationRecord
   const result = calculateBuildSuggestions(input)
-  const left = result.items.find(item => item.itemId === inventory.equipped.leftWeapon)!.options[0]
+  const helmet = result.items.find(item => item.itemId === inventory.equipped.helmet)!.options[0]
   const chest = result.items.find(item => item.itemId === inventory.equipped.chestpiece)!
   const retune = chest.retuneAlternative!.options[0]
   const measure = (gearItems: typeof input.items) =>
@@ -194,10 +194,10 @@ it("reports combined gain and the chest retune range across the real Steadfast t
       buildMeasurement({ build: input.build, gearItems, context: input.context, rotation: input.rotation }).bundle,
     ).metrics.dps
   const baseline = measure(input.items)
-  const changed = applySuggestion(input.items, left)
-  const afterWeapon = measure(changed)
+  const changed = applySuggestion(input.items, helmet)
+  const afterHelmet = measure(changed)
   const isolated = (measure(applySuggestion(input.items, retune)) - baseline) / baseline
-  const accumulated = (measure(applySuggestion(changed, retune)) - afterWeapon) / afterWeapon
+  const accumulated = (measure(applySuggestion(changed, retune)) - afterHelmet) / afterHelmet
   expect(accumulated - isolated).toBeGreaterThan(0.02)
   expect(retune.gainRange!.min).toBeLessThanOrEqual(isolated + 1e-10)
   expect(retune.gainRange!.max).toBeGreaterThanOrEqual(accumulated - 1e-10)

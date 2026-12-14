@@ -323,7 +323,7 @@ export default function BuildTab({
           ...item,
           targets: result.targets,
           alternatives,
-          step: result.order?.includes(item.itemId) ? result.order.indexOf(item.itemId) + 1 : undefined,
+          step: result.order ? result.order.indexOf(item.alternativeFor ?? item.itemId) + 1 : undefined,
           comparisonOptions: item.retuneAlternative ? [...item.options, ...item.retuneAlternative.options] : undefined,
         },
       ]),

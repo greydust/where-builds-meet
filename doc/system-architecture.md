@@ -670,34 +670,23 @@ item locations also require a completed allocation, but are mutually exclusive
 choices rather than extra canonical actions. The result carries the completed
 allocation separately from the subset of immediately recommended upgrades.
 This is a constrained sequential search, not an exhaustive global DPS optimization.
-Whole-item rerolls may move a needed affix between items when the completed
-allocation proves its replacement elsewhere. They are not restricted by current
-outside-item counts or a per-stat monotonic-deficit check: those local constraints
-can block a valid change such as replacing a weapon's Max Attribute base with
-Min Physical Attack while placing the Max Attribute copy on armor.
-However, every full reroll preserves stat targets already satisfied in its actual
-measurement context. A target of two Precision copies cannot be reduced to one
-by assuming an unseen future addition. A relocation must first add the replacement
-in a qualifying earlier action. Alternative item locations are checked against
-the original build, so canonical-plan prerequisites cannot silently justify them.
-Future allocation changes that fail the 0.3% threshold are not available prerequisites.
-This keeps satisfied targets safe while still allowing feasible redistribution of
-stats that are already deficient within a coordinated plan. Before returning,
-the planner replays the actually selected actions and compares every final stat
-count with `min(original count, preset target)`. If a needed copy was lost because
-its hypothetical replacement never qualified, the planner retries with losses of
-that stat disallowed. Each retry protects a new stat, so this stops after at most
-the number of target stats. This validation is against the actual actions, not
-against the unexecuted completed allocation. Every action must also avoid
-increasing count distance from the preset. Equal-distance preparatory exchanges
-are allowed when the item moves to its assigned completed recipe.
 
-Standalone alternatives may not create or deepen any current deficit, including
-ones already below target. Their additions toward a target must fit the displayed
-shared target budget. A hypothetical completion cannot justify offering an
-alternative that needs two new copies when the shared plan calls for only one.
-Partial retunes likewise cannot create or deepen a current preset deficit and
-must strictly reduce their item's count distance to its completed recipe.
+The planner first protects every copy up to the preset quota at each step.
+Both retunes and rerolls may spend surplus copies. If this route leaves deficits,
+a second search can temporarily deepen an existing deficit with a reroll.
+It still protects satisfied quotas and cannot increase total count distance.
+If replay loses a needed original copy, retry with losses of that stat forbidden.
+Only use the coordinated route if its actual actions finish closer to the preset
+than the protected route. Hypothetical future recipes do not count as progress.
+
+A numbered step is defined by the complete net change in normalized counts,
+including removals and multiplicities. An unused slot can substitute for a step
+only if it makes the same change and fits the other fixed recipes. Reserve each
+physical item for one step. Replay the numbered sequence with each substitution
+and all combinations of earlier choices, checking the gain threshold, count
+rules and completed allocation. Use the highest measured final DPS among these
+combinations for the primary locations and combined gain. A cheaper partial
+retune remains a separate item-level preview and does not fulfill a whole step.
 
 After selecting a qualifying completed-item recipe, the planner applies its action
 only to a temporary build and recalculates every remaining item. A cheaper retune
@@ -718,8 +707,7 @@ build and the original, with both counts capped at the preset's target. Temporar
 surplus copies used for relocation are not advertised as additional deficits to
 fill. It is not a count of highlighted rows or a sum of all affixes on new items. Replacing a weapon with zero Min Physical Attack copies with a base-plus-
 additional Min Physical Attack recipe contributes two copies. Removing an existing
-copy is accounted for before calculating the net target. Unselected items can offer
-alternative full recipes within that shared target budget. Eligible locations are
+copy is accounted for before calculating the net target. Alternative locations must match a specific step. Eligible locations are
 counted once per physical item, even if its recipe adds two copies or a retune
 alternative is also shown. The complete recipe includes relayed maximum values,
 but reroll changes and row highlights include only affix-type changes. Retaining
@@ -747,8 +735,9 @@ alternative actions for one item, never instructions to apply both. Gains belong
 to the stated sequential context and must not be summed as independent upgrades.
 The result's `order` records canonical actions for replay; the Messages popup
 lists these numbered steps, and the matching affix hints display their step number.
-Unselected alternative locations are unnumbered and measured against the unchanged
-original build. Selecting a cheaper partial retune is a different branch; actual
+Alternative locations reference the primary item through `alternativeFor`.
+They share its number and appear together under that step in the summary.
+Selecting a cheaper partial retune is a different branch; actual
 gear edits invalidate the cached plan and require recalculation before proceeding.
 `suggestionGains.ts` measures the combined numbered plan directly from its actual
 final gear against the original gear; it never sums or averages marginal percentages.
@@ -761,7 +750,7 @@ collapsing bounds that round to the same displayed value.
 
 Unselected locations and cheaper retunes are separate branches. Their ranges are
 measured alongside compatible prefixes of the numbered plan, checking the shared
-quota, preservation rules, gain threshold, and a feasible preset completion. A
+step identity, preservation rules, gain threshold, and a feasible preset completion. A
 partial alternative also retains its offered comparison context. These ranges do
 not imply that every alternative can be combined or that their gains should be
 added. The combined headline covers primary numbered actions only; an alternative
