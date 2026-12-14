@@ -1,20 +1,42 @@
 # Strength Global 2.4 rotation review
 
+## Mixed Dummy 1 Min
+
+The finite preset keeps fifteen Burning Hearts, four Stabs and two Total
+Annihilations. It drops all three Flutes and the mid-fight Poet hit. After
+the sixth Burning Heart, use Dragon's Breath and Deflect. Follow the second
+Total Annihilation with Heng Conversion and Snowbreak Spring. The last
+Burning Heart lands at 59.732 s at 40 ms.
+
+Two Drinks cost 20 Vitality, five Dragon's Breaths cost 100, and Leaping
+Toad costs 25. The final Breath starts with 23 Vitality at 49.182 s and
+leaves 3. With 100 starting Vitality and 60 regenerated, the preset ends
+with 15. The BT19 Mixed Fully Relayed Min calibration below gives 88,694.08
+DPS. Qi breaks on the sixth Burning Heart at 27.384836 s. The first
+post-recovery crossing is timed at 38.380 s. The other crossings attach
+to their triggering hits.
+
+## Mixed Dummy 1 Min IV
+
 Mixed Dummy 1 Min IV uses fifteen Burning Hearts, four General's Bane Stabs,
-four Dragon's Breaths and two Total Annihilations. The opening Drink follows
-the Flute cancel without a delay. At 40 ms the four Heng Q starts are
-1.148, 19.187, 31.608 and 44.127 s. The second Q precedes Fleeting Trace,
-then Flute and Deflect fit before the upgraded Stab at 22.998 s.
-The third slide hits with one Inner Passion stack remaining. Burning Heart
-spends that stack before the selected Stab. The final Q hits at 44.653 s
-without Passion. Fleeting Trace upgrades Slash to Stab, which starts at
-46.888 s. The final Flute precedes Drink. Deflect cancels both Drinks.
+four Dragon's Breaths and four Total Annihilations. Start with Legion Summon,
+Drink and Deflect, then Heng Q and Q2 before Flute and Deflect. Wait 0.57 s
+before Fleeting Trace. Both slides miss before combat. Trace upgrades the
+pending Slash with 274 ms left and starts a fresh four-second Stab window.
+
+Use Stab and Breath before the first Mo QQ. After Leaping Toad and Deflect,
+use Heng Q, Mo QQ, Trace and Stab. The third Heng Q selects Stab before
+Burning Heart spends the last Passion stack. The final Q precedes Trace
+and Stab. Cancel the final Flute with Ghostly Step - Umbra, then Drink
+and Deflect. Hold Defense for 0.25 s after the first Breath and second
+Flute, and 0.2 s after the remaining Breaths. At 40 ms the last Burning
+Heart lands at 59.722 s. The Ghostly Step cancel is simulator-tested only.
 
 The fixed Qi markers replay automatic Qi on Sword Trial Dummy at 40 ms with
 BT19 Mixed Fully Relayed Min, Simmering Fish Slices, Fire-Poison and Wraithstrike.
 The sixth Fleeting Trace hit starts the 60-second window. Burning Heart five
-breaks Qi on its second hit at 26.422 s. Two Fire ticks and a Solid Foundation
-proc use timed markers just after settlement. The other thresholds attach
+breaks Qi on its second hit at 25.735442 s. Three indirect crossings use
+timed markers at 9.968963, 36.334 and 54.817545 s. The other thresholds attach
 to their triggering hits. The calibration setup does not override player selections.
 
 ## Filler comparison before the CN timing update

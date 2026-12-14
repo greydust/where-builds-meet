@@ -6,11 +6,13 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
-it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon transitions", async () => {
+const mixedRotations = ["mixed-dummy-1-min", "mixed-dummy-1-min-finite"]
+
+it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotationId => {
   const cases = (await loadDpsSnapshotCases()).filter(
     entry =>
       entry.pathId === "stonesplitStrength" &&
-      entry.fixture.rotation === "mixed-dummy-1-min" &&
+      entry.fixture.rotation === rotationId &&
       entry.fixture.build.startsWith("mixed-"),
   )
   expect(cases).toHaveLength(8)
@@ -20,7 +22,7 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
         pathId: entry.pathId,
         ...entry.fixture,
         rotation: rotationRecordForEntry(
-          defaultRotationEntries.find(rotation => rotation.id === "mixed-dummy-1-min")!,
+          defaultRotationEntries.find(rotation => rotation.id === rotationId)!,
           null,
         ),
         skillOverrides: {},
@@ -30,10 +32,17 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
     )!
     bundle.timeline.collectInterruptTimes = true
     const result = calculateRotationBaseline(bundle)
+    if (rotationId === "mixed-dummy-1-min-finite") checkVitality(result)
     expect(result.timeline.filter(row => row.invalidCombo || row.skipped).map(row => row.rotationIndex)).toEqual([])
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
-    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(2)
+    const annihilations = entry.rotation.infiniteVitality ? 4 : 2
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(annihilations)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierTotalAnnihilation")?.hits).toBe(
+      2 * annihilations,
+    )
+    const lastCharge = casts.findLast(row => row.step.skill === "PhalanxbaneHeavyCharged3")!
+    expect(lastCharge.startTime + Number(lastCharge.actions[6].time) - result.anchorTime).toBeLessThanOrEqual(59.75)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "SnowpartingQStab")?.hits).toBe(8)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierGeneralsBaneStab")?.hits).toBe(16)
     const slides = casts.filter(row => row.step.skill === "SnowpartingQ")
@@ -45,7 +54,14 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
     }
     for (const [index, slide] of slides.entries()) {
       expect(stabs[index].unavailableComboSkills).not.toContain("SnowpartingQStab")
-      const delay = stabs[index].startTime - slide.startTime - Number(slide.actions[0].time)
+      const trace = casts.find(
+        row =>
+          row.step.skill === "SnowpartingSpecial" &&
+          row.startTime > slide.startTime &&
+          row.startTime < stabs[index].startTime,
+      )
+      const ready = trace ? trace.startTime + trace.effectiveCastTime : slide.startTime + Number(slide.actions[0].time)
+      const delay = stabs[index].startTime - ready
       expect(delay).toBeGreaterThanOrEqual(0)
       expect(delay).toBeLessThan(4)
     }
@@ -85,5 +101,26 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
     expect(result.anchorTime).toBeCloseTo(trace.startTime + Number(trace.actions[5].time), 8)
     expect(result.duration).toBeCloseTo(60, 12)
+    if (!entry.rotation.infiniteVitality) continue
+    const retry = casts.find(row => row.step.skill === "SnowpartingQ2")!
+    expect(retry.startTime).toBeGreaterThan(slides[0].startTime)
+    const upgradeDelay = trace.startTime + trace.effectiveCastTime - (retry.startTime + retry.effectiveCastTime)
+    expect(upgradeDelay).toBeGreaterThan(0)
+    expect(upgradeDelay).toBeLessThanOrEqual(3.75)
+    const contacts = casts
+      .filter(row => row.step.skill === "DragonsBreath1")
+      .map(row => row.startTime + Number(row.actions[3].time))
+    expect(contacts).toHaveLength(4)
+    for (const [i, time] of contacts.slice(1).entries()) expect(time - contacts[i]).toBeGreaterThanOrEqual(8.25)
   }
 })
+
+function checkVitality(result: ReturnType<typeof calculateRotationBaseline>) {
+  const ledger = result.timeline.find(row => row.timelineResourceSummary)!.timelineResourceSummary!.Vitality
+  expect(ledger.consumed).toBeGreaterThan(0)
+  expect(ledger.final).toBe(ledger.initial + ledger.regenerated - ledger.consumed)
+  expect(ledger.final).toBeGreaterThanOrEqual(0)
+  for (const row of result.timeline.filter(row => row.resourceConsumption?.Vitality)) {
+    expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.resourceConsumption!.Vitality!)
+  }
+}

@@ -657,6 +657,7 @@
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mhysaPure5Min.name": "Pure Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mixedDummy1Min.name": "ผสม หุ่นไม้ 1 นาที · พลังวิญญาณไม่จำกัด",
+  "data.rotation.stonesplitStrength.mixedDummy1MinFinite.name": "ผสม หุ่นไม้ 1 นาที",
   "data.rotation.stonesplitStrength.pureDummy1Min.name": "สายล้วน หุ่นไม้ 1 นาที",
   "data.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "สายล้วน หุ่นไม้ 1 นาที พลังวิญญาณไม่จำกัด",
   "data.rotationSkillAlias.Avalanche1.name": "ภูเขาถล่มแผ่นดินแยก 1 ครั้ง [ยกเลิก]",

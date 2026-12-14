@@ -218,12 +218,13 @@ Their prep waits preserve the former slide duration plus one input at
 20 ms and 40 ms respectively. Mixed Mhysa shortens the wait after Deflect
 by 50 ms because Deflect now runs on Mo before switching to Heng.
 
-Calibrate the one-minute IV presets using BT19 Fully Relayed Min of the matching
+Calibrate both one-minute Mixed presets and Pure IV using BT19 Fully Relayed Min of the matching
 build, preset ping, Simmering Fish Slices and default global debuffs. Use
-Fire-Poison and Wraithstrike for Mixed IV and Fire with no script for Pure IV.
+Fire-Poison and Wraithstrike for Mixed and Fire with no script for Pure IV.
 Record each cycle through 99.99%, 59.99%, 39.99%, 29.99% and zero,
-including partial cycles after recovery. Mixed IV breaks at 26.421503s on
-the second hit of the fifth Burning Heart. Attach the break to that hit.
+including partial cycles after recovery. Mixed IV breaks at 25.735442s on
+the second hit of the fifth Burning Heart. Finite Mixed breaks at 27.384836s
+on the second hit of the sixth Burning Heart. Attach each break to its hit.
 Timed crossings follow the triggering damage by 1 ms.
 The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
@@ -386,18 +387,23 @@ clear on the next input, with explicit preservation rules such as the three
 seconds from an interrupted attack's end for Infernal Twinblades Dodge.
 
 For General's Bane, `from: "hit"` selects at the resolved damage action
-(0.526s for Q and 0.611s for Q2 before modifiers). A completed explicit miss
-uses `from: "miss"` at cast end as a proxy for HitOver cue 129. Its live
+(0.526s for Q and 0.611s for Q2 before modifiers). Slide contact before the
+battle anchor automatically counts as a miss. Contact on the anchor is in
+combat. A completed prepull or explicit miss uses `from: "miss"` at cast end
+as a proxy for HitOver cue 129. Its live
 arrival time is unknown. An interrupted miss supplies no callback. Distance
 alone does not establish a miss. Q's miss grants Q2 (200141). A Q hit or
 either Q2 outcome selects Stab (200143) with Inner Passion (200139), otherwise
-Slash (200142). Only the player's slide can issue this one-use choice.
+Slash (200142). Thus Q → Q2 → Fleeting Trace → Stab works with both slides
+in prep and no Force Miss. Q alone in prep leaves only Q2 available.
+Only the player's slide can issue this one-use choice.
 The Global General's Bane route audit and Sensor33 describe the initial choice.
 In-game testing also confirms that applying Inner Passion upgrades a pending
 Slash to Stab and losing Passion leaves Stab available. `upgradesOnBuff`
 replaces the indicated choice in an open window on self-buff application.
-It preserves the original four-second deadline and remaining use. It cannot
-upgrade a missed first slide's Q2 or reopen a spent or expired finisher.
+Stab gets a full four seconds from the upgrade and keeps the remaining use.
+Applying Passion again cannot refresh an existing Stab, upgrade a missed
+first slide's Q2 or reopen a spent or expired finisher.
 
 Grant conditions and cast requirements use the shared combat requirement
 evaluator. Known delayed inputs are checked at the worker's resolved start
@@ -1024,13 +1030,21 @@ Apply this to positive initial delays as well as intervals; do not quantize
 these effective values again in the scheduler. This model comes from the CN
 client implementation; identical live Global server behavior is not established.
 
-Smolder and Combustion tick immediately, then every 528 ms. Their inclusive
-initial lifetimes end at the last retained tick: Smolder uses 3.696 seconds
-(8 ticks), Combustion 7.92 seconds (16 ticks). Burn extensions scale by
-528/500: 1.5 seconds becomes 1.584, 3 becomes 3.168, 4 becomes 4.224,
-and 7.5 becomes 7.92. The full Dragon's Breath casts retain 23 Smolder or
-22 Combustion ticks. Expected battle-aligned DOTs use the authored effective
-interval for their shared clock too.
+Dragon's Breath uses the Global December 11 Normal and Grey buff durations
+(`a88da978`). Both burns tick immediately and then every 528 ms in the
+simulator. The debuff can still be extended after the last scheduled tick.
+
+| Burn (buff ID)                  | Lifetime | Last initial tick | Extension per application | First-hit / full-cast ticks |
+| ------------------------------- | -------: | ----------------: | ------------------------: | --------------------------: |
+| Enhanced Combustion (230003202) |      8 s |           7.920 s |                     1.5 s |                     16 / 21 |
+| Smolder (230003203)             |    3.9 s |           3.696 s |                       4 s |                      8 / 23 |
+
+Reapplying an active burn adds time to its existing expiry and preserves
+the next tick. A fresh hit at or after expiry starts a new series. The
+second direct hit and its endpoint together add two applications, giving
+3 s for Combustion or 8 s for Smolder. Drunken Poet's Combustion Explosion
+adds one 1.5 s extension. The 528 ms interval approximates observed tick
+spacing. The exact live server expiry boundary remains unmeasured.
 
 The Deluge Smolder preset waits 0.35s before its third Dragon's Breath.
 At its authored 40ms ping, this moves the cast past the original Intoxicated
@@ -3008,9 +3022,9 @@ coefficients and other balance changes are not inferred from these changes.
 
 ### Global 2.4 Strength rotation
 
-Mixed Dummy 1 Min IV selects the first and third Stabs on slide contact.
-Fleeting Trace upgrades the second and fourth pending Slashes to Stabs.
-The first Dragon's Breath follows Fleeting Trace on Heng. The bundled
+Mixed Dummy 1 Min IV opens with two prepull slides. Fleeting Trace upgrades
+the first, second and fourth pending Slashes to Stabs. The third slide
+selects Stab on contact. The first Dragon's Breath follows Stab on Heng. The bundled
 Double Stab, old Mixed Infinite Vitality and Mixed Smolder Poet presets are retired;
 saved custom rotations are preserved. The replacement
 rotation still uses the sixth Fleeting Trace hit as its battle anchor and a

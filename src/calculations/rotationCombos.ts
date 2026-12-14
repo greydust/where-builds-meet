@@ -69,6 +69,7 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
       const window = windows.get(groupBySkill.get(upgrade.from)!)
       if (window && isOpen(window, time) && window.skills.includes(upgrade.from)) {
         window.skills = [upgrade.to]
+        window.expiresAt = time + upgrade.duration
       }
     },
     unavailable(time: number, passes: (requirement: unknown) => boolean) {

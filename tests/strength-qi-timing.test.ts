@@ -20,14 +20,18 @@ function checkMhysaSchedule(fixed: ReturnType<typeof calculateRotationBaseline>)
   expected.forEach((time, index) => expect(times[index]).toBeCloseTo(time, 8))
 }
 
-it("replays Strength IV slide choices and every Qi cycle with the calibrated fixed schedule", async () => {
+it("replays Strength slide choices and every calibrated Qi cycle with the fixed schedule", async () => {
   const cases = (await loadDpsSnapshotFixtures("19")).filter(
-    entry => entry.pathId === "stonesplitStrength" && entry.rotation.infiniteVitality,
+    entry =>
+      entry.pathId === "stonesplitStrength" &&
+      (entry.rotation.infiniteVitality || entry.fixture.rotation === "mixed-dummy-1-min-finite"),
   )
   expect(cases.length).toBeGreaterThan(0)
   for (const { pathId, fixture, rotation } of cases) {
     const build = fixture.rotation.includes("pure") ? "pure-fully-relayed-min" : "mixed-fully-relayed-min"
-    const setup = fixture.rotation === "mixed-dummy-1-min" ? { divinecraft: "FirePoison", script: "Wraithstrike" } : {}
+    const setup = fixture.rotation.startsWith("mixed-dummy-1-min")
+      ? { divinecraft: "FirePoison", script: "Wraithstrike" }
+      : {}
     const simulate = (record: RotationRecord) =>
       calculateRotationBaseline(
         buildPresetRotationBundle(

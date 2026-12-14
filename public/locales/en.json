@@ -657,6 +657,7 @@
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mhysaPure5Min.name": "Pure Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mixedDummy1Min.name": "Mixed Dummy 1 Min IV",
+  "data.rotation.stonesplitStrength.mixedDummy1MinFinite.name": "Mixed Dummy 1 Min",
   "data.rotation.stonesplitStrength.pureDummy1Min.name": "Pure Dummy 1 Min",
   "data.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Pure Dummy 1 Min IV",
   "data.rotationSkillAlias.Avalanche1.name": "Avalanche 1-Hit [Cancel]",

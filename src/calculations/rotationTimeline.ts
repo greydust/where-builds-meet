@@ -3546,6 +3546,8 @@ export function buildRotationTimeline(
     return (requirement: unknown) =>
       evaluateRequirement(requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, state)
   }
+  // Contact decides the outcome, but only a completed cast can report a miss.
+  let pendingPrepullMiss: TimelineRow | undefined
   const grantComboEvent = (id: string, time: number, phase: "hit" | "miss" | "end", missed = phase === "miss") => {
     combos?.grant(
       id,
@@ -4125,7 +4127,7 @@ export function buildRotationTimeline(
         const id = comboId(event.row)
         if (id && hasComboRule(id)) {
           const step = event.row.step
-          const missed = step.type === "skill" && step.hitModifier === "miss"
+          const missed = step.type === "skill" && (step.hitModifier === "miss" || pendingPrepullMiss === event.row)
           if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
           grantComboEvent(id, event.time, "end", missed)
         }
@@ -4807,8 +4809,10 @@ export function buildRotationTimeline(
       event.row.kind === "rotation" &&
       !event.row.invalidCombo &&
       grantsOnHit(skillKey)
-    )
-      grantComboEvent(skillKey, event.time, "hit")
+    ) {
+      pendingPrepullMiss = battleStarted ? undefined : event.row
+      if (battleStarted) grantComboEvent(skillKey, event.time, "hit")
+    }
     const queuedTrigger = action.type === "trigger" && typeof action.queueTime === "number"
     if (action.type === "trigger" && queuedTrigger) {
       if (!queuedTriggerKeys.has(resolutionKey)) continue

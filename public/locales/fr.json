@@ -657,6 +657,7 @@
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mhysaPure5Min.name": "Pure Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mixedDummy1Min.name": "Pieu en Bois mixte 1 min · Vitalité infinie",
+  "data.rotation.stonesplitStrength.mixedDummy1MinFinite.name": "Pieu en Bois mixte 1 min",
   "data.rotation.stonesplitStrength.pureDummy1Min.name": "Pieu en Bois pur 1 min",
   "data.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Pieu en Bois pur 1 min — vitalité infinie",
   "data.rotationSkillAlias.Avalanche1.name": "Avalanche 1 coup [Annuler]",

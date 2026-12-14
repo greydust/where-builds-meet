@@ -657,6 +657,7 @@
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mhysaPure5Min.name": "Pure Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mixedDummy1Min.name": "Estaca de Madeira: 1 min — misto · Vitalidade infinita",
+  "data.rotation.stonesplitStrength.mixedDummy1MinFinite.name": "Estaca de Madeira: 1 min — misto",
   "data.rotation.stonesplitStrength.pureDummy1Min.name": "Estaca de Madeira: 1 min — puro",
   "data.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Estaca de Madeira: 1 min — puro, Vitalidade Infinita",
   "data.rotationSkillAlias.Avalanche1.name": "Avalanche 1 acerto [Cancelar]",

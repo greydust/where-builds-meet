@@ -657,6 +657,7 @@
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mhysaPure5Min.name": "Pure Mhysa Dummy 5 Mins IV",
   "data.rotation.stonesplitStrength.mixedDummy1Min.name": "Деревянный манекен — 1 мин, смешанная · Бесконечная живучесть",
+  "data.rotation.stonesplitStrength.mixedDummy1MinFinite.name": "Деревянный манекен — 1 мин, смешанная",
   "data.rotation.stonesplitStrength.pureDummy1Min.name": "Деревянный манекен — 1 мин, чистая",
   "data.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Деревянный манекен — 1 мин, чистая, бесконечная живучесть",
   "data.rotationSkillAlias.Avalanche1.name": "Лавина — 1 попадание [Отмена]",

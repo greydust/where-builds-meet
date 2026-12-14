@@ -36,12 +36,14 @@ describe("rotation combo eligibility", () => {
   const stab = castStep("SnowpartingQStab")
   const special = castStep("SnowpartingSpecial")
 
-  it("upgrades a pending Slash once without refreshing the slide deadline", () => {
+  it("starts a fresh Stab window only when Passion upgrades an open Slash", () => {
     const late = casts(input([q, special, stab, slash, slash]))
     expect(late[2].buffs.has("InnerPassion")).toBe(true)
     expect(late[2].unavailableComboSkills).toContain("SnowpartingQSlash")
     expect(late.map(row => row.invalidCombo)).toEqual([undefined, undefined, undefined, true, true])
-    expect(casts(input([q, special, delayStep(2), stab]))[2].invalidCombo).toBe(true)
+    expect(casts(input([q, special, delayStep(3.9), stab]))[2].invalidCombo).toBeUndefined()
+    expect(casts(input([q, special, delayStep(4), stab]))[2].invalidCombo).toBe(true)
+    expect(casts(input([q, delayStep(2), special, stab]))[2].invalidCombo).toBe(true)
     expect(casts(input([q, slash, special, stab]))[3].invalidCombo).toBe(true)
     expect(casts(input([miss, special, stab]))[2].invalidCombo).toBe(true)
     expect(casts(input([special, q, slash, stab])).map(row => row.invalidCombo)).toEqual([
@@ -70,9 +72,27 @@ describe("rotation combo eligibility", () => {
     const early = casts(input([q, stab], withPassionAt(0.5)))
     expect(early[1].buffs.has("InnerPassion")).toBe(false)
     expect(early[1].invalidCombo).toBeUndefined()
+    const alreadyStab = casts(input([q, special, delayStep(2), stab], withPassionAt(0.5)))
+    expect(alreadyStab[2].invalidCombo).toBe(true)
     const late = casts(input([q, stab], withPassionAt(0.55)))
     expect(late[1].buffs.has("InnerPassion")).toBe(false)
     expect(late[1].invalidCombo).toBeUndefined()
+  })
+
+  it("uses the battle boundary at slide contact and resolves prepull misses on completion", () => {
+    const prep = (steps: TimelineBuildInput["rotation"]["steps"], step: number, action?: number) =>
+      casts(input(steps, { rotation: { name: "Prep slides", steps, start: { step, action } } }))
+    for (const row of prep([q, q2, special, delayStep(3), stab], 2, 5)) {
+      expect(row.invalidCombo).toBeUndefined()
+      expect(row.unavailableComboSkills).not.toContain(row.step.skill)
+    }
+    expect(prep([q, special, stab], 1, 5)[2].invalidCombo).toBe(true)
+    expect(prep([q, q2, slash], 1)[2].invalidCombo).toBeUndefined()
+    expect(prep([q, q2], 0, 0)[1].invalidCombo).toBe(true)
+    expect(prep([q, slash], 0, 0)[1].invalidCombo).toBeUndefined()
+    const interrupted = { type: "skill", skill: "SnowpartingQ", interruptAt: 0.526 } as const
+    expect(prep([interrupted, castStep("Deflect"), q2], 2)[2].invalidCombo).toBe(true)
+    expect(prep([q, delayStep(4), q2], 2)[1].invalidCombo).toBe(true)
   })
 
   it("opens Q2 only on a completed miss and selects again on either Q2 outcome", () => {

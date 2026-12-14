@@ -80,6 +80,12 @@ describe("Mystic cast timing with ping", () => {
     expect(damage[0].time).toBeCloseTo(times[0], 10)
     damage.slice(1).forEach(action => expect(action.time).toBeCloseTo(times[1], 10))
     const burn = skill.includes("Smolder") ? "Smolder" : "Combustion"
+    const lifetime = burn === "Combustion" ? 8 : 3.9
+    const extension = burn === "Combustion" ? 3 : 8
+    expect(next.debuffs.get(burn)?.expiresAt).toBeCloseTo(
+      cast.startTime + times[0] + lifetime + (two ? extension : 0),
+      10,
+    )
     cast.actions.forEach((action, index) => {
       if (action.value !== burn) return
       expect(action.time).toBeCloseTo(action.type === "extend" && index > 5 ? times[1] : times[0], 10)
