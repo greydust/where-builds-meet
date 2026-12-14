@@ -2202,6 +2202,7 @@ ui.app.innerWayNumber,Inner way {number},心法 {number},心法 {number},心法{
 ui.app.innerWays,Inner Ways,心法,心法,心法,심법,Vías internas,Voies intérieures,Innere Wege,Caminhos Interiores,Tâm pháp,,วิชาภายใน,Внутренние пути
 ui.app.innerWaysPriority,Inner Ways Priority,心法優先級,心法优先级,心法の優先度,심법 중요도,Prioridad de vías internas,Priorité des voies intérieures,Priorität der Inneren Wege,Prioridade dos Caminhos Interiores,Ưu tiên tâm pháp,,ลำดับความสำคัญของวิชาภายใน,Приоритет внутренних путей
 ui.app.innerWayTierNumber,Inner way {number} tier,心法 {number} 階級,心法 {number} 阶级,心法{number}の段階,심법 {number} 티어,Grado de la vía interna {number},Palier de la voie intérieure {number},Stufe von Innerem Weg {number},Nível do Caminho Interior {number},Bậc tâm pháp {number},,ขั้นของวิชาภายใน {number},Ранг внутреннего пути {number}
+ui.app.instantDrink,Instant Drink,瞬間喝酒,瞬间喝酒,詩仙酔舞・即時飲酒,태백취권 즉시 음주,Beber al instante,Boire instantanément,Sofort trinken,Beber instantaneamente,Uống tức thì,,ดื่มทันที,Выпить мгновенно
 ui.app.interruptHit,Hit {count},第 {count} 擊,第 {count} 击,{count}ヒット目,{count}번째 타격,Golpe {count},Coup {count},Treffer {count},Acerto {count},Đòn thứ {count},,โจมตีโดนครั้งที่ {count},Попадание № {count}
 ui.app.interruptRecovery,Recovery,收招,收招,硬直,후딜,Recuperación,Récupération,Erholungsphase,Recuperação,Thu chiêu,,ช่วงหน่วงท้ายท่า,Восстановление
 ui.app.interruptStartup,Startup,起手,起手,出始め,선딜,Inicio de la ejecución,Début d’exécution,Startphase,Início da execução,Bắt đầu thi triển,,ช่วงเริ่มใช้สกิล,Начало применения

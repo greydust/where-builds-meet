@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Innere Wege",
   "ui.app.innerWaysPriority": "Priorität der Inneren Wege",
   "ui.app.innerWayTierNumber": "Stufe von Innerem Weg {number}",
+  "ui.app.instantDrink": "Sofort trinken",
   "ui.app.interruptHit": "Treffer {count}",
   "ui.app.interruptRecovery": "Erholungsphase",
   "ui.app.interruptStartup": "Startphase",

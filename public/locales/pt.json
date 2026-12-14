@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Caminhos Interiores",
   "ui.app.innerWaysPriority": "Prioridade dos Caminhos Interiores",
   "ui.app.innerWayTierNumber": "Nível do Caminho Interior {number}",
+  "ui.app.instantDrink": "Beber instantaneamente",
   "ui.app.interruptHit": "Acerto {count}",
   "ui.app.interruptRecovery": "Recuperação",
   "ui.app.interruptStartup": "Início da execução",

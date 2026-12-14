@@ -250,7 +250,7 @@ it("shows only applicable modifier labels as plain text in a default rotation", 
   expect(modifiersFor("Deflect")?.textContent).toBe("")
   expect(modifiersFor("Legion Summon")?.textContent).toBe("Full cast")
   expect(modifiersFor("Flute of the Tide")?.textContent).toBe("0.8s · StartupDefault")
-  expect(modifiersFor("Drunken Poet")?.textContent).toBe("0s · Drink")
+  expect(modifiersFor("Drunken Poet")?.textContent).toBe("0s · Instant Drink")
   expect(container.querySelector(".rotation-step-modifiers select")).toBeNull()
 })
 

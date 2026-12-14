@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "心法",
   "ui.app.innerWaysPriority": "心法の優先度",
   "ui.app.innerWayTierNumber": "心法{number}の段階",
+  "ui.app.instantDrink": "詩仙酔舞・即時飲酒",
   "ui.app.interruptHit": "{count}ヒット目",
   "ui.app.interruptRecovery": "硬直",
   "ui.app.interruptStartup": "出始め",

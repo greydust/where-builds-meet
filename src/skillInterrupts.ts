@@ -55,7 +55,7 @@ export type SkillInterruptPoint = {
 export type SkillInterruptDescription =
   | { kind: "hit" | "blossoms" | "throws"; count: number }
   | { kind: "skillShortName" | "alias"; skillId: string }
-  | { kind: "startup" | "recovery" | "interrupt" | "summon" | "dodge" }
+  | { kind: "instantDrink" | "startup" | "recovery" | "interrupt" | "summon" | "dodge" }
 
 export type SubActionInterrupt = Omit<SkillInterruptPoint, "time" | "segment"> & {
   action: number

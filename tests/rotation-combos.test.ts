@@ -95,6 +95,18 @@ describe("rotation combo eligibility", () => {
     }
   })
 
+  it("finishes Drink without a follow-up or a Poet strike", () => {
+    const [poet] = casts(input([castStep("DrunkenPoet")]))
+    expect(poet.interruptTimes?.get("DrunkenPoetDrinkCancel")).toBe(0)
+    expect(poet.interruptTimes?.get(0.626)).toBeCloseTo(0.626)
+    const steps = [{ ...castStep("DrunkenPoet"), interruptAt: 0.626 }]
+    const rows = casts(input(steps))
+    expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps.size).toBe(0)
+    expect(rows[0].effectiveCastTime).toBeCloseTo(0.626)
+    expect(rows[0].actions).toContainEqual(expect.objectContaining({ type: "apply", value: "Intoxicated" }))
+    expect(rows[0].actions.some(action => action.type === "damage")).toBe(false)
+  })
+
   it("retains imported Drink cuts for correction and restores just the drink before equal priority inputs", () => {
     const legacy = castStep("DrunkenPoetDrinkCancel")
     const imported = mergeImportedRotationEntries([], {

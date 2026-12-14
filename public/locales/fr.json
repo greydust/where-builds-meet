@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Voies intérieures",
   "ui.app.innerWaysPriority": "Priorité des voies intérieures",
   "ui.app.innerWayTierNumber": "Palier de la voie intérieure {number}",
+  "ui.app.instantDrink": "Boire instantanément",
   "ui.app.interruptHit": "Coup {count}",
   "ui.app.interruptRecovery": "Récupération",
   "ui.app.interruptStartup": "Début d’exécution",

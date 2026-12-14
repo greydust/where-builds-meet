@@ -162,6 +162,8 @@ export function interruptDescriptionText(description: SkillInterruptDescription)
     }
     case "alias":
       return rotationSkillAliasName(description.skillId)
+    case "instantDrink":
+      return t("ui.app.instantDrink")
     case "startup":
       return t("ui.app.interruptStartup")
     case "recovery":

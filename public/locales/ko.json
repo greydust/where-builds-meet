@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "심법",
   "ui.app.innerWaysPriority": "심법 중요도",
   "ui.app.innerWayTierNumber": "심법 {number} 티어",
+  "ui.app.instantDrink": "태백취권 즉시 음주",
   "ui.app.interruptHit": "{count}번째 타격",
   "ui.app.interruptRecovery": "후딜",
   "ui.app.interruptStartup": "선딜",

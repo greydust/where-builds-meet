@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Tâm pháp",
   "ui.app.innerWaysPriority": "Ưu tiên tâm pháp",
   "ui.app.innerWayTierNumber": "Bậc tâm pháp {number}",
+  "ui.app.instantDrink": "Uống tức thì",
   "ui.app.interruptHit": "Đòn thứ {count}",
   "ui.app.interruptRecovery": "Thu chiêu",
   "ui.app.interruptStartup": "Bắt đầu thi triển",

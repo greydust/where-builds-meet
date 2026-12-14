@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Inner Ways",
   "ui.app.innerWaysPriority": "Inner Ways Priority",
   "ui.app.innerWayTierNumber": "Inner way {number} tier",
+  "ui.app.instantDrink": "Instant Drink",
   "ui.app.interruptHit": "Hit {count}",
   "ui.app.interruptRecovery": "Recovery",
   "ui.app.interruptStartup": "Startup",

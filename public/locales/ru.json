@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Внутренние пути",
   "ui.app.innerWaysPriority": "Приоритет внутренних путей",
   "ui.app.innerWayTierNumber": "Ранг внутреннего пути {number}",
+  "ui.app.instantDrink": "Выпить мгновенно",
   "ui.app.interruptHit": "Попадание № {count}",
   "ui.app.interruptRecovery": "Восстановление",
   "ui.app.interruptStartup": "Начало применения",

@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "Vías internas",
   "ui.app.innerWaysPriority": "Prioridad de vías internas",
   "ui.app.innerWayTierNumber": "Grado de la vía interna {number}",
+  "ui.app.instantDrink": "Beber al instante",
   "ui.app.interruptHit": "Golpe {count}",
   "ui.app.interruptRecovery": "Recuperación",
   "ui.app.interruptStartup": "Inicio de la ejecución",

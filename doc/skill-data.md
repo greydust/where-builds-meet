@@ -461,7 +461,8 @@ before a different cast is selected.
 A point can supply `description` when
 counting direct actions would give the wrong label. A `skillShortName`
 description uses the localized short name of its referenced component, such as
-Drunken Poet's Drink. Its zero-second route requires an interrupt.
+Drunken Poet's Drink. Drink completes at 0.626s without a follow-up and skips all strikes.
+Instant Drink uses the zero-second route and requires an interrupt.
 Global Normal and Grey 2300045 use priority 2, with codes 1/2/3 for higher
 priority and code 3 for both equal/lower branches. Timeline 28 enters MOVEPRE
 at 0.505s and POST at 0.626s. Deflect (7) can interrupt at startup. General's

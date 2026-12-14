@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "วิชาภายใน",
   "ui.app.innerWaysPriority": "ลำดับความสำคัญของวิชาภายใน",
   "ui.app.innerWayTierNumber": "ขั้นของวิชาภายใน {number}",
+  "ui.app.instantDrink": "ดื่มทันที",
   "ui.app.interruptHit": "โจมตีโดนครั้งที่ {count}",
   "ui.app.interruptRecovery": "ช่วงหน่วงท้ายท่า",
   "ui.app.interruptStartup": "ช่วงเริ่มใช้สกิล",

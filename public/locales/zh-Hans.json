@@ -1842,6 +1842,7 @@
   "ui.app.innerWays": "心法",
   "ui.app.innerWaysPriority": "心法优先级",
   "ui.app.innerWayTierNumber": "心法 {number} 阶级",
+  "ui.app.instantDrink": "瞬间喝酒",
   "ui.app.interruptHit": "第 {count} 击",
   "ui.app.interruptRecovery": "收招",
   "ui.app.interruptStartup": "起手",

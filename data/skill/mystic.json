@@ -1544,7 +1544,7 @@
         "interrupts": [
           {
             "action": 0,
-            "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" },
+            "description": { "kind": "instantDrink" },
             "recoverySkill": "DrunkenPoetDrink",
             "route": {
               "legacySkillId": "DrunkenPoetDrinkCancel",
@@ -1570,6 +1570,11 @@
                 }
               ]
             }
+          },
+          {
+            "action": 3,
+            "completesCast": true,
+            "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" }
           }
         ]
       },
