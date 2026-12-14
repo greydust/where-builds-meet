@@ -45,9 +45,9 @@ export function hasComboRule(skill: string) {
 
 export function createRotationCombos(skills: Record<string, SkillRecord>) {
   const candidates = [...gatedSkills].filter(id => skills[id] && !skills[id].hideFromRotationEditor)
-  const windows = new Map<string, ComboWindow>()
-  const blockedUntil = new Map<string, number>()
-  const nextGrant = new Map<ComboGrant, number>()
+  let windows = new Map<string, ComboWindow>()
+  let blockedUntil = new Map<string, number>()
+  let nextGrant = new Map<ComboGrant, number>()
   const isOpen = (window: ComboWindow, time: number) =>
     window.opensAt <= time + 1e-9 && window.opensAt <= window.sourceEnd() + 1e-9 && time < window.expiresAt - 1e-9
 
@@ -63,6 +63,10 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
 
   return {
     available,
+    save: () => ({ windows, blockedUntil, nextGrant }),
+    load: (state: { windows: typeof windows; blockedUntil: typeof blockedUntil; nextGrant: typeof nextGrant }) => {
+      ;({ windows, blockedUntil, nextGrant } = state)
+    },
     applyBuff(id: string, time: number) {
       const upgrade = upgradesOnBuff.get(id)
       if (!upgrade) return

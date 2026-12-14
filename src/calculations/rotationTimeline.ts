@@ -723,7 +723,68 @@ function fixedQiRatio(ratio: number) {
   return 1
 }
 
+export type TimelineCheckpoints = { points: Map<number, unknown>; resume: number; focus?: number }
+
+/** The queue and several indexes share the same mutable rows. Copy them as
+ * one graph, preserving the prototypes of the heap and combat trackers.
+ * Published action snapshots and effect states are immutable. */
+function copyCheckpoint<
+  T extends {
+    runtime: { buffs: EffectState; debuffs: EffectState; resources: ResourceState; unconditionalDamageEffects: unknown }
+    resolution: unknown
+  },
+>(state: T): T {
+  const seen = new Map<object, unknown>()
+  const resolution = state.resolution as { resolved?: unknown; cache?: unknown } | undefined
+  for (const part of [
+    state.runtime.buffs,
+    state.runtime.debuffs,
+    state.runtime.resources,
+    state.runtime.unconditionalDamageEffects,
+    resolution?.resolved,
+    resolution?.cache,
+  ]) {
+    if (part && typeof part === "object") seen.set(part, part)
+  }
+  function copy(value: unknown): unknown {
+    if (!value || typeof value !== "object") return value
+    if (seen.has(value)) return seen.get(value)
+    if (value instanceof Map) {
+      const result = new Map<unknown, unknown>()
+      seen.set(value, result)
+      for (const [key, item] of value) result.set(key?.actionStates ? copy(key) : key, copy(item))
+      return result
+    }
+    if (value instanceof Set) {
+      const result = new Set<unknown>()
+      seen.set(value, result)
+      for (const item of value) result.add(copy(item))
+      return result
+    }
+    if (ArrayBuffer.isView(value)) return structuredClone(value)
+    if (Array.isArray(value)) {
+      const result: unknown[] = []
+      seen.set(value, result)
+      for (const item of value) result.push(copy(item))
+      return result
+    }
+    if ("actionStates" in value && "actions" in value && "step" in value) {
+      const row = value as TimelineRow
+      const result = { ...row, actions: row.actions.slice(), actionStates: { ...row.actionStates } }
+      seen.set(value, result)
+      return result
+    }
+    const result: Record<string, unknown> = Object.create(Object.getPrototypeOf(value))
+    seen.set(value, result)
+    for (const [key, item] of Object.entries(value)) result[key] = copy(item)
+    return result
+  }
+  return { ...state, runtime: copy(state.runtime), resolution: copy(state.resolution) }
+}
+
 export type TimelineBuildInput = {
+  checkpoints?: TimelineCheckpoints
+  savedCrossings?: QiTiming[]
   fixedQi?: readonly QiTiming[]
   onQiCrossing?: (timing: QiTiming) => void
   /** Collect interrupt timings and combo eligibility for the rotation editor. */
@@ -781,6 +842,8 @@ export type TimelineActionResolverFactory = (
       accumulatorThreshold?: number
     }
   | undefined) & {
+  save?: () => unknown
+  load?: (snapshot: unknown) => void
   onCastEnd?: (row: TimelineRow) => void
   resolveIncomingDamage?: (damage: number, time: number) => number
 }
@@ -1535,6 +1598,23 @@ function authoredHitOverride(action: EditableObject, hitModifier: RotationHitMod
   return hitModifier === "miss" ? { type: "inactive" } : { hitModifier }
 }
 
+const compareSortOrder = (left: number[], right: number[]) => {
+  const sharedLength = Math.min(left.length, right.length)
+  for (let index = 0; index < sharedLength; index += 1) {
+    if (left[index] !== right[index]) return left[index] - right[index]
+  }
+  return left.length - right.length
+}
+
+function compareQueuedEvents(
+  left: { time: number; sortOrder: number[] },
+  right: { time: number; sortOrder: number[] },
+) {
+  return compareTimelineTime(left.time, right.time) || compareSortOrder(left.sortOrder, right.sortOrder)
+}
+
+export const isSequentialStep = (step: RotationStep) => step.type === "skill" || step.event === "Delay"
+
 export function buildRotationTimeline(
   input: TimelineBuildInput,
   procRoll?: (key: string) => number,
@@ -1575,13 +1655,6 @@ export function buildRotationTimeline(
     expectedWakeup?: { name: string; active: ActivePeriodicEffect }
     periodicWakeup?: { name: string; active: ActivePeriodicEffect }
   }
-  const compareSortOrder = (left: number[], right: number[]) => {
-    const sharedLength = Math.min(left.length, right.length)
-    for (let index = 0; index < sharedLength; index += 1) {
-      if (left[index] !== right[index]) return left[index] - right[index]
-    }
-    return left.length - right.length
-  }
   const { eventDefinitions, dots, effectDefinitions, innerWayRules, setupEffects, weapons } = input
   const { rotation, skills, timingRoutes } = resolveSkillCastRoutes(
     withInterruptRecovery(input.rotation, input.skills, weapons[0]),
@@ -1603,7 +1676,7 @@ export function buildRotationTimeline(
   const skillPing = (skill: SkillRecord | undefined) => (skill && !skill.ignorePing ? pingSeconds : 0)
   const hasBattleEnd = rotation.steps.some(step => step.type === "event" && step.event === "BattleEnd")
   let timelineEndTime = 0
-  const resolvedRows = new Set<TimelineRow>()
+  let resolvedRows = new Set<TimelineRow>()
   const selectedInnerWays = new Set(innerWayRules.map(rule => rule.source))
   const damageGroups = new Map<string, { id: string; name: string }>()
   for (const definition of [...Object.values(skills), ...Object.values(dots)]) {
@@ -1614,7 +1687,7 @@ export function buildRotationTimeline(
     definition.damageGroup && damageGroups.has(definition.damageGroup.id)
       ? `innerway-${definition.damageGroup.id}`
       : fallback
-  const isSequentialStep = (step: RotationStep) => step.type === "skill" || step.event === "Delay"
+
   const sequentialCastTime = (step: RotationStep) => {
     if (step.type === "skill") {
       const skill = skills[step.skill ?? ""]
@@ -1628,16 +1701,12 @@ export function buildRotationTimeline(
       ? [rule.effect.outcomeMachine as OutcomeMachineDefinition]
       : [],
   )
-  const outcomeMachine = machineDefinitions.length
-    ? new OutcomeMachine(machineDefinitions, Boolean(procRoll))
-    : undefined
+  let outcomeMachine = machineDefinitions.length ? new OutcomeMachine(machineDefinitions, Boolean(procRoll)) : undefined
   const conditionParameters = Object.fromEntries(input.innerWayConditions.map(condition => [condition, true]))
-  const subActionChoices = new Map<string, boolean>()
+  let subActionChoices = new Map<string, boolean>()
   const rows: TimelineRow[] = []
-  const rotationRows = new Map<string, TimelineRow>()
-  const events = new OrderedQueue<TimelineEvent>(
-    (left, right) => compareTimelineTime(left.time, right.time) || compareSortOrder(left.sortOrder, right.sortOrder),
-  )
+  let rotationRows = new Map<string, TimelineRow>()
+  let events = new OrderedQueue<TimelineEvent>(compareQueuedEvents)
   const attachedEvent = (step: RotationStep) => {
     if (step.type !== "event" || step.event === "Delay" || isFixedTimeEvent(step)) return undefined
     if (step.event === "Exhausted") {
@@ -1676,7 +1745,7 @@ export function buildRotationTimeline(
   let battleStartTime = -1
   let battleStarted = false
   let anchoredRow: TimelineRow | undefined
-  const multiActionSegments = new Map<
+  let multiActionSegments = new Map<
     string,
     Array<ExpandedSkillSegment & { startOffset: number; effectiveCastTime: number }>
   >()
@@ -1863,14 +1932,14 @@ export function buildRotationTimeline(
         delay: AutomaticWait
       }
     | undefined
-  const silentChargeStarts = new Map<TimelineRow, number>()
-  const alignedAttacks = new Map<TimelineRow, number>()
-  const fallbackResponseRows = new WeakSet<TimelineRow>()
-  const reservedAttacks = new Set<number>()
+  let silentChargeStarts = new Map<TimelineRow, number>()
+  let alignedAttacks = new Map<TimelineRow, number>()
+  let fallbackResponseRows = input.checkpoints ? new Set<TimelineRow>() : new WeakSet<TimelineRow>()
+  let reservedAttacks = new Set<number>()
   type ResponseWindow = { row: TimelineRow; startTime: number; endTime: number; succeeded: boolean }
-  const responseWindows: ResponseWindow[] = []
+  let responseWindows: ResponseWindow[] = []
   type ResponseContext = Pick<TimelineRow, "currentMartialArt" | "currentWeapon">
-  const responseContexts = new Map<TimelineRow, ResponseContext>()
+  let responseContexts = new Map<TimelineRow, ResponseContext>()
   let responseContext: ResponseContext | undefined
   const queueAttackResponse = (response: ResponseWindow, time: number, sortOrder: number[]) => {
     const { row } = response
@@ -1881,8 +1950,8 @@ export function buildRotationTimeline(
   }
 
   type ResolvedAttachment = { eventRow: TimelineRow; target: AttachedEventTarget; placement: "before" | "after" }
-  const directAttachments = new Map<string, ResolvedAttachment[]>()
-  const triggeredAttachments = new Map<string, ResolvedAttachment[]>()
+  let directAttachments = new Map<string, ResolvedAttachment[]>()
+  let triggeredAttachments = new Map<string, ResolvedAttachment[]>()
   const queueAttachedEvent = (
     attachment: ResolvedAttachment,
     targetTime: number,
@@ -2116,7 +2185,7 @@ export function buildRotationTimeline(
     }
     if (!sameContributions) refreshUnconditionalDamageEffects()
   }
-  const debuffMaxStackSeconds: Record<string, number> = {}
+  let debuffMaxStackSeconds: Record<string, number> = {}
   let debuffCoverageTime = 0
   const advanceDebuffCoverage = (time: number) => {
     if (!keepHistory) return
@@ -2166,8 +2235,8 @@ export function buildRotationTimeline(
     sourceRowId: string
     expiresAt?: number
   }
-  const accumulatorStates = new Map<string, AccumulatorState>()
-  const recordings = new Map<
+  let accumulatorStates = new Map<string, AccumulatorState>()
+  let recordings = new Map<
     string,
     {
       id: number
@@ -2216,7 +2285,7 @@ export function buildRotationTimeline(
     resources[name] = resourceMaximums[name] ?? resources[name] ?? Number.MAX_SAFE_INTEGER
   })
   const initialResources = { ...resources }
-  const resourceTotals = new Map<string, { consumed: number; regenerated: number }>()
+  let resourceTotals = new Map<string, { consumed: number; regenerated: number }>()
   const recordResourceChange = (name: string, before: number, after: number, kind: "consume" | "regenerate") => {
     if (!keepHistory && name !== "Vitality") return
     const current = resourceTotals.get(name) ?? { consumed: 0, regenerated: 0 }
@@ -2247,7 +2316,7 @@ export function buildRotationTimeline(
     }),
   )
   /** Absolute-time rate overrides contributed by casts currently in progress. */
-  const resourceRateWindows: Array<{
+  let resourceRateWindows: Array<{
     resource: string
     from: number
     to: number
@@ -2267,7 +2336,7 @@ export function buildRotationTimeline(
     )
       costEffectNames.add(name)
   }
-  const depletedRateEffects = new WeakSet<TrackedEffect>()
+  let depletedRateEffects = input.checkpoints ? new Set<TrackedEffect>() : new WeakSet<TrackedEffect>()
   const activeEffectResourceRates = (time: number) => {
     if (!resourceRateEffectNames.size) return []
     const activeBuffs = prune(buffs, time)
@@ -2310,7 +2379,7 @@ export function buildRotationTimeline(
     return rates
   }
   /** Resource regeneration stays at zero until this time after a direct spend. */
-  const regenSuppressedUntil = new Map<string, number>()
+  let regenSuppressedUntil = new Map<string, number>()
   const resourceEventParameters = Object.fromEntries([...innerWayConditions].map(condition => [condition, true]))
   const resourceEventRules = (input.resourceEvents ?? [])
     .filter(rule => !rule.targetType || rule.targetType === resolveTargetCategory(rotation))
@@ -2327,7 +2396,7 @@ export function buildRotationTimeline(
         Number.isFinite(rule.amount) &&
         rule.amount >= 0,
     )
-  const resourceEventCooldowns = new Map<number, number>()
+  let resourceEventCooldowns = new Map<number, number>()
   const applyResourceEvent = (eventName: ResourceEventRule["event"], time: number, hpLost = 0, probability = 1) => {
     resourceEventRules.forEach((rule, ruleIndex) => {
       if (
@@ -2591,16 +2660,16 @@ export function buildRotationTimeline(
     }
     lastResourceRegenerationTime = Math.max(lastResourceRegenerationTime, time)
   }
-  const cooldowns: Record<string, number> = {}
+  let cooldowns: Record<string, number> = {}
   const damageListeners = innerWayRules.filter(rule => rule.listen?.event === "damage")
-  const listenerCooldowns = new Map<InnerWayEffectRule, number>()
-  const skillCooldownStates: Record<
+  let listenerCooldowns = new Map<InnerWayEffectRule, number>()
+  let skillCooldownStates: Record<
     string,
     | { recovery: "window"; expiresAt: number; uses: number }
     | { recovery: "independent" | "sequential"; readyTimes: number[] }
   > = {}
-  const effectTriggerCooldowns = new Map<number, number>()
-  const effectTriggerCounts = new Map<number, number>()
+  let effectTriggerCooldowns = new Map<number, number>()
+  let effectTriggerCounts = new Map<number, number>()
   const buffDurationRules = setupEffects.filter(effect => typeof effect.buffDurationBonus === "number")
   const prepareTriggerActions = (value: unknown) => {
     let declared: unknown[] = []
@@ -2648,8 +2717,8 @@ export function buildRotationTimeline(
     string,
     Array<{ rule: InnerWayEffectRule; actions: EditableObject[]; actionCount: number; outcomes: string[] }>
   >()
-  const outcomeResourceCooldowns = new Map<InnerWayEffectRule, OutcomeCooldownTracker>()
-  const innerWayTriggerStates = new Map<InnerWayEffectRule, { hits: number[]; readyAt: number }>()
+  let outcomeResourceCooldowns = new Map<InnerWayEffectRule, OutcomeCooldownTracker>()
+  let innerWayTriggerStates = new Map<InnerWayEffectRule, { hits: number[]; readyAt: number }>()
   innerWayRules.forEach(rule => {
     if (!rule.trigger) return
     const triggerEvent = rule.trigger.event ?? "damage"
@@ -2946,7 +3015,7 @@ export function buildRotationTimeline(
     expirationAfter?: number
     dotSchedule?: { sortOrder: number[]; sourceOrder: number; enduranceLost: number; pendingEvents: TimelineEvent[] }
   }
-  const activePeriodicEffects: Record<string, ActivePeriodicEffect> = {}
+  let activePeriodicEffects: Record<string, ActivePeriodicEffect> = {}
   type ExpectedDebuffState = {
     tracker: ExpectedPeriodicTracker
     definition: EffectDefinition
@@ -2955,7 +3024,7 @@ export function buildRotationTimeline(
     maxStackSeconds: number
     globalFallback?: TrackedEffect
   }
-  const expectedDebuffs = new Map<string, ExpectedDebuffState>()
+  let expectedDebuffs = new Map<string, ExpectedDebuffState>()
   const expectedMaxStackDuration = (state: ExpectedDebuffState, start: number, end: number) => {
     const maxStack = state.definition.maxStack ?? 1
     return state.globalFallback
@@ -3010,8 +3079,8 @@ export function buildRotationTimeline(
     }
   }
 
-  const expirationScheduleIds = new Map<string, number>()
-  const procOccurrences = new Map<string, number>()
+  let expirationScheduleIds = new Map<string, number>()
+  let procOccurrences = new Map<string, number>()
   const periodicEffectKey = (target: "self" | "target" | "player", name: string, playerRecipientIndex?: number) =>
     target === "player" ? `${target}:${name}:${playerRecipientIndex ?? 0}` : `${target}:${name}`
   const removePendingPeriodicRows = (
@@ -3448,10 +3517,10 @@ export function buildRotationTimeline(
     return row
   }
   let processedEvents = 0
-  const validatedExpirationSchedules = new Set<number>()
-  const startResolvedActionValues = new Map<string, unknown>()
-  const startResolvedActionRequirements = new Map<string, boolean>()
-  const queuedTriggerKeys = new Set<string>()
+  let validatedExpirationSchedules = new Set<number>()
+  let startResolvedActionValues = new Map<string, unknown>()
+  let startResolvedActionRequirements = new Map<string, boolean>()
+  let queuedTriggerKeys = new Set<string>()
   const actionResolutionKey = (row: TimelineRow, actionIndex: number) => `${row.id}:${actionIndex}`
   const resolveStartBoundActionValues = (row: TimelineRow, actionIndexes: number[]) => {
     actionIndexes.forEach(actionIndex => {
@@ -4017,6 +4086,185 @@ export function buildRotationTimeline(
   }
   const configuredEventLimit = input.eventLimit ?? (outcomeMachine ? 20000 : DEFAULT_ROTATION_EVENT_LIMIT)
   const eventLimit = configuredEventLimit === 0 ? Infinity : configuredEventLimit
+
+  // Save only between sequential casts, after all end grants and before queuing the next row.
+  const checkpoints = input.checkpoints
+  const capture = () => ({
+    runtime: {
+      resolvedRows,
+      outcomeMachine,
+      subActionChoices,
+      rotationRows,
+      events,
+      multiActionSegments,
+      silentChargeStarts,
+      alignedAttacks,
+      fallbackResponseRows,
+      reservedAttacks,
+      responseWindows,
+      responseContexts,
+      directAttachments,
+      triggeredAttachments,
+      debuffMaxStackSeconds,
+      accumulatorStates,
+      recordings,
+      resourceTotals,
+      resourceRateWindows,
+      depletedRateEffects,
+      regenSuppressedUntil,
+      resourceEventCooldowns,
+      cooldowns,
+      listenerCooldowns,
+      skillCooldownStates,
+      effectTriggerCooldowns,
+      effectTriggerCounts,
+      outcomeResourceCooldowns,
+      innerWayTriggerStates,
+      activePeriodicEffects,
+      expectedDebuffs,
+      expirationScheduleIds,
+      procOccurrences,
+      validatedExpirationSchedules,
+      startResolvedActionValues,
+      startResolvedActionRequirements,
+      queuedTriggerKeys,
+      timelineEndTime,
+      battleStartTime,
+      battleStarted,
+      anchoredRow,
+      orderedCursor,
+      timedCursor,
+      nextOrderedEvent,
+      waitingCast,
+      pendingCharge,
+      buffs,
+      debuffs,
+      unconditionalDamageEffects,
+      debuffCoverageTime,
+      distance,
+      currentHP,
+      currentHPRatio,
+      targetHPRatio,
+      targetQi,
+      targetQiRatio,
+      qiImmuneUntil,
+      nextRecordingId,
+      nextCombatActionOrder,
+      currentMartialArt,
+      currentWeapon,
+      resources,
+      lastResourceRegenerationTime,
+      currentTimelineTime,
+      anchoredInstant,
+      nextDerivedOrder,
+      processedEvents,
+      pendingPrepullMiss,
+      firstTargetAttack,
+      targetAttackOccurrence,
+      resourceBoundaryQueued,
+      machineWake,
+      rows,
+      automaticDelayRows,
+      times: timed.map(x => x.time),
+      combo: combos?.save(),
+    },
+    resolution: resolveAction?.save?.(),
+    initialRules: innerWayRules,
+  })
+  const snapshot = checkpoints?.points.get(checkpoints.resume) as ReturnType<typeof capture> | undefined
+  if (snapshot) {
+    const saved = copyCheckpoint(snapshot)
+    ;({
+      resolvedRows,
+      outcomeMachine,
+      subActionChoices,
+      rotationRows,
+      events,
+      multiActionSegments,
+      silentChargeStarts,
+      alignedAttacks,
+      fallbackResponseRows,
+      reservedAttacks,
+      responseWindows,
+      responseContexts,
+      directAttachments,
+      triggeredAttachments,
+      debuffMaxStackSeconds,
+      accumulatorStates,
+      recordings,
+      resourceTotals,
+      resourceRateWindows,
+      depletedRateEffects,
+      regenSuppressedUntil,
+      resourceEventCooldowns,
+      cooldowns,
+      listenerCooldowns,
+      skillCooldownStates,
+      effectTriggerCooldowns,
+      effectTriggerCounts,
+      outcomeResourceCooldowns,
+      innerWayTriggerStates,
+      activePeriodicEffects,
+      expectedDebuffs,
+      expirationScheduleIds,
+      procOccurrences,
+      validatedExpirationSchedules,
+      startResolvedActionValues,
+      startResolvedActionRequirements,
+      queuedTriggerKeys,
+      timelineEndTime,
+      battleStartTime,
+      battleStarted,
+      anchoredRow,
+      orderedCursor,
+      timedCursor,
+      nextOrderedEvent,
+      waitingCast,
+      pendingCharge,
+      buffs,
+      debuffs,
+      unconditionalDamageEffects,
+      debuffCoverageTime,
+      distance,
+      currentHP,
+      currentHPRatio,
+      targetHPRatio,
+      targetQi,
+      targetQiRatio,
+      qiImmuneUntil,
+      nextRecordingId,
+      nextCombatActionOrder,
+      currentMartialArt,
+      currentWeapon,
+      resources,
+      lastResourceRegenerationTime,
+      currentTimelineTime,
+      anchoredInstant,
+      nextDerivedOrder,
+      processedEvents,
+      pendingPrepullMiss,
+      firstTargetAttack,
+      targetAttackOccurrence,
+      resourceBoundaryQueued,
+      machineWake,
+    } = saved.runtime)
+    // Structured cloning the next worker request gives the same rules new object identities.
+    function remap<T>(map: Map<InnerWayEffectRule, T>) {
+      const pairs = Array.from(map)
+      map.clear()
+      for (const [key, value] of pairs) map.set(innerWayRules[saved.initialRules.indexOf(key)], value)
+    }
+    remap(listenerCooldowns)
+    remap(outcomeResourceCooldowns)
+    remap(innerWayTriggerStates)
+    rows.length = 0
+    rows.push(...saved.runtime.rows)
+    automaticDelayRows.push(...saved.runtime.automaticDelayRows)
+    timed.forEach((item, i) => (item.time = saved.runtime.times[i]))
+    if (saved.runtime.combo) combos?.load(saved.runtime.combo)
+    resolveAction?.load?.(saved.resolution)
+    startNextOrdered(timelineEndTime)
+  }
   while ((events.length || timedCursor < timed.length || pendingCharge) && processedEvents < eventLimit) {
     onResourceSpent = undefined
     responseContext = undefined
@@ -4131,6 +4379,15 @@ export function buildRotationTimeline(
           if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
           grantComboEvent(id, event.time, "end", missed)
         }
+      }
+      if (
+        checkpoints &&
+        orderedCursor < ordered.length &&
+        (checkpoints.focus === undefined
+          ? orderedCursor % Math.ceil(ordered.length / 5) === 0
+          : checkpoints.focus === orderedCursor)
+      ) {
+        checkpoints.points.set(orderedCursor, copyCheckpoint(capture()))
       }
       if (!startNextOrdered(event.time) && !hasBattleEnd) break
       continue

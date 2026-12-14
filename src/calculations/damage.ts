@@ -246,9 +246,9 @@ function differsOnlyInAdditiveBonus(original: DamageContext, candidate: DamageCo
 }
 
 /** Reapply only an additive damage-bonus change; unsupported changes retain the full formula. */
-export function takeAdditiveDamageBonusResponse(result: DamageBreakdown) {
+export function takeAdditiveDamageBonusResponse(result: DamageBreakdown, retainForCheckpoint = false) {
   const response = additiveBonusResponses.get(result)
-  additiveBonusResponses.delete(result)
+  if (!retainForCheckpoint) additiveBonusResponses.delete(result)
   return response ? (context: DamageContext) => evaluateAdditiveBonusResponse(response, context) : undefined
 }
 
@@ -608,17 +608,47 @@ function calculateDamageBreakdownInternal(
   )
   const physicalDamageMultiplier = 1 + stats.physDmgBonus
   const globalMultiplier = 1 + resolvedEffects.globalDmgBonus
-  const calculateAttributeDamage = (mode: AttackRollMode, snapshot: DerivedStats) =>
-    preparedAttributeRanges.reduce(
-      (total, { attribute, attackMultiplier, penetration, damageMultiplier, pathMultiplier, flatBonus }) => {
-        const [minimum, maximum] = attackFields[attribute]
-        const attack = attackValue(snapshot[minimum] * attackMultiplier, snapshot[maximum] * attackMultiplier, mode)
-        const damage = (attributeCoefficient * attack + flatBonus) * penetration * damageMultiplier * pathMultiplier
-        total[attribute] += damage
-        return total
-      },
-      { bellstrike: 0, stonesplit: 0, silkbind: 0, bamboocut: 0 },
+  const fixedRanges =
+    prepareSample &&
+    Object.fromEntries(
+      preparedAttributeRanges.map(range => {
+        const [min, max] = attackFields[range.attribute]
+        return [
+          range.attribute,
+          {
+            ...range,
+            min: derivedStats[min] * range.attackMultiplier,
+            max: derivedStats[max] * range.attackMultiplier,
+          },
+        ] as const
+      }),
     )
+  type AttributeRange = (typeof preparedAttributeRanges)[number]
+  const channelDamage = (range: AttributeRange, attack: number) =>
+    (attributeCoefficient * attack + range.flatBonus) *
+    range.penetration *
+    range.damageMultiplier *
+    range.pathMultiplier
+  const channel = (range: AttributeRange & { min: number; max: number }, mode: AttackRollMode) =>
+    channelDamage(range, attackValue(range.min, range.max, mode))
+  const calculateAttributeDamage = (mode: AttackRollMode, snapshot: DerivedStats) =>
+    fixedRanges
+      ? {
+          bellstrike: channel(fixedRanges.bellstrike, mode),
+          stonesplit: channel(fixedRanges.stonesplit, mode),
+          silkbind: channel(fixedRanges.silkbind, mode),
+          bamboocut: channel(fixedRanges.bamboocut, mode),
+        }
+      : preparedAttributeRanges.reduce(
+          (total, range) => {
+            const { attribute, attackMultiplier } = range
+            const [minimum, maximum] = attackFields[attribute]
+            const attack = attackValue(snapshot[minimum] * attackMultiplier, snapshot[maximum] * attackMultiplier, mode)
+            total[attribute] += channelDamage(range, attack)
+            return total
+          },
+          { bellstrike: 0, stonesplit: 0, silkbind: 0, bamboocut: 0 },
+        )
   const bonusComponents:
     | Array<{
         physicalDamage: number
@@ -743,6 +773,8 @@ function calculateDamageBreakdownInternal(
   const rates = initialRates
   if (import.meta.env.DEV) finishCalculationPhase("damageRateResolution", rateResolutionStartedAt)
   if (random) {
+    // Abrasion and affinity always use the range endpoints and consume no attack rolls.
+    let minimum: ReturnType<typeof calculateVariant> | undefined, maximum: typeof minimum
     const sample = () => {
       const outcomeSelectionStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
       const outcomeRoll = randomUnit()
@@ -766,10 +798,10 @@ function calculateDamageBreakdownInternal(
       let selectedDamage: ReturnType<typeof calculateVariant>
       switch (outcome) {
         case "abrasion":
-          selectedDamage = calculateVariant("min", abrasionDamageBonus)
+          selectedDamage = minimum ??= calculateVariant("min", abrasionDamageBonus)
           break
         case "affinity":
-          selectedDamage = calculateVariant("max", affinityBonus)
+          selectedDamage = maximum ??= calculateVariant("max", affinityBonus)
           break
         case "critical":
           selectedDamage = calculateVariant(sampledAttack, criticalBonusFor(derivedStats))

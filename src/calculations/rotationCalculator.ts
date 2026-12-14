@@ -30,6 +30,7 @@ import {
   preparedDamageStatFields,
   calculateSimulatedDamageBreakdown,
   type DamageBreakdown,
+  type DamageOutcome,
   type DamageContext,
   type DamageAction,
   attackFields,
@@ -81,6 +82,7 @@ import {
   type EditableObject,
   type InnerWayEffectRule,
   type TimelineBuildInput,
+  type TimelineCheckpoints,
   type QiTiming,
   type TimelineRow,
 } from "./rotationTimeline"
@@ -289,6 +291,7 @@ function healingRecipientsFor(row: TimelineRow, action: EditableObject, groupSiz
 }
 
 interface DamagePreparation {
+  variants?: WeakMap<RotationDamageEntry, Map<number, DamageContext>>
   expected?: ReturnType<typeof createPreparedDamageCalculator>
   sample?: ReturnType<typeof createSimulatedDamageCalculator>
 }
@@ -475,15 +478,15 @@ function createRotationDamageResolver(
   schedule?: ExpectedOutcomeBuffSchedule,
   preparedDamage?: DamagePreparation,
 ) {
-  const expectedHawkwing = random ? undefined : new ExpectedHawkwingTracker()
-  const simulatedHawkwing = random ? new SimulatedHawkwingTracker() : undefined
-  const outcomeStackTrackers = new Map<string, OutcomeStackBuffTracker>()
-  const expectedInsightfulStrike = random ? undefined : new ExpectedInsightfulStrikeTracker()
-  const simulatedInsightfulStrike = random ? new SimulatedInsightfulStrikeTracker() : undefined
-  const healingBuffTracker = new CriticalHealingBuffTracker()
-  const healingStackTracker = new CriticalHealingStackTracker()
+  let expectedHawkwing = random ? undefined : new ExpectedHawkwingTracker()
+  let simulatedHawkwing = random ? new SimulatedHawkwingTracker() : undefined
+  let outcomeStackTrackers = new Map<string, OutcomeStackBuffTracker>()
+  let expectedInsightfulStrike = random ? undefined : new ExpectedInsightfulStrikeTracker()
+  let simulatedInsightfulStrike = random ? new SimulatedInsightfulStrikeTracker() : undefined
+  let healingBuffTracker = new CriticalHealingBuffTracker()
+  let healingStackTracker = new CriticalHealingStackTracker()
   let healingBuffExpiry = -Infinity
-  const simulatedSeasons = new Map<string, string>()
+  let simulatedSeasons = new Map<string, string>()
   const concentrationAt = (effect: InsightfulStrikeEffect, time: number) =>
     random
       ? Number(simulatedInsightfulStrike!.concentrationActive(effect, outcomeBuffTick(time)))
@@ -609,6 +612,32 @@ function createRotationDamageResolver(
       additionalEffects: EditableObject[] = [],
       recipientEffects?: EditableObject[][],
     ): RotationActionBreakdown => {
+      // For a fixed hit only Hawkwing stacks and binary concentration vary here.
+      if (
+        random &&
+        preparedDamage?.sample &&
+        preparedDamage.variants &&
+        entry.hawkwing &&
+        entry.action.type === "damage" &&
+        !entry.replay &&
+        !entry.outcomeStackBuffs?.length &&
+        !entry.seasonalEdge?.outcomes?.length &&
+        !entry.criticalHealingBuff &&
+        !entry.criticalHealingStacks
+      ) {
+        const key = expectedBuffStacks.Hawkwing * 2 + (concentrationProbability ?? 0)
+        let variants = preparedDamage.variants.get(entry)
+        if (!variants) {
+          variants = new Map()
+          preparedDamage.variants.set(entry, variants)
+        }
+        let effective = variants.get(key)
+        if (!effective) {
+          effective = contextWithOutcomeEffects(entry.context, baseOutcomeEffects, directAffinityBonus)
+          variants.set(key, effective)
+        }
+        return preparedDamage.sample(entry.action, effective)
+      }
       const outcomes = entry.seasonalEdge?.outcomes
       if (!outcomes?.length || entry.action.type !== "damage" || entry.replay)
         return calculateRotationDamageEntry(
@@ -804,8 +833,33 @@ function createRotationDamageResolver(
         : {}),
     }
   }
+  const save = () => ({
+    expectedHawkwing,
+    simulatedHawkwing,
+    outcomeStackTrackers,
+    expectedInsightfulStrike,
+    simulatedInsightfulStrike,
+    healingBuffTracker,
+    healingStackTracker,
+    healingBuffExpiry,
+    simulatedSeasons,
+  })
   return {
     resolve,
+    save,
+    load: (s: ReturnType<typeof save>) => {
+      ;({
+        expectedHawkwing,
+        simulatedHawkwing,
+        outcomeStackTrackers,
+        expectedInsightfulStrike,
+        simulatedInsightfulStrike,
+        healingBuffTracker,
+        healingStackTracker,
+        healingBuffExpiry,
+        simulatedSeasons,
+      } = s)
+    },
     resolveIncomingDamage: (damage: number, time: number, effect: InsightfulStrikeEffect | undefined) => {
       if (!effect?.incomingDamageReduction || damage <= 0) return damage
       const { chance, reduction } = effect.incomingDamageReduction
@@ -816,6 +870,52 @@ function createRotationDamageResolver(
   }
 }
 
+/** Invariant hits need only their sampled total and outcome. Keep every pre-anchor roll and index replay sources in combat order. */
+export function prepareFixedHits(
+  entries: RotationDamageEntry[],
+  included: boolean[] | undefined,
+  sample: ReturnType<typeof createSimulatedDamageCalculator>,
+) {
+  if (
+    entries.some(
+      entry =>
+        (entry.action.type !== "damage" && !entry.replay && !entry.accumulatorSnapshot) ||
+        entry.outcomeStackBuffs?.length ||
+        entry.hawkwing ||
+        entry.insightfulStrike ||
+        entry.seasonalEdge?.outcomes?.length ||
+        entry.criticalHealingBuff ||
+        entry.criticalHealingStacks,
+    )
+  )
+    return
+  const index = new Map<string, number>()
+  const totals = new Float64Array(entries.length)
+  const hits = entries.map((entry, i) => {
+    const sources = included && entry.replay?.sourceActionIds?.map(id => index.get(id) ?? -1)
+    if (entry.id) index.set(entry.id, i)
+    return { entry, sources, included: !included || included[i], mystic: entry.context.skillTags.includes("Mystic") }
+  })
+  if (hits.some(hit => hit.sources?.includes(-1))) return
+  return (damage: Record<DamageOutcome, number>, mysticDamage: Record<DamageOutcome, number>) => {
+    for (let i = 0; i < hits.length; i++) {
+      const { entry, sources, included: scored, mystic } = hits[i]
+      if (entry.accumulatorSnapshot) continue
+      let hit: DamageBreakdown
+      if (entry.replay) {
+        const replayEntry = sources
+          ? { ...entry, replay: { ...entry.replay, sourceDamage: sources.reduce((sum, j) => sum + totals[j], 0) } }
+          : entry
+        hit = calculateRotationDamageEntry(replayEntry)
+      } else hit = sample(entry.action, entry.context)
+      totals[i] = hit.total
+      if (!scored) continue
+      const outcome = hit.outcome ?? "normal"
+      damage[outcome] += hit.total
+      if (mystic) mysticDamage[outcome] += hit.total
+    }
+  }
+}
 export function calculateRotationDamageSequence(
   entries: RotationDamageEntry[],
   random?: () => number,
@@ -2205,7 +2305,13 @@ function createTimelineEntryBuilder(
       },
     ]
   }
-  return { entriesForAction, seasonalVitality, skillStaticEffectsFor, setupEffects }
+  const save = () => [new Map(skillStaticEffectCache), preparedEffectsFor.save(), new Map(preparedAggregates)] as const
+  const load = ([skills, prepared, aggregates]: ReturnType<typeof save>) => {
+    for (const [key, value] of skills) skillStaticEffectCache.set(key, value)
+    for (const [key, value] of aggregates) preparedAggregates.set(key, value)
+    preparedEffectsFor.load(prepared)
+  }
+  return { entriesForAction, seasonalVitality, skillStaticEffectsFor, setupEffects, cache: { save, load } }
 }
 
 // A baseline owns one ordered sequence of hits per scoring window. Only
@@ -2360,7 +2466,7 @@ function resolveCombatTimeline(
     timelineInput,
     procRoll,
     (passInput, liveRows, initialEffects) => {
-      const { entriesForAction } = createTimelineEntryBuilder(
+      const { entriesForAction, cache } = createTimelineEntryBuilder(
         liveRows,
         passInput,
         state,
@@ -2449,7 +2555,23 @@ function resolveCombatTimeline(
             : {}),
         }
       }
+      const save = () => ({
+        tracker: resolver.save(),
+        resolved: Array.from(resolvedActions),
+        windows,
+        cache: cache.save(),
+        crossings: input.savedCrossings?.slice(),
+      })
       return Object.assign(resolveAction, {
+        save,
+        load: (snapshot: unknown) => {
+          const saved = snapshot as ReturnType<typeof save>
+          cache.load(saved.cache)
+          resolver.load(saved.tracker)
+          for (const [id, hit] of saved.resolved) resolvedActions.set(id, hit)
+          windows.push(...saved.windows)
+          if (saved.crossings) input.savedCrossings?.push(...saved.crossings)
+        },
         onCastEnd: seasonalEdge
           ? (row: TimelineRow) => appendSeasonalEdgeWindow(windows, row, seasonalEdge)
           : undefined,
@@ -2638,6 +2760,7 @@ function baselineCombat(
   collectInterruptTimes: boolean,
   fixedQi: readonly QiTiming[] | undefined,
   collectAttribution: boolean,
+  checkpoints?: TimelineCheckpoints,
 ) {
   const timelineStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const state = rotationStatState(bundle)
@@ -2646,6 +2769,8 @@ function baselineCombat(
     ...bundle.timeline,
     collectInterruptTimes: collectInterruptTimes || bundle.timeline.collectInterruptTimes,
     fixedQi,
+    checkpoints,
+    savedCrossings: checkpoints ? crossings : undefined,
     onQiCrossing: fixedQi ? undefined : (marker: QiTiming) => crossings.push(marker),
   }
 
@@ -2723,9 +2848,10 @@ export function calculateRotationBaseline(
   bundle: RotationSimulationBundle,
   collectInterruptTimes = false,
   fixedQi?: readonly QiTiming[],
+  checkpoints?: TimelineCheckpoints,
 ): RotationSimulationBaseline {
   const { timeline, baseline, resolvedSequence, anchorTime, qiTimings, duration, mysticVitalityDamageScale } =
-    baselineCombat(bundle, collectInterruptTimes, fixedQi, true)
+    baselineCombat(bundle, collectInterruptTimes, fixedQi, true, checkpoints)
   const metricsStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   let rawBaselineDamage = 0
   let baselineHealing = 0
@@ -2743,7 +2869,7 @@ export function calculateRotationBaseline(
         }) => {
           rawBaselineDamage += breakdown.total
           baselineHealing += breakdown.healing?.total ?? 0
-          const additiveResponse = takeAdditiveDamageBonusResponse(breakdown)
+          const additiveResponse = takeAdditiveDamageBonusResponse(breakdown, !!checkpoints)
           const buffedDamageBySource = Object.fromEntries(
             (entry.replay ? [] : (entry.attributionContexts ?? []))
               .map(({ sourceRowId, context }) => {

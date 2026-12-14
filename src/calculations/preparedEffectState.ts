@@ -38,7 +38,7 @@ export function createPreparedEffectState(requirements: unknown[]) {
   // effect order when an equivalent stack set is reinserted in another order.
   const numericRequirements = collectNumericRequirements(requirements)
   const states = new Map<string, EditableObject[]>()
-  const identities = new WeakMap<object, number>()
+  const identities = new Map<object, number>()
   let nextIdentity = 0
   const modifierKeys = new WeakMap<object, { key: string; requirements: Tests }>()
   const identity = (value: object) => {
@@ -49,7 +49,7 @@ export function createPreparedEffectState(requirements: unknown[]) {
     }
     return id
   }
-  return (
+  const get = (
     buffs: EffectState,
     debuffs: EffectState,
     resources: ResourceState = {},
@@ -87,4 +87,13 @@ export function createPreparedEffectState(requirements: unknown[]) {
     }
     return effects
   }
+  const save = () => [new Map(states), new Map(identities), nextIdentity] as const
+  return Object.assign(get, {
+    save,
+    load: ([s, i, n]: ReturnType<typeof save>) => {
+      for (const [k, v] of s) states.set(k, v)
+      for (const [k, v] of i) identities.set(k, v)
+      nextIdentity = n
+    },
+  })
 }

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { compactInnerWayResults } from "@/calculations/compactInnerWayResults"
+import { createEditorCalculator } from "@/calculations/editorCalculator"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import {
   calculateRotationBaseline,
@@ -101,6 +102,55 @@ function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number)
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+it("resumes edited hits with pending recording payouts and invalidates on structural and setup changes", () => {
+  const bundle = fixture()
+  const { rotation, skills } = bundle.timeline
+  skills.Hit.castTime = 0.25
+  rotation.steps.splice(2, 0, ...Array.from({ length: 5 }, () => ({ type: "skill" as const, skill: "Hit" })))
+  const calculate = createEditorCalculator()
+  const compare = () => {
+    const result = calculate(structuredClone(bundle))
+    expect(result).toEqual(calculateRotationBaseline(structuredClone(bundle), true))
+    return result.metrics.totalDamage
+  }
+  const initial = compare()
+  const original = rotation.steps[5]
+  rotation.steps[5] = { type: "skill", skill: "Hit", hitModifier: "miss" }
+  expect(compare()).toBeLessThan(initial)
+  rotation.steps[5] = { type: "skill", skill: "Hit", hitModifier: "critical" }
+  compare()
+  rotation.steps[5] = original
+  expect(compare()).toBe(initial)
+  skills.Hit.action = [{ type: "damage", phyCoef: 2, time: 0 }]
+  rotation.steps[5] = { type: "skill", skill: "Hit", hitModifier: "miss" }
+  expect(compare()).toBeGreaterThan(initial)
+  rotation.steps.splice(1, 0, { type: "event", event: "Delay", duration: 3 })
+  compare()
+})
+
+it("matches full resolution for random attacks, multiple channels and recorded payouts", () => {
+  const bundle = fixture()
+  Object.assign(bundle.stats, { maxPhys: 350, crit: 0.3, affinity: 0.2, maxBellstrike: 150 })
+  bundle.timeline.skills.Hit.action = [{ type: "damage", phyCoef: 1, attrCoef: 1, time: 0 }]
+  bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
+  bundle.timeline.rotation.steps.splice(
+    2,
+    0,
+    { type: "skill", skill: "Hit" },
+    { type: "skill", skill: "Hit", hitModifier: "affinity" },
+  )
+  let seed = 91
+  const draw = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const expected = Array.from({ length: 30 }, () =>
+    calculateSimulatedRotationRun(bundle, draw).resolvedSequence.reduce((sum, hit) => sum + hit.breakdown.total, 0),
+  )
+  const last = seed
+  seed = 91
+  const actual = simulateRotation(bundle, 30, draw)
+  expect(seed).toBe(last)
+  expect(actual.runs.map(run => run.totalDamage)).toEqual(expected.sort((a, b) => b - a))
+})
 
 it("keeps recording feedback, timing and automatic Qi calibration without editor history", () => {
   const bundle = fixture()

@@ -1993,9 +1993,25 @@ consume retained results. Event-invariant variants reuse action snapshots and
 evaluate their own formulas without replaying combat. Monte Carlo runs with
 event feedback use the same live executor. For a reusable timeline, the simulation
 prepares each stable damage formula once per batch and draws fresh outcomes and
-attack rolls on every run. A hit whose outcome effects change its context uses
-the ordinary sampled formula. Healing, state-changing recordings, and
+attack rolls on every run. Invariant hits accumulate directly into the outcome
+totals. Recording sources use combat-order indices, including pre-anchor rolls
+before the scoring mask applies. Hawkwing hits with only stack and binary
+concentration changes prepare a sampler per observed state. Other changing
+contexts use the ordinary sampled formula. Healing, state-changing recordings, and
 chance-driven timelines continue to resolve live.
+
+Each worker keeps up to five private cast-boundary checkpoints for its latest
+editor calculation. A full traversal saves boundaries roughly every fifth of
+the rotation. A single skill hit-override change can resume before that cast
+when the remaining steps and all calculation inputs still match. Drop later
+checkpoints and save the edited boundary for a repeat adjustment. All other
+edits rebuild the timeline. The editor still publishes a fresh result per revision.
+
+The timeline snapshots its queue and mutable row indexes together to preserve
+shared references. The resolver retains the prefix's resolved hits, trackers,
+Qi crossings and effect-cache identities so equivalent effect sets keep their
+original evaluation order. Include new state affecting future events in the
+checkpoint or disable reuse until it can be restored.
 
 The timeline and damage-entry builders each compile requirement arrays on
 first use within a traversal. Predicates retain the rule structure and read

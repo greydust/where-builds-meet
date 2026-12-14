@@ -1,6 +1,7 @@
 import { createSimulatedDamageCalculator, type DamageOutcome } from "./damage"
 import {
   prepareSimulationBaseline,
+  prepareFixedHits,
   calculateRotationDamageSequence,
   calculateSimulatedRotationRun,
   type RotationSimulationBundle,
@@ -90,6 +91,14 @@ export function simulateRotation(
       )
     })
   const sampleDamage = samplesTimeline ? undefined : createSimulatedDamageCalculator(random)
+  const prepared = { sample: sampleDamage, variants: new WeakMap() }
+  const fixedHits =
+    sampleDamage &&
+    prepareFixedHits(
+      baseline.recordingPlan?.entries ?? baseline.baseline,
+      baseline.recordingPlan?.included,
+      sampleDamage,
+    )
   const runs: SimulationRunResult[] = []
   const progressStep = Math.max(1, Math.floor(count / 100))
 
@@ -101,37 +110,40 @@ export function simulateRotation(
     let criticalHeals = 0
     let healCount = 0
     const simulated = samplesTimeline ? calculateSimulatedRotationRun(bundle, random, baseline.qiTimings) : undefined
-    const resolvedSequence =
-      simulated?.resolvedSequence ??
-      calculateRotationDamageSequence(
-        baseline.recordingPlan?.entries ?? baseline.baseline,
-        random,
-        undefined,
-        !!baseline.recordingPlan,
-        { sample: sampleDamage },
-      )
-    resolvedSequence.forEach(({ entry, breakdown }, index) => {
-      if (!simulated && baseline.recordingPlan && !baseline.recordingPlan.included[index]) return
-      // Replay damage resolves no sampled outcome and is credited to normal.
-      const outcome = breakdown.outcome ?? "normal"
-      outcomeDamage[outcome] += breakdown.total
-      if (entry.context.skillTags.includes("Mystic")) mysticOutcomeDamage[outcome] += breakdown.total
-      if (breakdown.healing) {
-        totalHealing += breakdown.healing.total
-        for (const recipientHealing of breakdown.recipientHealing ?? [breakdown.healing]) {
-          switch (recipientHealing.outcome) {
-            case "normal":
-              normalHeals += 1
-              healCount += 1
-              break
-            case "critical":
-              criticalHeals += 1
-              healCount += 1
-              break
+    if (fixedHits) fixedHits(outcomeDamage, mysticOutcomeDamage)
+    else {
+      const resolvedSequence =
+        simulated?.resolvedSequence ??
+        calculateRotationDamageSequence(
+          baseline.recordingPlan?.entries ?? baseline.baseline,
+          random,
+          undefined,
+          !!baseline.recordingPlan,
+          prepared,
+        )
+      resolvedSequence.forEach(({ entry, breakdown }, index) => {
+        if (!simulated && baseline.recordingPlan && !baseline.recordingPlan.included[index]) return
+        // Replay damage resolves no sampled outcome and is credited to normal.
+        const outcome = breakdown.outcome ?? "normal"
+        outcomeDamage[outcome] += breakdown.total
+        if (entry.context.skillTags.includes("Mystic")) mysticOutcomeDamage[outcome] += breakdown.total
+        if (breakdown.healing) {
+          totalHealing += breakdown.healing.total
+          for (const recipientHealing of breakdown.recipientHealing ?? [breakdown.healing]) {
+            switch (recipientHealing.outcome) {
+              case "normal":
+                normalHeals += 1
+                healCount += 1
+                break
+              case "critical":
+                criticalHeals += 1
+                healCount += 1
+                break
+            }
           }
         }
-      }
-    })
+      })
+    }
     const mysticDeficit = 1 - (simulated?.mysticVitalityDamageScale ?? baseline.mysticVitalityDamageScale)
     for (const outcome of damageOutcomes) outcomeDamage[outcome] -= mysticOutcomeDamage[outcome] * mysticDeficit
     const totalDamage = damageOutcomes.reduce((sum, outcome) => sum + outcomeDamage[outcome], 0)

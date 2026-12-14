@@ -1,6 +1,7 @@
 import { withCalculationBenchmark } from "./calculationBenchmark"
 import { rotationBundleFingerprint } from "./calculationFingerprint"
 import { compactInnerWayResults } from "./compactInnerWayResults"
+import { createEditorCalculator } from "./editorCalculator"
 import {
   calculateRotationBaseline,
   calculateRotationComparisons,
@@ -20,6 +21,7 @@ type WorkerRequest = {
 }
 
 const baselineCache = new Map<string, RotationSimulationBaseline>()
+const calculateEditor = createEditorCalculator()
 const editorTimelineCache = new Map<string, RotationSimulationBaseline>()
 
 function benchmarkLabel(
@@ -64,7 +66,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             },
           }
           const fingerprint = rotationBundleFingerprint(resolvedBundle)
-          const calculated = calculateRotationBaseline(resolvedBundle, true)
+          const calculated = calculateEditor(resolvedBundle)
           editorTimelineCache.set(fingerprint, calculated)
           if (editorTimelineCache.size > 8) editorTimelineCache.delete(editorTimelineCache.keys().next().value!)
           return {
