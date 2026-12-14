@@ -27,10 +27,11 @@ it("replays Strength IV slide choices and every Qi cycle with the calibrated fix
   expect(cases.length).toBeGreaterThan(0)
   for (const { pathId, fixture, rotation } of cases) {
     const build = fixture.rotation.includes("pure") ? "pure-fully-relayed-min" : "mixed-fully-relayed-min"
+    const setup = fixture.rotation === "mixed-dummy-1-min" ? { divinecraft: "FirePoison", script: "Wraithstrike" } : {}
     const simulate = (record: RotationRecord) =>
       calculateRotationBaseline(
         buildPresetRotationBundle(
-          { pathId, ...fixture, rotation: record, skillOverrides: {}, previewId: null },
+          { pathId, ...fixture, ...setup, rotation: record, skillOverrides: {}, previewId: null },
           build,
         )!,
         true,

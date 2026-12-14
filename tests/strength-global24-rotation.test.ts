@@ -6,7 +6,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
-it("Global 2.4 Mixed preserves all fifteen charges, four Soul hits and legal weapon transitions", async () => {
+it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon transitions", async () => {
   const cases = (await loadDpsSnapshotCases()).filter(
     entry =>
       entry.pathId === "stonesplitStrength" &&
@@ -31,7 +31,19 @@ it("Global 2.4 Mixed preserves all fifteen charges, four Soul hits and legal wea
     const result = calculateRotationBaseline(bundle)
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
-    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(4)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(2)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "SnowpartingQStab")?.hits).toBe(8)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierGeneralsBaneStab")?.hits).toBe(16)
+    const slides = casts.filter(row => row.step.skill === "SnowpartingQ")
+    const stabs = casts.filter(row => row.step.skill === "SnowpartingQStab")
+    expect(slides).toHaveLength(4)
+    expect(stabs).toHaveLength(4)
+    for (const [index, slide] of slides.entries()) {
+      expect(slide.actionStates[0].buffs.has("InnerPassion")).toBe(true)
+      const delay = stabs[index].startTime - slide.startTime - Number(slide.actions[0].time)
+      expect(delay).toBeGreaterThanOrEqual(0)
+      expect(delay).toBeLessThan(4)
+    }
     for (const row of casts.filter(row => row.step.skill === "PhalanxbaneQ")) {
       expect(row.buffs.has("IronGuard")).toBe(true)
       expect(row.actions.some(action => action.type === "damage" && Number(action.phyCoef) > 3)).toBe(true)
@@ -48,7 +60,7 @@ it("Global 2.4 Mixed preserves all fifteen charges, four Soul hits and legal wea
     expect(conversionSources.length).toBeGreaterThan(0)
     expect(conversionSources.every(source => source === "phalanxbane")).toBe(true)
     const breath = casts.find(row => row.step.skill === "DragonsBreath1")!
-    expect(breath.currentMartialArt).toBe("phalanxbane")
+    expect(breath.currentMartialArt).toBe("snowparting")
     const toadIndex = casts.findIndex(row => row.step.skill === "LeapingToad")
     expect(casts[toadIndex + 1].step.skill).toBe("Deflect")
     const linkedVcHits = result.baseline.filter(
@@ -61,6 +73,6 @@ it("Global 2.4 Mixed preserves all fifteen charges, four Soul hits and legal wea
     expect(Math.max(...linkedVcHits.map(hit => hit.timelineTime! - result.anchorTime))).toBeLessThan(60)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
     expect(result.anchorTime).toBeCloseTo(trace.startTime + Number(trace.actions[5].time), 8)
-    expect(result.duration).toBe(60)
+    expect(result.duration).toBeCloseTo(60, 12)
   }
 })

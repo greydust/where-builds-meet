@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import { innerWayConditionsFor } from "@/application/characterComposition"
 import { combatDefinitionsFor, currentCombatDefinitions } from "@/application/gameData/previews"
-import { defaultRotationEntries, rotationRecordForEntry } from "@/application/rotationCatalog"
 import { buildRotationTimeline, requirementsPass, type TimelineBuildInput } from "@/calculations/rotationTimeline"
 import { calculateStatsWithEffects } from "@/calculations/statEffects"
 import { innerWayDefinitionForSoloLevel } from "@/data/innerWayDefinitions"
@@ -173,18 +172,6 @@ describe("Global 2.4 Global export mechanics", () => {
       }
     },
   )
-
-  it("keeps one 19m opening attachment and anchors battle start to Fleeting Trace's sixth hit", () => {
-    const rotation = rotationRecordForEntry(
-      defaultRotationEntries.find(entry => entry.id === "mixed-dummy-1-min")!,
-      null,
-    )
-    expect(
-      rotation.steps.filter(step => step.type === "event" && step.event === "Move" && step.distance === 19),
-    ).toHaveLength(1)
-    expect(rotation.steps[rotation.start!.step]).toMatchObject({ type: "skill", skill: "SnowpartingSpecial" })
-    expect(rotation.start!.action).toBe(5)
-  })
 
   it("applies Seasonal Edge's resolved Spring recovery and Winter cost to explicit branch buffs", () => {
     const spring = input([

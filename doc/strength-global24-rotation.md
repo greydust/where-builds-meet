@@ -1,17 +1,16 @@
 # Strength Global 2.4 rotation review
 
-Global 2.4's Mixed Dummy 1 Min uses the user's sequence, including an explicit
-switch to Phalanxbane before Dragon's Breath and **Infinite Vitality**. It
-replaces Mixed and hides Double Stab, Mixed Infinite Vitality and Mixed Smolder
-Poet only in this preview. Live presets, path defaults, accepted DPS snapshots,
-custom rotations and build presets are unchanged.
+Mixed Dummy 1 Min IV uses fifteen Burning Hearts, four General's Bane Stabs,
+four Dragon's Breaths and two Total Annihilations. The third slide hits with
+one Inner Passion stack remaining. Burning Heart spends that stack before
+the selected Stab. Deflect cancels the opening and final Drinks.
 
-The rotation retains fifteen Burning Heart casts and four Total Annihilation
-casts. Under Global 2.4, each QQ resolves to Soul and refreshes Iron Guard.
-Battle start is Fleeting Trace's sixth hit. The user-specified second-round break
-attaches to the second charged strike, at about 28 seconds with the active preview clocks. Intermediate
-Qi thresholds are proportional estimates, retaining ten-second exhaustion and
-four-second recovery immunity. No automatic Qi-damage calculation is implied.
+The fixed Qi markers replay automatic Qi on Sword Trial Dummy at 40 ms with
+BT19 Mixed Fully Relayed Min, Simmering Fish Slices, Fire-Poison and Wraithstrike.
+The sixth Fleeting Trace hit starts the 60-second window. Burning Heart five
+breaks Qi on its second hit at 26.422 s. Two Fire ticks and a Solid Foundation
+proc use timed markers just after settlement. The other thresholds attach
+to their triggering hits. The calibration setup does not override player selections.
 
 ## Filler comparison before the CN timing update
 

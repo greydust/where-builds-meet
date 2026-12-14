@@ -192,10 +192,11 @@ Pure Mhysa waits 0.7s before the second round's Conversion so waiting for
 Fleeting Trace to recover does not consume the VC window.
 
 Calibrate the one-minute IV presets using BT19 Fully Relayed Min of the matching
-build, preset ping, Simmering Fish Slices, Fire, no script and default global
-debuffs. Record each cycle through 99.99%, 59.99%, 39.99%, 29.99% and zero,
-including partial cycles after recovery. Mixed IV breaks at 28.812399s on
-the first ripple from the second Flute. Attach the break to that hit.
+build, preset ping, Simmering Fish Slices and default global debuffs. Use
+Fire-Poison and Wraithstrike for Mixed IV and Fire with no script for Pure IV.
+Record each cycle through 99.99%, 59.99%, 39.99%, 29.99% and zero,
+including partial cycles after recovery. Mixed IV breaks at 26.421503s on
+the second hit of the fifth Burning Heart. Attach the break to that hit.
 Timed crossings follow the triggering damage by 1 ms.
 The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
@@ -2974,8 +2975,8 @@ coefficients and other balance changes are not inferred from these changes.
 
 ### Global 2.4 Strength rotation
 
-Global 2.4 replaces Mixed Dummy 1 Min with the user-provided Infinite Vitality
-sequence, including a manual switch to Mo before Dragon's Breath. The bundled
+Mixed Dummy 1 Min IV uses four General's Bane Stabs with Inner Passion at
+each slide hit. The first Dragon's Breath follows Fleeting Trace on Heng. The bundled
 Double Stab, old Mixed Infinite Vitality and Mixed Smolder Poet presets are retired;
 saved custom rotations are preserved. The replacement
 rotation still uses the sixth Fleeting Trace hit as its battle anchor and a
