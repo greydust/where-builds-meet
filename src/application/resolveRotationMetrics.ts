@@ -113,6 +113,7 @@ export async function resolveComparisonCategory(
         .ensure({
           kind: "comparisons",
           cacheKey: `${resolution.baselineKey}:${variant.key}`,
+          baselineKey: resolution.baselineKey,
           build: () => variant.bundle,
           baseline: resolution.baseline,
           priority: variantPriority,

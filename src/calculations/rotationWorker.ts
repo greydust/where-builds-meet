@@ -41,6 +41,14 @@ function benchmarkLabel(
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const { id, bundle, cacheKey } = event.data
+  let evictedBaselineKey: string | undefined
+  function rememberBaseline(key: string, baseline: RotationSimulationBaseline) {
+    baselineCache.set(key, baseline)
+    if (baselineCache.size > 64) {
+      evictedBaselineKey = baselineCache.keys().next().value!
+      baselineCache.delete(evictedBaselineKey)
+    }
+  }
   try {
     const mode = event.data.mode ?? "calculation"
     const calculate = () => {
@@ -69,9 +77,9 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           const prepared = editorTimelineCache.get(fingerprint)
           editorTimelineCache.delete(fingerprint)
           const calculated = prepared ?? calculateRotationBaseline(bundle as RotationSimulationBundle)
-          baselineCache.set(cacheKey, calculated)
-          if (baselineCache.size > 64) baselineCache.delete(baselineCache.keys().next().value!)
-          return compactInnerWayResults(calculated)
+          const published = compactInnerWayResults(calculated)
+          rememberBaseline(cacheKey, calculated)
+          return published
         }
         case "throughput": {
           // A reading is asked for by name often enough to be worth not repeating: when this
@@ -96,12 +104,15 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           if (!cacheKey) throw new Error("A comparison cache key is required")
           const baseline = baselineCache.get(cacheKey) ?? event.data.baseline
           if (!baseline) throw new Error(`No cached baseline exists for ${cacheKey}`)
-          baselineCache.set(cacheKey, baseline)
-          return {
-            metrics: calculateRotationComparisons(bundle as RotationSimulationBundle, baseline, (completed, total) => {
+          const metrics = calculateRotationComparisons(
+            bundle as RotationSimulationBundle,
+            baseline,
+            (completed, total) => {
               self.postMessage({ id, progress: total > 0 ? completed / total : 1 })
-            }),
-          }
+            },
+          )
+          rememberBaseline(cacheKey, baseline)
+          return { metrics }
         }
         case "simulation":
           return calculateRotationSimulation(bundle as RotationSimulationBundle)
@@ -110,7 +121,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       }
     }
     const result = import.meta.env.DEV ? withCalculationBenchmark(benchmarkLabel(mode, bundle), calculate) : calculate()
-    self.postMessage({ id, ...result })
+    self.postMessage({ id, ...result, evictedBaselineKey })
   } catch (error) {
     self.postMessage({ id, error: error instanceof Error ? error.message : String(error) })
   }

@@ -70,6 +70,8 @@ export type DpsRequest<K extends DpsKind> = {
   onProgress?: (progress: number) => void
   /** Comparisons resolve against a baseline rather than calculating from scratch. */
   baseline?: () => RotationSimulationBaseline
+  /** Shared by comparison variants even though their result keys differ. */
+  baselineKey?: string
 }
 
 /**
@@ -174,14 +176,13 @@ function startDispatch<K extends DpsKind>({ set, request, key, startedAt, timing
   const buildStartedAt = currentTime()
   const bundle = request.build()
   timings.buildMs = currentTime() - buildStartedAt
+  // Published hits may be compacted. Keep them separate from the worker's original baseline.
+  const baselineKey = request.baselineKey ? `published:${request.baselineKey}` : request.cacheKey
   return dispatchCalculation({
     mode: request.kind,
     bundle,
     key,
-    // A reading is routed by the baseline cache when it names one, because a worker holding that
-    // baseline already has the answer and needs to run nothing. Only an editor timeline is
-    // dispatched without a key to look up, since no baseline cache holds one.
-    cacheKey: request.kind === "editorTimeline" ? undefined : request.cacheKey,
+    cacheKey: request.kind === "editorTimeline" ? undefined : baselineKey,
     baseline: request.baseline?.(),
     priority: request.priority,
     onTiming: timing => {

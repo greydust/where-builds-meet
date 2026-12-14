@@ -8,13 +8,12 @@ import { assert, describe, it, vi } from "vitest"
  * produces is tested against the cache it has to fit in.
  */
 function faithfulWorker() {
-  const baselineCache = new Map<string, unknown>()
   return class FaithfulWorker {
     listeners = new Map()
     terminated = false
     sent: any[] = []
     /** The cache this worker keeps for itself, which is what a run must not occupy. */
-    baselineCache = baselineCache
+    baselineCache = new Map<string, unknown>()
     addEventListener(type: string, listener: (event: any) => void) {
       const list = this.listeners.get(type) ?? []
       list.push(listener)
@@ -24,11 +23,13 @@ function faithfulWorker() {
       this.sent.push(message)
       queueMicrotask(() => {
         if (this.terminated) return
+        const baselineCache = this.baselineCache
         try {
           if (message.mode === "baseline") {
             baselineCache.set(message.cacheKey, { metrics: { dps: 1, breakdown: {} } })
-            if (baselineCache.size > 64) baselineCache.delete(baselineCache.keys().next().value!)
-            this.reply(message, { metrics: { dps: 1, breakdown: {} } })
+            const evictedBaselineKey = baselineCache.size > 64 ? baselineCache.keys().next().value : undefined
+            if (evictedBaselineKey) baselineCache.delete(evictedBaselineKey)
+            this.reply(message, { metrics: { dps: 1, breakdown: {} }, evictedBaselineKey })
             return
           }
           if (message.mode === "throughput") {
@@ -99,8 +100,7 @@ async function sweep(
   const store = () => useDpsStore.getState()
   const rotationKey = "rotation-fingerprint"
   await store().ensure({ kind: "baseline", cacheKey: rotationKey, build: () => bundle })
-  // Sequential because that is how a comparison sweep runs: each variant's baseline is
-  // the same, but the store's in-flight bookkeeping is only exercised in that order.
+  // Settle each request before the next so a repeated result must come from the store.
   return Array.from({ length: variantCount }, (_, index) => index).reduce(
     (previous, index) =>
       previous.then(results =>
@@ -108,6 +108,7 @@ async function sweep(
           .ensure({
             kind: "comparisons" as const,
             cacheKey: `${rotationKey}:${keyFor(index)}`,
+            baselineKey: rotationKey,
             build: () => bundle,
             baseline: () => baselineResult,
             priority: 350,
@@ -119,7 +120,7 @@ async function sweep(
 }
 
 describe("calculation worker baseline provisioning", () => {
-  it("serves a full comparison sweep when every variant keys the baseline separately", async () => {
+  it("dispatches distinct variants while sending their published baseline only once per worker", async () => {
     const { useDpsStore, workers } = await loadStore()
     const variantCount = 120
     const results = await sweep(useDpsStore, variantCount, index => `variant-${index}`)
@@ -128,12 +129,31 @@ describe("calculation worker baseline provisioning", () => {
       results.every(result => result.metrics.dps === 2),
       "A comparison variant resolved without a baseline.",
     )
-    // Each per-variant key makes the client hold a baseline copy it will not send again.
-    const seeded = workers
-      .flatMap(worker => worker.sent)
-      .filter(message => message.mode === "comparisons" && message.baseline)
-    assert.ok(seeded.length > 0, "No variant carried a baseline, so this proved nothing.")
+    const batches = workers.map(worker => worker.sent.filter(message => message.mode === "comparisons"))
+    assert.equal(batches.flat().length, variantCount)
+    for (const batch of batches) {
+      if (batch.length) assert.equal(batch.filter(message => message.baseline).length, 1)
+    }
     useDpsStore.getState().reset()
+  })
+
+  it("resends the published baseline after a worker reports eviction", async () => {
+    const { useDpsStore, workers } = await loadStore()
+    const store = useDpsStore.getState()
+    await sweep(useDpsStore, 1, () => "first")
+    // Sequential requests fill the same worker's cache.
+    await Array.from({ length: 64 }, (_, i) => "other-" + i).reduce(
+      (previous, cacheKey) =>
+        previous.then(async () => {
+          await store.ensure({ kind: "baseline", cacheKey, build: () => bundle })
+        }),
+      Promise.resolve(),
+    )
+    await sweep(useDpsStore, 1, () => "next")
+    const sent = workers.flatMap(worker => worker.sent).filter(message => message.mode === "comparisons")
+    assert.equal(sent.length, 2)
+    assert.ok(sent[1].baseline)
+    store.reset()
   })
 
   it("serves a repeated variant from the store without reaching a worker again", async () => {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { compactInnerWayResults } from "@/calculations/compactInnerWayResults"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import {
   calculateRotationBaseline,
@@ -156,6 +157,45 @@ it("draws fresh outcomes and attack rolls on every repeated timeline", () => {
 })
 
 describe("comparison timeline reuse", () => {
+  it("keeps comparison reuse when a group owns a single unmerged hit", () => {
+    const bundle = fixture()
+    bundle.timeline.rotation.targetType = "SwordTrialDummy"
+    const baseline = calculateRotationBaseline(bundle)
+    const row = baseline.timeline.find(row => row.id === "rotation-1")!
+    row.sourceRowId = "owned"
+    baseline.timeline.push({ ...row, kind: "damageGroup", id: "owned", actions: [] })
+    const published = compactInnerWayResults(baseline)
+    const build = vi.spyOn(timeline, "buildRotationTimeline")
+    expect(calculateRotationComparisons(bundle, published)).toEqual(calculateRotationComparisons(bundle, baseline))
+    expect(build).not.toHaveBeenCalled()
+  })
+  it("replays separate stat requests with fresh skill stats and raw talent bonuses", () => {
+    const bundle = fixture()
+    bundle.timeline.rotation.targetType = "SwordTrialDummy"
+    bundle.timeline.rotation.steps.splice(2, 0, { type: "skill", skill: "Proc" })
+    bundle.timeline.setupEffects.push({
+      statStage: "talent",
+      requirement: [{ target: "skillTag", value: "Recorded" }],
+      effect: { dmgBonus: { formula: { source: "minPhys", multiplier: 0.001, max: 0.25 } } },
+    })
+    const baseline = calculateRotationBaseline(bundle)
+    for (const [minPhys, maxPhys] of [
+      [110, 150],
+      [110, 240],
+      [200, 240],
+      [110, 150],
+    ]) {
+      const variant = { label: "Attack", stats: { ...bundle.stats, minPhys, maxPhys } }
+      const request = structuredClone({ ...bundle, statPriority: [variant] })
+      const result = calculateRotationComparisons(request, baseline)
+      const rebuilt = calculateRotationComparisons(
+        { ...bundle, statPriority: [{ ...variant, timeline: bundle.timeline }] },
+        baseline,
+      )
+      expect(result).toEqual(rebuilt)
+    }
+  })
+
   it("replays stat changes on profile targets when no rule reads their HP", () => {
     const bundle = fixture()
     bundle.timeline.rotation.targetType = "SwordTrialDummy"

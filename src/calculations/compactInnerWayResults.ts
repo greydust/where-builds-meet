@@ -68,5 +68,8 @@ export function compactInnerWayResults(result: RotationSimulationBaseline): Rota
       previous.breakdown.buffedDamageBySource![source] = (previous.breakdown.buffedDamageBySource![source] ?? 0) + value
     delete actionBreakdowns[id]
   }
+  // A group can own hits without merging any. Only a removed row invalidates
+  // the original event sequence for comparisons.
+  if (timeline.length === result.timeline.length) return result
   return { ...result, timeline, actionBreakdowns, compactedInnerWayResults: true }
 }

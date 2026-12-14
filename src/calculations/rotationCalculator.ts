@@ -2205,8 +2205,15 @@ function createTimelineEntryBuilder(
       },
     ]
   }
-  return { entriesForAction, seasonalVitality }
+  return { entriesForAction, seasonalVitality, skillStaticEffectsFor, setupEffects }
 }
+
+// A baseline owns one ordered sequence of hits per scoring window. Only
+// stat-only requests with the same resolved setup can share the effect inputs.
+const comparisonHitPlans = new WeakMap<
+  TimelineRow[],
+  { includeRecordingSources: boolean; setupKey: string; entries: RotationDamageEntry[] }
+>()
 
 function timelineDamageEntries(
   timeline: TimelineRow[],
@@ -2218,7 +2225,7 @@ function timelineDamageEntries(
 ) {
   // Only event-invariant variants use stored action snapshots. Combat state and
   // listeners were already resolved by the baseline's single live traversal.
-  const { entriesForAction, seasonalVitality } = createTimelineEntryBuilder(
+  const { entriesForAction, seasonalVitality, skillStaticEffectsFor, setupEffects } = createTimelineEntryBuilder(
     timeline,
     input,
     state,
@@ -2229,6 +2236,16 @@ function timelineDamageEntries(
     undefined,
     false,
   )
+  const setupKey = overrides.stats && !overrides.attunement ? JSON.stringify(setupEffects) : undefined
+  const plan = comparisonHitPlans.get(timeline)
+  if (plan && plan.includeRecordingSources === includeRecordingSources && plan.setupKey === setupKey) {
+    const entries = plan.entries.map(entry => {
+      const { context } = entry
+      const { stats, derivedStats } = skillStaticEffectsFor(context.skillTags, context.attributeWeapons)
+      return Object.assign({}, entry, { context: Object.assign({}, context, { stats, derivedStats }) })
+    })
+    return { entries, seasonalVitality, resolvedSequence: undefined }
+  }
   const entries: RotationDamageEntry[] = timeline
     .flatMap(row => (row.skipped ? [] : row.actions.flatMap((_action, index) => entriesForAction(row, index))))
     .filter(entry => !entry.accumulatorSnapshot && (!includeRecordingSources || entry.combatOrder !== undefined))
@@ -2238,6 +2255,7 @@ function timelineDamageEntries(
       compareTimelineTime(left.timelineTime ?? 0, right.timelineTime ?? 0) ||
       (left.timelineOrder ?? 0) - (right.timelineOrder ?? 0),
   )
+  if (setupKey !== undefined) comparisonHitPlans.set(timeline, { entries, setupKey, includeRecordingSources })
   return { entries, seasonalVitality, resolvedSequence: undefined as ResolvedRotationDamageSequence | undefined }
 }
 

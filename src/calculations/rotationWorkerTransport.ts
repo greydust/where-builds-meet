@@ -73,6 +73,7 @@ function reportTiming(request: QueuedRequest) {
 
 type WorkerResultMessage = {
   id: number
+  evictedBaselineKey?: string
   metrics?: RotationMetrics
   editorTimeline?: EditorTimelineResult
   throughput?: ThroughputReading
@@ -204,7 +205,8 @@ function createSlot(): WorkerSlot {
     const completed = running.request
     slot.running = undefined
     slot.idleSince = ++idleCounter
-    if (completed.cacheKey && (completed.mode === "baseline" || completed.baseline)) {
+    if (event.data.evictedBaselineKey) slot.baselineKeys.delete(event.data.evictedBaselineKey)
+    if (!event.data.error && completed.cacheKey && (completed.mode === "baseline" || completed.baseline)) {
       slot.baselineKeys.add(completed.cacheKey)
     }
     try {

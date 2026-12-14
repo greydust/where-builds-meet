@@ -1218,7 +1218,8 @@ unit damage, and outcome metadata agree. Damage and hit weights and resolved
 channel totals are summed. No timestamp buckets or probability pruning are used.
 This runs after triggers, outcome effects, attribution, and metrics have resolved;
 it cannot combine threshold/expiration branches before their different T6 behavior.
-The worker cache retains the original timeline. Published baselines carry
+The worker cache retains the original timeline. Only publications that merge
+at least two hits carry
 `compactedInnerWayResults`; a comparison using one after a cache miss rebuilds
 the event timeline rather than replaying merged hits. Editor merging treats
 calculated group-owned rows as authoritative so structural rows cannot restore
@@ -2152,6 +2153,20 @@ off, and maximum Endurance stays unchanged. It evaluates each hit with the
 variant stats and recalculates damage-only recording payouts from their sources.
 This preserves live summation order and avoids rounding changes from applying
 an aggregate damage delta. Explicit target HP still forces a rebuild.
+
+Each worker keeps one ordered hit plan for stat-only comparisons on a
+reusable baseline timeline. The first request prepares the sequence from
+action snapshots. Later requests reuse it only when the recording-source
+policy and resolved setup effects match, including talent formulas that
+depend on raw stats. Each request supplies fresh skill stats and derived
+stats and resolves outcomes, damage and recording totals in order. The plan
+is local to that timeline and expires with it.
+
+The store keys comparison results by variant. The transport instead identifies
+their published baseline by the rotation fingerprint, separately from the
+worker's full baseline. Each worker receives the published timeline once per
+fingerprint while resident. Evicting a baseline from the worker's 64-entry
+cache also removes its key from the corresponding transport slot.
 
 Replacement timelines, setup effects, Inner Way rules or conditions, compacted
 baselines, healing, damage listeners, and collectors that can change later events
