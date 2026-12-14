@@ -26,6 +26,7 @@ import {
   calculateDamageWithAdditiveResponse,
   takeAdditiveDamageBonusResponse,
   createPreparedDamageCalculator,
+  type createSimulatedDamageCalculator,
   preparedDamageStatFields,
   calculateSimulatedDamageBreakdown,
   type DamageBreakdown,
@@ -73,7 +74,9 @@ import {
   buildRotationTimeline,
   compareTimelineTime,
   effectsForTrackedEffect,
+  indexEffectModifiers,
   mergeEffectDefinition,
+  createRequirementEvaluator,
   requirementsPass,
   type EditableObject,
   type InnerWayEffectRule,
@@ -285,13 +288,18 @@ function healingRecipientsFor(row: TimelineRow, action: EditableObject, groupSiz
   }
 }
 
+interface DamagePreparation {
+  expected?: ReturnType<typeof createPreparedDamageCalculator>
+  sample?: ReturnType<typeof createSimulatedDamageCalculator>
+}
+
 function calculateRotationDamageEntry(
   entry: RotationDamageEntry,
   outcomeEffects?: UnconditionalDamageEffects,
   directAffinityBonus = 0,
   random?: () => number,
   additionalEffects: EditableObject[] = [],
-  preparedDamage?: ReturnType<typeof createPreparedDamageCalculator>,
+  preparedDamage?: DamagePreparation,
   recipientEffects?: EditableObject[][],
 ): RotationActionBreakdown {
   let breakdown: RotationActionBreakdown
@@ -345,12 +353,18 @@ function calculateRotationDamageEntry(
             ],
           }
         : contextWithDamageEffects
-    breakdown = random
-      ? calculateSimulatedDamageBreakdown(entry.action, context, random)
-      : (
-          preparedDamage ??
-          (entry.attributionContexts?.length ? calculateDamageWithAdditiveResponse : calculateDamageBreakdown)
-        )(entry.action, context)
+    if (random) {
+      // Outcome effects can replace the context from one run to the next.
+      breakdown =
+        preparedDamage?.sample && context === entry.context
+          ? preparedDamage.sample(entry.action, context)
+          : calculateSimulatedDamageBreakdown(entry.action, context, random)
+    } else {
+      const calculate =
+        preparedDamage?.expected ??
+        (entry.attributionContexts?.length ? calculateDamageWithAdditiveResponse : calculateDamageBreakdown)
+      breakdown = calculate(entry.action, context)
+    }
     if (entry.action.type === "damage") {
       const leech = context.effects.reduce(
         (total, effect) => total + (typeof effect.leech === "number" ? effect.leech : 0),
@@ -459,7 +473,7 @@ export type ResolvedRotationDamage = {
 function createRotationDamageResolver(
   random?: () => number,
   schedule?: ExpectedOutcomeBuffSchedule,
-  preparedDamage?: ReturnType<typeof createPreparedDamageCalculator>,
+  preparedDamage?: DamagePreparation,
 ) {
   const expectedHawkwing = random ? undefined : new ExpectedHawkwingTracker()
   const simulatedHawkwing = random ? new SimulatedHawkwingTracker() : undefined
@@ -807,7 +821,7 @@ export function calculateRotationDamageSequence(
   random?: () => number,
   schedule?: ExpectedOutcomeBuffSchedule,
   recalculateRecordings = false,
-  preparedDamage?: ReturnType<typeof createPreparedDamageCalculator>,
+  preparedDamage?: DamagePreparation,
 ) {
   const resolver = createRotationDamageResolver(random, schedule, preparedDamage)
   const damageByAction = new Map<string, number>()
@@ -1118,15 +1132,21 @@ function calculateBreakdown(
     duration > 0 ? Math.min(100, ((timeline[0]?.debuffMaxStackSeconds?.[id] ?? 0) / duration) * 100) : 0
   const effectCoverage = (field: "activeBuffStacks" | "activeDebuffStacks") => {
     const isDebuff = field === "activeDebuffStacks"
+    // Walk only effects present on each hit. Expected stacks replace tracked stacks,
+    // including when the expected value is zero or the effect has no tracked entry.
+    const totals = new Map<string, number>()
+    for (const entry of outputEntries) {
+      const tracked = entry[field]
+      const expected = !isDebuff && entry.id ? actionBreakdowns[entry.id]?.expectedBuffStacks : undefined
+      for (const id in tracked) {
+        if (expected?.[id] === undefined) totals.set(id, (totals.get(id) ?? 0) + tracked[id])
+      }
+      for (const id in expected) totals.set(id, (totals.get(id) ?? 0) + expected[id])
+    }
     return Object.entries(effectDefinitions)
       .filter(([, definition]) => definition.showCoverage === true)
       .map(([id, definition]) => {
-        const totalStacks = outputEntries.reduce((total, entry) => {
-          const expectedStacks =
-            !isDebuff && entry.id ? actionBreakdowns[entry.id]?.expectedBuffStacks?.[id] : undefined
-          const trackedStacks = entry[field]?.[id] ?? 0
-          return total + (expectedStacks ?? trackedStacks)
-        }, 0)
+        const totalStacks = totals.get(id) ?? 0
         const averageStacks = outputEntries.length > 0 ? totalStacks / outputEntries.length : 0
         return Object.assign(
           { id, averageStacks },
@@ -1804,6 +1824,8 @@ function createTimelineEntryBuilder(
     return split.remaining ? [{ ...rule, effect: split.remaining }] : []
   })
   const dynamicInnerWayRules = rules.filter(rule => !requirementIsSkillStatic(rule.requirement))
+  const modifiersByTarget = indexEffectModifiers(setupEffects, rules)
+  const evaluateRequirement = createRequirementEvaluator()
   const preparedEffectsFor = createPreparedEffectState([setupEffects, rules, input.effectDefinitions])
   const globalStatContributions = Object.fromEntries(
     Object.entries(globalContributions).filter(([key]) => key.startsWith("stat.") || key.startsWith("effectiveStat.")),
@@ -1832,7 +1854,7 @@ function createTimelineEntryBuilder(
     const applicableEffects = [
       ...staticSetupEffects
         .filter(effect =>
-          requirementsPass(
+          evaluateRequirement(
             effect.requirement,
             effectState(),
             effectState(),
@@ -1846,7 +1868,7 @@ function createTimelineEntryBuilder(
         .map(unwrappedEffect),
       ...staticInnerWayRules
         .filter(rule =>
-          requirementsPass(
+          evaluateRequirement(
             rule.requirement,
             effectState(),
             effectState(),
@@ -1986,7 +2008,7 @@ function createTimelineEntryBuilder(
           const effectStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
           const activeSetupEffects = dynamicSetupEffects
             .filter(effect =>
-              requirementsPass(
+              evaluateRequirement(
                 effect.requirement,
                 currentBuffs,
                 currentDebuffs,
@@ -2000,7 +2022,7 @@ function createTimelineEntryBuilder(
             .map(unwrappedEffect)
           const activeInnerWayEffects = dynamicInnerWayRules
             .filter(rule =>
-              requirementsPass(
+              evaluateRequirement(
                 rule.requirement,
                 currentBuffs,
                 currentDebuffs,
@@ -2015,45 +2037,22 @@ function createTimelineEntryBuilder(
           const activeTrackedEffects = [...currentBuffs.values(), ...currentDebuffs.values()]
             .flatMap(tracked => {
               if (tracked.perHitEffectRules) return tracked.perHitEffectRules
-              const setupModifiers = setupEffects
-                .filter(
-                  effect =>
-                    effect.target === tracked.name &&
-                    effect.modify &&
-                    typeof effect.modify === "object" &&
-                    !Array.isArray(effect.modify) &&
-                    requirementsPass(
-                      effect.requirement,
-                      currentBuffs,
-                      currentDebuffs,
-                      skillTags,
-                      conditions,
-                      state.weapons,
-                      currentResources,
-                      currentRequirementState,
-                    ),
+              let definition = input.effectDefinitions[tracked.name]
+              for (const modifier of modifiersByTarget.get(tracked.name) ?? []) {
+                if (
+                  evaluateRequirement(
+                    modifier.requirement,
+                    currentBuffs,
+                    currentDebuffs,
+                    skillTags,
+                    conditions,
+                    state.weapons,
+                    currentResources,
+                    currentRequirementState,
+                  )
                 )
-                .map(effect => effect.modify as EditableObject)
-              const innerWayModifiers = rules
-                .filter(
-                  rule =>
-                    rule.target === tracked.name &&
-                    rule.modify &&
-                    requirementsPass(
-                      rule.requirement,
-                      currentBuffs,
-                      currentDebuffs,
-                      skillTags,
-                      conditions,
-                      state.weapons,
-                      currentResources,
-                      currentRequirementState,
-                    ),
-                )
-                .map(rule => rule.modify!)
-              const definition = [...setupModifiers, ...innerWayModifiers].reduce(mergeEffectDefinition, {
-                ...input.effectDefinitions[tracked.name],
-              })
+                  definition = mergeEffectDefinition(definition ?? {}, modifier.modify)
+              }
               return effectsForTrackedEffect(tracked.stack, definition)
             })
             .filter(
@@ -2061,7 +2060,7 @@ function createTimelineEntryBuilder(
                 Boolean(effect) && typeof effect === "object" && !Array.isArray(effect),
             )
             .filter(effect =>
-              requirementsPass(
+              evaluateRequirement(
                 effect.requirement,
                 currentBuffs,
                 currentDebuffs,
@@ -2085,7 +2084,7 @@ function createTimelineEntryBuilder(
             ...(row.actionModifierEffects?.[actionIndex] ?? row.modifierEffects),
             ...(Array.isArray(action.modifier) ? action.modifier : [])
               .filter((modifier: EditableObject) =>
-                requirementsPass(
+                evaluateRequirement(
                   modifier.requirement,
                   currentBuffs,
                   currentDebuffs,
@@ -2170,11 +2169,15 @@ function createTimelineEntryBuilder(
           ? { combatOrder: row.actionStates[actionIndex].combatOrder }
           : {}),
         sourceRowId: row.sourceRowId ?? row.id,
-        activeBuffStacks: trackedEffectMetadata(buffs).stacks,
-        activeDebuffStacks: {
-          ...trackedEffectMetadata(debuffs).stacks,
-          ...("expectedDebuffStacks" in actionState ? actionState.expectedDebuffStacks : {}),
-        },
+        ...(collectAttribution
+          ? {
+              activeBuffStacks: trackedEffectMetadata(buffs).stacks,
+              activeDebuffStacks: {
+                ...trackedEffectMetadata(debuffs).stacks,
+                ...("expectedDebuffStacks" in actionState ? actionState.expectedDebuffStacks : {}),
+              },
+            }
+          : {}),
         ...(criticalHealingBuff ? { criticalHealingBuff } : {}),
         ...(criticalHealingStacks ? { criticalHealingStacks } : {}),
         ...(hawkwing ? { hawkwing } : {}),
@@ -2182,7 +2185,7 @@ function createTimelineEntryBuilder(
           rules,
           input.effectDefinitions,
           requirement =>
-            requirementsPass(requirement, buffs, debuffs, skillTags, conditions, state.weapons, resources, {
+            evaluateRequirement(requirement, buffs, debuffs, skillTags, conditions, state.weapons, resources, {
               currentMartialArt: actionState.currentMartialArt,
               currentWeapon: actionState.currentWeapon,
               targetType: input.rotation.targetType,
@@ -2335,100 +2338,109 @@ function resolveCombatTimeline(
         },
       }
     : input
-  const timeline = buildRotationTimeline(timelineInput, procRoll, (passInput, liveRows, initialEffects) => {
-    const { entriesForAction } = createTimelineEntryBuilder(
-      liveRows,
-      passInput,
-      state,
-      startAnchor,
-      overrides,
-      false,
-      true,
-      { initialEffects, seasonalWindows: windows },
-      collectAttribution,
-    )
-    const resolver = createRotationDamageResolver(random)
-    const insightfulStrike = insightfulStrikeEffectFor(
-      overrides.innerWayRules ?? passInput.innerWayRules ?? [],
-      passInput.effectDefinitions,
-    )
-    const resolveAction = (row: TimelineRow, actionIndex: number) => {
-      const startedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-      const entry: RotationDamageEntry | undefined = entriesForAction(row, actionIndex)[0]
-      if (import.meta.env.DEV) finishCalculationPhase("damageEntryConstruction", startedAt)
-      if (!entry) {
+  const timeline = buildRotationTimeline(
+    timelineInput,
+    procRoll,
+    (passInput, liveRows, initialEffects) => {
+      const { entriesForAction } = createTimelineEntryBuilder(
+        liveRows,
+        passInput,
+        state,
+        startAnchor,
+        overrides,
+        false,
+        true,
+        { initialEffects, seasonalWindows: windows },
+        collectAttribution,
+      )
+      const resolver = createRotationDamageResolver(random)
+      const insightfulStrike = insightfulStrikeEffectFor(
+        overrides.innerWayRules ?? passInput.innerWayRules ?? [],
+        passInput.effectDefinitions,
+      )
+      const resolveAction = (row: TimelineRow, actionIndex: number) => {
+        const startedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+        const entry: RotationDamageEntry | undefined = entriesForAction(row, actionIndex)[0]
+        if (import.meta.env.DEV) finishCalculationPhase("damageEntryConstruction", startedAt)
+        if (!entry) {
+          if (import.meta.env.DEV) finishCalculationPhase("liveActionResolution", startedAt)
+          return undefined
+        }
+        const result = resolver.resolve(entry)
         if (import.meta.env.DEV) finishCalculationPhase("liveActionResolution", startedAt)
-        return undefined
-      }
-      const result = resolver.resolve(entry)
-      if (import.meta.env.DEV) finishCalculationPhase("liveActionResolution", startedAt)
-      resolvedActions.set(entry.id!, result)
-      const { self = 1, teammates = 0, teammateOverhealRatio = 0 } = entry.healingRecipients ?? {}
-      const recipients = result.breakdown.recipientHealing ?? []
-      const qiEffects = entry.context.effects
-      const qiHit = entry.action.qi
-      const recordedQi = row.actions[actionIndex]?.replaySourceQi
-      let qiDamage: number | undefined
-      if (qiProfile && entry.replay && typeof recordedQi === "number") {
-        const bonus = qiEffects.reduce((sum, effect) => sum + Number(effect.recordedQiBonus ?? 0), 0)
-        qiDamage = Math.max(0, recordedQi * (1 + bonus))
-      }
-      if (qiProfile && targetMaxHP && entry.action.type === "damage" && qiHit !== false) {
-        const rate = qiEffects.reduce((sum, effect) => sum + Number(effect.skillQiRateAdd ?? 0), qiHit?.rate ?? 1)
-        const attackerCoefficient = qiEffects.reduce(
-          (coefficient, effect) => coefficient * Number(effect.attackerQiCoefficientMultiplier ?? 1),
-          3,
-        )
-        qiDamage = calculateQiDamage({
-          hpDamage: result.breakdown.total,
-          targetMaxHP,
-          attackerCoefficient,
-          targetCoefficient: qiProfile.hpDamageCoefficient,
-          flatQi: 0,
-          enhancement: 0,
-          defense: qiProfile.defense,
-          additionalDamageCoefficient: qiProfile.additionalDamageCoefficient,
-          targetClass: "boss",
-          hit: { ...qiHit, rate },
-          hitProbability: typeof entry.action.hitProbability === "number" ? entry.action.hitProbability : undefined,
-          ratios: qiEffects.flatMap(effect => (typeof effect.qiDMGBonus === "number" ? [effect.qiDMGBonus] : [])),
-        })
-      }
-      return {
-        accumulatorThreshold: result.accumulatorThreshold,
-        damage: result.breakdown.total,
-        qiDamage,
-        selfRecovery: result.selfRecovery,
-        outcomeRates: result.breakdown.outcomeRates,
-        outcome: result.breakdown.outcome,
-        outcomeRatesForState: (effects: EditableObject[], distributionIndex: number) => {
-          const conditional = {
-            ...result.entry,
-            context: {
-              ...result.entry.context,
-              expectedEffects: result.entry.context.expectedEffects?.filter((_, index) => index !== distributionIndex),
-            },
-          }
-          return calculateRotationDamageEntry(conditional, result.outcomeEffects, 0, undefined, effects).outcomeRates
-        },
-        ...(result.breakdown.healing
-          ? {
-              healing: {
-                self: recipients.slice(0, self).map(healing => healing.total),
-                teammateOverhealContributions: recipients
-                  .slice(self, self + teammates)
-                  .map(healing => healing.total * teammateOverhealRatio),
+        resolvedActions.set(entry.id!, result)
+        const { self = 1, teammates = 0, teammateOverhealRatio = 0 } = entry.healingRecipients ?? {}
+        const recipients = result.breakdown.recipientHealing ?? []
+        const qiEffects = entry.context.effects
+        const qiHit = entry.action.qi
+        const recordedQi = row.actions[actionIndex]?.replaySourceQi
+        let qiDamage: number | undefined
+        if (qiProfile && entry.replay && typeof recordedQi === "number") {
+          const bonus = qiEffects.reduce((sum, effect) => sum + Number(effect.recordedQiBonus ?? 0), 0)
+          qiDamage = Math.max(0, recordedQi * (1 + bonus))
+        }
+        if (qiProfile && targetMaxHP && entry.action.type === "damage" && qiHit !== false) {
+          const rate = qiEffects.reduce((sum, effect) => sum + Number(effect.skillQiRateAdd ?? 0), qiHit?.rate ?? 1)
+          const attackerCoefficient = qiEffects.reduce(
+            (coefficient, effect) => coefficient * Number(effect.attackerQiCoefficientMultiplier ?? 1),
+            3,
+          )
+          qiDamage = calculateQiDamage({
+            hpDamage: result.breakdown.total,
+            targetMaxHP,
+            attackerCoefficient,
+            targetCoefficient: qiProfile.hpDamageCoefficient,
+            flatQi: 0,
+            enhancement: 0,
+            defense: qiProfile.defense,
+            additionalDamageCoefficient: qiProfile.additionalDamageCoefficient,
+            targetClass: "boss",
+            hit: { ...qiHit, rate },
+            hitProbability: typeof entry.action.hitProbability === "number" ? entry.action.hitProbability : undefined,
+            ratios: qiEffects.flatMap(effect => (typeof effect.qiDMGBonus === "number" ? [effect.qiDMGBonus] : [])),
+          })
+        }
+        return {
+          accumulatorThreshold: result.accumulatorThreshold,
+          damage: result.breakdown.total,
+          qiDamage,
+          selfRecovery: result.selfRecovery,
+          outcomeRates: result.breakdown.outcomeRates,
+          outcome: result.breakdown.outcome,
+          outcomeRatesForState: (effects: EditableObject[], distributionIndex: number) => {
+            const conditional = {
+              ...result.entry,
+              context: {
+                ...result.entry.context,
+                expectedEffects: result.entry.context.expectedEffects?.filter(
+                  (_, index) => index !== distributionIndex,
+                ),
               },
             }
-          : {}),
+            return calculateRotationDamageEntry(conditional, result.outcomeEffects, 0, undefined, effects).outcomeRates
+          },
+          ...(result.breakdown.healing
+            ? {
+                healing: {
+                  self: recipients.slice(0, self).map(healing => healing.total),
+                  teammateOverhealContributions: recipients
+                    .slice(self, self + teammates)
+                    .map(healing => healing.total * teammateOverhealRatio),
+                },
+              }
+            : {}),
+        }
       }
-    }
-    return Object.assign(resolveAction, {
-      onCastEnd: seasonalEdge ? (row: TimelineRow) => appendSeasonalEdgeWindow(windows, row, seasonalEdge) : undefined,
-      resolveIncomingDamage: (damage: number, time: number) =>
-        resolver.resolveIncomingDamage(damage, time, insightfulStrike),
-    })
-  })
+      return Object.assign(resolveAction, {
+        onCastEnd: seasonalEdge
+          ? (row: TimelineRow) => appendSeasonalEdgeWindow(windows, row, seasonalEdge)
+          : undefined,
+        resolveIncomingDamage: (damage: number, time: number) =>
+          resolver.resolveIncomingDamage(damage, time, insightfulStrike),
+      })
+    },
+    collectAttribution || seasonalEdge ? "full" : "totals",
+  )
   const { anchorTime } = timelineTiming(timeline, startAnchor)
   const anchorRow = timeline.find(row => row.id === startAnchor.rowId)
   const anchorOrder = anchorRow
@@ -2447,7 +2459,7 @@ function resolveCombatTimeline(
       : undefined
   return {
     timeline,
-    resolvedActions,
+    anchorTime,
     entries: resolvedSequence.map(({ entry }) => entry),
     resolvedSequence,
     seasonalVitality,
@@ -2601,11 +2613,12 @@ function rotationDamageResponse(baseline: RotationSimulationBaseline) {
   return total
 }
 
-export function calculateRotationBaseline(
+function baselineCombat(
   bundle: RotationSimulationBundle,
-  collectInterruptTimes = false,
-  fixedQi?: readonly QiTiming[],
-): RotationSimulationBaseline {
+  collectInterruptTimes: boolean,
+  fixedQi: readonly QiTiming[] | undefined,
+  collectAttribution: boolean,
+) {
   const timelineStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const state = rotationStatState(bundle)
   const crossings: QiTiming[] = []
@@ -2615,21 +2628,63 @@ export function calculateRotationBaseline(
     fixedQi,
     onQiCrossing: fixedQi ? undefined : (marker: QiTiming) => crossings.push(marker),
   }
-  const combatRuntime = resolveCombatTimeline(timelineInput, state, bundle.startAnchor)
-  const timeline = combatRuntime.timeline
+
+  const runtime = resolveCombatTimeline(
+    timelineInput,
+    state,
+    bundle.startAnchor,
+    undefined,
+    undefined,
+    undefined,
+    collectAttribution,
+  )
+  const { timeline, entries: baseline, resolvedSequence, anchorTime } = runtime
   if (import.meta.env.DEV) finishCalculationPhase("timelineConstruction", timelineStartedAt)
-  const initialTimingStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-  const { anchorTime } = timelineTiming(timeline, bundle.startAnchor)
-  if (import.meta.env.DEV) finishCalculationPhase("timingResolution", initialTimingStartedAt)
-  const damagePipelineStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-  const baselineResolution = combatRuntime
-  const baseline = baselineResolution.entries
-  const resolvedSequence = baselineResolution.resolvedSequence ?? calculateRotationDamageSequence(baseline)
-  const mysticVitalityDamageScale = vitalityDamageScale(timeline, bundle.timeline, baselineResolution.seasonalVitality)
-  if (import.meta.env.DEV) finishCalculationPhase("damagePipeline", damagePipelineStartedAt)
-  const finalTimingStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-  const { duration } = timelineTiming(timeline, bundle.startAnchor, baseline)
-  if (import.meta.env.DEV) finishCalculationPhase("timingResolution", finalTimingStartedAt)
+  const timingStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+  const duration = timelineTiming(timeline, bundle.startAnchor, baseline).duration
+  if (import.meta.env.DEV) finishCalculationPhase("timingResolution", timingStartedAt)
+  const damageStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+  const mysticVitalityDamageScale = vitalityDamageScale(timeline, bundle.timeline, runtime.seasonalVitality)
+  if (import.meta.env.DEV) finishCalculationPhase("damagePipeline", damageStartedAt)
+  return {
+    timeline,
+    baseline,
+    resolvedSequence,
+    anchorTime,
+    qiTimings: fixedQi ?? (automaticQiProfile(timelineInput.rotation) ? crossings : undefined),
+    duration,
+    mysticVitalityDamageScale,
+  }
+}
+
+/** Simulation needs the sampled inputs and feedback flags, without the
+ * editor's attribution, grouping, coverage or comparison schedules. */
+export function prepareSimulationBaseline(bundle: RotationSimulationBundle) {
+  const initial = baselineCombat(bundle, false, undefined, false)
+  const runtime = initial.qiTimings ? baselineCombat(bundle, false, initial.qiTimings, false) : initial
+  const { baseline, duration, qiTimings, mysticVitalityDamageScale } = runtime
+  const hasHealing = runtime.resolvedSequence.some(
+    ({ entry, breakdown }) => entry.id && (breakdown.healing?.total ?? 0) > 0,
+  )
+  const hasRecording = runtime.timeline.some(row =>
+    row.actions.some(
+      (action, index) =>
+        row.actionStates[index] &&
+        action.type === "apply" &&
+        typeof action.value === "string" &&
+        bundle.timeline.effectDefinitions[action.value]?.recording,
+    ),
+  )
+  return { baseline, duration, qiTimings, mysticVitalityDamageScale, hasHealing, hasRecording }
+}
+
+export function calculateRotationBaseline(
+  bundle: RotationSimulationBundle,
+  collectInterruptTimes = false,
+  fixedQi?: readonly QiTiming[],
+): RotationSimulationBaseline {
+  const { timeline, baseline, resolvedSequence, anchorTime, qiTimings, duration, mysticVitalityDamageScale } =
+    baselineCombat(bundle, collectInterruptTimes, fixedQi, true)
   const metricsStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   let rawBaselineDamage = 0
   let baselineHealing = 0
@@ -2709,7 +2764,7 @@ export function calculateRotationBaseline(
   metrics.expectedHawkwingStacks = averageExpectedBuffStack(resolvedSequence, "Hawkwing")
   if (import.meta.env.DEV) finishCalculationPhase("metricsAndBreakdown", metricsStartedAt)
   const result = {
-    qiTimings: fixedQi ?? (automaticQiProfile(timelineInput.rotation) ? crossings : undefined),
+    qiTimings,
     metrics,
     timeline,
     anchorTime,
@@ -2779,11 +2834,30 @@ function containsLeech(value: unknown): boolean {
   return Object.values(value).some(containsLeech)
 }
 
-function requiresLiveRotationResolution(input: TimelineBuildInput, liveCollectors: boolean, timeline: TimelineRow[]) {
+/** A profile can track HP without any combat rule reading it. Follow effect references
+ * transitively so a conditional or nested application cannot hide an HP dependency. */
+function readsTargetHP(input: TimelineBuildInput) {
+  const { effectDefinitions, ...sources } = input
+  const references = referencedInputs(sources)
+  for (const name of references) {
+    if (name === "targetHPPercentage" || name === "missingTargetHPPercentage") return true
+    if (Object.hasOwn(effectDefinitions, name))
+      for (const nested of referencedInputs(effectDefinitions[name])) references.add(nested)
+  }
+  return false
+}
+
+function requiresLiveRotationResolution(
+  input: TimelineBuildInput,
+  liveCollectors: boolean,
+  timeline: TimelineRow[],
+  replayProfileStats = false,
+) {
   return (
     input.innerWayRules.some(rule => Boolean(rule.effect?.outcomeMachine)) ||
     input.innerWayRules.some(rule => rule.trigger?.event === "skillStart") ||
-    Boolean(resolveTargetMaxHP(input.rotation)) ||
+    liveCollectors ||
+    (Boolean(resolveTargetMaxHP(input.rotation)) && (!replayProfileStats || readsTargetHP(input))) ||
     // Damage changes leech recovery, which can change later HP requirements and events.
     containsLeech([input.setupEffects, input.innerWayRules, input.effectDefinitions, input.skills]) ||
     // Outcome-triggered resource gains can change later spending and combat events.
@@ -2800,8 +2874,7 @@ function requiresLiveRotationResolution(input: TimelineBuildInput, liveCollector
             row.actions.some(action => action.type === "apply" && action.value === name) ||
             Object.values(row.actionStates).some(state => state.buffs.has(name)),
         ),
-    ) ||
-    liveCollectors
+    )
   )
 }
 
@@ -2836,6 +2909,20 @@ function createRotationVariantCalculator(
   }
   const calculationForVariant = (variant: RotationSimulationVariant) => {
     const timelineInput = variant.timeline ?? bundle.timeline
+    // For stat-only comparisons on a preset target, retain live hit order and arithmetic.
+    // Explicit HP scenarios, automatic Qi, and event-dependent variants still rebuild.
+    const replayProfileStats = Boolean(
+      variant.stats &&
+      !variant.attunement &&
+      timelineInput.rotation.targetHP === undefined &&
+      resolveTargetMaxHP(timelineInput.rotation) &&
+      !automaticQiProfile(timelineInput.rotation) &&
+      !variant.setupEffects &&
+      !variant.innerWayRules &&
+      !variant.timeline &&
+      variantStatState(state, timelineInput.setupEffects, timelineInput.innerWayRules, variant).stats.maxEndurance ===
+        state.stats.maxEndurance,
+    )
     const requiresLiveResolution =
       Boolean(
         variant.timeline ||
@@ -2843,7 +2930,7 @@ function createRotationVariantCalculator(
         variant.innerWayRules ||
         variant.innerWayConditions ||
         baselineResult.compactedInnerWayResults,
-      ) || requiresLiveRotationResolution(timelineInput, liveCollectors, baselineResult.timeline)
+      ) || requiresLiveRotationResolution(timelineInput, liveCollectors, baselineResult.timeline, replayProfileStats)
     if (!requiresLiveResolution && variant.attunement && !variant.stats) {
       const changed = (Object.keys(bundle.attunement) as Array<keyof AttunementStats>).filter(
         key => variant.attunement![key] !== bundle.attunement[key],
@@ -2861,7 +2948,7 @@ function createRotationVariantCalculator(
         if (difference !== undefined) return calculationFromDifference(difference)
       }
     }
-    if (!requiresLiveResolution && variant.stats && !variant.attunement) {
+    if (!requiresLiveResolution && !replayProfileStats && variant.stats && !variant.attunement) {
       const changedRates = Object.keys(emptyStats).filter(
         key => variant.stats![key as keyof CharacterStats] !== state.baseStats[key as keyof CharacterStats],
       )
@@ -2961,12 +3048,20 @@ function createRotationVariantCalculator(
     const variantTimeline = combatRuntime?.timeline ?? baselineResult.timeline
     const resolution =
       combatRuntime ??
-      timelineDamageEntries(variantTimeline, timelineInput, state, bundle.startAnchor, variant, hasRecordingSources)
+      timelineDamageEntries(
+        variantTimeline,
+        timelineInput,
+        state,
+        bundle.startAnchor,
+        variant,
+        hasRecordingSources || replayProfileStats,
+      )
     // Reusing combat events must preserve actions skipped by requirements or cooldowns.
     const entries = combatRuntime
       ? resolution.entries
       : resolution.entries.filter(entry => baselineActionIds.has(entry.id))
     const reusableDamageFormula =
+      !replayProfileStats &&
       variant.stats &&
       !variant.attunement &&
       Object.keys(emptyStats).every(
@@ -2979,11 +3074,11 @@ function createRotationVariantCalculator(
     const resolvedSequence =
       resolution.resolvedSequence ??
       calculateRotationDamageSequence(
-        hasRecordingSources ? resolution.entries : entries,
+        hasRecordingSources || replayProfileStats ? resolution.entries : entries,
         undefined,
         reusableExpectedBuffSchedule,
         hasRecordingSources,
-        reusableDamageFormula,
+        { expected: reusableDamageFormula },
       ).filter(result => baselineActionIds.has(result.entry.id))
     if (import.meta.env.DEV) finishCalculationPhase("damagePipeline", damagePipelineStartedAt)
     let duration = baselineResult.duration

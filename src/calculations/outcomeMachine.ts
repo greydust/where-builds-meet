@@ -61,11 +61,11 @@ const matchesCells = (requirements: MachineRequirement[] | undefined, cells: Rec
     const value = cells[requirement.cell]?.stack ?? 0
     return value >= (requirement.minimum ?? 0) && value <= (requirement.maximum ?? Infinity)
   }) ?? true
-const clone = (branch: Branch): Branch => ({
-  probability: branch.probability,
-  cells: Object.fromEntries(Object.entries(branch.cells).map(([name, cell]) => [name, { ...cell }])),
-  pending: [...branch.pending],
-})
+function clone(branch: Branch): Branch {
+  const cells: Record<string, Cell> = {}
+  for (const name in branch.cells) cells[name] = { ...branch.cells[name] }
+  return { probability: branch.probability, cells, pending: [...branch.pending] }
+}
 
 /** A joint distribution for linked outcome buffs and their native periodic clocks. */
 export class OutcomeMachine {
@@ -239,7 +239,8 @@ export class OutcomeMachine {
     const serial = this.serial++
     let changed = false
     for (const branch of this.branches)
-      for (const [name, cell] of Object.entries(branch.cells)) {
+      for (const name in branch.cells) {
+        const cell = branch.cells[name]
         const definition = this.cells[name]
         const periodic = definition.periodic
         const sharedClock = this.usesSharedClock(definition)
@@ -272,7 +273,8 @@ export class OutcomeMachine {
   nextTime() {
     let next = Infinity
     for (const branch of this.branches)
-      for (const [name, cell] of Object.entries(branch.cells)) {
+      for (const name in branch.cells) {
+        const cell = branch.cells[name]
         const definition = this.cells[name]
         const periodic = definition.periodic
         const tick = this.usesSharedClock(definition) ? this.sharedTicks.get(name) : cell.next
@@ -282,15 +284,21 @@ export class OutcomeMachine {
     return seconds(next)
   }
 
+  private branchEffects(branch: Branch, effects: (definition: string, stack: number) => MachineEffect[]) {
+    const resolved: MachineEffect[] = []
+    for (const name in branch.cells) {
+      const definition = this.cells[name].effect
+      if (definition) resolved.push(...effects(definition, branch.cells[name].stack))
+    }
+    return resolved
+  }
+
   distribution(effects: (definition: string, stack: number) => MachineEffect[], token?: string) {
     const branches = token ? this.branches.filter(branch => branch.pending.includes(token)) : this.branches
     const total = branches.reduce((sum, branch) => sum + branch.probability, 0)
     const grouped = new Map<string, { probability: number; effects: MachineEffect[] }>()
     for (const branch of branches) {
-      const resolved = Object.entries(branch.cells).flatMap(([name, cell]) => {
-        const definition = this.cells[name].effect
-        return definition ? effects(definition, cell.stack) : []
-      })
+      const resolved = this.branchEffects(branch, effects)
       const key = JSON.stringify(resolved)
       const previous = grouped.get(key)
       if (previous) previous.probability += branch.probability / total
@@ -326,10 +334,7 @@ export class OutcomeMachine {
       if (affinityRules.length) {
         if (this.sampled) chance = Number(sampledOutcome === "affinity")
         else {
-          const resolved = Object.entries(before).flatMap(([name, cell]) =>
-            this.cells[name].effect ? effects(this.cells[name].effect!, cell.stack) : [],
-          )
-          chance = Math.min(1, Math.max(0, affinity(resolved)))
+          chance = Math.min(1, Math.max(0, affinity(this.branchEffects(original, effects))))
         }
       }
       const needsSplit = affinityRules.some(([, rule]) => this.sampled || !rule.expectedRefresh)

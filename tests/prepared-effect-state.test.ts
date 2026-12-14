@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { createPreparedEffectState } from "@/calculations/preparedEffectState"
 import {
   buildRotationTimeline,
+  createRequirementEvaluator,
   requirementsPass,
   type TrackedEffect,
   type TimelineBuildInput,
@@ -10,6 +11,53 @@ import {
 import { trackedEffectMetadata, effectState, effectKey } from "@/calculations/trackedEffectState"
 
 describe("prepared combat state", () => {
+  it("rechecks live resources, cooldown groups and cast-start stacks for a compiled condition", () => {
+    const evaluate = createRequirementEvaluator()
+    const requirement = [
+      { target: "self", value: "Focus", stack: "max", resolveAt: "skillStart" },
+      { target: "skillCooldown", value: "Hit", comparison: "ready" },
+      {
+        operator: "or",
+        operand: [
+          { target: "resource", value: "Energy", comparison: ">=", amount: 5 },
+          { operator: "not", operand: [{ target: "skillTag", value: "Charged" }] },
+        ],
+      },
+    ]
+    const empty = effectState()
+    const start = { buffs: effectState([{ name: "Focus", stack: 2, maxStack: 2 }]), debuffs: empty }
+    const pass = (time: number, energy: number, tags: string[], snapshot = start) =>
+      evaluate(
+        requirement,
+        empty,
+        empty,
+        tags,
+        new Set(),
+        [],
+        { Energy: energy },
+        { skillCooldownGroups: { Hit: "Shared" }, skillCooldowns: { "skill:Shared": 3 }, currentTime: time },
+        snapshot,
+      )
+    expect(pass(2, 5, [])).toBe(false)
+    expect(pass(3, 4, ["Charged"])).toBe(false)
+    expect(pass(3, 5, ["Charged"])).toBe(true)
+    expect(pass(3, 0, [])).toBe(true)
+    expect(pass(3, 5, [], { buffs: empty, debuffs: empty })).toBe(false)
+  })
+
+  it("preserves effect order after a threshold crossing and reversed stack insertion", () => {
+    const prepare = createPreparedEffectState([
+      { effect: [{ requirement: [{ target: "distance", comparison: ">=", amount: 3 }] }] },
+    ])
+    const skill = {}
+    const read = (distance: number, names: string[]) =>
+      prepare(effectState(names.map(name => ({ name, stack: 1 }))), effectState(), {}, { distance }, skill, [], () =>
+        names.map(name => ({ name })),
+      )
+    expect(read(2, ["Near", "Far"])).toEqual([{ name: "Near" }, { name: "Far" }])
+    expect(read(4, ["Far", "Near"])).toEqual([{ name: "Far" }, { name: "Near" }])
+  })
+
   it("separates cached effects across martial-art and weapon-family switches", () => {
     const rules = [
       { requirement: [{ target: "currentMartialArt", value: "jueyuXuanfengSpear" }], effect: { hpDMGBonus: 0.1 } },

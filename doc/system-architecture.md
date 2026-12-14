@@ -1627,7 +1627,11 @@ The timeline owns mutable simulation state while it is being built:
 Cast-scoped Endurance and buff-owned `resourceRates` share continuous resource
 integration. Buff rates can override passive regeneration and add consumption
 while other skills are casting. Live state requirements are re-evaluated at
-events and relevant target/self expiry boundaries. A resource-depletion clock
+events and relevant target/self expiry boundaries. All resources in a single
+interval use the same pre-interval state. Integration and depletion prediction
+apply cast windows first and then active buff rates in their original order.
+The last regeneration override wins and all consumption rates add together.
+A resource-depletion clock
 event runs authored `onDepleted` effect actions at the exact zero crossing;
 ordinary consume actions remove the mode and cancel its remaining periodic
 events. Refund actions retain their authored delay and original cast source.
@@ -1986,8 +1990,27 @@ formulas resolve damage and healing inside the event executor, immediately updat
 HP and collectors, and dispatch listeners through the same queue. Final totals
 consume retained results. Event-invariant variants reuse action snapshots and
 evaluate their own formulas without replaying combat. Monte Carlo runs with
-event feedback use the same live executor; event-invariant runs can sample stored
-entries. No structural discovery or separate damage-event executor remains.
+event feedback use the same live executor. For a reusable timeline, the simulation
+prepares each stable damage formula once per batch and draws fresh outcomes and
+attack rolls on every run. A hit whose outcome effects change its context uses
+the ordinary sampled formula. Healing, recording, and chance-driven timelines
+continue to resolve live.
+
+The timeline and damage-entry builders each compile requirement arrays on
+first use within a traversal. Predicates retain the rule structure and read
+the current resources, cooldowns, tags and effects at evaluation time.
+Cast-start conditions still read the stored start effects. The prepared effect
+cache compiles numeric predicates from the full set of definitions, setup,
+Inner Ways and modifiers. Narrowing that set to active names can merge cache
+entries whose first hits encountered the same effects in different orders.
+
+Editor and published baselines retain full history. Live comparisons and
+simulation can request totals from the same executor, skipping display-only
+coverage, attribution, damage groups and noncombat snapshots. DOT cleanup,
+recording, accumulator and Vitality accounting still run. Seasonal Edge needs
+action history for its window calculations, so it keeps full timeline snapshots.
+`prepareSimulationBaseline` uses the same automatic Qi calibration and timing
+as the published baseline without assembling the grouped display breakdown.
 
 Outcome-triggered buff schedules are built with the baseline damage stream and
 stored by damage-entry ID. A comparison variant that changes stats, setup
@@ -2082,12 +2105,18 @@ The damage-field scan caches whether each immutable effect object has any
 supported damage fields. Empty objects and trigger/resource-only effects skip
 that scan; their other consumers still receive the original effects. Mixed
 objects and dynamic damage values remain on the ordinary per-hit path, and
-shared reduction groups are resolved before filtering.
+shared reduction groups retain first-seen order even when the first effect in
+a group has no reduction. Each group contributes its strongest reduction per
+field after the ordinary effects.
 Lifecycle-only updates reuse the aggregate when the ordered effect keys,
 recipients, and prepared contribution identities are unchanged. Names, stack
 metadata, and the canonical requirement key are reused when their inputs are
 unchanged as well. Expiry and source ownership still belong to the new immutable
-snapshot: its earliest expiry and self-recipient view must reflect that snapshot.
+snapshot. The scheduler caches the earliest expiry independently so that
+intermediate snapshots can be pruned without building stack tables or sorting
+effect keys. Damage resolution and scheduling both index modifiers by target,
+keeping setup modifiers before Inner Way modifiers and evaluating conditional
+requirements against live state.
 Stack, membership, recipient, or contribution changes invalidate the corresponding
 derived state; changed iteration order forces reaggregation to preserve exact sums.
 Setup and Inner Way stat or damage fields with requirements limited to action
@@ -2117,16 +2146,17 @@ the remaining damage-effect aggregation into aggregate initialization, the
 residual per-hit scan, and dynamic-value resolution nested within that scan.
 
 Event-invariant stat and attunement variants reuse the baseline timeline and its
-effect snapshots. The current conservative guard forces a rebuild when the
-variant supplies its own timeline, setup effects, Inner Way rules or conditions,
-when the rotation has target HP, when Inner Way rules carry a damage listener, or
-when the baseline was compacted into fallback results. It also rebuilds when the
-baseline timeline itself contains healing, replay, accumulator, or recording
-applications. Supplying setup effects therefore forces a rebuild even when the
-caller supplies no replacement timeline, so this fast path is narrower than it
-sounds. Wind's coordinated Rodent counters use ordinary internal buffs and do
-not block reuse. The full Wind dummy preset still rebuilds because it also
-applies Rodent Hunt recording and World to Sword and contains replay actions.
+effect snapshots. A stat-only comparison on a profile target can replay hits
+in combat order when no reachable definition reads target HP, automatic Qi is
+off, and maximum Endurance stays unchanged. It evaluates each hit with the
+variant stats and recalculates damage-only recording payouts from their sources.
+This preserves live summation order and avoids rounding changes from applying
+an aggregate damage delta. Explicit target HP still forces a rebuild.
+
+Replacement timelines, setup effects, Inner Way rules or conditions, compacted
+baselines, healing, damage listeners, and collectors that can change later events
+still require live resolution. Wind's damage-only recording can reuse its
+source hits for eligible stat comparisons.
 See [the Wind performance audit](wind-innerway-performance.md) for measurements
 and scope. Inner Way definitions also
 declare `altersTimeline`; every current

@@ -46,7 +46,7 @@ import { regenerateResource, resourceRegenerationDelay, type ResourceRegeneratio
 import { createRotationCombos, grantsOnHit, hasComboRule } from "./rotationCombos"
 import { requirementIsUnconditional } from "./statEffects"
 import {
-  trackedEffectMetadata,
+  nextEffectExpiry,
   reuseTrackedEffectState,
   effectKey,
   effectState,
@@ -1225,6 +1225,24 @@ export function compareTimelineTime(left: number, right: number): number {
   return Math.abs(difference) <= TIMELINE_TIME_EPSILON ? 0 : difference
 }
 
+export function indexEffectModifiers(setupEffects: EditableObject[], innerWayRules: InnerWayEffectRule[]) {
+  // Setup order is significant: later modifiers can replace fields from earlier ones.
+  const modifiersByTarget = new Map<string, Array<{ requirement: unknown; modify: EditableObject }>>()
+  for (const rule of [...setupEffects, ...innerWayRules]) {
+    if (
+      typeof rule.target !== "string" ||
+      !rule.modify ||
+      typeof rule.modify !== "object" ||
+      Array.isArray(rule.modify)
+    )
+      continue
+    let modifiers = modifiersByTarget.get(rule.target)
+    if (!modifiers) modifiersByTarget.set(rule.target, (modifiers = []))
+    modifiers.push({ requirement: rule.requirement, modify: rule.modify as EditableObject })
+  }
+  return modifiersByTarget
+}
+
 export function mergeEffectDefinition(definition: EffectDefinition, modify: EditableObject): EffectDefinition {
   const appendedEffects = Array.isArray(modify.effect)
     ? [...(Array.isArray(definition.effect) ? definition.effect : []), ...modify.effect]
@@ -1246,136 +1264,168 @@ export function mergeEffectDefinition(definition: EffectDefinition, modify: Edit
   }
 }
 
-export function requirementsPass(
-  requirement: unknown,
-  buffs: EffectState,
-  debuffs: EffectState,
-  skillTags: string[],
-  innerWayConditions: Set<string>,
-  weapons: WeaponId[] = [],
-  resources: ResourceState = {},
-  state: RequirementState = {},
-  startEffects?: { buffs: EffectState; debuffs: EffectState },
-): boolean {
-  if (!Array.isArray(requirement)) return true
-  const hasEffect = (target: unknown, value: unknown, requiredStack?: unknown, atStart = false) => {
-    if (typeof value !== "string") return false
-    switch (target) {
-      case "skillTag":
-      case "martialArt":
-        return skillTags.includes(value)
-      case "equippedMartialArt":
-        return weapons.includes(value as WeaponId)
-      case "multipleSources":
-        return Boolean(debuffs.get(value)?.globalFallback)
-      case "currentMartialArt":
-        return state.currentMartialArt === value
-      case "currentWeapon":
-        return state.currentWeapon === value
-      case "targetType":
-        return state.targetType === value
-      default:
-        break
-    }
-    // An element marked resolveAt: "skillStart" reads the state captured when the
-    // skill started, so a rule can test whether an effect was up before a windup
-    // let it lapse, and still apply it when the hit lands.
-    const source = atStart && startEffects ? startEffects : { buffs, debuffs }
-    const trackedEffect = target === "target" ? source.debuffs.get(value) : source.buffs.get(value)
-    if (requiredStack === "max")
-      return Boolean(trackedEffect?.maxStack !== undefined && (trackedEffect.stack ?? 0) >= trackedEffect.maxStack)
-    if (typeof requiredStack === "number") return Boolean(trackedEffect && (trackedEffect.stack ?? 0) >= requiredStack)
-    if (target === "target") return Boolean(trackedEffect)
-    return Boolean(trackedEffect) || innerWayConditions.has(value)
+type RequirementContext = {
+  buffs: EffectState
+  debuffs: EffectState
+  skillTags: string[]
+  innerWayConditions: Set<string>
+  weapons: WeaponId[]
+  resources: ResourceState
+  state: RequirementState
+  startEffects?: { buffs: EffectState; debuffs: EffectState }
+}
+type Predicate = (context: RequirementContext) => boolean
+type NumericReader = (state: RequirementState, resources: ResourceState) => number | undefined
+
+function percentageReader(key: unknown): NumericReader | undefined {
+  switch (key) {
+    case "selfHPPercentage":
+      return state => state.selfHPPercentage ?? 100
+    case "targetHPPercentage":
+      return state => state.targetHPPercentage ?? DEFAULT_TARGET_HP_RATIO * 100
+    case "targetQiPercentage":
+      return state => state.targetQiPercentage ?? 100
+    case "endurancePercentage":
+      return state => state.endurancePercentage
   }
-  const evaluate = (condition: unknown): boolean => {
-    if (Array.isArray(condition)) return condition.every(evaluate)
-    if (!condition || typeof condition !== "object") return false
-    const item = condition as EditableObject
-    if (item.operator === "or" && Array.isArray(item.operand)) return item.operand.some(evaluate)
-    if (item.operator === "not" && Array.isArray(item.operand) && item.operand.length === 1)
-      return !evaluate(item.operand[0])
-    if (item.target === "battleStarted") return state.battleStarted === true
-    if (item.target === "skillCooldown") {
-      if (typeof item.value !== "string" || item.comparison !== "ready") return false
-      const cooldownIdentity = state.skillCooldownGroups?.[item.value] ?? item.value
-      return (state.skillCooldowns?.[`skill:${cooldownIdentity}`] ?? 0) <= (state.currentTime ?? 0)
-    }
-    if (
-      item.target === "resource" ||
-      item.target === "distance" ||
-      item.target === "enemyCount" ||
-      item.target === "selfHPPercentage" ||
-      item.target === "targetHPPercentage" ||
-      item.target === "targetQiPercentage" ||
-      item.target === "endurancePercentage"
-    ) {
-      let current = 0
-      switch (item.target) {
-        case "enemyCount":
-          current = normalizeEnemyCount(state.enemyCount)
-          break
-        case "distance":
-          current = state.distance ?? 1
-          break
-        case "resource":
-          current = typeof item.value === "string" ? (resources[item.value] ?? 0) : 0
-          break
-        case "selfHPPercentage":
-          current = state.selfHPPercentage ?? 100
-          break
-        case "targetHPPercentage":
-          current = state.targetHPPercentage ?? DEFAULT_TARGET_HP_RATIO * 100
-          break
-        case "targetQiPercentage":
-          current = state.targetQiPercentage ?? 100
-          break
-        case "endurancePercentage":
-          // An untracked Endurance has no meaningful percentage, so the condition
-          // stays unsatisfied rather than defaulting to a full meter.
-          if (state.endurancePercentage === undefined) return false
-          current = state.endurancePercentage
-          break
-      }
-      let comparedValue: number | undefined
-      if (typeof item.amount === "number" && Number.isFinite(item.amount)) comparedValue = item.amount
-      else if (typeof item.compareTo === "string") {
-        switch (item.compareTo) {
-          case "selfHPPercentage":
-            comparedValue = state.selfHPPercentage ?? 100
-            break
-          case "targetHPPercentage":
-            comparedValue = state.targetHPPercentage ?? DEFAULT_TARGET_HP_RATIO * 100
-            break
-          case "targetQiPercentage":
-            comparedValue = state.targetQiPercentage ?? 100
-            break
-          case "endurancePercentage":
-            comparedValue = state.endurancePercentage
-            break
-        }
-      }
-      if (comparedValue === undefined) return false
-      switch (item.comparison) {
-        case ">=":
-          return current >= comparedValue
-        case ">":
-          return current > comparedValue
-        case "<=":
-          return current <= comparedValue
-        case "<":
-          return current < comparedValue
-        case "==":
-          return current === comparedValue
-        case "!=":
-          return current !== comparedValue
-        default:
-          return false
-      }
-    }
-    return hasEffect(item.target, item.value, item.stack, item.resolveAt === "skillStart")
+}
+
+/** Resolve the inputs and comparison once. A missing Endurance meter never passes. */
+export function compileNumericRequirement(item: EditableObject) {
+  let read: NumericReader | undefined
+  const { value, amount } = item
+  switch (item.target) {
+    case "enemyCount":
+      read = state => normalizeEnemyCount(state.enemyCount)
+      break
+    case "distance":
+      read = state => state.distance ?? 1
+      break
+    case "resource":
+      read = (_, resources) => (typeof value === "string" ? (resources[value] ?? 0) : 0)
+      break
+    default:
+      read = percentageReader(item.target)
   }
-  return requirement.every(evaluate)
+  if (!read) return undefined
+  const threshold: NumericReader | undefined =
+    typeof amount === "number" && Number.isFinite(amount) ? () => amount : percentageReader(item.compareTo)
+  if (!threshold) return () => false
+  let compare: (left: number, right: number) => boolean
+  switch (item.comparison) {
+    case ">=":
+      compare = (a, b) => a >= b
+      break
+    case ">":
+      compare = (a, b) => a > b
+      break
+    case "<=":
+      compare = (a, b) => a <= b
+      break
+    case "<":
+      compare = (a, b) => a < b
+      break
+    case "==":
+      compare = (a, b) => a === b
+      break
+    case "!=":
+      compare = (a, b) => a !== b
+      break
+    default:
+      return () => false
+  }
+  return (state: RequirementState, resources: ResourceState) => {
+    const current = read(state, resources)
+    const compared = threshold(state, resources)
+    return current !== undefined && compared !== undefined && compare(current, compared)
+  }
+}
+
+function compileCondition(condition: unknown): Predicate {
+  if (Array.isArray(condition)) {
+    const tests = condition.map(compileCondition)
+    if (tests.length === 1) return tests[0]
+    return context => {
+      for (const test of tests) if (!test(context)) return false
+      return true
+    }
+  }
+  if (!condition || typeof condition !== "object") return () => false
+  const item = condition as EditableObject
+  const { operator, operand, target, value, stack } = item
+  if (operator === "or" && Array.isArray(operand)) {
+    const tests = operand.map(compileCondition)
+    return context => {
+      for (const test of tests) if (test(context)) return true
+      return false
+    }
+  }
+  if (operator === "not" && Array.isArray(operand) && operand.length === 1) {
+    const test = compileCondition(operand[0])
+    return context => !test(context)
+  }
+  if (target === "battleStarted") return context => context.state.battleStarted === true
+  const numeric = compileNumericRequirement(item)
+  if (numeric) return context => numeric(context.state, context.resources)
+  if (typeof value !== "string") return () => false
+  switch (target) {
+    case "skillCooldown":
+      if (item.comparison !== "ready") return () => false
+      return ({ state }) => {
+        const identity = state.skillCooldownGroups?.[value] ?? value
+        return (state.skillCooldowns?.[`skill:${identity}`] ?? 0) <= (state.currentTime ?? 0)
+      }
+    case "skillTag":
+    case "martialArt":
+      return context => context.skillTags.includes(value)
+    case "equippedMartialArt":
+      return context => context.weapons.includes(value as WeaponId)
+    case "multipleSources":
+      return context => Boolean(context.debuffs.get(value)?.globalFallback)
+    case "currentMartialArt":
+      return context => context.state.currentMartialArt === value
+    case "currentWeapon":
+      return context => context.state.currentWeapon === value
+    case "targetType":
+      return context => context.state.targetType === value
+  }
+  const atStart = item.resolveAt === "skillStart"
+  const enemy = target === "target"
+  return context => {
+    const source = atStart && context.startEffects ? context.startEffects : context
+    const tracked = (enemy ? source.debuffs : source.buffs).get(value)
+    if (stack === "max") return tracked?.maxStack !== undefined && (tracked.stack ?? 0) >= tracked.maxStack
+    if (typeof stack === "number") return Boolean(tracked && (tracked.stack ?? 0) >= stack)
+    return Boolean(tracked) || (!enemy && context.innerWayConditions.has(value))
+  }
+}
+
+/** A traversal owns its cache. Never reuse a compiled rule across edits to its data. */
+export function createRequirementEvaluator() {
+  const compiled = new WeakMap<object, Predicate>()
+  return function evaluate(
+    requirement: unknown,
+    buffs: EffectState,
+    debuffs: EffectState,
+    skillTags: string[],
+    innerWayConditions: Set<string>,
+    weapons: WeaponId[] = [],
+    resources: ResourceState = {},
+    state: RequirementState = {},
+    startEffects?: { buffs: EffectState; debuffs: EffectState },
+  ): boolean {
+    if (!Array.isArray(requirement) || !requirement.length) return true
+    let test = compiled.get(requirement)
+    if (!test) {
+      test = compileCondition(requirement)
+      compiled.set(requirement, test)
+    }
+    return test({ buffs, debuffs, skillTags, innerWayConditions, weapons, resources, state, startEffects })
+  }
+}
+
+export function requirementsPass(...args: Parameters<ReturnType<typeof createRequirementEvaluator>>) {
+  return createRequirementEvaluator()(...args)
 }
 
 function applyTrackedEffect(
@@ -1454,7 +1504,7 @@ function consumeTrackedEffect(effects: EffectState, name: string, stack: number 
 }
 
 function pruneTrackedEffects(effects: EffectState, time: number) {
-  if (trackedEffectMetadata(effects).nextExpiry > time) return effects
+  if (nextEffectExpiry(effects) > time) return effects
   return mapTrackedEffects(effects, effect =>
     effect.expiresAt !== undefined && effect.expiresAt <= time ? effect.globalFallback : effect,
   )
@@ -1489,7 +1539,10 @@ export function buildRotationTimeline(
   input: TimelineBuildInput,
   procRoll?: (key: string) => number,
   createActionResolver?: TimelineActionResolverFactory,
+  history: "full" | "totals" = "full",
 ): TimelineRow[] {
+  const keepHistory = history === "full"
+  const evaluateRequirement = createRequirementEvaluator()
   type TimelineEvent = {
     fixedQiRatio?: number
     time: number
@@ -1535,14 +1588,16 @@ export function buildRotationTimeline(
     input.skills,
   )
   const qiProfile = automaticQiProfile(rotation)
-  const staticResourceCostRules = [
-    ...setupEffects,
-    ...innerWayRules.map(rule => ({ ...rule.effect, requirement: rule.requirement })),
-  ].filter(candidate => {
+  const changesResourceCost = (candidate: unknown) => {
+    if (!candidate || typeof candidate !== "object") return false
     const rule = candidate as EditableObject
     const effect = (rule.effect ?? rule) as EditableObject
     return effect.resourceCostMultiplier !== undefined || effect.resourceCostBonus !== undefined
-  })
+  }
+  const staticResourceCostRules = [
+    ...setupEffects,
+    ...innerWayRules.map(rule => ({ ...rule.effect, requirement: rule.requirement })),
+  ].filter(changesResourceCost)
   // Application bundles resolve the Settings default before reaching the scheduler.
   const pingSeconds = (normalizePing(rotation.ping) ?? 0) / 1000
   const skillPing = (skill: SkillRecord | undefined) => (skill && !skill.ignorePing ? pingSeconds : 0)
@@ -1579,6 +1634,7 @@ export function buildRotationTimeline(
   const conditionParameters = Object.fromEntries(input.innerWayConditions.map(condition => [condition, true]))
   const subActionChoices = new Map<string, boolean>()
   const rows: TimelineRow[] = []
+  const rotationRows = new Map<string, TimelineRow>()
   const events = new OrderedQueue<TimelineEvent>(
     (left, right) => compareTimelineTime(left.time, right.time) || compareSortOrder(left.sortOrder, right.sortOrder),
   )
@@ -1731,6 +1787,7 @@ export function buildRotationTimeline(
       actionStates: {},
     }
     rows.push(row)
+    rotationRows.set(row.id, row)
     if (rowIndex === startStepIndex) anchoredRow = row
     if (expandedSkill?.isMultiAction)
       multiActionSegments.set(
@@ -1910,7 +1967,7 @@ export function buildRotationTimeline(
   }
 
   const extendQueuedCast = (sourceRowId: string, endTime: number) => {
-    const source = rows.find(row => row.id === sourceRowId && row.kind === "rotation")
+    const source = rotationRows.get(sourceRowId)
     if (!source || source.step.type !== "skill" || endTime <= source.startTime + source.effectiveCastTime) return
     source.effectiveCastTime = endTime - source.startTime
     events.mutate(event => {
@@ -1941,20 +1998,7 @@ export function buildRotationTimeline(
     updateNextOrdered(row)
   }
 
-  // Setup order is significant: later modifiers can replace fields from earlier ones.
-  const modifiersByTarget = new Map<string, Array<{ requirement: unknown; modify: EditableObject }>>()
-  for (const rule of [...setupEffects, ...innerWayRules]) {
-    if (
-      typeof rule.target !== "string" ||
-      !rule.modify ||
-      typeof rule.modify !== "object" ||
-      Array.isArray(rule.modify)
-    )
-      continue
-    let modifiers = modifiersByTarget.get(rule.target)
-    if (!modifiers) modifiersByTarget.set(rule.target, (modifiers = []))
-    modifiers.push({ requirement: rule.requirement, modify: rule.modify as EditableObject })
-  }
+  const modifiersByTarget = indexEffectModifiers(setupEffects, innerWayRules)
   const conditionalModifiedNames = new Set<string>()
   const preparedDefinitions = new Map<string, EffectDefinition>(Object.entries(effectDefinitions))
   for (const [name, modifiers] of modifiersByTarget) {
@@ -2075,6 +2119,7 @@ export function buildRotationTimeline(
   const debuffMaxStackSeconds: Record<string, number> = {}
   let debuffCoverageTime = 0
   const advanceDebuffCoverage = (time: number) => {
+    if (!keepHistory) return
     if (battleStartTime >= 0) {
       const start = Math.max(battleStartTime, debuffCoverageTime)
       for (const effect of debuffs.values()) {
@@ -2098,7 +2143,6 @@ export function buildRotationTimeline(
     const prepared = prepareTrackedEffects(next)
     const sameContributions = reuseTrackedEffectState(debuffs, prepared)
     debuffs = prepared
-    trackedEffectMetadata(debuffs)
     if (!sameContributions) refreshUnconditionalDamageEffects()
   }
   let distance = 1
@@ -2174,6 +2218,7 @@ export function buildRotationTimeline(
   const initialResources = { ...resources }
   const resourceTotals = new Map<string, { consumed: number; regenerated: number }>()
   const recordResourceChange = (name: string, before: number, after: number, kind: "consume" | "regenerate") => {
+    if (!keepHistory && name !== "Vitality") return
     const current = resourceTotals.get(name) ?? { consumed: 0, regenerated: 0 }
     const difference = after - before
     if (kind === "consume" && difference < 0) current.consumed -= difference
@@ -2214,24 +2259,42 @@ export function buildRotationTimeline(
       .filter(([, definition]) => definition.resourceRates?.length)
       .map(([name]) => name),
   )
+  const costEffectNames = new Set(conditionalModifiedNames)
+  for (const [name, definition] of preparedDefinitions) {
+    if (
+      definition.effect?.some(changesResourceCost) ||
+      definition.stackEffects?.some(level => Array.isArray(level) && level.some(changesResourceCost))
+    )
+      costEffectNames.add(name)
+  }
   const depletedRateEffects = new WeakSet<TrackedEffect>()
   const activeEffectResourceRates = (time: number) => {
     if (!resourceRateEffectNames.size) return []
     const activeBuffs = prune(buffs, time)
     const activeDebuffs = prune(debuffs, time)
-    return [...activeBuffs.values()].flatMap(tracked => {
-      if (!resourceRateEffectNames.has(tracked.name)) return []
+    const rates = []
+    for (const tracked of activeBuffs.values()) {
+      if (!resourceRateEffectNames.has(tracked.name)) continue
       const definition = getModifiedEffectDefinition(tracked.name, activeBuffs, activeDebuffs, [])
-      return (definition.resourceRates ?? [])
-        .filter(rate =>
-          requirementsPass(rate.requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, {
-            ...requirementState(),
-            currentTime: time,
-          }),
+      for (const rate of definition.resourceRates ?? []) {
+        if (
+          !evaluateRequirement(
+            rate.requirement,
+            activeBuffs,
+            activeDebuffs,
+            [],
+            innerWayConditions,
+            weapons,
+            resources,
+            { ...requirementState(), currentTime: time },
+          )
         )
-        .map(rate => {
-          const source = rows.find(row => row.id === tracked.sourceRowId)
-          return Object.assign({}, rate, {
+          continue
+        const source = tracked.sourceRowId
+          ? (rotationRows.get(tracked.sourceRowId) ?? rows.find(row => row.id === tracked.sourceRowId))
+          : undefined
+        rates.push(
+          Object.assign({}, rate, {
             tracked,
             definition,
             ...(rate.consumption === undefined
@@ -2240,9 +2303,11 @@ export function buildRotationTimeline(
                   consumption:
                     rate.consumption * resourceCostMultiplier(rate.resource, source?.skill?.tags ?? [], time),
                 }),
-          })
-        })
-    })
+          }),
+        )
+      }
+    }
+    return rates
   }
   /** Resource regeneration stays at zero until this time after a direct spend. */
   const regenSuppressedUntil = new Map<string, number>()
@@ -2287,14 +2352,14 @@ export function buildRotationTimeline(
   }
   const resourceCostMultiplier = (resource: string, tags: string[], time: number) => {
     const activeBuffs = pruneTrackedEffects(buffs, time)
-    const rules = [
-      ...staticResourceCostRules,
-      ...Array.from(activeBuffs.values()).flatMap(buff => {
-        const definition = getModifiedEffectDefinition(buff.name, activeBuffs, debuffs, tags)
-        const effects = effectsForTrackedEffect(buff.stack, definition)
-        return Array.from({ length: definition?.stackEffects ? 1 : (buff.stack ?? 1) }, () => effects).flat()
-      }),
-    ]
+    const rules: unknown[] = [...staticResourceCostRules]
+    for (const buff of activeBuffs.values()) {
+      if (!costEffectNames.has(buff.name)) continue
+      const definition = getModifiedEffectDefinition(buff.name, activeBuffs, debuffs, tags)
+      const effects = effectsForTrackedEffect(buff.stack, definition)
+      const repeats = definition.stackEffects ? 1 : Math.floor(buff.stack ?? 1)
+      for (let index = 0; index < repeats; index++) rules.push(...effects)
+    }
     let multiplier = 1
     let bonus = 0
     for (const candidate of rules) {
@@ -2306,7 +2371,7 @@ export function buildRotationTimeline(
       const additive = bonuses?.[resource]
       if (typeof factor !== "number" && typeof additive !== "number") continue
       if (
-        !requirementsPass(
+        !evaluateRequirement(
           rule.requirement,
           activeBuffs,
           debuffs,
@@ -2445,6 +2510,22 @@ export function buildRotationTimeline(
         : {}),
     })
   }
+  // Cast windows precede buff rates. Consumption adds in that order and the last regeneration override wins.
+  const resourceRatesAt = (name: string, time: number, rates: EffectResourceRate[]) => {
+    let override: number | undefined
+    let drain = 0
+    for (const window of resourceRateWindows) {
+      if (window.resource !== name || !(window.from <= time && time < window.to)) continue
+      if (window.regeneration !== undefined) override = window.regeneration
+      drain += window.consumption ?? 0
+    }
+    for (const rate of rates) {
+      if (rate.resource !== name) continue
+      if (rate.regeneration !== undefined) override = rate.regeneration
+      drain += rate.consumption ?? 0
+    }
+    return { override, drain }
+  }
   const regenerateResources = (time: number) => {
     const from = lastResourceRegenerationTime
     if (from !== Infinity && time > from) {
@@ -2476,44 +2557,36 @@ export function buildRotationTimeline(
         const spanStart = stops[index]
         const elapsed = stops[index + 1] - spanStart
         if (elapsed <= 0) continue
-        resources = [...names].reduce(
-          (next, name) => {
-            if (infiniteResources.has(name)) return next
-            const active = resourceRateWindows.filter(
-              window => window.resource === name && window.from <= spanStart && spanStart < window.to,
-            )
-            active.push(
-              ...activeEffectResourceRates(spanStart)
-                .filter(rate => rate.resource === name)
-                .map(rate => Object.assign({}, rate, { from: spanStart, to: stops[index + 1] })),
-            )
-            const override = active.findLast(window => window.regeneration !== undefined)?.regeneration
-            const drain = active.reduce((total, window) => total + (window.consumption ?? 0), 0)
-            const regenerationActive =
-              name === "Endurance" ||
-              (battleStartTime >= 0 && spanStart >= battleStartTime) ||
-              resourceRegenerationOutOfCombat[name] !== undefined
-            const rate = regenerationActive ? (override ?? naturalResourceRate(name, spanStart)) : 0
-            const suppressed = (regenSuppressedUntil.get(name) ?? Number.NEGATIVE_INFINITY) > spanStart
-            if (rate <= 0 && drain <= 0) return next
-            const before = next[name] ?? 0
-            const after = clampResource(
-              name,
-              regenerateResource(
-                before,
-                elapsed,
-                suppressed ? 0 : rate,
-                drain,
-                resourceMaximums[name],
-                resourceRegenerationBonuses.get(name),
-              ),
-            )
-            if (after > before) recordResourceChange(name, before, after, "regenerate")
-            if (after < before) recordResourceChange(name, before, after, "consume")
-            return Object.assign(next, { [name]: after })
-          },
-          Object.assign({}, resources),
-        )
+        // Requirements see the same pre-span resources for every resource in this interval.
+        const spanRates = spanStart === from ? effectRates : activeEffectResourceRates(spanStart)
+        const next = { ...resources }
+        for (const name of names) {
+          if (infiniteResources.has(name)) continue
+          const { override, drain } = resourceRatesAt(name, spanStart, spanRates)
+          const regenerationActive =
+            name === "Endurance" ||
+            (battleStartTime >= 0 && spanStart >= battleStartTime) ||
+            resourceRegenerationOutOfCombat[name] !== undefined
+          const rate = regenerationActive ? (override ?? naturalResourceRate(name, spanStart)) : 0
+          const suppressed = (regenSuppressedUntil.get(name) ?? Number.NEGATIVE_INFINITY) > spanStart
+          if (rate <= 0 && drain <= 0) continue
+          const before = next[name] ?? 0
+          const after = clampResource(
+            name,
+            regenerateResource(
+              before,
+              elapsed,
+              suppressed ? 0 : rate,
+              drain,
+              resourceMaximums[name],
+              resourceRegenerationBonuses.get(name),
+            ),
+          )
+          if (after > before) recordResourceChange(name, before, after, "regenerate")
+          if (after < before) recordResourceChange(name, before, after, "consume")
+          next[name] = after
+        }
+        resources = next
       }
     }
     lastResourceRegenerationTime = Math.max(lastResourceRegenerationTime, time)
@@ -2665,7 +2738,7 @@ export function buildRotationTimeline(
     let bonus = 0
     for (const rule of buffDurationRules) {
       if (
-        requirementsPass(
+        evaluateRequirement(
           rule.requirement,
           buffs,
           debuffs,
@@ -2843,7 +2916,7 @@ export function buildRotationTimeline(
     for (const modifier of modifiersByTarget.get(name)!) {
       if (
         requirementIsUnconditional(modifier.requirement) ||
-        requirementsPass(
+        evaluateRequirement(
           modifier.requirement,
           currentBuffs,
           currentDebuffs,
@@ -2923,7 +2996,7 @@ export function buildRotationTimeline(
         expectedEffects.push(distribution)
         if (fallback) expectedFallbackDebuffs.push(name)
       }
-      if (definition.showCoverage)
+      if (keepHistory && definition.showCoverage)
         expectedDebuffStacks[name] = [...tracker.stackProbabilities(time)].reduce(
           (total, [stack, probability]) =>
             total + probability * (stack + Math.max(0, 1 - stack) * (fallback?.stack ?? 0)),
@@ -3390,7 +3463,7 @@ export function buildRotationTimeline(
       if (requirementObject?.resolveAt === "skillStart" && Array.isArray(requirementObject.operand))
         startResolvedActionRequirements.set(
           actionResolutionKey(row, actionIndex),
-          requirementsPass(
+          evaluateRequirement(
             requirementObject.operand,
             buffs,
             debuffs,
@@ -3471,7 +3544,7 @@ export function buildRotationTimeline(
     const activeDebuffs = prune(debuffs, time)
     const state = { ...requirementState(), currentTime: time }
     return (requirement: unknown) =>
-      requirementsPass(requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, state)
+      evaluateRequirement(requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, state)
   }
   const grantComboEvent = (id: string, time: number, phase: "hit" | "miss" | "end", missed = phase === "miss") => {
     combos?.grant(
@@ -3588,7 +3661,7 @@ export function buildRotationTimeline(
     return Array.isArray(skill?.modifier)
       ? (skill.modifier as EditableObject[])
           .filter(item =>
-            requirementsPass(
+            evaluateRequirement(
               item.requirement,
               activeBuffs,
               activeDebuffs,
@@ -3686,7 +3759,7 @@ export function buildRotationTimeline(
                 name,
                 (resources[name] ?? 0) + rate * Math.max(0, candidate - lastResourceRegenerationTime),
               )
-          return requirementsPass(
+          return evaluateRequirement(
             segment.reference?.requirement,
             prune(buffs, candidate),
             prune(debuffs, candidate),
@@ -3728,7 +3801,7 @@ export function buildRotationTimeline(
         continue
       if (infiniteResources.has(action.value)) continue
       if (
-        !requirementsPass(
+        !evaluateRequirement(
           action.requirement,
           buffs,
           debuffs,
@@ -3894,21 +3967,11 @@ export function buildRotationTimeline(
         boundary = from
         break
       }
-      const active = [
-        ...resourceRateWindows.filter(
-          window => window.resource === rate.resource && window.from <= from && from < window.to,
-        ),
-        ...rates.filter(candidate => candidate.resource === rate.resource),
-      ]
+      const { override, drain: consumption } = resourceRatesAt(rate.resource, from, rates)
       const regenerationActive = rate.resource === "Endurance" || (battleStartTime >= 0 && from >= battleStartTime)
       const suppressed = (regenSuppressedUntil.get(rate.resource) ?? -Infinity) > from
       const regeneration =
-        regenerationActive && !suppressed
-          ? (active.findLast(candidate => candidate.regeneration !== undefined)?.regeneration ??
-            resourceRegeneration[rate.resource] ??
-            0)
-          : 0
-      const consumption = active.reduce((total, candidate) => total + (candidate.consumption ?? 0), 0)
+        regenerationActive && !suppressed ? (override ?? resourceRegeneration[rate.resource] ?? 0) : 0
       // Use the same integrator as regeneration, including a low-resource bonus.
       const bonus = resourceRegenerationBonuses.get(rate.resource)
       const maximum = resourceMaximums[rate.resource]
@@ -4211,6 +4274,7 @@ export function buildRotationTimeline(
       ["self", buffs],
       ["target", debuffs],
     ] as const) {
+      if (nextEffectExpiry(effects) > event.time) continue
       for (const effect of effects.values()) {
         if (effect.expiresAt === undefined || effect.expiresAt > event.time) continue
         const schedule = expirationScheduleIds.get(
@@ -4265,7 +4329,7 @@ export function buildRotationTimeline(
           typeof sourceEffect !== "string" ||
           buffs.get(sourceEffect)?.sourceRowId === (event.row.sourceRowId ?? event.row.id)
         const queueRequirement = action.queueRequirement ?? action.requirement
-        const queuePasses = requirementsPass(
+        const queuePasses = evaluateRequirement(
           queueRequirement,
           buffs,
           debuffs,
@@ -4346,7 +4410,7 @@ export function buildRotationTimeline(
       if (!event.selectedSubAction && primaryPasses === undefined) {
         primaryPasses =
           !reference?.requirement ||
-          requirementsPass(
+          evaluateRequirement(
             reference.requirement,
             buffs,
             debuffs,
@@ -4691,7 +4755,17 @@ export function buildRotationTimeline(
       }
     }
     if (event.row.kind === "dot" && action.type === "damage" && action.damageScale === undefined) action.damageScale = 1
-    if (event.kind === "action")
+    // DOT cleanup tests whether a row has started. Apply actions can snapshot
+    // accumulators or open recording windows, even when no damage is dealt.
+    const captureAction =
+      event.kind === "action" &&
+      (keepHistory ||
+        event.row.kind === "dot" ||
+        action.type === "damage" ||
+        action.type === "heal" ||
+        action.type === "replay" ||
+        action.type === "apply")
+    if (captureAction)
       event.row.actionStates[event.actionIndex ?? -1] = {
         buffs,
         debuffs,
@@ -4702,8 +4776,8 @@ export function buildRotationTimeline(
         targetQiRatio,
         resources: { ...resources },
         enduranceLost: enduranceLost(),
-        currentMartialArt: requirementState().currentMartialArt,
-        currentWeapon: requirementState().currentWeapon,
+        currentMartialArt: responseContext ? responseContext.currentMartialArt : currentMartialArt,
+        currentWeapon: responseContext ? responseContext.currentWeapon : currentWeapon,
         unconditionalDamageEffects,
         ...expectedDebuffSnapshot(
           event.time,
@@ -4714,7 +4788,7 @@ export function buildRotationTimeline(
     const resolutionKey = actionResolutionKey(event.row, event.actionIndex ?? -1)
     const requirementPasses = startResolvedActionRequirements.has(resolutionKey)
       ? startResolvedActionRequirements.get(resolutionKey) === true
-      : requirementsPass(
+      : evaluateRequirement(
           action.requirement,
           buffs,
           debuffs,
@@ -4748,7 +4822,10 @@ export function buildRotationTimeline(
     if (typeof action.cooldown === "number" && (cooldowns[actionCooldownKey] ?? 0) > event.time) continue
     if (action.type === "apply" && typeof action.value === "string" && (cooldowns[action.value] ?? 0) > event.time)
       continue
-    if (event.kind === "action") event.row.actionStates[event.actionIndex ?? -1].combatOrder = nextCombatActionOrder++
+    if (event.kind === "action") {
+      if (captureAction) event.row.actionStates[event.actionIndex ?? -1].combatOrder = nextCombatActionOrder
+      nextCombatActionOrder++
+    }
     outcomeMachine?.advance(event.time)
     const machineEffectCache = new Map<string, EditableObject[]>()
     const machineEffects = (name: string, stack: number) => {
@@ -4758,7 +4835,7 @@ export function buildRotationTimeline(
       const definition = getModifiedEffectDefinition(name, buffs, debuffs, skillTags)
       const effects = effectsForTrackedEffect(stack, definition)
         .filter(item =>
-          requirementsPass(
+          evaluateRequirement(
             (item as EditableObject).requirement,
             buffs,
             debuffs,
@@ -4786,7 +4863,7 @@ export function buildRotationTimeline(
     }
     const beforeDamage = action.type === "damage" && battleStarted && effectTriggersByEvent.has("beforeDamage")
     let resolvedAction =
-      event.kind === "action" && !beforeDamage ? resolveAction?.(event.row, event.actionIndex ?? -1) : undefined
+      captureAction && !beforeDamage ? resolveAction?.(event.row, event.actionIndex ?? -1) : undefined
     if (action.type === "clearCD" && typeof action.value === "string") {
       if (action.seconds === undefined) cooldowns[action.value] = event.time
       clearSkillCooldown(
@@ -4846,7 +4923,7 @@ export function buildRotationTimeline(
         if (action.target === "target") setDebuffs(next)
         else setBuffs(next)
         if (!next.has(value) || (next.get(value)?.isGlobalFallback && !removedEffect?.isGlobalFallback)) {
-          const source = rows.find(row => row.id === removedEffect?.sourceRowId && row.kind === "rotation")
+          const source = removedEffect?.sourceRowId ? rotationRows.get(removedEffect.sourceRowId) : undefined
           const hold = editableCastTimeOptions(source?.skill)
           if (source && action.target !== "target" && hold?.effect === value && hold.endOnEffectRemoval) {
             source.effectiveCastTime = Math.min(
@@ -5077,7 +5154,7 @@ export function buildRotationTimeline(
         const accumulatorDefinition = definition?.accumulator
         if (!accumulatorDefinition || accumulatorDefinition.event !== eventName) continue
         if (
-          !requirementsPass(
+          !evaluateRequirement(
             accumulatorDefinition.requirement,
             buffs,
             debuffs,
@@ -5318,7 +5395,7 @@ export function buildRotationTimeline(
               expectedDebuffs.set(triggerAction.value, expected)
             }
             expected.definition = definition
-            if (definition.showCoverage && battleStartTime >= 0)
+            if (keepHistory && definition.showCoverage && battleStartTime >= 0)
               expected.maxStackSeconds += expectedMaxStackDuration(
                 expected,
                 Math.max(battleStartTime, expected.coverageTime),
@@ -5409,7 +5486,7 @@ export function buildRotationTimeline(
           : undefined
       const additionalStack =
         additional &&
-        requirementsPass(
+        evaluateRequirement(
           additional.requirement,
           buffs,
           debuffs,
@@ -5534,7 +5611,7 @@ export function buildRotationTimeline(
           if (
             triggerCount >= maxTriggers ||
             (effectTriggerCooldowns.get(triggerIndex) ?? 0) > event.time ||
-            !requirementsPass(
+            !evaluateRequirement(
               trigger.requirement,
               buffs,
               debuffs,
@@ -5567,7 +5644,7 @@ export function buildRotationTimeline(
         ({ rule, actions: triggerActions, actionCount, outcomes }) => {
           const requirement = rule.requirement ?? rule.trigger?.requirement
           if (
-            !requirementsPass(
+            !evaluateRequirement(
               requirement,
               buffs,
               debuffs,
@@ -5756,7 +5833,7 @@ export function buildRotationTimeline(
         const effect = (effectRule.effect ?? effectRule) as EditableObject
         if (effect.directDamageReduction === undefined) continue
         if (
-          !requirementsPass(
+          !evaluateRequirement(
             effectRule.requirement,
             buffs,
             debuffs,
@@ -5847,7 +5924,7 @@ export function buildRotationTimeline(
           const listener = rule.listen!
           if (
             (listenerCooldowns.get(rule) ?? -Infinity) > event.time ||
-            !requirementsPass(
+            !evaluateRequirement(
               listener.requirement ?? rule.requirement,
               buffs,
               debuffs,
@@ -5886,7 +5963,7 @@ export function buildRotationTimeline(
       for (const recording of recordings.values()) {
         if (compareTimelineTime(event.time, recording.expiresAt) >= 0) continue
         const matches = (requirement: unknown) =>
-          requirementsPass(
+          evaluateRequirement(
             requirement,
             buffs,
             debuffs,
@@ -5919,7 +5996,7 @@ export function buildRotationTimeline(
           event.time,
           event.row.sourceRowId ?? event.row.id,
           requirement =>
-            requirementsPass(
+            evaluateRequirement(
               requirement,
               buffs,
               debuffs,
@@ -6228,18 +6305,20 @@ export function buildRotationTimeline(
     )
   regenerateResources(timelineEndTime)
   if (pendingCharge) resolvedRows.delete(pendingCharge.event.row)
-  for (const row of rows)
-    row.actions = row.actions.map((action, index) =>
-      row.actionStates[index] ? action : Object.assign({}, action, { type: "inactive" }),
-    )
-  // Describe elapsed waits without adding events or changing saved rotation steps.
-  for (const { row: delay, until, reason } of automaticDelayRows) {
-    const duration = Math.max(0, Math.min(until, timelineEndTime) - delay.startTime)
-    if (compareTimelineTime(duration, 0) <= 0) continue
-    delay.step = { type: "event", event: "Delay", duration, automatic: reason }
-    delay.effectiveCastTime = duration
-    rows.push(delay)
-    resolvedRows.add(delay)
+  if (keepHistory) {
+    for (const row of rows)
+      row.actions = row.actions.map((action, index) =>
+        row.actionStates[index] ? action : Object.assign({}, action, { type: "inactive" }),
+      )
+    // Describe elapsed waits without adding events or changing saved rotation steps.
+    for (const { row: delay, until, reason } of automaticDelayRows) {
+      const duration = Math.max(0, Math.min(until, timelineEndTime) - delay.startTime)
+      if (compareTimelineTime(duration, 0) <= 0) continue
+      delay.step = { type: "event", event: "Delay", duration, automatic: reason }
+      delay.effectiveCastTime = duration
+      rows.push(delay)
+      resolvedRows.add(delay)
+    }
   }
   const sortedRows = rows
     .filter(row => resolvedRows.has(row))
@@ -6250,7 +6329,7 @@ export function buildRotationTimeline(
         (left.kind === "rotation" ? -1 : right.kind === "rotation" ? 1 : 0),
     )
   const firstRow = sortedRows[0]
-  if (firstRow) {
+  if (keepHistory && firstRow) {
     const groupRows: TimelineRow[] = [...damageGroups.values()].map((group, index) =>
       Object.assign({}, firstRow, {
         id: `innerway-${group.id}`,
@@ -6276,24 +6355,24 @@ export function buildRotationTimeline(
   if (sortedRows[0]) {
     sortedRows[0].battleStartTime = battleStartTime
     sortedRows[0].timelineEndTime = timelineEndTime
-    advanceDebuffCoverage(timelineEndTime)
-    sortedRows[0].debuffMaxStackSeconds = {
-      ...debuffMaxStackSeconds,
-      ...Object.fromEntries(
-        Array.from(expectedDebuffs)
-          .filter(([, state]) => state.definition.showCoverage)
-          .map(([name, state]) => [
-            name,
-            state.maxStackSeconds +
-              expectedMaxStackDuration(state, Math.max(battleStartTime, state.coverageTime), timelineEndTime),
-          ]),
-      ),
+    if (keepHistory) {
+      advanceDebuffCoverage(timelineEndTime)
+      sortedRows[0].debuffMaxStackSeconds = {
+        ...debuffMaxStackSeconds,
+        ...Object.fromEntries(
+          Array.from(expectedDebuffs)
+            .filter(([, state]) => state.definition.showCoverage)
+            .map(([name, state]) => [
+              name,
+              state.maxStackSeconds +
+                expectedMaxStackDuration(state, Math.max(battleStartTime, state.coverageTime), timelineEndTime),
+            ]),
+        ),
+      }
     }
-    const resourceNames = new Set([
-      ...Object.keys(initialResources),
-      ...Object.keys(resources),
-      ...resourceTotals.keys(),
-    ])
+    const resourceNames = keepHistory
+      ? new Set([...Object.keys(initialResources), ...Object.keys(resources), ...resourceTotals.keys()])
+      : new Set(["Vitality"])
     sortedRows[0].timelineResourceSummary = Object.fromEntries(
       [...resourceNames].map(name => {
         const totals = resourceTotals.get(name) ?? { consumed: 0, regenerated: 0 }

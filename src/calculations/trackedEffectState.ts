@@ -34,6 +34,17 @@ type EffectMetadata = {
   requirementKey: string
 }
 const metadata = new WeakMap<EffectState, EffectMetadata>()
+const expiries = new WeakMap<EffectState, number>()
+
+/** Many intermediate snapshots expire or change before a hit ever needs their stack and requirement data. */
+export function nextEffectExpiry(effects: EffectState) {
+  const cached = expiries.get(effects)
+  if (cached !== undefined) return cached
+  let expiry = Infinity
+  for (const effect of effects.values()) expiry = Math.min(expiry, effect.expiresAt ?? Infinity)
+  expiries.set(effects, expiry)
+  return expiry
+}
 
 /** Carry derived state across lifecycle changes without retaining old snapshots.
  * Contribution identity and iteration order must match to preserve exact sums.
@@ -55,6 +66,7 @@ export function reuseTrackedEffectState(previous: EffectState, next: EffectState
     sameContributions &&= sameRecipient && old.unconditionalDamageEffects === effect.unconditionalDamageEffects
     nextExpiry = Math.min(nextExpiry, effect.expiresAt ?? Infinity)
   }
+  expiries.set(next, nextExpiry)
   const cached = sameRequirements ? metadata.get(previous) : undefined
   if (cached) {
     metadata.set(next, {
@@ -74,14 +86,19 @@ export function reuseTrackedEffectState(previous: EffectState, next: EffectState
 export function trackedEffectMetadata(effects: EffectState): EffectMetadata {
   const cached = metadata.get(effects)
   if (cached) return cached
-  const values = Array.from(effects.values())
+  const names: string[] = []
+  const stacks: Record<string, number> = {}
+  let hasTeammates = false
+  for (const effect of effects.values()) {
+    names.push(effect.name)
+    if ((effect.playerRecipientIndex ?? 0) === 0) stacks[effect.name] = effect.stack ?? 1
+    else hasTeammates = true
+  }
   const result = {
-    self: filterTrackedEffects(effects, effect => (effect.playerRecipientIndex ?? 0) === 0),
-    names: values.map(effect => effect.name),
-    stacks: Object.fromEntries(
-      values.filter(effect => (effect.playerRecipientIndex ?? 0) === 0).map(effect => [effect.name, effect.stack ?? 1]),
-    ),
-    nextExpiry: values.reduce((expiry, effect) => Math.min(expiry, effect.expiresAt ?? Infinity), Infinity),
+    self: hasTeammates ? filterTrackedEffects(effects, effect => (effect.playerRecipientIndex ?? 0) === 0) : effects,
+    names,
+    stacks,
+    nextExpiry: nextEffectExpiry(effects),
     // Canonical identity ignores insertion order and lifecycle metadata.
     requirementKey: JSON.stringify(
       Array.from(effects, ([key, effect]) => [key, effect.stack, effect.maxStack]).sort((a, b) =>

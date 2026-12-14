@@ -145,7 +145,13 @@ export type DamageBreakdown = {
 type AttackRollMode = "min" | "average" | "max" | "simulate"
 type AttributeDamageType = "bellstrike" | "stonesplit" | "silkbind" | "bamboocut"
 
-const attributeDamageTypes: AttributeDamageType[] = ["bellstrike", "stonesplit", "silkbind", "bamboocut"]
+const attributeDamageTypes = (["bellstrike", "stonesplit", "silkbind", "bamboocut"] as const).map(attribute => ({
+  attribute,
+  attack: `${attribute}AttackBonus`,
+  penetration: `${attribute}Penetration` as const,
+  resistance: `${attribute}Resistance` as const,
+  damageBonus: `${attribute}DmgBonus` as const,
+}))
 
 export type DamageContext = {
   stats: CharacterStats
@@ -411,6 +417,7 @@ function calculateDamageBreakdownInternal(
   random?: () => number,
   prepare?: (formula: PreparedDamageFormula) => void,
   captureAdditiveResponse = false,
+  prepareSample?: (sample: () => DamageBreakdown) => void,
 ): DamageBreakdown {
   const { stats: baseStats, attunement, skillTags, weapons, enemy, derivedStats: baseDerivedStats, effects } = context
   const stats = baseStats
@@ -467,26 +474,17 @@ function calculateDamageBreakdownInternal(
   if (import.meta.env.DEV) finishCalculationPhase("damageEffectAccumulatorInitialization", accumulatorStartedAt)
   const remainingScanStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   // Party-shared reductions use the strongest active value in their group, per field.
-  const reductionGroups = new Map<string, Record<string, unknown>>()
-  const groupedEffects = effects.map(effect => {
-    if (typeof effect.reductionGroup !== "string") return effect
-    let group = reductionGroups.get(effect.reductionGroup)
-    if (!group) reductionGroups.set(effect.reductionGroup, (group = {}))
-    for (const field of ["defenseBonus", "physicalResistance"])
-      group[field] = Math.min(Number(group[field] ?? 0), effectValue(effect[field]))
-    const { defenseBonus: _defense, physicalResistance: _resistance, ...remaining } = effect
-    return remaining
-  })
-  for (const effect of [...groupedEffects, ...reductionGroups.values()]) {
-    if (!hasDamageFields(effect)) continue
+  let reductionGroups: Map<string, { defenseBonus: number; physicalResistance: number }> | undefined
+  for (const effect of effects) {
+    if (!hasDamageFields(effect) && typeof effect.reductionGroup !== "string") continue
     resolvedEffects.flatMaxPhysicalAttack += effectValue(effect.flatMaxPhysicalAttack)
     resolvedEffects.flatAttackBonus += effectValue(effect.flatAttackBonus)
     resolvedEffects.coefficientBonusWithoutFlatAttack += effectValue(effect.coefficientBonusWithoutFlatAttack)
     resolvedEffects.attackBonus.physical += effectValue(effect.physicalAttackBonus)
-    for (const attribute of attributeDamageTypes) {
-      resolvedEffects.attackBonus[attribute] += effectValue(effect[`${attribute}AttackBonus`])
-      resolvedEffects.attributePenetration[attribute] += effectValue(effect[`${attribute}Penetration`])
-      resolvedEffects.attributeResistance[attribute] += effectValue(effect[`${attribute}Resistance`])
+    for (const { attribute, attack, penetration, resistance } of attributeDamageTypes) {
+      resolvedEffects.attackBonus[attribute] += effectValue(effect[attack])
+      resolvedEffects.attributePenetration[attribute] += effectValue(effect[penetration])
+      resolvedEffects.attributeResistance[attribute] += effectValue(effect[resistance])
     }
     resolvedEffects.innerWayDmgBonus += effectValue(effect.dmgBonus)
     if (
@@ -501,12 +499,30 @@ function calculateDamageBreakdownInternal(
     if (context.isDot) resolvedEffects.dotDamageBonus += effectValue(effect.dotDamage)
     if (context.skillTags.includes("HighBleed")) resolvedEffects.dotDamageBonus += effectValue(effect.highBleedDamage)
     resolvedEffects.physicalPenetration += effectValue(effect.physicalPenetration)
-    resolvedEffects.defenseBonus += effectValue(effect.defenseBonus)
-    resolvedEffects.physicalResistance += effectValue(effect.physicalResistance)
+    if (typeof effect.reductionGroup === "string") {
+      reductionGroups ??= new Map()
+      let group = reductionGroups.get(effect.reductionGroup)
+      if (!group) {
+        group = { defenseBonus: 0, physicalResistance: 0 }
+        reductionGroups.set(effect.reductionGroup, group)
+      }
+      group.defenseBonus = Math.min(group.defenseBonus, effectValue(effect.defenseBonus))
+      group.physicalResistance = Math.min(group.physicalResistance, effectValue(effect.physicalResistance))
+    } else {
+      resolvedEffects.defenseBonus += effectValue(effect.defenseBonus)
+      resolvedEffects.physicalResistance += effectValue(effect.physicalResistance)
+    }
     resolvedEffects.critDmgBonus += effectValue(effect.critDmgBonus)
     resolvedEffects.affinityDmgBonus += effectValue(effect.affinityDmgBonus)
     resolvedEffects.abrasionDamageBonus += effectValue(effect.abrasionDamageBonus)
     resolvedEffects.attributeDmgBonus += effectValue(effect.attributeDMGBonus)
+  }
+  // Keep grouped contributions after all ordinary effects, in first-seen order.
+  if (reductionGroups) {
+    for (const group of reductionGroups.values()) {
+      resolvedEffects.defenseBonus += group.defenseBonus
+      resolvedEffects.physicalResistance += group.physicalResistance
+    }
   }
   if (import.meta.env.DEV) finishCalculationPhase("damageEffectRemainingScan", remainingScanStartedAt)
   if (import.meta.env.DEV) finishCalculationPhase("damageEffectFieldAggregation", effectFieldAggregationStartedAt)
@@ -518,43 +534,7 @@ function calculateDamageBreakdownInternal(
   }
   physicalBonus *= 1 + resolvedEffects.flatAttackBonus
   attributeBonus *= 1 + resolvedEffects.flatAttackBonus
-  const channelSnapshotStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   const physicalAttackMultiplier = 1 + resolvedEffects.attackBonus.physical
-  const attributeRanges = [
-    [
-      derivedStats.effectiveMinBellstrike * (1 + resolvedEffects.attackBonus.bellstrike),
-      derivedStats.effectiveMaxBellstrike * (1 + resolvedEffects.attackBonus.bellstrike),
-      stats.bellstrikePenetration + resolvedEffects.attributePenetration.bellstrike,
-      stats.bellstrikeDmgBonus,
-      "bellstrike",
-      enemy.bellstrikeResistance + resolvedEffects.attributeResistance.bellstrike,
-    ],
-    [
-      derivedStats.effectiveMinStonesplit * (1 + resolvedEffects.attackBonus.stonesplit),
-      derivedStats.effectiveMaxStonesplit * (1 + resolvedEffects.attackBonus.stonesplit),
-      stats.stonesplitPenetration + resolvedEffects.attributePenetration.stonesplit,
-      stats.stonesplitDmgBonus,
-      "stonesplit",
-      enemy.stonesplitResistance + resolvedEffects.attributeResistance.stonesplit,
-    ],
-    [
-      derivedStats.effectiveMinSilkbind * (1 + resolvedEffects.attackBonus.silkbind),
-      derivedStats.effectiveMaxSilkbind * (1 + resolvedEffects.attackBonus.silkbind),
-      stats.silkbindPenetration + resolvedEffects.attributePenetration.silkbind,
-      stats.silkbindDmgBonus,
-      "silkbind",
-      enemy.silkbindResistance + resolvedEffects.attributeResistance.silkbind,
-    ],
-    [
-      derivedStats.effectiveMinBamboocut * (1 + resolvedEffects.attackBonus.bamboocut),
-      derivedStats.effectiveMaxBamboocut * (1 + resolvedEffects.attackBonus.bamboocut),
-      stats.bamboocutPenetration + resolvedEffects.attributePenetration.bamboocut,
-      stats.bamboocutDmgBonus,
-      "bamboocut",
-      enemy.bamboocutResistance + resolvedEffects.attributeResistance.bamboocut,
-    ],
-  ] as Array<[number, number, number, number, AttributeDamageType, number]>
-  if (import.meta.env.DEV) finishCalculationPhase("damageChannelSnapshot", channelSnapshotStartedAt)
   const attunementAggregationStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
   let attunementBonus = 0
   let attunementPhysicalPenetration = 0
@@ -603,17 +583,24 @@ function calculateDamageBreakdownInternal(
         return (minimum + maximum) / 2
     }
   }
-  const preparedAttributeRanges = attributeRanges.map(([, , penetration, damageBonus, attribute, resistance]) => ({
-    attribute,
-    attackMultiplier: 1 + resolvedEffects.attackBonus[attribute],
-    penetration: penetrationMultiplier(
-      penetration + (attribute === path ? attunementFormlessPenetration : 0),
-      resistance,
-    ),
-    damageMultiplier: 1 + damageBonus,
-    pathMultiplier: attribute === path ? 1.5 : 1,
-    flatBonus: attribute === path ? attributeBonus : 0,
-  }))
+  const channelSnapshotStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+  const preparedAttributeRanges = attributeDamageTypes.map(({ attribute, penetration, damageBonus, resistance }) => {
+    const attackPenetration =
+      stats[penetration] +
+      resolvedEffects.attributePenetration[attribute] +
+      (attribute === path ? attunementFormlessPenetration : 0)
+    const targetResistance = enemy[resistance] + resolvedEffects.attributeResistance[attribute]
+    return {
+      attribute,
+      attackMultiplier: 1 + resolvedEffects.attackBonus[attribute],
+      difference: attackPenetration - targetResistance,
+      penetration: penetrationMultiplier(attackPenetration, targetResistance),
+      damageMultiplier: 1 + stats[damageBonus],
+      pathMultiplier: attribute === path ? 1.5 : 1,
+      flatBonus: attribute === path ? attributeBonus : 0,
+    }
+  })
+  if (import.meta.env.DEV) finishCalculationPhase("damageChannelSnapshot", channelSnapshotStartedAt)
   const adjustedEnemyDefense = enemy.defense * (1 + resolvedEffects.defenseBonus)
   const physicalPenetrationMultiplier = penetrationMultiplier(
     stats.physicalPenetration + attunementPhysicalPenetration + resolvedEffects.physicalPenetration,
@@ -627,7 +614,8 @@ function calculateDamageBreakdownInternal(
         const [minimum, maximum] = attackFields[attribute]
         const attack = attackValue(snapshot[minimum] * attackMultiplier, snapshot[maximum] * attackMultiplier, mode)
         const damage = (attributeCoefficient * attack + flatBonus) * penetration * damageMultiplier * pathMultiplier
-        return Object.assign(total, { [attribute]: total[attribute as keyof typeof total] + damage })
+        total[attribute] += damage
+        return total
       },
       { bellstrike: 0, stonesplit: 0, silkbind: 0, bamboocut: 0 },
     )
@@ -755,67 +743,71 @@ function calculateDamageBreakdownInternal(
   const rates = initialRates
   if (import.meta.env.DEV) finishCalculationPhase("damageRateResolution", rateResolutionStartedAt)
   if (random) {
-    const outcomeSelectionStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-    const outcomeRoll = randomUnit()
-    // `averageAttack` replaces the sampled roll inside the attack range with its average.
-    const sampledAttack: AttackRollMode = action.averageAttack === true ? "average" : "simulate"
-    let outcome: DamageOutcome
-    switch (true) {
-      case outcomeRoll < rates.abrasionRate:
-        outcome = "abrasion"
-        break
-      case outcomeRoll < rates.abrasionRate + rates.normalRate:
-        outcome = "normal"
-        break
-      case outcomeRoll < rates.abrasionRate + rates.normalRate + rates.critRate:
-        outcome = "critical"
-        break
-      default:
-        outcome = "affinity"
+    const sample = () => {
+      const outcomeSelectionStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+      const outcomeRoll = randomUnit()
+      // `averageAttack` replaces the sampled roll inside the attack range with its average.
+      const sampledAttack: AttackRollMode = action.averageAttack === true ? "average" : "simulate"
+      let outcome: DamageOutcome
+      switch (true) {
+        case outcomeRoll < rates.abrasionRate:
+          outcome = "abrasion"
+          break
+        case outcomeRoll < rates.abrasionRate + rates.normalRate:
+          outcome = "normal"
+          break
+        case outcomeRoll < rates.abrasionRate + rates.normalRate + rates.critRate:
+          outcome = "critical"
+          break
+        default:
+          outcome = "affinity"
+      }
+      if (import.meta.env.DEV) finishCalculationPhase("damageOutcomeAggregation", outcomeSelectionStartedAt)
+      let selectedDamage: ReturnType<typeof calculateVariant>
+      switch (outcome) {
+        case "abrasion":
+          selectedDamage = calculateVariant("min", abrasionDamageBonus)
+          break
+        case "affinity":
+          selectedDamage = calculateVariant("max", affinityBonus)
+          break
+        case "critical":
+          selectedDamage = calculateVariant(sampledAttack, criticalBonusFor(derivedStats))
+          break
+        case "normal":
+          selectedDamage = calculateVariant(sampledAttack, 0)
+          break
+      }
+      const outcomeAssemblyStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
+      const rawTotal =
+        selectedDamage.physical +
+        selectedDamage.bellstrike +
+        selectedDamage.stonesplit +
+        selectedDamage.silkbind +
+        selectedDamage.bamboocut
+      const total = rateRoute ? rawTotal : Math.ceil(Math.max(rawTotal, 0))
+      // The client settles the combined hit. Allocate the result proportionally for the breakdown.
+      const settlement = rawTotal === 0 ? 0 : total / rawTotal
+      const result = {
+        physical: selectedDamage.physical * settlement,
+        bellstrike: selectedDamage.bellstrike * settlement,
+        stonesplit: selectedDamage.stonesplit * settlement,
+        silkbind: selectedDamage.silkbind * settlement,
+        bamboocut: selectedDamage.bamboocut * settlement,
+        total,
+        outcome,
+        outcomeRates: {
+          abrasion: outcome === "abrasion" ? 1 : 0,
+          normal: outcome === "normal" ? 1 : 0,
+          critical: outcome === "critical" ? 1 : 0,
+          affinity: outcome === "affinity" ? 1 : 0,
+        },
+      }
+      if (import.meta.env.DEV) finishCalculationPhase("damageOutcomeAggregation", outcomeAssemblyStartedAt)
+      return result
     }
-    if (import.meta.env.DEV) finishCalculationPhase("damageOutcomeAggregation", outcomeSelectionStartedAt)
-    let selectedDamage: ReturnType<typeof calculateVariant>
-    switch (outcome) {
-      case "abrasion":
-        selectedDamage = calculateVariant("min", abrasionDamageBonus)
-        break
-      case "affinity":
-        selectedDamage = calculateVariant("max", affinityBonus)
-        break
-      case "critical":
-        selectedDamage = calculateVariant(sampledAttack, criticalBonusFor(derivedStats))
-        break
-      case "normal":
-        selectedDamage = calculateVariant(sampledAttack, 0)
-        break
-    }
-    const outcomeAssemblyStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
-    const rawTotal =
-      selectedDamage.physical +
-      selectedDamage.bellstrike +
-      selectedDamage.stonesplit +
-      selectedDamage.silkbind +
-      selectedDamage.bamboocut
-    const total = rateRoute ? rawTotal : Math.ceil(Math.max(rawTotal, 0))
-    // The client settles the combined hit. Allocate the result proportionally for the breakdown.
-    const settlement = rawTotal === 0 ? 0 : total / rawTotal
-    const result = {
-      physical: selectedDamage.physical * settlement,
-      bellstrike: selectedDamage.bellstrike * settlement,
-      stonesplit: selectedDamage.stonesplit * settlement,
-      silkbind: selectedDamage.silkbind * settlement,
-      bamboocut: selectedDamage.bamboocut * settlement,
-      total,
-      outcome,
-      outcomeRates: {
-        abrasion: outcome === "abrasion" ? 1 : 0,
-        normal: outcome === "normal" ? 1 : 0,
-        critical: outcome === "critical" ? 1 : 0,
-        affinity: outcome === "affinity" ? 1 : 0,
-      },
-    }
-    if (import.meta.env.DEV) finishCalculationPhase("damageOutcomeAggregation", outcomeAssemblyStartedAt)
-    return result
+    prepareSample?.(sample)
+    return sample()
   }
   let outcomeInputs: number[] | undefined
   let outcomeCritBonus: number | undefined
@@ -920,11 +912,7 @@ function calculateDamageBreakdownInternal(
         (enemy.physicalResistance + resolvedEffects.physicalResistance)
       const physicalPenetration = penetrationResponse(physicalDifference)
       const primaryRange = preparedAttributeRanges.find(range => range.attribute === path)
-      const primaryDifference = primaryRange
-        ? attributeRanges.find(range => range[4] === path)![2] +
-          attunementFormlessPenetration -
-          attributeRanges.find(range => range[4] === path)![5]
-        : 0
+      const primaryDifference = primaryRange?.difference ?? 0
       const formlessPenetration = primaryRange
         ? penetrationResponse(primaryDifference)
         : { coefficient: 0, lower: -Infinity, upper: Infinity }
@@ -998,13 +986,14 @@ function calculateDamageBreakdownInternal(
           coefficients.effectiveMinPhys += slope * physicalMinimumWeight * probability
           coefficients.effectiveMaxPhys += slope * physicalMaximumWeight * probability
         }
-        for (const [, , penetration, damageBonus, attribute, resistance] of attributeRanges) {
+        for (const range of preparedAttributeRanges) {
+          const { attribute } = range
           const factor =
             attributeCoefficient *
-            (1 + resolvedEffects.attackBonus[attribute]) *
-            penetrationMultiplier(penetration + (attribute === path ? attunementFormlessPenetration : 0), resistance) *
-            (1 + damageBonus) *
-            (attribute === path ? 1.5 : 1) *
+            range.attackMultiplier *
+            range.penetration *
+            range.damageMultiplier *
+            range.pathMultiplier *
             attributeMultiplier *
             (globalMultiplier + (attribute === "bellstrike" ? resolvedEffects.globalBellstrikeDmgBonus : 0))
           const [minimum, maximum] = attackFields[attribute]
@@ -1197,6 +1186,24 @@ export function createPreparedDamageCalculator() {
     return formula.evaluate(resolved.derivedStats)
   }
   return (action: DamageAction, context: DamageContext) => calculateDamageBreakdown(action, context, calculate)
+}
+
+/** Each context belongs to one immutable hit on a reusable timeline. Only its
+ * resolved formula is stable. Draw a fresh outcome and attack values on every call. */
+export function createSimulatedDamageCalculator(random: () => number) {
+  const samplers = new WeakMap<DamageContext, { action: DamageAction; sample: () => DamageBreakdown }>()
+  return (action: DamageAction, context: DamageContext) => {
+    const cached = samplers.get(context)
+    if (cached?.action === action) return cached.sample()
+    return calculateDamageBreakdownInternal(
+      action,
+      resolveActionStatContext(context),
+      random,
+      undefined,
+      false,
+      sample => samplers.set(context, { action, sample }),
+    )
+  }
 }
 
 export function calculateSimulatedDamageBreakdown(

@@ -5,9 +5,11 @@ import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import {
   calculateRotationBaseline,
   calculateRotationComparisons,
+  prepareSimulationBaseline,
   type RotationSimulationBundle,
 } from "@/calculations/rotationCalculator"
 import * as timeline from "@/calculations/rotationTimeline"
+import { simulateRotation } from "@/calculations/simulationCalculator"
 import { emptyStats } from "@/data/statDefinitions"
 
 function fixture(): RotationSimulationBundle {
@@ -98,7 +100,79 @@ function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number)
 
 afterEach(() => vi.restoreAllMocks())
 
+it("keeps recording feedback, timing and automatic Qi calibration without editor history", () => {
+  const bundle = fixture()
+  bundle.timeline.rotation.targetType = "SwordTrialDummy"
+  bundle.timeline.rotation.automaticQiDamage = true
+  bundle.timeline.skills.Hit.action = [{ type: "damage", phyCoef: 100000, time: 0 }]
+  const editor = calculateRotationBaseline(bundle, true)
+  const fixed = calculateRotationBaseline(bundle, false, editor.qiTimings)
+  const simulation = prepareSimulationBaseline(bundle)
+  expect(simulation.hasRecording).toBe(true)
+  expect(simulation.qiTimings?.length).toBeGreaterThan(0)
+  expect(simulation.qiTimings).toEqual(editor.qiTimings)
+  expect(simulation.duration).toBe(fixed.duration)
+  expect(simulation.baseline.map(hit => hit.id)).toEqual(fixed.baseline.map(hit => hit.id))
+  expect(simulation.mysticVitalityDamageScale).toBe(fixed.mysticVitalityDamageScale)
+})
+
+it("draws fresh outcomes and attack rolls on every repeated timeline", () => {
+  const bundle = fixture()
+  bundle.timeline.rotation.steps.shift()
+  bundle.stats.maxPhys = 300
+  bundle.stats.crit = 0.5
+  bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
+  let seed = 42
+  const draw = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const batch = simulateRotation(bundle, 20, draw)
+  const finalSeed = seed
+  seed = 42
+  const single = Array.from({ length: 20 }, () => simulateRotation(bundle, 1, draw).runs[0])
+  expect(seed).toBe(finalSeed)
+  expect(new Set(single.map(run => run.totalDamage)).size).toBeGreaterThan(1)
+  expect(batch.runs).toEqual(single.sort((a, b) => b.totalDamage - a.totalDamage))
+})
+
 describe("comparison timeline reuse", () => {
+  it("replays stat changes on profile targets when no rule reads their HP", () => {
+    const bundle = fixture()
+    bundle.timeline.rotation.targetType = "SwordTrialDummy"
+    const baseline = checkAgainstRebuild(bundle, 0)
+    expect(baseline.baseline.find(entry => entry.replay)?.context.targetHPRatio).toBeLessThan(1)
+  })
+
+  it("rebuilds for an HP requirement reached through a second effect", () => {
+    const bundle = fixture()
+    bundle.timeline.rotation.targetType = "SwordTrialDummy"
+    bundle.timeline.effectDefinitions.Collector.action!.push({
+      type: "apply",
+      target: "self",
+      value: "Conditional",
+      time: 0,
+    })
+    bundle.timeline.effectDefinitions.Conditional = {
+      duration: 2,
+      maxStack: 1,
+      effect: [
+        { requirement: [{ target: "targetHPPercentage", comparison: "<", amount: 100 }], effect: { dmgBonus: 0.1 } },
+      ],
+    }
+    bundle.timeline.skills.Hit.action!.push({ type: "damage", phyCoef: 1, time: 0.5 })
+    const baseline = checkAgainstRebuild(bundle, 2)
+    const [first, second] = baseline.baseline.filter(entry => !entry.replay)
+    expect(second.context.targetHPRatio).toBeLessThan(first.context.targetHPRatio!)
+  })
+
+  it("rebuilds when stat changes affect Endurance capacity on a profile target", () => {
+    const bundle = fixture()
+    bundle.timeline.rotation.targetType = "SwordTrialDummy"
+    bundle.statPriority[0].stats!.maxEndurance += 10
+    bundle.timeline.initialResources = { Endurance: 100 }
+    bundle.timeline.resourceMaximums = { Endurance: 100 }
+    const baseline = checkAgainstRebuild(bundle, 1)
+    expect(baseline.timeline[0].resources.Endurance).toBe(100)
+  })
+
   it("recalculates damage-only recordings, including zero-damage variants", () => {
     const baseline = checkAgainstRebuild(fixture(), 0)
     expect(baseline.baseline.some(entry => entry.replay)).toBe(true)

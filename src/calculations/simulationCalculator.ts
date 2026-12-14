@@ -1,6 +1,6 @@
-import type { DamageOutcome } from "./damage"
+import { createSimulatedDamageCalculator, type DamageOutcome } from "./damage"
 import {
-  calculateRotationBaseline,
+  prepareSimulationBaseline,
   calculateRotationDamageSequence,
   calculateSimulatedRotationRun,
   type RotationSimulationBundle,
@@ -72,18 +72,10 @@ export function simulateRotation(
   onProgress?: (completed: number, total: number) => void,
 ): SimulationSummary {
   const count = Math.max(1, Math.floor(runCount))
-  const initial = calculateRotationBaseline(bundle)
-  const baseline = initial.qiTimings ? calculateRotationBaseline(bundle, false, initial.qiTimings) : initial
+  const baseline = prepareSimulationBaseline(bundle)
   const samplesTimeline =
-    baseline.metrics.totalHealing > 0 ||
-    baseline.timeline.some(row =>
-      row.actions.some(
-        action =>
-          action.type === "apply" &&
-          typeof action.value === "string" &&
-          bundle.timeline.effectDefinitions[action.value]?.recording,
-      ),
-    ) ||
+    baseline.hasHealing ||
+    baseline.hasRecording ||
     [...bundle.timeline.innerWayRules, ...bundle.timeline.setupEffects].some(rule => {
       if (!rule.trigger || typeof rule.trigger !== "object") return false
       const trigger = rule.trigger as Record<string, unknown>
@@ -92,6 +84,7 @@ export function simulateRotation(
         action => action && typeof action === "object" && action.chance !== undefined,
       )
     })
+  const sampleDamage = samplesTimeline ? undefined : createSimulatedDamageCalculator(random)
   const runs: SimulationRunResult[] = []
   const progressStep = Math.max(1, Math.floor(count / 100))
 
@@ -103,7 +96,9 @@ export function simulateRotation(
     let criticalHeals = 0
     let healCount = 0
     const simulated = samplesTimeline ? calculateSimulatedRotationRun(bundle, random, baseline.qiTimings) : undefined
-    const resolvedSequence = simulated?.resolvedSequence ?? calculateRotationDamageSequence(baseline.baseline, random)
+    const resolvedSequence =
+      simulated?.resolvedSequence ??
+      calculateRotationDamageSequence(baseline.baseline, random, undefined, false, { sample: sampleDamage })
     resolvedSequence.forEach(({ entry, breakdown }) => {
       // Replay damage resolves no sampled outcome and is credited to normal.
       const outcome = breakdown.outcome ?? "normal"

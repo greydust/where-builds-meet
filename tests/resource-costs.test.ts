@@ -3,6 +3,45 @@ import { describe, expect, it } from "vitest"
 import { buildRotationTimeline, type EditableObject } from "@/calculations/rotationTimeline"
 
 describe("resource costs", () => {
+  it("repeats ordinary stack discounts, selects one stack tier and checks conditional modifiers at spend time", () => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Stacked costs",
+        steps: [
+          { type: "skill", skill: "Charged" },
+          { type: "skill", skill: "Normal" },
+        ],
+      },
+      skills: Object.fromEntries(
+        ["Charged", "Normal"].map(name => [
+          name,
+          { castTime: 1, tags: [name], action: [{ type: "consumeResource", value: "Endurance", amount: 20, time: 0 }] },
+        ]),
+      ),
+      initialResources: { Endurance: 100 },
+      initialBuffs: [{ name: "Discount", stack: 2 }, { name: "Tier", stack: 2 }, { name: "Conditional" }],
+      effectDefinitions: {
+        Discount: { effect: [{ resourceCostBonus: { Endurance: -0.1 } }] },
+        Tier: { stackEffects: [[], [{ resourceCostMultiplier: { Endurance: 0.75 } }]] },
+        Conditional: {},
+      },
+      setupEffects: [
+        {
+          target: "Conditional",
+          requirement: [{ target: "skillTag", value: "Charged" }],
+          modify: { effect: [{ resourceCostBonus: { Endurance: -0.2 } }] },
+        },
+      ],
+      innerWayRules: [],
+      innerWayConditions: [],
+      eventDefinitions: {},
+      dots: {},
+      weapons: [],
+    })
+    expect(rows[0].resourceConsumption?.Endurance).toBeCloseTo(9, 10)
+    expect(rows[1].resourceConsumption?.Endurance).toBeCloseTo(12, 10)
+  })
+
   it("reevaluates static cost requirements for each skill's tags", () => {
     const rows = buildRotationTimeline({
       rotation: {
