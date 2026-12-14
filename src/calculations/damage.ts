@@ -691,7 +691,10 @@ function calculateDamageBreakdownInternal(
     forcedHit === "critical" || (forcedHit === undefined && effects.some(effect => effect.GuaranteedCrit === true))
   const SteadfastGuaranteedCrit =
     effects.some(effect => effect.SteadfastGuaranteedCrit === true) &&
-    (skillTags.includes("BurningHeart") || skillTags.includes("SnowbreakSpring") || skillTags.includes("AnxiSoldier"))
+    (skillTags.includes("BurningHeart") ||
+      skillTags.includes("GraveFrost") ||
+      skillTags.includes("SnowbreakSpring") ||
+      skillTags.includes("AnxiSoldier"))
   const resolveRates = (snapshot: DerivedStats) => {
     if (rateRoute) return restrictedOutcomeRates(rateRoute, snapshot)
     const effectivePrecision = enemy.addedPrecisionResistance

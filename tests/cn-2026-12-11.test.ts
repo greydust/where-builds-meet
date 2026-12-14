@@ -105,16 +105,19 @@ function hit(
   })
   return result.actionBreakdowns[result.baseline[0].id!]
 }
-it.each(["BurningHeart", "SnowbreakSpring", "AnxiSoldier"])("applies the Frost T3 critical threshold to %s", tag => {
-  const ways = [{ innerWay: "FrostCladNight", tier: "T3" as const }]
-  expect(hit(tag, ways, 0.75).outcomeRates?.critical).toBe(1)
-  expect(hit(tag, ways, 0.5).outcomeRates?.critical).toBeCloseTo(0.65)
-  expect(hit(tag, ways, 0.75, undefined, 1, 1, current).outcomeRates?.critical).toBeCloseTo(0.75)
-})
+it.each(["BurningHeart", "GraveFrost", "SnowbreakSpring", "AnxiSoldier"])(
+  "applies the Frost T3 critical threshold to %s",
+  tag => {
+    const ways = [{ innerWay: "FrostCladNight", tier: "T3" as const }]
+    expect(hit(tag, ways, 0.75).outcomeRates?.critical).toBe(1)
+    expect(hit(tag, ways, 0.5).outcomeRates?.critical).toBeCloseTo(0.65)
+    expect(hit(tag, ways, 0.75, undefined, 1, 1, current).outcomeRates?.critical).toBeCloseTo(0.75)
+  },
+)
 it("keeps Mountain Splitter critical damage and moves its rate bonus", () => {
   expect(hit("BurningHeart", [], 0.75, "MountainSplitter").outcomeRates?.critical).toBe(0.75)
   expect(hit("BurningHeart", [], 0.75, "MountainSplitter").total).toBeGreaterThan(hit("BurningHeart", [], 0.75).total)
-  expect(hit("GraveFrost", [{ innerWay: "FrostCladNight", tier: "T3" }], 0.75).outcomeRates?.critical).toBe(0.75)
+  expect(hit("GraveFrost", [{ innerWay: "FrostCladNight", tier: "T2" }], 0.75).outcomeRates?.critical).toBe(0.75)
 })
 it("increases only soldier base damage at Steadfast T1", () => {
   const ways = [{ innerWay: "SteadfastDevotion", tier: "T1" as const }]
