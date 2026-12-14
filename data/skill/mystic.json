@@ -719,7 +719,7 @@
         "interrupt": {
           "retain": [4],
           "atEnd": [6],
-          "allow": ["GhostlyStepsUmbra", "Defense"],
+          "allow": ["Defense"],
           "description": { "kind": "startup" },
           "route": {
             "legacySkillId": "FluteOfTheTidesCancel",

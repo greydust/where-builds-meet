@@ -2,41 +2,47 @@
 
 ## Mixed Dummy 1 Min
 
-The finite preset keeps fifteen Burning Hearts, four Stabs and two Total
-Annihilations. It drops all three Flutes and the mid-fight Poet hit. After
-the sixth Burning Heart, use Dragon's Breath and Deflect. Follow the second
-Total Annihilation with Heng Conversion and Snowbreak Spring. The last
-Burning Heart lands at 59.732 s at 40 ms.
+Both Mixed presets use 6 m, 4 m and 2 m during each Burning Heart. Return
+to 1 m when melee resumes and stay there through consecutive melee attacks.
+Cast Dragon's Breath from the current position. Both open at 19 m with
+Legion Summon, Drink, Deflect, Heng Q and Q2. The slides miss before combat.
 
-Two Drinks cost 20 Vitality, five Dragon's Breaths cost 100, and Leaping
-Toad costs 25. The final Breath starts with 23 Vitality at 49.182 s and
-leaves 3. With 100 starting Vitality and 60 regenerated, the preset ends
-with 15. The BT19 Mixed Fully Relayed Min calibration below gives 88,694.08
-DPS. Qi breaks on the sixth Burning Heart at 27.384836 s. The first
-post-recovery crossing is timed at 38.380 s. The other crossings attach
-to their triggering hits.
+In the finite preset, return to 1 m for Fleeting Trace, Stab, Breath and
+Deflect. Use the first Mo QQ before four Burning Hearts. Follow the second
+Breath and Deflect with Heng Conversion, Snowbreak Spring, Leaping Toad
+and Deflect. Use Heng Q, Mo QQ, Trace and Stab. Use Deflect after every
+Breath and Drink. The fourth Mo QQ precedes the final two Burning Hearts,
+so all eight soldier hits land. At 40 ms the last slam lands at 59.506 s.
+
+Two Drinks cost 20 Vitality, five Dragon's Breaths cost 100 and Leaping
+Toad costs 25. The last Breath starts with 25 Vitality and leaves 5.
+Starting with 100 and regenerating 60 leaves 15 at the end. The BT19
+Mixed Fully Relayed Min calibration below gives 90,534.21 DPS. Qi breaks
+at 27.001925 s. The first post-recovery crossing is timed at 37.357 s.
+The other eight crossings attach to their triggering hits.
 
 ## Mixed Dummy 1 Min IV
 
 Mixed Dummy 1 Min IV uses fifteen Burning Hearts, four General's Bane Stabs,
-four Dragon's Breaths and four Total Annihilations. Start with Legion Summon,
+four Dragon's Breaths and four Total Annihilations. Start 19 m away with Legion Summon,
 Drink and Deflect, then Heng Q and Q2 before Flute and Deflect. Wait 0.57 s
-before Fleeting Trace. Both slides miss before combat. Trace upgrades the
+and return to 1 m for Fleeting Trace. Both slides miss before combat. Trace upgrades the
 pending Slash with 274 ms left and starts a fresh four-second Stab window.
 
 Use Stab and Breath before the first Mo QQ. After Leaping Toad and Deflect,
 use Heng Q, Mo QQ, Trace and Stab. The third Heng Q selects Stab before
 Burning Heart spends the last Passion stack. The final Q precedes Trace
-and Stab. Cancel the final Flute with Ghostly Step - Umbra, then Drink
-and Deflect. Hold Defense for 0.25 s after the first Breath and second
-Flute, and 0.2 s after the remaining Breaths. At 40 ms the last Burning
-Heart lands at 59.722 s. The Ghostly Step cancel is simulator-tested only.
+and Stab. Use Deflect after every Flute and Dragon's Breath. Follow
+the final Flute and Deflect with Drink, Deflect, Breath, Deflect and four
+Burning Hearts. Return to 1 m for the fourth Mo QQ. At 40 ms the last
+Burning Heart lands at 59.172 s and Mo QQ hits at 59.691 s. The last
+two soldier hits fall outside the minute.
 
 The fixed Qi markers replay automatic Qi on Sword Trial Dummy at 40 ms with
 BT19 Mixed Fully Relayed Min, Simmering Fish Slices, Fire-Poison and Wraithstrike.
 The sixth Fleeting Trace hit starts the 60-second window. Burning Heart five
-breaks Qi on its second hit at 25.735442 s. Three indirect crossings use
-timed markers at 9.968963, 36.334 and 54.817545 s. The other thresholds attach
+breaks Qi on its second hit at 25.705442 s. Three indirect crossings use
+timed markers at 9.948963, 36.334 and 54.509545 s. The other thresholds attach
 to their triggering hits. The calibration setup does not override player selections.
 
 ## Filler comparison before the CN timing update

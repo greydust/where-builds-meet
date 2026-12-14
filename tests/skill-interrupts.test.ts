@@ -620,6 +620,14 @@ describe("skill interrupts", () => {
     ).toBe(1)
   })
 
+  it("requires a legal cancel between Flute and Ghostly Step", () => {
+    const flute = { type: "skill", skill: "FluteOfTheTides", interruptAt: 0.8 } as const
+    const ghostly = { type: "skill", skill: "GhostlyStepsUmbra" } as const
+    const deflect = { type: "skill", skill: "Deflect" } as const
+    expect(rotationInterrupts([flute, ghostly], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
+    expect(rotationInterrupts([flute, deflect, ghostly], allSkillDefinitions).invalidSteps.size).toBe(0)
+  })
+
   it("uses the active weapon for a Mystic cast and holds it through a pending interrupt", () => {
     const flute = { type: "skill", skill: "FluteOfTheTides", interruptAt: 0.8 } as const
     const mo = { type: "skill", skill: "PhalanxbaneQ" } as const

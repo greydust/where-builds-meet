@@ -207,12 +207,12 @@ it("marks an ineligible interrupt and orders legal follow-ups before disabled sk
   const options = availableOptions()
   const equal = options.find(option => option.dataset.value === "SoaringSpin2")!
   const higher = options.find(option => option.dataset.value === "Deflect")!
-  const exception = options.find(option => option.dataset.value === "GhostlyStepsUmbra")!
+  const ghostly = options.find(option => option.dataset.value === "GhostlyStepsUmbra")!
   expect(equal.disabled).toBe(true)
   expect(higher.disabled).toBe(false)
-  expect(exception.disabled).toBe(false)
+  expect(ghostly.disabled).toBe(true)
   expect(options.indexOf(higher)).toBeLessThan(options.indexOf(equal))
-  expect(options.indexOf(exception)).toBeLessThan(options.indexOf(equal))
+  expect(options.indexOf(higher)).toBeLessThan(options.indexOf(ghostly))
   expect(container.querySelector('[data-rotation-step-index="0"][data-invalid-interrupt]')).not.toBeNull()
   expect(container.querySelector(".rotation-interrupt-error")?.textContent).toContain("Invalid rotation")
   expect(dpsRequests("baseline").length).toBeGreaterThan(baselineCount)

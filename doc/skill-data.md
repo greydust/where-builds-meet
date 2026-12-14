@@ -1314,8 +1314,9 @@ success path, including Breaking Point's cooldown-gated T6 proc.
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
 displayed as Grounded Dummy 30 Sec IV. Qi exhaustion is attached immediately before
 the third UF's first damage hit, with proportional
-59.99% and 39.99% markers. Opening Drink/Deflect/Flute/Ghostly Umbra/Fan Q keeps
-Jadebreak through its second application. Ghostly Umbra can cancel Flute.
+59.99% and 39.99% markers. Opening Drink/Deflect/Flute/Deflect/Ghostly Umbra/Fan Q
+keeps Jadebreak through its second application. Flute and Ghostly Umbra have
+equal priority, so Deflect must cancel Flute before Ghostly Umbra here.
 The rotation uses full two-hit Soaring, full Smolder with Deflect, and the final
 one-hit Smolder/Deflect/Poet 1, a 0.02s hold, then Fan Q/Poet 2/Tide.
 Ordinary Dodge refreshes Mystic damage at 17.5s. The hold places the 23.5s

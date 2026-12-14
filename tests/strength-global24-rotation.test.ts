@@ -36,10 +36,9 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     expect(result.timeline.filter(row => row.invalidCombo || row.skipped).map(row => row.rotationIndex)).toEqual([])
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
-    const annihilations = entry.rotation.infiniteVitality ? 4 : 2
-    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(annihilations)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(4)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierTotalAnnihilation")?.hits).toBe(
-      2 * annihilations,
+      entry.rotation.infiniteVitality ? 6 : 8,
     )
     const lastCharge = casts.findLast(row => row.step.skill === "PhalanxbaneHeavyCharged3")!
     expect(lastCharge.startTime + Number(lastCharge.actions[6].time) - result.anchorTime).toBeLessThanOrEqual(59.75)
@@ -101,7 +100,6 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
     expect(result.anchorTime).toBeCloseTo(trace.startTime + Number(trace.actions[5].time), 8)
     expect(result.duration).toBeCloseTo(60, 12)
-    if (!entry.rotation.infiniteVitality) continue
     const retry = casts.find(row => row.step.skill === "SnowpartingQ2")!
     expect(retry.startTime).toBeGreaterThan(slides[0].startTime)
     const upgradeDelay = trace.startTime + trace.effectiveCastTime - (retry.startTime + retry.effectiveCastTime)
@@ -110,7 +108,7 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     const contacts = casts
       .filter(row => row.step.skill === "DragonsBreath1")
       .map(row => row.startTime + Number(row.actions[3].time))
-    expect(contacts).toHaveLength(4)
+    expect(contacts).toHaveLength(entry.rotation.infiniteVitality ? 4 : 5)
     for (const [i, time] of contacts.slice(1).entries()) expect(time - contacts[i]).toBeGreaterThanOrEqual(8.25)
   }
 })
