@@ -12,7 +12,7 @@ type ComboGroup = {
 type ComboGrant = {
   group: string
   skills?: string[]
-  from: number | "end"
+  from: number | "end" | "hit" | "miss"
   opens?: number
   until?: number
   duration?: number
@@ -31,6 +31,12 @@ const grants = comboData.grants as Record<string, ComboGrant[]>
 const requirements: Record<string, unknown> = comboData.requirements
 const groupBySkill = new Map(Object.entries(groups).flatMap(([id, group]) => group.skills.map(skill => [skill, id])))
 const gatedSkills = new Set([...groupBySkill.keys(), ...Object.keys(requirements)])
+
+const collisionSources = new Set(Object.keys(grants).filter(id => grants[id].some(rule => rule.from === "hit")))
+
+export function grantsOnHit(id: string) {
+  return collisionSources.has(id)
+}
 
 export function hasComboRule(skill: string) {
   return gatedSkills.has(skill) || Object.hasOwn(grants, skill)
@@ -83,17 +89,18 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
       adjust: (offset: number) => number,
       passes: (requirement: unknown) => boolean,
       missed: boolean,
-      atEnd = false,
+      phase: "start" | "end" | "hit" | "miss" = "start",
     ) {
       for (const rule of grants[id] ?? []) {
-        if ((rule.from === "end") !== atEnd || (rule.hit && missed) || !passes(rule.requirement)) continue
+        const trigger = typeof rule.from === "number" ? "start" : rule.from
+        if (trigger !== phase || (rule.hit && missed) || !passes(rule.requirement)) continue
         if (time < (nextGrant.get(rule) ?? 0) - 1e-9) continue
         if (rule.priorGroup) {
           const prior = windows.get(rule.priorGroup)
           if (!prior || !isOpen(prior, time)) continue
           windows.delete(rule.priorGroup)
         }
-        const from = rule.from === "end" ? 0 : rule.from
+        const from = typeof rule.from === "number" ? rule.from : 0
         const grantAt = time + adjust(from)
         const opensAt = time + adjust(rule.opens ?? from)
         if (opensAt > sourceEnd() + 1e-9) continue

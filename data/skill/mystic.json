@@ -1545,7 +1545,7 @@
           {
             "action": 0,
             "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" },
-            "completesCast": true,
+            "recoverySkill": "DrunkenPoetDrink",
             "route": {
               "legacySkillId": "DrunkenPoetDrinkCancel",
               "unset": ["subAction"],

@@ -42,7 +42,7 @@ import {
   type MaxStackAction,
 } from "./outcomeTriggeredBuffs"
 import { regenerateResource, resourceRegenerationDelay, type ResourceRegenerationBonus } from "./resourceRegeneration"
-import { createRotationCombos, hasComboRule } from "./rotationCombos"
+import { createRotationCombos, grantsOnHit, hasComboRule } from "./rotationCombos"
 import { requirementIsUnconditional } from "./statEffects"
 import {
   trackedEffectMetadata,
@@ -3444,7 +3444,11 @@ export function buildRotationTimeline(
   const editorInterruptPoints = input.collectInterruptTimes
     ? new Map<string, readonly SkillInterruptPoint[]>()
     : undefined
-  const combos = input.collectInterruptTimes ? createRotationCombos(input.skills) : undefined
+  const combos =
+    input.collectInterruptTimes ||
+    input.rotation.steps.some(step => step.type === "skill" && step.skill && hasComboRule(step.skill))
+      ? createRotationCombos(input.skills)
+      : undefined
   const comboId = (row: TimelineRow) => {
     const resolved = row.step.skill
     if (!resolved || hasComboRule(resolved)) return resolved
@@ -3457,6 +3461,17 @@ export function buildRotationTimeline(
     const state = { ...requirementState(), currentTime: time }
     return (requirement: unknown) =>
       requirementsPass(requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, state)
+  }
+  const grantComboEvent = (id: string, time: number, phase: "hit" | "miss" | "end", missed = phase === "miss") => {
+    combos?.grant(
+      id,
+      time,
+      () => time,
+      offset => offset,
+      comboRequirements(time),
+      missed,
+      phase,
+    )
   }
   const recordInterruptTimes = (
     row: TimelineRow,
@@ -4034,16 +4049,12 @@ export function buildRotationTimeline(
       timelineEndTime = event.time
       if (combos && !event.row.skipped && !event.row.invalidCombo) {
         const id = comboId(event.row)
-        if (id && hasComboRule(id))
-          combos.grant(
-            id,
-            event.time,
-            () => event.time,
-            offset => offset,
-            comboRequirements(event.time),
-            event.row.step.type === "skill" && event.row.step.hitModifier === "miss",
-            true,
-          )
+        if (id && hasComboRule(id)) {
+          const step = event.row.step
+          const missed = step.type === "skill" && step.hitModifier === "miss"
+          if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
+          grantComboEvent(id, event.time, "end", missed)
+        }
       }
       if (!startNextOrdered(event.time) && !hasBattleEnd) break
       continue
@@ -4548,8 +4559,10 @@ export function buildRotationTimeline(
       const orderedInput = event.row.kind === "rotation" && event.row.step.type === "skill"
       if (combos && orderedInput) {
         const passes = comboRequirements(event.time)
-        const unavailable = combos.unavailable(event.time, passes)
-        if (unavailable.length) event.row.unavailableComboSkills = unavailable
+        if (input.collectInterruptTimes) {
+          const unavailable = combos.unavailable(event.time, passes)
+          if (unavailable.length) event.row.unavailableComboSkills = unavailable
+        }
         if (comboSkill) {
           if (combos.available(comboSkill, event.time, passes)) combos.use(comboSkill, event.time, true)
           else event.row.invalidCombo = true
@@ -4703,6 +4716,14 @@ export function buildRotationTimeline(
         )
     if (!requirementPasses) continue
     const skillKey = event.row.step.type === "skill" ? (event.row.step.skill ?? "") : event.row.step.event
+    if (
+      combos &&
+      action.type === "damage" &&
+      event.row.kind === "rotation" &&
+      !event.row.invalidCombo &&
+      grantsOnHit(skillKey)
+    )
+      grantComboEvent(skillKey, event.time, "hit")
     const queuedTrigger = action.type === "trigger" && typeof action.queueTime === "number"
     if (action.type === "trigger" && queuedTrigger) {
       if (!queuedTriggerKeys.has(resolutionKey)) continue

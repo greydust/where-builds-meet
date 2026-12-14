@@ -366,6 +366,16 @@ separate cooldown on reapplication. Ordinary successive attack groups
 clear on the next input, with explicit preservation rules such as the three
 seconds from an interrupted attack's end for Infernal Twinblades Dodge.
 
+For General's Bane, `from: "hit"` selects at the resolved damage action
+(0.526s for Q and 0.611s for Q2 before modifiers). A completed explicit miss
+uses `from: "miss"` at cast end as a proxy for HitOver cue 129. Its live
+arrival time is unknown. An interrupted miss supplies no callback. Distance
+alone does not establish a miss. Q's miss grants Q2 (200141). A Q hit or
+either Q2 outcome selects Stab (200143) with Inner Passion (200139), otherwise
+Slash (200142). Only the player's slide can issue this one-use choice.
+It expires four seconds after selection. Subsequent Passion changes leave
+the selection intact. See the Global General's Bane route audit and Sensor33.
+
 Grant conditions and cast requirements use the shared combat requirement
 evaluator. Known delayed inputs are checked at the worker's resolved start
 after cooldown, resource, attack alignment, and ping. The current editor
@@ -428,7 +438,13 @@ before a different cast is selected.
 A point can supply `description` when
 counting direct actions would give the wrong label. A `skillShortName`
 description uses the localized short name of its referenced component, such as
-Drunken Poet's Drink. The cast-time column shows
+Drunken Poet's Drink. Its zero-second route requires an interrupt.
+Global Normal and Grey 2300045 use priority 2, with codes 1/2/3 for higher
+priority and code 3 for both equal/lower branches. Timeline 28 enters MOVEPRE
+at 0.505s and POST at 0.626s. Deflect (7) can interrupt at startup. General's
+Bane 20801101–4, Flute 2300075 and Avalanche 20401103 (all 2) cannot.
+An invalid cut retains its authored selection for correction and resolves
+the `recoverySkill` component alone, including its ordinary Turnaround timing. The cast-time column shows
 the resolved duration after combat requirements, speed and input latency.
 Use `atEnd` for cleanup that moves to the interrupt, `retain` for scheduled
 effects that continue after it, and `omit` for actions removed at the boundary.
@@ -3277,6 +3293,11 @@ holds Defense through the attack pairs at 5.5, 17.5, 29.5, 41.5 and 53.5s
 and uses Perfect Dodge for the 23.5s pair. Avalanche leads directly into
 Stonebreaker Cleave without an intervening Deflect. Mountain Shaker enables
 the additional Cleaves during Exhausted. The last Avalanche leads to Yaksha Rush.
+
+Deflect cancels the second Drink immediately, replacing the 0.16s wait.
+The 41.5s pair needs a 0.2s Defense. For the 53.5s pair, cancel Cleave
+on its first hit and hold Defense for 0.413s. Giving up that Quake keeps
+the second break and Yaksha Rush on schedule.
 
 Calibrate with BT19 Might Fully Relayed Max, Simmering Fish Slices,
 Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,

@@ -1,5 +1,6 @@
 {
   "groups": {
+    "generalsBane": { "skills": ["SnowpartingQ2", "SnowpartingQSlash", "SnowpartingQStab"] },
     "infernalLight": {
       "skills": ["InfernalLight2", "InfernalLight3", "InfernalLight4"],
       "consecutive": true,
@@ -47,6 +48,53 @@
     "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true }
   },
   "grants": {
+    "SnowpartingQ": [
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQSlash"],
+        "from": "hit",
+        "duration": 4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }]
+      },
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQStab"],
+        "from": "hit",
+        "duration": 4,
+        "requirement": [{ "target": "self", "value": "InnerPassion" }]
+      },
+      { "group": "generalsBane", "skills": ["SnowpartingQ2"], "from": "miss", "duration": 4 }
+    ],
+    "SnowpartingQ2": [
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQSlash"],
+        "from": "hit",
+        "duration": 4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }]
+      },
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQStab"],
+        "from": "hit",
+        "duration": 4,
+        "requirement": [{ "target": "self", "value": "InnerPassion" }]
+      },
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQSlash"],
+        "from": "miss",
+        "duration": 4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }]
+      },
+      {
+        "group": "generalsBane",
+        "skills": ["SnowpartingQStab"],
+        "from": "miss",
+        "duration": 4,
+        "requirement": [{ "target": "self", "value": "InnerPassion" }]
+      }
+    ],
     "InfernalLight1": [{ "group": "infernalLight", "from": 0.23, "skills": ["InfernalLight2"], "until": 0.794 }],
     "InfernalLight2": [{ "group": "infernalLight", "from": 0.23, "skills": ["InfernalLight3"], "until": 0.797 }],
     "InfernalLight3": [{ "group": "infernalLight", "from": 0.26, "skills": ["InfernalLight4"], "until": 1.059 }],

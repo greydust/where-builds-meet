@@ -35,6 +35,8 @@ export type SkillInterruptPoint = {
   routeEvent?: InterruptRouteEvent
   /** A complete alternate route ends on its own and needs no interrupting input. */
   completesCast?: boolean
+  /** Component to finish when an authored startup cut lacks a legal interrupt. */
+  recoverySkill?: string
   /** Additional follow-ups admitted at this timing. */
   allow?: string[]
   /** Only the listed follow-ups are admitted at this timing. */
@@ -389,15 +391,32 @@ export function withInterruptRecovery(
     const entry = skills[step.skill]?.interruptPriority
     return entry?.windows?.some(window => window.segment !== undefined && window.priority > entry.priority)
   }
-  if (!rotation.steps.some(staged)) return rotation
+  if (
+    !rotation.steps.some(
+      step =>
+        staged(step) ||
+        (step.type === "skill" && (step.interruptAt !== undefined || (step.skill && !skills[step.skill]))),
+    )
+  )
+    return rotation
   const steps = rotation.steps.map(step => migrateSkillTiming(step, skills))
   if (!steps.some(step => step.type === "skill" && step.interruptAt !== undefined)) return rotation
   const { before, invalidSteps } = rotationInterrupts(steps, skills, weapon)
   let resolved: RotationStep[] | undefined
+  for (const index of invalidSteps) {
+    const step = steps[index]
+    if (step.type !== "skill" || !step.skill) continue
+    const recovery = skillInterruptPoint(step, skills[step.skill], skills)?.recoverySkill
+    if (!recovery) continue
+    const { interruptAt: _cutoff, ...full } = step
+    resolved ??= rotation.steps.slice()
+    resolved[index] = { ...full, skill: recovery }
+  }
   for (const [index, pending] of before) {
     const next = steps[index]
     if (next.type !== "skill" || !next.skill || !invalidSteps.has(pending.index)) continue
     const source = steps[pending.index]
+    if (pending.point.recoverySkill) continue
     if (!staged(next) && !staged(source)) continue
     if (source.type !== "skill" || !pending.source.interruptPriority || !skills[next.skill]?.interruptPriority) continue
     // Recovery-relative windows need the live modifier state to judge the cutoff.

@@ -3,6 +3,7 @@
   "steps": [
     { "type": "skill", "skill": "PhalanxbaneSpecial" },
     { "type": "skill", "skill": "DrunkenPoetDrinkCancel" },
+    { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "SnowpartingConversion" },
@@ -339,7 +340,7 @@
   "enemyCount": 1,
   "groupSize": 1,
   "infiniteVitality": true,
-  "start": { "step": 5, "action": 5 },
+  "start": { "step": 6, "action": 5 },
   "eventTimeReference": "battleStart",
   "martialArts": ["snowparting", "phalanxbane"],
   "order": 110

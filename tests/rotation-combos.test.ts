@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { mergeImportedRotationEntries, rotationExportFormat } from "@/rotationTransfer"
+import { rotationInterrupts, canFollowInterrupt } from "@/skillInterrupts"
 
 import { castStep, delayStep } from "./helpers/rotationSteps"
 
@@ -27,6 +29,103 @@ const casts = (setup: TimelineBuildInput) =>
   buildRotationTimeline(setup).filter(row => row.kind === "rotation" && row.step.type === "skill")
 
 describe("rotation combo eligibility", () => {
+  const q = castStep("SnowpartingQ")
+  const q2 = castStep("SnowpartingQ2")
+  const miss = { type: "skill", skill: "SnowpartingQ", hitModifier: "miss" } as const
+  const slash = castStep("SnowpartingQSlash")
+  const stab = castStep("SnowpartingQStab")
+  const special = castStep("SnowpartingSpecial")
+
+  it("selects one finisher at collision and consumes it once", () => {
+    const late = casts(input([q, special, stab, slash, slash]))
+    expect(late[2].buffs.has("InnerPassion")).toBe(true)
+    expect(late[2].unavailableComboSkills).toContain("SnowpartingQStab")
+    expect(late.map(row => row.invalidCombo)).toEqual([undefined, undefined, true, undefined, true])
+    expect(casts(input([special, q, slash, stab])).map(row => row.invalidCombo)).toEqual([
+      undefined,
+      undefined,
+      true,
+      undefined,
+    ])
+    expect(casts(input([q, delayStep(3.8), slash]))[1].invalidCombo).toBeUndefined()
+    expect(casts(input([q, delayStep(3.95), slash]))[1].invalidCombo).toBe(true)
+  })
+
+  it("samples Passion during the slide and keeps the choice after Passion expires", () => {
+    const withPassionAt = (time: number) => ({
+      skills: {
+        ...allSkillDefinitions,
+        SnowpartingQ: {
+          ...allSkillDefinitions.SnowpartingQ,
+          action: [
+            ...allSkillDefinitions.SnowpartingQ.action!,
+            { type: "apply", target: "self", value: "InnerPassion", stack: 1, time, duration: 0.05 },
+          ],
+        },
+      },
+    })
+    const early = casts(input([q, stab], withPassionAt(0.5)))
+    expect(early[1].buffs.has("InnerPassion")).toBe(false)
+    expect(early[1].invalidCombo).toBeUndefined()
+    expect(casts(input([q, stab], withPassionAt(0.55)))[1].invalidCombo).toBe(true)
+  })
+
+  it("opens Q2 only on a completed miss and selects again on either Q2 outcome", () => {
+    expect(casts(input([q, q2]))[1].invalidCombo).toBe(true)
+    expect(casts(input([miss, slash]))[1].invalidCombo).toBe(true)
+    expect(casts(input([{ ...miss, interruptAt: 0.526 }, castStep("Deflect"), q2]))[2].invalidCombo).toBe(true)
+    expect(casts(input([miss, delayStep(4), q2]))[1].invalidCombo).toBe(true)
+    for (const second of [q2, { ...miss, skill: "SnowpartingQ2" }]) {
+      expect(casts(input([miss, second, slash])).map(row => row.invalidCombo)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+      ])
+      expect(casts(input([miss, special, second, stab])).map(row => row.invalidCombo)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      ])
+    }
+  })
+
+  it("retains imported Drink cuts for correction and restores just the drink before equal priority inputs", () => {
+    const legacy = castStep("DrunkenPoetDrinkCancel")
+    const imported = mergeImportedRotationEntries([], {
+      format: rotationExportFormat,
+      version: 9,
+      rotations: [
+        {
+          id: "drink",
+          martialArts: ["snowparting"],
+          rotation: { name: "drink", ping: 40, steps: [miss, legacy, q2, special, stab] },
+        },
+      ],
+    })
+    const { steps } = imported.entries[0].rotation
+    const rows = casts(input(steps, { collectInterruptTimes: false }))
+    expect(rows[1].effectiveCastTime).toBeCloseTo(0.626)
+    expect(rows[2].invalidCombo).toBeUndefined()
+    expect(rows[4].invalidCombo).toBe(true)
+    expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps).toEqual(new Set([1]))
+    const drink = steps[1]
+    const pending = rotationInterrupts([drink], allSkillDefinitions).trailing
+    expect(pending).toBeDefined()
+    for (const id of [
+      "SnowpartingQ",
+      "SnowpartingQ2",
+      "SnowpartingQSlash",
+      "SnowpartingQStab",
+      "FluteOfTheTides",
+      "Avalanche",
+    ]) {
+      expect(canFollowInterrupt(pending, id, allSkillDefinitions[id])).toBe(false)
+    }
+    const legal = [miss, drink, castStep("Deflect"), q2]
+    expect(rotationInterrupts(legal, allSkillDefinitions).invalidSteps.size).toBe(0)
+    expect(casts(input(legal))[1].effectiveCastTime).toBe(0)
+  })
   it("offers the next Wind stage and flags direct skips and expiry", () => {
     const steps = [castStep("InfernalLight1"), castStep("InfernalLight2"), castStep("InfernalLight3")]
     const valid = casts(input(steps, { weapons: ["infernalTwinblades"] }))

@@ -4,7 +4,7 @@
   "name": "Mixed Dummy 1 Min IV",
   "martialArts": ["snowparting", "phalanxbane"],
   "eventTimeReference": "battleStart",
-  "start": { "step": 9, "action": 5 },
+  "start": { "step": 10, "action": 5 },
   "ping": 40,
   "steps": [
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 19 },
@@ -12,6 +12,7 @@
     { "type": "skill", "skill": "SnowpartingQ" },
     { "type": "event", "event": "Delay", "duration": 0.13761538461538453 },
     { "type": "skill", "skill": "DrunkenPoetDrinkCancel" },
+    { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "SnowpartingQ2" },
     { "type": "skill", "skill": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "Deflect" },
