@@ -1,5 +1,22 @@
 # DPS regression snapshots
 
+## Splendor Energy Surge correction (December 14, 2026)
+
+The [40 ms preset](skill-data.md#bellstrike-splendor) uses priority 3 for
+instant Vagrant Sword and priority 1 for ordinary charges. This admits
+three direct Sword Q cancels and keeps two Deflects for Endurance.
+Moving the fifth Sword Q ahead of the instant release at cast 25 restores
+five Sword Qs in 84 waves. Shadow Step finishes at a simulated 59.900s.
+These baselines assume it connects at 12 m. The 25 ms variant used the
+same sequence and its four snapshots were retired.
+
+| Build         |  BT | Previous DPS | Revised DPS |
+| ------------- | --: | -----------: | ----------: |
+| Full          |  18 |   100,473.82 |  102,842.96 |
+| Full          |  19 |   105,849.96 |  108,345.89 |
+| Fully Relayed |  18 |    97,215.85 |   99,508.63 |
+| Fully Relayed |  19 |   102,538.92 |  104,958.78 |
+
 ## Splendor 84 waves at 40 and 25 ms (December 14, 2026)
 
 The previous default allowed Vagrant Sword to cancel Daunting Strike at

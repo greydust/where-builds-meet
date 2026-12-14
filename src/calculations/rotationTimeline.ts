@@ -144,6 +144,8 @@ export type SkillRecord = {
   interruptPriority?: {
     sourceSkillId?: number
     priority: number
+    /** A different action selected at cast entry retains its priority after consuming the buff. */
+    whenBuffed?: { buff: string; sourceSkillId: number; priority: number }
     /** First matching outgoing priority on [from, until) in unscaled action seconds. */
     windows?: {
       from: number

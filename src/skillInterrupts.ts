@@ -154,6 +154,9 @@ export function skillInterruptPoints(
 
 type InterruptWeapon = { martialArt?: WeaponId; family?: WeaponFamily }
 export type InterruptContext = {
+  sourceBuffs?: TimelineRow["buffs"]
+  followUpBuffs?: TimelineRow["buffs"]
+  followUpTime?: number
   source: SkillRecord
   point: SkillInterruptPoint
   recoveryRelativeInterruptTime?: number
@@ -180,6 +183,17 @@ function canUseInterruptWeapon(weapon: InterruptWeapon | undefined, followUpId: 
   return weapon?.family !== undefined && weapon.family === nextWeapon?.family
 }
 
+function castPriority(skill: SkillRecord, buffs?: TimelineRow["buffs"], time?: number) {
+  const entry = skill.interruptPriority
+  const alternate = entry?.whenBuffed
+  if (alternate) {
+    const active = buffs?.get(alternate.buff)
+    if (active && (time === undefined || active.expiresAt === undefined || active.expiresAt > time))
+      return alternate.priority
+  }
+  return entry?.priority
+}
+
 export function canFollowInterrupt(
   context: InterruptContext | undefined,
   followUpId: string,
@@ -203,8 +217,8 @@ export function canFollowInterrupt(
       return from <= point.time && (until === undefined || endTime < until)
     },
   )
-  const priority = window?.priority ?? source.interruptPriority?.priority
-  const nextPriority = followUp.interruptPriority?.priority
+  const priority = window?.priority ?? castPriority(source, context.sourceBuffs)
+  const nextPriority = castPriority(followUp, context.followUpBuffs, context.followUpTime)
   return priority !== undefined && nextPriority !== undefined && nextPriority > priority
 }
 
@@ -407,6 +421,11 @@ export function rotationInterrupts(
   let activeWeapon = interruptWeapon(startingWeapon)
   let pending: PendingInterrupt | undefined
   for (const [index, step] of steps.entries()) {
+    const resolved = resolvedTimings.get(index)
+    if (pending && resolved && step.type === "skill") {
+      pending.followUpBuffs = resolved.buffs
+      pending.followUpTime = resolved.startTime
+    }
     if (pending) before.set(index, pending)
     if (step.type === "event") {
       if (step.event === "MartialArt") activeWeapon = interruptWeapon(step.martialArt)
@@ -442,7 +461,6 @@ export function rotationInterrupts(
       invalidSteps.add(index)
       continue
     }
-    const resolved = resolvedTimings.get(index)
     const recovery = resolved?.defaultInterruptTime ?? resolveActionTime(skill.defaultInterruptTime ?? skill.castTime)
     const restored =
       resolved?.step.type === "skill" && resolved.step.skill === step.skill && resolved.step.interruptAt === undefined
@@ -454,9 +472,26 @@ export function rotationInterrupts(
       point,
       weapon: activeWeapon,
       waited: 0,
+      sourceBuffs: resolved?.buffs,
+      followUpBuffs: resolved?.buffs,
+      followUpTime: resolved && resolved.startTime + cutoff,
       recoveryRelativeInterruptTime: resolved?.recoveryRelativeInterruptTime,
     }
   }
-  if (pending) invalidSteps.add(pending.index)
+  if (pending) {
+    invalidSteps.add(pending.index)
+    // The picker can append a skill before a follow-up row exists. Use the
+    // latest resolved action at the cutoff, including buffs gained mid-cast.
+    const row = resolvedTimings.get(pending.index)
+    if (row) {
+      let lastOrder = -1
+      for (const [index, state] of Object.entries(row.actionStates)) {
+        if (state.combatOrder === undefined || state.combatOrder <= lastOrder) continue
+        if (Number(row.actions[Number(index)]?.time) > row.effectiveCastTime) continue
+        lastOrder = state.combatOrder
+        pending.followUpBuffs = state.buffs
+      }
+    }
+  }
   return { invalidSteps, before, trailing: pending }
 }

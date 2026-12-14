@@ -442,7 +442,7 @@ Among eligible skills, higher priority grants default follow-up permission.
 An authored `interruptPriority.windows` entry changes the outgoing cast's priority
 from its inclusive `from` offset until the exclusive `until` offset or the
 cast's ordinary recovery. These are unscaled action seconds. The incoming
-skill still uses its configured base priority. Explicit follow-up permissions
+skill and the outgoing cast each use the action selected by `whenBuffed` at their own cast start, falling back to base priority. Consuming a buff during release does not change that cast's priority. Explicit follow-up permissions
 still apply during an override.
 
 For a composite, `segment` limits the window to that zero-based component.
@@ -1795,28 +1795,30 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 The default Splendor preset `Dummy 1 Min 84 Waves` uses 40 ms and keeps
 the ID `dummy-1-min-81-waves` so existing selections continue to work.
-`Dummy 1 Min 84 Waves (25 ms)` adds a fifth Sword Q. Select Swallow’s Agility,
+The retired 25 ms selection maps to this preset. Select Swallow’s Agility,
 Simmering Fish Slices, Fire-Poison Divinecraft and Voidrot Script to match the
-DPS fixtures. Neither preset replaces the player's saved setup.
+DPS fixtures. The preset does not replace the player's saved setup.
 
 Stay 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
 wait 2.15 seconds, cancel Flute of the Tides with Deflect and wait 0.15 seconds.
 The first Vagrant Sword hit starts the 60-second clock. Flute buffs the third
 wave of the opener. Count the 28 tier-2 Vagrant Sword casts from the opener.
 
-- After casts 1, 7, 13 and 19, cancel on wave three into Daunting Strike,
-  then Deflect at its projectile request. At 25 ms repeat after cast 25.
-  Placing Sword Q before the instant releases at 8 and 14 gives Mountain's
-  Might T6 time to clear its two-second refund cooldown between the first
-  wave of the charged cast and the last wave of the instant cast.
-- After cast 6, cancel on wave three into Ghostly Step.
-- After casts 4, 10, 16, 21 and 27, use Spear Q and immediately Deflect.
-  After cast 21, first cancel wave three into the second Flute and Deflect
-  before Spear Q. At 12 m Spear Q restores Endurance but misses. Sword Q hits.
+- Cancel wave three of casts 1, 7, 13, 19 and 24 into Daunting Strike.
+  At its projectile request, go directly into the instant Vagrant Sword
+  after 1, 13 and 24. Use Deflect before the instant release after 7 and
+  19 to let Mountain's Might T6 recover between charged hits.
+- After cast 6, cancel wave three into Ghostly Step.
+- After casts 4, 10, 16 and 27, use Spear Q and immediately Deflect.
+  After cast 21, cancel wave three into Flute, Deflect, then use full
+  Spear Q. At 12 m Spear Q restores Endurance but misses. Sword Q hits.
+- Cancel wave three of cast 28 into Shadow Step. The simulator credits
+  its projectile at 59.900s. Contact at 12 m
+  before the cutoff remains unverified in game.
 
-Both presets use fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two
-cycles, then 99.99% again after the second recovery. Each schedule comes
-from its own BT19 Fully Relayed automatic Qi run with the setup above.
+The preset uses fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two
+cycles, then 99.99% again after the second recovery. The schedule comes
+from the BT19 Fully Relayed automatic Qi run with the setup above.
 Events occur 1 ms after each crossing because fixed events at the same
 timestamp precede damage. This keeps the breaking hit and simultaneous
 follow-ups outside Exhausted. Tidesurge and Divinecraft Fire deal periodic
@@ -1824,8 +1826,7 @@ Qi damage during recovery immunity, which blocks direct hits.
 
 | Ping  | First break | Second break | Last wave |
 | ----- | ----------: | -----------: | --------: |
-| 40 ms |     14.926s |      48.796s |   59.473s |
-| 25 ms |     14.881s |      48.691s |   59.876s |
+| 40 ms |     14.688s |      48.492s |   59.573s |
 
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs
 by 10%. This combines additively with Endless Gale's general 20% reduction:
@@ -2034,13 +2035,16 @@ the source splits that into 1.5% plus 1.5% against bosses, and the boss role is
 implicit because both dummies count as a boss.
 
 Daunting Strike's first-hit interrupt keeps its flying-sword hit at 0.293s.
-The Global Normal skill rows for 20201101 require state 3 for equal or
-lower priority and list no Vagrant Sword exception. Vagrant Sword executes
-on 20201006 (priority 1), which displays 20201102 (priority 2). Neither
-outranks Daunting Strike (priority 2). Energy Surge skips charging but
-does not bypass recovery. Wait for the projectile branch's 0.911764706s
-ordinary interrupt boundary before Vagrant Sword, or use a higher-priority
-interrupt such as Deflect at the projectile request.
+Global Normal action 20201101 has priority 2 and enters MOVEPRE before
+the projectile request. The ordinary charged Vagrant Sword action 20201006
+has priority 1. Energy Surge instead selects 20201116 at priority 3, which
+removes buff 10210417 and fires the instant three-wave release. Both
+actions enter MOVEPRE at release and MOVEPOST at 0.850s. Neither changes
+priority at the 0.755s third wave. Thus Daunting Strike can cancel the
+ordinary third wave and be cancelled by the instant Vagrant Sword. The
+reverse transitions require ordinary recovery (0.911764706s for Sword Q,
+0.850s for the instant release). The display row 20201102 is not the
+executing action.
 Its damage uses 0.2 times source skill `20201101` at level 100; the two
 Relentless Chase follow-ups are excluded. Mountain's Might T1 applies Qi
 Imbalance through the shared Martial Art damage trigger at the hit, replacing

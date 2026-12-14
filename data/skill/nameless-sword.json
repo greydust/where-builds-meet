@@ -1,6 +1,10 @@
 {
   "VagrantSword2": {
-    "interruptPriority": { "sourceSkillId": 20201006, "priority": 1 },
+    "interruptPriority": {
+      "sourceSkillId": 20201006,
+      "priority": 1,
+      "whenBuffed": { "buff": "EnergySurge", "sourceSkillId": 20201116, "priority": 3 }
+    },
     "name": "Vagrant Sword",
     "shortName": "Sword Charged",
     "castTime": 0,

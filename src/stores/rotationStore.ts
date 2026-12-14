@@ -163,6 +163,7 @@ export const useRotationStore = create<RotationStore>()((set, get) => ({
 /** The selection map as stored, promoted from the pre-per-path key on first read. */
 const loadActiveRotationIds = (pathId: PathId) => {
   const ids = loadPathSelectionIds(activeRotationByPathStorageKey, activeRotationStorageKey, pathId)
+  if (ids.bellstrikeSplendor === "dummy-1-min-84-waves-25ms") ids.bellstrikeSplendor = "dummy-1-min-81-waves"
   if (ids.bellstrikeUmbra === "dummy-1-min-42-bb-20ms") ids.bellstrikeUmbra = "dummy-1-min-38-bb"
   return ids
 }

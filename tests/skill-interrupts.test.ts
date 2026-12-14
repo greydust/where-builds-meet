@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { allSkillDefinitions } from "@/application/gameData/skills"
+import { buildPresetRotationBundle } from "@/application/graduation"
 import { defaultRotationEntries, migrateRotation } from "@/application/rotationCatalog"
 import { rotationSkillAliases, rotationSkillAliasValue } from "@/application/rotationSkillAliases"
+import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import {
   buildRotationTimeline,
   expandedSkillInterruptOptions,
@@ -13,6 +15,8 @@ import {
 } from "@/calculations/rotationTimeline"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 import { canFollowInterrupt, migrateSkillTiming, rotationInterrupts, skillInterruptPoints } from "@/skillInterrupts"
+
+import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 const skills: Record<string, SkillRecord> = {
   Cast: {
@@ -403,11 +407,24 @@ describe("skill interrupts", () => {
     }
   })
 
-  it("accepts the interrupt follow-ups in every bundled rotation", () => {
-    const invalid = defaultRotationEntries.filter(
-      entry => rotationInterrupts(entry.rotation.steps, allSkillDefinitions, entry.martialArts[0]).invalidSteps.size,
-    )
-    expect(invalid.map(entry => entry.id)).toEqual([])
+  it("accepts the interrupt follow-ups in every bundled rotation", async () => {
+    const fixtures = await loadDpsSnapshotFixtures("19")
+    for (const entry of defaultRotationEntries) {
+      const { steps } = entry.rotation
+      const needsBuffs = steps.some(
+        step => step.type === "skill" && step.skill && allSkillDefinitions[step.skill]?.interruptPriority?.whenBuffed,
+      )
+      let rows
+      if (needsBuffs) {
+        const { pathId, fixture } = fixtures.find(item => item.fixture.rotation === entry.id)!
+        const bundle = buildPresetRotationBundle(
+          { pathId, ...fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },
+          fixture.build,
+        )!
+        rows = calculateRotationBaseline(bundle).timeline
+      }
+      expect([...rotationInterrupts(steps, allSkillDefinitions, entry.martialArts[0], rows).invalidSteps]).toEqual([])
+    }
   })
 
   it("allows Defense at Stonebreaker Cleave's hit with its native priority", () => {
@@ -524,7 +541,7 @@ describe("skill interrupts", () => {
     }
   })
 
-  it("preserves Daunting Strike's saved first-hit cancel but requires Deflect before Vagrant Sword", () => {
+  it("preserves Daunting Strike's saved first-hit cancel but rejects an ordinary Vagrant Sword", () => {
     const skill = "DauntingStrike"
     const old = { type: "skill", skill: "DauntingStrikeCancel" } as const
     const short = migrateSkillTiming(old, allSkillDefinitions)
@@ -548,6 +565,23 @@ describe("skill interrupts", () => {
     const [cast] = timeline({ name: "Daunting Strike Full cast", ping: 0, steps: [full] }, allSkillDefinitions)
     expect(cast.effectiveCastTime).toBeCloseTo(0.9117647058823529, 9)
     expect(cast.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.293])
+  })
+
+  it("selects the instant Vagrant Sword priority in both directions at cast entry", () => {
+    const q = { type: "skill", skill: "DauntingStrike", interruptAt: "DauntingStrikeCancel" } as const
+    const wave = { type: "skill", skill: "VagrantSword2", interruptAt: "segment:2:3" } as const
+    const steps = [q, wave, { type: "skill", skill: "DauntingStrike" } as const]
+    for (const instant of [false, true]) {
+      const rows = timeline({ name: "Sword Q and Vagrant", ping: 0, steps }, allSkillDefinitions, {
+        initialBuffs: [{ name: instant ? "EnergySurge" : "Shield", stack: 1, appliedAt: 0 }],
+        innerWayConditions: ["SwordMorphT0"],
+        collectInterruptTimes: true,
+      })
+      expect(rows.find(row => row.rotationIndex === 1)?.effectiveCastTime).toBeCloseTo(instant ? 0.755 : 2.155, 6)
+      const result = rotationInterrupts(steps, allSkillDefinitions, "namelessSword", rows)
+      expect(result.invalidSteps).toEqual(new Set([instant ? 1 : 0]))
+      expect(canFollowInterrupt(result.before.get(2), "Deflect", allSkillDefinitions.Deflect)).toBe(true)
+    }
   })
 
   it("keeps Shadow Step's old cancel timing and exposes its normal recovery as Full cast", () => {
