@@ -28,7 +28,9 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
       },
       entry.fixture.build,
     )!
+    bundle.timeline.collectInterruptTimes = true
     const result = calculateRotationBaseline(bundle)
+    expect(result.timeline.filter(row => row.invalidCombo || row.skipped).map(row => row.rotationIndex)).toEqual([])
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(2)
@@ -38,11 +40,20 @@ it("Mixed preserves fifteen charges, four Stabs, two Soul hits and legal weapon 
     const stabs = casts.filter(row => row.step.skill === "SnowpartingQStab")
     expect(slides).toHaveLength(4)
     expect(stabs).toHaveLength(4)
+    for (const [index, slide] of slides.slice(1).entries()) {
+      expect(slide.startTime - slides[index].startTime).toBeGreaterThanOrEqual(12)
+    }
     for (const [index, slide] of slides.entries()) {
-      expect(slide.actionStates[0].buffs.has("InnerPassion")).toBe(true)
+      expect(stabs[index].unavailableComboSkills).not.toContain("SnowpartingQStab")
       const delay = stabs[index].startTime - slide.startTime - Number(slide.actions[0].time)
       expect(delay).toBeGreaterThanOrEqual(0)
       expect(delay).toBeLessThan(4)
+    }
+    expect(slides[2].actionStates[0].buffs.has("InnerPassion")).toBe(true)
+    expect(stabs[2].buffs.has("InnerPassion")).toBe(false)
+    for (const index of [1, 3]) {
+      expect(slides[index].actionStates[0].buffs.has("InnerPassion")).toBe(false)
+      expect(stabs[index].buffs.has("InnerPassion")).toBe(true)
     }
     for (const row of casts.filter(row => row.step.skill === "PhalanxbaneQ")) {
       expect(row.buffs.has("IronGuard")).toBe(true)

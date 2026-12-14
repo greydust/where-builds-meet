@@ -137,8 +137,7 @@
     "name": "General's Bane: Stab",
     "shortName": "Heng Stab",
     "castTime": 1.15,
-    "cooldown": 12,
-    "cooldownUses": 2,
+    "cooldown": 2,
     "action": [
       { "type": "damage", "phyCoef": 0.85296, "phyBonus": 236, "attrBonus": 128.8, "time": 0.228, "attrCoef": 0.85296 },
       { "type": "damage", "phyCoef": 1.27944, "phyBonus": 354, "attrBonus": 193.2, "time": 0.799, "attrCoef": 1.27944 },

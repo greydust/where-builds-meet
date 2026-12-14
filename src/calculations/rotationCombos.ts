@@ -27,6 +27,7 @@ type ComboGrant = {
 type ComboWindow = { skills: string[]; opensAt: number; expiresAt: number; sourceEnd: () => number; uses: number }
 
 const groups: Record<string, ComboGroup> = comboData.groups
+const upgradesOnBuff = new Map(Object.entries(comboData.upgradesOnBuff))
 const grants = comboData.grants as Record<string, ComboGrant[]>
 const requirements: Record<string, unknown> = comboData.requirements
 const groupBySkill = new Map(Object.entries(groups).flatMap(([id, group]) => group.skills.map(skill => [skill, id])))
@@ -62,6 +63,14 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
 
   return {
     available,
+    applyBuff(id: string, time: number) {
+      const upgrade = upgradesOnBuff.get(id)
+      if (!upgrade) return
+      const window = windows.get(groupBySkill.get(upgrade.from)!)
+      if (window && isOpen(window, time) && window.skills.includes(upgrade.from)) {
+        window.skills = [upgrade.to]
+      }
+    },
     unavailable(time: number, passes: (requirement: unknown) => boolean) {
       return candidates.filter(id => !available(id, time, passes))
     },

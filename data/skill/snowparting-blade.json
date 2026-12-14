@@ -234,7 +234,6 @@
     "shortName": "Heng Q",
     "castTime": 0.6153846153846154,
     "cooldown": 12,
-    "cooldownUses": 2,
     "action": [
       { "type": "damage", "phyCoef": 1.2338, "phyBonus": 342, "attrBonus": 186, "time": 0.526, "attrCoef": 1.2338 }
     ],
@@ -249,16 +248,14 @@
     "name": "General's Bane 2",
     "shortName": "Heng Q2",
     "castTime": 0.708,
-    "cooldown": 12,
-    "cooldownUses": 2,
+    "cooldown": 2,
     "action": [
       { "type": "damage", "phyCoef": 1.2338, "phyBonus": 342, "attrBonus": 186, "time": 0.611, "attrCoef": 1.2338 }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "HengBlade", "SnowpartingBlade", "General's Bane"],
     "martialArt": "snowparting",
-    "weapon": "HengBlade",
-    "cooldownGroup": "SnowpartingQ"
+    "weapon": "HengBlade"
   },
   "SnowpartingQSlash": {
     "interruptAtActionTimes": true,
@@ -266,8 +263,7 @@
     "name": "General's Bane: Slash",
     "shortName": "Heng Slash",
     "castTime": 0.5769230769230769,
-    "cooldown": 12,
-    "cooldownUses": 2,
+    "cooldown": 2,
     "action": [
       {
         "type": "damage",
@@ -305,8 +301,7 @@
     "name": "General's Bane: Stab",
     "shortName": "Heng Stab",
     "castTime": 1.15,
-    "cooldown": 12,
-    "cooldownUses": 2,
+    "cooldown": 2,
     "action": [
       { "type": "damage", "phyCoef": 0.85296, "phyBonus": 236, "attrBonus": 128.8, "time": 0.228, "attrCoef": 0.85296 },
       { "type": "damage", "phyCoef": 1.27944, "phyBonus": 354, "attrBonus": 193.2, "time": 0.799, "attrCoef": 1.27944 },

@@ -1,4 +1,5 @@
 {
+  "upgradesOnBuff": { "InnerPassion": { "from": "SnowpartingQSlash", "to": "SnowpartingQStab" } },
   "groups": {
     "generalsBane": { "skills": ["SnowpartingQ2", "SnowpartingQSlash", "SnowpartingQStab"] },
     "infernalLight": {

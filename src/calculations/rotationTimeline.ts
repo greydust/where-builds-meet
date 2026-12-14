@@ -5464,6 +5464,7 @@ export function buildRotationTimeline(
       if (triggerAction.target === "target") setDebuffs(next)
       else setBuffs(next)
       const appliedEffect = next.get(triggerAction.value as string)
+      if (appliedEffect && periodicTarget === "self") combos?.applyBuff(triggerAction.value, event.time)
       if (definition.periodic && appliedEffect) {
         const key = periodicEffectKey(periodicTarget, triggerAction.value)
         const effectSourceRowId = applicationSource
@@ -6106,6 +6107,7 @@ export function buildRotationTimeline(
       if (action.target === "target") setDebuffs(next)
       else setBuffs(next)
       const appliedEffect = next.get(effectKey(action.value, playerRecipientIndex))
+      if (shouldApply && appliedEffect && periodicTarget === "self") combos?.applyBuff(action.value, event.time)
       if (shouldApply && definition.periodic && appliedEffect) {
         const key = periodicEffectKey(periodicTarget, action.value, playerRecipientIndex)
         const effectSourceRowId = damageSource(definition, event.row.sourceRowId ?? event.row.id)

@@ -3,10 +3,10 @@
   "steps": [
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 19 },
     { "type": "skill", "skill": "PhalanxbaneSpecial" },
-    { "type": "skill", "skill": "SnowpartingQ" },
+    { "type": "event", "event": "Delay", "duration": 0.6353846153846154 },
     { "type": "skill", "skill": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "Deflect" },
-    { "type": "event", "event": "Delay", "duration": 0.6 },
+    { "type": "event", "event": "Delay", "duration": 0.55 },
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 3 },
     { "type": "skill", "skill": "SnowpartingSpecial" },
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 1 },

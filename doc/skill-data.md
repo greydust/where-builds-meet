@@ -50,9 +50,8 @@ Forsaken Fame's `JadebreakProjectile` tag. Its raw filter is 1005, unlike the
 1006 filter used by Combo and Umbrella's critical-damage talent. Do not grant
 FF those latter bonuses when applying the resistance ignore.
 
-Strength's Mixed and Pure IV presets and both Mhysa presets issue a fresh
-Heng Q after Fleeting Trace grants Inner Passion. Each Stab consumes that
-slide's choice. Prep slides do not supply a second slide on hit.
+Each Strength Stab consumes one slide's finisher. Fleeting Trace can upgrade
+a pending Slash to Stab. Prep slides do not supply a second slide on hit.
 
 | Information                                           | Location                         |
 | ----------------------------------------------------- | -------------------------------- |
@@ -213,6 +212,11 @@ Tab must immediately follow a Mo Blade ability.
 
 Pure Mhysa waits 0.7s before the second round's Conversion so waiting for
 Fleeting Trace to recover does not consume the VC window.
+
+Mixed Mhysa and Pure Dummy 1 Min IV reserve the first Heng Q for combat.
+Their prep waits preserve the former slide duration plus one input at
+20 ms and 40 ms respectively. Mixed Mhysa shortens the wait after Deflect
+by 50 ms because Deflect now runs on Mo before switching to Heng.
 
 Calibrate the one-minute IV presets using BT19 Fully Relayed Min of the matching
 build, preset ping, Simmering Fish Slices and default global debuffs. Use
@@ -388,8 +392,12 @@ arrival time is unknown. An interrupted miss supplies no callback. Distance
 alone does not establish a miss. Q's miss grants Q2 (200141). A Q hit or
 either Q2 outcome selects Stab (200143) with Inner Passion (200139), otherwise
 Slash (200142). Only the player's slide can issue this one-use choice.
-It expires four seconds after selection. Subsequent Passion changes leave
-the selection intact. See the Global General's Bane route audit and Sensor33.
+The Global General's Bane route audit and Sensor33 describe the initial choice.
+In-game testing also confirms that applying Inner Passion upgrades a pending
+Slash to Stab and losing Passion leaves Stab available. `upgradesOnBuff`
+replaces the indicated choice in an open window on self-buff application.
+It preserves the original four-second deadline and remaining use. It cannot
+upgrade a missed first slide's Q2 or reopen a spent or expired finisher.
 
 Grant conditions and cast requirements use the shared combat requirement
 evaluator. Known delayed inputs are checked at the worker's resolved start
@@ -2999,8 +3007,9 @@ coefficients and other balance changes are not inferred from these changes.
 
 ### Global 2.4 Strength rotation
 
-Mixed Dummy 1 Min IV uses four General's Bane Stabs with Inner Passion at
-each slide hit. The first Dragon's Breath follows Fleeting Trace on Heng. The bundled
+Mixed Dummy 1 Min IV selects the first and third Stabs on slide contact.
+Fleeting Trace upgrades the second and fourth pending Slashes to Stabs.
+The first Dragon's Breath follows Fleeting Trace on Heng. The bundled
 Double Stab, old Mixed Infinite Vitality and Mixed Smolder Poet presets are retired;
 saved custom rotations are preserved. The replacement
 rotation still uses the sixth Fleeting Trace hit as its battle anchor and a
@@ -3140,10 +3149,9 @@ conditions. Retain existing recovery and reset rules unless the corresponding
 talent, buff or action establishes a change. The following mappings require
 separate review.
 
-- General's Bane 20801101 exports one use at 12s, and 20801102–4 each
-  export one at 2s. The simulator has a tested two-use 12s window for the
-  two slide animations and separate two-use windows for Slash and Stab.
-  The animation alone does not establish which slide slot was consumed.
+- General's Bane 20801101 has one use every 12s. The miss follow-up,
+  Slash and Stab (20801102–4) each have a separate 2s cooldown.
+  Q2 requires a miss and cannot substitute for another opener.
 - Mo QQ keeps the saved `PhalanxbaneQ` ID. The parent is Soul Burning
   (20402101, priority 2, 15s cooldown). Only segment 0, Total Annihilation
   (20402103), has priority 3. Its 0.2s cooldown is local to the follow-up.

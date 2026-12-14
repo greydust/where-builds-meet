@@ -8,15 +8,17 @@ import { mergeImportedRotationEntries, rotationExportFormat } from "@/rotationTr
 
 import { asSkillRecords } from "./helpers/shippedData"
 
-it("General's Bane variants share two uses while Slash retains its independent follow-up timing", () => {
+it("General's Bane allows the miss follow-up and Slash while the opener recharges", () => {
   const timeline = buildRotationTimeline({
     rotation: {
       name: "General's Bane variants",
       ping: 40,
-      steps: ["SnowpartingQ", "SnowpartingQ2", "SnowpartingQSlash", "SnowpartingQ"].map(skill => ({
-        type: "skill",
-        skill,
-      })),
+      steps: [
+        { type: "skill", skill: "SnowpartingQ", hitModifier: "miss" },
+        { type: "skill", skill: "SnowpartingQ2" },
+        { type: "skill", skill: "SnowpartingQSlash" },
+        { type: "skill", skill: "SnowpartingQ" },
+      ],
     },
     skills,
     eventDefinitions: {},
@@ -38,6 +40,7 @@ it("General's Bane variants share two uses while Slash retains its independent f
   expect(casts[1].startTime).toBeCloseTo(0.6953846153846155)
   expect(casts[2].startTime).toBeCloseTo(1.4433846153846155)
   expect(casts[3].startTime).toBeCloseTo(12.08)
+  expect(casts.some(row => row.invalidCombo)).toBe(false)
   for (const [castIndex, offsets] of [
     [0, [0.526]],
     [1, [0.611]],

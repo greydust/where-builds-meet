@@ -36,11 +36,14 @@ describe("rotation combo eligibility", () => {
   const stab = castStep("SnowpartingQStab")
   const special = castStep("SnowpartingSpecial")
 
-  it("selects one finisher at collision and consumes it once", () => {
+  it("upgrades a pending Slash once without refreshing the slide deadline", () => {
     const late = casts(input([q, special, stab, slash, slash]))
     expect(late[2].buffs.has("InnerPassion")).toBe(true)
-    expect(late[2].unavailableComboSkills).toContain("SnowpartingQStab")
-    expect(late.map(row => row.invalidCombo)).toEqual([undefined, undefined, true, undefined, true])
+    expect(late[2].unavailableComboSkills).toContain("SnowpartingQSlash")
+    expect(late.map(row => row.invalidCombo)).toEqual([undefined, undefined, undefined, true, true])
+    expect(casts(input([q, special, delayStep(2), stab]))[2].invalidCombo).toBe(true)
+    expect(casts(input([q, slash, special, stab]))[3].invalidCombo).toBe(true)
+    expect(casts(input([miss, special, stab]))[2].invalidCombo).toBe(true)
     expect(casts(input([special, q, slash, stab])).map(row => row.invalidCombo)).toEqual([
       undefined,
       undefined,
@@ -67,7 +70,9 @@ describe("rotation combo eligibility", () => {
     const early = casts(input([q, stab], withPassionAt(0.5)))
     expect(early[1].buffs.has("InnerPassion")).toBe(false)
     expect(early[1].invalidCombo).toBeUndefined()
-    expect(casts(input([q, stab], withPassionAt(0.55)))[1].invalidCombo).toBe(true)
+    const late = casts(input([q, stab], withPassionAt(0.55)))
+    expect(late[1].buffs.has("InnerPassion")).toBe(false)
+    expect(late[1].invalidCombo).toBeUndefined()
   })
 
   it("opens Q2 only on a completed miss and selects again on either Q2 outcome", () => {
@@ -107,7 +112,7 @@ describe("rotation combo eligibility", () => {
     const rows = casts(input(steps, { collectInterruptTimes: false }))
     expect(rows[1].effectiveCastTime).toBeCloseTo(0.626)
     expect(rows[2].invalidCombo).toBeUndefined()
-    expect(rows[4].invalidCombo).toBe(true)
+    expect(rows[4].invalidCombo).toBeUndefined()
     expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps).toEqual(new Set([1]))
     const drink = steps[1]
     const pending = rotationInterrupts([drink], allSkillDefinitions).trailing

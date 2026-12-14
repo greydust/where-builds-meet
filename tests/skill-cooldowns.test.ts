@@ -8,11 +8,11 @@ import { asSkillRecords } from "./helpers/shippedData"
 // Ported from script/probe/check-skill-cooldowns.mjs.
 describe("skill-cooldowns", () => {
   it("Skill and group cooldown windows, multiple uses, editor waits, and cooldown modifiers passed", async () => {
-    const { buildRotationTimeline } = await import("../src/calculations/rotationTimeline.ts")
-    const { calculateEditorTimeline } = await import("../src/calculations/editorTimeline.ts")
-    const snowpartingSkills = asSkillRecords((await import("../data/skill/snowparting-blade.json")).default)
-    const phalanxbaneSkills = asSkillRecords((await import("../data/skill/phalanxbane-blade.json")).default)
-    const mysticSkills = asSkillRecords((await import("../data/skill/mystic.json")).default)
+    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
+    const { calculateEditorTimeline } = await import("@/calculations/editorTimeline.ts")
+    const snowpartingSkills = asSkillRecords((await import("@gamedata/skill/snowparting-blade.json")).default)
+    const phalanxbaneSkills = asSkillRecords((await import("@gamedata/skill/phalanxbane-blade.json")).default)
+    const mysticSkills = asSkillRecords((await import("@gamedata/skill/mystic.json")).default)
     const build = (
       rotation: RotationRecord,
       skills: Record<string, SkillRecord>,
@@ -111,7 +111,7 @@ describe("skill-cooldowns", () => {
         editorWait[0].effectiveCastTime === 9,
       "Generated waits have no editable step index or combat actions and display their actual duration.",
     ).toBeTruthy()
-    const { mergeCalculatedTimelineState } = await import("../src/calculations/rotationTimeline.ts")
+    const { mergeCalculatedTimelineState } = await import("@/calculations/rotationTimeline.ts")
     expect(
       delays(mergeCalculatedTimelineState(editor.timeline, multiUseTimeline)).length === 1,
       "Merging calculated results retains exactly one displayed wait.",
@@ -140,7 +140,7 @@ describe("skill-cooldowns", () => {
       delays(cutoffRows).length === 1 && delays(cutoffRows)[0].startTime === 1 && waitDurationOf(cutoffRows) === 4,
       "An unfinished cooldown wait ends at Battle End.",
     ).toBeTruthy()
-    const { withUnresolvedEditorSteps } = await import("../src/editorTimelinePreview.ts")
+    const { withUnresolvedEditorSteps } = await import("@/editorTimelinePreview.ts")
     const cutoffPreview = withUnresolvedEditorSteps(
       {
         rotation: {
@@ -201,19 +201,10 @@ describe("skill-cooldowns", () => {
         actualSkills,
         conditions,
       ).filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const stabSequence = actualRows(["SnowpartingQ", "SnowpartingQStab", "SnowpartingQ"])
-    const [firstStab, secondStab, thirdStab] = stabSequence
-    expect(
-      firstStab &&
-        secondStab &&
-        thirdStab &&
-        Math.abs(thirdStab.startTime - (secondStab.startTime + secondStab.effectiveCastTime)) < 0.000001,
-      "Stab must not consume a General's Bane use.",
-    ).toBeTruthy()
-    expect(
-      actualRows(["SnowpartingQ", "SnowpartingQ", "SnowpartingQ"])[2]?.startTime === 12,
-      "The third cast of the same General's Bane definition must wait for its two-use window.",
-    ).toBeTruthy()
+    const [slide, stab, nextSlide] = actualRows(["SnowpartingQ", "SnowpartingQStab", "SnowpartingQ"])
+    expect(stab.startTime).toBeCloseTo(slide.startTime + slide.effectiveCastTime)
+    expect(nextSlide.startTime - slide.startTime).toBeCloseTo(12)
+    expect(actualRows(["SnowpartingQ", "SnowpartingQ", "SnowpartingQ"]).map(row => row.startTime)).toEqual([0, 12, 24])
     expect(
       actualRows(["SnowpartingSpecial", "SnowpartingSpecial"])[1]?.startTime === 20,
       "The real Fleeting Trace definition must enforce its cooldown.",

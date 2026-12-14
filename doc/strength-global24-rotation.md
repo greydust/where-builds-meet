@@ -1,9 +1,14 @@
 # Strength Global 2.4 rotation review
 
 Mixed Dummy 1 Min IV uses fifteen Burning Hearts, four General's Bane Stabs,
-four Dragon's Breaths and two Total Annihilations. The third slide hits with
-one Inner Passion stack remaining. Burning Heart spends that stack before
-the selected Stab. Deflect cancels the opening and final Drinks.
+four Dragon's Breaths and two Total Annihilations. The opening Drink follows
+the Flute cancel without a delay. At 40 ms the four Heng Q starts are
+1.148, 19.187, 31.608 and 44.127 s. The second Q precedes Fleeting Trace,
+then Flute and Deflect fit before the upgraded Stab at 22.998 s.
+The third slide hits with one Inner Passion stack remaining. Burning Heart
+spends that stack before the selected Stab. The final Q hits at 44.653 s
+without Passion. Fleeting Trace upgrades Slash to Stab, which starts at
+46.888 s. The final Flute precedes Drink. Deflect cancels both Drinks.
 
 The fixed Qi markers replay automatic Qi on Sword Trial Dummy at 40 ms with
 BT19 Mixed Fully Relayed Min, Simmering Fish Slices, Fire-Poison and Wraithstrike.
