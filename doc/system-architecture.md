@@ -606,12 +606,14 @@ an explicitly chosen 5,000. Legacy storage cannot distinguish an explicit 5,000
 from the former default, so both migrate. A blocked storage write uses the
 migrated value in memory and retries next load. Rotation records are unchanged.
 
-Strength includes the supplied Mixed Mhysa 5 Min and Pure Mhysa 5 Min presets with
-their authored skill steps, combat start, 20 ms ping and infinite Vitality settings.
-Both end at 300 seconds. Added Qi thresholds linearly approach the supplied
-exhaustion anchors (195.84365059452395s mixed, 206.23648392785742s pure at
-20 ms); the mixed rotation reaches 60% again after the 14-second exhaustion
-and protection window using the same depletion duration.
+Strength's Mixed and Pure Mhysa presets retain their combat start, 20 ms ping,
+infinite Vitality and 300-second cutoff. Both model one supplied break.
+Mixed attaches exhaustion before action 6 of the 40th Burning Heart and Pure
+before the 73rd Snowbreak Spring starts. With legal General's Bane inputs
+these land at 196.216809s and 206.621407s on the matching BT19 Fully Relayed
+Min builds. For these creator presets, interpolate Qi thresholds at 0.01%,
+40%, 60% and 70% of the time to the break. Repeat from 14s after the break
+at the same depletion rate through the cutoff. Only Mixed reaches 60% again.
 
 ### Opt-in build optimization suggestions
 

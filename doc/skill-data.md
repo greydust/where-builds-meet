@@ -50,16 +50,9 @@ Forsaken Fame's `JadebreakProjectile` tag. Its raw filter is 1005, unlike the
 1006 filter used by Combo and Umbrella's critical-damage talent. Do not grant
 FF those latter bonuses when applying the resistance ignore.
 
-Strength's ordinary Mixed and Mixed Double Stab presets exhaust on the third
-Mo charged strike of round two. Their break times differ: about 32.169 and
-33.791 seconds respectively at 40 ms ping. Their other authored Qi markers
-remain aligned. Ordinary Mixed places Mo QQ before its first Tab/VC/LC/VC
-filler, then uses Leaping Toad/Deflect/Bursting Nine before round two. It
-ends Tab/VC/Mo QQ so the final linked VC hit lands inside the minute. Double
-Stab retains the Heng Q immediately before its late Heng Special and places
-its second Flute after two charged casts. Its first filler is Tab/VC/LC/VC,
-Toad/Deflect/Bursting Nine; it ends Tab/VC/LC. At 40 ms ping, the last direct
-hit lands at about 59.851 seconds in Mixed Full Min at Solo 18 or 19.
+Strength's Mixed and Pure IV presets and both Mhysa presets issue a fresh
+Heng Q after Fleeting Trace grants Inner Passion. Each Stab consumes that
+slide's choice. Prep slides do not supply a second slide on hit.
 
 | Information                                           | Location                         |
 | ----------------------------------------------------- | -------------------------------- |
@@ -186,7 +179,7 @@ The Draught gear presets target at least 99% effective Precision after enemy Jud
 
 ### Strength mixed preset fillers
 
-The ordinary Mixed, Double Stab, and Infinite Vitality one-minute presets retain
+The Mixed IV one-minute preset retains
 fifteen Burning Heart charged casts. Snowbreak Spring (VC) is enabled by
 Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect with
 Frost-Clad Night. Tab and Grave Frost require T3. The native readiness buff
@@ -195,20 +188,17 @@ Bane: Stab can fit within the window.
 Do not restrict rotation searches to immediately adjacent Tab/VC or LC/VC pairs.
 Tab must immediately follow a Mo Blade ability.
 
-Ordinary Mixed uses Leaping Toad/Deflect followed by seven-arrow Bursting Nine
-2 Shots before the second-round Snowparting Q, and omits the former final
-Bursting Nine. Double Stab retains its first filler LC/VC pair before Leaping
-Toad/Deflect and seven-arrow Bursting Nine 2 Shots. Infinite Vitality retains
-Mo QQ/Tab and replaces the following VC/LC/VC with Leaping Toad/Deflect followed
-by seven-arrow Bursting Nine 2 Shots. Existing charge movement
-attachments and Qi anchors remain attached to their original surviving skills.
-Ordinary Mixed exhausts on its third second-round charged strike at about
-32.169 seconds. Double Stab exhausts on its third second-round charged strike
-at about 33.791 seconds; their other authored Qi markers remain aligned.
-All fourteen hits of Ordinary Mixed's earlier Bursting Nine land under Iron
-Guard in the Mixed Full Min baseline.
-Ordinary Mixed ends with Snowparting Conversion, Snowbreak Spring (VC), and Mo
-QQ in that order so the final Anxi Soldier VC follow-up lands before 60 seconds.
+Pure Mhysa waits 0.7s before the second round's Conversion so waiting for
+Fleeting Trace to recover does not consume the VC window.
+
+Calibrate the one-minute IV presets using BT19 Fully Relayed Min of the matching
+build, preset ping, Simmering Fish Slices, Fire, no script and default global
+debuffs. Record each cycle through 99.99%, 59.99%, 39.99%, 29.99% and zero,
+including partial cycles after recovery. Mixed IV breaks at 28.812399s on
+the first ripple from the second Flute. Attach the break to that hit.
+Timed crossings follow the triggering damage by 1 ms.
+The five-minute Mhysa presets preserve their supplied one-break encounter
+and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
 ### Export interpretation
 

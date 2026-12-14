@@ -149,12 +149,15 @@ describe("preset Qi ramp coverage", () => {
     expect(Object.keys(presets).filter(path => presets[path].automaticQiDamage)).toEqual([])
   })
 
-  function qiRamp(pathId: PathId) {
+  function qiRamp(pathId: PathId, rotationId: string) {
     switch (pathId) {
       case "bellstrikeBolt":
       case "bellstrikeSplendor":
       case "bellstrikeUmbra":
       case "stonesplitMight":
+        return [0.9999, 0.5999, 0.3999, 0.2999, 0]
+      case "stonesplitStrength":
+        if (rotationId === "pure-dummy-1-min") return [0.5999, 0.3999, 0]
         return [0.9999, 0.5999, 0.3999, 0.2999, 0]
       case "silkbindJade":
         return [0.5999, 0.3999, 0.2999, 0]
@@ -171,7 +174,7 @@ describe("preset Qi ramp coverage", () => {
     )
     expect(cases.length).toBeGreaterThan(0)
     for (const { id, pathId, rotation, fixture } of cases) {
-      const ramp = qiRamp(pathId)
+      const ramp = qiRamp(pathId, fixture.rotation)
       const bundle = buildPresetRotationBundle(
         { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },
         fixture.build,
