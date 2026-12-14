@@ -14,7 +14,8 @@ function checkNaturalVcs(fixed: ReturnType<typeof calculateRotationBaseline>) {
   expect(soldiers).toHaveLength(casts.length)
   for (const row of soldiers) {
     const hits = row.actions.filter(
-      action => action.type === "damage" && row.startTime + (action.time ?? 0) <= fixed.anchorTime + fixed.duration,
+      action =>
+        action.type === "damage" && row.startTime + Number(action.time ?? 0) <= fixed.anchorTime + fixed.duration,
     )
     expect(hits).toHaveLength(4)
   }
