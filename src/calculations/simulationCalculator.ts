@@ -75,13 +75,18 @@ export function simulateRotation(
   const baseline = prepareSimulationBaseline(bundle)
   const samplesTimeline =
     baseline.hasHealing ||
-    baseline.hasRecording ||
+    (baseline.hasRecording && !baseline.recordingPlan) ||
     [...bundle.timeline.innerWayRules, ...bundle.timeline.setupEffects].some(rule => {
       if (!rule.trigger || typeof rule.trigger !== "object") return false
       const trigger = rule.trigger as Record<string, unknown>
       const actions = trigger.action
       return (Array.isArray(actions) ? actions : [actions]).some(
-        action => action && typeof action === "object" && action.chance !== undefined,
+        action =>
+          action &&
+          typeof action === "object" &&
+          (action.chance !== undefined ||
+            // Grouped applications consume a shared roll even at full probability.
+            (baseline.hasRecording && action.type === "apply" && Array.isArray(action.value))),
       )
     })
   const sampleDamage = samplesTimeline ? undefined : createSimulatedDamageCalculator(random)
@@ -98,8 +103,15 @@ export function simulateRotation(
     const simulated = samplesTimeline ? calculateSimulatedRotationRun(bundle, random, baseline.qiTimings) : undefined
     const resolvedSequence =
       simulated?.resolvedSequence ??
-      calculateRotationDamageSequence(baseline.baseline, random, undefined, false, { sample: sampleDamage })
-    resolvedSequence.forEach(({ entry, breakdown }) => {
+      calculateRotationDamageSequence(
+        baseline.recordingPlan?.entries ?? baseline.baseline,
+        random,
+        undefined,
+        !!baseline.recordingPlan,
+        { sample: sampleDamage },
+      )
+    resolvedSequence.forEach(({ entry, breakdown }, index) => {
+      if (!simulated && baseline.recordingPlan && !baseline.recordingPlan.included[index]) return
       // Replay damage resolves no sampled outcome and is credited to normal.
       const outcome = breakdown.outcome ?? "normal"
       outcomeDamage[outcome] += breakdown.total

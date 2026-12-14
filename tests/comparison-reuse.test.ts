@@ -5,6 +5,7 @@ import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import {
   calculateRotationBaseline,
   calculateRotationComparisons,
+  calculateSimulatedRotationRun,
   prepareSimulationBaseline,
   type RotationSimulationBundle,
 } from "@/calculations/rotationCalculator"
@@ -116,6 +117,27 @@ it("keeps recording feedback, timing and automatic Qi calibration without editor
   expect(simulation.mysticVitalityDamageScale).toBe(fixed.mysticVitalityDamageScale)
 })
 
+it("samples pre-anchor recording sources in order without scoring them twice", () => {
+  const bundle = fixture()
+  bundle.stats.maxPhys = 300
+  bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
+  bundle.timeline.rotation.steps.splice(2, 0, { type: "skill", skill: "Hit" })
+  bundle.startAnchor = { rowId: "rotation-2" }
+  let seed = 42
+  const draw = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const expected = Array.from({ length: 8 }, () => {
+    const run = calculateSimulatedRotationRun(bundle, draw)
+    expect(run.resolvedSequence.map(hit => hit.entry.action.type)).toEqual(["damage", "replay"])
+    return run.resolvedSequence.reduce((sum, hit) => sum + hit.breakdown.total, 0)
+  })
+  const finalSeed = seed
+  seed = 42
+  const build = vi.spyOn(timeline, "buildRotationTimeline")
+  expect(simulateRotation(bundle, 8, draw).runs.map(run => run.totalDamage)).toEqual(expected.sort((a, b) => b - a))
+  expect(seed).toBe(finalSeed)
+  expect(build).toHaveBeenCalledTimes(1)
+})
+
 it("draws fresh outcomes and attack rolls on every repeated timeline", () => {
   const bundle = fixture()
   bundle.timeline.rotation.steps.shift()
@@ -161,6 +183,9 @@ describe("comparison timeline reuse", () => {
     const baseline = checkAgainstRebuild(bundle, 2)
     const [first, second] = baseline.baseline.filter(entry => !entry.replay)
     expect(second.context.targetHPRatio).toBeLessThan(first.context.targetHPRatio!)
+    const build = vi.spyOn(timeline, "buildRotationTimeline")
+    simulateRotation(bundle, 3, () => 0.5)
+    expect(build).toHaveBeenCalledTimes(4)
   })
 
   it("rebuilds when stat changes affect Endurance capacity on a profile target", () => {

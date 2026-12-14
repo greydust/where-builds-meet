@@ -2446,7 +2446,8 @@ function resolveCombatTimeline(
   const anchorOrder = anchorRow
     ? anchorRow.order + (startAnchor.actionIndex === undefined ? 0 : 10 + startAnchor.actionIndex)
     : 0
-  const resolvedSequence = [...resolvedActions.values()].filter(({ entry }) => {
+  const combatSequence = [...resolvedActions.values()]
+  const resolvedSequence = combatSequence.filter(({ entry }) => {
     if (timeline[0]?.battleStartTime === -1) return false
     if (entry.accumulatorSnapshot) return false
     const compared = compareTimelineTime(entry.timelineTime ?? 0, anchorTime)
@@ -2460,6 +2461,7 @@ function resolveCombatTimeline(
   return {
     timeline,
     anchorTime,
+    combatSequence,
     entries: resolvedSequence.map(({ entry }) => entry),
     resolvedSequence,
     seasonalVitality,
@@ -2649,6 +2651,7 @@ function baselineCombat(
   return {
     timeline,
     baseline,
+    combatSequence: runtime.combatSequence,
     resolvedSequence,
     anchorTime,
     qiTimings: fixedQi ?? (automaticQiProfile(timelineInput.rotation) ? crossings : undefined),
@@ -2675,7 +2678,27 @@ export function prepareSimulationBaseline(bundle: RotationSimulationBundle) {
         bundle.timeline.effectDefinitions[action.value]?.recording,
     ),
   )
-  return { baseline, duration, qiTimings, mysticVitalityDamageScale, hasHealing, hasRecording }
+  // Live sampling consumes rolls even before the scoring anchor. Keep every
+  // source in execution order and apply the original scoring mask after replay.
+  let recordingPlan
+  if (
+    hasRecording &&
+    !hasHealing &&
+    !runtime.combatSequence.some(({ entry }) => entry.insightfulStrike?.incomingDamageReduction) &&
+    !requiresLiveRotationResolution(
+      bundle.timeline,
+      requiresLiveCollectors(runtime.timeline, bundle.timeline, true),
+      runtime.timeline,
+      true,
+    )
+  ) {
+    const scored = new Set(runtime.resolvedSequence)
+    recordingPlan = {
+      entries: runtime.combatSequence.map(hit => hit.entry),
+      included: runtime.combatSequence.map(hit => scored.has(hit)),
+    }
+  }
+  return { baseline, duration, qiTimings, mysticVitalityDamageScale, hasHealing, hasRecording, recordingPlan }
 }
 
 export function calculateRotationBaseline(
@@ -2791,8 +2814,10 @@ function canReuseExpectedOutcomeBuffSchedule(variant: RotationSimulationVariant)
   )
 }
 
-function requiresLiveCollectors(timeline: TimelineRow[], input: TimelineBuildInput) {
+function requiresLiveCollectors(timeline: TimelineRow[], input: TimelineBuildInput, sampling = false) {
   const actions = timeline.flatMap(row => row.actions)
+  if (sampling && actions.some(action => action.hitProbability !== undefined || action.chance !== undefined))
+    return true
   const hasHealing = actions.some(action => action.type === "heal")
   const hasDamage = actions.some(action => action.type === "damage")
   if (hasHealing || actions.some(action => action.type === "replay" && !Array.isArray(action.replaySourceActionIds)))
@@ -2804,6 +2829,7 @@ function requiresLiveCollectors(timeline: TimelineRow[], input: TimelineBuildInp
   ])
   return Array.from(effectNames).some(name => {
     const definition = input.effectDefinitions[name]
+    if (sampling && definition?.periodic?.expectedTickAlignment === "battle") return true
     if (definition?.recording) {
       const payout = input.skills[definition.recording.action.value]
       if (

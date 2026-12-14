@@ -1993,8 +1993,8 @@ evaluate their own formulas without replaying combat. Monte Carlo runs with
 event feedback use the same live executor. For a reusable timeline, the simulation
 prepares each stable damage formula once per batch and draws fresh outcomes and
 attack rolls on every run. A hit whose outcome effects change its context uses
-the ordinary sampled formula. Healing, recording, and chance-driven timelines
-continue to resolve live.
+the ordinary sampled formula. Healing, state-changing recordings, and
+chance-driven timelines continue to resolve live.
 
 The timeline and damage-entry builders each compile requirement arrays on
 first use within a traversal. Predicates retain the rule structure and read
@@ -2751,7 +2751,8 @@ creates one outcome resolver for the combat traversal. Accepted damage, healing,
 and accumulator-application actions resolve in event order; healing immediately
 restores self HP and feeds the existing accumulator, and generated Qi Blades re-enter
 that same traversal. Final reporting aggregates those resolved actions, including
-sampled outcomes. Replay damage also resolves in the live traversal.
+sampled outcomes. Replay damage resolves in the live traversal whenever
+settlement can affect subsequent events.
 
 Accumulator threshold coefficients live in buff data. WTS snapshots buffed Physical
 and Silkbind attack at its own application, including current Hawkwing/Etherwrath
@@ -2774,14 +2775,18 @@ Expiry and reapplication share one resolver; activation IDs reject stale expiry
 events. A window accumulates final resolved damage in a running total and tracks
 whether any hit matched, so zero-damage hits still settle while empty windows do
 not. Settlement captures the total for the shared replay calculator; replay bonuses
-still resolve at payout time. Recording-dependent baseline and sampled calculations
-use the live combat traversal, so settlement affects target HP before subsequent
-actions. Each recording retains its matched source-action IDs in accumulation
+still resolve at payout time. The baseline resolves settlements during combat so
+they affect target HP before subsequent actions. Each recording retains its
+matched source-action IDs in accumulation
 order, and accepted action snapshots retain their combat execution order.
-Event-invariant comparisons whose recording payout contains only replay actions
+Event-invariant comparisons and simulations whose recording payout contains
+only replay actions
 reuse that timeline and recalculate each payout from their own resolved source
 damage. Precombat source hits resolve before settlement but remain excluded from
-combat totals. Healing, target-HP feedback, state-changing payouts, and the other
+combat totals. Simulations sample the complete sequence in execution order to
+preserve random draws, then count only the original scoring window. Chance
+triggers and probabilistic hits keep live sampling. Healing, target-HP
+feedback, state-changing payouts, and the other
 comparison rebuild gates still require live traversal. Runtime recording IDs,
 source-action IDs, execution order, and source totals are not persisted in user
 rotations.
