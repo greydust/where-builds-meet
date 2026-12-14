@@ -12,7 +12,13 @@ import {
   type RotationSimulationBundle,
 } from "@/calculations/rotationCalculator"
 import * as timeline from "@/calculations/rotationTimeline"
-import { simulateRotation } from "@/calculations/simulationCalculator"
+import { simulationBatches } from "@/calculations/simulationBatches"
+import {
+  prepareSimulation,
+  sampleSimulationRuns,
+  simulateRotation,
+  summarizeSimulation,
+} from "@/calculations/simulationCalculator"
 import { emptyStats } from "@/data/statDefinitions"
 
 function fixture(): RotationSimulationBundle {
@@ -102,6 +108,34 @@ function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number)
 }
 
 afterEach(() => vi.restoreAllMocks())
+
+it("batches custom rotations by live feedback and preserves every sampled result and percentile", () => {
+  const bundle = fixture()
+  bundle.timeline.rotation.name = "Custom"
+  bundle.stats.maxPhys = 350
+  bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
+  expect(simulationBatches(prepareSimulation(bundle).live, 100, 16)).toEqual([100])
+  bundle.timeline.rotation.steps.splice(1, 0, { type: "skill", skill: "Heal" })
+  bundle.timeline.rotation.targetType = "SwordTrialDummy"
+  bundle.timeline.rotation.automaticQiDamage = true
+  const plan = prepareSimulation(bundle)
+  expect(plan.live).toBe(true)
+  expect(simulationBatches(plan.live, 100, 2)).toEqual([100])
+  expect(simulationBatches(plan.live, 9, 16)).toEqual([9])
+  expect(simulationBatches(plan.live, 43, 3)).toEqual([22, 21])
+  const batches = simulationBatches(plan.live, 43, 16)
+  expect(batches).toEqual([11, 11, 11, 10])
+  let seed = 29
+  const draw = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const expected = simulateRotation(bundle, 43, draw)
+  const finalSeed = seed
+  seed = 29
+  const runs = batches.flatMap(count =>
+    sampleSimulationRuns(structuredClone(bundle), structuredClone(plan), count, draw),
+  )
+  expect(seed).toBe(finalSeed)
+  expect(summarizeSimulation(runs, plan.duration)).toEqual(expected)
+})
 
 it("resumes edited hits with pending recording payouts and invalidates on structural and setup changes", () => {
   const bundle = fixture()

@@ -21,7 +21,7 @@ It is implemented with React, TypeScript, and Vite and is intended to run on
 GitHub Pages without a backend. Game definitions are JSON files imported at
 build time. User changes remain in browser storage. Deterministic calculation
 work runs in a persistent Web Worker, while requested Monte Carlo simulations
-run in their own disposable worker.
+run in their own disposable workers.
 
 The Wings path uses `silkbindWings` as its path ID and `SilkbindWings` as its
 eligibility tag. `src/application/persistence/legacy/wingsPath.ts` migrates the
@@ -229,7 +229,7 @@ User edits ─────────────────┘           │
                          v             v             v
                        Main       DPS Breakdown   Rotation Editor
 
-Active rotation snapshot ─> Disposable simulation worker ─> Simulation tab
+Active rotation snapshot ─> Disposable simulation workers ─> Simulation tab
 ```
 
 The UI never needs a server request. Both workers receive structured-cloneable
@@ -1906,9 +1906,16 @@ comparison job reads that exact entry and posts only the completed metrics.
 
 The Simulation tab receives an immutable baseline-only snapshot for the active
 rotation. Starting a simulation creates a separate `simulationWorker.ts`
-instance. That worker builds the combat timeline once, repeatedly samples its
-damage and healing entries, reports progress, sorts completed runs by DPS, and returns the
-best, P99, P95, P90, P75, and median runs. Cancel terminates that disposable worker;
+instance. The first worker prepares the baseline and uses the same live-event
+decision as the sampler for every rotation, including custom rotations.
+Reusable timelines stay on that worker. For live timelines it divides the
+requested runs evenly across at most four workers, allowing ten runs per
+worker and reserving one reported logical core for the page. There is always
+at least one worker. Helpers receive the original bundle and the first worker's
+calibrated Qi schedule, so they skip baseline preparation. They return unsorted
+runs through message ports to the first worker, which merges them in batch
+order and sorts by DPS once for the best, P99, P95, P90, P75 and median results.
+The client aggregates progress increments. Cancel or failure terminates the entire task;
 it cannot disturb the persistent deterministic worker or its queue. Simulation
 results are UI-local and are not published as `RotationMetrics` or persisted.
 Like the Rotation Editor, the Simulation subtree remains mounted while another

@@ -73,6 +73,13 @@ export function simulateRotation(
   onProgress?: (completed: number, total: number) => void,
 ): SimulationSummary {
   const count = Math.max(1, Math.floor(runCount))
+  const plan = prepareSimulation(bundle)
+  return summarizeSimulation(sampleSimulationRuns(bundle, plan, count, random, onProgress), plan.duration)
+}
+
+/** A live batch needs only the calibrated Qi events and duration from the baseline.
+ * Send these to helpers without cloning hit contexts or repeating preparation. */
+export function prepareSimulation(bundle: RotationSimulationBundle) {
   const baseline = prepareSimulationBaseline(bundle)
   const samplesTimeline =
     baseline.hasHealing ||
@@ -90,6 +97,29 @@ export function simulateRotation(
             (baseline.hasRecording && action.type === "apply" && Array.isArray(action.value))),
       )
     })
+  const { duration, qiTimings, mysticVitalityDamageScale } = baseline
+  if (samplesTimeline)
+    return {
+      live: true as const,
+      duration,
+      qiTimings,
+      mysticVitalityDamageScale,
+      baseline: [],
+      recordingPlan: undefined,
+    }
+  return { live: false as const, ...baseline }
+}
+
+export type SimulationPlan = ReturnType<typeof prepareSimulation>
+
+export function sampleSimulationRuns(
+  bundle: RotationSimulationBundle,
+  baseline: SimulationPlan,
+  count: number,
+  random: () => number,
+  onProgress?: (completed: number, total: number) => void,
+) {
+  const samplesTimeline = baseline.live
   const sampleDamage = samplesTimeline ? undefined : createSimulatedDamageCalculator(random)
   const prepared = { sample: sampleDamage, variants: new WeakMap() }
   const fixedHits =
@@ -165,10 +195,14 @@ export function simulateRotation(
     if (completed === count || completed % progressStep === 0) onProgress?.(completed, count)
   }
 
+  return runs
+}
+
+export function summarizeSimulation(runs: SimulationRunResult[], duration: number): SimulationSummary {
   runs.sort((left, right) => right.dps - left.dps)
   return {
-    runCount: count,
-    duration: baseline.duration,
+    runCount: runs.length,
+    duration,
     runs,
     results: {
       best: runs[0] ?? emptyRun(),
