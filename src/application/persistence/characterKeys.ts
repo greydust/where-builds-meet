@@ -12,6 +12,9 @@ import {
   characterProfileStorageKey,
   characterStatsStorageKey,
   customPercentileStorageKey,
+  divinecraftStorageKey,
+  enduranceFoodStorageKey,
+  foodStorageKey,
   gearSetStorageKey,
   legacyAttunementStorageKey,
   legacyCharacterStatsStorageKey,
@@ -19,6 +22,7 @@ import {
   legacyInnerWayStorageKey,
   rotationListStorageKey,
   rotationStorageKey,
+  scriptStorageKey,
   skillStorageKey,
   statOverrideStorageKey,
 } from "./keys"
@@ -55,7 +59,20 @@ export const legacyCharacterKeys = [
   rotationStorageKey,
 ]
 
-const scopedKeys = new Set([...characterBackupKeys, ...legacyCharacterKeys])
+/**
+ * Setup selections are stored per character, like the backup keys, but are deliberately not part
+ * of `characterBackupKeys`: they stay device-local session state and do not travel in cloud or
+ * character backups. The default character keeps the plain legacy keys, so the formerly global
+ * values become that character's values with no migration.
+ */
+export const characterSetupStorageKeys = [
+  enduranceFoodStorageKey,
+  foodStorageKey,
+  scriptStorageKey,
+  divinecraftStorageKey,
+]
+
+const scopedKeys = new Set([...characterBackupKeys, ...legacyCharacterKeys, ...characterSetupStorageKeys])
 
 export function characterStorageKey(key: string, characterId: string) {
   if (characterId === defaultCharacterId || !scopedKeys.has(key)) return key

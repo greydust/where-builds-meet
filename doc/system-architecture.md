@@ -63,7 +63,10 @@ The Character sidebar keeps its own selection and reads saved builds,
 custom rotations, and stat profiles without reloading those stores or
 starting a calculation.
 The Main tab's stat profiles and applied stat, attunement, and build setup
-overrides also belong to the active character. Account sync uses the same
+overrides also belong to the active character. Food, endurance food, Script,
+and Divinecraft selections are likewise stored per character, device-locally:
+changing the active character reloads them, and they are not part of cloud or
+character backups or character profiles. Account sync uses the same
 data boundaries and legacy migration as the browser.
 See [Google Drive accounts and backups](google-drive-account.md).
 
@@ -505,12 +508,13 @@ types and equipment references in shared builds do not grant inventory access.
 Stored equipment references are preserved, but an item outside the current path's
 inventory is unavailable there until inventory sharing or its placement changes.
 
-Food, Script, and Divinecraft are parent-owned React state, initialized from
-persistent storage. The Main selectors, character-stat preparation, and rotation
-bundles consume the same selection snapshot; storage is only persistence.
-Character-stat memoization depends explicitly on stat overrides, settings
-(including weapons and breakthrough), equipped gear effects, resolved build
-setup, these three selections, and combat path. Path controls set eligibility and Inner Way picker grouping.
+Food, endurance food, Script, and Divinecraft are loadout-store state,
+initialized from the active character's persistent storage and reloaded when
+the active character changes. The Main selectors, character-stat preparation,
+and rotation bundles consume the same selection snapshot; storage is only
+persistence. Character-stat memoization depends explicitly on stat overrides,
+settings (including weapons and breakthrough), equipped gear effects, resolved
+build setup, these selections, and combat path. Path controls set eligibility and Inner Way picker grouping.
 The Build and Main pickers list Curated, Experimental, Others, and Passive only
 options in data-name order within each group. Every registered Inner Way is
 selectable on every path. Selection validity, tier
@@ -1303,16 +1307,21 @@ same-origin session keys are left untouched.
 | Attunement overrides                            | `localStorage`, `wwm-attunement-overrides-v1`    |
 | Weapons and default ping                        | `localStorage`, `wwm-settings-session-v1`        |
 | Build setup overrides                           | `localStorage`, `wwm-build-setup-overrides-v1`   |
-| Food                                            | `localStorage`, `wwm-food-session-v1`            |
-| Divinecraft                                     | `localStorage`, `wwm-divinecraft-session-v1`     |
-| Script                                          | `localStorage`, `wwm-script-session-v1`          |
+| Food (per character)                            | `localStorage`, `wwm-food-session-v1`            |
+| Endurance food (per character)                  | `localStorage`, `wwm-endurance-food-session-v1`  |
+| Divinecraft (per character)                     | `localStorage`, `wwm-divinecraft-session-v1`     |
+| Script (per character)                          | `localStorage`, `wwm-script-session-v1`          |
 | Global buff/debuff controls                     | `localStorage`, `wwm-global-debuffs-session-v1`  |
 | Rotation list                                   | `localStorage`, `wwm-rotation-list-session-v1`   |
 | Active rotation IDs by combat path              | `localStorage`, `wwm-active-rotation-by-path-v1` |
 | Custom simulation percentiles                   | `localStorage`, `wwm-simulation-percentiles-v1`  |
 
-The former global active-build and active-rotation IDs migrate into the current
-combat path when that path has no saved selection in the new per-path maps.
+Setup-selection keys are character-scoped like the other workspace keys:
+non-default characters store them under `wwm-character/<id>/...`, while the
+default character keeps the plain keys, so the formerly global values become
+the default character's without a migration. The former global active-build
+and active-rotation IDs migrate into the current combat path when that path
+has no saved selection in the new per-path maps.
 A stored `empty` selection is discarded on read, from both the per-path maps and
 the former global keys. `empty` is the placeholder preset that paths without
 real builds or rotations point at, so a stored `empty` records that the path was
@@ -1391,8 +1400,8 @@ battle-start records preserve explicit attachments when the editor reattaches th
 Character Profile export produces a versioned JSON snapshot containing only
 custom profiles. Each profile contains character and attunement override maps,
 Inner Ways, and final weapon-set/armor-set/bow-ring/arsenal selections. Food, Divinecraft,
-global buff/debuff controls, and Script controls remain independent
-session state and are not stored in character profiles.
+and Script controls remain per-character session state, and global buff/debuff
+controls remain session-wide; none are stored in character profiles.
 The implicit `Calculated` profile is reconstructed in the UI and is never
 persisted or exported. Import validates stat keys and setup shapes, discards
 unknown or non-finite override values, appends valid profiles, and remaps

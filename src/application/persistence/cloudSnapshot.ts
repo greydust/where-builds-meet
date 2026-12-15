@@ -7,6 +7,7 @@ import { loadAttunementOverrides } from "@/application/persistence/attunements"
 import {
   characterBackupKeys,
   characterRosterStorageKey,
+  characterSetupStorageKeys,
   characterStorageKey,
   defaultCharacterId,
   legacyCharacterKeys,
@@ -448,7 +449,10 @@ export function removeLocalCharacterWorkspace(id: string) {
     pathCharacters: Object.fromEntries(Object.entries(current.pathCharacters).filter(([, owner]) => owner !== id)),
   }
   const next = new Map<string, string | null>()
-  for (const key of [...characterBackupKeys, ...legacyCharacterKeys]) next.set(characterStorageKey(key, id), null)
+  // Setup selections are device-local per character, so they are cleaned up here even though they
+  // never enter a backup.
+  for (const key of [...characterBackupKeys, ...legacyCharacterKeys, ...characterSetupStorageKeys])
+    next.set(characterStorageKey(key, id), null)
   next.set(characterRosterStorageKey, JSON.stringify(roster))
   next.set(cloudStorageUpdatedAtKey, new Date().toISOString())
   writeLocalCloudEntries(next)

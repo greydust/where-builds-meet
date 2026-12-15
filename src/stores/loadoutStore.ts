@@ -70,6 +70,12 @@ export type LoadoutStore = {
   /** Accepts a value or an update, as the `useState` setter this replaces did. */
   setSettings: (next: CalculatorSettings | ((current: CalculatorSettings) => CalculatorSettings)) => void
   setSetupSelection: <K extends keyof SetupSelections>(key: K, value: SetupSelections[K]) => void
+  /**
+   * Re-reads the setup selections from storage. They are stored per character, so switching the
+   * active character must reload them after storage has been activated for the new character;
+   * the rest of the loadout (path, weapons, ping, global buffs) stays session-wide.
+   */
+  reloadSetupSelections: () => void
   setGlobalDebuffs: <K extends keyof GlobalDebuffState>(key: K, value: GlobalDebuffState[K]) => void
 }
 
@@ -90,24 +96,34 @@ const persistSettings = (settings: CalculatorSettings) =>
   setPersistentItem(settingsStorageKey, JSON.stringify({ weapons: settings.weapons, ping: settings.ping }))
 
 /**
- * Reads the stored loadout, in dependency order: the path first, because the weapons a session
- * resolves to are derived from it.
+ * Reads the active character's setup selections and writes the normalised values back under that
+ * character's keys, which is what migrates a legacy shared food selection into separate food and
+ * endurance-food values. A character with nothing stored yet gets the defaults materialised.
  */
-const loadLoadout = (devMode: boolean) => {
-  const pathId = loadSelectedPath(devMode)
-  const settings = settingsForPath(loadSettings(), pathId)
+const loadSetupSelections = (): SetupSelections => {
   const setupSelections: SetupSelections = {
     food: loadFood(),
     enduranceFood: loadEnduranceFood(),
     script: loadScript(),
     divinecraft: loadDivinecraft(),
   }
+  for (const key of setupSelectionKeys) setPersistentItem(setupStorageKey[key], setupSelections[key] ?? "None")
+  return setupSelections
+}
+
+/**
+ * Reads the stored loadout, in dependency order: the path first, because the weapons a session
+ * resolves to are derived from it.
+ */
+const loadLoadout = (devMode: boolean) => {
+  const pathId = loadSelectedPath(devMode)
+  const settings = settingsForPath(loadSettings(), pathId)
+  const setupSelections = loadSetupSelections()
   const globalDebuffs = loadGlobalDebuffs()
   // These were written on mount by the effects this store replaces, which is what migrates a
   // legacy weapon pair and normalises a stored path.
   setPersistentItem(pathStorageKey, pathId)
   persistSettings(settings)
-  for (const key of setupSelectionKeys) setPersistentItem(setupStorageKey[key], setupSelections[key] ?? "None")
   setPersistentItem(globalDebuffStorageKey, JSON.stringify(globalDebuffs))
   return { pathId, settings, setupSelections, globalDebuffs }
 }
@@ -140,6 +156,8 @@ export const useLoadoutStore = create<LoadoutStore>()((set, get) => ({
     setPersistentItem(setupStorageKey[key], value ?? "None")
     set({ setupSelections: { ...get().setupSelections, [key]: value } })
   },
+
+  reloadSetupSelections: () => set({ setupSelections: loadSetupSelections() }),
 
   setGlobalDebuffs: (key, value) =>
     set(state => {
