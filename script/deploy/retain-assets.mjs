@@ -69,6 +69,7 @@ export async function retainAssets({ dist, previous, site, now = Date.now() }) {
   const batchSize = 6
   for (let i = 0; i < pending.length; i += batchSize) {
     const batch = pending.slice(i, i + batchSize)
+    // oxlint-disable-next-line no-await-in-loop -- wait for this batch to keep the Pages request limit bounded.
     await Promise.all(
       batch.map(async ([name]) => {
         const destination = path.join(assetsDirectory, name)
