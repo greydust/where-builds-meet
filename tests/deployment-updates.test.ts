@@ -18,10 +18,14 @@ describe("deployment-updates", () => {
     const site = "https://example.test/where-builds-meet/"
     let liveFiles = new Map<string, string>()
     const requested: string[] = []
+    const temporaryFailures = [429, 503]
     globalThis.fetch = async input => {
       const location = new URL(urlOf(input))
       assert.equal(location.origin + location.pathname.split("/").slice(0, 2).join("/") + "/", site)
       requested.push(location.pathname)
+      if (location.pathname.endsWith("/old-123.js") && temporaryFailures.length) {
+        return new Response("Try later", { status: temporaryFailures.shift(), headers: { "Retry-After": "0.01" } })
+      }
       const body = liveFiles.get(location.pathname.slice("/where-builds-meet/".length))
       return new Response(body ?? "Not found", { status: body === undefined ? 404 : 200 })
     }
@@ -74,6 +78,7 @@ describe("deployment-updates", () => {
 
       const second = await createBuild("second", { "latest-789.js": "latest chunk", "shared-123.js": "shared" })
       await retainAssets({ dist: second, previous: "absent-archive", site, now: 12 * day })
+      assert.equal(temporaryFailures.length, 0, "Retention should recover after rate limiting and service outages.")
       await publish(second)
       const secondHistory = liveFiles.get("asset-history.json")
       assert(secondHistory, "Publishing must record the asset history.")

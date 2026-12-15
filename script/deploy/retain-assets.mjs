@@ -1,12 +1,19 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import path from "node:path"
+import { setTimeout as delay } from "node:timers/promises"
 import { pathToFileURL } from "node:url"
 
 const retentionMs = 7 * 24 * 60 * 60 * 1000
 const assetName = /^[A-Za-z0-9_.-]+$/
 
-async function fetchRequired(url) {
+async function fetchRequired(url, attempt = 0) {
   const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(30000) })
+  if (attempt < 3 && (response.status === 429 || response.status >= 500)) {
+    await response.body?.cancel()
+    const retrySeconds = Number(response.headers.get("retry-after"))
+    await delay((retrySeconds > 0 ? retrySeconds : 2 ** attempt) * 1000)
+    return fetchRequired(url, attempt + 1)
+  }
   if (!response.ok) throw new Error(`Unable to retain deployed asset ${url}: HTTP ${response.status}`)
   return response
 }
@@ -58,18 +65,22 @@ export async function retainAssets({ dist, previous, site, now = Date.now() }) {
     if (expiresAt <= now) continue
     pending.push([name, expiresAt])
   }
-  const retained = await Promise.all(
-    pending.map(async ([name, expiresAt]) => {
-      const destination = path.join(assetsDirectory, name)
-      if (fromArchive) await copyFile(path.join(previous, "assets", name), destination)
-      else {
-        const asset = await fetchRequired(new URL(`assets/${name}`, inventoryUrl))
-        await writeFile(destination, Buffer.from(await asset.arrayBuffer()))
-      }
-      return [name, expiresAt]
-    }),
-  )
-  for (const [name, expiresAt] of retained) assets[name] = expiresAt
+  // Large histories can overwhelm Pages when every retired chunk starts downloading at once.
+  const batchSize = 6
+  for (let i = 0; i < pending.length; i += batchSize) {
+    const batch = pending.slice(i, i + batchSize)
+    await Promise.all(
+      batch.map(async ([name]) => {
+        const destination = path.join(assetsDirectory, name)
+        if (fromArchive) await copyFile(path.join(previous, "assets", name), destination)
+        else {
+          const asset = await fetchRequired(new URL(`assets/${name}`, inventoryUrl))
+          await writeFile(destination, Buffer.from(await asset.arrayBuffer()))
+        }
+      }),
+    )
+    for (const [name, expiresAt] of batch) assets[name] = expiresAt
+  }
   await writeFile(path.join(dist, "asset-history.json"), JSON.stringify({ assets }, null, 2) + "\n")
   console.log(
     `Published ${currentFiles.length} current and ${Object.keys(assets).length - currentFiles.length} retained assets.`,
