@@ -1369,6 +1369,14 @@ build review and import merge. For a busy response, the lookup observes
 `Retry-After` when available, with fallback waits when the browser cannot read
 the header.
 
+A public UID lookup goes directly to review. Only a 401 prompts verification.
+An unknown UID, blocked search, and hidden equipment share the same prompt.
+The private challenge stays in the dialog until the user confirms saving the
+displayed code and submits. A profile mismatch allows retry with the same
+challenge. Each replacement code requires fresh confirmation. Only a response
+with a new grant confirms verification. The browser stores grants per UID
+when storage is available.
+
 Official affix mappings also include relay-only records from the normal layer-zero
 `local/datamine/wwm-affixes.json` catalog for tiers 91, 96, and 100. Item roll pools
 omit zero-weight relay affixes, so they are not a complete source for import IDs.

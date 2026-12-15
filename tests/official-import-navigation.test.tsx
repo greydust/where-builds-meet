@@ -20,7 +20,8 @@ async function reviewUidImport(
   container: HTMLElement,
   button: (label: string) => HTMLButtonElement,
   uid: string,
-  lookup: Mock<() => Promise<Response>>,
+  lookup: Mock<(token?: string) => Promise<Response>>,
+  isPublic: boolean,
 ) {
   await act(async () => button(english["ui.uidImport.title"]).click())
   const dialog = container.querySelector<HTMLDialogElement>(`[aria-label="${english["ui.uidImport.title"]}"]`)!
@@ -32,6 +33,17 @@ async function reviewUidImport(
     })
   await enter(uid)
   const submit = button(english["ui.uidImport.lookUp"])
+  if (isPublic) {
+    await act(async () => submit.click())
+    return
+  }
+  const confirmSaved = async () => {
+    const checkbox = dialog.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+    expect(checkbox.checked).toBe(false)
+    expect(submit.disabled).toBe(true)
+    await act(async () => checkbox.click())
+    expect(submit.disabled).toBe(false)
+  }
   vi.useFakeTimers()
   try {
     await act(async () => submit.click())
@@ -54,6 +66,8 @@ async function reviewUidImport(
     await act(async () => copy.click())
     expect(writeText).toHaveBeenLastCalledWith("WBM111111111111")
     expect(copy.textContent).toBe(english["ui.app.copied"])
+    expect(submit.disabled).toBe(true)
+    await act(async () => dialog.querySelector("form")!.requestSubmit())
     expect(lookup).toHaveBeenCalledTimes(2)
     expect(dialog.textContent).not.toContain("private")
     await enter("123")
@@ -65,9 +79,11 @@ async function reviewUidImport(
     expect(dialog.textContent).toContain(english["ui.uidImport.expired"])
     expect(dialog.querySelector("strong")).toBeNull()
     await send()
+    await confirmSaved()
     await send()
     expect(dialog.textContent).toContain(english["ui.uidImport.replaced"])
     expect(dialog.textContent).toContain("WBM444444444444")
+    await confirmSaved()
     await send()
     expect(dialog.textContent).toContain(english["ui.uidImport.mismatch"])
     expect(submit.disabled).toBe(false)
@@ -75,11 +91,17 @@ async function reviewUidImport(
     vi.useRealTimers()
   }
   await act(async () => submit.click())
-  expect(lookup).toHaveBeenCalledTimes(7)
-  expect(dialog.open).toBe(false)
 }
 
-it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected Mixed path", async source => {
+it.each([
+  { source: "dashboard", tokens: [], grant: null },
+  { source: "public", tokens: [undefined], grant: null },
+  {
+    source: "uid",
+    tokens: [undefined, undefined, undefined, undefined, "private3", "private4", "private4"],
+    grant: "privateGrant",
+  },
+])("activates a $source import on the explicitly selected Mixed path", async ({ source, tokens, grant }) => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   sessionStorage.clear()
@@ -91,26 +113,27 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
       { error: "verification_required", code: "WBM" + digit.repeat(12), challenge: "private" + digit },
       { status: 401 },
     )
-  const lookup = vi
-    .fn<() => Promise<Response>>()
+  const loadout = {
+    uid,
+    playerName: "River Moon",
+    region: "EU",
+    gear: [],
+    combatPlan: { mainMartialArt: 20501, secondaryMartialArt: 20701, innerWaySlots: [1, 81, 4, 0] },
+  }
+  const lookup = vi.fn<(token?: string) => Promise<Response>>()
+  if (source === "public") lookup.mockResolvedValueOnce(Response.json(loadout))
+  lookup
     .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "1" } }))
     .mockResolvedValueOnce(challenge("1"))
     .mockResolvedValueOnce(challenge("2"))
     .mockResolvedValueOnce(challenge("3"))
     .mockResolvedValueOnce(challenge("4"))
     .mockResolvedValueOnce(Response.json({ error: "profile_mismatch" }, { status: 403 }))
-    .mockResolvedValueOnce(
-      Response.json({
-        verificationToken: "privateGrant",
-        uid,
-        playerName: "River Moon",
-        region: "EU",
-        gear: [],
-        combatPlan: { mainMartialArt: 20501, secondaryMartialArt: 20701, innerWaySlots: [1, 81, 4, 0] },
-      }),
-    )
-  vi.stubGlobal("fetch", async (url: URL | string) =>
-    url instanceof URL && url.pathname === `/v1/loadouts/${uid}` ? lookup() : Response.json(english),
+    .mockResolvedValueOnce(Response.json({ verificationToken: "privateGrant", ...loadout }))
+  vi.stubGlobal("fetch", async (url: URL | string, options?: RequestInit) =>
+    url instanceof URL && url.pathname === `/v1/loadouts/${uid}`
+      ? lookup(new Headers(options?.headers).get("X-WBM-Verification") ?? undefined)
+      : Response.json(english),
   )
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
@@ -130,8 +153,8 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
     await act(async () => root.render(<App />))
     await act(async () => button(english["ui.app.build"]).click())
     const initialBuildCount = useGearStore.getState().buildState.entries.length
-    if (source === "uid") {
-      await reviewUidImport(container, button, uid, lookup)
+    if (source !== "dashboard") {
+      await reviewUidImport(container, button, uid, lookup, source === "public")
     } else {
       await act(async () => button(english["ui.buildTab.importFromOfficial"]).click())
       const textarea = container.querySelector(".official-import-dialog textarea")!
@@ -148,6 +171,9 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
       })
       await act(async () => button(english["ui.buildTab.importGear"]).click())
     }
+    expect(lookup.mock.calls.map(([token]) => token)).toEqual(tokens)
+    expect(localStorage.getItem("wbm.uidVerification." + uid)).toBe(grant)
+    expect(container.querySelector(`dialog[open][aria-label="${english["ui.uidImport.title"]}"]`)).toBeNull()
     const review = container.querySelector<HTMLDialogElement>(
       `[aria-label="${english["ui.buildTab.officialImportPreview"]}"]`,
     )!
@@ -163,7 +189,7 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
     })
     await act(async () => review.querySelector<HTMLButtonElement>(".dialog-actions button:last-child")!.click())
     const state = useGearStore.getState()
-    const importedName = source === "uid" ? "River Moon Import" : "Mixed Review Import"
+    const importedName = source !== "dashboard" ? "River Moon Import" : "Mixed Review Import"
     const imported = state.buildState.entries.find(entry => entry.name === importedName)!
     expect(imported).toBeDefined()
     expect(useLoadoutStore.getState().pathId).toBe("mixed")

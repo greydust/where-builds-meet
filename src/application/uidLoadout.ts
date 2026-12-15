@@ -74,14 +74,15 @@ export async function lookupUidLoadout(
       throw new ProfileChallenge(body.code, body.challenge)
     }
   }
-  if (response.status === 403 && challenge && (await response.json()).error === "profile_mismatch") {
+  if (response.status === 403 && (await response.json().catch(() => null))?.error === "profile_mismatch") {
     throw new UidLoadoutError("mismatch")
   }
   if (!response.ok) throw lookupError(response)
   const body = await response.json()
   const validated = validateUnknown(uidLoadoutSchema, body)
   if (!validated.success || validated.output.uid !== uid) throw new UidLoadoutError("unavailable")
-  if (challenge && typeof body.verificationToken === "string" && !signal.aborted) {
+  const verified = !!challenge && typeof body.verificationToken === "string" && !!body.verificationToken
+  if (verified && !signal.aborted) {
     try {
       globalThis.localStorage?.setItem(key, body.verificationToken)
     } catch {
@@ -89,5 +90,5 @@ export async function lookupUidLoadout(
     }
   }
   const { parseUidGearLoadout } = await import("@/officialGearImport")
-  return parseUidGearLoadout(validated.output, weapons)
+  return { preview: parseUidGearLoadout(validated.output, weapons), verified }
 }

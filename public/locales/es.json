@@ -2278,15 +2278,16 @@
   "ui.uidImport.invalidUid": "Ingresa el UID numérico que aparece en el juego.",
   "ui.uidImport.lookingUp": "Buscando…",
   "ui.uidImport.lookUp": "Buscar",
-  "ui.uidImport.mismatch": "El código no coincide. Comprueba la descripción guardada y vuelve a intentarlo.",
+  "ui.uidImport.mismatch": "No se pudo verificar. Revisa tu UID y la descripción del perfil y vuelve a intentarlo.",
   "ui.uidImport.notFound": "No se encontró una configuración para este UID. Verifica el número y vuelve a intentarlo.",
   "ui.uidImport.replaced": "El código caducó. Guarda el nuevo código de arriba.",
   "ui.uidImport.restore": "UID verificado. Ya puedes restaurar la descripción de tu perfil en el juego.",
   "ui.uidImport.retryLater": "El servicio de consulta está ocupado. Vuelve a intentarlo en unos momentos.",
+  "ui.uidImport.saved": "Guardé este código como descripción de mi perfil.",
   "ui.uidImport.saveFailed": "No se pudo guardar la configuración obtenida por UID.",
   "ui.uidImport.title": "Importar por UID",
   "ui.uidImport.uid": "UID del personaje",
   "ui.uidImport.unavailable": "No se pudo obtener la configuración. Vuelve a intentarlo más tarde.",
   "ui.uidImport.verify": "Verificar e importar",
-  "ui.uidImport.verifyHint": "Guarda solo este código en la descripción del perfil del juego en 10 minutos. Puedes restaurarla después. La verificación dura 30 días en este navegador."
+  "ui.uidImport.verifyHint": "Primero revisa tu UID. En los próximos 10 minutos, guarda solo este código como descripción de tu perfil en el juego. Puedes restaurar tu descripción después de la verificación. Este navegador recordará tu UID durante 30 días."
 }

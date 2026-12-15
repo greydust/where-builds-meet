@@ -2278,15 +2278,16 @@
   "ui.uidImport.invalidUid": "Enter the numeric UID shown in the game.",
   "ui.uidImport.lookingUp": "Looking up…",
   "ui.uidImport.lookUp": "Look up",
-  "ui.uidImport.mismatch": "The profile code doesn’t match yet. Check the saved description and try again.",
+  "ui.uidImport.mismatch": "Verification failed. Please check your UID and profile description, then try again.",
   "ui.uidImport.notFound": "No loadout was found for this UID. Check the number and try again.",
   "ui.uidImport.replaced": "The old code expired. Save the new code above.",
   "ui.uidImport.restore": "UID verified. You can now restore your in-game profile description.",
   "ui.uidImport.retryLater": "The lookup service is busy. Try again shortly.",
+  "ui.uidImport.saved": "I saved this code as my profile description.",
   "ui.uidImport.saveFailed": "The UID loadout could not be saved.",
   "ui.uidImport.title": "Import via UID",
   "ui.uidImport.uid": "Character UID",
   "ui.uidImport.unavailable": "The loadout could not be retrieved. Try again later.",
   "ui.uidImport.verify": "Verify and import",
-  "ui.uidImport.verifyHint": "Save this code as your entire in-game profile description within 10 minutes. You can restore your description after verification. This browser will remember this UID for 30 days."
+  "ui.uidImport.verifyHint": "Check your UID first. Save this code as your entire in-game profile description within 10 minutes. You can restore your description after verification. This browser will remember this UID for 30 days."
 }

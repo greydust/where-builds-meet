@@ -2278,15 +2278,16 @@
   "ui.uidImport.invalidUid": "게임에 표시된 캐릭터 번호를 숫자로 입력하세요.",
   "ui.uidImport.lookingUp": "조회 중…",
   "ui.uidImport.lookUp": "조회",
-  "ui.uidImport.mismatch": "코드가 일치하지 않습니다. 저장한 소개를 확인하고 다시 시도하세요.",
+  "ui.uidImport.mismatch": "인증에 실패했습니다. 캐릭터 번호와 소개를 확인한 후 다시 시도하세요.",
   "ui.uidImport.notFound": "이 캐릭터 번호에 해당하는 장비 구성을 찾을 수 없습니다. 번호를 확인한 뒤 다시 시도하세요.",
   "ui.uidImport.replaced": "기존 코드가 만료되었습니다. 위의 새 코드를 저장하세요.",
   "ui.uidImport.restore": "캐릭터 인증이 완료되었습니다. 게임 내 소개를 원래대로 바꿔도 됩니다.",
   "ui.uidImport.retryLater": "조회 서비스가 혼잡합니다. 잠시 후 다시 시도하세요.",
+  "ui.uidImport.saved": "이 코드를 소개에 저장했습니다.",
   "ui.uidImport.saveFailed": "조회한 장비 구성을 저장하지 못했습니다.",
   "ui.uidImport.title": "캐릭터 번호로 가져오기",
   "ui.uidImport.uid": "캐릭터 번호",
   "ui.uidImport.unavailable": "장비 구성을 불러오지 못했습니다. 나중에 다시 시도하세요.",
   "ui.uidImport.verify": "인증 후 가져오기",
-  "ui.uidImport.verifyHint": "10분 안에 게임 내 소개에 이 코드만 저장하세요. 인증 후 원래대로 바꿔도 됩니다. 이 브라우저에서 30일간 유효합니다."
+  "ui.uidImport.verifyHint": "먼저 캐릭터 번호를 확인하세요. 10분 안에 게임 내 소개에 이 코드만 저장하세요. 인증 후 원래대로 바꿔도 됩니다. 이 브라우저에서 30일간 유효합니다."
 }

@@ -65,6 +65,7 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
   const [open, setOpen] = useState(false)
   const [uid, setUid] = useState("")
   const [challenge, setChallenge] = useState<ProfileChallenge>()
+  const [saved, setSaved] = useState(false)
   const [error, setError] = useState<LookupError>()
   const [pending, setPending] = useState(false)
   const [retryUntil, setRetryUntil] = useState(0)
@@ -91,6 +92,7 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
   }, [challenge, pending])
 
   const submitLabel = challenge ? t("ui.uidImport.verify") : t("ui.uidImport.lookUp")
+  const canSubmit = !disabled && !pending && !retryUntil && !!uid.trim() && (!challenge || saved)
 
   function close() {
     requestRef.current?.abort()
@@ -102,7 +104,7 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (requestRef.current || disabled || retryUntil > Date.now() || !uid.trim()) return
+    if (requestRef.current || !canSubmit) return
     const request = new AbortController()
     requestRef.current = request
     setPending(true)
@@ -112,10 +114,11 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
       if (request.signal.aborted) return
       setChallenge(undefined)
       setOpen(false)
-      onReview(result, !!challenge)
+      onReview(result.preview, result.verified)
     } catch (error) {
       if (request.signal.aborted) return
       if (error instanceof ProfileChallenge) {
+        setSaved(false)
         setChallenge(error)
         if (challenge) setError("replaced")
       } else if (error instanceof UidLoadoutError) {
@@ -183,6 +186,15 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
               <div aria-live="polite">
                 <p>{t("ui.uidImport.verifyHint")}</p>
                 <VerificationCode key={challenge.code} code={challenge.code} />
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={saved}
+                    disabled={pending}
+                    onChange={event => setSaved(event.target.checked)}
+                  />{" "}
+                  {t("ui.uidImport.saved")}
+                </label>
               </div>
             )}
             {currentError && <p role="alert">{errorMessage(currentError)}</p>}
@@ -190,7 +202,7 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
               <Button variant="secondary" type="button" onClick={close}>
                 {t("ui.buildTab.cancel")}
               </Button>
-              <Button variant="primary" type="submit" disabled={disabled || pending || !!retryUntil || !uid.trim()}>
+              <Button variant="primary" type="submit" disabled={!canSubmit}>
                 {pending ? t("ui.uidImport.lookingUp") : submitLabel}
               </Button>
             </div>

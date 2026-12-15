@@ -1,6 +1,10 @@
 # Localization catalog coverage
 
-Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,283.
+Latest terminology source: `2026-11-26_02-33-02-122_+0000-xgBtPW`. Catalog messages: 2,291.
+
+The UID confirmation, instructions, and neutral verification failure message
+have AI translations and independent AI review in all eleven published
+non-English locales.
 
 Mixed Dummy 1 Min restores the historical finite rotation label from the
 catalog preceding `3718c682` in all eleven published non-English locales.

@@ -2278,15 +2278,16 @@
   "ui.uidImport.invalidUid": "请输入游戏中显示的角色编号（仅限数字）。",
   "ui.uidImport.lookingUp": "正在查询…",
   "ui.uidImport.lookUp": "查询",
-  "ui.uidImport.mismatch": "代码尚未匹配。请确认已保存的个人简介后重试。",
+  "ui.uidImport.mismatch": "验证失败。请检查角色编号和个人简介后重试。",
   "ui.uidImport.notFound": "未找到该角色编号对应的配装。请核对编号后重试。",
   "ui.uidImport.replaced": "旧代码已过期。请保存上方的新代码。",
   "ui.uidImport.restore": "UID 已验证。现在可以恢复游戏内的个人简介。",
   "ui.uidImport.retryLater": "查询服务繁忙，请稍后重试。",
+  "ui.uidImport.saved": "我已将个人简介改为此代码并保存。",
   "ui.uidImport.saveFailed": "无法保存查到的配装。",
   "ui.uidImport.title": "按角色编号导入",
   "ui.uidImport.uid": "角色编号",
   "ui.uidImport.unavailable": "无法获取配装，请稍后重试。",
   "ui.uidImport.verify": "验证并导入",
-  "ui.uidImport.verifyHint": "请在 10 分钟内将游戏个人简介改为下方代码并保存。验证后可还原简介。此浏览器会记住此角色 30 天。"
+  "ui.uidImport.verifyHint": "请先确认角色编号。请在 10 分钟内将游戏个人简介改为下方代码并保存。验证后可还原简介。此浏览器会记住此角色 30 天。"
 }
