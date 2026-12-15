@@ -10,7 +10,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { initializeI18n } from "@/i18n"
 
 import english from "../public/locales/en.json"
-import { dpsHeldKeys, dpsRequests, dpsResolves, resetDpsMock } from "./helpers/dpsStoreMock"
+import { dpsDispatches, dpsHeldKeys, dpsRequests, dpsResolves, resetDpsMock } from "./helpers/dpsStoreMock"
 import { openRotationEditorTab } from "./helpers/rotationEditorTab"
 
 /**
@@ -45,9 +45,11 @@ dpsResolves("editorTimeline", async request => {
  * finished, which is the state the toolbar's placeholder exists for.
  */
 let baselinePending = false
+let compactBaseline = false
 dpsResolves("baseline", async request => {
   if (baselinePending) return new Promise(() => {})
-  return calculateRotationBaseline(request.build())
+  const baseline = calculateRotationBaseline(request.build(), true)
+  return compactBaseline ? { ...baseline, compactedInnerWayResults: true } : baseline
 })
 
 /**
@@ -76,6 +78,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 beforeEach(async () => {
   resetDpsMock()
   baselinePending = false
+  compactBaseline = false
   localStorage.clear()
   sessionStorage.clear()
   window.history.replaceState(null, "", "/")
@@ -463,11 +466,20 @@ it("does not calculate every rotation when the editor is opened", async () => {
   expect(calculated.size).toBeLessThan(listed.length)
 })
 
-it("calculates a rotation when it is selected", async () => {
+it("rebuilds the editor timeline when the published baseline merged hits", async () => {
+  compactBaseline = true
   await act(async () => root.render(<App />))
   await settle()
   await openRotationEditorTab(container, () => click("Rotation Editor"))
-  expect(dpsRequests("editorTimeline")).toHaveLength(1)
+  expect(dpsDispatches("editorTimeline")).toHaveLength(1)
+})
+
+it("shares the ready baseline but requests a new timeline for a different rotation", async () => {
+  await act(async () => root.render(<App />))
+  await settle()
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  expect(dpsDispatches("editorTimeline")).toHaveLength(0)
+  expect(dpsDispatches("baseline")).toHaveLength(1)
   await settle()
   const before = calculatedRotations()
 
@@ -477,7 +489,6 @@ it("calculates a rotation when it is selected", async () => {
   )
   expect(target).toBeDefined()
   await act(async () => target!.click())
-  await act(async () => vi.advanceTimersByTimeAsync(0))
   expect(dpsRequests("editorTimeline").at(-1)?.build().timeline.rotation.name).toBe(idleName)
   await settle()
 
@@ -511,6 +522,8 @@ it("reports a pending calculation instead of a zeroed result", async () => {
   await act(async () => root.render(<App />))
   await openRotationEditorTab(container, () => click("Rotation Editor"))
   await settle()
+  expect(dpsDispatches("baseline")).toHaveLength(1)
+  expect(dpsDispatches("editorTimeline")).toHaveLength(0)
 
   const results = rotationResults()
   expect(results).toContain("Recalculating")

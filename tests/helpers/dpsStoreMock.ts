@@ -70,6 +70,13 @@ export function mockDpsStore() {
     useDpsStore: {
       getState: () => ({
         entries: new Map(mock.held),
+        entry: (kind: string, cacheKey: string) => {
+          const key = entryKey(kind, cacheKey)
+          if (mock.held.has(key)) return { kind, cacheKey, status: "ready", result: mock.held.get(key) }
+          // Unhandled kinds are inert placeholders in tests that only model editor jobs.
+          if (mock.handlers.has(kind) && mock.inFlight.has(key)) return { kind, cacheKey, status: "pending" }
+          return undefined
+        },
         ensure: vi.fn<(request: any) => Promise<unknown>>(async request => {
           mock.requests.push(request)
           const key = entryKey(request.kind, request.cacheKey)

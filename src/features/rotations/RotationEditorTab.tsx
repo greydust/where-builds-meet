@@ -1687,13 +1687,8 @@ export function RotationEditorTab({
     buildRotationCalculationBundle(calculationSubjectFor(rotationRecord)),
   )
 
-  /**
-   * An editor timeline is a preview of one revision, and is deliberately neither held nor shared:
-   * a timeline for an earlier revision is worse than none, because the revision check would accept
-   * it as current. Keyed by rotation alone, an edit made while the previous revision was still
-   * running joined that job instead of dispatching its own, and was handed the rotation as it was.
-   * So every request is its own key, and a number that never repeats is what makes it so.
-   */
+  // Only a complete baseline with the same calculation fingerprint can be shared.
+  // Draft requests keep unique keys so cleanup can never cancel another revision or Main.
   const editorTimelineRequestRef = useRef(0)
   const lastPreviewRotationId = useRef<string | undefined>(undefined)
 
@@ -1711,14 +1706,27 @@ export function RotationEditorTab({
     const run = async () => {
       lastPreviewRotationId.current = requested.id
       try {
-        const result = await useDpsStore
-          .getState()
-          .ensure({
-            kind: "editorTimeline",
-            cacheKey,
-            build: () => calculationBundleFor(requested.rotation),
-            priority: 450,
-          })
+        const store = useDpsStore.getState()
+        const bundle = calculationBundleFor(requested.rotation)
+        if (newSelection) {
+          const fingerprint = rotationBundleFingerprint(bundle)
+          const status = store.entry("baseline", fingerprint)?.status
+          if (status === "pending" || status === "ready") {
+            const shared = await store.ensure({ kind: "baseline", cacheKey: fingerprint, build: () => bundle })
+            if (!current()) return
+            // Merged hits no longer correspond to individual editor rows.
+            if (!shared.compactedInnerWayResults) {
+              setEditorTimelineState({
+                timeline: shared.timeline,
+                fingerprint,
+                rotation: requested.rotation,
+                revision: requested,
+              })
+              return
+            }
+          }
+        }
+        const result = await store.ensure({ kind: "editorTimeline", cacheKey, build: () => bundle, priority: 450 })
         if (!current()) return
         setEditorTimelineState({ ...result, rotation: requested.rotation, revision: requested })
       } catch (error) {
@@ -1734,8 +1742,9 @@ export function RotationEditorTab({
         })
       }
     }
-    // Start a new selection on the next turn. Only edits to the same rotation need debouncing.
-    timer = window.setTimeout(() => void run(), newSelection ? 0 : 100)
+    // Start the worker before the next render. Only edits to the same rotation need debouncing.
+    if (newSelection) void run()
+    else timer = window.setTimeout(() => void run(), 100)
     return () => {
       cancelled = true
       window.clearTimeout(timer)

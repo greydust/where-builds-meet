@@ -530,13 +530,11 @@ It renders seven tabs:
 6. Skill Editor
 7. Settings
 
-The Rotation Editor is loaded on demand, on the first visit to its tab, and stays
-mounted and hidden with CSS after that, which preserves its local state. It is
-deferred because it is the largest module in the application and, once the
-application resolves the active rotation's comparisons itself, has nothing left
-to do that the rest of the interface does not already have. It is absent from the
-idle preload of the other deferred tabs, which would hand back what deferring it
-saves.
+The shell preloads the Rotation Editor module during idle time, on pointer entry,
+or on tab focus. It mounts the editor only on the first visit, using the loaded
+module immediately or showing the tab placeholder until the import resolves.
+This lets the preview start without waiting for a Suspense retry. After that,
+the editor stays mounted and hidden with CSS to preserve its local state.
 
 Main, DPS Breakdown, and the simulation tab read the published rotation from
 `rotationStore`, which is a zustand store read with selectors. They render the
@@ -2333,9 +2331,13 @@ rows and calculated values, while a new draft is pending. `editorTimelinePreview
 maps retained controls to the latest draft step identities; removed steps become
 read-only until the replacement arrives. Repeated field edits preserve that identity.
 Only the initial load uses authored placeholders. A status notice marks stale values.
-Opening the editor or switching rotations schedules the preview on the next event
-loop turn. Further edits to the same rotation wait 100 ms to coalesce rapid changes.
-Cleanup cancels the pending request using the same key used to dispatch it.
+Opening the editor or switching rotations starts the preview in the selection
+effect. Main's worker baseline includes interrupt points and combo availability.
+The editor joins a pending baseline or reads a ready one only when the complete
+calculation fingerprint matches. A missing baseline or a result with merged hits
+requires a separate editor request. Further edits to the same rotation wait 100 ms
+to coalesce rapid changes. Cleanup ignores late results and cancels only the
+editor's own request, leaving Main's baseline available to other consumers.
 The existing deterministic worker calculates a complete
 baseline directly from authored input. As each cast or component locks its
 route and timing modifiers, the worker records elapsed interrupt times. The
@@ -2660,10 +2662,9 @@ survive the refresh. Main never displays comparison rows from a different baseli
 Staleness is the store's problem, not the caller's. A request is keyed by what
 it computes, so work overtaken by newer inputs resolves against inputs nothing
 reads any more, and the puller discards a result whose own request is no longer
-its current one. An editor preview is the exception that proves the rule: it is
-neither held nor shared, because a timeline for an earlier revision is worse than
-none, since the revision check would accept it as current. Each preview is
-therefore its own request.
+its current one. A matching baseline can serve a new editor selection. When a
+draft needs its own timeline, each revision gets a unique request key so a
+later edit cannot join an older calculation under the same rotation ID.
 
 A category's status is reported as the fraction of its variants that have
 settled, counting a dispatched variant as part-settled by the progress it

@@ -78,7 +78,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           const fingerprint = rotationBundleFingerprint(bundle as RotationSimulationBundle)
           const prepared = editorTimelineCache.get(fingerprint)
           editorTimelineCache.delete(fingerprint)
-          const calculated = prepared ?? calculateRotationBaseline(bundle as RotationSimulationBundle)
+          // Main's baseline can also serve the editor, including interrupt points and combo availability.
+          const calculated = prepared ?? calculateRotationBaseline(bundle as RotationSimulationBundle, true)
           const published = compactInnerWayResults(calculated)
           rememberBaseline(cacheKey, calculated)
           return published
