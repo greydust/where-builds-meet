@@ -4,7 +4,18 @@ import type { WeaponId } from "@/types"
 
 const loadoutEndpoint = "https://d2t5fiqckj29w3.cloudfront.net/v1/loadouts/"
 
-type UidLoadoutErrorKind = "invalidUid" | "notFound" | "retryLater" | "unavailable"
+export class ProfileChallenge extends Error {
+  readonly expiresAt = Date.now() + 10 * 60_000
+  readonly code: string
+  readonly token: string
+  constructor(code: string, token: string) {
+    super("verification_required")
+    this.code = code
+    this.token = token
+  }
+}
+
+type UidLoadoutErrorKind = "mismatch" | "invalidUid" | "notFound" | "retryLater" | "unavailable"
 
 export class UidLoadoutError extends Error {
   readonly kind: UidLoadoutErrorKind
@@ -36,16 +47,47 @@ function lookupError(response: Response) {
   }
 }
 
-export async function lookupUidLoadout(uid: string, weapons: [WeaponId, WeaponId], signal: AbortSignal) {
+export async function lookupUidLoadout(
+  uid: string,
+  weapons: [WeaponId, WeaponId],
+  signal: AbortSignal,
+  challenge?: ProfileChallenge,
+) {
   if (!/^[1-9][0-9]{0,19}$/.test(uid)) throw new UidLoadoutError("invalidUid")
+  const key = "wbm.uidVerification." + uid
+  let token = challenge?.token
+  try {
+    token ??= globalThis.localStorage?.getItem(key) ?? undefined
+  } catch {
+    // Storage can be disabled. Verification still works for this import.
+  }
   const response = await fetch(new URL(uid, loadoutEndpoint), {
-    headers: { Accept: "application/json" },
+    headers: { Accept: "application/json", ...(token ? { "X-WBM-Verification": token } : {}) },
     credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(35_000)]),
   })
+  if (response.status === 401) {
+    const body = await response.json()
+    if (typeof body?.challenge === "string" && typeof body.code === "string" && /^WBM[A-F0-9]{12}$/.test(body.code)) {
+      throw new ProfileChallenge(body.code, body.challenge)
+    }
+  }
+  if (response.status === 403 && challenge && (await response.json()).error === "profile_mismatch") {
+    throw new UidLoadoutError("mismatch")
+  }
   if (!response.ok) throw lookupError(response)
-  const validated = validateUnknown(uidLoadoutSchema, await response.json())
+  const body = await response.json()
+  const validated = validateUnknown(uidLoadoutSchema, body)
   if (!validated.success || validated.output.uid !== uid) throw new UidLoadoutError("unavailable")
+  if (challenge && typeof body.verificationToken === "string" && !signal.aborted) {
+    try {
+      globalThis.localStorage?.setItem(key, body.verificationToken)
+    } catch {
+      // A storage failure should not discard a verified loadout.
+    }
+  }
   const { parseUidGearLoadout } = await import("@/officialGearImport")
   return parseUidGearLoadout(validated.output, weapons)
 }

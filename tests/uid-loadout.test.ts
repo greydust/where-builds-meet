@@ -137,3 +137,40 @@ it.each([
     await expect(lookupUidLoadout(uid, weapons, signal)).rejects.toMatchObject({ kind, retryAfterSeconds })
   },
 )
+it("keeps the public code separate from the private challenge and remembers the grant per UID", async () => {
+  const storage = new Map<string, string>()
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key),
+    setItem: (key: string, value: string) => storage.set(key, value),
+  })
+  const response = {
+    uid,
+    region: "EU",
+    gear: [{ slot: "9", itemId: "2150001", baseAttributes: {}, affixes: [], suffixId: null }],
+    combatPlan,
+  }
+  const fetchMock = vi
+    .fn<(url: URL, options: { headers: Record<string, string> }) => Promise<Response>>()
+    .mockResolvedValueOnce(Response.json({ challenge: "private", code: "WBM0123456789AB" }, { status: 401 }))
+    .mockResolvedValueOnce(Response.json({ error: "profile_mismatch" }, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ ...response, verificationToken: "grant" }))
+    .mockResolvedValueOnce(Response.json(response))
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+  vi.stubGlobal("fetch", fetchMock)
+  const challenge = await lookupUidLoadout(uid, weapons, signal).catch(error => error)
+  expect(challenge.code).toBe("WBM0123456789AB")
+  await expect(lookupUidLoadout(uid, weapons, signal, challenge)).rejects.toMatchObject({ kind: "mismatch" })
+  expect(storage.size).toBe(0)
+  const verified = await lookupUidLoadout(uid, weapons, signal, challenge)
+  expect(JSON.stringify(verified.exportValue)).not.toMatch(/private|grant|verificationToken/)
+  await lookupUidLoadout(uid, weapons, signal)
+  await expect(lookupUidLoadout("123", weapons, signal)).rejects.toMatchObject({ kind: "notFound" })
+  for (const [url] of fetchMock.mock.calls) expect(url.href).not.toMatch(/private|grant/)
+  expect(fetchMock.mock.calls.map(([, options]) => options.headers["X-WBM-Verification"])).toEqual([
+    undefined,
+    "private",
+    "private",
+    "grant",
+    undefined,
+  ])
+})

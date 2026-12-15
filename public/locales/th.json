@@ -2274,13 +2274,19 @@
   "ui.simulationTab.simulate": "เริ่มจำลอง",
   "ui.simulationTab.simulationCount": "จำนวนการจำลอง",
   "ui.simulationTab.simulationPercentileResults": "ผลเปอร์เซ็นไทล์ของการจำลอง",
+  "ui.uidImport.expired": "รหัสหมดอายุแล้ว โปรดค้นหา UID อีกครั้ง",
   "ui.uidImport.invalidUid": "ป้อน UID ที่เป็นตัวเลขตามที่แสดงในเกม",
   "ui.uidImport.lookingUp": "กำลังค้นหา…",
   "ui.uidImport.lookUp": "ค้นหา",
+  "ui.uidImport.mismatch": "รหัสไม่ตรงกัน ตรวจสอบคำอธิบายที่บันทึกแล้วลองอีกครั้ง",
   "ui.uidImport.notFound": "ไม่พบชุดอุปกรณ์สำหรับ UID นี้ ตรวจสอบหมายเลขแล้วลองอีกครั้ง",
+  "ui.uidImport.replaced": "รหัสเดิมหมดอายุแล้ว โปรดบันทึกรหัสใหม่ด้านบน",
+  "ui.uidImport.restore": "ยืนยัน UID แล้ว เปลี่ยนคำอธิบายโปรไฟล์ในเกมกลับได้แล้ว",
   "ui.uidImport.retryLater": "ขณะนี้บริการค้นหารับคำขอเพิ่มไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
   "ui.uidImport.saveFailed": "ไม่สามารถบันทึกชุดอุปกรณ์ที่ค้นหาด้วย UID ได้",
   "ui.uidImport.title": "นำเข้าด้วย UID",
   "ui.uidImport.uid": "UID ตัวละคร",
-  "ui.uidImport.unavailable": "ไม่สามารถดึงข้อมูลชุดอุปกรณ์ได้ โปรดลองอีกครั้งในภายหลัง"
+  "ui.uidImport.unavailable": "ไม่สามารถดึงข้อมูลชุดอุปกรณ์ได้ โปรดลองอีกครั้งในภายหลัง",
+  "ui.uidImport.verify": "ยืนยันและนำเข้า",
+  "ui.uidImport.verifyHint": "บันทึกเฉพาะรหัสนี้เป็นคำอธิบายโปรไฟล์ในเกมภายใน 10 นาที หลังยืนยันแล้วเปลี่ยนกลับได้ เบราว์เซอร์นี้จะจำ UID เป็นเวลา 30 วัน"
 }

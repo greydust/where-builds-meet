@@ -1,6 +1,7 @@
+import { IconCheck, IconCopy } from "@tabler/icons-react"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 
-import { lookupUidLoadout, UidLoadoutError } from "@/application/uidLoadout"
+import { lookupUidLoadout, ProfileChallenge, UidLoadoutError } from "@/application/uidLoadout"
 import { t } from "@/i18n"
 import type { OfficialGearImport } from "@/officialGearImport"
 import type { WeaponId } from "@/types"
@@ -12,13 +13,19 @@ import styles from "./officialImport.module.css"
 type UidImportProps = {
   disabled: boolean
   weapons: [WeaponId, WeaponId]
-  onReview: (preview: OfficialGearImport) => void
+  onReview: (preview: OfficialGearImport, verified: boolean) => void
 }
 
-type LookupError = UidLoadoutError["kind"]
+type LookupError = UidLoadoutError["kind"] | "expired" | "replaced"
 
 function errorMessage(error: LookupError) {
   switch (error) {
+    case "replaced":
+      return t("ui.uidImport.replaced")
+    case "expired":
+      return t("ui.uidImport.expired")
+    case "mismatch":
+      return t("ui.uidImport.mismatch")
     case "invalidUid":
       return t("ui.uidImport.invalidUid")
     case "notFound":
@@ -30,9 +37,34 @@ function errorMessage(error: LookupError) {
   }
 }
 
+function VerificationCode({ code }: { code: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle")
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setStatus("copied")
+    } catch {
+      setStatus("failed")
+    }
+  }
+  return (
+    <>
+      <div className={styles.verificationCode}>
+        <strong dir="ltr">{code}</strong>
+        <Button variant="secondary" onClick={copy}>
+          {status === "copied" ? <IconCheck size="1em" aria-hidden /> : <IconCopy size="1em" aria-hidden />}
+          {status === "copied" ? t("ui.app.copied") : t("ui.app.copy")}
+        </Button>
+      </div>
+      {status === "failed" && <p>{t("ui.app.manualCopyInstruction")}</p>}
+    </>
+  )
+}
+
 export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
   const [open, setOpen] = useState(false)
   const [uid, setUid] = useState("")
+  const [challenge, setChallenge] = useState<ProfileChallenge>()
   const [error, setError] = useState<LookupError>()
   const [pending, setPending] = useState(false)
   const [retryUntil, setRetryUntil] = useState(0)
@@ -46,10 +78,25 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
     return () => window.clearTimeout(timer)
   }, [retryUntil])
 
+  useEffect(() => {
+    if (!challenge || pending) return
+    const timer = window.setTimeout(
+      () => {
+        setChallenge(undefined)
+        setError("expired")
+      },
+      Math.max(0, challenge.expiresAt - Date.now()),
+    )
+    return () => window.clearTimeout(timer)
+  }, [challenge, pending])
+
+  const submitLabel = challenge ? t("ui.uidImport.verify") : t("ui.uidImport.lookUp")
+
   function close() {
     requestRef.current?.abort()
     requestRef.current = null
     setPending(false)
+    setChallenge(undefined)
     setOpen(false)
   }
 
@@ -61,13 +108,17 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
     setPending(true)
     setError(undefined)
     try {
-      const result = await lookupUidLoadout(uid.trim(), weapons, request.signal)
+      const result = await lookupUidLoadout(uid.trim(), weapons, request.signal, challenge)
       if (request.signal.aborted) return
+      setChallenge(undefined)
       setOpen(false)
-      onReview(result)
+      onReview(result, !!challenge)
     } catch (error) {
       if (request.signal.aborted) return
-      if (error instanceof UidLoadoutError) {
+      if (error instanceof ProfileChallenge) {
+        setChallenge(error)
+        if (challenge) setError("replaced")
+      } else if (error instanceof UidLoadoutError) {
         setError(error.kind)
         if (error.retryAfterSeconds) setRetryUntil(Date.now() + error.retryAfterSeconds * 1_000)
       } else {
@@ -90,6 +141,7 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
         type="button"
         disabled={disabled}
         onClick={() => {
+          setChallenge(undefined)
           setUid("")
           setError(undefined)
           setOpen(true)
@@ -121,18 +173,25 @@ export function UidImport({ disabled, weapons, onReview }: UidImportProps) {
                 value={uid}
                 readOnly={pending}
                 onChange={event => {
+                  setChallenge(undefined)
                   setUid(event.target.value)
                   setError(undefined)
                 }}
               />
             </label>
+            {challenge && (
+              <div aria-live="polite">
+                <p>{t("ui.uidImport.verifyHint")}</p>
+                <VerificationCode key={challenge.code} code={challenge.code} />
+              </div>
+            )}
             {currentError && <p role="alert">{errorMessage(currentError)}</p>}
             <div className="dialog-actions">
               <Button variant="secondary" type="button" onClick={close}>
                 {t("ui.buildTab.cancel")}
               </Button>
               <Button variant="primary" type="submit" disabled={disabled || pending || !!retryUntil || !uid.trim()}>
-                {pending ? t("ui.uidImport.lookingUp") : t("ui.uidImport.lookUp")}
+                {pending ? t("ui.uidImport.lookingUp") : submitLabel}
               </Button>
             </div>
           </form>

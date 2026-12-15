@@ -4,6 +4,33 @@
     padding: var(--space-lg);
   }
 
+  .verificationCode {
+    margin-block-start: var(--space-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--path-accent-border);
+    border-radius: var(--radius-lg);
+    background: var(--path-accent-soft);
+
+    & button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-block-size: 2.75rem;
+    }
+
+    & strong {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 5vw, 1.5rem);
+      user-select: all;
+    }
+  }
+
   .noPathModal {
     inline-size: min(34rem, calc(100dvw - var(--space-lg) * 2));
     padding: var(--space-lg);

@@ -2274,13 +2274,19 @@
   "ui.simulationTab.simulate": "Simular",
   "ui.simulationTab.simulationCount": "Número de simulações",
   "ui.simulationTab.simulationPercentileResults": "Resultados dos percentis da simulação",
+  "ui.uidImport.expired": "Código expirado. Consulte o UID novamente.",
   "ui.uidImport.invalidUid": "Digite o UID numérico exibido no jogo.",
   "ui.uidImport.lookingUp": "Consultando…",
   "ui.uidImport.lookUp": "Consultar",
+  "ui.uidImport.mismatch": "O código não confere. Confira a descrição salva e tente novamente.",
   "ui.uidImport.notFound": "Nenhuma configuração foi encontrada para este UID. Confira o número e tente novamente.",
+  "ui.uidImport.replaced": "Código expirado. Salve o novo código acima.",
+  "ui.uidImport.restore": "UID verificado. Você já pode restaurar a descrição do perfil no jogo.",
   "ui.uidImport.retryLater": "O serviço de consulta está ocupado. Tente novamente em instantes.",
   "ui.uidImport.saveFailed": "Não foi possível salvar a configuração obtida por UID.",
   "ui.uidImport.title": "Importar por UID",
   "ui.uidImport.uid": "UID do personagem",
-  "ui.uidImport.unavailable": "Não foi possível obter a configuração. Tente novamente mais tarde."
+  "ui.uidImport.unavailable": "Não foi possível obter a configuração. Tente novamente mais tarde.",
+  "ui.uidImport.verify": "Verificar e importar",
+  "ui.uidImport.verifyHint": "Salve apenas este código na descrição do perfil do jogo em até 10 minutos. Restaure a descrição após verificar. A verificação vale por 30 dias neste navegador."
 }

@@ -25,10 +25,12 @@ async function reviewUidImport(
   await act(async () => button(english["ui.uidImport.title"]).click())
   const dialog = container.querySelector<HTMLDialogElement>(`[aria-label="${english["ui.uidImport.title"]}"]`)!
   const input = dialog.querySelector("input")!
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, uid)
-    input.dispatchEvent(new Event("input", { bubbles: true }))
-  })
+  const enter = (value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value)
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  await enter(uid)
   const submit = button(english["ui.uidImport.lookUp"])
   vi.useFakeTimers()
   try {
@@ -38,11 +40,42 @@ async function reviewUidImport(
     expect(lookup).toHaveBeenCalledTimes(1)
     await act(async () => vi.advanceTimersByTimeAsync(1_000))
     expect(submit.disabled).toBe(false)
+    const send = () => act(async () => submit.click())
+    await send()
+    expect(dialog.textContent).toContain("WBM111111111111")
+    const writeText = vi
+      .fn<Clipboard["writeText"]>()
+      .mockRejectedValueOnce(new Error("blocked"))
+      .mockResolvedValue(undefined)
+    vi.stubGlobal("navigator", Object.create(navigator, { clipboard: { value: { writeText } } }))
+    const copy = [...dialog.querySelectorAll("button")].find(item => item.textContent === english["ui.app.copy"])!
+    await act(async () => copy.click())
+    expect(dialog.textContent).toContain(english["ui.app.manualCopyInstruction"])
+    await act(async () => copy.click())
+    expect(writeText).toHaveBeenLastCalledWith("WBM111111111111")
+    expect(copy.textContent).toBe(english["ui.app.copied"])
+    expect(lookup).toHaveBeenCalledTimes(2)
+    expect(dialog.textContent).not.toContain("private")
+    await enter("123")
+    expect(dialog.querySelector("strong")).toBeNull()
+    expect(submit.textContent).toBe(english["ui.uidImport.lookUp"])
+    await enter(uid)
+    await send()
+    await act(async () => vi.advanceTimersByTimeAsync(600_000))
+    expect(dialog.textContent).toContain(english["ui.uidImport.expired"])
+    expect(dialog.querySelector("strong")).toBeNull()
+    await send()
+    await send()
+    expect(dialog.textContent).toContain(english["ui.uidImport.replaced"])
+    expect(dialog.textContent).toContain("WBM444444444444")
+    await send()
+    expect(dialog.textContent).toContain(english["ui.uidImport.mismatch"])
+    expect(submit.disabled).toBe(false)
   } finally {
     vi.useRealTimers()
   }
   await act(async () => submit.click())
-  expect(lookup).toHaveBeenCalledTimes(2)
+  expect(lookup).toHaveBeenCalledTimes(7)
   expect(dialog.open).toBe(false)
 }
 
@@ -53,11 +86,22 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
   localStorage.setItem(developmentModeStorageKey, "true")
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   const uid = "1234567890"
+  const challenge = (digit: string) =>
+    Response.json(
+      { error: "verification_required", code: "WBM" + digit.repeat(12), challenge: "private" + digit },
+      { status: 401 },
+    )
   const lookup = vi
     .fn<() => Promise<Response>>()
     .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "1" } }))
+    .mockResolvedValueOnce(challenge("1"))
+    .mockResolvedValueOnce(challenge("2"))
+    .mockResolvedValueOnce(challenge("3"))
+    .mockResolvedValueOnce(challenge("4"))
+    .mockResolvedValueOnce(Response.json({ error: "profile_mismatch" }, { status: 403 }))
     .mockResolvedValueOnce(
       Response.json({
+        verificationToken: "privateGrant",
         uid,
         playerName: "River Moon",
         region: "EU",
@@ -108,6 +152,8 @@ it.each(["dashboard", "uid"])("activates a %s import on the explicitly selected 
       `[aria-label="${english["ui.buildTab.officialImportPreview"]}"]`,
     )!
     expect(review.open).toBe(true)
+    expect(review.textContent?.includes(english["ui.uidImport.restore"])).toBe(source === "uid")
+    expect(review.textContent).not.toContain("private")
     expect(useGearStore.getState().buildState.entries).toHaveLength(initialBuildCount)
     const destination = review.querySelector<HTMLSelectElement>("label select")!
     await act(async () => {

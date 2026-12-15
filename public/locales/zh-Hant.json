@@ -2274,13 +2274,19 @@
   "ui.simulationTab.simulate": "開始模擬",
   "ui.simulationTab.simulationCount": "模擬次數",
   "ui.simulationTab.simulationPercentileResults": "模擬百分位數結果",
+  "ui.uidImport.expired": "代碼已過期。請重新查詢角色編號以取得新代碼。",
   "ui.uidImport.invalidUid": "請輸入遊戲內顯示的角色編號，僅限數字。",
   "ui.uidImport.lookingUp": "正在查詢…",
   "ui.uidImport.lookUp": "查詢",
+  "ui.uidImport.mismatch": "代碼尚未吻合。請確認已儲存的個人簡介後重試。",
   "ui.uidImport.notFound": "找不到此角色的配裝。請確認角色編號後再試。",
+  "ui.uidImport.replaced": "舊代碼已過期。請儲存上方的新代碼。",
+  "ui.uidImport.restore": "角色編號已驗證。現在可以還原遊戲內的個人簡介。",
   "ui.uidImport.retryLater": "查詢服務忙碌中，請稍後再試。",
   "ui.uidImport.saveFailed": "無法儲存查到的配裝。",
   "ui.uidImport.title": "依角色編號匯入",
   "ui.uidImport.uid": "角色編號",
-  "ui.uidImport.unavailable": "無法取得配裝，請稍後再試。"
+  "ui.uidImport.unavailable": "無法取得配裝，請稍後再試。",
+  "ui.uidImport.verify": "驗證並匯入",
+  "ui.uidImport.verifyHint": "請在 10 分鐘內將遊戲個人簡介改為下方代碼並儲存。驗證後可還原簡介。此瀏覽器會記住此角色 30 天。"
 }

@@ -2274,13 +2274,19 @@
   "ui.simulationTab.simulate": "Mô phỏng",
   "ui.simulationTab.simulationCount": "Số lần mô phỏng",
   "ui.simulationTab.simulationPercentileResults": "Kết quả phân vị mô phỏng",
+  "ui.uidImport.expired": "Mã đã hết hạn. Hãy tra cứu lại UID.",
   "ui.uidImport.invalidUid": "Nhập UID dạng số hiển thị trong trò chơi.",
   "ui.uidImport.lookingUp": "Đang tra cứu…",
   "ui.uidImport.lookUp": "Tra cứu",
+  "ui.uidImport.mismatch": "Mã chưa khớp. Kiểm tra mô tả đã lưu và thử lại.",
   "ui.uidImport.notFound": "Không tìm thấy bộ trang bị cho UID này. Hãy kiểm tra UID rồi thử lại.",
+  "ui.uidImport.replaced": "Mã cũ đã hết hạn. Hãy lưu mã mới ở trên.",
+  "ui.uidImport.restore": "Đã xác minh UID. Bạn có thể khôi phục mô tả hồ sơ trong game.",
   "ui.uidImport.retryLater": "Dịch vụ tra cứu đang bận. Vui lòng thử lại sau giây lát.",
   "ui.uidImport.saveFailed": "Không thể lưu bộ trang bị tìm được qua UID.",
   "ui.uidImport.title": "Nhập bằng UID",
   "ui.uidImport.uid": "UID nhân vật",
-  "ui.uidImport.unavailable": "Không thể lấy bộ trang bị. Vui lòng thử lại sau."
+  "ui.uidImport.unavailable": "Không thể lấy bộ trang bị. Vui lòng thử lại sau.",
+  "ui.uidImport.verify": "Xác minh và nhập",
+  "ui.uidImport.verifyHint": "Trong 10 phút hãy lưu riêng mã này làm mô tả hồ sơ trong game. Bạn có thể khôi phục mô tả sau khi xác minh. Trình duyệt này ghi nhớ UID trong 30 ngày."
 }

@@ -208,7 +208,8 @@ export default function BuildTab({
   const [officialImportText, setOfficialImportText] = useState("")
   const [officialPreview, setOfficialPreview] = useState<OfficialGearImport>()
   const [activateOfficialImport, setActivateOfficialImport] = useState(false)
-  const [uidPreview, setUidPreview] = useState(false)
+  const [previewSource, setPreviewSource] = useState<"dashboard" | "uid" | "verifiedUid">("dashboard")
+  const uidPreview = previewSource !== "dashboard"
   const devMode = useSettingsStore(state => state.devMode)
   const [officialTargetPath, setOfficialTargetPath] = useState<PathId | "">("")
   const officialPaths = officialPreview ? officialImportPaths(officialPreview.weapons, devMode) : []
@@ -539,11 +540,11 @@ export default function BuildTab({
     officialImportDialogRef.current?.showModal()
   }
 
-  function reviewLoadout(loadout: OfficialGearImport, source: "dashboard" | "uid") {
+  function reviewLoadout(loadout: OfficialGearImport, source: typeof previewSource) {
     const paths = officialImportPaths(loadout.weapons, devMode)
     setOfficialTargetPath(paths[0] ?? "")
     setActivateOfficialImport(false)
-    setUidPreview(source === "uid")
+    setPreviewSource(source)
     setOfficialPreview(loadout)
   }
 
@@ -773,9 +774,9 @@ export default function BuildTab({
             <UidImport
               disabled={Boolean(optimization)}
               weapons={weapons}
-              onReview={loadout => {
+              onReview={(loadout, verified) => {
                 dismissNotice("official-import")
-                reviewLoadout(loadout, "uid")
+                reviewLoadout(loadout, verified ? "verifiedUid" : "uid")
               }}
             />
             <Button
@@ -1045,6 +1046,7 @@ export default function BuildTab({
                     {uidPreview ? t("ui.uidImport.title") : t("ui.buildTab.officialDashboard")}
                   </span>
                   <h2>{t("ui.buildTab.officialImportPreview")}</h2>
+                  {previewSource === "verifiedUid" && <output>{t("ui.uidImport.restore")}</output>}
                 </div>
                 <button
                   className="icon-button"
@@ -1082,6 +1084,7 @@ export default function BuildTab({
                     {uidPreview ? t("ui.uidImport.title") : t("ui.buildTab.officialDashboard")}
                   </span>
                   <h2>{t("ui.buildTab.officialImportPreview")}</h2>
+                  {previewSource === "verifiedUid" && <output>{t("ui.uidImport.restore")}</output>}
                 </div>
                 <button
                   className="icon-button"
