@@ -246,6 +246,25 @@ it("clears an action start anchor when replacing its skill with an actionless sk
   expect(bundle?.timeline.rotation.steps).toEqual([{ type: "skill", skill: "Deflect" }])
 })
 
+async function openDuplicateWithPendingOriginal(
+  requests: { result: EditorTimelineResult; resolve: (result: EditorTimelineResult) => void }[],
+) {
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  expect(requests).toHaveLength(1)
+  const original = requests.shift()!
+  await click("Duplicate")
+  await act(async () => vi.advanceTimersByTimeAsync(0))
+  expect(requests).toHaveLength(1)
+  const duplicate = requests[0]
+  await act(async () => duplicate.resolve(duplicate.result))
+  const rows = [...container.querySelectorAll(".rotation-table-row")]
+  expect(rows.length).toBeGreaterThan(0)
+  // A late reply from the original rotation must not replace the duplicate's rows.
+  await act(async () => original.resolve({ ...original.result, timeline: [] }))
+  expect([...container.querySelectorAll(".rotation-table-row")]).toEqual(rows)
+}
+
 it("retains generated rows until the latest complete editor revision arrives", async () => {
   const { pendingEditorTimeline } = await import("@/editorTimelinePreview")
   type Result = EditorTimelineResult
@@ -271,15 +290,7 @@ it("retains generated rows until the latest complete editor revision arrives", a
         })
       }),
   )
-  await act(async () => root.render(<App />))
-  await openRotationEditor()
-  await click("Duplicate")
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(100)
-  })
-  await act(async () => {
-    requests[0].resolve(requests[0].result)
-  })
+  await openDuplicateWithPendingOriginal(requests)
   const rows = () => [...container.querySelectorAll(".rotation-table-row")]
   const originalRows = rows()
   const select = container.querySelector<HTMLElement>('button[aria-haspopup="listbox"]')!
@@ -330,15 +341,7 @@ it.each([0, 1, 3])("preserves the neighboring row's viewport position when delet
         })
       }),
   )
-  await act(async () => root.render(<App />))
-  await openRotationEditor()
-  await click("Duplicate")
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(100)
-  })
-  await act(async () => {
-    requests[0].resolve(requests[0].result)
-  })
+  await openDuplicateWithPendingOriginal(requests)
   const scroll = container.querySelector<HTMLElement>(".rotation-scroll-content")!
   const rows = [...scroll.querySelectorAll<HTMLElement>(".rotation-table-row[data-rotation-step-index]")].filter(
     row => row.querySelector<HTMLButtonElement>('button[aria-label="Delete step"]')?.disabled === false,

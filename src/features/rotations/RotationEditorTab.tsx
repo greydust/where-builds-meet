@@ -1695,21 +1695,27 @@ export function RotationEditorTab({
    * So every request is its own key, and a number that never repeats is what makes it so.
    */
   const editorTimelineRequestRef = useRef(0)
-  const editorTimelineKey = (id: string) => `editor:${id}:${(editorTimelineRequestRef.current += 1)}`
+  const lastPreviewRotationId = useRef<string | undefined>(undefined)
 
   useEffect(() => {
-    if (editorTimelineReady) return
+    if (editorTimelineReady) {
+      lastPreviewRotationId.current = editingRotationId
+      return
+    }
     const requested: EditorRevision = { id: editingRotationId, context: calculationContextKey, rotation }
+    const newSelection = lastPreviewRotationId.current !== requested.id
+    const cacheKey = `editor:${requested.id}:${(editorTimelineRequestRef.current += 1)}`
     let cancelled = false
     let timer: number
     const current = () => !cancelled
     const run = async () => {
+      lastPreviewRotationId.current = requested.id
       try {
         const result = await useDpsStore
           .getState()
           .ensure({
             kind: "editorTimeline",
-            cacheKey: editorTimelineKey(requested.id),
+            cacheKey,
             build: () => calculationBundleFor(requested.rotation),
             priority: 450,
           })
@@ -1728,11 +1734,12 @@ export function RotationEditorTab({
         })
       }
     }
-    timer = window.setTimeout(() => void run(), 100)
+    // Start a new selection on the next turn. Only edits to the same rotation need debouncing.
+    timer = window.setTimeout(() => void run(), newSelection ? 0 : 100)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
-      useDpsStore.getState().cancel("editorTimeline", editorTimelineKey(requested.id))
+      useDpsStore.getState().cancel("editorTimeline", cacheKey)
     }
   }, [calculationContextKey, editingRotationId, rotation, editorTimelineReady])
 

@@ -177,12 +177,15 @@ it("marks an ineligible interrupt and orders legal follow-ups before disabled sk
   ).toBe("0s · dodge")
 
   const change = async (selector: string, value: string) => {
+    const previews = dpsRequests("editorTimeline").length
     const select = container.querySelector<HTMLSelectElement>(selector)
     expect(select).not.toBeNull()
     await act(async () => {
       select!.value = value
       select!.dispatchEvent(new Event("change", { bubbles: true }))
     })
+    await act(async () => vi.advanceTimersByTimeAsync(50))
+    expect(dpsRequests("editorTimeline")).toHaveLength(previews)
     await settle()
   }
   const firstRow = '.rotation-table-row[data-rotation-step-index="0"]'
@@ -464,6 +467,7 @@ it("calculates a rotation when it is selected", async () => {
   await act(async () => root.render(<App />))
   await settle()
   await openRotationEditorTab(container, () => click("Rotation Editor"))
+  expect(dpsRequests("editorTimeline")).toHaveLength(1)
   await settle()
   const before = calculatedRotations()
 
@@ -473,6 +477,8 @@ it("calculates a rotation when it is selected", async () => {
   )
   expect(target).toBeDefined()
   await act(async () => target!.click())
+  await act(async () => vi.advanceTimersByTimeAsync(0))
+  expect(dpsRequests("editorTimeline").at(-1)?.build().timeline.rotation.name).toBe(idleName)
   await settle()
 
   const after = calculatedRotations()

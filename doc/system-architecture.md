@@ -2325,7 +2325,10 @@ rows and calculated values, while a new draft is pending. `editorTimelinePreview
 maps retained controls to the latest draft step identities; removed steps become
 read-only until the replacement arrives. Repeated field edits preserve that identity.
 Only the initial load uses authored placeholders. A status notice marks stale values.
-After a 100 ms debounce, the existing deterministic worker calculates a complete
+Opening the editor or switching rotations schedules the preview on the next event
+loop turn. Further edits to the same rotation wait 100 ms to coalesce rapid changes.
+Cleanup cancels the pending request using the same key used to dispatch it.
+The existing deterministic worker calculates a complete
 baseline directly from authored input. As each cast or component locks its
 route and timing modifiers, the worker records elapsed interrupt times. The
 selector reads those times by choice key. The simulation also records
