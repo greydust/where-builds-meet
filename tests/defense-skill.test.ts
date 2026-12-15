@@ -7,6 +7,7 @@ import mightJson from "@gamedata/skill/thundercry-blade.json"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 const might = asSkillRecords(mightJson)
+import { baseRotationAnchorTime } from "@/application/rotationCatalog"
 import { buildRotationTimeline, type RotationStep, type TimelineBuildInput } from "@/calculations/rotationTimeline"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 
@@ -29,6 +30,34 @@ const skillRows = (rows: ReturnType<typeof buildRotationTimeline>, skill: string
   rows.filter(row => row.step.type === "skill" && row.step.skill === skill)
 
 describe("held Defense", () => {
+  it("anchors a Deflect after the entered hold and charges ping only for Defense", () => {
+    const data = input([cast(0.05), { type: "skill", skill: "Deflect" }])
+    expect(baseRotationAnchorTime({ ...data.rotation, start: { step: 1 } })).toBeCloseTo(0.05)
+    data.rotation.ping = 40
+    expect(skillRows(buildRotationTimeline(data), "Deflect")[0].startTime).toBeCloseTo(0.09)
+  })
+
+  it.each([0, 0.08, 0.6])("keeps a %s second hold before Dodge regardless of priority", duration => {
+    const data = input([cast(duration), attack(0.09), { type: "skill", skill: "Dodge" }, end(2)])
+    data.skills.Dodge = { ...general.Dodge, interruptPriority: { ...general.Dodge.interruptPriority, priority: 0 } }
+    const rows = buildRotationTimeline(data)
+    expect(skillRows(rows, "Defense")[0].effectiveCastTime).toBe(duration)
+    expect(skillRows(rows, "Dodge")[0].startTime).toBeCloseTo(duration)
+    expect(skillRows(rows, "DefenseSuccess")).toHaveLength(duration >= 0.09 ? 1 : 0)
+  })
+
+  it("does not skip a Delay to find a cancel or allow high priority alone", () => {
+    const data = input([
+      cast(0),
+      { type: "event", event: "Delay", duration: 0.1 },
+      { type: "skill", skill: "Deflect" },
+      cast(0),
+      { type: "skill", skill: "Probe" },
+    ])
+    data.skills.Probe.interruptPriority = { priority: 99 }
+    expect(skillRows(buildRotationTimeline(data), "Defense").map(row => row.effectiveCastTime)).toEqual([0.2, 0.2])
+  })
+
   it("holds for at least 0.2 seconds even when a shorter duration was saved", () => {
     const rows = buildRotationTimeline(input([cast(0.01), attack(0.15), { type: "skill", skill: "Probe" }]))
     expect(skillRows(rows, "Defense")[0].effectiveCastTime).toBe(0.2)

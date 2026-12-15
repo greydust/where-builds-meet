@@ -152,7 +152,7 @@
     "shortName": "Blue Special"
   },
   "BoltBlueTab": {
-    "interruptPriority": { "sourceSkillId": 20205110, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20205110, "priority": 2, "canCancelDefense": true },
     "name": "Thief's Tread",
     "castTime": 0.7083333333333334,
     "weapon": "Spear",

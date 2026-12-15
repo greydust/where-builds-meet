@@ -3329,7 +3329,12 @@ omitted; the fixed Battle End event still closes the measurement at 60 seconds.
 
 ### Might encounter alignment
 
-Defense holds for at least 0.2s. Its priority remains 1. Stonebreaker Cleave
+Defense normally holds for at least 0.2s. With `editableCastTime.defense`, the next
+sequential skill's `interruptPriority.canCancelDefense` allows any entered hold
+down to zero regardless of ordinary priority. Copy the flag from the Global
+export's `priorities` or `additionalCombat` definitions for the incoming action.
+Timed events do not interrupt this pairing. A Delay does. Defense retains
+priority 1 when entering from another skill. Stonebreaker Cleave
 admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
 1.090909091s Normal recovery boundary. Might's 40 ms Sword Trial Dummy preset
 holds Defense through the attack pairs at 5.5, 17.5, 29.5, 41.5 and 53.5s

@@ -26,7 +26,7 @@
     "interruptPriority": { "sourceSkillId": 20301011, "priority": 1 },
     "name": "Defense",
     "castTime": 0.3,
-    "editableCastTime": { "min": 0.2 },
+    "editableCastTime": { "min": 0.2, "defense": true },
     "action": [],
     "modifier": [],
     "tags": ["General"],
@@ -69,7 +69,7 @@
     "tags": ["General", "Shield"]
   },
   "Deflect": {
-    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7 },
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
     "ignorePing": true,
     "name": "Deflect",
     "castTime": {
@@ -93,7 +93,7 @@
     "tags": ["Deflect"]
   },
   "DeflectSuccessful": {
-    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7 },
+    "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
     "ignorePing": true,
     "name": "Deflect (Successful)",
     "castTime": {
@@ -149,7 +149,7 @@
     "tags": ["Triggered"]
   },
   "PerfectDodge": {
-    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2, "canCancelDefense": true },
     "name": "Perfect Dodge",
     "castTime": {
       "function": "switch",
@@ -178,7 +178,7 @@
     }
   },
   "Dodge": {
-    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20101013, "priority": 2, "canCancelDefense": true },
     "name": "Dodge",
     "castTime": {
       "function": "switch",

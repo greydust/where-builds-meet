@@ -12,6 +12,7 @@ import { normalizeEnemyCount, normalizePing, resolveTargetType } from "@/calcula
 import { resolveSwitchValue } from "@/calculations/dynamicValues"
 import {
   buildRotationTimeline,
+  editableCastTimeMinimum,
   editableCastTimeRequired,
   expandedSkillActionCount,
   expandedSkillActionLayout,
@@ -100,10 +101,19 @@ export function baseSkillCastTime(skill: SkillRecord | undefined) {
   return typeof fallback === "number" && Number.isFinite(fallback) ? fallback : 0
 }
 
-function baseStepCastTime(step: RotationStep, skills: Record<string, SkillRecord>) {
+function baseStepCastTime({ rotation, skills }: ReturnType<typeof resolveSkillCastRoutes>, index: number) {
+  const step = rotation.steps[index]
   if (step.type !== "skill") return 0
   const skill = skills[step.skill ?? ""]
-  return resolveSkillStepCastTime(step, skill, skills) ?? baseSkillCastTime(skill)
+  return (
+    resolveSkillStepCastTime(
+      step,
+      skill,
+      skills,
+      undefined,
+      editableCastTimeMinimum(skill, rotation.steps, index, skills),
+    ) ?? baseSkillCastTime(skill)
+  )
 }
 
 export function baseRotationAnchorTime(rotation: RotationRecord) {
@@ -116,7 +126,7 @@ export function baseRotationAnchorTime(rotation: RotationRecord) {
       const actionTimes = expandedSkillActionLayout(step.skill ?? "", resolved.skills).actionTimes
       return time + (rotation.start.action === undefined ? 0 : Number(actionTimes[rotation.start.action] ?? 0))
     }
-    if (step.type === "skill") time += baseStepCastTime(step, resolved.skills)
+    if (step.type === "skill") time += baseStepCastTime(resolved, stepIndex)
     else if (step.event === "Delay") time += Math.max(0, step.duration)
   }
   return 0
@@ -142,7 +152,7 @@ export function baseAttachedEventTime(rotation: RotationRecord, eventStepIndex: 
           elapsed + resolveActionTime(triggerAction.time) + resolveActionTime(triggeredActions[target.action]?.time)
         )
       }
-      elapsed += baseStepCastTime(step, resolved.skills)
+      elapsed += baseStepCastTime(resolved, stepIndex)
     } else if (step.event === "Delay") {
       elapsed += Math.max(0, step.duration)
     }
@@ -258,7 +268,7 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
       if (step.type !== "skill") return []
       const skill = resolved.skills[step.skill ?? ""]
       const castStart = elapsed
-      elapsed += baseStepCastTime(step, resolved.skills)
+      elapsed += baseStepCastTime(resolved, index)
       const actions = Array.isArray(skill?.action) ? (skill.action as EditableObject[]) : []
       return [{ index, time: castStart - anchor, before: { action: "start" } as AttachedEventTarget }].concat(
         actions.flatMap((action, actionIndex) => {

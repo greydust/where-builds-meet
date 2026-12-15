@@ -843,7 +843,7 @@ export function RotationEditorTab({
     const step = rotation.steps[stepIndex]
     const skill = step?.type === "skill" ? calculationDefinitions.skills[step.skill ?? ""] : undefined
     const maximum = editableCastTimeMaximum(skill)
-    const minimum = editableCastTimeMinimum(skill)
+    const minimum = editableCastTimeMinimum(skill, rotation.steps, stepIndex, calculationDefinitions.skills)
     if (Number.isFinite(duration))
       updateStep(stepIndex, { duration: Math.max(minimum, Math.min(duration, maximum ?? Infinity)) })
     setEventDurationDrafts(current => {
@@ -2740,7 +2740,15 @@ export function RotationEditorTab({
                     const editableCastTime =
                       step.type === "skill" && Boolean(skill?.editableCastTime) && !skill?.subAction?.length
                     const durationMaximum = step.type === "skill" ? editableCastTimeMaximum(row.skill) : undefined
-                    const durationMinimum = step.type === "skill" ? editableCastTimeMinimum(row.skill) : 0
+                    const durationMinimum =
+                      step.type === "skill"
+                        ? editableCastTimeMinimum(
+                            row.skill,
+                            rotation.steps,
+                            row.rotationIndex,
+                            calculationDefinitions.skills,
+                          )
+                        : 0
                     const durationDraft = eventDurationDrafts[row.id]
                     const belowMinimum =
                       durationMinimum > 0 && durationDraft !== undefined && Number(durationDraft) < durationMinimum

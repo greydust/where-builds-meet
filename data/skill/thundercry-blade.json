@@ -58,7 +58,7 @@
     "cooldown": 0.2
   },
   "StonebreakerCleaveFull": {
-    "interruptPriority": { "sourceSkillId": 20401114, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20401114, "priority": 2, "canCancelDefense": true },
     "name": "Stonebreaker Cleave",
     "shortName": "VC",
     "castTime": 1.0909090909090908,

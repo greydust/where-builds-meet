@@ -1,6 +1,6 @@
 {
   "EchoesOfAThousandPlants": {
-    "interruptPriority": { "sourceSkillId": 20602103, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20602103, "priority": 2, "canCancelDefense": true },
     "name": "Echoes of a Thousand Plants",
     "shortName": "Umbrella Special",
     "castTime": 1.093,
@@ -51,7 +51,7 @@
   },
   "FloatingGrace": {
     "interruptAtActionTimes": true,
-    "interruptPriority": { "sourceSkillId": 20602101, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20602101, "priority": 2, "canCancelDefense": true },
     "name": "Floating Grace",
     "shortName": "Umbrella Q",
     "group": true,

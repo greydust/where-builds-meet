@@ -100,7 +100,8 @@ export type EditableCastTimeOptions = {
   effect?: string
   /** Hard upper bound for the authored duration. */
   max?: number
-  /** Hard lower bound for the authored duration. */
+  defense?: boolean
+  /** Minimum hold unless canceled by an eligible follow-up. */
   min?: number
   /** Reject persisted/imported steps that omit an explicit duration. */
   required?: boolean
@@ -143,6 +144,7 @@ export type SkillRecord = {
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
   defaultInterruptTime?: number | SwitchValue
   interruptPriority?: {
+    canCancelDefense?: boolean
     sourceSkillId?: number
     priority: number
     /** A different action selected at cast entry retains its priority after consuming the buff. */
@@ -905,7 +907,20 @@ export function editableCastTimeMaximum(skill: SkillRecord | undefined) {
   return typeof maximum === "number" && Number.isFinite(maximum) && maximum >= 0 ? maximum : undefined
 }
 
-export function editableCastTimeMinimum(skill: SkillRecord | undefined) {
+export function editableCastTimeMinimum(
+  skill: SkillRecord | undefined,
+  steps?: readonly RotationStep[],
+  index?: number,
+  skills?: Record<string, SkillRecord>,
+) {
+  if (editableCastTimeOptions(skill)?.defense && steps && index !== undefined && skills) {
+    for (let i = index + 1; i < steps.length; i++) {
+      const next = steps[i]
+      if (!isSequentialStep(next)) continue
+      if (next.type === "skill" && skills[next.skill ?? ""]?.interruptPriority?.canCancelDefense) return 0
+      break
+    }
+  }
   const minimum = editableCastTimeOptions(skill)?.min
   return typeof minimum === "number" && Number.isFinite(minimum) && minimum >= 0 ? minimum : 0
 }
@@ -922,12 +937,13 @@ function editableCastTimeEffect(skill: SkillRecord | undefined) {
 export function resolveSkillStepDuration(
   step: RotationStep | undefined,
   skill: SkillRecord | undefined,
+  minimum = editableCastTimeMinimum(skill),
 ): number | undefined {
   if (step?.type !== "skill" || !skill) return undefined
   if (!skill.editableCastTime) return undefined
   const maximum = editableCastTimeMaximum(skill)
   if (typeof step.duration !== "number" || !Number.isFinite(step.duration)) return maximum
-  return Math.max(editableCastTimeMinimum(skill), Math.min(step.duration, maximum ?? Infinity))
+  return Math.max(minimum, Math.min(step.duration, maximum ?? Infinity))
 }
 
 export function resolveSkillStepCastTime(
@@ -935,10 +951,11 @@ export function resolveSkillStepCastTime(
   skill: SkillRecord | undefined,
   skills?: Record<string, SkillRecord>,
   state?: RequirementState,
+  minimum = editableCastTimeMinimum(skill),
 ) {
   const interrupt = skillInterruptPoint(step, skill, skills)
   if (interrupt && interrupt.segment === undefined) return resolveInterruptEventTime(interrupt, skill, state)
-  const duration = resolveSkillStepDuration(step, skill)
+  const duration = resolveSkillStepDuration(step, skill, minimum)
   if (duration === undefined) return undefined
   const options = editableCastTimeOptions(skill)
   return duration + (options?.startup ?? 0) + (options?.recovery ?? 0)
@@ -1767,9 +1784,12 @@ export function buildRotationTimeline(
           )
       }
     }
-    const requestedDuration = resolveSkillStepDuration(step, skill)
+    const minimum = editableCastTimeMinimum(skill, rotation.steps, rowIndex, skills)
+    const requestedDuration = resolveSkillStepDuration(step, skill, minimum)
     const castTime =
-      resolveSkillStepCastTime(step, skill, skills) ?? expandedSkill?.castTime ?? sequentialCastTime(step)
+      resolveSkillStepCastTime(step, skill, skills, undefined, minimum) ??
+      expandedSkill?.castTime ??
+      sequentialCastTime(step)
     const durationEffect = editableCastTimeEffect(skill)
     const sourceActions =
       qiProfile && step.type === "event" && (step.event === "Qi" || step.event === "Exhausted")
@@ -4916,7 +4936,13 @@ export function buildRotationTimeline(
           event.row.step.type === "event" && event.row.step.event === "Delay"
             ? Math.max(0, event.row.step.duration)
             : resolveSkillCastTime(event.row.skill, requirementState())
-        const requestedDuration = resolveSkillStepCastTime(event.row.step, event.row.skill, skills, requirementState())
+        const requestedDuration = resolveSkillStepCastTime(
+          event.row.step,
+          event.row.skill,
+          skills,
+          requirementState(),
+          editableCastTimeMinimum(event.row.skill, rotation.steps, event.row.rotationIndex, skills),
+        )
         if (requestedDuration !== undefined) baseCastTime = requestedDuration
         applyCastTimingModifiers(event.row, baseCastTime)
         if (event.row.kind === "rotation" && isSequentialStep(event.row.step)) scheduleNextOrdered(event.row)

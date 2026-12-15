@@ -333,7 +333,7 @@
   },
   "SnowpartingConversion": {
     "comboGrantRequirement": [{ "target": "self", "value": "FrostCladNightT3" }],
-    "interruptPriority": { "sourceSkillId": 20801110, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20801110, "priority": 2, "canCancelDefense": true },
     "name": "Snowparting Conversion",
     "shortName": "Heng Tab",
     "cooldown": 3,

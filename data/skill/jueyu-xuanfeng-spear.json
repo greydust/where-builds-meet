@@ -111,7 +111,7 @@
     "shortName": "Red Special"
   },
   "BoltRedTab": {
-    "interruptPriority": { "sourceSkillId": 20204110, "priority": 2 },
+    "interruptPriority": { "sourceSkillId": 20204110, "priority": 2, "canCancelDefense": true },
     "name": "Direct Onslaught",
     "castTime": 0.625,
     "weapon": "Spear",
