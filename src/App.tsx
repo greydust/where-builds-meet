@@ -181,6 +181,9 @@ export default function App() {
     useDpsStore.getState().supersede()
     useDpsStore.getState().reset()
     useOverrideStore.getState().initialise()
+    // Setup selections are stored per character; storage has already been activated for the new
+    // character by the time this runs, so reload them before the workspace remounts.
+    useLoadoutStore.getState().reloadSetupSelections()
     initialiseWorkspaceStores(pathId, loadPreviewSelection())
     setWorkspaceRevision(current => current + 1)
   }
