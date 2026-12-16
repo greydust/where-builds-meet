@@ -2146,6 +2146,7 @@ ui.app.documentTitle,Where Builds Meet | Where Winds Meet DPS Simulator,燕雲�
 ui.app.done,Done,完成,完成,完了,완료,Listo,Terminé,Fertig,Concluir,Xong,,เสร็จสิ้น,Готово
 ui.app.dotCategory,Damage over time,持續傷害,持续伤害,継続ダメージ,지속 피해,Daño periódico,Dégâts sur la durée,Schaden über Zeit,Dano ao longo do tempo,Sát thương theo thời gian,,ความเสียหายต่อเนื่อง,Периодический урон
 ui.app.dpsBreakdown,{dps} Breakdown,{dps}分析,{dps}分析,{dps}の内訳,{dps}분석,Desglose de {dps},Répartition de {dps},{dps}-Aufschlüsselung,Detalhamento de {dps},Chi tiết {dps},,รายละเอียด {dps},Разбивка {dps}
+ui.app.dragToReorder,Drag to reorder {name},拖曳調整「{name}」的順序,拖动调整“{name}”的顺序,{name} をドラッグして並べ替え,{name} 드래그하여 순서 변경,Arrastra para reordenar {name},Faire glisser pour réorganiser {name},{name} zum Sortieren ziehen,Arraste para reordenar {name},Kéo để sắp xếp lại {name},,ลากเพื่อจัดลำดับ {name} ใหม่,Перетащите для изменения порядка {name}
 ui.app.draughtDebuffs,Strayhunt + Wildstride (Draught),離獵 + 步亂 (樽),离猎 + 步乱 (樽),離猟 + 歩乱（樽）,탈렵 + 흐트러진 보법 (준),Caza Errante + Zancada Salvaje (Sequía),Chasse errante + Foulée sauvage (Ivresse),Streunjagd + Wildschritt (Trunk),Caça Errante + Passo Selvagem (Bebedeira),Ly liệp + Bước loạn (Ly),,ออกล่า + ก้าวสับสน (สายสุรา),Бродячая охота + Дикий шаг (Хмель)
 ui.app.duplicate,Duplicate,複製,复制,複製,복제,Duplicar,Dupliquer,Duplizieren,Duplicar,Nhân bản,,ทำสำเนา,Дублировать
 ui.app.duration,Duration,持續時間,持续时间,持続時間,길이,Duración,Durée,Dauer,Duração,Thời lượng,,ระยะเวลา,Длительность

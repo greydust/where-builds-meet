@@ -1786,6 +1786,7 @@
   "ui.app.done": "เสร็จสิ้น",
   "ui.app.dotCategory": "ความเสียหายต่อเนื่อง",
   "ui.app.dpsBreakdown": "รายละเอียด {dps}",
+  "ui.app.dragToReorder": "ลากเพื่อจัดลำดับ {name} ใหม่",
   "ui.app.draughtDebuffs": "ออกล่า + ก้าวสับสน (สายสุรา)",
   "ui.app.duplicate": "ทำสำเนา",
   "ui.app.duration": "ระยะเวลา",

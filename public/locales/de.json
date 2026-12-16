@@ -1786,6 +1786,7 @@
   "ui.app.done": "Fertig",
   "ui.app.dotCategory": "Schaden über Zeit",
   "ui.app.dpsBreakdown": "{dps}-Aufschlüsselung",
+  "ui.app.dragToReorder": "{name} zum Sortieren ziehen",
   "ui.app.draughtDebuffs": "Streunjagd + Wildschritt (Trunk)",
   "ui.app.duplicate": "Duplizieren",
   "ui.app.duration": "Dauer",

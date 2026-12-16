@@ -69,6 +69,8 @@ import { dataText, gameText, getLocale, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
 import { createOfficialGearBookmarklet } from "@/officialGearBookmarklet"
 import type { OfficialGearImport } from "@/officialGearImport"
+import { reorderVisible } from "@/reorder"
+import { ReorderList, ReorderRow } from "@/ReorderList"
 import { useGearOptimizationStore } from "@/stores/gearOptimizationStore"
 import { useGearStore } from "@/stores/gearStore"
 import { useSettingsStore } from "@/stores/settingsStore"
@@ -679,76 +681,98 @@ export default function BuildTab({
               <IconPlus size="1em" aria-hidden />
               <span>{t("ui.buildTab.newBuild")}</span>
             </Button>
-            {listedEntries.map(entry => {
-              const incompatible = !buildEntryAvailableForMartialArts(entry, weapons)
-              return (
-                <div
-                  className={`build-list-item ${entry.id === buildState.activeBuildId ? "active" : ""} ${entry.id === editingBuildId ? "editing" : ""} ${incompatible ? "incompatible" : ""}`}
-                  key={entry.id}
-                >
-                  <button
-                    className="build-select-button"
-                    type="button"
-                    title={incompatible ? t("ui.buildTab.selectThisBuildAndSwitchToItsMartial") : undefined}
-                    onClick={() => selectBuild(entry)}
+            <ReorderList
+              entries={listedEntries}
+              onMove={(ids, from, to) =>
+                updateBuildState(pathId, current => ({
+                  ...current,
+                  entries: reorderVisible(current.entries, ids, from, to),
+                }))
+              }
+            >
+              {listedEntries.map(entry => {
+                const incompatible = !buildEntryAvailableForMartialArts(entry, weapons)
+                return (
+                  <ReorderRow
+                    id={entry.id}
+                    disabled={!!entry.isDefault}
+                    label={buildEntryDisplayName(entry)}
+                    className={`build-list-item ${entry.id === buildState.activeBuildId ? "active" : ""} ${entry.id === editingBuildId ? "editing" : ""} ${incompatible ? "incompatible" : ""}`}
+                    key={entry.id}
                   >
-                    <span>
-                      <strong>
-                        {entry.id === buildState.activeBuildId && (
-                          <i className="active-build-icon" title={t("ui.buildTab.activeBuild")}>
-                            <IconPointFilled size="1em" aria-hidden />
-                          </i>
-                        )}
-                        {optimization?.input.build.id === entry.id ? (
-                          <span className={styles.progress}>
-                            <progress
-                              aria-label={t("ui.buildTab.optimizationProgress", { name: buildEntryDisplayName(entry) })}
-                              max={optimization.progress?.total ?? 1}
-                              value={
-                                optimization.progress?.phase === "preparing"
-                                  ? undefined
-                                  : optimization.progress?.completed
-                              }
-                            />
-                            <small>
-                              {optimization.progress?.phase === "searching"
-                                ? t("ui.buildTab.optimizationCount", {
-                                    completed: optimization.progress.completed,
-                                    total: optimization.progress.total,
-                                  })
-                                : t("ui.buildTab.optimizationPreparing")}
-                            </small>
+                    {handle => (
+                      <>
+                        {handle}
+                        <button
+                          className="build-select-button"
+                          type="button"
+                          title={incompatible ? t("ui.buildTab.selectThisBuildAndSwitchToItsMartial") : undefined}
+                          onClick={() => selectBuild(entry)}
+                        >
+                          <span>
+                            <strong>
+                              {entry.id === buildState.activeBuildId && (
+                                <i className="active-build-icon" title={t("ui.buildTab.activeBuild")}>
+                                  <IconPointFilled size="1em" aria-hidden />
+                                </i>
+                              )}
+                              {optimization?.input.build.id === entry.id ? (
+                                <span className={styles.progress}>
+                                  <progress
+                                    aria-label={t("ui.buildTab.optimizationProgress", {
+                                      name: buildEntryDisplayName(entry),
+                                    })}
+                                    max={optimization.progress?.total ?? 1}
+                                    value={
+                                      optimization.progress?.phase === "preparing"
+                                        ? undefined
+                                        : optimization.progress?.completed
+                                    }
+                                  />
+                                  <small>
+                                    {optimization.progress?.phase === "searching"
+                                      ? t("ui.buildTab.optimizationCount", {
+                                          completed: optimization.progress.completed,
+                                          total: optimization.progress.total,
+                                        })
+                                      : t("ui.buildTab.optimizationPreparing")}
+                                  </small>
+                                </span>
+                              ) : (
+                                buildEntryDisplayName(entry)
+                              )}
+                            </strong>
+                            {entry.isDefault && (
+                              <small>
+                                {graduatedBuildIds.includes(entry.presetId ?? "")
+                                  ? t("ui.buildTab.graduatePreset")
+                                  : t("ui.buildTab.defaultPreset")}
+                              </small>
+                            )}
                           </span>
-                        ) : (
-                          buildEntryDisplayName(entry)
+                        </button>
+                        {!entry.isDefault && (
+                          <button
+                            className="build-remove-button"
+                            disabled={optimization?.input.build.id === entry.id}
+                            type="button"
+                            aria-label={t("ui.buildTab.removeNamedBuild", {
+                              name: entry.name || t("ui.buildTab.build"),
+                            })}
+                            onClick={event => {
+                              event.stopPropagation()
+                              removeBuild(entry.id)
+                            }}
+                          >
+                            <IconX size="1em" aria-hidden />
+                          </button>
                         )}
-                      </strong>
-                      {entry.isDefault && (
-                        <small>
-                          {graduatedBuildIds.includes(entry.presetId ?? "")
-                            ? t("ui.buildTab.graduatePreset")
-                            : t("ui.buildTab.defaultPreset")}
-                        </small>
-                      )}
-                    </span>
-                  </button>
-                  {!entry.isDefault && (
-                    <button
-                      className="build-remove-button"
-                      disabled={optimization?.input.build.id === entry.id}
-                      type="button"
-                      aria-label={t("ui.buildTab.removeNamedBuild", { name: entry.name || t("ui.buildTab.build") })}
-                      onClick={event => {
-                        event.stopPropagation()
-                        removeBuild(entry.id)
-                      }}
-                    >
-                      <IconX size="1em" aria-hidden />
-                    </button>
-                  )}
-                </div>
-              )
-            })}
+                      </>
+                    )}
+                  </ReorderRow>
+                )
+              })}
+            </ReorderList>
           </div>
           <div className="build-transfer-actions">
             <div>
@@ -1811,29 +1835,45 @@ function BuildManagement({
               </Button>
             </PanelHeading>
             <div className="gear-card-grid">
-              {availableItems.map(item => {
-                const equipped = inventory.equipped[selectedSlot] === item.id
-                // The equipped card states that it is equipped, which is the whole reading; a
-                // candidate's difference from it goes in the status column.
-                let status
-                if (!equipped) status = <GearDelta reading={readingFor(item.id)} reference={reference} />
-                return (
-                  <AvailableGearCard
-                    key={item.id}
-                    item={item}
-                    name={gameText(selected.definition?.name)}
-                    equipped={equipped}
-                    usageCount={usageCounts.get(item.id) ?? 0}
-                    onEquip={() => equip(item)}
-                    onEdit={() => beginEdit(item)}
-                    onDuplicate={() => duplicate(item)}
-                    onDelete={() => remove(item)}
-                    deleting={pendingDeleteId === item.id}
-                    onVisibilityChange={visible => reportVisibility(item.id, visible)}
-                    status={status}
-                  />
-                )
-              })}
+              <ReorderList
+                entries={availableItems}
+                onMove={(ids, from, to) =>
+                  onInventoryChange(current => ({ ...current, items: reorderVisible(current.items, ids, from, to) }))
+                }
+              >
+                {availableItems.map((item, index) => {
+                  const equipped = inventory.equipped[selectedSlot] === item.id
+                  // The equipped card states that it is equipped, which is the whole reading; a
+                  // candidate's difference from it goes in the status column.
+                  let status: ReactNode
+                  if (!equipped) status = <GearDelta reading={readingFor(item.id)} reference={reference} />
+                  return (
+                    <ReorderRow
+                      className="reorder-card"
+                      key={item.id}
+                      id={item.id}
+                      label={item.name || gameText(selected.definition?.name) + " " + (index + 1)}
+                    >
+                      {handle => (
+                        <AvailableGearCard
+                          handle={handle}
+                          item={item}
+                          name={gameText(selected.definition?.name)}
+                          equipped={equipped}
+                          usageCount={usageCounts.get(item.id) ?? 0}
+                          onEquip={() => equip(item)}
+                          onEdit={() => beginEdit(item)}
+                          onDuplicate={() => duplicate(item)}
+                          onDelete={() => remove(item)}
+                          deleting={pendingDeleteId === item.id}
+                          onVisibilityChange={visible => reportVisibility(item.id, visible)}
+                          status={status}
+                        />
+                      )}
+                    </ReorderRow>
+                  )
+                })}
+              </ReorderList>
               <button
                 className="add-gear-card"
                 type="button"

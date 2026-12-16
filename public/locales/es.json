@@ -1786,6 +1786,7 @@
   "ui.app.done": "Listo",
   "ui.app.dotCategory": "Daño periódico",
   "ui.app.dpsBreakdown": "Desglose de {dps}",
+  "ui.app.dragToReorder": "Arrastra para reordenar {name}",
   "ui.app.draughtDebuffs": "Caza Errante + Zancada Salvaje (Sequía)",
   "ui.app.duplicate": "Duplicar",
   "ui.app.duration": "Duración",

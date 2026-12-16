@@ -1786,6 +1786,7 @@
   "ui.app.done": "Terminé",
   "ui.app.dotCategory": "Dégâts sur la durée",
   "ui.app.dpsBreakdown": "Répartition de {dps}",
+  "ui.app.dragToReorder": "Faire glisser pour réorganiser {name}",
   "ui.app.draughtDebuffs": "Chasse errante + Foulée sauvage (Ivresse)",
   "ui.app.duplicate": "Dupliquer",
   "ui.app.duration": "Durée",

@@ -1786,6 +1786,7 @@
   "ui.app.done": "Xong",
   "ui.app.dotCategory": "Sát thương theo thời gian",
   "ui.app.dpsBreakdown": "Chi tiết {dps}",
+  "ui.app.dragToReorder": "Kéo để sắp xếp lại {name}",
   "ui.app.draughtDebuffs": "Ly liệp + Bước loạn (Ly)",
   "ui.app.duplicate": "Nhân bản",
   "ui.app.duration": "Thời lượng",

@@ -1786,6 +1786,7 @@
   "ui.app.done": "완료",
   "ui.app.dotCategory": "지속 피해",
   "ui.app.dpsBreakdown": "{dps}분석",
+  "ui.app.dragToReorder": "{name} 드래그하여 순서 변경",
   "ui.app.draughtDebuffs": "탈렵 + 흐트러진 보법 (준)",
   "ui.app.duplicate": "복제",
   "ui.app.duration": "길이",

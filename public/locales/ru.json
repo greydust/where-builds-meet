@@ -1786,6 +1786,7 @@
   "ui.app.done": "Готово",
   "ui.app.dotCategory": "Периодический урон",
   "ui.app.dpsBreakdown": "Разбивка {dps}",
+  "ui.app.dragToReorder": "Перетащите для изменения порядка {name}",
   "ui.app.draughtDebuffs": "Бродячая охота + Дикий шаг (Хмель)",
   "ui.app.duplicate": "Дублировать",
   "ui.app.duration": "Длительность",

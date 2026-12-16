@@ -1786,6 +1786,7 @@
   "ui.app.done": "完了",
   "ui.app.dotCategory": "継続ダメージ",
   "ui.app.dpsBreakdown": "{dps}の内訳",
+  "ui.app.dragToReorder": "{name} をドラッグして並べ替え",
   "ui.app.draughtDebuffs": "離猟 + 歩乱（樽）",
   "ui.app.duplicate": "複製",
   "ui.app.duration": "持続時間",

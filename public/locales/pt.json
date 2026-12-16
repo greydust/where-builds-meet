@@ -1786,6 +1786,7 @@
   "ui.app.done": "Concluir",
   "ui.app.dotCategory": "Dano ao longo do tempo",
   "ui.app.dpsBreakdown": "Detalhamento de {dps}",
+  "ui.app.dragToReorder": "Arraste para reordenar {name}",
   "ui.app.draughtDebuffs": "Caça Errante + Passo Selvagem (Bebedeira)",
   "ui.app.duplicate": "Duplicar",
   "ui.app.duration": "Duração",

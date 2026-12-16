@@ -118,6 +118,8 @@ import { ExportSelection, TransferSelectionDialog } from "@/features/transfer/Ex
 import { transferItemGroup } from "@/features/transfer/transferItemGroup"
 import { gameText, getLocale, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
+import { reorderVisible } from "@/reorder"
+import { ReorderList, ReorderRow } from "@/ReorderList"
 import { displayEntryKey, visibleTimelineEffects } from "@/rotationDisplay"
 import {
   attachedEventPhase,
@@ -2103,50 +2105,63 @@ export function RotationEditorTab({
               <IconPlus size="1em" aria-hidden />
               <span>{t("ui.app.newRotation")}</span>
             </Button>
-            {listedRotationEntries.map(entry => {
-              const incompatible = !rotationAvailableForWeapons(entry, settings.weapons)
-              return (
-                <div
-                  className={`rotation-list-item ${entry.id === activeRotationId ? "active" : ""} ${entry.id === editingRotationId ? "editing" : ""} ${incompatible ? "incompatible" : ""}`}
-                  key={entry.id}
-                >
-                  <button
-                    className="rotation-select-button"
-                    type="button"
-                    title={incompatible ? t("ui.app.selectThisRotationAndSwitchToItsMartial") : undefined}
-                    onClick={() => selectRotation(entry)}
+            <ReorderList
+              entries={listedRotationEntries}
+              onMove={(ids, from, to) => updateRotationEntries(current => reorderVisible(current, ids, from, to))}
+            >
+              {listedRotationEntries.map(entry => {
+                const incompatible = !rotationAvailableForWeapons(entry, settings.weapons)
+                return (
+                  <ReorderRow
+                    id={entry.id}
+                    disabled={!!entry.isDefault}
+                    label={rotationEntryDisplayName(entry)}
+                    className={`rotation-list-item ${entry.id === activeRotationId ? "active" : ""} ${entry.id === editingRotationId ? "editing" : ""} ${incompatible ? "incompatible" : ""}`}
+                    key={entry.id}
                   >
-                    <strong>
-                      {entry.id === activeRotationId && (
-                        <span className="active-rotation-icon" title={t("ui.app.activeRotation")}>
-                          <IconPointFilled size="1em" aria-hidden />
-                        </span>
-                      )}
-                      {rotationEntryDisplayName(entry)}
-                    </strong>
-                  </button>
-                  {!entry.isDefault && (
-                    <span className="rotation-list-actions">
-                      <button
-                        className="rotation-remove-button"
-                        type="button"
-                        aria-label={t("ui.app.removeNamedRotation", {
-                          name: entry.rotation.name || t("ui.app.rotation"),
-                        })}
-                        title={t("ui.app.removeRotation")}
-                        disabled={listedRotationEntries.length <= 1}
-                        onClick={event => {
-                          event.stopPropagation()
-                          removeRotation(entry.id)
-                        }}
-                      >
-                        <IconX size="1em" aria-hidden />
-                      </button>
-                    </span>
-                  )}
-                </div>
-              )
-            })}
+                    {handle => (
+                      <>
+                        {handle}
+                        <button
+                          className="rotation-select-button"
+                          type="button"
+                          title={incompatible ? t("ui.app.selectThisRotationAndSwitchToItsMartial") : undefined}
+                          onClick={() => selectRotation(entry)}
+                        >
+                          <strong>
+                            {entry.id === activeRotationId && (
+                              <span className="active-rotation-icon" title={t("ui.app.activeRotation")}>
+                                <IconPointFilled size="1em" aria-hidden />
+                              </span>
+                            )}
+                            {rotationEntryDisplayName(entry)}
+                          </strong>
+                        </button>
+                        {!entry.isDefault && (
+                          <span className="rotation-list-actions">
+                            <button
+                              className="rotation-remove-button"
+                              type="button"
+                              aria-label={t("ui.app.removeNamedRotation", {
+                                name: entry.rotation.name || t("ui.app.rotation"),
+                              })}
+                              title={t("ui.app.removeRotation")}
+                              disabled={listedRotationEntries.length <= 1}
+                              onClick={event => {
+                                event.stopPropagation()
+                                removeRotation(entry.id)
+                              }}
+                            >
+                              <IconX size="1em" aria-hidden />
+                            </button>
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </ReorderRow>
+                )
+              })}
+            </ReorderList>
           </div>
           <div className="rotation-transfer-actions">
             <div>

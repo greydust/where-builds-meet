@@ -288,6 +288,7 @@ export function EquippedGearCard(props: {
  * what the item is, the action says there is nothing left to do to it.
  */
 export function AvailableGearCard(props: {
+  handle?: ReactNode
   item: GearItem
   name: string
   /** Equipped in the slot being shopped, and so the baseline the other cards are read against. */
@@ -323,6 +324,7 @@ export function AvailableGearCard(props: {
   )
   const footer = (
     <>
+      {props.handle}
       <Button
         className="gear-card-equip"
         variant="primary"

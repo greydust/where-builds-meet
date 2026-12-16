@@ -1,0 +1,54 @@
+.reorder-handle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-lg);
+  min-block-size: var(--space-xl);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.reorder-handle:is(:hover, :focus-visible) {
+  color: var(--path-accent);
+  outline: 1px solid currentColor;
+}
+
+.reorder-handle:active {
+  cursor: grabbing;
+}
+
+.reorder-card {
+  display: grid;
+  min-inline-size: 0;
+}
+
+[data-dragging="true"] {
+  position: relative;
+  z-index: 3;
+  outline: 1px solid var(--path-accent);
+  background: var(--surface);
+}
+
+.layout-mobile :is(.rotation-list-entries, .build-list-entries):has([data-dragging="true"]) {
+  scroll-snap-type: none;
+}
+
+@media (any-pointer: coarse) {
+  .reorder-handle {
+    inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.reorder-card, .build-list-item, .rotation-list-item):has(.reorder-handle) {
+    transition: none !important;
+  }
+}

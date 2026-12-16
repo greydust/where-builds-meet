@@ -1786,6 +1786,7 @@
   "ui.app.done": "Done",
   "ui.app.dotCategory": "Damage over time",
   "ui.app.dpsBreakdown": "{dps} Breakdown",
+  "ui.app.dragToReorder": "Drag to reorder {name}",
   "ui.app.draughtDebuffs": "Strayhunt + Wildstride (Draught)",
   "ui.app.duplicate": "Duplicate",
   "ui.app.duration": "Duration",
