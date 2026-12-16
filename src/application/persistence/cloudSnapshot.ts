@@ -11,6 +11,7 @@ import {
   characterStorageKey,
   defaultCharacterId,
   legacyCharacterKeys,
+  setupMigrationStorageKey,
 } from "@/application/persistence/characterKeys"
 import {
   characterRosterSchema,
@@ -146,6 +147,27 @@ function normaliseBackup(data: CharacterBackup): CharacterBackup {
   return data
 }
 
+function migrateGlobalSetupSelections(roster: CharacterRoster) {
+  if (getPersistentItem(setupMigrationStorageKey)) return
+
+  const next = new Map<string, string | null>()
+  const hasDefault = roster.characters.some(({ id }) => id === defaultCharacterId)
+  withCharacterStorage(defaultCharacterId, () => {
+    for (const key of characterSetupStorageKeys) {
+      const value = getPersistentItem(key)
+      if (value === null) continue
+      for (const { id } of roster.characters) {
+        const target = characterStorageKey(key, id)
+        if (getPersistentItem(target) === null) next.set(target, value)
+      }
+      if (!hasDefault) next.set(key, null)
+    }
+  })
+  // Commit the marker with the copies, even on a fresh device with no legacy selections.
+  next.set(setupMigrationStorageKey, "1")
+  writeLocalCloudEntries(next)
+}
+
 export function initialiseCharacterWorkspaces(pathId: PathId) {
   let roster = loadCharacterRoster()
   const savedId = activeCharacterStorageId()
@@ -155,6 +177,7 @@ export function initialiseCharacterWorkspaces(pathId: PathId) {
     if (roster === defaultCharacterRoster) setPersistentItem(characterRosterStorageKey, JSON.stringify(roster))
     else replaceLocalCloudData(backup, new Date().toISOString())
   }
+  migrateGlobalSetupSelections(roster)
   const activeId = roster.characters.some(character => character.id === savedId)
     ? savedId
     : (roster.pathCharacters[pathId] ?? roster.characters[0].id)

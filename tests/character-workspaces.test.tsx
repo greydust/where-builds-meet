@@ -8,6 +8,7 @@ import { typedPathDefinitions } from "@/application/gameData/paths"
 import { characterRosterStorageKey, characterStorageKey } from "@/application/persistence/characterKeys"
 import {
   encodeCloudData,
+  initialiseCharacterWorkspaces,
   mergeCloudData,
   parseCloudData,
   readCloudSnapshot,
@@ -319,6 +320,35 @@ it("switches character-owned assets, presets and applied stats while following p
   expect(sameCloudData(parseCloudData(JSON.parse(encodeCloudData(saved))), saved)).toBe(true)
 })
 
+it("copies global setup to existing characters only once and preserves personal selections", async () => {
+  const characters = [{ id: "default" }, { id: "second" }, { id: "third" }]
+  localStorage.setItem(characterRosterStorageKey, JSON.stringify({ characters, pathCharacters: {} }))
+  localStorage.setItem(foodStorageKey, "None")
+  localStorage.setItem(enduranceFoodStorageKey, "SwallowsAgility")
+  localStorage.setItem(scriptStorageKey, "Insight")
+  localStorage.setItem(divinecraftStorageKey, "FirePoison")
+  localStorage.setItem(characterStorageKey(scriptStorageKey, "third"), "Wraithstrike")
+
+  await act(async () => root.render(<App />))
+  await selectCharacter("second")
+  expect(useLoadoutStore.getState().setupSelections).toEqual({
+    food: "None",
+    enduranceFood: "SwallowsAgility",
+    script: "Insight",
+    divinecraft: "FirePoison",
+  })
+  await selectCharacter("third")
+  expect(useLoadoutStore.getState().setupSelections).toMatchObject({
+    script: "Wraithstrike",
+    divinecraft: "FirePoison",
+  })
+
+  characters.push({ id: "later" })
+  localStorage.setItem(characterRosterStorageKey, JSON.stringify({ characters, pathCharacters: {} }))
+  initialiseCharacterWorkspaces(path)
+  expect(localStorage.getItem(characterStorageKey(scriptStorageKey, "later"))).toBeNull()
+})
+
 it("keeps food, script and divinecraft selections with their character", async () => {
   seed()
   await act(async () => root.render(<App />))
@@ -608,6 +638,7 @@ it("lets a shared legacy save proceed directly into the Default character", asyn
 })
 
 it("migrates sharing and preset selections without asking to back up empty collections", async () => {
+  sessionStorage.setItem(scriptStorageKey, "Insight")
   setPersistentItem(gearScopeStorageKey, JSON.stringify({ sharedInventory: false, sharedBuilds: false }))
   setPersistentItem(activeBuildByPathStorageKey, JSON.stringify({ [path]: typedPathDefinitions[path].defaultBuild }))
   setPersistentItem(
@@ -621,6 +652,11 @@ it("migrates sharing and preset selections without asking to back up empty colle
 
   expect(container.querySelector('dialog[aria-label="Update saved data"][open]')).toBeNull()
   expect(selector().options).toHaveLength(12)
+  expect(useLoadoutStore.getState().setupSelections.script).toBe("Insight")
+  for (const { id } of readCloudSnapshot().data.roster.characters) {
+    expect(localStorage.getItem(characterStorageKey(scriptStorageKey, id))).toBe("Insight")
+  }
+  expect(localStorage.getItem(scriptStorageKey)).toBeNull()
   expect(selector().selectedOptions[0].textContent).toBe("Strength")
 })
 

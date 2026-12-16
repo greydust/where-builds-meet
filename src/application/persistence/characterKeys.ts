@@ -29,6 +29,7 @@ import {
 
 export const characterRosterStorageKey = "wwm-characters-v1"
 export const activeCharacterStorageKey = "wwm-active-character-v1"
+export const setupMigrationStorageKey = "wwm-character-setup-migrated-v1"
 export const defaultCharacterId = "default"
 
 export const characterBackupKeys = new Set([
@@ -62,8 +63,7 @@ export const legacyCharacterKeys = [
 /**
  * Setup selections are stored per character, like the backup keys, but are deliberately not part
  * of `characterBackupKeys`: they stay device-local session state and do not travel in cloud or
- * character backups. The default character keeps the plain legacy keys, so the formerly global
- * values become that character's values with no migration.
+ * character backups. The default character keeps the plain legacy keys.
  */
 export const characterSetupStorageKeys = [
   enduranceFoodStorageKey,

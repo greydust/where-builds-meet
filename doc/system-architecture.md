@@ -1318,8 +1318,11 @@ same-origin session keys are left untouched.
 
 Setup-selection keys are character-scoped like the other workspace keys:
 non-default characters store them under `wwm-character/<id>/...`, while the
-default character keeps the plain keys, so the formerly global values become
-the default character's without a migration. The former global active-build
+default character keeps the plain keys. Once the initial roster is resolved,
+each existing character inherits any missing selections from the former global
+keys. If there is no default character, the migration removes the plain keys
+after copying them. A device-local marker (`wwm-character-setup-migrated-v1`)
+prevents later characters from inheriting these selections. The former global active-build
 and active-rotation IDs migrate into the current combat path when that path
 has no saved selection in the new per-path maps.
 A stored `empty` selection is discarded on read, from both the per-path maps and
