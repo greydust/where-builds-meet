@@ -19,6 +19,7 @@ export function questionAffixes(question, catalog) {
       const words = asWords(name).split(" ")
       const prefix = words.length > 2 ? words.slice(0, -1).join(" ") : null
       const names = [asWords(name), asWords(key), prefix].filter(Boolean)
+      if (key === "allMartialArts") names.push("all martial")
       const start = names.map(name => text.indexOf(` ${name} `)).find(index => index >= 0)
       if (start === undefined) return []
       const count = text
