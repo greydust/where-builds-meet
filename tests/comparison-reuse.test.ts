@@ -120,7 +120,7 @@ it("replays positive hits from a published baseline and rebuilds when a hit beco
   expect(checkAgainstRebuild(bundle, 1, true).preAnchorHits).toEqual([])
 })
 
-it("discards the replay when a stat change alters recovery before the scoring window", () => {
+it("ignores prepull leech but rebuilds when a stat change alters recovery in combat", () => {
   const bundle = fixture()
   bundle.timeline.effectDefinitions.Collector = { duration: 2, maxStack: 1 }
   bundle.timeline.rotation.steps.splice(
@@ -131,12 +131,18 @@ it("discards the replay when a stat change alters recovery before the scoring wi
   )
   bundle.startAnchor = { rowId: "rotation-3" }
   bundle.timeline.setupEffects = [{ effect: { leech: 0.1 } }]
-  expect(checkAgainstRebuild(bundle, 2, true).preAnchorHits?.[0].breakdown.selfRecovery).toBeGreaterThan(0)
+  const baseline = checkAgainstRebuild(bundle, 2, true)
+  expect(baseline.preAnchorHits).toEqual([])
+  expect(baseline.actionBreakdowns["rotation-3:0"].selfRecovery).toBeGreaterThan(0)
 })
 
 afterEach(() => vi.restoreAllMocks())
 
-it.each(["bellstrikeUmbra/dummy-1-min-37-bb-dh", "bellstrikeSplendor/dummy-1-min-81-waves"])(
+it.each([
+  "bellstrikeUmbra/dummy-1-min-37-bb-dh",
+  "bellstrikeSplendor/dummy-1-min-81-waves",
+  "bellstrikeBolt/bolt-dummy-1-min",
+])(
   "checks linked buff probabilities before replaying stat changes for %s",
   async id => {
     const { pathId, fixture: settings, rotation } = (await loadDpsSnapshotFixtures("19")).find(item => item.id === id)!
@@ -438,6 +444,19 @@ describe("comparison timeline reuse", () => {
     bundle.startAnchor = { rowId: "rotation-5" }
     const baseline = checkAgainstRebuild(bundle, 0)
     expect(baseline.baseline.find(entry => entry.replay)?.replay?.sourceActionIds).toEqual(["rotation-5:0"])
+    expect(baseline.actionBreakdowns["rotation-5:0"].expectedBuffStacks?.Hawkwing).toBe(0)
+    const draw = vi.fn<() => number>(() => 0.2)
+    const sampled = calculateSimulatedRotationRun(bundle, draw)
+    const rolls = draw.mock.calls.length
+    expect(rolls).toBeGreaterThan(0)
+    draw.mockClear()
+    // Replace just the prepull hits with waits of the same duration.
+    for (const index of [1, 3]) bundle.timeline.rotation.steps[index] = { type: "event", event: "Delay", duration: 0 }
+    const control = calculateSimulatedRotationRun(bundle, draw)
+    expect(draw).toHaveBeenCalledTimes(rolls)
+    expect(sampled.resolvedSequence.map(hit => hit.breakdown)).toEqual(
+      control.resolvedSequence.map(hit => hit.breakdown),
+    )
     expect(
       [...baseline.timeline.find(row => row.id === "rotation-5")!.buffs.values()].some(
         buff => buff.name === "Hawkwing",

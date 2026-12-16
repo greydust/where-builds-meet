@@ -23,6 +23,8 @@ import {
   targetAttackPatterns,
   resolveTargetMaxHP,
   targetRatioAfterDamage,
+  clampCombatHP,
+  hpAfterCost,
   DEFAULT_TARGET_HP_RATIO,
   DEFAULT_ROTATION_EVENT_LIMIT,
   normalizeEnemyCount,
@@ -414,6 +416,7 @@ export type TimelineRow = {
     {
       /** Accepted action order in the live traversal, including precombat. */
       combatOrder?: number
+      hpCostRatio?: number
       buffs: EffectState
       debuffs: EffectState
       distance: number
@@ -2240,7 +2243,7 @@ export function buildRotationTimeline(
   let currentHP = maxHP
   let currentHPRatio = maxHP > 0 ? 1 : 0
   const setCurrentHP = (value: number) => {
-    currentHP = Math.min(maxHP, Math.max(0, value))
+    currentHP = clampCombatHP(value, maxHP)
     currentHPRatio = maxHP > 0 ? currentHP / maxHP : 0
   }
   const targetMaxHP = resolveTargetMaxHP(rotation)
@@ -5097,6 +5100,9 @@ export function buildRotationTimeline(
       pendingPrepullMiss = battleStarted ? undefined : event.row
       if (battleStarted) grantComboEvent(skillKey, event.time, "hit")
     }
+    // Keep the editor marker and prepull miss, but never resolve a hit before
+    // combat. Even an unscored hit would advance outcome trackers and consume RNG.
+    if (!battleStarted && (action.type === "damage" || action.type === "replay")) continue
     const queuedTrigger = action.type === "trigger" && typeof action.queueTime === "number"
     if (action.type === "trigger" && queuedTrigger) {
       if (!queuedTriggerKeys.has(resolutionKey)) continue
@@ -5149,7 +5155,7 @@ export function buildRotationTimeline(
       machineDistributionIndex = state.expectedEffects?.length ?? 0
       state.expectedEffects = [...(state.expectedEffects ?? []), distribution]
     }
-    const beforeDamage = action.type === "damage" && battleStarted && effectTriggersByEvent.has("beforeDamage")
+    const beforeDamage = action.type === "damage" && effectTriggersByEvent.has("beforeDamage")
     let resolvedAction =
       captureAction && !beforeDamage ? resolveAction?.(event.row, event.actionIndex ?? -1) : undefined
     if (action.type === "clearCD" && typeof action.value === "string") {
@@ -6203,9 +6209,6 @@ export function buildRotationTimeline(
       continue
     }
     if (action.type === "damage") {
-      // Prepull damage markers cannot land a hit. Direct skill actions still run,
-      // but hit listeners, counters, recordings, and resource rewards do not.
-      if (!battleStarted) continue
       if ((resolvedAction?.selfRecovery ?? 0) > 0) setCurrentHP(currentHP + resolvedAction!.selfRecovery!)
       if ((resolvedAction?.damage ?? 0) > 0) {
         for (const rule of damageListeners) {
@@ -6310,7 +6313,10 @@ export function buildRotationTimeline(
           resolvedAction.outcome,
           event.row.outcomeMachineToken,
         )
-        if (cost > 0) setCurrentHP(currentHP * Math.max(0, 1 - cost))
+        if (cost > 0) {
+          if (captureAction) event.row.actionStates[event.actionIndex ?? -1].hpCostRatio = cost
+          setCurrentHP(hpAfterCost(currentHP, cost))
+        }
         flushMachine()
       }
       if (procRoll || action.hitProbability === undefined) accumulateEventValue("damage", 1)

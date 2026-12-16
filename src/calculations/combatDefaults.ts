@@ -104,6 +104,14 @@ export function targetRatioAfterDamage(ratio: number, damage: number, maximum: n
   return Math.max(0, ratio - damage / maximum)
 }
 
+export function clampCombatHP(value: number, maximum: number) {
+  return Math.min(maximum, Math.max(0, value))
+}
+
+export function hpAfterCost(current: number, cost: number) {
+  return current * Math.max(0, 1 - cost)
+}
+
 export function automaticQiProfile(rotation: RotationTarget) {
   return rotation.automaticQiDamage && resolveTargetMaxHP(rotation)
     ? bossDefinitionFor(resolveTargetType(rotation)).qi

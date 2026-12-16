@@ -12,6 +12,8 @@ import {
   normalizeEnemyCount,
   resolveTargetMaxHP,
   targetRatioAfterDamage,
+  clampCombatHP,
+  hpAfterCost,
   resolveTargetCategory,
 } from "./combatDefaults"
 import {
@@ -129,6 +131,7 @@ export type RotationDamageEntry = {
   timelineTime?: number
   timelineOrder?: number
   combatOrder?: number
+  hpCostRatio?: number
   sourceRowId?: string
   activeBuffStacks?: Record<string, number>
   activeDebuffStacks?: Record<string, number>
@@ -2272,6 +2275,9 @@ function createTimelineEntryBuilder(
         ...(row.actionStates[actionIndex]?.combatOrder !== undefined
           ? { combatOrder: row.actionStates[actionIndex].combatOrder }
           : {}),
+        ...(row.actionStates[actionIndex]?.hpCostRatio
+          ? { hpCostRatio: row.actionStates[actionIndex].hpCostRatio }
+          : {}),
         sourceRowId: row.sourceRowId ?? row.id,
         ...(collectAttribution
           ? {
@@ -3030,15 +3036,19 @@ function containsLeech(value: unknown): boolean {
 
 /** A profile can track HP without any combat rule reading it. Follow effect references
  * transitively so a conditional or nested application cannot hide an HP dependency. */
-function readsTargetHP(input: TimelineBuildInput) {
+function readsHP(input: TimelineBuildInput, fields: readonly string[]) {
   const { effectDefinitions, ...sources } = input
   const references = referencedInputs(sources)
   for (const name of references) {
-    if (name === "targetHPPercentage" || name === "missingTargetHPPercentage") return true
+    if (fields.includes(name)) return true
     if (Object.hasOwn(effectDefinitions, name))
       for (const nested of referencedInputs(effectDefinitions[name])) references.add(nested)
   }
   return false
+}
+
+function readsTargetHP(input: TimelineBuildInput) {
+  return readsHP(input, ["targetHPPercentage", "missingTargetHPPercentage"])
 }
 
 function requiresLiveRotationResolution(
@@ -3077,7 +3087,6 @@ function requiresLiveRotationResolution(
 function sameCombatFeedback(hit: RotationActionBreakdown, saved: RotationActionBreakdown) {
   return (
     hit.total > 0 === saved.total > 0 &&
-    hit.selfRecovery === saved.selfRecovery &&
     hit.outcomeRates?.abrasion === saved.outcomeRates?.abrasion &&
     hit.outcomeRates?.normal === saved.outcomeRates?.normal &&
     hit.outcomeRates?.critical === saved.outcomeRates?.critical &&
@@ -3113,7 +3122,7 @@ function replayStatVariant(
   bundle: RotationSimulationBundle,
   state: ReturnType<typeof rotationStatState>,
   variant: RotationSimulationVariant,
-  targetMaximum?: number,
+  health: NonNullable<ReturnType<typeof replayTarget>>,
 ) {
   const input = bundle.timeline
   if (
@@ -3126,6 +3135,8 @@ function replayStatVariant(
   const resolver = createRotationDamageResolver()
   const scored: ResolvedRotationDamageSequence = []
   let targetRatio = 1
+  const { maximum: targetMaximum, selfMaximum } = health
+  let hp = selfMaximum
   // Pre-anchor hits can change later events. Check them in combat order before
   // filtering to the baseline's scoring window. A mismatch discards the replay.
   for (const [index, entry] of plan.entries.entries()) {
@@ -3136,22 +3147,34 @@ function replayStatVariant(
     if (targetMaximum) {
       const effect = entry.insightfulStrike
       if (!effect) return undefined
-      const bonus = (ratio: number) =>
-        insightfulStrikeDirectAffinityBonus(effect, {
-          selfHPPercentage: (entry.context.currentHPRatio ?? 1) * 100,
-          targetHPPercentage: ratio * 100,
-        })
-      if (bonus(targetRatio) !== bonus(entry.context.targetHPRatio ?? DEFAULT_TARGET_HP_RATIO)) return undefined
+      const bonus = (self: number, ratio: number) =>
+        insightfulStrikeDirectAffinityBonus(effect, { selfHPPercentage: self * 100, targetHPPercentage: ratio * 100 })
+      const savedSelf = entry.context.currentHPRatio ?? 1
+      if (
+        bonus(selfMaximum ? hp / selfMaximum : savedSelf, targetRatio) !==
+        bonus(savedSelf, entry.context.targetHPRatio ?? DEFAULT_TARGET_HP_RATIO)
+      )
+        return undefined
     }
-    const hit = resolver.resolve(entry)
+    const hit = resolver.resolve(
+      selfMaximum ? { ...entry, context: { ...entry.context, currentHPRatio: hp / selfMaximum } } : entry,
+    )
     if (!saved || !sameCombatFeedback(hit.breakdown, saved)) return undefined
+    if (!selfMaximum && hit.breakdown.selfRecovery !== saved.selfRecovery) return undefined
     // Equal weighted rates can still hide a different branch transition.
     for (const check of saved.machineChecks ?? []) {
       if (conditionalOutcomeRates(hit, check.effects, check.distributionIndex)?.affinity !== check.affinity)
         return undefined
     }
-    if (targetMaximum && entry.action.type === "damage" && hit.breakdown.total)
-      targetRatio = targetRatioAfterDamage(targetRatio, hit.breakdown.total, targetMaximum)
+    if (entry.action.type === "damage") {
+      if (targetMaximum && hit.breakdown.total)
+        targetRatio = targetRatioAfterDamage(targetRatio, hit.breakdown.total, targetMaximum)
+      // The live traversal applies leech before the outcome machine charges HP.
+      if (selfMaximum) {
+        if (hit.selfRecovery) hp = clampCombatHP(hp + hit.selfRecovery, selfMaximum)
+        if (entry.hpCostRatio) hp = hpAfterCost(hp, entry.hpCostRatio)
+      }
+    }
     if (!beforeAnchor) scored.push(hit)
   }
   return { entries: scored.map(hit => hit.entry), resolvedSequence: scored, seasonalVitality: undefined }
@@ -3161,7 +3184,7 @@ function replayStatVariant(
 // Keep all other reads, including nested references, on the live path.
 function replayTarget(input: TimelineBuildInput, timeline: TimelineRow[]) {
   const maximum = resolveTargetMaxHP(input.rotation)
-  if (!maximum || !readsTargetHP(input)) return { maximum: undefined }
+  if (!maximum || !readsTargetHP(input)) return { maximum: undefined, selfMaximum: 0 }
   const effect = insightfulStrikeEffectFor(input.innerWayRules, input.effectDefinitions)
   if (!effect || timeline.some(row => row.actions.some(action => action.type === "setTargetHP"))) return null
   const requirements = new Set(effect.directAffinityRules.map(rule => rule.requirement))
@@ -3180,7 +3203,33 @@ function replayTarget(input: TimelineBuildInput, timeline: TimelineRow[]) {
     })
     return { ...rule, modify: { ...rule.modify, effect: effects } }
   })
-  return readsTargetHP({ ...input, innerWayRules }) ? null : { maximum }
+  const remaining = { ...input, innerWayRules }
+  if (readsTargetHP(remaining)) return null
+  // The damage resolver evaluates Concentration's leech and damage rules at
+  // the new HP. Any other rule reading self HP may change the event sequence.
+  const dynamic = new Set(
+    [...(effect.damageBonusRules ?? []), ...(effect.leechRules ?? [])].map(rule => rule.requirement),
+  )
+  const otherRules = innerWayRules.map(rule => {
+    if (rule.target !== effect.concentrationName || !Array.isArray(rule.modify?.effect)) return rule
+    const effects = rule.modify.effect.map(item => {
+      if (
+        !item ||
+        !dynamic.has(item.requirement) ||
+        !item.effect ||
+        Object.keys(item.effect).some(key => key !== "dmgBonus" && key !== "leech") ||
+        Object.keys(item).some(key => key !== "requirement" && key !== "effect")
+      )
+        return item
+      return { effect: item.effect }
+    })
+    return Object.assign({}, rule, { modify: Object.assign({}, rule.modify, { effect: effects }) })
+  })
+  const canTrack =
+    !timeline.some(row =>
+      row.actions.some(action => action.type === "takeDamage" || action.type === "setHP" || action.type === "heal"),
+    ) && !readsHP({ ...input, innerWayRules: otherRules }, ["selfHPPercentage", "currentHPPercentage"])
+  return { maximum, selfMaximum: canTrack ? Math.max(0, input.maxHP ?? 0) : 0 }
 }
 
 export function prepareComparisonTimeline(baseline: RotationSimulationBaseline, input: TimelineBuildInput) {
@@ -3363,14 +3412,7 @@ function createRotationVariantCalculator(
       preparedTimeline.replayTarget()
     const replay =
       replayTargetState && baselineResult.preAnchorHits
-        ? replayStatVariant(
-            baselineResult,
-            baselineResult.preAnchorHits,
-            bundle,
-            state,
-            variant,
-            replayTargetState.maximum,
-          )
+        ? replayStatVariant(baselineResult, baselineResult.preAnchorHits, bundle, state, variant, replayTargetState)
         : undefined
     const combatRuntime =
       requiresLiveResolution && !replay

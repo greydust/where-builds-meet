@@ -6,9 +6,8 @@ import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 
 import { rowWithId } from "./helpers/timelineRows"
 
-// The fight-start anchor is the boundary for anything that goes on the target. A
-// prepull cast is a real rotation step that produces its own damage, so this is
-// about effect application rather than about suppressing prepull actions.
+// Prepull casts keep their timeline markers and self effects. Hits can only
+// resolve once the fight-start anchor opens combat.
 describe("prepull target effects", () => {
   const build = (start: { step: number; action?: number }, extraSkills: Record<string, unknown> = {}) =>
     buildRotationTimeline({
@@ -54,12 +53,11 @@ describe("prepull target effects", () => {
     return debuffs.map(effect => (effect as { name: string }).name)
   }
 
-  it("rejects a target application from a prepull step but keeps the prepull hit and self effect", () => {
+  it("rejects a prepull target application but keeps the damage marker and self effect", () => {
     const timeline = build({ step: 1 })
     const battleStart = timeline[0].battleStartTime!
     const prepull = timeline.filter(row => row.startTime < battleStart)
     expect(prepull.length).toBeGreaterThan(0)
-    // The prepull damage still happened: this is not a prepull suppression rule.
     expect(prepull.some(row => row.actions?.some(action => action.type === "damage"))).toBeTruthy()
     // Its self effect applied, while its target effect did not.
     expect(prepull.some(row => debuffNames(row).length === 0)).toBeTruthy()

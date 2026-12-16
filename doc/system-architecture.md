@@ -898,7 +898,9 @@ When the anchor names one action inside a step, the fight opens on that action's
 resolved time before damage or target-effect actions sharing that instant,
 including timed encounter effects and delayed follow-ups from other rows.
 Earlier events processed before the anchor remain prepull. Prepull damage markers
-remain in the timeline, but do not dispatch hit listeners, damage-outcome triggers,
+remain in the timeline. Damage and replay markers are skipped before combat
+ordering and hit resolution, so they consume no hit rolls, advance no expected
+outcome stacks, and do not dispatch hit listeners, damage-outcome triggers,
 hit counters, damage recordings, or on-hit recovery and resource rewards. This
 includes weapon-set buffs and Morale Chant's damage-triggered stacks. Direct skill
 self effects still apply. Each damage action reads the live battle state, so a
@@ -1242,6 +1244,14 @@ equal average rates can hide different branch transitions. If the only target
 HP read is a direct Affinity requirement on Concentration, replay tracks
 target HP from the new damage and checks that the bonus remains identical
 at each hit. A changed bonus or branch probability requires a full rebuild.
+
+Prepull damage is absent from the resolved sequence. The battle boundary can
+differ from the scoring anchor. For Concentration comparisons with no other
+self HP requirements, incoming damage, healing actions or explicit HP changes,
+replay can track the player's HP too. It recalculates damage and leech at
+the current HP, caps recovery at maximum HP, then applies the recorded
+fractional cost after verifying the linked buff probabilities. Other cases
+still require identical recovery or a live rebuild.
 
 Merged timelines, changed Endurance capacity, automatic Qi, explicit HP,
 other target HP reads, damage listeners, accumulator snapshots and replay
@@ -2856,8 +2866,8 @@ order, and accepted action snapshots retain their combat execution order.
 Event-invariant comparisons and simulations whose recording payout contains
 only replay actions
 reuse that timeline and recalculate each payout from their own resolved source
-damage. Precombat source hits resolve before settlement but remain excluded from
-combat totals. Simulations sample the complete sequence in execution order to
+damage. A prepull cast can supply a recording only through hits that land once
+combat starts. Simulations sample the complete resolved sequence in execution order to
 preserve random draws, then count only the original scoring window. Chance
 triggers and probabilistic hits keep live sampling. Healing, target-HP
 feedback, state-changing payouts, and the other
