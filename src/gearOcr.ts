@@ -10,6 +10,7 @@ import {
   type GearLevel,
   type GearRarity,
   type GearValue,
+  legalAdditionalAffixes,
 } from "./gear"
 
 const gearTierPattern = new RegExp(`\\btier\\s*(${gearLevels.join("|")})\\b`, "i")
@@ -43,7 +44,9 @@ const normalize = (value: string) =>
     .replace(/critical rate/g, "critical")
     .replace(/precision rate/g, "precision")
     .replace(/\bformless\s+attack\b/g, "void attack")
-    .replace(/art\s*of\s*mo\s*blade\s*dmg\s*boost/g, "art of mo")
+    .replace(/\b(?:art\s*of\s*)?mo\s*blade\s*dmg\s*boost/g, "art of mo")
+    .replace(/\bvs boss dmg\b/g, "boss dmg bonus")
+    .replace(/\bboost vs\.? player units\b/g, "combat boost on players")
     .replace(/art\s*of\s*heng\s*blade\s*dmg\s*boost/g, "art of heng")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
@@ -308,7 +311,7 @@ export function parseGearOcrTsv(
   const additionalAffixes: GearValue[] = []
   let turnedAffixIndex: number | undefined
   const addAdditional = (key: string, row: { label: string; value: number }) => {
-    if (additionalAffixes.some(affix => affix.key === key)) return
+    if (!legalAdditionalAffixes([...additionalAffixes.map(affix => affix.key), key])) return
     if (/\bturn\b/i.test(row.label) && turnedAffixIndex === undefined) turnedAffixIndex = additionalAffixes.length
     additionalAffixes.push(storedValue(key, row.value, gearData.affixes))
   }

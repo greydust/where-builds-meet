@@ -12,8 +12,8 @@
   "affixes": {
     "minPhys": { "name": "Min Physical Attack" },
     "maxPhys": { "name": "Max Physical Attack" },
-    "minVoidAttack": { "name": "Min Void Attack" },
-    "maxVoidAttack": { "name": "Max Void Attack" },
+    "minVoidAttack": { "name": "Min Formless Attack" },
+    "maxVoidAttack": { "name": "Max Formless Attack" },
     "minBellstrike": { "name": "Min Bellstrike Attack" },
     "maxBellstrike": { "name": "Max Bellstrike Attack" },
     "minStonesplit": { "name": "Min Stonesplit Attack" },
@@ -27,23 +27,24 @@
     "agility": { "name": "Agility" },
     "momentum": { "name": "Momentum" },
     "defense": { "name": "Defense", "pickable": false },
-    "precision": { "name": "Precision", "percentage": true },
-    "crit": { "name": "Critical", "percentage": true },
-    "affinity": { "name": "Affinity", "percentage": true },
-    "allMartialArts": { "name": "All Martial Arts", "percentage": true },
-    "hengBladeDmgBoost": { "name": "Art of Heng", "percentage": true, "aggregation": "max" },
-    "moBladeDmgBoost": { "name": "Art of Mo", "percentage": true, "aggregation": "max" },
-    "umbrellaDmgBoost": { "name": "Art of Umbrella", "percentage": true, "aggregation": "max" },
-    "ropeDartDmgBoost": { "name": "Art of Rope Dart", "percentage": true, "aggregation": "max" },
-    "gauntletDmgBoost": { "name": "Art of Gauntlet", "percentage": true, "aggregation": "max" },
-    "spearDmgBoost": { "name": "Art of Spear", "percentage": true, "aggregation": "max" },
-    "swordDmgBoost": { "name": "Art of Sword", "percentage": true, "aggregation": "max" },
-    "fanDmgBoost": { "name": "Art of Fan", "percentage": true, "aggregation": "max" },
-    "dualBladesDmgBoost": { "name": "Art of Dual Blades", "percentage": true, "aggregation": "max" },
-    "vsBossDmg": { "name": "vs Boss DMG", "percentage": true },
+    "precision": { "name": "Precision Rate", "percentage": true },
+    "crit": { "name": "Critical Rate", "percentage": true },
+    "affinity": { "name": "Affinity Rate", "percentage": true },
+    "allMartialArts": { "name": "All Martial Arts Boost", "percentage": true },
+    "hengBladeDmgBoost": { "name": "Art of Heng Blade DMG Boost", "percentage": true, "aggregation": "max" },
+    "moBladeDmgBoost": { "name": "Mo Blade DMG Boost", "percentage": true, "aggregation": "max" },
+    "umbrellaDmgBoost": { "name": "Art of Umbrella Boost", "percentage": true, "aggregation": "max" },
+    "ropeDartDmgBoost": { "name": "Art of Rope Dart DMG Boost", "percentage": true, "aggregation": "max" },
+    "gauntletDmgBoost": { "name": "Gauntlets Martial Art DMG Boost", "percentage": true, "aggregation": "max" },
+    "spearDmgBoost": { "name": "Spear DMG Boost", "percentage": true, "aggregation": "max" },
+    "swordDmgBoost": { "name": "Sword DMG Boost", "percentage": true, "aggregation": "max" },
+    "fanDmgBoost": { "name": "Art of Fan Boost", "percentage": true, "aggregation": "max" },
+    "dualBladesDmgBoost": { "name": "Dual Blades DMG Boost", "percentage": true, "aggregation": "max" },
+    "vsPlayerDmg": { "name": "Combat Boost on Players", "percentage": true },
+    "vsBossDmg": { "name": "Boss DMG Bonus", "percentage": true },
     "maxHp": { "name": "Max HP", "pickable": false },
     "physicalDefense": { "name": "Physical Defense", "pickable": false },
-    "ribbonAndDrumDmgBoost": { "name": "Art of Ribbon & Drum", "percentage": true, "aggregation": "max" },
+    "ribbonAndDrumDmgBoost": { "name": "Waist Drum Martial Art DMG Boost", "percentage": true, "aggregation": "max" },
     "allMysticDmgBoost": { "name": "All Mystic Skill DMG Boost", "percentage": true }
   },
   "universalAdditionalAffixes": {
@@ -3029,7 +3030,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "96": [
           "minPhys",
@@ -3048,7 +3050,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "100": [
           "power",
@@ -3067,7 +3070,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "105": [
           "body",
@@ -3090,7 +3094,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "110": [
           "body",
@@ -3113,7 +3118,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "115": [
           "body",
@@ -3136,7 +3142,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ]
       },
       "attunements": ["Armor"]
@@ -3181,7 +3188,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "96": [
           "minPhys",
@@ -3200,7 +3208,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "100": [
           "power",
@@ -3219,7 +3228,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "105": [
           "body",
@@ -3242,7 +3252,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "110": [
           "body",
@@ -3265,7 +3276,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ],
         "115": [
           "body",
@@ -3288,7 +3300,8 @@
           "precision",
           "crit",
           "affinity",
-          "vsBossDmg"
+          "vsBossDmg",
+          "vsPlayerDmg"
         ]
       },
       "attunements": ["Armor"]

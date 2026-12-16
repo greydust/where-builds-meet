@@ -36,7 +36,7 @@ import {
   limitGearName,
   armorSetDefinitions,
   attunementData,
-  attunementsForGearDefinition,
+  cachedAttunementOptions,
   availableSetEntriesForTags,
   affixOptionsForGearDefinition,
   defaultBuildPresets,
@@ -64,6 +64,7 @@ import {
   type GearItem,
   type GearLevel,
   type GearSlot,
+  legalAdditionalAffixes,
 } from "@/gear"
 import { dataText, gameText, getLocale, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
@@ -163,25 +164,6 @@ const emptySet: ReadonlySet<string> = new Set()
 
 /** Import previews have no requested suggestions. */
 const emptySuggestions: ReadonlyMap<string, PresentedItemSuggestion> = new Map()
-
-const attunementOptionCache = new Map<string, string[]>()
-function cachedAttunementOptions(
-  definitionId: string,
-  pathTag: string | undefined,
-  martialArtTags: string[],
-): string[] {
-  const cacheKey = `${definitionId}|${pathTag ?? ""}|${martialArtTags.join(",")}`
-  const cached = attunementOptionCache.get(cacheKey)
-  if (cached) return cached
-  const definition = gearData.gear[definitionId]
-  const options = (definition ? attunementsForGearDefinition(definition) : noGearOptions).filter(key => {
-    const tags = attunementData[key]?.tags ?? []
-    if (tags.includes("Weapon")) return true
-    return (!pathTag || tags.includes(pathTag)) && martialArtTags.some(tag => tags.includes(tag))
-  })
-  attunementOptionCache.set(cacheKey, options)
-  return options
-}
 
 export default function BuildTab({
   pathId,
@@ -1670,8 +1652,13 @@ function BuildManagement({
       setError(t("ui.buildTab.additionalAffixAvailabilityError"))
       return
     }
-    if (new Set(normalizedAdditional.map(affix => affix.key)).size !== normalizedAdditional.length) {
-      setError(t("ui.buildTab.duplicateAffixError"))
+    const keys = normalizedAdditional.map(affix => affix.key)
+    if (!legalAdditionalAffixes(keys)) {
+      setError(
+        new Set(keys).size !== keys.length
+          ? t("ui.buildTab.duplicateAffixError")
+          : t("ui.buildTab.additionalAffixAvailabilityError"),
+      )
       return
     }
     const existingName = existingItem?.name ?? ""

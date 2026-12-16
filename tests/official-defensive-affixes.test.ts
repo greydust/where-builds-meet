@@ -152,8 +152,9 @@ describe("official defensive affixes", () => {
   }
 })
 
-describe("official import-only attunements", () => {
+describe("official non-damage attunements", () => {
   it.each([
+    { slot: 1, baseId: 9713001, affixId: 320800, key: "pvpAttunement320800", value: 0 },
     { slot: 10, baseId: 9733001, affixId: 280702, key: "physicalResistance", value: 10 },
     { slot: 10, baseId: 9733001, affixId: 283100, key: "pvpAttunement232300", value: 0 },
     { slot: 11, baseId: 9733002, affixId: 232400, key: "pvpAttunement232400", value: 0 },
@@ -185,7 +186,7 @@ describe("official import-only attunements", () => {
   )
 })
 
-it("removes a CN-only PvP affix while retaining imported and previously saved gear", () => {
+it("removes an unknown PvP affix while retaining imported and previously saved gear", () => {
   const weapons = ["namelessSword", "snowparting"] as const
   const parsed = parseOfficialGearExport(
     {
@@ -196,7 +197,7 @@ it("removes a CN-only PvP affix while retaining imported and previously saved ge
             rarity: "Gold",
             baseAffixes: [
               [9713001, 62],
-              [320800, 0],
+              [99999999, 0],
             ],
           },
         },
@@ -204,13 +205,77 @@ it("removes a CN-only PvP affix while retaining imported and previously saved ge
     },
     [...weapons],
   )
-  expect(parsed.warnings.some(warning => warning.includes("320800"))).toBe(true)
+  expect(parsed.warnings.some(warning => warning.includes("99999999"))).toBe(true)
   expect(parsed.exportValue.gearItems[0]?.attunement).toBeUndefined()
   const item = parsed.exportValue.gearItems[0]!
   const inventory = parseGearInventory({
-    items: [{ ...item, attunement: { key: "pvpAttunement320800", value: 0 } }],
+    items: [{ ...item, attunement: { key: "pvpAttunement99999999", value: 0 } }],
     equipped: { leftWeapon: item.id },
   })
   expect(inventory.items).toEqual([item])
   expect(inventory.equipped.leftWeapon).toBe(item.id)
+})
+
+it.each([
+  [91, 9251001, 9293033, 9293034, 9294033, 9294034],
+  [96, 9751001, 9793124, 9793125, 9794124, 9794125],
+  [100, 10151001, 10193124, 10193125, 10194124, 10194125],
+  [105, 10651001, 10693124, 10693125, 10694124, 10694125],
+  [110, 11153001, 11193124, 11193125, 11194124, 11194125],
+  [115, 11651001, 11693123, 11693124, 11694123, 11694124],
+])(
+  "keeps only the first of conflicting player and boss rolls per piece at tier %i",
+  (level, base, boss, player, otherBoss, otherPlayer) => {
+    const piece = (first: number, second: number) => ({
+      exVo: {
+        level,
+        rarity: "Gold",
+        baseAffixes: [
+          [base, 2200],
+          [first, first === player ? 2.5 : 2],
+          [second, 2],
+        ],
+      },
+    })
+    const parsed = parseOfficialGearExport(
+      { wearEquipsDetailed: { 5: piece(player, boss), 8: piece(otherBoss, otherPlayer) } },
+      ["namelessSword", "snowparting"],
+    )
+    expect(parsed.warnings).toHaveLength(2)
+    for (const skipped of [boss, otherPlayer])
+      expect(parsed.warnings.some(warning => warning.includes(String(skipped)))).toBe(true)
+    const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, parsed.exportValue)
+    const inventory = parseGearInventory(
+      JSON.parse(JSON.stringify({ items: merged.state.gearItems, equipped: merged.state.entries[0]!.equipped })),
+    )
+    expect(inventory.items).toHaveLength(2)
+    expect(calculateEquippedGearEffects(inventory, ["namelessSword", "snowparting"]).stats).toMatchObject({
+      vsBossDmg: 0.02,
+      vsPlayerDmg: 0.025,
+    })
+  },
+)
+
+it("rejects a native import with competing damage bonuses on one item", () => {
+  const { exportValue } = parseOfficialGearExport(
+    {
+      wearEquipsDetailed: {
+        5: {
+          exVo: {
+            level: 96,
+            rarity: "Gold",
+            baseAffixes: [
+              [9751001, 2200],
+              [9793125, 2.5],
+            ],
+          },
+        },
+      },
+    },
+    ["namelessSword", "snowparting"],
+  )
+  exportValue.gearItems[0]!.additionalAffixes.push({ key: "vsBossDmg", value: 0.02 })
+  expect(() => mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, exportValue)).toThrow(
+    /mutually exclusive/,
+  )
 })

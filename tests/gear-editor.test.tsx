@@ -12,6 +12,7 @@ import {
   savedValueToDraft,
 } from "@/features/build/GearEditor"
 import { affixOptionsForGearDefinition, attunementsForGearDefinition, gearData } from "@/gear"
+import { t } from "@/i18n"
 
 describe("GearEditor", () => {
   type GearEditorProps = Parameters<typeof GearEditor>[0]
@@ -66,7 +67,7 @@ describe("GearEditor", () => {
   })
 
   it.each(["", "body", "defense", "maxHp", "physicalDefense"])(
-    "keeps defensive %s rolls without offering defensive choices",
+    "keeps defensive %s rolls and offers defensive choices in Other",
     async key => {
       const [definitionId, definition] = Object.entries(gearData.gear)[0]
       const draft = newDraft()
@@ -101,8 +102,13 @@ describe("GearEditor", () => {
       expect(inputs.slice(1).every(input => !input.hasAttribute("aria-invalid"))).toBe(true)
       for (const defensiveKey of ["body", "defense", "maxHp", "physicalDefense"]) {
         const options = Array.from(container.querySelectorAll<HTMLOptionElement>(`option[value="${defensiveKey}"]`))
-        expect(options).toHaveLength(defensiveKey === key ? 1 : 0)
-        expect(options.every(option => option.disabled && option.selected)).toBe(true)
+        expect(options).toHaveLength(draft.additionalAffixes.length)
+        expect(options.filter(option => option.selected)).toHaveLength(defensiveKey === key ? 1 : 0)
+        expect(
+          options.every(
+            option => !option.disabled && option.closest("optgroup")?.label === t("system.damageType.other"),
+          ),
+        ).toBe(true)
       }
       expect(capAndFilterGearDraft(draft, definition).additionalAffixes[0]).toEqual(draft.additionalAffixes[0])
       expect(inputs[1]?.value).toBe(draft.additionalAffixes[0].value)

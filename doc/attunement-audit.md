@@ -79,14 +79,18 @@ scope using actual Fan/Umbrella skill and periodic healing data.
 Driftcleave checks distinguish the `Deepdaze` skill tag from the
 `InebriateDeepdaze` buff and verify both Draught martial arts.
 
-## Import-only attunements
+## Gear picker attunements
 
-Official imports preserve Physical Resistance and mapped PvP attunements on
-compatible gear. The picker displays an imported entry on its item but excludes
-it from manual choices. These entries supply no equipped stat or combat bonus.
+Curated contains the existing damage choices. Other includes Physical Resistance
+on both weapons, Disc and Pendant, path-specific PvP effects on Disc and Pendant,
+and universal PvP effects on weapons and armor. None of these additional choices
+supplies an equipped stat or combat bonus. Fixed PvP effects save with a zero roll.
 
-The import map keeps the 286 PvP affix IDs confirmed in the Global Lite client
-tables by the updated translation export. Those IDs map to 172 stable
-attunement keys. Imported gear displays the full effect description. When
+The canonical description carries the union of eligible path tags from the
+client pools. Aliases keep their original IDs for imports and storage. Mixed uses
+the paths of the selected martial arts. The shared spear light attack effects
+apply to Splendor, Umbra, Might and Bolt.
+
+The import map keeps 322 PvP affix IDs mapped to 208 stable attunement keys. Imported gear displays the full effect description. When
 an older saved item contains a removed PvP entry, the loader clears that
 attunement and preserves the item and its other affixes.

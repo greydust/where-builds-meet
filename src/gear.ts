@@ -6,6 +6,7 @@ import defaultSetupJson from "@gamedata/default-setup.json"
 import gearSetJson from "@gamedata/gear-set.json"
 import gearJson from "@gamedata/gear.json"
 import pvpAttunementJson from "@gamedata/official/pvp-attunements.json"
+import retuningJson from "@gamedata/retuning.json"
 import statJson from "@gamedata/stat.json"
 
 import { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey } from "@/application/persistence/keys"
@@ -210,6 +211,42 @@ export function attunementsForGearDefinition(definition: GearDefinition) {
       : [],
   )
 }
+const attunementOptionCache = new Map<string, string[]>()
+export function cachedAttunementOptions(
+  definitionId: string,
+  pathTag: string | undefined,
+  martialArtTags: string[],
+): string[] {
+  const cacheKey = `${definitionId}|${pathTag ?? ""}|${martialArtTags.join(",")}`
+  const cached = attunementOptionCache.get(cacheKey)
+  if (cached) return cached
+  const definition = gearData.gear[definitionId]
+  const paths = pathTag
+    ? [pathTag]
+    : Object.values(attunementJson)
+        .filter(({ tags }) => tags.includes("Armor") && martialArtTags.some(tag => tags.includes(tag)))
+        .flatMap(({ tags }) => tags)
+  const options = (definition ? attunementsForGearDefinition(definition) : []).filter(key => {
+    const { tags, nameKey } = attunementData[key]
+    if (nameKey) {
+      // Description aliases stay valid for imports. Only the canonical entry carries picker tags.
+      return tags.includes("Universal") || paths.some(tag => tags.includes(tag))
+    }
+    if (tags.includes("Weapon")) return true
+    return (!pathTag || tags.includes(pathTag)) && martialArtTags.some(tag => tags.includes(tag))
+  })
+  attunementOptionCache.set(cacheKey, options)
+  return options
+}
+
+/** Base affixes may repeat an additional affix; exclusivity applies within the additional rows. */
+export function legalAdditionalAffixes(keys: readonly string[]) {
+  return (
+    new Set(keys).size === keys.length &&
+    retuningJson.exclusiveAffixGroups.every(group => keys.filter(key => group.includes(key)).length <= 1)
+  )
+}
+
 export function affixOptionsForGearDefinition(
   definition: GearDefinition,
   category: "baseAffixes" | "additionalAffixes",
@@ -1019,6 +1056,9 @@ export function mergeImportedBuildState(
   }
 
   const importedItems = parseGearItems(source.gearItems)
+  if (importedItems.some(item => !legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))) {
+    throw new Error("The build contains mutually exclusive additional affixes on the same item.")
+  }
   const usedGearIds = new Set(current.gearItems.map(item => item.id))
   const gearIdMap = new Map<string, string>()
   let reusedGearCount = 0

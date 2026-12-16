@@ -1,27 +1,17 @@
 import retuningJson from "@gamedata/retuning.json"
 
 import type { PathId } from "@/application/contracts"
-import { affixOptionsForGearDefinition, gearData, type GearItem } from "@/gear"
+import { affixOptionsForGearDefinition, gearData, legalAdditionalAffixes, type GearItem } from "@/gear"
+
+export { legalAdditionalAffixes } from "@/gear"
 
 export type RetuneOutcome = { key: string; min: number; max: number }
-type RetuningData = {
-  items: Record<string, string>
-  pools: Record<string, Partial<Record<PathId, RetuneOutcome[]>>>
-  exclusiveAffixGroups: string[][]
-}
+type RetuningData = { items: Record<string, string>; pools: Record<string, Partial<Record<PathId, RetuneOutcome[]>>> }
 const data = retuningJson as RetuningData
 
 export function retunePool(item: GearItem, pathId: PathId): readonly RetuneOutcome[] | undefined {
   const group = data.items[`${item.level}/${item.rarity}/${item.definitionId}`]
   return data.pools[group]?.[pathId]
-}
-
-/** Base affixes may repeat an additional affix; exclusivity applies within the additional rows. */
-export function legalAdditionalAffixes(keys: readonly string[]) {
-  return (
-    new Set(keys).size === keys.length &&
-    data.exclusiveAffixGroups.every(group => keys.filter(key => group.includes(key)).length <= 1)
-  )
 }
 
 export type RetuneCandidate = RetuneOutcome & { index: number; item: GearItem }

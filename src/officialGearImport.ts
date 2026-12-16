@@ -24,6 +24,7 @@ import {
   type GearLevel,
   type GearRarity,
   type GearSlot,
+  legalAdditionalAffixes,
 } from "./gear"
 import type { WeaponId } from "./types"
 
@@ -437,7 +438,7 @@ function parseGearRole(
       resolvedLevel,
       relayed,
     )
-    const additionalKeys = new Set<string>()
+    const additionalKeys: string[] = []
     const additionalAffixes = affixRows.slice(1).flatMap(({ row, key }) => {
       if (!row || row.value < 0 || !key || !allowedAdditionalAffixes.includes(key)) {
         warnings.push(
@@ -445,11 +446,11 @@ function parseGearRole(
         )
         return []
       }
-      if (additionalKeys.has(key) || additionalKeys.size >= 4) {
-        warnings.push(`${gearData.slots[piece.slot]} skipped duplicate or excess additional affix ID ${row.statId}.`)
+      if (additionalKeys.length >= 4 || !legalAdditionalAffixes([...additionalKeys, key])) {
+        warnings.push(`${gearData.slots[piece.slot]} skipped conflicting or excess additional affix ID ${row.statId}.`)
         return []
       }
-      additionalKeys.add(key)
+      additionalKeys.push(key)
       return [{ key, value: byUid ? row.value : normalizedStoredValue(key, row.value, gearData.affixes) }]
     })
     if (attunementEntry?.row && attunementEntry.row.value < 0)

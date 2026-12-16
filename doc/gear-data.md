@@ -10,8 +10,8 @@ tags. UI code should not hard-code slot-specific option lists.
 
 Affix definitions can declare `aggregation: "max"`. Every weapon-family
 Art of X bonus uses this rule: equipped pieces contribute only their highest
-value for that family. Different families coexist, so Art of Sword does not
-suppress Art of Spear. Ordinary affixes, including All Martial Arts, still add.
+value for that family. Different families coexist, so Sword DMG Boost does not
+suppress Spear DMG Boost. Ordinary affixes, including All Martial Arts Boost, still add.
 The shared equipped-gear pipeline applies the rule to sheets, simulations,
 equipment comparisons, and gear optimization; stored rolls are preserved.
 
@@ -216,7 +216,7 @@ or interpreted as probabilities.
 
 Retune candidates replace exactly one occupied additional row with a different
 affix, retaining all other rolls. Additional affixes must be distinct; the JSON's exclusive groups
-also prohibit two minimum attribute attacks or two maximum attribute attacks,
+also prohibit combining boss and player bonuses, two minimum attribute attacks or two maximum attribute attacks,
 including Formless/Void. Minimum and maximum groups are separate. Base affixes
 may repeat an additional affix, as with existing gear. These rules constrain
 suggestions without deleting historical inventory that violates them.
@@ -363,8 +363,11 @@ a single stat or attunement. The Global export uses property 476
 (`ALL_SKILL_QS_ADD`) for the helmet and chestpiece rolls at tiers 100, 105,
 110 and 115. Their maximum rolls are 11.4%, 13.4%, 15.4% and 17.7% respectively.
 Tier 91 (legacy gear) and tier 96 use All Mystic at 8% and 9.8% respectively.
-At tier 115, IDs `11693123` and `11694123` are Combat Boost Against Boss
-Units, and `11693124` is Boost Vs. Player Units. Saved split Mystic rolls migrate to All Mystic at every tier. The old tier-115 Single-Target Mystic entry
+On greaves and bracers, property 371 is Boss DMG Bonus (`vsBossDmg`) and
+property 372 is Combat Boost on Players (`vsPlayerDmg`). They are mutually exclusive on each piece. If an official import contains
+both, the first roll is retained and the later one is reported and skipped. At tier 115 the boss IDs are `11693123` and `11694123`. The player
+IDs are `11693124` and `11694124`. Older saved items retain only the normalized
+key, so previously misclassified rolls require a fresh import or manual edit. Saved split Mystic rolls migrate to All Mystic at every tier. The old tier-115 Single-Target Mystic entry
 on greaves and bracers migrates to the boss boost, keeping the explicit boss
 roll if the item already has one.
 The tier-115 Bolt and Wings armor attunements use `319501`–`319505` and

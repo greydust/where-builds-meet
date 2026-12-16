@@ -847,7 +847,7 @@ T6's separate 10% damage bonus remains in Category 1.
 
 Category 1 currently contains:
 
-- `vsBossDmg` (the current encounter is treated as a boss)
+- `vsBossDmg` (the current encounter is treated as a boss, so `vsPlayerDmg` contributes no damage)
 - `allMartialArts` for skills tagged `MartialArts`
 - Art of Mo Blade for `MoBlade`, or Art of Heng Blade for `HengBlade`
 - All Mystic Skill DMG Boost for skills tagged `Mystic`

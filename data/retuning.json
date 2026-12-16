@@ -768,6 +768,7 @@
     }
   },
   "exclusiveAffixGroups": [
+    ["vsBossDmg", "vsPlayerDmg"],
     ["minVoidAttack", "minBellstrike", "minStonesplit", "minSilkbind", "minBamboocut"],
     ["maxVoidAttack", "maxBellstrike", "maxStonesplit", "maxSilkbind", "maxBamboocut"]
   ]

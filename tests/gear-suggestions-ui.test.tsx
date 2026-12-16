@@ -219,7 +219,7 @@ it("lists relay stat changes individually with the shared positive and negative 
   )
   const rows = container.querySelectorAll(".gear-relay-affixes li")
   expect(rows).toHaveLength(3)
-  expect(rows[0].textContent).toBe("Critical-0.62%")
+  expect(rows[0].textContent).toBe(gearData.affixes.crit.name + "-0.62%")
   expect(rows[1].textContent).toBe("Min Physical Attack-5.44")
   expect(rows[2].textContent).toBe("Max Physical Attack+20.16")
   expect(rows[0].querySelector(".damage-negative")).not.toBeNull()

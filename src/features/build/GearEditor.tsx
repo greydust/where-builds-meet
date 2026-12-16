@@ -7,6 +7,7 @@ import {
   gearNameMaxLength,
   canonicalGearAffixKey,
   gearLevels,
+  legalAdditionalAffixes,
   maxGearRoll,
   type GearDefinition,
   type GearItem,
@@ -160,6 +161,35 @@ export function GearValueEditor({
 }) {
   const valueLabel = (key: string, definition?: GearValueDefinition) =>
     category === "attunement" && definition ? gearAttunementLabel(key) : gameText(definition?.name ?? key)
+
+  const groups: [string, string[]][] =
+    category === "affix"
+      ? [
+          [t("system.damageType.physical"), ["maxPhys", "minPhys"]],
+          [
+            t("ui.buildTab.boost"),
+            [
+              "vsBossDmg",
+              "allMartialArts",
+              ...options.filter(key => key.endsWith("DmgBoost") && key !== "allMysticDmgBoost"),
+              "allMysticDmgBoost",
+            ],
+          ],
+          [t("ui.buildTab.attribute"), ["power", "agility", "momentum"]],
+          [t("ui.buildTab.rate"), ["precision", "crit", "affinity"]],
+          [
+            t("ui.buildTab.attributeAttack"),
+            ["VoidAttack", "Bellstrike", "Stonesplit", "Silkbind", "Bamboocut"].flatMap(type => [
+              "max" + type,
+              "min" + type,
+            ]),
+          ],
+        ]
+      : [[t("ui.innerWayPicker.curated"), options.filter(key => definitions[key].pickable !== false)]]
+  const remaining = new Set(options)
+  const grouped = groups.map(([label, keys]) => ({ label, keys: keys.filter(key => remaining.delete(key)) }))
+  grouped.push({ label: t("system.damageType.other"), keys: [...remaining] })
+  const otherKeys = disabledKeys && [...disabledKeys].filter(key => key !== value.key)
   const selectedDefinition = definitions[value.key]
   const maximum = draftRollCap(value.key, definitions, category, relayed, level)
   const showValue = !selectedDefinition?.hideZero || Number(value.value) !== 0
@@ -173,23 +203,35 @@ export function GearValueEditor({
             category === "attunement" && attunementData[value.key]?.nameKey ? gearAttunementLabel(value.key) : undefined
           }
           value={value.key}
-          onChange={event =>
-            onChange(capDraftValue({ ...value, key: event.target.value }, definitions, category, relayed, level))
-          }
+          onChange={event => {
+            const key = event.target.value
+            let roll = selectedDefinition?.hideZero ? "" : value.value
+            if (definitions[key]?.hideZero) roll = "0"
+            onChange(capDraftValue({ key, value: roll }, definitions, category, relayed, level))
+          }}
         >
           <option value="">{t("ui.buildTab.selectAnAttribute")}</option>
-          {selectedDefinition && (selectedDefinition.pickable === false || !options.includes(value.key)) && (
+          {selectedDefinition && !options.includes(value.key) && (
             <option value={value.key} disabled>
               {valueLabel(value.key, selectedDefinition)}
             </option>
           )}
-          {options
-            .filter(key => definitions[key]?.pickable !== false)
-            .map(key => (
-              <option key={key} value={key} disabled={key !== value.key && (disabledKeys?.has(key) ?? false)}>
-                {valueLabel(key, definitions[key])}
-              </option>
-            ))}
+          {grouped.map(
+            ({ label, keys }) =>
+              keys.length > 0 && (
+                <optgroup key={label} label={label}>
+                  {keys.map(key => (
+                    <option
+                      key={key}
+                      value={key}
+                      disabled={key !== value.key && !!otherKeys && !legalAdditionalAffixes([...otherKeys, key])}
+                    >
+                      {valueLabel(key, definitions[key])}
+                    </option>
+                  ))}
+                </optgroup>
+              ),
+          )}
         </Select>
       </label>
       {showValue && (

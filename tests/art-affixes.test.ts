@@ -7,7 +7,7 @@ import { calculateRotationBaseline, calculateRotationComparisons } from "@/calcu
 import type { RotationSimulationBundle } from "@/calculations/rotationCalculator"
 import { buildRotationComparisonBundle } from "@/calculations/rotationComparisonBundle"
 import { emptyStats } from "@/data/statDefinitions"
-import { calculateEquippedGearEffects, gearBaseStats, type GearInventory, type GearItem } from "@/gear"
+import { calculateEquippedGearEffects, gearBaseStats, gearData, type GearInventory, type GearItem } from "@/gear"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 function weapon(id: string, definitionId: string, key: string, value: number): GearItem {
@@ -81,7 +81,7 @@ function comparison(currentArt: number) {
     rotation: { name: "Art affix priority", steps: [{ type: "skill", skill: "BoltBlueVC" }] },
   })
   const bundle = buildRotationComparisonBundle(subject)
-  bundle.statPriority = bundle.statPriority.filter(variant => variant.label === "Art of Spear")
+  bundle.statPriority = bundle.statPriority.filter(variant => variant.label === gearData.affixes.spearDmgBoost.name)
   bundle.attunementPriority = []
   bundle.innerWayPriority = []
   bundle.setupComparisons = {}
@@ -125,7 +125,7 @@ it("keeps the equipped baseline while using the zero-Art reference on a reusable
     weapons: ["namelessSpear"],
     statPriority: [
       {
-        label: "Art of Spear",
+        label: gearData.affixes.spearDmgBoost.name,
         stats: { ...stats, spearDmgBoost: 0.074 },
         referenceStats: { ...stats, spearDmgBoost: 0 },
       },

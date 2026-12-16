@@ -1,148 +1,148 @@
 {
   "232300": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "Extends the duration of Tangled Gauze inflicted by Plumage Sweep by 0.6 seconds."
   },
   "232301": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "Special Skill: Boreal Sweep increases the target's damage taken by 10% for 10 seconds when successfully causing them to enter Hit Stagger or Controlled state."
   },
   "232302": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "The Martial Skill Life-giving Fan deals an additional 15 Qi damage to units with the Tenacity effect."
   },
   "232400": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Charged Skill: Sweeping Shear grants 10% HP Drain for 10 seconds when hitting a non-defending unit."
   },
   "232401": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Hitting a non-defending unit with Waist Drum: Heavy Attack applies one stack of Vulnerability. Each stack increases the target's damage taken by 5% for 8 seconds, stacking up to 2 times."
   },
   "232402": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Hitting a unit in Hit Stagger or Controlled state with Light Attack Varied Combo: Rhythm of Accord restores 3% Max HP. Can trigger once every 15 seconds."
   },
   "232700": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Perception Skill: Overlord's Gambit and Counter Skill: Foe Vanquisher deal 10 bonus Qi damage to non-defending units. This effect can trigger once every 15 seconds."
   },
   "232701": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Hitting a Staggered or Controlled unit with Special Skill: Dragonheart Rush restores 1 Spear Momentum. This effect can trigger once every 15 seconds."
   },
   "232702": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Successfully Staggering or Controlling a target with Special Skill: Heavenfall Surge increases their damage taken by 10% for 10 seconds."
   },
   "232800": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Landing a successful Counterattack with Dual-Weapon Skill: Thief's Tread restores 8% of your Max HP. This effect can trigger once every 15 seconds."
   },
   "232801": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Dual-Weapon Skill: Direct Onslaught deals 10 bonus Qi damage when it hits a non-defending unit. This effect can trigger once every 15 seconds."
   },
   "232802": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Light Attack Varied Combo: Rainhush Verdict and Rainhush Verdict: Lethal deal 8% more damage when hitting a staggered or controlled unit."
   },
   "243003": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "Extends the duration of Tangled Gauze inflicted by Plumage Sweep by 0.6 seconds. If the target has the Tenacity effect, it further extends the duration by 0.4 seconds."
   },
   "243004": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "When the Special Skill North Wind Sweeps successfully inflicts Hit Stagger or a Control effect on the target, it deals an additional 15 Qi damage and increases the target's damage taken by 10% for 10 seconds."
   },
   "243005": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "The Martial Skill Verdant Gust deals an additional 20 Qi damage to units with the Tenacity effect and restores 20 Noble Will to the caster. This effect can only trigger once per skill use."
   },
   "243103": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Charged Skill: Sweeping Shear grants 15% HP Drain for 10 seconds when hitting a non-defending unit."
   },
   "243104": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Hitting a non-defending unit with Waist Drum: Heavy Attack applies one stack of Vulnerability. Each stack increases the target's damage taken by 6% for 8 seconds, stacking up to 3 times."
   },
   "243105": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Hitting a unit in Hit Stagger or Controlled state with Light Attack Varied Combo: Rhythm of Accord restores 3% Max HP and 10 Qi. Can trigger once every 15 seconds."
   },
   "243400": { "tags": ["disc"], "descriptionId": "232700" },
   "243401": { "tags": ["disc"], "descriptionId": "232701" },
   "243402": { "tags": ["disc"], "descriptionId": "232702" },
   "243403": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Perception Skill: Overlord's Gambit and Counter Skill: Foe Vanquisher deal 12 bonus Qi damage to non-defending units and restore 3% Max HP for you. This effect can trigger once every 15 seconds."
   },
   "243404": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Hitting a Staggered or Controlled unit with Special Skill: Dragonheart Rush restores 1 Spear Momentum and 15 Qi. This effect can trigger once every 15 seconds."
   },
   "243405": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Successfully Staggering or Controlling a target with Special Skill: Heavenfall Surge increases their damage taken by 10% for 10 seconds and grants you Tenacity for 3 seconds."
   },
   "243500": { "tags": ["pendant"], "descriptionId": "232800" },
   "243501": { "tags": ["pendant"], "descriptionId": "232801" },
   "243502": { "tags": ["pendant"], "descriptionId": "232802" },
   "243503": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Landing a successful Counterattack with Dual-Weapon Skill: Thief's Tread restores 8% of your Max HP and 12 Qi. This effect can trigger once every 15 seconds."
   },
   "243504": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Dual-Weapon Skill: Direct Onslaught deals 10 bonus Qi damage and reduces the cooldown of Martial Art Skill: Golden Edict by 1 second when it hits a non-defending unit. This effect can trigger once every 15 seconds."
   },
   "243505": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeBolt"],
     "description": "Light Attack Varied Combo: Rainhush Verdict and Rainhush Verdict: Lethal deal 8% more damage and grant 8% HP Drain when hitting a staggered or controlled unit."
   },
   "253103": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "Special Skill: Rippling Dew grants one stack of DMG Reduction for each non-defending enemy unit hit. Each stack reduces damage taken by 8% for 10 seconds, stacking up to 3 times."
   },
   "253107": {
-    "tags": ["disc"],
+    "tags": ["disc", "SilkbindWings"],
     "description": "Special Skill: Rippling Dew grants one stack of DMG Reduction for each non-defending enemy unit hit. Each stack reduces damage taken by 12% for 10 seconds, stacking up to 4 times."
   },
   "253203": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Each time the finisher of Heavy Attack Varied Combo Skill: End of Gale knocks up a unit in Hit Stagger or a Controlled state, you gain 8 Noble Will."
   },
   "253207": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "SilkbindWings"],
     "description": "Each time the finisher of Heavy Attack Varied Combo Skill: End of Gale knocks up a unit in Hit Stagger or a Controlled state, you gain 10 Noble Will. Knocking up at least 3 such targets also grants 3 seconds of Tenacity."
   },
   "253500": { "tags": ["disc"], "descriptionId": "232700" },
   "253501": { "tags": ["disc"], "descriptionId": "232701" },
   "253502": { "tags": ["disc"], "descriptionId": "232702" },
   "253503": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Martial Art Skill: Golden Edict restores 0.6 Spear Momentum for each enemy unit successfully damaged, counting up to 5 enemies."
   },
   "253504": { "tags": ["disc"], "descriptionId": "243403" },
   "253505": { "tags": ["disc"], "descriptionId": "243404" },
   "253506": { "tags": ["disc"], "descriptionId": "243405" },
   "253507": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeBolt"],
     "description": "Martial Art Skill: Golden Edict restores 0.6 Spear Momentum and 3% Max HP for each enemy unit successfully damaged, counting up to 5 enemies."
   },
   "253600": { "tags": ["pendant"], "descriptionId": "232800" },
   "253601": { "tags": ["pendant"], "descriptionId": "232801" },
   "253602": { "tags": ["pendant"], "descriptionId": "232802" },
   "253603": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeSplendor", "BellstrikeUmbra", "StonesplitMight", "BellstrikeBolt"],
     "description": "Hitting a Staggered or Controlled target with Spear: Light Attack reduces the cooldown of your current Martial Art's active skills by 0.4 seconds. This effect can trigger once every 1 second."
   },
   "253604": { "tags": ["pendant"], "descriptionId": "243503" },
   "253605": { "tags": ["pendant"], "descriptionId": "243504" },
   "253606": { "tags": ["pendant"], "descriptionId": "243505" },
   "253607": {
-    "tags": ["pendant"],
+    "tags": ["pendant", "BellstrikeSplendor", "BellstrikeUmbra", "StonesplitMight", "BellstrikeBolt"],
     "description": "Hitting a non-defending target with Spear: Light Attack reduces the cooldown of your current Martial Art's active skills by 0.5 seconds. This effect can trigger once every 1 second."
   },
   "263500": { "tags": ["disc"], "descriptionId": "232700" },
@@ -241,12 +241,144 @@
   "313605": { "tags": ["pendant"], "descriptionId": "243504" },
   "313606": { "tags": ["pendant"], "descriptionId": "243505" },
   "313607": { "tags": ["pendant"], "descriptionId": "253607" },
+  "320800": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Deal 12 bonus Qi damage when successfully breaking a target's defense with a Defense Break Skill. Cooldown: 5s"
+  },
+  "320801": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Increase the target's damage taken by 10% over the next 3 seconds after successfully breaking a target's defense with a Defense Break Skill."
+  },
+  "320802": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Gain Tenacity for 1.5 seconds after damaging a target with a Counterattack Skill."
+  },
+  "320803": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "When a Defense Counter Skill hits a non-defending unit, dealing direct damage to that target while they are under Stagger or Crowd Control effects within the next 6 seconds deals an additional 4 Qi Damage. Triggers up to 4 times."
+  },
+  "320804": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Casting an Execution Skill restores 50 Endurance."
+  },
+  "320805": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Casting an Execution Skill restores 20 Vitality. For the next 8s, healing also restores 2 Vitality, up to 5 times."
+  },
+  "320806": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "When a Defense Break Skill successfully breaks a target's defense, deals an additional 15 Qi Damage and recovers 10 Qi. Cooldown: 5 seconds."
+  },
+  "320807": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Increase the target's damage taken by 12% over the next 5 seconds after successfully breaking a target's defense with a Defense Break Skill."
+  },
+  "320808": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Gain Tenacity for 1.5 seconds and recover 30 Endurance after damaging a target with a Counterattack Skill."
+  },
+  "320809": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "When a Defense Counter Skill hits a non-defending unit, recovers 5 Qi. Dealing direct damage to that target while they are under Stagger or Crowd Control effects within the next 6 seconds deals an additional 5 Qi Damage. Triggers up to 4 times."
+  },
+  "320810": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Casting an Execution Skill restores 50 Endurance and grants Tenacity for 3s."
+  },
+  "320811": {
+    "tags": ["leftWeapon", "rightWeapon", "Universal"],
+    "description": "Casting an Execution Skill restores 20 Vitality. For the next 8s, Mystic Skill damage increases 20％ and healing restores 2 Vitality, up to 5 times."
+  },
+  "320900": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control grants Tenacity for 2s after Super Armor ends."
+  },
+  "320901": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control effects recovers 30 Endurance."
+  },
+  "320902": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control effects increases your Qi damage by 20% over the next 5 seconds."
+  },
+  "320903": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control grants Tenacity for 2.8s after Super Armor ends."
+  },
+  "320904": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control restores 30 Endurance and reduces CD by 4s. Attuning can reduce Break Control Skill CD by up to 4s."
+  },
+  "320905": {
+    "tags": ["helmet", "Universal"],
+    "description": "Using a Break Control Skill to remove Stagger or control effects increases your HP damage and Qi damage by 20% over the next 5 seconds."
+  },
+  "321000": {
+    "tags": ["chestpiece", "Universal"],
+    "description": "Damage taken is reduced by 20% while being hit or controlled."
+  },
+  "321001": { "tags": ["chestpiece", "Universal"], "description": "Reduces damage taken from Mystic Skills by 25%." },
+  "321002": { "tags": ["chestpiece", "Universal"], "description": "Reduces damage taken from Martial Arts by 25%." },
+  "321003": {
+    "tags": ["chestpiece", "Universal"],
+    "description": "Damage taken is reduced by 28% while being hit or controlled."
+  },
+  "321004": { "tags": ["chestpiece", "Universal"], "description": "Reduces damage taken from Mystic Skills by 35%." },
+  "321005": { "tags": ["chestpiece", "Universal"], "description": "Reduces damage taken from Martial Arts by 35%." },
+  "321100": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 15 Qi. 10-second trigger interval."
+  },
+  "321101": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 6% of Max HP. 10-second trigger interval."
+  },
+  "321102": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 20 Endurance. 5-second trigger interval."
+  },
+  "321103": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 20 Qi. 10-second trigger interval."
+  },
+  "321104": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 8% of Max HP. 10-second trigger interval."
+  },
+  "321105": {
+    "tags": ["greaves", "Universal"],
+    "description": "After dodging an enemy attack, recover 20 Endurance. Dodging costs no Endurance for the next 2s. 5-second trigger interval."
+  },
+  "321200": {
+    "tags": ["bracer", "Universal"],
+    "description": "Recover 8 Vitality upon a successful deflection. 5-second trigger interval."
+  },
+  "321201": {
+    "tags": ["bracer", "Universal"],
+    "description": "Recover 12 Qi upon a successful deflection. 10-second trigger interval."
+  },
+  "321202": {
+    "tags": ["bracer", "Universal"],
+    "description": "Increase Qi damage dealt by 25% upon a successful deflection."
+  },
+  "321203": {
+    "tags": ["bracer", "Universal"],
+    "description": "Upon a successful deflection, recover 8 Vitality and increase Mystic Skill damage by 12% for 5 seconds. 5-second trigger interval."
+  },
+  "321204": {
+    "tags": ["bracer", "Universal"],
+    "description": "Recover 16 Qi upon a successful deflection. 10-second trigger interval."
+  },
+  "321205": {
+    "tags": ["bracer", "Universal"],
+    "description": "Consecutive Deflections (with intervals no longer than 1.5 seconds) increases Qi damage dealt by 25%/30%/35%/40% (max 40%)."
+  },
   "321303": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeSplendor"],
     "description": "Special Skill: Legion Crusher deals 15 bonus Qi damage to units with Tenacity and Immobilizes them for 0.35 seconds. This effect can trigger once every 5 seconds."
   },
   "321307": {
-    "tags": ["disc"],
+    "tags": ["disc", "BellstrikeSplendor"],
     "description": "[Special Skill: Legion Crusher] deals 20 bonus Qi damage to units with Tenacity, Immobilizes them for 0.35 seconds, and restores 20 Endurance for you. This effect can trigger once every 5 seconds."
   },
   "322003": { "tags": ["pendant"], "descriptionId": "253603" },
@@ -256,11 +388,11 @@
   "322203": { "tags": ["pendant"], "descriptionId": "253603" },
   "322207": { "tags": ["pendant"], "descriptionId": "253607" },
   "323303": {
-    "tags": ["disc"],
+    "tags": ["disc", "BamboocutDraught"],
     "description": "Special Skill: Hero's Blood restores 20 Binge Points for each enemy unit successfully damaged, counting up to 5 enemies."
   },
   "323307": {
-    "tags": ["disc"],
+    "tags": ["disc", "BamboocutDraught"],
     "description": "Special Skill: Hero's Blood restores 20 Binge Points and 3% Max HP for each enemy unit successfully damaged, counting up to 5 enemies."
   },
   "323500": { "tags": ["disc"], "descriptionId": "232700" },

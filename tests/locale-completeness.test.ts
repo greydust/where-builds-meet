@@ -75,7 +75,9 @@ it.each(["zh-Hant", "ko"])("%s covers required messages without English display 
     expect(message.trim()).not.toBe("")
     // Preserve the creator's supplied rotation titles in every locale.
     if (creatorTitles.includes(key)) continue
-    const text = message.replace(/\{[A-Za-z][A-Za-z0-9]*\}/g, "").replace(/(?<=\d)pt\b/g, "")
+    // The Global Lite Korean affix name explicitly uses the uppercase acronym.
+    const label = locale === "ko" && key === "stat.vsBossDmg" ? message.replace(/^BOSS /, "") : message
+    const text = label.replace(/\{[A-Za-z][A-Za-z0-9]*\}/g, "").replace(/(?<=\d)pt\b/g, "")
     const words = text.match(/[A-Za-z]{2,}/g) ?? []
     if (words.some(word => !technicalTerms.has(word))) untranslated.push(`${key}: ${message}`)
   }

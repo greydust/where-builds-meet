@@ -58,6 +58,7 @@ export type CharacterStats = {
   affinityDmgBonus: number
   allMartialArts: number
   vsBossDmg: number
+  vsPlayerDmg: number
   moBladeDmgBoost: number
   hengBladeDmgBoost: number
   umbrellaDmgBoost: number
