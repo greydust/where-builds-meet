@@ -7,6 +7,7 @@ import {
   calculateRotationComparisons,
   calculateRotationMetrics,
   calculateRotationSimulation,
+  prepareComparisonTimeline,
   type RotationCalculationBundle,
   type RotationSimulationBaseline,
   type RotationSimulationBundle,
@@ -21,6 +22,8 @@ type WorkerRequest = {
 }
 
 const baselineCache = new Map<string, RotationSimulationBaseline>()
+// Each worker owns immutable baselines. Eviction also releases their comparison plans.
+const comparisonTimelines = new WeakMap<RotationSimulationBaseline, ReturnType<typeof prepareComparisonTimeline>>()
 const calculateEditor = createEditorCalculator()
 const editorTimelineCache = new Map<string, RotationSimulationBaseline>()
 
@@ -107,12 +110,22 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           if (!cacheKey) throw new Error("A comparison cache key is required")
           const baseline = baselineCache.get(cacheKey) ?? event.data.baseline
           if (!baseline) throw new Error(`No cached baseline exists for ${cacheKey}`)
+          const comparison = bundle as RotationSimulationBundle
+          let prepared
+          if (comparison.statPriority.length) {
+            prepared = comparisonTimelines.get(baseline)
+            if (!prepared) {
+              prepared = prepareComparisonTimeline(baseline, comparison.timeline)
+              comparisonTimelines.set(baseline, prepared)
+            }
+          }
           const metrics = calculateRotationComparisons(
-            bundle as RotationSimulationBundle,
+            comparison,
             baseline,
             (completed, total) => {
               self.postMessage({ id, progress: total > 0 ? completed / total : 1 })
             },
+            prepared,
           )
           rememberBaseline(cacheKey, baseline)
           return { metrics }

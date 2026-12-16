@@ -1224,6 +1224,30 @@ calculated group-owned rows as authoritative so structural rows cannot restore
 discarded contributions or replace summed weights. This reduces result/display
 work, not the cost of constructing the original probability event timeline.
 
+### Stat priority and combat feedback
+
+Each worker prepares the ordered hit IDs and timeline dependency checks once
+per immutable baseline for stat comparisons. A stat change that normally needs
+live combat can reuse an ordered hit sequence when every event that feeds
+back into later combat receives the same inputs. The worker baseline records
+hit identity, positive damage, healing per recipient, recovery and outcome
+rates. Scored hits use their existing action breakdowns. Only earlier hits
+need extra records. The comparison resolves hits again with the changed stats, including
+hits before the scoring anchor. The first mismatch discards the tentative
+sequence and runs the complete combat calculation.
+
+For linked outcome machines the baseline also records the conditional Affinity
+probabilities queried for each hit. Replay checks each queried state because
+equal average rates can hide different branch transitions. If the only target
+HP read is a direct Affinity requirement on Concentration, replay tracks
+target HP from the new damage and checks that the bonus remains identical
+at each hit. A changed bonus or branch probability requires a full rebuild.
+
+Merged timelines, changed Endurance capacity, automatic Qi, explicit HP,
+other target HP reads, damage listeners, accumulator snapshots and replay
+actions retain the existing calculation paths. The
+decision uses combat inputs and observed events, independent of preset names.
+
 ## Data previews
 
 A preview is a named set of alternate game records the user can select, letting a

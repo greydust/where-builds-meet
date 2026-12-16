@@ -22,6 +22,7 @@ import {
   automaticQiProfile,
   targetAttackPatterns,
   resolveTargetMaxHP,
+  targetRatioAfterDamage,
   DEFAULT_TARGET_HP_RATIO,
   DEFAULT_ROTATION_EVENT_LIMIT,
   normalizeEnemyCount,
@@ -6197,7 +6198,7 @@ export function buildRotationTimeline(
     }
     if (action.type === "replay") {
       if (resolvedAction?.damage && targetMaxHP && targetMaxHP > 0)
-        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / targetMaxHP)
+        targetHPRatio = targetRatioAfterDamage(targetHPRatio, resolvedAction.damage, targetMaxHP)
       settleTargetQi(resolvedAction?.qiDamage, true)
       continue
     }
@@ -6322,7 +6323,7 @@ export function buildRotationTimeline(
       if (import.meta.env.DEV) finishCalculationPhase("effectTriggering", triggerStartedAt)
       applyResourceEvent("damage", event.time, 0, Number(action.hitProbability ?? 1))
       if (resolvedAction?.damage && targetMaxHP && targetMaxHP > 0)
-        targetHPRatio = Math.max(0, targetHPRatio - resolvedAction.damage / targetMaxHP)
+        targetHPRatio = targetRatioAfterDamage(targetHPRatio, resolvedAction.damage, targetMaxHP)
       settleTargetQi(resolvedAction?.qiDamage, event.row.kind === "dot" || skillTags.includes("DOT"))
     }
     if (action.type === "heal") {

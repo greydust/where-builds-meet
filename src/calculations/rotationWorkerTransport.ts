@@ -82,6 +82,7 @@ type WorkerResultMessage = {
   duration?: number
   actionBreakdowns?: Record<string, RotationActionBreakdown>
   baseline?: RotationSimulationBaseline["baseline"]
+  preAnchorHits?: RotationSimulationBaseline["preAnchorHits"]
   compactedInnerWayResults?: boolean
   expectedOutcomeBuffSchedule?: RotationSimulationBaseline["expectedOutcomeBuffSchedule"]
   mysticVitalityDamageScale?: number
@@ -172,6 +173,7 @@ function translateResult(request: QueuedRequest, message: WorkerResultMessage): 
     duration: message.duration ?? 0,
     actionBreakdowns: message.actionBreakdowns ?? {},
     ...(message.baseline ? { baseline: message.baseline } : {}),
+    ...(message.preAnchorHits ? { preAnchorHits: message.preAnchorHits } : {}),
     ...(message.compactedInnerWayResults ? { compactedInnerWayResults: true } : {}),
     ...(message.expectedOutcomeBuffSchedule
       ? { expectedOutcomeBuffSchedule: message.expectedOutcomeBuffSchedule }

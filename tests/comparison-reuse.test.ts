@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { buildPresetRotationBundle } from "@/application/graduation"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { compactInnerWayResults } from "@/calculations/compactInnerWayResults"
 import { createEditorCalculator } from "@/calculations/editorCalculator"
@@ -20,6 +21,8 @@ import {
   summarizeSimulation,
 } from "@/calculations/simulationCalculator"
 import { emptyStats } from "@/data/statDefinitions"
+
+import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 function fixture(): RotationSimulationBundle {
   const stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1 }
@@ -85,8 +88,10 @@ function fixture(): RotationSimulationBundle {
   }
 }
 
-function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number) {
-  const baseline = calculateRotationBaseline(bundle)
+function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number, published = false) {
+  const baseline = published
+    ? structuredClone(calculateRotationBaseline(bundle, true))
+    : calculateRotationBaseline(bundle)
   const saved = JSON.stringify(baseline)
   const build = vi.spyOn(timeline, "buildRotationTimeline")
   const reused = calculateRotationComparisons(bundle, baseline)
@@ -107,7 +112,48 @@ function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number)
   return baseline
 }
 
+it("replays positive hits from a published baseline and rebuilds when a hit becomes zero", () => {
+  const bundle = fixture()
+  bundle.timeline.effectDefinitions.Collector = { duration: 2, maxStack: 1 }
+  // The catalog contains leech, but this rotation never activates it.
+  bundle.timeline.effectDefinitions.Leech = { maxStack: 1, effect: [{ effect: { leech: 0.2 } }] }
+  expect(checkAgainstRebuild(bundle, 1, true).preAnchorHits).toEqual([])
+})
+
+it("discards the replay when a stat change alters recovery before the scoring window", () => {
+  const bundle = fixture()
+  bundle.timeline.effectDefinitions.Collector = { duration: 2, maxStack: 1 }
+  bundle.timeline.rotation.steps.splice(
+    2,
+    0,
+    { type: "event", event: "Delay", duration: 1 },
+    { type: "skill", skill: "Hit" },
+  )
+  bundle.startAnchor = { rowId: "rotation-3" }
+  bundle.timeline.setupEffects = [{ effect: { leech: 0.1 } }]
+  expect(checkAgainstRebuild(bundle, 2, true).preAnchorHits?.[0].breakdown.selfRecovery).toBeGreaterThan(0)
+})
+
 afterEach(() => vi.restoreAllMocks())
+
+it.each(["bellstrikeUmbra/dummy-1-min-37-bb-dh", "bellstrikeSplendor/dummy-1-min-81-waves"])(
+  "checks linked buff probabilities before replaying stat changes for %s",
+  async id => {
+    const { pathId, fixture: settings, rotation } = (await loadDpsSnapshotFixtures("19")).find(item => item.id === id)!
+    const bundle = buildPresetRotationBundle(
+      { ...settings, pathId, rotation: { ...rotation, ping: settings.ping }, skillOverrides: {}, previewId: null },
+      settings.build,
+    )!
+    const stats = bundle.baseStats!
+    bundle.statPriority = [
+      { label: "Attack", stats: { ...stats, minPhys: stats.minPhys + 1 } },
+      { label: "Affinity", stats: { ...stats, affinity: stats.affinity - 0.1 } },
+    ]
+    const baseline = checkAgainstRebuild(bundle, 1, true)
+    expect(Object.values(baseline.actionBreakdowns).some(hit => hit.machineChecks?.length)).toBe(true)
+  },
+  30000,
+)
 
 it("batches custom rotations by live feedback and preserves every sampled result and percentile", () => {
   const bundle = fixture()

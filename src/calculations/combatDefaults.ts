@@ -100,6 +100,10 @@ export function resolveTargetMaxHP(rotation: RotationTarget) {
   return rotation.targetHP ?? bossDefinitionFor(resolveTargetType(rotation)).maxHP
 }
 
+export function targetRatioAfterDamage(ratio: number, damage: number, maximum: number) {
+  return Math.max(0, ratio - damage / maximum)
+}
+
 export function automaticQiProfile(rotation: RotationTarget) {
   return rotation.automaticQiDamage && resolveTargetMaxHP(rotation)
     ? bossDefinitionFor(resolveTargetType(rotation)).qi
