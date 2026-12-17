@@ -32,18 +32,18 @@ describe("Umbra preset endings", () => {
       const index = casts.indexOf(charge)
       const previous = casts[index - 1]
       const fullSpecial = previous.step.skill === "InnerBalanceStrikeIII1" && previous.effectiveCastTime >= 1.4 - 1e-8
-      const flute = previous.step.skill === "Deflect" && casts[index - 2]?.step.skill === "FluteOfTheTidesCancel"
       const retreat = charge.startTime - previous.startTime - previous.effectiveCastTime
-      expect(fullSpecial || flute || retreat >= 0.5 - 1e-8).toBe(true)
+      expect(fullSpecial || retreat >= 0.5 - 1e-8).toBe(true)
     }
+    expect(charges[0].distance).toBeCloseTo(8.9, 8)
   })
 
   it.each([
-    ["dummy-1-min-37-bb-dh", 39, "CrisscrossInnerBalanceStrikeIII", 1, "Deflect"],
-    ["dummy-1-min-38-bb", 41, "InnerBalanceStrikeIII1", 4, undefined],
+    ["dummy-1-min-37-bb-dh", 39],
+    ["dummy-1-min-38-bb", 41],
   ] as const)(
-    "continues %s through its final in-battle hits",
-    async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
+    "finishes %s by 59.5 seconds with every intended hit and calibrated Qi crossing",
+    async (rotationId, burstCount) => {
       const result = await calculateUmbraPreset(rotationId)
       const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
       const tail = casts.slice(-4)
@@ -52,15 +52,15 @@ describe("Umbra preset endings", () => {
         expect(tail[i].startTime - previousEnd).toBeGreaterThanOrEqual(-1e-10)
         expect(tail[i].startTime - previousEnd).toBeLessThanOrEqual(0.04 + 1e-10)
       }
-      expect(tail.at(-1)?.step.skill).toBe(cancelSkill ?? finalSkill)
-      const last = tail.at(cancelSkill ? -2 : -1)!
-      expect(last.step.skill).toBe(finalSkill)
+
+      const last = tail.at(-1)!
+      expect(last.step.skill).toBe("InnerBalanceStrikeIII1")
       const hits = last.actions.flatMap((action, index) =>
         action.type === "damage" && (result.actionBreakdowns[`${last.id}:${index}`]?.total ?? 0) > 0
           ? [last.startTime + Number(action.time)]
           : [],
       )
-      expect(hits).toHaveLength(finalHits)
+      expect(hits).toHaveLength(4)
       expect(hits.every(time => time < result.anchorTime + 60)).toBe(true)
       expect(result.duration).toBe(60)
       const automatic = await calculateUmbraPreset(rotationId, true)
@@ -90,17 +90,40 @@ describe("Umbra preset endings", () => {
       }
       const battleEnd = result.anchorTime + result.duration
       const ghostly = casts.findIndex(row => row.step.skill === "GhostlyStepsUmbra")
-      const firstSlash = casts.find(row => row.step.skill === "InnerTrackSlash")!
-      expect(firstSlash.effectiveCastTime).toBeCloseTo(2.7484, 8)
+      const slashes = casts.filter(row => row.step.skill?.startsWith("InnerTrackSlash"))
+      const firstSlash = slashes[0]
+      const dragonHead = rotationId.includes("-dh")
+      const landedHits = (cast: (typeof casts)[number]) =>
+        cast.actions.filter(
+          (action, index) =>
+            action.type === "damage" && (result.actionBreakdowns[`${cast.id}:${index}`]?.total ?? 0) > 0,
+        ).length
+      expect(slashes.map(landedHits)).toEqual(dragonHead ? [7, 5, 7] : [7, 5, 7, 7])
+      const expectedHits: Record<string, number> = {
+        SecondTrackSlash1: 4,
+        SecondTrackSlash1Cancel: 4,
+        CrisscrossInnerBalanceStrikeIII: 1,
+        CrisscrossSecondTrackSlash1: 1,
+        SweepAllFull: 1,
+        DragonsBreathSmolder1: 1,
+        DragonHeadTide: 1,
+        SoberSorrow5Hits: 5,
+        SoberSorrow5Hits10Combos: 5,
+      }
+      for (const cast of casts.filter(row => row.step.skill && row.step.skill in expectedHits)) {
+        expect(landedHits(cast)).toBe(expectedHits[cast.step.skill!])
+      }
       expect(casts[ghostly].startTime).toBeGreaterThanOrEqual(
         firstSlash.startTime + firstSlash.effectiveCastTime - 1e-8,
       )
       const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
-      const dragonHead = rotationId.includes("-dh")
-      expect(flutes).toHaveLength(dragonHead ? 2 : 1)
+      expect(flutes).toHaveLength(2)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
-      const slashes = casts.filter(row => row.step.skill === "InnerTrackSlash")
-      expect(ghostly).toBe(dragonHead ? flutes[1] + 2 : casts.indexOf(slashes[1]) + 1)
+      expect(ghostly).toBe(
+        dragonHead
+          ? casts.findIndex((row, index) => index > casts.indexOf(firstSlash) && row.step.skill === "SweepAllFull") - 1
+          : casts.indexOf(firstSlash) + 1,
+      )
 
       const dragons = casts.filter(row => row.step.skill === "DragonHeadTide")
       expect(dragons).toHaveLength(dragonHead ? 1 : 0)
@@ -112,6 +135,9 @@ describe("Umbra preset endings", () => {
       }
       const bursts = result.timeline.filter(row => row.step.skill === "BloodBurstDamage" && row.startTime < battleEnd)
       expect(bursts).toHaveLength(burstCount)
+      const deadline = 59.5
+      expect(last.startTime + last.effectiveCastTime - result.anchorTime).toBeLessThanOrEqual(deadline)
+      expect(bursts.at(-1)!.startTime - result.anchorTime).toBeLessThanOrEqual(deadline)
       for (const burst of bursts.slice(0, 2)) {
         const hit = burst.actions.findIndex(action => action.type === "damage")
         expect(burst.actionStates[hit].buffs.has("EmpoweredRiverFlow")).toBe(true)
@@ -122,12 +148,8 @@ describe("Umbra preset endings", () => {
       const specials = casts.filter(cast => cast.step.skill === "InnerBalanceStrikeIII1")
       expect(Math.min(...specials.map(cast => cast.resources.Endurance))).toBeGreaterThanOrEqual(50)
       for (const cast of specials) {
-        const hits = cast.actions.filter(
-          (action, index) =>
-            action.type === "damage" && (result.actionBreakdowns[`${cast.id}:${index}`]?.total ?? 0) > 0,
-        )
         const canceled = cast.step.type === "skill" && cast.step.interruptAt !== undefined
-        expect(hits).toHaveLength(canceled ? 3 : 4)
+        expect(landedHits(cast)).toBe(canceled ? 3 : 4)
       }
       for (const cast of casts) {
         const enduranceCost = cast.actions.reduce((cost, action, index) => {

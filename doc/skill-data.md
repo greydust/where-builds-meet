@@ -2823,24 +2823,26 @@ the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
-The 39 BB DH route retreats for 0.55 seconds before the second Sword Charged.
-After the first full Inner Track Slash, use two Special → Crisscross → Deflect
-sequences. Use Ghostly Step after the second Flute and its Deflect so its
-Endurance discount covers the late casts. Dragon Head – Tide completes its
-full cast and hits during Flute and Exhausted. After the last Inner Track
-Slash, use Special → Crisscross → Deflect, wait 0.15 seconds for Endurance,
-then use a full Special to set up the last Sword Charged without a separate
-retreat. The final Crisscross lands burst 39 at 59.829 seconds.
+At 40 ms both routes continue the opening retreat to 8.9 m over 1.65s
+after Flute and Deflect.
 
-The default 41 BB route replaces the separate 20 ms variant. At 40 ms, move
-back during the opening Flute. Sword Special followed by Crisscross ends
-too close for Sword Charged, even after Deflect. Retreat for 0.55 seconds
-before the second charge so the following Special lands its first hit.
-Retreat for 0.5 seconds before the third charge. The remaining three charges follow
-full Sword Specials. Use Ghostly Step after the second full Inner Track Slash
-and wait 150 ms before each of the last two Inner Track Slashes. Cancel
-subsequent Sober Sorrow casts after five hits with Deflect. The final
-Sword Special now fits all four hits before Battle End.
+For 39 BB DH, follow the first full Inner Track Slash with two
+Special → Crisscross → Deflect sequences. Retreat for 0.55s before the
+second Sword Charged. Use Ghostly Step just before the second Sweep All.
+Cancel the second Inner Track Slash after five hits, then use Deflect and
+the second Flute. Dragon Head – Tide completes its full cast and hits
+during Flute and Exhausted. After the last Inner Track Slash, use
+Special → Crisscross → Deflect, wait 0.22s for Endurance, then use a full
+Special to set up the last Sword Charged. The final four-hit Special
+triggers burst 39 at 59.459s and finishes at 59.493s.
+
+For the default 41 BB route, cancel the first Inner Track Slash into
+Ghostly Step after all seven hits. Retreat for 0.54s before the second Sword
+Charged to keep the following Special in range. Cancel the second Inner Track
+Slash after five hits with Deflect, then use Flute, Deflect and four
+Special → Crisscross → Deflect sequences. Retreat for 0.5s before each of
+the next two charges. The last charge follows a full Special. The final
+four-hit Special triggers burst 41 at 59.461s and finishes at 59.495s.
 
 | Preset ID              | Blood Bursts |  Ping | Dragon Head |
 | ---------------------- | -----------: | ----: | ----------- |

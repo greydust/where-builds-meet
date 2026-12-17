@@ -762,9 +762,9 @@ describe("Umbra draft behavior", () => {
     const firstSweepBurst = bursts.find(row => row.sourceRowId === sweeps[0].id)!
     expect(secondSweepBurst).toBeDefined()
     expect(secondSweepBurst.startTime - firstSweepBurst.startTime).toBeGreaterThanOrEqual(12)
-    const secondQ = authoredCasts.filter(row => row.step.skill === "InnerTrackSlash")[1]
+    const firstQ = authoredCasts.find(row => row.step.skill === "InnerTrackSlashCancel")!
     const ghostly = result.timeline.find(row => row.kind === "rotation" && row.step.skill === "GhostlyStepsUmbra")!
-    expect(ghostly.startTime - secondQ.startTime).toBeCloseTo(secondQ.effectiveCastTime, 8)
+    expect(ghostly.startTime - firstQ.startTime).toBeCloseTo(firstQ.effectiveCastTime, 8)
     expect(secondSweepBurst.resources.SwordsZenith).toBe(100)
     const thirdSweepBurst = bursts.find(row => row.sourceRowId === sweeps[2].id)!
     const fourthSweepBurst = bursts.find(row => row.sourceRowId === sweeps[3].id)!
@@ -784,7 +784,7 @@ describe("Umbra draft behavior", () => {
           )
         : [],
     )
-    expect(specialRefunds).toHaveLength(26)
+    expect(specialRefunds).toHaveLength(29)
     expect(bursts.every(row => (result.actionBreakdowns[`${row.id}:0`]?.total ?? 0) > 0)).toBe(true)
   })
 
