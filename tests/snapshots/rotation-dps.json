@@ -2751,11 +2751,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 100059.2965750492,
-      "totalDamage": 6003557.794502951,
+      "dps": 100921.91071385816,
+      "totalDamage": 6055314.64283149,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-full/19": {
       "fixture": {
@@ -2781,11 +2781,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 105422.42096927222,
-      "totalDamage": 6325345.258156332,
+      "dps": 106307.42065867406,
+      "totalDamage": 6378445.239520445,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-fully-relayed/18": {
       "fixture": {
@@ -2811,11 +2811,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 96802.71526754908,
-      "totalDamage": 5808162.916052944,
+      "dps": 97635.6089339225,
+      "totalDamage": 5858136.5360353505,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "bellstrikeSplendor/dummy-1-min-81-waves/splendor-fully-relayed/19": {
       "fixture": {
@@ -2841,11 +2841,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 102113.46815166612,
-      "totalDamage": 6126808.089099967,
+      "dps": 102969.15192796515,
+      "totalDamage": 6178149.11567791,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-37-bb-dh/umbra-full-max-mystic/18": {
       "fixture": {

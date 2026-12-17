@@ -2164,31 +2164,26 @@ Simmering Fish Slices, Fire-Poison Divinecraft and Voidrot Script to match the
 DPS fixtures. The preset does not replace the player's saved setup.
 
 Start 12 m from the Sword Trial dummy. Qiankun's Lock closes to 10.64 m
-before combat. Wait 2.15 seconds, retreat to 12 m during Flute of the Tides,
-cancel with Deflect and walk back for 0.74 seconds to 15.5 m.
-The first Vagrant Sword hit starts the 60-second clock. Fourteen waves
-land from at least 9 m with Flute active. Count the 28 tier-2 Vagrant Sword casts from the opener.
+before combat. Wait 2.65 seconds, retreat to 13.5 m during Flute of the Tides,
+cancel with Deflect and wait 0.65 seconds. The first Vagrant Sword hit starts
+the 60-second clock. Ten waves land from at least 9 m with Flute active.
+Count the 28 tier-2 Vagrant Sword casts from the opener.
 
-- Cancel wave three of casts 1, 7, 13, 19 and 24 into Daunting Strike.
-  At its projectile request, go directly into the instant Vagrant Sword
-  after 1, 13 and 24. Use Deflect before the instant release after 7 and
-  19 to let Mountain's Might T6 recover between charged hits.
+- Cancel wave three of casts 1, 7 and 13 into Daunting Strike. After casts
+  19 and 24, retreat toward 15.5 m for 0.163 seconds before Daunting Strike.
+  At each projectile request, go directly into the instant Vagrant Sword.
 - After cast 6, cancel wave three into Ghostly Step.
 - After casts 4, 10, 16 and 27, use Spear Q and immediately Deflect.
-  After cast 21, cancel wave three into Flute, Deflect, then use full
-  Spear Q. Both Flutes aim for 12 m. Repeated Vagrant Sword releases
-  bring the player to 1 m before the second Flute, so 0.8 seconds of
-  movement at 5 m/s only gets back to 5 m. Full Spear Q closes to 3.64 m,
-  hits with its forearm cylinder and restores Endurance. Sword Q hits.
-- Cancel wave three of cast 28 into Shadow Step. The simulator credits
-  its projectile at 59.838s. Contact before the cutoff remains unverified in game.
+- After cast 21, cancel wave three into Flute while retreating toward 12 m.
+  Use Defense for 0.2 seconds and retreat for another 0.904 seconds to
+  reach 9.294 m. Cancel Spear Q with Deflect.
+- Let cast 28 finish. Its last wave hits at 59.564 s.
 
 The preset uses fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two
-cycles, then 99.99% again after the second recovery. The schedule comes
-from the BT19 Fully Relayed automatic Qi run with the setup above.
-The first 39.99% marker at 8.832 s and first break at 14.625 s attach
-directly after wave three so the simultaneous Moon Burst sees the updated Qi.
-The second break occurs at 48.595 s and the last wave hits at 59.511 s.
+cycles calibrated with automatic Qi on BT19 Fully Relayed using the setup
+above. Direct wave crossings attach to the hit so simultaneous Moon Burst
+damage sees the updated Qi. The breaks occur at 15.921 s and 50.474 s.
+The second recovery falls outside the trial.
 
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs
 by 10%. This combines additively with Endless Gale's general 20% reduction:
