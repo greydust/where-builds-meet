@@ -2229,6 +2229,13 @@ variant stats and recalculates damage-only recording payouts from their sources.
 This preserves live summation order and avoids rounding changes from applying
 an aggregate damage delta. Explicit target HP still forces a rebuild.
 
+When a damage listener triggers a replay, the payout retains the source action
+ID. For eligible stat variants the resolver looks up the damage just calculated
+for that source, including hits before the scoring window. Missing sources,
+multiple sources or changed combat feedback (including a hit becoming zero)
+force live resolution on this path. The ordinary stat resolver keeps no source
+damage map.
+
 Each worker keeps one ordered hit plan for stat-only comparisons on a
 reusable baseline timeline. The first request prepares the sequence from
 action snapshots. Later requests reuse it only when the recording-source

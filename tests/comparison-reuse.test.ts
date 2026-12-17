@@ -112,6 +112,24 @@ function checkAgainstRebuild(bundle: RotationSimulationBundle, rebuilds: number,
   return baseline
 }
 
+it("recalculates a listener payout from the changed hit and rebuilds if the hit stops triggering it", () => {
+  const bundle = fixture()
+  bundle.timeline.effectDefinitions.Collector = { duration: 2, maxStack: 1 }
+  bundle.timeline.innerWayRules.push({
+    source: "ReplayProbe",
+    tier: 6,
+    requirement: [],
+    effect: {},
+    listen: {
+      event: "damage",
+      requirement: [],
+      action: { type: "trigger", value: "Payout", parameter: { damage: "event.damage" } },
+    },
+  })
+  const baseline = checkAgainstRebuild(bundle, 1, true)
+  expect(baseline.baseline.find(hit => hit.replay)?.replay?.sourceDamage).toBeGreaterThan(0)
+})
+
 it("replays positive hits from a published baseline and rebuilds when a hit becomes zero", () => {
   const bundle = fixture()
   bundle.timeline.effectDefinitions.Collector = { duration: 2, maxStack: 1 }

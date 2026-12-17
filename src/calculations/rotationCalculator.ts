@@ -3105,15 +3105,41 @@ function preAnchorHitsForReplay(
   scored: ResolvedRotationDamageSequence,
 ) {
   const offset = sequence.length - scored.length
+  const listener = input.innerWayRules.some(rule => rule.listen?.event === "damage")
   if (
     input.rotation.targetHP !== undefined ||
     automaticQiProfile(input.rotation) ||
-    input.innerWayRules.some(rule => rule.listen?.event === "damage") ||
-    sequence.some(({ entry }) => !entry.id || entry.replay || entry.accumulatorSnapshot) ||
+    sequence.some(
+      ({ entry }) =>
+        !entry.id ||
+        entry.accumulatorSnapshot ||
+        (entry.replay && (!listener || entry.replay.sourceActionIds?.length !== 1)),
+    ) ||
     scored.some((hit, i) => hit !== sequence[offset + i])
   )
     return undefined
   return sequence.slice(0, offset).map(({ entry, breakdown }) => ({ id: entry.id!, breakdown }))
+}
+
+// Keep source bookkeeping out of ordinary stat replay. Only listener-generated
+// replays with one earlier damage source can take this path.
+function linkedDamageResolver() {
+  const resolver = createRotationDamageResolver()
+  const damage = new Map<string, number>()
+  return {
+    resolve(entry: RotationDamageEntry) {
+      if (entry.replay) {
+        const ids = entry.replay.sourceActionIds
+        if (ids?.length !== 1) return undefined
+        const sourceDamage = damage.get(ids[0])
+        if (sourceDamage === undefined) return undefined
+        return resolver.resolve({ ...entry, replay: { ...entry.replay, sourceDamage } })
+      }
+      const hit = resolver.resolve(entry)
+      if (entry.id && entry.action.type === "damage") damage.set(entry.id, hit.breakdown.total)
+      return hit
+    },
+  }
 }
 
 function replayStatVariant(
@@ -3123,6 +3149,7 @@ function replayStatVariant(
   state: ReturnType<typeof rotationStatState>,
   variant: RotationSimulationVariant,
   health: NonNullable<ReturnType<typeof replayTarget>>,
+  hasRecordingSources: boolean,
 ) {
   const input = bundle.timeline
   if (
@@ -3132,7 +3159,7 @@ function replayStatVariant(
     return undefined
   const plan = timelineDamageEntries(baseline.timeline, input, state, bundle.startAnchor, variant, true)
   if (plan.entries.length !== prefix.length + baseline.baseline.length) return undefined
-  const resolver = createRotationDamageResolver()
+  const resolver = hasRecordingSources ? linkedDamageResolver() : createRotationDamageResolver()
   const scored: ResolvedRotationDamageSequence = []
   let targetRatio = 1
   const { maximum: targetMaximum, selfMaximum } = health
@@ -3159,7 +3186,7 @@ function replayStatVariant(
     const hit = resolver.resolve(
       selfMaximum ? { ...entry, context: { ...entry.context, currentHPRatio: hp / selfMaximum } } : entry,
     )
-    if (!saved || !sameCombatFeedback(hit.breakdown, saved)) return undefined
+    if (!hit || !saved || !sameCombatFeedback(hit.breakdown, saved)) return undefined
     if (!selfMaximum && hit.breakdown.selfRecovery !== saved.selfRecovery) return undefined
     // Equal weighted rates can still hide a different branch transition.
     for (const check of saved.machineChecks ?? []) {
@@ -3412,7 +3439,15 @@ function createRotationVariantCalculator(
       preparedTimeline.replayTarget()
     const replay =
       replayTargetState && baselineResult.preAnchorHits
-        ? replayStatVariant(baselineResult, baselineResult.preAnchorHits, bundle, state, variant, replayTargetState)
+        ? replayStatVariant(
+            baselineResult,
+            baselineResult.preAnchorHits,
+            bundle,
+            state,
+            variant,
+            replayTargetState,
+            hasRecordingSources,
+          )
         : undefined
     const combatRuntime =
       requiresLiveResolution && !replay

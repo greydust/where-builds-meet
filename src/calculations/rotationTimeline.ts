@@ -6246,6 +6246,9 @@ export function buildRotationTimeline(
               undefined,
               undefined,
               resolvedAction!.damage,
+              false,
+              undefined,
+              [`${event.row.id}:${event.actionIndex}`],
             )
           )
             listenerCooldowns.set(rule, event.time + Math.max(0, Number(listener.cooldown ?? 0)))
