@@ -3983,11 +3983,12 @@ on top. These are sheet values; combat-only Direct Affinity increases resolve pe
 
 ### Bolt combat implementation
 
-The 40 ms Sword Trial Dummy preset starts at the first 平風掃寶 hit and ends at 60 seconds.
-Start 10 m away. Dragonheart Rush (20205105) grants 王行 on cast and
-advances 6.226 m. All four hits miss. Windcalm Plunder begins at 3.774 m,
-lands both hits and supplies the first Qi marker. Rush checks its
-remaining travel scale at 0.4 / 1.4 seconds, with thresholds at 2 and 4 m.
+The 40 ms Sword Trial Dummy preset starts on the first of seven Bursting Nine
+arrows and ends at 60 seconds. Start 10 m away. Dragonheart Rush (20205105)
+grants 王行 on cast and advances 6.226 m. All four hits miss. Walk to 1 m
+during Flute Cancel, then Deflect. Bursting Nine starts at 1 m and retreats
+to 2.737 m by impact. Rush checks its remaining travel scale at 0.4 / 1.4
+seconds, with thresholds at 2 and 4 m.
 
 Movement uses the December 14 Global geometry archive and the local
 damage clocks below. Blue VC (20205201, normal and enhanced) approaches
@@ -4007,28 +4008,27 @@ branches, offsets and animation tracks, without native collision resolution.
 The dummy's radius is added once. Hit checks gate the corresponding 載戈
 and ordinary 槍勢 grants. The initial enhanced spend remains on a miss.
 
-Flute Cancel → Deflect starts at −2.736 and 23.886 seconds with 100 and 74 Vitality.
-Five ordinary Blue VCs use Deflect after their second contact. The four 鋒銳
-windows complete at 12.203, 30.946, 40.556 and 58.122 seconds. 王行 stays active.
-Red Q → Red VC lands four direct contacts from the final VC, with the final
-載戈 at 59.947 seconds. Battle End cuts off recovery. A fresh VC entry in
-this route follows Red Q, Blue Special or Tab. Heavy 1 cannot enter Blue VC.
+Flute Cancel → Deflect starts at −2.263 and 24.505 seconds with 100 and
+54.18 Vitality. Five ordinary Blue VCs use Deflect after their second contact.
+The four 鋒銳 windows complete at 12.821, 31.565, 41.175 and 58.741 seconds.
+王行 stays active. One-hit Soaring Spin lands at 59.579 seconds, leaving
+421 ms for execution. Fire ticks independently at 59.862 seconds. A fresh
+VC entry follows Red Q, Blue Special or Tab. Heavy 1 cannot enter Blue VC.
 
 The [fixed Qi events](#fixed-qi-thresholds-for-rotation-evaluation) use BT19
-Fully Relayed Hawkwing, Simmering Fish Slices, Wraithstrike, Fire-Poison and
-default global debuffs. Times below are battle seconds.
+Fully Relayed Hawkwing, Clay Oven Flatbread, Voidrot, Fire-Poison and default
+global debuffs. Times below are battle seconds.
 
-| Depletion | 99.99% | 59.99% | 39.99% | 29.99% | Exhausted         |
-| --------- | ------ | ------ | ------ | ------ | ----------------- |
-| First     | 0.000  | 10.220 | 12.204 | 15.085 | 25.361            |
-| Second    | 36.001 | 48.327 | 53.176 | 56.139 | Beyond Battle End |
+| Depletion | 99.99% | 59.99% | 39.99% | 29.99% | Exhausted |
+| --------- | ------ | ------ | ------ | ------ | --------- |
+| First     | 0.000  | 10.216 | 12.822 | 14.001 | 24.058    |
+| Second    | 34.288 | 45.219 | 52.001 | 54.001 | 58.741    |
 
-Direct crossings attach after the corresponding VC action. Timed markers
-follow the first 鳴戈, the recovery 潮湧 tick and the second depletion's 載戈
-by one millisecond on the rounded clock. Exhausted ends at 35.361 seconds.
-The periodic tick at 36 seconds lowers Qi during direct immunity. The
-simultaneous 洪波萬仞 proc still sees full Qi in fixed mode. The calibration
-build has no Jadeware bonus, and total damage matches automatic Qi.
+Attach the first drop to arrow one and the 60% crossings to Blue and Red VC.
+Timed markers follow 鳴戈, 洪波萬仞 and Fire ticks. Fire breaks Qi at
+24.057 seconds and depletes it again at 34.287 during direct immunity.
+The fourth 鳴戈 breaks Qi again at 58.740730. Fixed and automatic Qi agree
+on hit conditions and total damage (5,816,857.59).
 Animation/contact clocks remain `audit-provisional` in the export.
 
 槍勢 uses `SpearMomentum`, base initial 2 and cap 6. 浮梁一夜 T0 supplies an

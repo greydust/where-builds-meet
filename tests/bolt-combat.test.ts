@@ -34,17 +34,22 @@ function boltBundle(breakthrough = "19") {
   return bundle
 }
 
-it("opens outside Dragonheart Rush reach and starts battle on the first blue VC contact", () => {
+it("opens outside Dragonheart Rush reach and starts battle on the first of seven Bursting Nine arrows at 1 m", () => {
   const result = calculateRotationBaseline(boltBundle(), true)
   const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
   const rushes = casts.filter(row => row.step.skill === "BoltBlueSpecial")
   const first = rushes[0]
-  const vc = casts[casts.indexOf(first) + 1]
+  const volley = casts.find(row => row.step.skill === "BurstingNine7Hits")!
   expect(first.actions.filter(action => action.type === "damage")).toHaveLength(0)
-  expect(vc.buffs.has("BoltWangXing")).toBe(true)
-  expect(vc.distance).toBeCloseTo(3.774, 3)
-  expect(vc.startTime + Number(vc.actions[0].time)).toBeCloseTo(result.anchorTime, 8)
-  for (const index of [0, 2]) expect(result.actionBreakdowns[`${vc.id}:${index}`]?.total).toBeGreaterThan(0)
+  expect(volley.buffs.has("BoltWangXing")).toBe(true)
+  expect(volley.distance).toBeCloseTo(1, 6)
+  const arrows = volley.actions.flatMap((action, index) =>
+    action.type === "damage" && result.actionBreakdowns[`${volley.id}:${index}`]?.total > 0
+      ? [volley.startTime + Number(action.time)]
+      : [],
+  )
+  expect(arrows).toHaveLength(7)
+  for (const time of arrows) expect(time).toBeCloseTo(result.anchorTime, 8)
   for (const rush of rushes.slice(1)) expect(rush.actions.filter(action => action.type === "damage")).toHaveLength(4)
   for (const cast of casts.filter(row => row.step.skill?.endsWith("VC"))) {
     expect(cast.actions.filter(action => action.type === "inactive" && action.hitbox)).toHaveLength(0)
@@ -72,25 +77,20 @@ it.each(["19", "25"])(
     const ledger = result.timeline[0].timelineResourceSummary?.SpearMomentum
     expect(ledger?.initial).toBe(4)
     expect(ledger?.consumed).toBe(24)
-    expect(ledger?.final).toBe(3)
+    expect(ledger?.final).toBe(2)
     const ordered = result.timeline.filter(row => row.kind === "rotation")
     const detonations = result.timeline.filter(row => row.step.skill === "BoltMingGe" && row.actionStates[0])
     expect(detonations).toHaveLength(4)
     const finalSkill = ordered.findLast(row => row.step.type === "skill")!
-    const finalCastEnd = finalSkill.startTime + finalSkill.effectiveCastTime - result.anchorTime
-    expect(finalSkill.startTime - result.anchorTime).toBeLessThan(60)
-    expect(finalCastEnd).toBeGreaterThan(60)
     const finalContacts = finalSkill.actions
       .filter((action, index) => action.type === "damage" && finalSkill.actionStates[index])
       .map(action => finalSkill.startTime + Number(action.time ?? 0) - result.anchorTime)
-    expect(finalContacts).toHaveLength(4)
-    const skillRows = ordered.filter(row => row.step.type === "skill")
-    expect(skillRows.at(-2)?.step.skill).toBe("BoltRedQ")
-    expect(finalSkill.step.skill).toBe("BoltRedVC")
-    expect(Math.max(...finalContacts)).toBeGreaterThan(59.5)
-    expect(finalContacts.every(time => time < 60)).toBe(true)
+    expect(finalSkill.step.skill).toBe("SoaringSpin1")
+    expect(finalContacts).toHaveLength(1)
+    expect(finalContacts[0]).toBeGreaterThan(59.4)
+    expect(finalContacts[0]).toBeLessThan(59.6)
     const charging = ordered.filter(
-      row => row.skill?.tags?.includes("BoltVC") && !row.resourceConsumption?.SpearMomentum && row.id !== finalSkill.id,
+      row => row.skill?.tags?.includes("BoltVC") && !row.resourceConsumption?.SpearMomentum,
     )
     for (const row of charging.slice(1)) {
       const firstHit = row.actions.findIndex((action, index) => action.type === "damage" && row.actionStates[index])
@@ -100,11 +100,12 @@ it.each(["19", "25"])(
     expect(ordered.filter(row => row.cooldownWait)).toHaveLength(0)
     const flutes = ordered.filter(row => row.step.skill === "FluteOfTheTidesCancel")
     expect(flutes).toHaveLength(2)
-    for (const flute of flutes)
-      expect(flute.resources.Vitality).toBeGreaterThanOrEqual(flute.baseResourceConsumption!.Vitality)
-    const secondFlute = ordered.indexOf(flutes[1])
-    expect(ordered[secondFlute - 1].step.skill).toBe("BoltRedVC")
-    expect(ordered[secondFlute + 1].step.skill).toBe("Deflect")
+    for (const cast of ordered.filter(row => row.baseResourceConsumption?.Vitality))
+      expect(cast.resources.Vitality).toBeGreaterThanOrEqual(cast.baseResourceConsumption!.Vitality)
+    const skillRows = ordered.filter(row => row.step.type === "skill")
+    const secondFlute = skillRows.indexOf(flutes[1])
+    expect(skillRows[secondFlute - 1].step.skill).toBe("BoltRedVC")
+    expect(skillRows[secondFlute + 1].step.skill).toBe("Deflect")
     expect(flutes[1].startTime - flutes[0].startTime).toBeGreaterThanOrEqual(
       Number(bundle.timeline.skills.FluteOfTheTides.cooldown),
     )
@@ -120,7 +121,7 @@ it.each(["19", "25"])(
     const breaks = qiEvents.filter(
       row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
     )
-    expect(breaks).toHaveLength(1)
+    expect(breaks).toHaveLength(2)
     const firstBreak = breaks[0].startTime
     const recoveryEnd = firstBreak + 10
     const hits = result.timeline.flatMap(row =>
@@ -134,8 +135,7 @@ it.each(["19", "25"])(
     const restored = hits.filter(hit => hit.time > recoveryEnd && hit.time < recoveryEnd + 4)
     expect(restored.some(hit => hit.qi === 1)).toBe(true)
     expect(restored.some(hit => hit.qi === 0.9999)).toBe(true)
-    {
-      const start = firstBreak
+    for (const { startTime: start } of breaks) {
       const exhausted = hits.filter(hit => hit.time > start && hit.time < Math.min(start + 10, result.anchorTime + 60))
       expect(exhausted.length).toBeGreaterThan(0)
       expect(exhausted.every(hit => hit.qi === 0)).toBe(true)
@@ -148,7 +148,7 @@ it.each(["19", "25"])(
   },
 )
 
-it("matches automatic Qi gates on Bolt's BT19 Sword Trial hits with Wraithstrike and Fire-Poison", () => {
+it("matches automatic Qi gates on Bolt's BT19 Sword Trial hits with Voidrot and Fire-Poison", () => {
   function simulate(automaticQiDamage: boolean) {
     const bundle = buildPresetRotationBundle(
       {
@@ -158,7 +158,7 @@ it("matches automatic Qi gates on Bolt's BT19 Sword Trial hits with Wraithstrike
         breakthrough: "19",
         globalDebuffs: defaultGlobalDebuffs,
         food: "SimmeringFishSlices",
-        script: "Wraithstrike",
+        script: "Voidrot",
         divinecraft: "FirePoison",
         skillOverrides: {},
         previewId: null,
