@@ -105,7 +105,7 @@ describe("readableRotationText", () => {
     )!
     const result = calculateRotationBaseline(bundle)
     const readable = readableRotationText(result.timeline, bundle.startAnchor, result.anchorTime)
-    expect(readable).toMatch(/^Poet \(Instant Drink, -2s\) > Deflect \(-2s\) > Flute \(Startup, -1\.5s\)/)
+    expect(readable).toMatch(/^Poet \(Instant Drink, -2s\) > Deflect \(-2s\) > Flute \(Startup, -2s\)/)
     expect(readable).toContain("Sword Charged (4 hits, start at hit 1)")
     expect(readable).toContain("Spear Q (5 hits)")
     expect(readable).toContain("Special (Crisscross), Crisscross - Inner Balance Strike III (1 hit)")

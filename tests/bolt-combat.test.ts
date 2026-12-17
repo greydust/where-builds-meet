@@ -34,6 +34,23 @@ function boltBundle(breakthrough = "19") {
   return bundle
 }
 
+it("opens outside Dragonheart Rush reach and starts battle on the first blue VC contact", () => {
+  const result = calculateRotationBaseline(boltBundle(), true)
+  const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+  const rushes = casts.filter(row => row.step.skill === "BoltBlueSpecial")
+  const first = rushes[0]
+  const vc = casts[casts.indexOf(first) + 1]
+  expect(first.actions.filter(action => action.type === "damage")).toHaveLength(0)
+  expect(vc.buffs.has("BoltWangXing")).toBe(true)
+  expect(vc.distance).toBeCloseTo(3.774, 3)
+  expect(vc.startTime + Number(vc.actions[0].time)).toBeCloseTo(result.anchorTime, 8)
+  for (const index of [0, 2]) expect(result.actionBreakdowns[`${vc.id}:${index}`]?.total).toBeGreaterThan(0)
+  for (const rush of rushes.slice(1)) expect(rush.actions.filter(action => action.type === "damage")).toHaveLength(4)
+  for (const cast of casts.filter(row => row.step.skill?.endsWith("VC"))) {
+    expect(cast.actions.filter(action => action.type === "inactive" && action.hitbox)).toHaveLength(0)
+  }
+})
+
 it.each(["19", "25"])(
   "runs Bolt's authored Dummy 1 Min at Solo %s through the centralized calculator",
   breakthrough => {

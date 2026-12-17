@@ -1,6 +1,7 @@
 import { assert, describe, expect, it } from "vitest"
 
 import { combatDefinitionsFor } from "@/application/gameData/previews"
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import {
   buildRotationTimeline,
   expandedSkillInterruptOptions,
@@ -60,7 +61,7 @@ describe("Global 2.4 shipped combat behavior", () => {
   it.each([
     ["PhalanxbaneHeavyCharged1", [0.88175799, 1.00844938], [0.88175799, 1.00844938]],
     ["PhalanxbaneHeavyCharged2", [1.992618515, 2.150145564], [1.675951848, 1.833478898]],
-    ["PhalanxbaneHeavyCharged3", [2.592618515, 2.750145564], [2.075951848, 2.233478898]],
+    ["PhalanxbaneHeavyCharged3", [2.601688992, 2.750145564], [2.085022326, 2.233478898]],
   ] as const)("offers both direct hits on %s and preserves fast and regular charge timing", (skill, regular, fast) => {
     const definitions = timelineFor(current, { name: "Burning Heart", steps: [] })
     const options = expandedSkillInterruptOptions(skill, definitions.skills).filter(
@@ -90,22 +91,65 @@ describe("Global 2.4 shipped combat behavior", () => {
     }
   })
 
+  it.each([false, true])("tracks Burning Heart III only below 8 m with accelerated charge %s", accelerated => {
+    function hits(distance: number) {
+      const input = timelineFor(current, {
+        name: "Burning Heart boundary",
+        targetType: "SwordTrialDummy",
+        steps: [
+          { type: "event", event: "Move", before: { action: "start" }, distance },
+          { type: "skill", skill: "PhalanxbaneHeavyCharged3", moveTo: null },
+        ],
+      })
+      const rows = buildRotationTimeline({
+        ...input,
+        eventDefinitions: rotationEventDefinitions,
+        initialBuffs: accelerated ? [{ name: "InnerPassion", stack: 1 }] : [],
+      })
+      return rows.flatMap(row => row.actions.flatMap(action => (action.type === "damage" ? [action.time] : [])))
+    }
+    const tracked = hits(7.99)
+    expect(tracked).toHaveLength(2)
+    expect(hits(8)).toEqual(tracked.slice(1))
+    expect(hits(10)).toEqual(tracked.slice(1))
+    expect(hits(11)).toEqual([])
+  })
+
+  it("grants Charge Enhancement only on the second contact against an exhausted target", () => {
+    const remaining = (interruptAt: number) => {
+      const rows = buildRotationTimeline({
+        ...timelineFor(current, {
+          name: "Burning Heart impact",
+          steps: [
+            { type: "skill", skill: "PhalanxbaneHeavyCharged3", interruptAt },
+            { type: "skill", skill: "Deflect" },
+          ],
+        }),
+        innerWayConditions: ["SteadfastDevotionT6"],
+        initialDebuffs: [{ name: "Exhausted", stack: 1 }],
+      })
+      return rows.find(row => row.step.skill === "Deflect")!.buffs.get("ChargeEnhancement")?.stack ?? 0
+    }
+    expect(remaining(0.7158)).toBe(0)
+    expect(remaining(0.8001455641666667)).toBe(3)
+  })
+
   it("reports both third-stage Burning Heart markers with the row's charge route and ping", () => {
     const skill = "PhalanxbaneHeavyCharged3"
     const input = timelineFor(current, {
       name: "Burning Heart selector",
       ping: 40,
       steps: [
-        { type: "skill", skill, interruptAt: 0.642618515 },
+        { type: "skill", skill, interruptAt: 0.7158 },
         { type: "skill", skill: "Deflect" },
       ],
     })
     for (const [initialBuffs, expected] of [
-      [[], [2.632618515, 2.790145564166667]],
-      [[{ name: "InnerPassion", stack: 1 }], [2.115951848333333, 2.2734788975]],
+      [[], [2.6416889924, 2.790145564166667]],
+      [[{ name: "InnerPassion", stack: 1 }], [2.1250223258, 2.2734788975]],
     ] as const) {
       const [row] = buildRotationTimeline({ ...input, collectInterruptTimes: true, initialBuffs: [...initialBuffs] })
-      expect(row.interruptTimes?.get(0.642618515)).toBeCloseTo(expected[0], 9)
+      expect(row.interruptTimes?.get(0.7158)).toBeCloseTo(expected[0], 9)
       expect(row.interruptTimes?.get(0.8001455641666667)).toBeCloseTo(expected[1], 9)
       expect(row.effectiveCastTime).toBeCloseTo(expected[0], 9)
       expect(row.actions.filter(action => action.type === "damage")).toHaveLength(1)

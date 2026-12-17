@@ -13,7 +13,7 @@ it("aligns fixed Splendor Qi events with automatic threshold crossings and both 
     { pathId, ...fixture, rotation, skillOverrides: {}, previewId: null },
     fixture.build,
   )!
-  const { timeline } = calculateRotationBaseline(bundle)
+  const { timeline, metrics } = calculateRotationBaseline(bundle)
   const hits = timeline
     .flatMap(row =>
       row.actions.flatMap((action, index) =>
@@ -38,8 +38,10 @@ it("aligns fixed Splendor Qi events with automatic threshold crossings and both 
     },
     fixture.build,
   )!
-  const actions = calculateRotationBaseline(automatic)
-    .timeline.flatMap(row =>
+  const simulated = calculateRotationBaseline(automatic)
+  expect(metrics.totalDamage).toBe(simulated.metrics.totalDamage)
+  const actions = simulated.timeline
+    .flatMap(row =>
       row.actions.flatMap((action, index) => {
         const state = row.actionStates[index]
         return state?.combatOrder === undefined
@@ -57,7 +59,10 @@ it("aligns fixed Splendor Qi events with automatic threshold crossings and both 
   })
   expect(qi).toHaveLength(crossings.length)
   for (const [index, event] of qi.entries()) {
-    expect(event.startTime - crossings[index].time).toBeCloseTo(0.001, 8)
+    // Direct attachments settle at the wave hit before the simultaneous Moon Burst.
+    const offset = event.startTime - crossings[index].time
+    expect(offset).toBeGreaterThanOrEqual(-1e-8)
+    expect(offset).toBeLessThanOrEqual(0.00100001)
     expect(event.step.type === "event" && event.step.event === "Qi" && event.step.targetQiRatio).toBeCloseTo(
       crossings[index].ratio,
       8,

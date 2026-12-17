@@ -482,8 +482,31 @@ describe("skill interrupts", () => {
     const [shortCast] = timeline({ name: "Bladebound cancel", ping: 0, steps: [first, deflect] }, allSkillDefinitions)
     expect(fullCast.effectiveCastTime).toBeCloseTo(1.144444444, 9)
     expect(fullCast.actions.filter(action => action.type === "damage")).toHaveLength(3)
-    expect(shortCast.effectiveCastTime).toBeCloseTo(0.385, 9)
+    expect(shortCast.effectiveCastTime).toBeCloseTo(0.4003, 9)
     expect(shortCast.actions.filter(action => action.type === "damage")).toHaveLength(1)
+  })
+
+  it.each([
+    [1, 0.4003],
+    [6, 0.41934],
+    [8, 0.469],
+  ])("follows the first Bladebound contact from %s m", (distance, contact) => {
+    const [cast, next] = timeline(
+      {
+        name: "Bladebound reach",
+        ping: 0,
+        steps: [
+          { type: "event", event: "Move", before: { action: "start" }, distance },
+          { type: "skill", skill: "BladeboundThread", interruptAt: "BladeboundThreadCancel" },
+          { type: "skill", skill: "Deflect" },
+        ],
+      },
+      allSkillDefinitions,
+    ).filter(row => row.step.skill)
+    expect(cast.effectiveCastTime).toBeCloseTo(contact, 3)
+    expect(next.startTime).toBeCloseTo(cast.startTime + cast.effectiveCastTime)
+    expect(cast.actions.filter(action => action.type === "damage")).toHaveLength(1)
+    expect(cast.actions.find(action => action.value === "VendettaToken")?.time).toBe(cast.actions[0].time)
   })
 
   it("only opens the Crisscross recast at Inner Balance Strike III's perfect input", () => {

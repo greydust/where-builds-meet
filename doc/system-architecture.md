@@ -1772,7 +1772,35 @@ cast-wide effects remain fixed even if an action in the cast later consumes the
 source stacks. A segmented timing modifier resolves `actionTime` separately for
 the original cast time and each original action time, allowing data-defined
 timing bands without skill-specific code. Casts record their start distance, and each action records its
-own distance snapshot. At each action, expired effects are pruned, requirements
+own distance snapshot. `skillMovement.ts` interpolates the current component's
+signed path and finds swept contact before scheduling actions. For sampled
+weapon bounds it checks relative motion at the union of pose and path
+times, splitting discontinuous phases before interpolation. A fixed
+attack can retain the separation at `hitboxAt` for every contact check
+while action states continue to report the player's current distance.
+A launched projectile uses this origin for its entire flight. Impact
+and linked grants can occur after the next cast starts. A target selection
+with multiple samples reuses the action requirement cache to retain
+eligibility until the later damage request, independently for each route.
+The timeline checks range before issuing a hit-dependent combo grant.
+A completed out-of-range attack can issue a miss follow-up at cast end.
+Contact can replace the remaining path with a local impact track. Teleports start
+discontinuous phases at a saved cast offset or a tracked effect's distance.
+Walking may occupy a defined interval between forced phases. Both swept
+and instantaneous checks expand the attack bounds by the selected target's
+optional `hitboxRadius` from `data/boss.json` unless the action selects
+only the target center (`targetCenterOnly`). The event loop
+samples absolute separation before dispatch. Each selected component or
+authored Delay bounds walking to its active duration. For a cast,
+`skillWalkWindow` resolves the executing action and phase against WDM
+movement evidence, then clips the window to the selected timing. The
+timeline exposes `row.walkSpeed` in m/s for the first eligible window,
+including manual Delays. Each later component resolves its own speed.
+The editor uses that result to show the cast's
+starting distance above its Move to or Stand Still control. The timeline
+supplies any inherited destination so an unedited step reflects the ongoing
+walk. Timeline checkpoints preserve the active path and walking
+goal. A manual Move replaces both. At each action, expired effects are pruned, requirements
 are checked, and the state
 snapshot is recorded before the action mutates state. Damage-triggered setup and
 Inner Way rules then run, followed by the action's trigger, periodic-effect

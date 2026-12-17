@@ -131,7 +131,7 @@ it("Blood Burst clears and reapplies two stacks, restarting the tick delay", () 
     ["SwordHorizonT3", "SwordHorizonT6"],
   )
   const ticks = result.timeline.filter(row => row.kind === "dot" && row.step.skill === "UmbraBleeding")
-  expect(ticks.map(row => Math.round(row.startTime * 1000) / 1000)).toEqual([0.528, 1.628, 2.651])
+  expect(ticks.map(row => Math.round(row.startTime * 1000) / 1000)).toEqual([0.528, 1.728, 2.751])
   expect(ticks.map(row => row.debuffs.get("UmbraBleeding")?.stack)).toEqual([5, 3, 3])
 })
 

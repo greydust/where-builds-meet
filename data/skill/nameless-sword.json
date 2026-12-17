@@ -72,7 +72,8 @@
     "shortName": "Sword Pre-charge",
     "castTime": 0.2,
     "tags": ["MartialArts", "Charged", "Heavy", "Sword", "NamelessSword", "VagrantSword", "SubAction", "SwordEnergy"],
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": null
   },
   "VagrantSwordCharge": {
     "name": "Vagrant Sword [Charging]",
@@ -96,12 +97,33 @@
         "requirement": [{ "target": "self", "value": "PeerlessStance" }],
         "effect": { "castTimeMultiplier": 0.6666666666666666 }
       }
-    ]
+    ],
+    "movement": null
   },
   "VagrantSwordShootSingle": {
     "name": "Vagrant Sword [Single Wave]",
     "shortName": "Sword Single Wave",
     "castTime": 0.85,
+    "movement": {
+      "stopAt": 1,
+      "path": [
+        [0, 0],
+        [0.05, 0.0743388],
+        [0.101, 0.2004454],
+        [0.15, 0.3717956],
+        [0.2023076923076923, 0.5343459],
+        [0.267, 0.7521032],
+        [0.32, 0.8695137],
+        [0.4, 0.9598621],
+        [0.48, 1.1523543],
+        [0.56, 1.3264467],
+        [0.62, 1.3779969],
+        [0.68, 1.3920809],
+        [0.755, 1.391341],
+        [0.8, 1.3969171],
+        [0.85, 1.405372]
+      ]
+    },
     "endurance": { "regeneration": 0.001 },
     "action": [
       {
@@ -143,6 +165,26 @@
     "name": "Vagrant Sword [Three Waves]",
     "shortName": "Sword Three Waves",
     "castTime": 0.85,
+    "movement": {
+      "stopAt": 1,
+      "path": [
+        [0, 0],
+        [0.05, 0.0837313],
+        [0.101, 0.1699277],
+        [0.15, 0.2548717],
+        [0.2023076923076923, 0.3507857],
+        [0.267, 0.4640638],
+        [0.32, 0.5514945],
+        [0.4, 0.6730339],
+        [0.48, 0.8404037],
+        [0.56, 1.1232776],
+        [0.62, 1.2070695],
+        [0.68, 1.2536552],
+        [0.755, 1.3250752],
+        [0.8, 1.3560362],
+        [0.85, 1.3821897]
+      ]
+    },
     "endurance": { "regeneration": 0.001 },
     "action": [
       { "type": "consumeResource", "value": "Endurance", "amount": 20, "resourceCostTags": [], "time": 0 },
@@ -235,7 +277,22 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Sword", "NamelessSword", "DauntingStrike"],
     "martialArt": "namelessSword",
-    "weapon": "Sword"
+    "weapon": "Sword",
+    "movement": {
+      "path": [
+        [0.465, 0.0],
+        [0.515, 0.00416],
+        [0.565, 0.220686],
+        [0.615, 2.543039],
+        [0.665, 5.358865],
+        [0.715, 7.262654],
+        [0.765, 8.579676],
+        [0.815, 9.723785],
+        [0.865, 10.819795],
+        [0.911764706, 11.426669]
+      ],
+      "stopAt": 1
+    }
   },
   "SwordMorphEnergySurge": {
     "name": "Energy Surge",
@@ -278,6 +335,22 @@
     "tags": ["DirectDamage", "MartialArts", "Special", "Sword", "NamelessSword", "ShadowStep", "SwordEnergy"],
     "martialArt": "namelessSword",
     "weapon": "Sword",
-    "cooldown": 1
+    "cooldown": 1,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.08, 0.027706],
+        [0.16, 0.036771],
+        [0.24, 0.119772],
+        [0.32, -0.166358],
+        [0.4, -0.794298],
+        [0.48, -1.575205],
+        [0.56, -2.155613],
+        [0.64, -2.709567],
+        [0.72, -3.247156],
+        [0.737, -3.360168]
+      ],
+      "stopAt": 1
+    }
   }
 }

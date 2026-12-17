@@ -12,7 +12,9 @@
         "phyBonus": 255,
         "attrCoef": 0.91934,
         "attrBonus": 139,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [-0.34, 2.04968],
+        "sweep": true
       }
     ],
     "tags": [
@@ -28,7 +30,35 @@
     ],
     "martialArt": "skystrikeGauntlets",
     "weapon": "Gauntlet",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.2, 0.663215]
+      ],
+      "stopAt": 1,
+      "phases": [
+        {
+          "path": [
+            [0.2, 0],
+            [0.272, 0.860078],
+            [0.332085768, 2.336],
+            [0.422, 3.3]
+          ],
+          "bands": [{ "below": 6, "to": 0 }],
+          "stopAt": 1
+        },
+        {
+          "path": [
+            [0.422, 0],
+            [0.49013, 0.283132],
+            [0.632, 0.949094]
+          ],
+          "stopAt": 1
+        }
+      ],
+      "window": [0.332085768, 0.49013]
+    }
   },
   "Castlink": {
     "name": "Castlink",
@@ -69,7 +99,39 @@
     ],
     "martialArt": "skystrikeGauntlets",
     "weapon": "Gauntlet",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0.25, 0.0],
+        [0.2926, 0.534554],
+        [0.3352, 0.99445],
+        [0.3778, 1.479177],
+        [0.4204, 1.974745],
+        [0.463, 2.5]
+      ],
+      "bands": [
+        { "below": 1.5, "to": 0 },
+        { "below": 5, "to": 1 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.463, 0.0],
+            [0.517, 0.249133],
+            [0.571, 0.35097],
+            [0.625, 0.391495],
+            [0.679, 0.43216],
+            [0.733, 0.474721]
+          ],
+          "bands": [
+            { "below": 1.5, "to": 0 },
+            { "below": 5, "to": 0.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "NightwickTipsylay": {
     "interruptPriority": { "sourceSkillId": 20902108, "priority": 2 },
@@ -100,7 +162,23 @@
       "InebriateEnhanced"
     ],
     "martialArt": "skystrikeGauntlets",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.156, 0.0],
+        [0.1888, 0.048331],
+        [0.2216, 0.090625],
+        [0.2544, 0.223765],
+        [0.2872, 0.332321],
+        [0.32, 0.366627]
+      ],
+      "bands": [
+        { "below": 1.5, "to": 0 },
+        { "below": 3.5, "to": 1.5 },
+        { "below": 5, "travel": 3 }
+      ],
+      "stopAt": 1
+    }
   },
   "NightwickPrimepick": {
     "interruptPriority": { "sourceSkillId": 20902110, "priority": 2 },
@@ -133,7 +211,41 @@
       "InebriateEnhanced"
     ],
     "martialArt": "skystrikeGauntlets",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.047, 0.0],
+        [0.078, 0.44861],
+        [0.109, 0.889006],
+        [0.14, 1.299307],
+        [0.171, 1.6532],
+        [0.202, 2.0]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0 },
+        { "below": 8, "to": 1.5 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.202, 0.0],
+            [0.262, 0.144552],
+            [0.322, 0.413102],
+            [0.382, 0.525349],
+            [0.442, 0.546533],
+            [0.502, 0.549358],
+            [0.562, 0.545404],
+            [0.593, 0.541906]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0 },
+            { "below": 6, "to": 1.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "PeakfallJadeflush": {
     "name": "Peakfall - Jadeflush",
@@ -148,7 +260,39 @@
         "phyBonus": 218.5,
         "attrCoef": 0.78782,
         "attrBonus": 119,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [
+          [0.306, -0.83967, 0.75851],
+          [0.31, -0.79642, 0.80182],
+          [0.315, -0.7255, 0.87282],
+          [0.32, -0.63854, 0.95991],
+          [0.325, -0.53929, 1.05929],
+          [0.33, -0.43044, 1.16828],
+          [0.3375, -0.26125, 1.3377],
+          [0.3405, -0.19758, 1.40149],
+          [0.344, -0.12901, 1.47022],
+          [0.3475, -0.06899, 1.53042],
+          [0.3515, -0.01292, 1.58669],
+          [0.3555, 0.02829, 1.6281],
+          [0.3595, 0.05364, 1.65359],
+          [0.3635, 0.06255, 1.66254],
+          [0.367, 0.05823, 1.65814],
+          [0.37, 0.04539, 1.64506],
+          [0.3715, 0.03264, 1.63208],
+          [0.3735, 0.01075, 1.60976],
+          [0.375, -0.0092, 1.58939],
+          [0.3765, -0.03521, 1.56276],
+          [0.379, -0.08627, 1.5104],
+          [0.3815, -0.14736, 1.44761],
+          [0.3865, -0.28961, 1.30094],
+          [0.39, -0.39465, 1.19239],
+          [0.395, -0.52469, 1.05804],
+          [0.4, -0.6145, 0.96546],
+          [0.405, -0.67299, 0.90539],
+          [0.41, -0.71961, 0.85768],
+          [0.415, -0.75568, 0.82072],
+          [0.4185, -0.7745, 0.8013]
+        ]
       },
       {
         "type": "damage",
@@ -157,7 +301,14 @@
         "phyBonus": 218.5,
         "attrCoef": 0.78782,
         "attrBonus": 119,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [
+          [0.581, -0.84024, 1.54847],
+          [0.628, -0.84888, 1.5414],
+          [0.7, -0.86956, 1.52094],
+          [0.705, -0.87429, 1.51599],
+          [0.7295, -0.88058, 1.50815]
+        ]
       }
     ],
     "tags": [
@@ -177,7 +328,30 @@
     "martialArt": "skystrikeGauntlets",
     "weapon": "Gauntlet",
     "cooldownGroup": "Peakfall",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.306, 0.4472],
+        [0.33833, 0.5391],
+        [0.364, 0.6223],
+        [0.41814, 0.8252],
+        [0.45, 0.991555]
+      ],
+      "stopAt": 1,
+      "phases": [
+        {
+          "path": [
+            [0.45, 0.0],
+            [0.56762, 2.564035],
+            [0.58115, 2.803101],
+            [0.723, 5.008445]
+          ],
+          "bands": [{ "below": 7.008445, "to": 0.5 }],
+          "stopAt": 1
+        }
+      ]
+    }
   },
   "PeakfallSelect": {
     "interruptPriority": { "sourceSkillId": 20902101, "priority": 2 },
@@ -253,7 +427,99 @@
     "martialArt": "skystrikeGauntlets",
     "weapon": "Gauntlet",
     "cooldownGroup": "Castlink",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0.18, 0.0],
+        [0.2164, 0.392778],
+        [0.2528, 1.0599],
+        [0.2892, 1.756774],
+        [0.3256, 2.333167],
+        [0.362, 3.0]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.1 },
+        { "below": 6, "to": 1.5 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.362, 0.0],
+            [0.4118, 0.699892],
+            [0.4616, 1.53133],
+            [0.5114, 2.129006],
+            [0.5612, 2.621074],
+            [0.611, 3.0]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0.1 },
+            { "below": 6, "to": 2 }
+          ],
+          "stopAt": 1
+        },
+        {
+          "path": [
+            [0.611, 0.0],
+            [0.6592, 0.374729],
+            [0.7074, 0.845581],
+            [0.7556, 1.510921],
+            [0.8038, 2.246739],
+            [0.852, 3.0]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0.1 },
+            { "below": 6, "to": 2 }
+          ],
+          "stopAt": 1
+        },
+        {
+          "path": [
+            [0.852, 0.0],
+            [0.902, 0.595531],
+            [0.952, 1.275332],
+            [1.002, 2.076891],
+            [1.052, 2.67202],
+            [1.102, 3.0]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0.1 },
+            { "below": 6, "to": 2 }
+          ],
+          "stopAt": 1
+        },
+        {
+          "path": [
+            [1.102, 0.0],
+            [1.1174, 0.20818],
+            [1.1328, 0.421968],
+            [1.1482, 0.647779],
+            [1.1636, 1.23964],
+            [1.179, 3.0]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0.1 },
+            { "below": 6, "to": 2 }
+          ],
+          "stopAt": 1
+        },
+        {
+          "path": [
+            [1.179, 0.0],
+            [1.1934, 2.047042],
+            [1.2078, 3.088318],
+            [1.2222, 3.201551],
+            [1.2366, 3.038496],
+            [1.251, 3.0]
+          ],
+          "bands": [
+            { "below": 1.5, "travel": 0.1 },
+            { "below": 6, "to": 2 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "CastlinkSelect": {
     "interruptPriority": { "sourceSkillId": 20902102, "priority": 2 },
@@ -306,7 +572,25 @@
       },
       { "type": "consume", "target": "self", "value": "DraughtDrinkMarks", "stack": "all", "time": 0.315 },
       { "type": "trigger", "value": "DraughtBingeCheck", "time": 0.315 }
-    ]
+    ],
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, -0.093925],
+        [0.12, -0.060623],
+        [0.18, -0.011185],
+        [0.24, -0.005848],
+        [0.3, 0.042975],
+        [0.36, 0.132208],
+        [0.42, 0.227731],
+        [0.48, 0.295173],
+        [0.54, 0.320075],
+        [0.6, 0.331785],
+        [0.66, 0.340804],
+        [0.68, 0.340475]
+      ],
+      "stopAt": 1
+    }
   },
   "DraughtBingeCheck": {
     "name": "Binge Check",
@@ -374,7 +658,8 @@
         "phyBonus": 191,
         "attrCoef": 0.68814,
         "attrBonus": 104,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [0, 3.2]
       }
     ],
     "tags": [
@@ -404,7 +689,29 @@
         "effect": { "castTimeMultiplier": 0.8695652173913044 }
       }
     ],
-    "skillBreakdownCategory": "Dragonquench - Inebriate"
+    "skillBreakdownCategory": "Dragonquench - Inebriate",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.025, 0.101776],
+        [0.05, 0.199785],
+        [0.075, 0.306915],
+        [0.1, 0.436049],
+        [0.125, 0.592301],
+        [0.15, 0.766064],
+        [0.175, 0.95983],
+        [0.2, 1.176091],
+        [0.225, 1.428123],
+        [0.25, 1.728635],
+        [0.275, 2.192255],
+        [0.3, 2.769053]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.01 },
+        { "below": 4.5, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "Dragonquench2": {
     "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
@@ -422,7 +729,8 @@
         "phyBonus": 184,
         "attrCoef": 0.66144,
         "attrBonus": 100,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [0, 3.2]
       }
     ],
     "tags": [
@@ -452,7 +760,24 @@
         "effect": { "castTimeMultiplier": 0.8695652173913044 }
       }
     ],
-    "skillBreakdownCategory": "Dragonquench - Inebriate"
+    "skillBreakdownCategory": "Dragonquench - Inebriate",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.547492],
+        [0.12, 1.220931],
+        [0.18, 2.00356],
+        [0.24, 2.531522],
+        [0.3, 2.766631],
+        [0.36, 2.772168],
+        [0.41, 2.774102]
+      ],
+      "bands": [
+        { "below": 1, "travel": 0.01 },
+        { "below": 4.5, "to": 1 }
+      ],
+      "stopAt": 1
+    }
   },
   "Dragonquench3": {
     "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
@@ -470,7 +795,8 @@
         "phyBonus": 224,
         "attrCoef": 0.80698,
         "attrBonus": 122,
-        "damageScale": 1.4
+        "damageScale": 1.4,
+        "hitbox": [0, 3.2]
       }
     ],
     "tags": [
@@ -500,7 +826,25 @@
         "effect": { "castTimeMultiplier": 0.8695652173913044 }
       }
     ],
-    "skillBreakdownCategory": "Dragonquench - Inebriate"
+    "skillBreakdownCategory": "Dragonquench - Inebriate",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.044363],
+        [0.12, 0.142266],
+        [0.18, 0.68048],
+        [0.24, 1.436274],
+        [0.3, 1.795422],
+        [0.36, 1.827956],
+        [0.42, 1.806304],
+        [0.43, 1.803882]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0 },
+        { "below": 3, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "Dragonquench4": {
     "interruptPriority": { "sourceSkillId": 20902206, "priority": 2 },
@@ -625,7 +969,29 @@
         "effect": { "castTimeMultiplier": 0.8695652173913044 }
       }
     ],
-    "skillBreakdownCategory": "Dragonquench - Inebriate"
+    "skillBreakdownCategory": "Dragonquench - Inebriate",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.259362],
+        [0.12, 0.529054],
+        [0.18, 0.933906],
+        [0.24, 1.284159],
+        [0.3, 1.988093],
+        [0.36, 3.103171],
+        [0.42, 4.17595],
+        [0.48, 5.720662],
+        [0.54, 6.352938],
+        [0.6, 6.972843],
+        [0.66, 7.516374],
+        [0.72, 8.001025],
+        [0.78, 8.354475],
+        [0.84, 8.324692],
+        [1.12, 8.324692]
+      ],
+      "stopAt": 1,
+      "preserveRecoil": true
+    }
   },
   "EonpourExhausted": {
     "name": "Eonpour Exhausted",

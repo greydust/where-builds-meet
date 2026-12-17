@@ -274,7 +274,7 @@ describe("Draught timing", () => {
   })
 
   it.each([
-    { preset: fastRotation, build: "draught-fully-relayed-min", procsAt: [], umbraAt: [], payout: 59.87748755396668 },
+    { preset: fastRotation, build: "draught-fully-relayed-min", procsAt: [], umbraAt: [], payout: 59.768735694334424 },
     {
       preset: bpRotation,
       build: "draught-fully-relayed-min-bp",
@@ -298,19 +298,21 @@ describe("Draught timing", () => {
     const result = calculateRotationBaseline(bundle)
     const start = result.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
     const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
-    const qiBreak = result.timeline.find(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)!
-    const firstThreshold = result.timeline.find(row => row.step.event === "Qi" && row.step.targetQiRatio === 0.5999)!
-    expect(firstThreshold.startTime - start).toBeCloseTo((qiBreak.startTime - start) * 0.4, 10)
     const ordinary = result.timeline.filter(row => row.step.skill === "HeroesBlood")
+    const opener = ordinary[0]
+    expect(opener.distance).toBeCloseTo(3.087691, 5)
+    expect(opener.startTime + Number(opener.actions[0].time)).toBeCloseTo(start, 8)
+    expect(opener.actionStates[0].distance).toBeCloseTo(1.5, 5)
+    expect(result.actionBreakdowns[opener.id + ":0"]?.total).toBeGreaterThan(0)
     expect(ordinary.every(row => !row.buffs.has("InebriateDeepdaze"))).toBe(true)
     const umbraDodges = result.timeline.filter(row => row.step.skill?.startsWith("GhostlyStepsUmbraDodge"))
-    expect(umbraDodges.map(row => row.startTime - start)).toEqual(umbraAt)
+    expect(umbraDodges.map(row => row.startTime - start)).toEqual(umbraAt.map(time => expect.closeTo(time, 9)))
     expect(ordinary.at(-1)!.debuffs.has("Strayhunt")).toBe(preset === fastRotation)
     const heavies = result.timeline.filter(row => row.kind === "rotation" && row.step.skill?.startsWith("Dragonquench"))
     expect(heavies).toHaveLength(56)
     expect(heavies.every(row => row.buffs.has("InebriateDeepdaze"))).toBe(true)
     expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(80)
-    expect(procs.map(row => row.startTime - start)).toEqual(procsAt)
+    expect(procs.map(row => row.startTime - start)).toEqual(procsAt.map(time => expect.closeTo(time, 9)))
     const enhanced = result.timeline.filter(row => row.step.skill === "HeroesBloodInebriate")
     expect(enhanced).toHaveLength(4)
     for (const row of enhanced) {

@@ -30,7 +30,8 @@
     "action": [],
     "modifier": [],
     "tags": ["General"],
-    "attackResponse": { "onSuccess": "DefenseSuccess", "perAttack": true }
+    "attackResponse": { "onSuccess": "DefenseSuccess", "perAttack": true },
+    "movement": null
   },
   "RiposteTrigger": {
     "name": "Riposte Trigger",
@@ -66,7 +67,8 @@
       }
     ],
     "modifier": [],
-    "tags": ["General", "Shield"]
+    "tags": ["General", "Shield"],
+    "movement": null
   },
   "Deflect": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
@@ -90,7 +92,8 @@
     },
     "action": [],
     "modifier": [],
-    "tags": ["Deflect"]
+    "tags": ["Deflect"],
+    "movement": null
   },
   "DeflectSuccessful": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
@@ -115,7 +118,8 @@
     "action": [],
     "modifier": [],
     "tags": ["Deflect"],
-    "attackResponse": { "endMargin": 0.1, "onSuccess": "DeflectSuccess", "fallback": true }
+    "attackResponse": { "endMargin": 0.1, "onSuccess": "DeflectSuccess", "fallback": true },
+    "movement": null
   },
   "MoraleChant": {
     "name": "Morale Chant",
@@ -175,7 +179,8 @@
       "onSuccess": "PerfectDodgeSuccess",
       "fallback": true,
       "successRecovery": { "param1": "currentWeapon", "param2": { "DualBlades": 0.1 }, "function": "switch" }
-    }
+    },
+    "movement": null
   },
   "Dodge": {
     "interruptPriority": { "sourceSkillId": 20101013, "priority": 2, "canCancelDefense": true },
@@ -204,7 +209,8 @@
       "duration": { "function": "switch", "param1": "currentWeapon", "param2": { "Gauntlet": 0.25 }, "fallback": 0.2 },
       "onSuccess": "PerfectDodgeSuccess",
       "successRecovery": { "param1": "currentWeapon", "param2": { "DualBlades": 0.1 }, "function": "switch" }
-    }
+    },
+    "movement": null
   },
   "PerfectDodgeSuccess": {
     "name": "Perfect Dodge",

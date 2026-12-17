@@ -130,7 +130,7 @@
         {
           "type": "trigger",
           "value": "Rodent",
-          "requirement": [{ "target": "distance", "comparison": "<", "amount": 12 }]
+          "requirement": [{ "target": "battleStarted" }, { "target": "distance", "comparison": "<", "amount": 12 }]
         }
       ]
     },

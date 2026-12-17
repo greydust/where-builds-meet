@@ -71,7 +71,7 @@ it.each([
       },
       "wings-fully-relayed-min",
     )!
-    const { timeline, duration, metrics } = calculateRotationBaseline(bundle)
+    const { timeline, duration, metrics, actionBreakdowns } = calculateRotationBaseline(bundle)
     const casts = timeline.filter(row => row.kind === "rotation" && !row.skipped)
     const specials = casts.filter(row => row.step.skill?.startsWith("Ripple"))
     expect(specials.map(row => row.resourceConsumption?.NobleWill)).toEqual([100, 100, 100, 100])
@@ -90,16 +90,15 @@ it.each([
     const battleStart = timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
     const events = timeline.flatMap(row =>
       row.step.type === "event" && row.step.event === "Qi"
-        ? [{ time: row.startTime - battleStart, ratio: row.step.targetQiRatio }]
+        ? [{ time: row.startTime - battleStart, ratio: row.step.targetQiRatio, timed: "startTime" in row.step }]
         : [],
     )
     const crossings = simulated.qiTimings!.filter(marker => marker.time < duration)
     expect(events.map(event => event.ratio)).toEqual(crossings.map(marker => marker.ratio))
     events.forEach((event, index) => {
       const time = crossings[index].time
-      // Post-recovery indirect hits use the first millisecond beyond the timeline's 0.1 ms tolerance.
-      const afterRecovery = event.ratio === 0.9999 && index > 0
-      const expected = afterRecovery ? (Math.floor(time * 1000 + 0.1) + 1) / 1000 : time
+      // Indirect hits without a direct attachment use the next millisecond beyond the 0.1 ms tolerance.
+      const expected = event.timed ? (Math.floor(time * 1000 + 0.1) + 1) / 1000 : time
       expect(event.time).toBeCloseTo(expected, 5)
     })
     expect(specials[0].debuffs.has("InkRhyme")).toBe(true)
@@ -110,6 +109,13 @@ it.each([
     )
     expect(followingHeavy).toHaveLength(4)
     expect(followingHeavy.every(row => row.distance === 1)).toBe(true)
+    for (const row of skills.filter(row => row.step.skill === "RibbonHeavyComboVC")) {
+      expect(row.walkSpeed).toBeUndefined()
+    }
+    for (const toad of skills.filter(row => row.step.skill === "LeapingToad")) {
+      expect(actionBreakdowns[`${toad.id}:2`]?.total).toBeGreaterThan(0)
+      expect(actionBreakdowns[`${toad.id}:3`]?.total).toBeGreaterThan(0)
+    }
     const volleys = casts.filter(row => row.step.skill?.startsWith("BurstingNine"))
     expect(volleys).toHaveLength(2)
     for (const volley of volleys) {
@@ -119,7 +125,8 @@ it.each([
           : [],
       )
       expect(hits).toHaveLength(14)
-      expect(new Set(hits)).toEqual(new Set([1]))
+      expect(hits[0]).toBeGreaterThan(volley.distance)
+      expect(hits[7]).toBeLessThan(hits[0])
     }
     expect(duration).toBe(60)
   },

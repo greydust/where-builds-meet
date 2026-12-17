@@ -267,13 +267,17 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
   return casts
 }
 
-// Numeric interrupt keys saved before the December 12 Global timing correction.
+// Numeric interrupt keys saved before Global timing and contact corrections.
 const retimedInterrupts: Record<string, Record<number, number | string>> = {
   EchoesOfAThousandPlants: { 0.625: "EchoesOfAThousandPlantsCancel" },
   PhalanxbaneQ: { 0.311: "segment:0:0" },
   PhalanxbaneHeavyCharged1: { 0.3875: 0.48175799, 0.4875: 0.60844938 },
   PhalanxbaneHeavyCharged2: { 0.7: 0.642618515, 0.85: 0.8001455641666667 },
-  PhalanxbaneHeavyCharged3: { 0.7: 0.642618515, 0.775: 0.8001455641666667 },
+  PhalanxbaneHeavyCharged3: { 0.7: 0.7158, 0.642618515: 0.7158, 0.775: 0.8001455641666667 },
+  BladeboundThread: { 0.385: "BladeboundThreadCancel" },
+  PiercingDart: { 0.796: "PiercingDart4Hits" },
+  LeapingToadFull: { 0.5: 0.659846 },
+  CraneWings: { 0: 0.54167 },
   EndOfGale: {
     0.566: 0.47733333333333333,
     0.966: 0.8773333333333333,

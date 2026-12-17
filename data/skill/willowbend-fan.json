@@ -27,7 +27,26 @@
     "martialArt": "willowbendFan",
     "weapon": "Fan",
     "cooldown": 15,
-    "cooldownGroup": "BoundlessBloom"
+    "cooldownGroup": "BoundlessBloom",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.009863],
+        [0.12, 0.019725],
+        [0.18, 0.029588],
+        [0.24, 0.039353],
+        [0.3, 0.041856],
+        [0.36, 0.104472],
+        [0.42, 0.176558],
+        [0.48, 0.13228],
+        [0.54, 0.119251],
+        [0.6, 0.156608],
+        [0.66, 0.186396],
+        [0.72, 0.198352],
+        [0.75, 0.204235]
+      ],
+      "stopAt": 1
+    }
   },
   "BoundlessBloom": {
     "interruptPriority": { "sourceSkillId": 20303102, "priority": 2 },
@@ -65,7 +84,30 @@
     "martialArt": "willowbendFan",
     "weapon": "Fan",
     "cooldown": 15,
-    "cooldownGroup": "BoundlessBloom"
+    "cooldownGroup": "BoundlessBloom",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.009863],
+        [0.12, 0.019725],
+        [0.18, 0.029588],
+        [0.24, 0.039353],
+        [0.3, 0.041856],
+        [0.36, 0.104472],
+        [0.42, 0.176558],
+        [0.48, 0.13228],
+        [0.54, 0.119251],
+        [0.6, 0.156608],
+        [0.66, 0.186396],
+        [0.72, 0.198352],
+        [0.78, 0.209369],
+        [0.84, 0.215135],
+        [0.9, 0.218076],
+        [0.96, 0.218297],
+        [1, 0.21716]
+      ],
+      "stopAt": 1
+    }
   },
   "NorthwindSweep": {
     "interruptPriority": { "sourceSkillId": 20303105, "priority": 2 },
@@ -79,7 +121,8 @@
         "phyBonus": 77.1,
         "attrCoef": 0.278136,
         "attrBonus": 42,
-        "time": 0.3769230769230769
+        "time": 0.3769230769230769,
+        "hitbox": [0.4, 4.4]
       },
       {
         "type": "damage",
@@ -87,7 +130,8 @@
         "phyBonus": 77.1,
         "attrCoef": 0.278136,
         "attrBonus": 42,
-        "time": 0.5269230769230768
+        "time": 0.5269230769230768,
+        "hitbox": [0.4, 4.4]
       },
       {
         "type": "damage",
@@ -95,7 +139,8 @@
         "phyBonus": 102.8,
         "attrCoef": 0.370848,
         "attrBonus": 56,
-        "time": 0.676923076923077
+        "time": 0.676923076923077,
+        "hitbox": [0.4, 4.4]
       },
       { "type": "apply", "target": "self", "value": "FlowingWind", "stack": 1, "reapply": true, "time": 0 }
     ],
@@ -103,7 +148,51 @@
     "tags": ["DirectDamage", "MartialArts", "WillowbendFan", "Special", "NorthwindSweep", "Fan"],
     "martialArt": "willowbendFan",
     "weapon": "Fan",
-    "cooldown": 8
+    "cooldown": 8,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, 0.224643],
+        [0.1, 0.589862],
+        [0.15, 1.204719],
+        [0.2, 1.79084],
+        [0.25, 2.196694],
+        [0.3, 2.615322],
+        [0.35, 2.988502],
+        [0.4, 3.3105],
+        [0.45, 3.56669],
+        [0.5, 3.662906],
+        [0.55, 3.691927],
+        [0.6, 3.700807],
+        [0.65, 3.703722],
+        [0.692307692, 3.704461]
+      ],
+      "bands": [
+        {
+          "below": 2.5,
+          "to": 3,
+          "path": [
+            [0, 0.0],
+            [0.05, -0.323792],
+            [0.1, -0.656746],
+            [0.15, -1.067099],
+            [0.2, -1.599026],
+            [0.25, -2.190793],
+            [0.3, -2.762705],
+            [0.35, -3.13608],
+            [0.4, -3.373794],
+            [0.45, -3.474023],
+            [0.5, -3.464426],
+            [0.55, -3.420779],
+            [0.6, -3.414447],
+            [0.65, -3.433203],
+            [0.692307692, -3.438156]
+          ]
+        },
+        { "below": 5, "to": 2.5 }
+      ],
+      "hitboxAt": 0.264
+    }
   },
   "EndOfGale": {
     "interruptPriority": {
@@ -219,7 +308,32 @@
     "tags": ["DirectDamage", "MartialArts", "WillowbendFan", "Heavy", "VariedCombo", "Perception", "EndOfGale", "Fan"],
     "martialArt": "willowbendFan",
     "weapon": "Fan",
-    "requirement": [{ "target": "self", "value": "ZephyrWhispersT0" }]
+    "requirement": [{ "target": "self", "value": "ZephyrWhispersT0" }],
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, 0.074352],
+        [0.1, 0.144198],
+        [0.15, 0.207838],
+        [0.2, 0.307489],
+        [0.25, 0.434728],
+        [0.3, 0.511016]
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.3, 0.0],
+            [0.34, 0.661321],
+            [0.38, 1.134344],
+            [0.42, 1.328807],
+            [0.46, 1.378641],
+            [0.5, 1.374983]
+          ],
+          "bands": [{ "below": 100, "to": 1 }]
+        },
+        { "at": 0.7, "offsetFromStart": -1.5 }
+      ]
+    }
   },
   "ZephyrWhispersNobleRecovery": {
     "name": "Zephyr Whispers: Noble Recovery",

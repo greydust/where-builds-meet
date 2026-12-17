@@ -157,6 +157,51 @@ import { Button } from "@/ui/Button"
 import { CalculationStatus } from "@/ui/CalculationStatus"
 import { NumberInput } from "@/ui/NumberInput"
 
+function SkillWalkControl({
+  goal,
+  onChange,
+}: {
+  goal: number | null | undefined
+  onChange?: (distance: number | null) => void
+}) {
+  if (!onChange) {
+    return (
+      <span className="rotation-walk-summary">
+        {goal == null ? t("ui.app.standStill") : `${t("ui.app.moveTo")} ${formatNumber(goal)}${t("ui.app.m")}`}
+      </span>
+    )
+  }
+  return (
+    <span className="rotation-walk-control">
+      <select
+        className="rotation-effect-select"
+        aria-label={t("ui.app.distance")}
+        value={goal == null ? "stand" : "move"}
+        onChange={event => onChange(event.currentTarget.value === "move" ? 1.5 : null)}
+      >
+        <option value="move">{t("ui.app.moveTo")}</option>
+        <option value="stand">{t("ui.app.standStill")}</option>
+      </select>
+      {goal != null && (
+        <span className="rotation-distance-input-wrap">
+          <NumberInput
+            className="rotation-event-time"
+            min={0}
+            step="any"
+            allowEmpty
+            aria-label={t("ui.app.distanceAfterMove")}
+            value={goal}
+            onCommit={value => {
+              if (value !== undefined && value !== goal) onChange(value)
+            }}
+          />
+          <span>{t("ui.app.m")}</span>
+        </span>
+      )}
+    </span>
+  )
+}
+
 function rotationEntryDisplayName(entry: RotationEntry) {
   const name = entry.rotation.name || t("ui.app.unnamedRotation")
   return entry.isDefault ? gameText(name) : name
@@ -858,7 +903,7 @@ export function RotationEditorTab({
     const draft = eventDistanceDrafts[rowId]
     if (draft === undefined) return
     const distance = Number(draft)
-    if (Number.isFinite(distance)) updateStep(stepIndex, { distance: Math.max(0, Math.floor(distance)) })
+    if (Number.isFinite(distance)) updateStep(stepIndex, { distance: Math.max(0, distance) })
     setEventDistanceDrafts(current => {
       const next = { ...current }
       delete next[rowId]
@@ -1446,15 +1491,16 @@ export function RotationEditorTab({
       else next.add(key)
       return next
     })
-  const showDistanceColumn = useMemo(
-    () =>
-      rotation.steps.some(
-        step =>
-          (step.type === "event" && step.event === "Move") ||
-          (step.type === "skill" && calculationDefinitions.skills[step.skill ?? ""]?.tags?.includes("Distance")),
-      ),
-    [calculationDefinitions, rotation.steps],
-  )
+  const showWalkControls = timeline.some(row => row.kind === "rotation" && row.walkSpeed !== undefined)
+  const showDistanceColumn =
+    showWalkControls ||
+    timeline.some(row => row.distance !== 1 || row.skill?.movement) ||
+    rotation.steps.some(
+      step =>
+        (step.type === "event" && step.event === "Move") ||
+        (step.type === "skill" &&
+          (step.moveTo !== undefined || calculationDefinitions.skills[step.skill ?? ""]?.tags?.includes("Distance"))),
+    )
   const target = bossDefinitionFor(resolveTargetType(rotation))
   const targetProfilesForCategory = targetProfiles.filter(profile => profile.type === target.type)
   const profileId = targetProfilesForCategory.some(profile => profile.id === target.id) ? target.id : ""
@@ -1513,8 +1559,11 @@ export function RotationEditorTab({
       }),
     [calculationDefinitions, rotation.steps],
   )
+  const distanceColumn = showWalkControls
+    ? "minmax(var(--rotation-walk-min), 1fr)"
+    : "minmax(var(--rotation-state-min, 0), 0.7fr)"
   const stateColumnDefs = [
-    showDistanceColumn ? "minmax(var(--rotation-state-min, 0), 0.7fr)" : "",
+    showDistanceColumn ? distanceColumn : "",
     showSelfHPColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
     showTargetHPColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
     showQiColumn ? "minmax(var(--rotation-state-min, 0), 0.65fr)" : "",
@@ -2577,6 +2626,8 @@ export function RotationEditorTab({
                         : (rotation.steps[row.rotationIndex] ?? timelineStep)
                     // Input values follow the current edit while the timeline keeps its last resolved display.
                     const currentStep = row.rotationIndex === undefined ? undefined : rotation.steps[row.rotationIndex]
+                    const walkGoal =
+                      currentStep?.type === "skill" || currentStep?.event === "Delay" ? currentStep.moveTo : undefined
                     const bossBoostStep =
                       currentStep?.type === "event" && currentStep.event === "BossGeneralDamageBoost"
                         ? currentStep
@@ -3108,7 +3159,7 @@ export function RotationEditorTab({
                                         aria-label={t("ui.app.distanceAfterMove")}
                                         type="number"
                                         min="0"
-                                        step="1"
+                                        step="0.01"
                                         value={eventDistanceDrafts[row.id] ?? String(step.distance)}
                                         onChange={event =>
                                           setEventDistanceDrafts(current => ({
@@ -3125,9 +3176,19 @@ export function RotationEditorTab({
                                     </span>
                                   )
                                 ) : (
-                                  <span>
-                                    {formatNumber(row.distance)}
-                                    {t("ui.app.m")}
+                                  <span className="rotation-distance-value">
+                                    <span>
+                                      {formatNumber(row.distance)}
+                                      {t("ui.app.m")}
+                                    </span>
+                                    {row.kind === "rotation" && row.walkSpeed !== undefined && (
+                                      <SkillWalkControl
+                                        goal={walkGoal === undefined ? row.inheritedMoveTo : walkGoal}
+                                        onChange={
+                                          rowReadOnly ? undefined : moveTo => updateStep(row.rotationIndex!, { moveTo })
+                                        }
+                                      />
+                                    )}
                                   </span>
                                 )}
                               </span>

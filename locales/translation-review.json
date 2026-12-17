@@ -1,4 +1,13 @@
 {
+  "ropeDartBackwardDodge": {
+    "date": "2026-12-16",
+    "key": "data.skill.unfetteredRopeDart.RopeDartBackwardDodge.name",
+    "source": "Backward Dodge",
+    "locales": ["zh-Hant", "zh-Hans", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"],
+    "origin": "Simulator direction modifier on the existing Dodge label.",
+    "review": "Independent AI review in all 11 languages. Vietnamese uses về phía sau to disambiguate direction from time.",
+    "humanReview": false
+  },
   "splendor84Waves": {
     "date": "2026-12-12",
     "key": "data.rotation.bellstrikeSplendor.dummy1Min81Waves.name",

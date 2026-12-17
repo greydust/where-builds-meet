@@ -50,6 +50,10 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
   const validated = validateUnknown(rotationStepInputSchema, value)
   if (!validated.success) return undefined
   const step = value as Record<string, unknown>
+  const walkingGoal = {
+    ...(step.moveTo === null ? { moveTo: null } : {}),
+    ...(typeof step.moveTo === "number" && Number.isFinite(step.moveTo) ? { moveTo: Math.max(0, step.moveTo) } : {}),
+  }
   if (step.type === "skill" && typeof step.skill === "string" && step.skill) {
     const duration = typeof step.duration === "number" && Number.isFinite(step.duration) ? step.duration : undefined
     const rawInterrupt = step.interruptAt
@@ -62,6 +66,10 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
     return {
       type: "skill",
       skill: step.skill,
+      ...walkingGoal,
+      ...(typeof step.moveAfter === "number" && Number.isFinite(step.moveAfter)
+        ? { moveAfter: Math.max(0, step.moveAfter) }
+        : {}),
       ...(duration === undefined ? {} : { duration: Math.max(0, duration) }),
       ...(interruptAt === undefined ? {} : { interruptAt }),
       ...(isRotationHitModifier(step.hitModifier) ? { hitModifier: step.hitModifier } : {}),
@@ -139,7 +147,7 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
     return event({
       event: "Move",
       ...(before ? { before } : { startTime: startTime! }),
-      distance: Math.max(0, Math.floor(step.distance)),
+      distance: Math.max(0, step.distance),
       ...(before ? optionalStartTime : {}),
     })
   }
@@ -262,6 +270,7 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
   ) {
     return event({
       event: "Delay",
+      ...walkingGoal,
       duration: Math.max(0, step.duration),
       ...(step.automatic === "cooldown" || step.automatic === "attack" || step.automatic === "requirement"
         ? { automatic: step.automatic }

@@ -520,12 +520,18 @@
 
   /* Rotation Timeline Table */
   .rotation-table {
+    --rotation-walk-min: 11rem;
+
     min-inline-size: 0;
     inline-size: 100%;
     border: 1px solid var(--border);
     border-block-start: 0;
     border-radius: var(--radius-lg);
     background: var(--surface);
+  }
+
+  .rotation-table:is(:lang(de), :lang(ja), :lang(ko), :lang(pt), :lang(ru), :lang(vi)) {
+    --rotation-walk-min: 14.5rem;
   }
 
   .rotation-table-header,
@@ -854,6 +860,42 @@
     flex: 1 1 auto;
     inline-size: auto;
     padding-inline: var(--space-xs);
+  }
+
+  .rotation-distance-value {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+  }
+
+  .rotation-walk-summary {
+    color: var(--text-muted);
+  }
+
+  .rotation-walk-control {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    max-inline-size: 100%;
+    font-size: 0.875rem;
+  }
+
+  .rotation-walk-control .rotation-effect-select {
+    field-sizing: content;
+    inline-size: auto;
+    block-size: 2rem;
+    padding-inline: var(--space-2xs);
+  }
+
+  .rotation-walk-control .rotation-distance-input-wrap {
+    gap: var(--space-3xs);
+  }
+
+  .rotation-walk-control .rotation-event-time {
+    inline-size: 3.5rem;
+    block-size: 2rem;
+    padding-inline: var(--space-2xs);
   }
 
   .rotation-effect-select {

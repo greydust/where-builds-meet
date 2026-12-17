@@ -46,7 +46,7 @@ function run(
         },
       },
       effectDefinitions,
-      eventDefinitions: {},
+      eventDefinitions: rotationEventDefinitions,
       dots: { UmbraBleeding: dotDefinitions.UmbraBleeding },
       setupEffects: martialArtEffectsForRank(martialArtDefinitions, ["strategicSword", "heavenquakerSpear"], 13),
       weapons: ["strategicSword", "heavenquakerSpear"],
@@ -65,6 +65,91 @@ function casts(...skills: string[]): RotationStep[] {
 }
 
 describe("Umbra draft behavior", () => {
+  it.each([
+    [3.7, 4],
+    [3.8, 3],
+    [4.2, 2],
+    [4.6, 1],
+    [6.3, 0],
+  ])("checks each retreating Special hit at its own position from %s m", (distance, count) => {
+    const rows = run([
+      { type: "event", event: "Delay", duration: 1.2, moveTo: distance },
+      ...casts("InnerBalanceStrikeIII1", "InnerTrackSlash1"),
+    ])
+    const special = rows.find(row => row.step.skill === "InnerBalanceStrikeIII1")!
+    const next = rows.find(row => row.step.skill === "InnerTrackSlash1")!
+    expect(special.distance).toBeCloseTo(distance, 8)
+    expect(special.actions.filter(action => action.type === "damage")).toHaveLength(count)
+    expect(next.debuffs.get("UmbraBleeding")?.stack ?? 0).toBe(count)
+  })
+
+  it("misses the second back-to-back Special before Crisscross closes into contact", () => {
+    const rows = run([
+      ...casts("InnerBalanceStrikeIII1"),
+      { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt: 1.063 },
+      { type: "skill", skill: "CrisscrossInnerBalanceStrikeIII", interruptAt: 0.224 },
+      ...casts("Deflect"),
+    ])
+    const second = rows.filter(row => row.step.skill === "InnerBalanceStrikeIII1")[1]
+    const cross = rows.find(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")!
+    expect(second.distance).toBeCloseTo(4.763, 3)
+    expect(second.actions.some(action => action.type === "damage")).toBe(false)
+    expect(second.resourceConsumption?.Endurance).toBe(40)
+    expect(cross.debuffs.get("UmbraBleeding")?.stack).toBe(4)
+    expect(cross.actions.some(action => action.type === "damage")).toBe(true)
+    const bursts = rows.filter(row => row.step.skill === "BloodBurstDamage")
+    expect(bursts).toHaveLength(1)
+    expect(bursts[0].startTime).toBeCloseTo(cross.startTime + cross.effectiveCastTime + 0.1, 8)
+  })
+
+  it("walks during a retreat, ignores an old Sword Charged goal and still lunges on release", () => {
+    const rows = run([
+      { type: "event", event: "Delay", duration: 0.4, moveTo: 6 },
+      { type: "skill", skill: "SecondTrackSlash1", moveTo: 6 },
+    ])
+    const charge = rows.find(row => row.step.skill === "SecondTrackSlash1")!
+    expect(charge.walkSpeed).toBeUndefined()
+    expect(charge.distance).toBeCloseTo(1 + 0.4 * 4.75, 8)
+    expect(charge.actionStates[0].distance).toBe(charge.distance)
+    expect(charge.actionStates[1].distance).toBeLessThan(charge.distance)
+  })
+
+  it("moves the hit cancel with first contact and skips Bleed beyond the sweep", () => {
+    const cast = (distance: number) => {
+      const rows = run([
+        { type: "event", event: "Move", before: { action: "start" }, distance },
+        { type: "skill", skill: "CrisscrossInnerBalanceStrikeIII", interruptAt: 0.224 },
+        ...casts("InnerTrackSlash1"),
+      ])
+      const slash = rows.find(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")!
+      const next = rows.find(row => row.step.skill === "InnerTrackSlash1")!
+      return { slash, next }
+    }
+    const close = cast(5)
+    expect(close.slash.effectiveCastTime).toBeCloseTo(0.2122, 4)
+    expect(close.next.distance).toBeCloseTo(1.3, 6)
+    expect(close.next.debuffs.has("UmbraBleeding")).toBe(true)
+    const far = cast(8)
+    expect(far.slash.effectiveCastTime).toBeGreaterThan(close.slash.effectiveCastTime)
+    expect(far.next.startTime - far.slash.startTime).toBeCloseTo(Number(far.slash.actions[1].time), 8)
+    const miss = cast(12)
+    expect(miss.slash.actionStates[1]?.combatOrder).toBeUndefined()
+    expect(miss.next.debuffs.has("UmbraBleeding")).toBe(false)
+    expect(miss.next.distance).toBeLessThan(12)
+  })
+
+  it("keeps a manual Move during automatic travel and checks the remaining hits from that position", () => {
+    const rows = run([
+      { type: "event", event: "Move", before: { action: 2 }, distance: 12 },
+      ...casts("SecondTrackSlash1Release", "InnerTrackSlash1"),
+    ])
+    const slash = rows.find(row => row.step.skill === "SecondTrackSlash1Release")!
+    expect(slash.actionStates[0].combatOrder).toBeDefined()
+    expect(slash.actionStates[2].distance).toBe(12)
+    expect(slash.actionStates[2].combatOrder).toBeUndefined()
+    expect(rows.find(row => row.step.skill === "InnerTrackSlash1")!.distance).toBe(12)
+  })
+
   it.each([
     ["InnerTrackSlash", "InnerTrackSlash"],
     ["InnerTrackSlashCancel", "InnerTrackSlash"],
@@ -219,10 +304,11 @@ describe("Umbra draft behavior", () => {
     const hits = special.flatMap(row =>
       row.actions.filter(action => action.type === "damage").map(action => row.startTime + Number(action.time)),
     )
-    expect(bursts.map(row => row.startTime)).toEqual([hits[0], hits[3]])
+    expect(bursts.map(row => row.startTime)).toEqual([hits[0] + 0.1, hits[3] + 0.1])
     const next = rows.find(row => row.step.skill === "InnerTrackSlash1")!
-    expect(next.debuffs.get("UmbraBleeding")?.stack).toBe(2)
-    expect((next.resources.SwordsZenith ?? 0) / 20).toBe(2)
+    expect(next.debuffs.has("UmbraBleeding")).toBe(false)
+    expect(next.actionStates[0].debuffs.get("UmbraBleeding")?.stack).toBe(2)
+    expect(next.actionStates[0].resources.SwordsZenith).toBe(40)
   })
 
   it("bursts when a Horizon hit reaches five, including the second hit of a two-hit follow-up", () => {
@@ -233,7 +319,7 @@ describe("Umbra draft behavior", () => {
     expect(bursts).toHaveLength(1)
     const followUp = two.find(row => row.step.skill === "CrisscrossSecondTrackSlash2")!
     const lastHit = followUp.actions.findLast(action => action.type === "damage")!
-    expect(bursts[0].startTime).toBeCloseTo(followUp.startTime + Number(lastHit.time), 8)
+    expect(bursts[0].startTime).toBeCloseTo(followUp.startTime + Number(lastHit.time) + 0.1, 8)
     expect(two.find(row => row.step.skill === "InnerTrackSlash1")!.debuffs.get("UmbraBleeding")?.stack).toBe(2)
   })
 
@@ -308,7 +394,8 @@ describe("Umbra draft behavior", () => {
       expect(special.actions.filter(action => action.type === "damage")).toHaveLength(3)
       expect(followup.actions.filter(action => action.type === "damage")).toHaveLength(1)
       const finalHitTime = followup.startTime + Number(followup.actions[1].time)
-      expect(finalHitTime - special.startTime).toBeCloseTo(1.287, 8)
+      expect(followup.distance).toBeCloseTo(4.72, 2)
+      expect(finalHitTime - special.startTime).toBeCloseTo(1.268535, 6)
       expect(rows.find(row => row.step.skill === "InnerTrackSlash1")!.startTime).toBeCloseTo(finalHitTime, 8)
       expect(expandedSkillActionLayout("SweepAllFull", allSkillDefinitions).conditional).toBe(true)
     },
@@ -544,7 +631,8 @@ describe("Umbra draft behavior", () => {
   it("extends retained Bleed at full Zenith while capping its remaining lifetime", () => {
     const rows = run(casts("CrisscrossSecondTrackSlash1", "SecondTrackSlash1"), 5, 5)
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
-    expect(charge.debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(16.22504647, 8)
+    const firstHit = charge.actions.findIndex(action => action.type === "damage")
+    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(16.32504647, 8)
   })
 
   it("reschedules extended Smolder ticks only through the capped expiry", () => {
@@ -713,8 +801,10 @@ describe("Umbra draft behavior", () => {
   it("retains two Bleed stacks with existing Zenith and resets full Zenith to 40 Spirit at T6", () => {
     const rows = run(casts("CrisscrossSecondTrackSlash1", "SecondTrackSlash1"), 5, 5)
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
-    expect(charge.debuffs.get("UmbraBleeding")?.stack).toBe(2)
-    expect((charge.resources.SwordsZenith ?? 0) / 20).toBe(2)
+    expect(charge.debuffs.has("UmbraBleeding")).toBe(false)
+    const firstHit = charge.actions.findIndex(action => action.type === "damage")
+    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.stack).toBe(2)
+    expect(charge.actionStates[firstHit].resources.SwordsZenith).toBe(40)
     expect(charge.actionStates[0].resources?.Endurance).toBeCloseTo(103.8003, 8)
   })
 

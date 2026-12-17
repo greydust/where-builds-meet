@@ -3,8 +3,9 @@
   "name": "Pure Dummy 1 Min",
   "martialArts": ["snowparting", "phalanxbane"],
   "eventTimeReference": "battleStart",
-  "start": { "step": 5, "action": 0 },
+  "start": { "step": 6, "action": 0 },
   "steps": [
+    { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 7 },
     { "type": "skill", "skill": "PhalanxbaneSpecial" },
     { "type": "skill", "skill": "FluteOfTheTides", "interruptAt": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "Deflect" },

@@ -147,7 +147,7 @@ describe("vendetta", () => {
               delayStep(0.5),
             ],
           },
-          skills: { ...mortal, ...infernal, Wait: { castTime: 0.385, action: [] } },
+          skills: { ...mortal, ...infernal, Wait: { castTime: 0.4003, action: [] } },
           effectDefinitions: { ...buffs, ...debuffs },
           dots: {},
           eventDefinitions: {},
@@ -207,8 +207,8 @@ describe("vendetta", () => {
       const casts = rows.filter(row => row.step.skill === "BladeboundThreadCancel")
       const [firstCast, secondCast] = casts
       assert(firstCast && secondCast, "Both cancel casts must appear on the timeline.")
-      close(firstCast.effectiveCastTime, 0.385, "Cancel cast ends at the supplied hit time")
-      close(Number(firstCast.actions[0]?.time), 0.385, "Cancel hit uses the supplied local time")
+      close(firstCast.effectiveCastTime, 0.4003, "Cancel cast ends at the supplied hit time")
+      close(Number(firstCast.actions[0]?.time), 0.4003, "Cancel hit uses the supplied local time")
       assert.ok(!firstCast.actionStates[0]?.debuffs.has("VendettaToken"), "Token is applied after the initial damage")
       close(secondCast.startTime, 8, "Repeated cancel casts honor the eight-second cooldown")
       const active = Array.from(rowCasting(rows, "InfernalLight1").actionStates[0].debuffs.values()).filter(
@@ -220,7 +220,7 @@ describe("vendetta", () => {
         "Token never becomes a player buff",
       )
       assert.equal(active[0].stack, 1, "Token does not stack damage on recast")
-      close(active[0].expiresAt, 18.385, "Token refresh starts ten seconds at its new application")
+      close(active[0].expiresAt, 18.4003, "Token refresh starts ten seconds at its new application")
       for (const [tier, duration] of [
         [-1, 10],
         [0, 15],
@@ -241,7 +241,7 @@ describe("vendetta", () => {
           build(tier, [castStep("BladeboundThreadCancel"), castStep("InfernalLight1")], roll),
           "InfernalLight1",
         )
-        close(tokenExpiry(before), 0.385 + duration, "Token duration uses the selected tier")
+        close(tokenExpiry(before), 0.4003 + duration, "Token duration uses the selected tier")
       }
     }
     const { martialArtEffectsForRank } = await import("@/data/martialArtTalents.ts")
@@ -266,7 +266,7 @@ describe("vendetta", () => {
       })
       const corrosion = rowCasting(rows, "InfernalLight1").actionStates[0].debuffs.get("BoneCorrosion")
       assert.equal(Boolean(corrosion), rank === 13, "Bladebound Thread activates Bone Corrosion only with the talent")
-      if (corrosion) close(corrosion.expiresAt, 20.385, "Bone Corrosion starts its twenty-second lifetime at the hit")
+      if (corrosion) close(corrosion.expiresAt, 20.4003, "Bone Corrosion starts its twenty-second lifetime at the hit")
     }
   })
 })

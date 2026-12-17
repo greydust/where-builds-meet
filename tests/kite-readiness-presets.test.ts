@@ -118,7 +118,7 @@ it("Kite BP's final Qi break follows Soaring Spin and enables the last VC reset"
   expect(spin.step).toMatchObject({ type: "skill", skill: "SoaringSpin1" })
   const firstHit = spin.actions.findIndex(action => action.type === "damage")
   expect(qi.startTime).toBeCloseTo(spin.startTime + Number(spin.actions[firstHit].time), 8)
-  expect(spin.actionStates[firstHit].targetQiRatio).toBe(0)
+  expect(spin.actionStates[firstHit].targetQiRatio).toBe(0.2999)
   const ends = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "VileCondemnedEnd4")
   const third = ends[2]
   const thirdHit = third.actions.findIndex(action => action.type === "damage")

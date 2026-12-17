@@ -1,11 +1,17 @@
 # Localization catalog coverage
 
-The catalog contains 2,330 messages. All 36 gear affix labels use the Global
+The catalog contains 2,333 messages. All 36 gear affix labels use the Global
 Lite export `2026-12-11-a88da978` in English and all eleven published translations.
 Each `stat.*` label uses the matching `equip_affix_config.affix_des` reference
 from the highest supported tier, preferring the higher matching ID and the
 locale diff over base. Use property 371 for boss damage and 372 for player
 damage. The client uses different wording across weapon families.
+
+Backward Dodge combines the existing Dodge term with a simulator direction.
+All eleven published non-English translations received independent AI review.
+
+The rotation editor's Move to and Stand Still options have AI translations
+and independent AI review in all eleven published non-English locales.
 
 The UID confirmation, instructions, and neutral verification failure message
 have AI translations and independent AI review in all eleven published

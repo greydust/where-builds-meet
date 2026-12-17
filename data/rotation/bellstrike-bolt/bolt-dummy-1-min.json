@@ -4,8 +4,9 @@
   "ping": 40,
   "targetType": "SwordTrialDummy",
   "eventTimeReference": "battleStart",
-  "start": { "step": 4, "action": 0 },
+  "start": { "step": 5, "action": 0 },
   "steps": [
+    { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 10 },
     { "type": "skill", "skill": "FluteOfTheTidesCancel" },
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "BoltBlueSpecial" },

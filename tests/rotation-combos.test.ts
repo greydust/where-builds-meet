@@ -79,6 +79,16 @@ describe("rotation combo eligibility", () => {
     expect(late[1].invalidCombo).toBeUndefined()
   })
 
+  it("opens the second slide on a range miss even after the battle has begun", () => {
+    const slides = casts(input([{ type: "event", event: "Move", before: { action: "start" }, distance: 18 }, q, q2]))
+    expect(slides).toHaveLength(2)
+    for (const slide of slides) {
+      expect(slide.invalidCombo).toBeUndefined()
+      expect(slide.actions.some(action => action.type === "inactive" && action.hitbox)).toBe(true)
+    }
+    expect(casts(input([q, q2]))[1].invalidCombo).toBe(true)
+  })
+
   it("uses the battle boundary at slide contact and resolves prepull misses on completion", () => {
     const prep = (steps: TimelineBuildInput["rotation"]["steps"], step: number, action?: number) =>
       casts(input(steps, { rotation: { name: "Prep slides", steps, start: { step, action } } }))

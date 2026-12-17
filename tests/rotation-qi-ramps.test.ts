@@ -1,5 +1,4 @@
 import assert from "node:assert/strict"
-import { createHash } from "node:crypto"
 
 import { describe, expect, it } from "vitest"
 
@@ -150,45 +149,10 @@ describe("preset Qi ramp coverage", () => {
     expect(Object.keys(presets).filter(path => presets[path].automaticQiDamage)).toEqual([])
   })
 
-  // Remove a legacy entry when editing that preset. Never refresh its hash.
-  // Hash parsed JSON so whitespace and checkout line endings do not invalidate it.
-  const legacyQiPresets: Record<string, string> = {
-    "bamboocut-draught/draught-dummy-1-min-10ms": "beca09dc771f2888",
-    "bamboocut-draught/draught-dummy-1-min-bp": "c0277e132ae3d43e",
-    "bamboocut-dust/dust-dummy-1-min-100pc": "9ae379cdbd7d1e5d",
-    "bamboocut-dust/dust-dummy-1-min": "812ae232640174eb",
-    "bamboocut-kite/dummy-1-min-infinite-vitality": "de115409b786615e",
-    "bamboocut-kite/dummy-1-min-iv-bp-dh": "3695c1820cd44925",
-    "bamboocut-kite/dummy-1-min-iv-bp": "f7b3621719bccf63",
-    "bamboocut-wind/wind-dummy-1-min-infinite-vitality": "8f97d3b493133ff8",
-    "bamboocut-wind/wind-dummy-1-min-iv-no-dodge": "af1aabc5d8180b28",
-    "silkbind-deluge/dummy-1-min-regular-fire": "9061b0eb2c1309d2",
-    "silkbind-deluge/dummy-1-min-smolder": "98bab7cbf73c6eb6",
-    "silkbind-deluge/dummy-1-min-wts-team": "58a11b4ac41620ec",
-    "silkbind-deluge/dummy-1-min-wts": "686ff3ae839920ac",
-    "silkbind-jade/jade-flying": "e11fa53c17631467",
-    "silkbind-jade/jade-grounded": "6d1fd2f9a51895a7",
-    "silkbind-jade/jade-hybrid": "fa0223f22757bb5e",
-    "silkbind-jade/jade-three-rounds": "2309966b27fe2538",
-  }
-
-  it("requires all five Qi thresholds in every new or updated preset", async () => {
+  it("requires all five Qi thresholds in every preset", async () => {
     const cases = await loadDpsSnapshotFixtures()
-    const remaining = new Set(Object.keys(legacyQiPresets))
-    for (const { id, pathId, buildGroup, rotation, fixture } of cases) {
-      const key = buildGroup + "/" + fixture.rotation
-      const legacy = legacyQiPresets[key]
-      let ramp = [0.9999, 0.5999, 0.3999, 0.2999, 0]
-      if (legacy) {
-        remaining.delete(key)
-        const digest = createHash("sha256").update(JSON.stringify(rotation)).digest("hex").slice(0, 16)
-        assert.equal(
-          digest,
-          legacy,
-          key + " changed. Remove its legacy exemption and supply all five fixed Qi thresholds.",
-        )
-        ramp = pathId === "silkbindJade" ? [0.5999, 0.3999, 0.2999, 0] : [0.5999, 0.3999, 0]
-      }
+    const ramp = [0.9999, 0.5999, 0.3999, 0.2999, 0]
+    for (const { id, pathId, rotation, fixture } of cases) {
       const bundle = buildPresetRotationBundle(
         { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },
         fixture.build,
@@ -217,7 +181,6 @@ describe("preset Qi ramp coverage", () => {
         expect(row.at, `${id}: Qi event ${index} falls outside the fight.`).toBeLessThan(window)
       })
     }
-    expect([...remaining]).toEqual([])
   })
 })
 

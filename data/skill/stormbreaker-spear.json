@@ -15,24 +15,57 @@
         "interrupt": {
           "description": { "kind": "hit", "count": 1 },
           "route": { "legacySkillId": "ThunderShock1", "actions": [0, 1] }
-        }
+        },
+        "hitbox": [-0.48565, 1.92535],
+        "sweep": true
       },
-      { "type": "apply", "target": "target", "value": "Vulnerable", "time": 0.4 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "Vulnerable",
+        "time": 0.4,
+        "hitbox": [-0.48565, 1.92535],
+        "sweep": true,
+        "requiresHit": true
+      },
       {
         "type": "damage",
         "phyCoef": 1.1299995,
         "phyBonus": 313.95,
         "attrBonus": 171.15,
         "time": 1.2,
-        "attrCoef": 1.1299995
+        "attrCoef": 1.1299995,
+        "hitbox": [-0.85027, 2.79112]
       },
-      { "type": "apply", "target": "target", "value": "Vulnerable", "time": 1.2 }
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "Vulnerable",
+        "time": 1.2,
+        "hitbox": [-0.85027, 2.79112],
+        "requiresHit": true
+      }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Special", "Spear", "StormbreakerSpear", "ThunderShock"],
     "martialArt": "stormbreaker",
     "weapon": "Spear",
-    "cooldown": 0.2
+    "cooldown": 0.2,
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.36, 1.08831811],
+        [0.44, 2.935786963],
+        [0.52, 3.198850632],
+        [0.6, 3.410468578],
+        [0.68, 4.077956676],
+        [0.76, 4.785930634],
+        [0.84, 5.079101086],
+        [1.78, 5.079125881]
+      ],
+      "stopAt": 1,
+      "window": [0.4026358, 0.5015271]
+    }
   },
   "StormRoar": {
     "interruptAtActionTimes": true,
@@ -41,13 +74,39 @@
     "shortName": "Spear Q",
     "castTime": 0.9,
     "action": [
-      { "type": "damage", "phyCoef": 0.31509, "phyBonus": 88, "attrBonus": 48, "time": 0.6, "attrCoef": 0.31509 },
+      {
+        "type": "damage",
+        "phyCoef": 0.31509,
+        "phyBonus": 88,
+        "attrBonus": 48,
+        "time": 0.6,
+        "attrCoef": 0.31509,
+        "hitbox": [0, 8],
+        "targetCenterOnly": true
+      },
       { "type": "apply", "target": "self", "value": "Drumbeat", "time": 0.6 }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Spear", "StormbreakerSpear", "StormRoar"],
     "martialArt": "stormbreaker",
     "weapon": "Spear",
-    "cooldown": 20
+    "cooldown": 20,
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.1, 0.240072265],
+        [0.18, 0.426291227],
+        [0.26, 0.602500737],
+        [0.34, 0.767408133],
+        [0.46, 1.01376605],
+        [0.54, 1.164413571],
+        [0.62, 1.29109931],
+        [0.7, 1.376574993],
+        [0.78, 1.382645965],
+        [0.88, 1.351207137],
+        [0.9, 1.349472523]
+      ],
+      "stopAt": 1
+    }
   }
 }

@@ -7,7 +7,7 @@ import { buildRotationTimeline, type RotationStep } from "@/calculations/rotatio
 import { castStep, delayStep } from "./helpers/rotationSteps"
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
-const run = (steps: RotationStep[]) =>
+const run = (steps: RotationStep[], hellfire = 0) =>
   buildRotationTimeline({
     rotation: { name: "Combo", steps },
     skills: { ...asSkillRecords(skills), Observe: { castTime: 0 } },
@@ -18,18 +18,19 @@ const run = (steps: RotationStep[]) =>
     innerWayRules: [],
     setupEffects: [],
     weapons: ["infernalTwinblades"],
+    initialResources: { Hellfire: hellfire },
   })
 
 describe("Wind combo tracking", () => {
   it.each([1, 2, 3, 4])("lets Flamelash cancel A%s after all hits and Hellfire gains", stage => {
-    const full = run([castStep(`InfernalLight${stage}`), castStep("Flamelash")])
-    const cancel = run([castStep(`InfernalLight${stage}Cancel`), castStep("Flamelash")])
+    const full = run([castStep(`InfernalLight${stage}`), castStep("Flamelash")], 70)
+    const cancel = run([castStep(`InfernalLight${stage}Cancel`), castStep("Flamelash")], 70)
     const fullFlame = full.find(row => row.step.skill === "Flamelash")!
     const cancelFlame = cancel.find(row => row.step.skill === "Flamelash")!
     const damage = (rows: typeof full) => rows[0].actions.filter(action => action.type === "damage")
     expect(damage(cancel)).toEqual(damage(full))
     expect(cancelFlame.resources.Hellfire).toBe(fullFlame.resources.Hellfire)
-    expect(cancelFlame.resources.Hellfire).toBe(10)
+    expect(cancelFlame.resources.Hellfire).toBe(80)
     expect(cancelFlame.startTime).toBeCloseTo(Math.max(...damage(cancel).map(action => Number(action.time))))
     expect(cancelFlame.startTime).toBeLessThan(fullFlame.startTime)
   })

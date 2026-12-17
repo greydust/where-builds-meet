@@ -54,7 +54,8 @@
     ],
     "martialArt": "everspring",
     "weapon": "Umbrella",
-    "skillBreakdownCategory": "Scarlet Spin"
+    "skillBreakdownCategory": "Scarlet Spin",
+    "movement": null
   },
   "ScarletSpinStage1": {
     "inheritHitModifier": true,
@@ -81,7 +82,8 @@
         "phyCoef": 1.08504,
         "attrCoef": 1.08504,
         "phyBonus": 300.6,
-        "attrBonus": 163.8
+        "attrBonus": 163.8,
+        "hitbox": [0, 12.13011]
       },
       {
         "type": "damage",
@@ -89,7 +91,8 @@
         "phyCoef": 0.72336,
         "attrCoef": 0.72336,
         "phyBonus": 200.4,
-        "attrBonus": 109.2
+        "attrBonus": 109.2,
+        "hitbox": [0, 12.08868]
       },
       {
         "type": "trigger",
@@ -226,7 +229,8 @@
         "phyCoef": 1.08504,
         "attrCoef": 1.08504,
         "phyBonus": 300.6,
-        "attrBonus": 163.8
+        "attrBonus": 163.8,
+        "hitbox": [0, 12.74055]
       },
       {
         "type": "damage",
@@ -234,7 +238,8 @@
         "phyCoef": 0.72336,
         "attrCoef": 0.72336,
         "phyBonus": 200.4,
-        "attrBonus": 109.2
+        "attrBonus": 109.2,
+        "hitbox": [0, 12.33498]
       },
       {
         "type": "trigger",
@@ -371,7 +376,8 @@
         "phyCoef": 1.08504,
         "attrCoef": 1.08504,
         "phyBonus": 300.6,
-        "attrBonus": 163.8
+        "attrBonus": 163.8,
+        "hitbox": [0, 12.97849]
       },
       {
         "type": "damage",
@@ -379,7 +385,8 @@
         "phyCoef": 0.72336,
         "attrCoef": 0.72336,
         "phyBonus": 200.4,
-        "attrBonus": 109.2
+        "attrBonus": 109.2,
+        "hitbox": [0, 12.81315]
       },
       {
         "type": "trigger",
@@ -510,7 +517,8 @@
         "phyCoef": 1.08504,
         "attrCoef": 1.08504,
         "phyBonus": 300.6,
-        "attrBonus": 163.8
+        "attrBonus": 163.8,
+        "hitbox": [0, 12.29978]
       },
       {
         "type": "damage",
@@ -518,7 +526,8 @@
         "phyCoef": 0.72336,
         "attrCoef": 0.72336,
         "phyBonus": 200.4,
-        "attrBonus": 109.2
+        "attrBonus": 109.2,
+        "hitbox": [0, 12.13542]
       },
       {
         "type": "trigger",
@@ -704,7 +713,24 @@
       { "type": "consume", "target": "self", "value": "DreamwroughtHoldDrain", "stack": "all", "time": 0.603 }
     ],
     "modifier": [],
-    "tags": ["Umbrella", "EverspringUmbrella", "MartialArt", "SubAction"]
+    "tags": ["Umbrella", "EverspringUmbrella", "MartialArt", "SubAction"],
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.010711],
+        [0.12, -0.022754],
+        [0.18, -0.039949],
+        [0.24, -0.056375],
+        [0.3, -0.069251],
+        [0.36, -0.074148],
+        [0.42, -0.076651],
+        [0.48, -0.078517],
+        [0.54, -0.079714],
+        [0.6, -0.080458],
+        [0.603, -0.08047]
+      ],
+      "stopAt": 1
+    }
   },
   "DreamwroughtBubblesRelease": {
     "interruptPriority": { "sourceSkillId": 20603201, "priority": 2 },
@@ -747,7 +773,34 @@
       "DreamwroughtBubbles",
       "ReturningUmbrella",
       "SubAction"
-    ]
+    ],
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.150941],
+        [0.12, 0.210387],
+        [0.18, 0.239602],
+        [0.24, 0.261567],
+        [0.3, 0.279435],
+        [0.36, 0.301426],
+        [0.42, 0.341821],
+        [0.48, 0.368284],
+        [0.54, 0.387492],
+        [0.6, 0.421554],
+        [0.66, 0.462807],
+        [0.72, 0.500552],
+        [0.78, 0.549491],
+        [0.84, 0.614989],
+        [0.9, 0.686768],
+        [0.96, 0.773965],
+        [1, 0.832048]
+      ],
+      "bands": [
+        { "below": 9, "to": 1 },
+        { "below": 20, "travel": 8 }
+      ],
+      "stopAt": 1
+    }
   },
   "BubblesResonance": {
     "name": "Resonance (Dreamwrought Bubbles)",
@@ -795,7 +848,8 @@
         "stack": 1,
         "reapply": true,
         "time": 0.45,
-        "requirement": [{ "target": "self", "value": "PhantomUmbrella" }]
+        "requirement": [{ "target": "self", "value": "PhantomUmbrella" }],
+        "saveStartDistance": true
       },
       {
         "type": "damage",
@@ -804,7 +858,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -813,7 +868,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -822,7 +878,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -831,7 +888,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -840,7 +898,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -849,7 +908,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -858,7 +918,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -867,7 +928,8 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       },
       {
         "type": "damage",
@@ -876,10 +938,62 @@
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
         "attrBonus": 42.402,
-        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }]
+        "requirement": [{ "target": "self", "value": "CycloneWaltzChannel" }],
+        "hitbox": [-5, 5]
       }
     ],
-    "skillBreakdownCategory": "Cyclone Waltz"
+    "skillBreakdownCategory": "Cyclone Waltz",
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.45, 0]
+      ],
+      "phases": [
+        { "at": 0.45, "selectAt": 0.25, "effect": "PhantomUmbrella", "defaultDistance": 0 },
+        {
+          "path": [
+            [0.7, 0.0],
+            [0.75, 0.066199],
+            [0.8, 0.240281],
+            [0.85, 0.537273],
+            [0.9, 0.795344],
+            [0.95, 1.086162],
+            [1.0, 1.416181],
+            [1.05, 1.694517],
+            [1.1, 1.96547],
+            [1.15, 2.226259],
+            [1.2, 2.499239],
+            [1.25, 2.901137],
+            [1.3, 3.051556],
+            [1.35, 3.169047],
+            [1.4, 3.249746],
+            [1.45, 3.357626],
+            [1.5, 3.472357],
+            [1.55, 3.589488],
+            [1.554, 3.598871]
+          ]
+        },
+        { "walkFrom": 1.554 },
+        {
+          "path": [
+            [3.3, 0.0],
+            [3.35, 0.085395],
+            [3.4, 0.178801],
+            [3.45, 0.299536],
+            [3.5, 0.436715],
+            [3.55, 0.583499],
+            [3.6, 0.731019],
+            [3.65, 0.883447],
+            [3.7, 1.054075],
+            [3.75, 1.263472],
+            [3.8, 1.521003],
+            [3.85, 1.805897],
+            [3.9, 2.047049],
+            [3.95, 2.089151]
+          ]
+        }
+      ]
+    }
   },
   "CycloneWaltzReturn": {
     "legacyMissSkillId": "CycloneWaltzReturnNoHit",
@@ -898,12 +1012,45 @@
         "phyCoef": 0.28129176,
         "attrCoef": 0.28129176,
         "phyBonus": 77.922,
-        "attrBonus": 42.402
+        "attrBonus": 42.402,
+        "hitbox": [-5, 5],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       { "type": "consume", "target": "self", "value": "PhantomUmbrella", "stack": "all", "time": 0.2 }
     ],
     "skillBreakdownCategory": "Cyclone Waltz",
-    "cooldown": 0.1
+    "cooldown": 0.1,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, 0.085395],
+        [0.1, 0.178801],
+        [0.15, 0.299536],
+        [0.2, 0.436715]
+      ],
+      "phases": [
+        { "at": 0.2, "selectAt": 0.2, "effect": "PhantomUmbrella", "defaultDistance": 0 },
+        {
+          "path": [
+            [0.2, 0.0],
+            [0.24, 0.117044],
+            [0.25, 0.146784],
+            [0.3, 0.294304],
+            [0.35, 0.446732],
+            [0.4, 0.61736],
+            [0.45, 0.826757],
+            [0.5, 1.084288],
+            [0.55, 1.369182],
+            [0.6, 1.610335],
+            [0.65, 1.652437]
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1,
+      "hitboxAt": 0
+    }
   },
   "CycloneChimeConvert": {
     "name": "Cyclone Waltz Phantom Chime Conversion",

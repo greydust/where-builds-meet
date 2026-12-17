@@ -1,0 +1,276 @@
+{
+  "edition": "Global Lite",
+  "manifestSha256": "fa420855cfa826306abbb9dd65d8585d41ebf712347042231c2fe645bc74cbd7",
+  "skills": {
+    "113901": { "action": "2370002001", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "113902": { "action": "2370002101", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "113903": { "action": "2370002201", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "113904": { "action": "2370002301", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "2300075": {
+      "action": "2300075",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 5,
+            "basis": "thruster command before any blending or external controller limit",
+            "measured": false
+          }
+        }
+      }
+    },
+    "20402002": {
+      "action": "20402002",
+      "phases": {
+        "startup": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        },
+        "hold": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 3.92271,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 3.918186
+          }
+        },
+        "release": { "input": "mixed", "translation": "unknown", "observedTranslation": "denied" }
+      }
+    },
+    "20402102": {
+      "action": "20402102",
+      "phases": {
+        "cast": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "20603102": {
+      "action": "20603102",
+      "phases": {
+        "cast": {
+          "input": "mixed",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "window": [0.7, 3.3],
+          "steadyState": {
+            "unitsPerSecond": 1,
+            "basis": "conditional on MaxSpeed clamping horizontal velocity",
+            "measured": false,
+            "uncappedCommand": 6,
+            "directionalClipRates": [2.237977, 2.238725, 2.239509, 2.238774],
+            "capSemanticsVerified": false
+          }
+        }
+      }
+    },
+    "20603192": {
+      "action": "20603102",
+      "phases": {
+        "cast": {
+          "input": "mixed",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "window": [0.7, 3.3],
+          "steadyState": {
+            "unitsPerSecond": 1,
+            "basis": "conditional on MaxSpeed clamping horizontal velocity",
+            "measured": false,
+            "uncappedCommand": 6,
+            "directionalClipRates": [2.237977, 2.238725, 2.239509, 2.238774],
+            "capSemanticsVerified": false
+          }
+        }
+      }
+    },
+    "20603202": {
+      "action": "20603202",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "unknown",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "20603292": {
+      "action": "20603202",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "unknown",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "20702101": {
+      "action": "20702101",
+      "phases": {
+        "startup": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 2.275,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 2.272727,
+            "selectorBlendSeconds": 0.2
+          }
+        },
+        "hold": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 2.275,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 2.272727,
+            "selectorBlendSeconds": 0.2
+          }
+        }
+      }
+    },
+    "21001006": {
+      "action": "21001006",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "unknown",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "21001007": {
+      "action": "21001007",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "unknown",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "21001008": {
+      "action": "21001008",
+      "phases": {
+        "cast": {
+          "input": "directionOnly",
+          "translation": "unknown",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "23700014": { "action": "yinghuochong", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "23700018": { "action": "23700018", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "57001001": { "action": "57001001", "phases": { "cast": { "input": "run", "translation": "allowed" } } },
+    "204020021": {
+      "action": "20402002",
+      "phases": {
+        "startup": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        },
+        "hold": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 3.92271,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 3.918186
+          }
+        },
+        "release": { "input": "mixed", "translation": "unknown", "observedTranslation": "denied" }
+      }
+    },
+    "204020022": {
+      "action": "20402002",
+      "phases": {
+        "startup": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        },
+        "hold": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 3.92271,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 3.918186
+          }
+        },
+        "release": { "input": "mixed", "translation": "unknown", "observedTranslation": "denied" }
+      }
+    },
+    "20402002911": {
+      "action": "20402002",
+      "phases": {
+        "startup": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        },
+        "hold": {
+          "input": "directionOnly",
+          "translation": "allowed",
+          "observedTranslation": "allowed",
+          "steadyState": {
+            "unitsPerSecond": 3.92271,
+            "basis": "entity root motion at unit playback",
+            "measured": false,
+            "headerRate": 3.918186
+          }
+        },
+        "release": { "input": "mixed", "translation": "unknown", "observedTranslation": "denied" }
+      }
+    },
+    "20402102912": {
+      "action": "20402102",
+      "phases": {
+        "cast": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "20402102913": {
+      "action": "20402102",
+      "phases": {
+        "cast": {
+          "input": "denied",
+          "translation": "denied",
+          "lockedTranslation": "denied",
+          "observedTranslation": "denied"
+        }
+      }
+    },
+    "35020000003": { "action": "35020000003", "phases": { "cast": { "input": "run", "translation": "allowed" } } }
+  }
+}

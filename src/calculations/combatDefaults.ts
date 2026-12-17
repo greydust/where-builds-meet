@@ -45,6 +45,7 @@ export type BossDefinition = {
   id: TargetType
   name: string
   type: TargetCategory
+  hitboxRadius?: number
   attackPattern: TargetAttackPattern[]
   maxHP?: number
   qi?: {

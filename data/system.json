@@ -1,4 +1,5 @@
 {
+  "combatMoveSpeed": { "default": 4.75, "byWeapon": { "MoBlade": 4.2 } },
   "initialResources": {
     "HeavensWill": 2,
     "BladeMomentum": 4,

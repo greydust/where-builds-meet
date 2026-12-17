@@ -1751,6 +1751,7 @@ data.skill.unfetteredRopeDart.PiercingDartSweep6.skillBreakdownCategory,Piercing
 data.skill.unfetteredRopeDart.PiercingDartSweep7.name,Piercing Dart Sweep 7,鏢鳴徹野橫掃7,镖鸣彻野横扫7,貫穿の鏢・薙ぎ払い 7,충천의 표창 휩쓸기 7,Dardo Penetrante Barrido 7,Dard perçant Balayage 7,Durchdringender Wurfpfeil – Feger 7,Dardo Perfurante: Varredura 7,Phi tiêu vang đồng Quét 7,,เสียงลูกดอกก้องทั่วทุ่ง กวาด 7,Песня дротика в пустоши — Взмах 7
 data.skill.unfetteredRopeDart.PiercingDartSweep7.shortName,RD Heavy 7,繩鏢 重擊 7,绳镖 重击 7,縄鏢 重撃 7,충천의 표창 휩쓸기 7,RD Pesado 7,RD Lourd 7,Seildolch Schwer 7,Dardo: Ataque Pesado 7,RD Nặng 7,,เชือกมีด: โจมตีหนัก 7,RD: тяжёлая атака 7
 data.skill.unfetteredRopeDart.PiercingDartSweep7.skillBreakdownCategory,Piercing Dart,鏢鳴徹野,镖鸣彻野,貫穿の鏢,충천의 표창,Dardo Penetrante,Dard perçant,Durchdringender Wurfpfeil,Dardo Perfurante,Phi tiêu vang đồng,,เสียงลูกดอกก้องทั่วทุ่ง,Песня дротика в пустоши
+data.skill.unfetteredRopeDart.RopeDartBackwardDodge.name,Backward Dodge,向後閃避,向后闪避,後方回避,후방 회피,Esquivar hacia atrás,Esquive arrière,Nach hinten ausweichen,Esquiva para trás,Tránh né về phía sau,,หลบหลีกไปด้านหลัง,Уклонение назад
 data.skill.unfetteredRopeDart.SoulbreakDamage.name,Soulbreak,失魂落魄,失魂落魄,魂抜け,혼비백산,Ruptura del Alma,Brise-âme,Seelenbruch,Ruptura de Alma,Mất hồn lạc phách,,วิญญาณหลุดลอยและสับสน,Разрушение души
 data.skill.unfetteredRopeDart.SoulbreakGrant.name,Soulbreak Application,失魂落魄 施加,失魂落魄 施加,魂抜け付与,혼비백산 부여,Aplicación de Ruptura del Alma,Application de Brise-âme,Seelenbruch anwenden,Aplicação de Ruptura de Alma,Áp dụng Mất hồn lạc phách,,ใช้วิญญาณหลุดลอยและสับสน,Разрушение души — Наложение
 data.skill.unfetteredRopeDart.SoulSweep.name,Soul Sweep,履虛掃塵,履虚扫尘,虚空の塵払い,허공일섬,Barrido del Alma,Balayage d’âme,Seelenfeger,Varredura de Almas,Quét hồn,,ก้าวผ่านความว่างเปล่า,Развеяние душ
@@ -2269,6 +2270,7 @@ ui.app.moveEventToNextAction,Move event to next action,將事件移至下一個�
 ui.app.moveEventToPreviousAction,Move event to previous action,將事件移至上一個動作,将事件移至上一个动作,イベントを前のアクションへ移動,이전 작업으로 이동,Mover evento a la acción anterior,Déplacer l’événement vers l’action précédente,Ereignis zur vorherigen Aktion verschieben,Mover evento para a ação anterior,Chuyển sự kiện sang hành động trước,,ย้ายเหตุการณ์ไปยังการกระทำก่อนหน้า,Перенести событие к предыдущему действию
 ui.app.moveStackDown,Move stack down,將層數下移,将层数下移,スタックを下へ移動,아래로 이동,Bajar acumulación,Descendre le cumul,Stapel nach unten verschieben,Mover acúmulo para baixo,Chuyển tầng xuống,,เลื่อนชั้นลง,Переместить уровень вниз
 ui.app.moveStackUp,Move stack up,將層數上移,将层数上移,スタックを上へ移動,위로 이동,Subir acumulación,Monter le cumul,Stapel nach oben verschieben,Mover acúmulo para cima,Chuyển tầng lên,,เลื่อนชั้นขึ้น,Переместить уровень вверх
+ui.app.moveTo,Move to,移動至,移动至,間合いを調整,목표 거리로 이동,Moverse a,Aller à,Abstand ändern auf,Posicionar-se a,Di chuyển đến,,เดินไปที่ระยะ,На дистанцию
 ui.app.moveUp,Move up,上移,上移,上へ移動,위로 이동,Subir,Monter,Nach oben,Mover para cima,Di chuyển lên,,เลื่อนขึ้น,Переместить вверх
 ui.app.multiplier,Multiplier,乘數,乘数,倍率,승수,Multiplicador,Multiplicateur,Multiplikator,Multiplicador,Hệ số nhân,,ตัวคูณ,Множитель
 ui.app.name,Name,名稱,名称,名前,이름,Nombre,Nom,Name,Nome,Tên,,ชื่อ,Название
@@ -2387,6 +2389,7 @@ ui.app.stack,Stack,層數,层数,スタック,스택,Acumulación,Cumul,Stapel,A
 ui.app.stackEffectCountNoun,effect,效果,效果,効果,효과,efecto,effet,Effekte,efeito,hiệu ứng,,เอฟเฟกต์,эффект
 ui.app.stackEffects,Stack Effects,層數效果,层数效果,スタック効果,스택 효과,Efectos por acumulación,Effets des cumuls,Stapeleffekte,Efeitos por acúmulo,Hiệu ứng theo tầng,,เอฟเฟกต์ประจำชั้น,Эффекты накопления
 ui.app.stackEffectsNumber,Stack {number} effects,第 {number} 層效果,第 {number} 层效果,{number}スタック時の効果,{number} 스택 효과,Efectos de la acumulación {number},Effets du cumul {number},Effekte bei {number} Stapeln,Efeitos do acúmulo {number},Hiệu ứng tầng {number},,เอฟเฟกต์ของชั้นที่ {number},Эффекты уровня {number}
+ui.app.standStill,Stand Still,停止移動,原地不动,その場に留まる,이동 중지,Detenerse,Rester sur place,Stehen bleiben,Ficar parado,Đứng yên,,ยืนอยู่กับที่,Стоять на месте
 ui.app.startTime,Start Time,開始時間,开始时间,開始時刻,시작시간,Tiempo de inicio,Temps de début,Startzeit,Tempo inicial,Thời điểm bắt đầu,,เวลาเริ่มต้น,Время начала
 ui.app.statsPriority,Stats Priority,屬性優先度,属性优先度,ステータスの優先度,스탯 중요도,Prioridad de estadísticas,Priorité des statistiques,Wertepriorität,Prioridade de atributos,Ưu tiên chỉ số,,ลำดับความสำคัญของค่าสถานะ,Приоритет характеристик
 ui.app.steps,steps ·,步驟・,步骤・,手順 ·,스텝,pasos ·,étapes ·,Schritte ·,etapas ·,bước ·,,ขั้นตอน ·,шагов ·

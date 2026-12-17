@@ -1,5 +1,10 @@
 # Strength Global 2.4 rotation review
 
+This review records the earlier manual movement and damage calibration.
+For current movement and contact rules see [Skill data](skill-data.md).
+Finite Mixed now opens at 17 m with a 0.13 s pre-fight approach and IV at 18 m. Both aim for 7.99 m
+during the Burning Heart III hold.
+
 ## Mixed Dummy 1 Min
 
 Both Mixed presets use 6 m, 4 m and 2 m during each Burning Heart. Return

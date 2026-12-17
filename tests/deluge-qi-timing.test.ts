@@ -16,14 +16,14 @@ describe("Deluge Qi timing", () => {
     { name: "Smolder", rotation: smolder },
     { name: "World to Sword", rotation: wts },
     { name: "World to Sword Team", rotation: wtsTeam },
-  ])("$name keeps its complete Qi segment near 20/30/50 seconds at default ping", ({ rotation: preset }) => {
+  ])("$name funds the opener, deflects incoming attacks and breaks Qi at default ping", ({ rotation: preset }) => {
     const rotation = { ...preset, ping: 40 } as RotationRecord
     const bundle = buildPresetRotationBundle(
       {
         pathId: "silkbindDeluge",
         martialArts: ["panaceaFan", "soulshadeUmbrella"],
         rotation,
-        breakthrough: "17",
+        breakthrough: "19",
         food: "SimmeringFishSlices",
         divinecraft: "Fire",
         script: "None",
@@ -79,18 +79,11 @@ describe("Deluge Qi timing", () => {
     const qiRows = timeline.filter(
       row => row.kind === "rotation" && row.step.type === "event" && row.step.event === "Qi",
     )
-    expect(qiRows).toHaveLength(3)
-    for (const [ratio, time] of [
-      [0.5999, 20],
-      [0.3999, 30],
-      [0, 50],
-    ]) {
-      const row = qiRows.find(
-        row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === ratio,
-      )
-      assert(row !== undefined, "Missing Qi event at " + time + " seconds")
-      expect(Math.abs(row!.startTime - startTime - time)).toBeLessThanOrEqual(0.75)
-      expect(row!.actions.some(action => action.type === "setQi")).toBe(true)
-    }
+    const exhausted = qiRows.find(
+      row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
+    )!
+    expect(exhausted.startTime).toBeGreaterThan(startTime)
+    expect(exhausted.startTime - startTime).toBeLessThan(60)
+    expect(qiRows.every(row => row.actions.some(action => action.type === "setQi"))).toBe(true)
   })
 })

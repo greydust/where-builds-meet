@@ -147,7 +147,7 @@ for (const sampled of [false, true]) {
       expect(times.filter(time => Math.abs(time - appliedAt - 1.523) < 1e-6)).toHaveLength(isCancel ? 2 : 0)
       expect(times.filter(time => Math.abs(time - appliedAt - (isCancel ? 0.842 : 0.5)) < 1e-6)).toHaveLength(1)
     })
-    it.each([12, 20])("blocks all Rodent routes out of range and resumes after moving back from %s", distance => {
+    it.each([15, 20])("blocks all Rodent routes out of range and resumes after moving back from %s", distance => {
       const data = input([
         cast("MoveOut"),
         ...opener,

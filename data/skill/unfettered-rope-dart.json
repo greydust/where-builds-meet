@@ -32,7 +32,38 @@
     "martialArt": "unfettered",
     "weapon": "RopeDart",
     "cooldown": 10,
-    "cooldownGroup": "SoulSweep"
+    "cooldownGroup": "SoulSweep",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.075, 0.184219],
+        [0.15, 0.308769],
+        [0.225, 0.437712],
+        [0.3, 0.532723],
+        [0.375, 0.733943],
+        [0.45, 0.958936],
+        [0.525, 1.036524],
+        [0.6, 1.109328],
+        [0.675, 1.185386],
+        [0.75, 1.289605],
+        [0.825, 1.505497],
+        [0.9, 1.744754],
+        [0.975, 1.92523],
+        [1.05, 2.089068],
+        [1.125, 2.297382],
+        [1.2, 2.493995],
+        [1.275, 2.660277],
+        [1.35, 2.808279],
+        [1.425, 2.922182],
+        [1.5, 3.024653],
+        [1.575, 3.181789],
+        [1.65, 3.325088],
+        [1.725, 3.394891],
+        [1.75, 3.413219]
+      ],
+      "stopAt": 1,
+      "preserveRecoil": true
+    }
   },
   "BurnAndBury": {
     "interruptAtActionTimes": true,
@@ -48,13 +79,14 @@
         "attrCoef": 1.3792116,
         "phyBonus": 382.2,
         "attrBonus": 208.26,
-        "requirement": {
-          "resolveAt": "skillStart",
-          "operand": [
-            { "target": "target", "value": "SoulLoss" },
-            { "operator": "not", "operand": [{ "target": "target", "value": "Soulbreak" }] }
-          ]
-        }
+        "requirement": [
+          { "target": "target", "value": "SoulLoss" },
+          { "operator": "not", "operand": [{ "target": "target", "value": "Soulbreak" }] }
+        ],
+        "hitbox": [-16.5, 16.5],
+        "targetCenterOnly": true,
+        "strictHitbox": true,
+        "targetSamples": [0, 0.5]
       },
       {
         "type": "damage",
@@ -63,19 +95,73 @@
         "attrCoef": 2.298686,
         "phyBonus": 637,
         "attrBonus": 347.1,
-        "requirement": { "resolveAt": "skillStart", "operand": [{ "target": "target", "value": "Soulbreak" }] }
+        "requirement": [{ "target": "target", "value": "Soulbreak" }],
+        "hitbox": [-16.5, 16.5],
+        "targetCenterOnly": true,
+        "strictHitbox": true,
+        "targetSamples": [0, 0.5]
       }
     ],
     "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
     "tags": ["MartialArts", "DirectDamage", "RopeDart", "UnfetteredRopeDart", "Special", "BurnAndBury"],
     "martialArt": "unfettered",
     "weapon": "RopeDart",
-    "cooldown": 12
+    "cooldown": 12,
+    "movement": null
+  },
+  "RopeDartBackwardDodge": {
+    "interruptPriority": { "sourceSkillId": 20700201, "priority": 2, "canCancelDefense": true },
+    "name": "Backward Dodge",
+    "castTime": 0.4,
+    "martialArt": "unfettered",
+    "weapon": "RopeDart",
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.05, -0.253353],
+        [0.1, -1.370342],
+        [0.15, -2.530508],
+        [0.2, -3.1735],
+        [0.25, -3.641489],
+        [0.3, -4.10479],
+        [0.35, -4.542568],
+        [0.4, -4.930267]
+      ]
+    },
+    "action": [{ "type": "consumeResource", "value": "Endurance", "amount": 15, "time": 0 }],
+    "modifier": [],
+    "tags": ["General", "Dodge", "PerfectDodge"],
+    "attackResponse": { "endMargin": 0.1, "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" }
   },
   "PiercingDart": {
+    "sourcePhase": "release",
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
     "name": "Piercing Dart",
-    "castTime": 1.841,
+    "castTime": 1.9,
+    "movement": {
+      "stopAt": 1,
+      "path": [
+        [0, 0],
+        [0.05, 0.427469],
+        [0.099, 0.697533],
+        [0.15, 0.806477],
+        [0.2, 0.998614],
+        [0.298, 1.229628],
+        [0.4, 1.391469],
+        [0.498, 1.601801],
+        [0.6, 1.847827],
+        [0.7, 2.312495],
+        [0.796, 2.942183],
+        [0.9, 3.348618],
+        [1.02, 3.890262],
+        [1.15, 4.394306],
+        [1.268, 4.759192],
+        [1.45, 5.367081],
+        [1.6, 5.705762],
+        [1.7, 5.946052],
+        [1.841, 6.647093]
+      ]
+    },
     "action": [
       { "type": "consume", "target": "self", "value": "Soulbound", "stack": "all", "time": 0 },
       {
@@ -91,7 +177,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -106,7 +193,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -121,9 +209,45 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep1", "time": 0.099 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep1",
+        "time": 0.099,
+        "requiresHit": true,
+        "hitbox": [
+          [0.098541, 0, 0.49455],
+          [0.108889, 0, 0.91429],
+          [0.125185, 0, 1.31329],
+          [0.132593, 0, 1.70805],
+          [0.134815, 0, 1.9016],
+          [0.137778, 0, 2.31368],
+          [0.139259, 0, 2.70116],
+          [0.141481, 0, 3.15928],
+          [0.143704, 0, 3.8496],
+          [0.144444, 0, 3.99224],
+          [0.146667, 0, 4.20288],
+          [0.148889, 0, 4.26429],
+          [0.151111, 0, 4.22032],
+          [0.153333, 0, 4.09865],
+          [0.154815, 0, 3.9725],
+          [0.157037, 0, 3.68918],
+          [0.157778, 0, 3.51729],
+          [0.159259, 0, 2.79259],
+          [0.160741, 0, 2.26719],
+          [0.162222, 0, 1.82137],
+          [0.162963, 0, 1.68705],
+          [0.165926, 0, 1.31044],
+          [0.168148, 0, 1.07691],
+          [0.178519, 0, 0.64647],
+          [0.185926, 0, 0.46731],
+          [0.205926, 0, 0.10712],
+          [0.222222, -0.08383, -0.08383],
+          [0.296361, -0.08281, -0.08281]
+        ]
+      },
       {
         "type": "apply",
         "target": "target",
@@ -137,7 +261,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -152,7 +277,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -167,9 +293,47 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep2", "time": 0.298 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep2",
+        "time": 0.298,
+        "requiresHit": true,
+        "hitbox": [
+          [0.296357, -0.08281, -0.08281],
+          [0.33037, 0, 0.02163],
+          [0.344444, 0, 0.33868],
+          [0.362963, 0, 0.58672],
+          [0.37037, 0, 0.83185],
+          [0.381481, 0, 0.8901],
+          [0.396296, 0, 1.10435],
+          [0.401481, 0, 1.32918],
+          [0.407407, 0, 1.87558],
+          [0.40963, 0, 2.18773],
+          [0.411111, 0, 2.52411],
+          [0.411852, 0, 2.76501],
+          [0.413333, 0, 3.05908],
+          [0.414815, 0, 3.21745],
+          [0.417037, 0, 3.2838],
+          [0.419259, 0, 3.17992],
+          [0.420741, 0, 3.01384],
+          [0.421481, 0, 2.87721],
+          [0.422222, 0, 2.6092],
+          [0.422963, 0, 2.06219],
+          [0.423704, 0, 1.68566],
+          [0.425926, 0, 1.23244],
+          [0.428889, 0, 0.86009],
+          [0.433333, 0, 0.59488],
+          [0.441481, 0, 0.32203],
+          [0.447407, 0, 0.19473],
+          [0.453333, 0, 0.11277],
+          [0.47037, -0.01383, -0.01383],
+          [0.492593, -0.48419, -0.48419],
+          [0.512593, -0.49859, -0.49859]
+        ]
+      },
       {
         "type": "apply",
         "target": "target",
@@ -183,7 +347,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -198,7 +363,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -213,23 +379,61 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep3", "time": 0.498 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep3",
+        "time": 0.498,
+        "requiresHit": true,
+        "hitbox": [
+          [0.494177, -0.48974, -0.48974],
+          [0.512593, -0.49859, -0.49859],
+          [0.57037, 0, 0.24204],
+          [0.571111, 0, 0.37082],
+          [0.571852, 0, 0.44213],
+          [0.578519, 0, 0.83678],
+          [0.581481, 0, 1.12121],
+          [0.582963, 0, 1.4209],
+          [0.584444, 0, 1.82851],
+          [0.585185, 0, 2.23127],
+          [0.585926, 0, 2.78806],
+          [0.586667, 0, 3.66346],
+          [0.587407, 0, 3.94599],
+          [0.588889, 0, 4.1857],
+          [0.591111, 0, 4.27228],
+          [0.594074, 0, 4.18767],
+          [0.597037, 0, 3.95149],
+          [0.598519, 0, 3.76737],
+          [0.601481, 0, 3.15202],
+          [0.603704, 0, 2.7914],
+          [0.607407, 0, 2.32637],
+          [0.612593, 0, 1.89576],
+          [0.618519, 0, 1.59091],
+          [0.622222, 0, 1.45103],
+          [0.643704, 0, 0.90573],
+          [0.662222, 0, 0.68575],
+          [0.700741, 0, 0.49423],
+          [0.727407, 0, 0.24673],
+          [0.766084, 0, 0.08857]
+        ]
+      },
       {
         "type": "apply",
         "target": "target",
         "value": "SoulLoss",
         "stack": 2,
         "reapply": true,
-        "time": 0.796,
+        "time": 0.9,
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -237,14 +441,15 @@
         "value": "SoulLoss",
         "stack": 1,
         "reapply": true,
-        "time": 0.796,
+        "time": 0.9,
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -252,26 +457,51 @@
         "value": "SoulLoss",
         "stack": 1,
         "reapply": true,
-        "time": 0.796,
+        "time": 0.9,
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "trigger",
         "value": "PiercingDartSweep4",
-        "time": 0.796,
+        "time": 0.9,
         "interrupt": {
           "description": { "kind": "hit", "count": 4 },
           "route": {
             "legacySkillId": "PiercingDart4Hits",
             "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
           }
-        }
+        },
+        "requiresHit": true,
+        "hitbox": [
+          [0.790534, 0, 0.1009],
+          [0.840741, 0, 0.24379],
+          [0.879259, 0, 0.5148],
+          [0.896296, 0, 1.0912],
+          [0.899259, 0, 1.351],
+          [0.903704, 0, 1.65571],
+          [0.905926, 0, 1.91702],
+          [0.90963, 0, 2.22312],
+          [0.914815, 0, 2.74467],
+          [0.917037, 0, 2.84265],
+          [0.919259, 0, 2.87678],
+          [0.924444, 0, 2.79418],
+          [0.931852, 0, 2.51899],
+          [0.937037, 0, 2.23076],
+          [0.94, 0, 1.94192],
+          [0.940741, 0, 1.83504],
+          [0.941481, 0, 1.63951],
+          [0.942222, -0.24816, -0.24816],
+          [0.957037, -0.31031, -0.31031],
+          [0.981481, -0.32953, -0.32953],
+          [1.012801, -0.19974, -0.19974]
+        ]
       },
       {
         "type": "apply",
@@ -286,7 +516,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -301,7 +532,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -316,9 +548,42 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep5", "time": 1.02 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep5",
+        "time": 1.02,
+        "requiresHit": true,
+        "hitbox": [
+          [1.012801, -0.20593, -0.20593],
+          [1.044444, 0, 0.05081],
+          [1.077778, 0, 0.46857],
+          [1.085185, 0, 0.61151],
+          [1.1, 0, 1.02955],
+          [1.112593, 0, 1.28398],
+          [1.123704, 0, 1.78144],
+          [1.128889, 0, 2.12482],
+          [1.134074, 0, 2.62402],
+          [1.137037, 0, 3.05245],
+          [1.138518, 0, 3.34086],
+          [1.14, 0, 3.53084],
+          [1.141481, 0, 3.64288],
+          [1.143704, 0, 3.70412],
+          [1.145926, 0, 3.65544],
+          [1.148889, 0, 3.44052],
+          [1.151111, 0, 3.15935],
+          [1.152593, 0, 2.84914],
+          [1.153333, 0, 0.54877],
+          [1.157037, 0, 0.36395],
+          [1.162963, 0, 0.21608],
+          [1.17037, 0, 0.17732],
+          [1.203704, 0, 0.34745],
+          [1.223704, 0, 0.3506],
+          [1.235068, 0, 0.45344]
+        ]
+      },
       {
         "type": "apply",
         "target": "target",
@@ -332,7 +597,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -347,7 +613,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -362,9 +629,58 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep6", "time": 1.268 },
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep6",
+        "time": 1.268,
+        "requiresHit": true,
+        "hitbox": [
+          [1.259518, 0, 0.55966],
+          [1.281481, 0, 0.72156],
+          [1.318518, 0, 1.08084],
+          [1.331852, 0, 1.14321],
+          [1.347407, 0, 1.31901],
+          [1.34963, 0, 1.38188],
+          [1.361481, 0, 1.908],
+          [1.365926, 0, 2.23453],
+          [1.36963, 0, 2.39377],
+          [1.381481, 0, 2.6868],
+          [1.391852, 0, 3.04302],
+          [1.398518, 0, 3.11679],
+          [1.402963, 0, 3.0723],
+          [1.407407, 0, 2.95676],
+          [1.411111, 0, 2.78647],
+          [1.414074, 0, 2.55653],
+          [1.415556, 0, 2.37844],
+          [1.434074, -0.49912, -0.49912],
+          [1.474074, -0.42576, -0.42576],
+          [1.482222, -0.4949, -0.4949],
+          [1.505926, -0.49653, -0.49653],
+          [1.50963, -0.3198, -0.3198],
+          [1.517037, -0.0849, -0.0849],
+          [1.522963, 0, 0.02292],
+          [1.533333, 0, 0.13196],
+          [1.540741, 0, 0.29414],
+          [1.562963, 0, 0.4089],
+          [1.59037, 0, 0.73106],
+          [1.614815, 0, 0.89186],
+          [1.639259, 0, 1.13884],
+          [1.648889, 0, 1.17992],
+          [1.677778, 0, 1.18532],
+          [1.685926, 0, 1.1013],
+          [1.69037, 0, 0.94145],
+          [1.692593, 0, 0.81246],
+          [1.694074, 0, 0.67756],
+          [1.695556, 0, 0.44229],
+          [1.696296, 0, 0.10998],
+          [1.697037, -0.03188, -0.03188],
+          [1.697778, -0.08343, -0.08343],
+          [1.728502, 0, 0.03593]
+        ]
+      },
       {
         "type": "apply",
         "target": "target",
@@ -378,7 +694,8 @@
             { "target": "self", "value": "Soulbound" },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -393,7 +710,8 @@
             { "target": "self", "value": "Soulbound" },
             { "operator": "not", "operand": [[{ "target": "self", "value": "TowlineSweepT0" }]] }
           ]
-        }
+        },
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -408,9 +726,48 @@
             { "operator": "not", "operand": [[{ "target": "self", "value": "Soulbound" }]] },
             { "target": "self", "value": "TowlineSweepT0" }
           ]
-        }
+        },
+        "requiresHit": true
       },
-      { "type": "trigger", "value": "PiercingDartSweep7", "time": 1.841 }
+      {
+        "type": "trigger",
+        "value": "PiercingDartSweep7",
+        "time": 1.841,
+        "requiresHit": true,
+        "hitbox": [
+          [1.827782, 0, 0.33544],
+          [1.851852, 0, 0.46717],
+          [1.873333, 0, 0.7924],
+          [1.881481, 0, 1.16969],
+          [1.887407, 0, 1.36646],
+          [1.892593, 0, 1.46193],
+          [1.897037, 0, 1.48373],
+          [1.903704, 0, 1.6831],
+          [1.914815, 0, 1.85227],
+          [1.922222, 0, 2.04587],
+          [1.92963, 0, 2.35618],
+          [1.934815, 0, 2.70954],
+          [1.938518, 0, 3.06614],
+          [1.943704, 0, 3.67795],
+          [1.95037, 0, 4.55751],
+          [1.952593, 0, 4.73588],
+          [1.955556, 0, 4.8195],
+          [1.958518, 0, 4.77161],
+          [1.960741, 0, 4.66452],
+          [1.962963, 0, 4.47228],
+          [1.964444, 0, 4.24785],
+          [2.151852, -0.48416, -0.48416],
+          [2.160741, -0.29206, -0.29206],
+          [2.179259, -0.14568, -0.14568],
+          [2.183704, 0, 0.03496],
+          [2.188889, 0, 0.16245],
+          [2.202963, 0, 0.30826],
+          [2.217037, 0, 0.2853],
+          [2.237037, 0, 0.12268],
+          [2.255556, 0, 0.16279],
+          [2.272319, -0.00697, -0.00697]
+        ]
+      }
     ],
     "modifier": [],
     "tags": ["MartialArts", "RopeDart", "UnfetteredRopeDart", "Heavy", "Charged", "PiercingDart"],
@@ -435,6 +792,7 @@
     "tags": ["Triggered", "Replayed"]
   },
   "PiercingDartCharge": {
+    "sourcePhase": "hold",
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
     "name": "Piercing Dart",
     "shortName": "RD Heavy Charge",

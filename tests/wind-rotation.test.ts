@@ -286,18 +286,26 @@ describe("Wind dummy preset", () => {
     const refill = casts.find(row => row.startTime > dodge.startTime && row.step.skill === "InfernalLight1")!
     expect(refill.buffs.has("Flamelash")).toBe(false)
     expect(third.resources.Hellfire).toBe(80)
+    const enhanced = casts.filter(row => row.step.skill?.startsWith("InfernalFlamelashLight"))
+    expect(enhanced.every(row => row.buffs.has("Flamelash"))).toBe(true)
   })
 
-  it("keeps only the millisecond delay needed for the final A1 Hellfire refill", () => {
-    const bundle = bundleFor()
-    const result = calculateRotationBaseline(bundle)
-    const activations = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Flamelash")
-    expect(activations[2].resources.Hellfire).toBe(80)
-    const delay = bundle.timeline.rotation.steps.find(step => step.type === "event" && step.event === "Delay")!
-    delay.duration! -= 0.001
-    const shorter = calculateRotationBaseline(bundle)
-    const shorterActivations = shorter.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Flamelash")
-    expect(shorterActivations[2].resources.Hellfire).toBeLessThan(80)
+  it("funds all four Flamelashes and keeps both A4 contacts before Flute", () => {
+    const result = calculateRotationBaseline(bundleFor())
+    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    const activations = casts.filter(row => row.step.skill === "Flamelash")
+    expect(activations.map(row => row.resources.Hellfire)).toEqual([80, 80, 80, 80])
+    const flute = casts.findLastIndex(
+      row => row.step.skill === "FluteOfTheTidesCancel" && row.startTime < activations[2].startTime,
+    )
+    const refill = casts[flute - 1]
+    expect(refill.step.skill).toBe("InfernalLight4Cancel")
+    expect(
+      refill.actions.filter(
+        (action, i) => action.type === "damage" && result.actionBreakdowns[refill.id + ":" + i]?.total,
+      ),
+    ).toHaveLength(2)
+    expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Rodent")?.hits).toBe(158)
   })
 
   it("refreshes Rampage after the third activation and refills before the fourth", () => {
@@ -353,7 +361,7 @@ describe("Wind dummy preset", () => {
     expect(next.startTime).toBeCloseTo(fa2.startTime + fa2.effectiveCastTime)
   })
 
-  it("resolves paired dummy attacks, infinite Vitality, and the break after FA1 damage", () => {
+  it("resolves paired dummy attacks, infinite Vitality, and Ghostly Step dodges", () => {
     const bundle = bundleFor()
     const { timeline } = calculateRotationBaseline(bundle)
     const attacks = timeline.filter(row => row.step.type === "event" && row.step.event === "TakeDamage")
@@ -363,29 +371,23 @@ describe("Wind dummy preset", () => {
     }
     const states = timeline.flatMap(row => Object.values(row.actionStates))
     expect(states.every(state => state.resources.Vitality === bundle.timeline.resourceMaximums!.Vitality)).toBe(true)
-    const breakIndex = bundle.timeline.rotation.steps.findIndex(
-      step => step.type === "event" && step.event === "Qi" && step.targetQiRatio === 0,
-    )
-    const fa1 = timeline.find(row => row.id === "rotation-" + (breakIndex + 1))!
-    const fa2 = timeline.find(row => row.id === "rotation-" + (breakIndex + 2))!
-    expect(fa1.actionStates[1].targetQiRatio).toBe(0.3999)
-    expect(fa2.actionStates[0].targetQiRatio).toBe(0)
     expect(
       timeline.some(row => row.step.type === "skill" && row.step.skill === "GhostlyStepsUmbraDodgeDualBlades"),
     ).toBe(true)
   })
 
-  it("depletes Qi before the first break and toward a second break beyond Battle End", () => {
+  it("depletes Qi twice and recovers between breaks", () => {
     const { timeline } = calculateRotationBaseline(bundleFor())
     const firstQ = rowCasting(timeline, "BladeboundThreadCancel")!
     const fightStart = firstQ.startTime + Number(firstQ.actions[0].time)
     const qiRows = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-    expect(qiRows).toHaveLength(5)
-    const breakTime = qiRows[2].startTime - fightStart
+    expect(qiRows).toHaveLength(10)
+    const breakTime = qiRows[4].startTime - fightStart
     expect(breakTime).toBeGreaterThan(0)
     expect(breakTime).toBeLessThan(60)
     const recoveryTime = breakTime + 10
-    const ratios = [0.5999, 0.3999, 0, 0.5999, 0.3999]
+    const ramp = [0.9999, 0.5999, 0.3999, 0.2999, 0]
+    const ratios = [...ramp, ...ramp]
     expect(qiRows.slice(1).every((row, index) => row.startTime > qiRows[index].startTime)).toBe(true)
     qiRows.forEach((row, index) => {
       const actionIndex = row.actions.findIndex(action => action.type === "setQi")
@@ -398,7 +400,7 @@ describe("Wind dummy preset", () => {
           state: row.actionStates[index],
         })),
       )
-      .filter(entry => entry.time > recoveryTime + 0.01 && entry.time < qiRows[3].startTime - fightStart - 0.2)
+      .filter(entry => entry.time > recoveryTime + 0.01 && entry.time < qiRows[5].startTime - fightStart - 0.0001)
     expect(afterRecovery.length).toBeGreaterThan(0)
     expect(afterRecovery.every(entry => entry.state.targetQiRatio === 1)).toBe(true)
   })

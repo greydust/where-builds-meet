@@ -40,7 +40,7 @@ describe("Umbra preset endings", () => {
 
   it.each([
     ["dummy-1-min-37-bb-dh", 39, "CrisscrossInnerBalanceStrikeIII", 1, "Deflect"],
-    ["dummy-1-min-38-bb", 41, "InnerBalanceStrikeIII1", 3, undefined],
+    ["dummy-1-min-38-bb", 41, "InnerBalanceStrikeIII1", 4, undefined],
   ] as const)(
     "continues %s through its final in-battle hits",
     async (rotationId, burstCount, finalSkill, finalHits, cancelSkill) => {
@@ -100,7 +100,7 @@ describe("Umbra preset endings", () => {
       expect(flutes).toHaveLength(dragonHead ? 2 : 1)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
       const slashes = casts.filter(row => row.step.skill === "InnerTrackSlash")
-      expect(ghostly).toBe(casts.indexOf(slashes[dragonHead ? 0 : 1]) + 1)
+      expect(ghostly).toBe(dragonHead ? flutes[1] + 2 : casts.indexOf(slashes[1]) + 1)
 
       const dragons = casts.filter(row => row.step.skill === "DragonHeadTide")
       expect(dragons).toHaveLength(dragonHead ? 1 : 0)
@@ -121,6 +121,14 @@ describe("Umbra preset endings", () => {
       expect(casts.filter(cast => cast.skipped || cast.invalidCombo)).toHaveLength(0)
       const specials = casts.filter(cast => cast.step.skill === "InnerBalanceStrikeIII1")
       expect(Math.min(...specials.map(cast => cast.resources.Endurance))).toBeGreaterThanOrEqual(50)
+      for (const cast of specials) {
+        const hits = cast.actions.filter(
+          (action, index) =>
+            action.type === "damage" && (result.actionBreakdowns[`${cast.id}:${index}`]?.total ?? 0) > 0,
+        )
+        const canceled = cast.step.type === "skill" && cast.step.interruptAt !== undefined
+        expect(hits).toHaveLength(canceled ? 3 : 4)
+      }
       for (const cast of casts) {
         const enduranceCost = cast.actions.reduce((cost, action, index) => {
           if (action.type !== "consumeResource" || action.value !== "Endurance" || typeof action.amount !== "number")

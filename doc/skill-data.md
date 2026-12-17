@@ -156,16 +156,19 @@ drink start, each with 0.487872 Physical and Attribute coefficients and zero fla
 
 `draught-dummy-1-min` uses three full Heavy 1–4 chains, then Hero's Blood - Inebriate in every Deepdaze window: twelve heavy casts per window, 48 casts / 72 damage contacts overall. Every Heavy 4 [Cancel] retains all three contacts and is followed by Deflect. Q [Cancel] / Deflect follows the enhanced Special. At 40ms ping, all 44 enhanced Special contacts land during Deepdaze and the final ordinary Hero's Blood settles Drunkslay at 59.675180s before the 60-second cutoff. Three full chains are the highest-DPS eligible one-minute combination among the 256 tested arrangements of three full chains, 2+4, 3+3 and 3+4 around Special. See [the timing and numerical review](draught-rotation-cancel-review.md).
 
-Both one-minute presets use 4–4–2–Special–4 in all four Deepdaze windows. All 56 heavy casts and 44 enhanced Special contacts land inside their windows. The ordinary 10 ms preset settles its final Drunkslay payout at 59.987488s. The attacking-dummy BP preset uses Peakfall, Hero's Blood, Castlink, then Whaledraft to begin the second drink cycle. Hero's Blood brings Binge to 100, Castlink enables the 50-point Quick Drink, and the Quick Drink after Nightwick - Primepick brings Binge to 200. Ghostly Step - Umbra starts before Heavy 1 of the third window's first chain, which leaves the four stages consecutive and catches the 35.5s attack. A 0.40s wait replaces the Q refresh after the fourth chain in that window. Umbra triggers at 35.5s and 53.5s. Breaking Point activates at 5.5s, 23.5s and 53.5s. At the preset's saved 25 ms ping, the final Drunkslay payout lands at 59.765983s after Strayhunt expires.
+Both one-minute presets use 4–4–2–Special–4 in all four Deepdaze windows. All 56 heavy casts and 44 enhanced Special contacts land inside their windows. The ordinary 10 ms preset settles its final Drunkslay payout at 59.768736s. The attacking-dummy BP preset uses Peakfall, Hero's Blood, Castlink, then Whaledraft to begin the second drink cycle. Hero's Blood brings Binge to 100, Castlink enables the 50-point Quick Drink, and the Quick Drink after Nightwick - Primepick brings Binge to 200. Ghostly Step - Umbra starts before Heavy 1 of the third window's first chain, which leaves the four stages consecutive and catches the 35.5s attack. A 0.40s wait replaces the Q refresh after the fourth chain in that window. Umbra triggers at 35.5s and 53.5s. Breaking Point activates at 5.5s, 23.5s and 53.5s. At the preset's saved 25 ms ping, the final Drunkslay payout lands at 59.765983s after Strayhunt expires.
 
 Reveldrift's second contact at 0.401941710s is not an ordinary recovery gate: Deepdaze Special has the same native priority as Q, and the explicit early follow-up allowlist names Realmplay rather than Special. The initial Draught Q [Cancel] / Deflect pair remains unchanged.
 
-The Qi break remains attached to the tenth heavy of window two. Its current
-battle time defines the depletion rate. Thresholds at 59.99% and
-39.99% occur at 40% and 60% of that interval. After ten seconds of Exhausted
-and four seconds of Qi immunity, the same depletion rate resumes; the next
-break remains outside the minute. Battle start is the first ordinary Hero's
-Blood hit, after Flute / Deflect / Peakfall preparation.
+Both presets open at 8 m. Peakfall travels about 0.66 m before the strict
+6 m decision at 0.2 s. The far branch advances another 3.3 m and finishes
+the uncorrected tail at 3.09 m separation. Peakfall misses and the first
+Hero's Blood overlap at about 0.468 s starts the clock. Jadeflush uses the sampled root motion until
+0.45 s, then corrects toward the target. Its first strike therefore uses
+the uncorrected displacement even when the second strike tracks.
+Fixed Qi events reproduce the BT19 Fully Relayed Min and Min BP runs,
+including the thresholds after recovery. They break at 27.164 s and
+27.197 s respectively.
 Draught is available in the standard path selector.
 
 The four Fully Relayed builds derive from Dust's corresponding Min/Max gear at
@@ -218,16 +221,24 @@ Their prep waits preserve the former slide duration plus one input at
 20 ms and 40 ms respectively. Mixed Mhysa shortens the wait after Deflect
 by 50 ms because Deflect now runs on Mo before switching to Heng.
 
-Calibrate both one-minute Mixed presets and Pure IV using BT19 Fully Relayed Min of the matching
-build, preset ping, Simmering Fish Slices and default global debuffs. Use
-Fire-Poison and Wraithstrike for Mixed and Fire with no script for Pure IV.
-Record each cycle through 99.99%, 59.99%, 39.99%, 29.99% and zero,
-including partial cycles after recovery. Mixed IV breaks at 25.735442s on
-the second hit of the fifth Burning Heart. Finite Mixed breaks at 27.384836s
-on the second hit of the sixth Burning Heart. Attach each break to its hit.
-Timed crossings follow the triggering damage by 1 ms.
+Calibrate the one-minute Mixed and Pure presets using BT19 Fully Relayed Min
+of the matching build, preset ping, Simmering Fish Slices and default global debuffs.
+Use Fire-Poison and Wraithstrike for Mixed and finite Pure. Pure IV uses Fire with no script.
+Mixed IV breaks at 25.705442s on the second hit of the fifth Burning Heart.
+Finite Mixed breaks around 27.077s on the first hit of the sixth Burning Heart.
+Finite Pure breaks at 28.196s on Snowbreak Spring. Timed crossings follow
+the triggering damage by 1 ms.
 The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
+
+Pure presets start at 7 m so Snowparting Conversion misses. The two
+one-minute Mixed presets start at 18 m and 17 m. In finite Mixed the
+second slide starts at 10.169 m, beyond the strict tracking range.
+A 0.13 s approach to 2.83 m before Fleeting Trace leaves Stab at 3.083 m
+with both contacts and preserves the in-combat timing. Manual Move
+events retain fractional metres in the editor, import and simulation. When a preset selects Fleeting
+Trace hit six, hits one through five belong to the same cast and retain
+their normal contact checks. The selected hit still starts the timer.
 
 ### Export interpretation
 
@@ -348,6 +359,266 @@ requirements, actions, and definition modifiers over skill-ID conditionals.
 Percentages are decimal ratios unless a runtime parameter explicitly uses
 percentage points. Keep IDs stable and references resolvable.
 
+### Distance and contact
+
+Rotation distance starts at 1 m unless a Move specifies another position.
+Manual Move events keep their original ordering and replace any travel in progress.
+Every cast samples the current separation. Actions, including triggers and DOTs,
+sample again at their own times. A stationary target and a straight line between
+the two characters are assumed. The calculator does not load animation assets.
+
+- Give each player action a path, verified walking window or `movement: null`
+  for no modeled automatic travel. Null also covers unresolved Defense,
+  neutral inputs for directional actions like Dodge and Ripple, and actions
+  with negligible root drift. A composite uses its executed components.
+  Triggered effects do not start separate player paths.
+- `movement.path` lists pairs of local seconds and cumulative forward metres.
+  A skill ID can reference another skill's sample list. Negative travel retreats.
+  `stopAt` limits an approach without pushing a nearer player back. Otherwise
+  crossing zero puts the target behind the caster until the next turn or cast.
+  Each path in `movement.phases` starts a new approach facing the target. Its
+  first sample sets the turn time in the original component's local seconds.
+  The new origin is the absolute separation at that time. A cancel clips
+  the active path and excludes later turns. With `preserveRecoil`, discard
+  blocked forward increments so a subsequent retreat starts immediately.
+  `onHitPath` replaces the remaining animation at its first sample only
+  after contact, as on Bladebound Thread's boss branch.
+- A phase with `at` changes position instantaneously. `offsetFromStart`
+  is a signed forward displacement from the saved cast origin. An `effect`
+  phase requires its marker at `selectAt` and teleports to that effect's saved
+  distance, using `defaultDistance` for a newly summoned marker. A self
+  application with `saveStartDistance` records the caster's original position
+  on the replacement effect. A `walkFrom` phase permits directional input
+  after forced movement, within the exported walking window.
+- `movement.bands` selects the first matching inclusive `upTo` or exclusive
+  `below` at component or phase start. A band's own `path` selects a different
+  clip, as in Northwind Sweep. `to` scales the path to a signed final
+  separation (negative for a pass through the target) and `travel` scales it to
+  a displacement. Without either, use the original path. Cast timing modifiers
+  affect the samples and an interrupt cuts the path at its interpolated position.
+- `selectAt` samples the range before a later correction starts. The
+  `correctUntil` sample marks the end of scaling, followed by raw travel.
+  A lateral destination (`side`) can slide along the two-body collision
+  boundary. For a crossing with `lateral` displacement at selection, the
+  third path coordinate gives side motion. Rotate and scale the dash to
+  the selected offset, then measure signed separation from the target.
+- A fixed `hitbox` is an inclusive pair of signed forward distances.
+  `strictHitbox` excludes exact tangency, as on Fleeting Trace. Its first
+  five cylinders extend to 8 m and its last four to 9 m before padding.
+  The target overlaps when its signed center lies between the lower bound
+  minus `hitboxRadius` and the upper bound plus `hitboxRadius`. The radius
+  comes from `data/boss.json` and defaults to zero. Both training presets
+  use model 37384 in the Global `wwm-target-models.zip`, whose Scene Root
+  cylinder has a 0.5 m radius. The two legacy dummy profiles use the same
+  radius. Leaping Toad's first hit therefore reaches a dummy centered at
+  about 1.784 m at release, including opener travel. An action with
+  `targetCenterOnly: true` instead tests the signed
+  center against the unexpanded bounds, including for a swept check.
+  Walking goals, movement bands and damage bonuses use center distance.
+  Give on-contact applications and triggers the same bounds and `requiresHit`.
+  Keep independent costs and cast grants separate. With `sweep`, use the
+  first overlap in the skill's `window` or its selected band's window. The
+  opening hit, its dependent actions and a cancel on that hit move together.
+  Missing the whole window leaves the action slots in place and grants no hit.
+  `lateContact` supplies a second window and bounds when another collider
+  can register the same hit later in the swing. Hero's Blood uses this
+  for its late spheres. An animated opening with `sweep` also moves a
+  hit cancel, including a standalone route, and can use a band-specific
+  `hitbox` alongside that band's path. `missHitbox` on a continuation
+  replaces its usual contact when the opening sweep misses. `hitboxAt` samples separation once for an attack
+  fixed in the world while the player continues to move.
+- An action with `targetSamples` collects all successful range and
+  requirement checks at the listed seconds from cast start. Keep a separate
+  selection per action and settle once at its damage or trigger time.
+  Direct Onslaught selects for its delayed attack strictly inside 20 m
+  at 0.50375 s, independently of first contact, then triggers at 1.10375 s.
+  Inner Balance Strike III instead samples the caster at each marker and
+  includes the exact center bounds of 4.5, 5.5, 6.5 and 10 m.
+- A moving attachment uses `hitbox: [[seconds, low, high], ...]` in the
+  same signed coordinates. The first and last samples bound the active
+  interval. Interpolate the two edges and actor displacement between their
+  respective keyframes. Restart the test at a teleport or change of facing.
+  Damage or a trigger requires overlap by the cast cutoff and fires at the
+  later of first overlap and the authored marker. With `sweep: "overlap"`
+  the authored time only identifies the saved interrupt. Follow the first
+  overlap even if earlier. Exact tangency alone gives no physical overlap.
+  Put the samples on one
+  action. Its `requiresHit` siblings at that marker share the result and
+  need no duplicate hitbox. For a delayed grant, `hitDelay` is the difference
+  between its marker and the parent's, also applied after a late contact.
+- Walking follows the game action behind `interruptPriority.sourceSkillId`.
+  For a timed part of a charge, identify its `sourcePhase` as `startup`,
+  `hold` or `release`. Only these parts can inherit a parent's source ID.
+  Ordinary casts use their own ID and the `cast` phase. The simulator checks
+  the selected component after resolving requirements, interrupts and ping.
+  A positive-duration window permits the selector even if the player chooses
+  Stand Still. A manual Delay also permits walking. Action-specific
+  `steadyState.unitsPerSecond` takes priority over `combatMoveSpeed`
+  in `data/system.json`. The latter provides the weapon-family fallback,
+  using the parent's weapon if necessary, and a default for manual Delays.
+- A skill or Delay step can request `moveTo` metres of separation. A skill's
+  `moveAfter` is the earliest allowed start relative to the cast. Only time
+  within eligible components counts. An omitted goal continues an unfinished
+  walk across consecutive eligible steps. A stationary cast, forced travel,
+  manual Move or explicit `moveTo: null` (Stand Still) stops it. Saved goals on
+  ineligible steps are ignored. Stand Still preserves automatic skill motion.
+
+The December Global WDM audits sample animated attachments against the
+stationary upright model 37384 segment from ground to 2.4 m. The moving
+bounds use the female binding, except where specified. Convert the dummy
+interval to local edges by removing 0.5 m from both ends so the simulator
+adds the selected radius once. Reduced piecewise linear tracks approximate
+the exported poses. Applying them to a different body size, moving target,
+vertical offset or turn remains approximate.
+
+WDM snapshot a88da978 supplies the following attachment tracks and limits.
+
+- Snowparting Conversion clip 176574 sweeps from about 0.498 to 0.548 s.
+  Choose the Conversion branch at 0.35 s and stop scaling at 0.49 s.
+  General's Bane graph 111 uses the forward-input routes on level ground.
+  Track strictly below 10 m with a 0.75 m forward and 0.5 m side offset.
+  Below 2.5 m, Q and Q2 step back before advancing (176150 and 176186).
+  The longer slides use 176168 and 176204, opening at 0.53854 and
+  0.61342 s. Slash and Stab use both contacts from 176222 and 176240.
+  Sub-millisecond differences on the short slides, Conversion and
+  finishers are aligned to the authored markers. Stab grants its target
+  effects and soldier trigger on the second contact.
+- Bladebound Thread 174334 has one opening hit. Take the earlier contact
+  of the moving sphere and the 0.41934–0.46686 s cylinder, no earlier than
+  the 0.4003 s melee marker. At 6 m the cylinder wins, at 8 m the sphere
+  reaches the dummy around 0.469 s. On a full cast a hit selects the boss
+  chain on the dummy. On a miss the retract clip 174342 begins at 0.49333 s.
+  Its moving cylinder can still reach about 13.78 m from the starting
+  position. The shorter root cylinder adds no earlier contacts for those
+  misses. The final retract sphere is too short to recover the miss.
+- Plumage Sweep launches four independent ribbons at 13/24 s. At 16 m
+  or farther on release, aim at the fallback point instead of the dummy.
+  A 17 m cast can still connect. Tangled Gauze follows the first contact.
+  Sky Grasped launches its uncorrected Falcon at 0.666 s. Its reward follows
+  the projectile hit independently of the initial strike.
+  `projectile.path` stores launch-relative ticks, side, height and forward
+  coordinates. For aimed shots the final pair gives side and forward at
+  `aimLimit`. Interpolate by launch distance and use `ticksPerSecond` for
+  the animation clock. Check the upright target axis and summed radii.
+  The Falcon also sweeps between samples. These are geometric timings for
+  a ready projectile. Loading, render frames and server settlement can vary.
+- Jump Heavy uses the earliest permitted 0.5 m entry height and the slow
+  initial fall because presets record neither jump input nor vertical speed.
+  The loop opens at 0.65916 s. Model landing at 0.70873 s, with one possible
+  registration across both phases. Preserve the saved 1.025 s interrupt key.
+
+The Sword Trial scene enables collision between the active player and boss
+controllers. Their 0.5 m radii give 1 m support on level ground. Use
+`stopAt` on blocked approaches such as Dragonquench IV and Soul Sweep.
+Respect explicit crossings such as both Hero's Blood finishes. Combat
+magnet membership and the damage capsule are separate from this check.
+The static Android comparison supports these controller and contact rules.
+Exact Windows frame timing and server parity remain unverified.
+
+Leaping Toad uses clips 59581 and 59554. The first sphere opens at 0.659846 s.
+The second
+sweeps from 1.133 to 1.466 s. On overlap, `movement.onContact` replaces
+the remaining lunge with the signed impact and recoil of clip 24801 from
+its 400 ms start at 0.6 forward scale. This approximates an immediate
+transition and ignores the 100 ms blend. A 1.15 s preset cancel still ends
+at 1.15 s. At 2.5 m only the lunge connects. At 4.084 m the cancel precedes
+contact and grants neither Toad Venom nor Turnaround. A longer cast may
+land after the nominal second hit marker.
+
+Soaring Spin (2300058) checks dash tracking at 0.72 s. The calculator uses
+the level 41+ route (timeline 192, graph 4, `DistanceBranch` 117). Tracking
+requires a distance strictly below 12 m at levels 31+ or 10 m at levels
+1–30. The game requests the player's position and the target's lock point
+at that time, falling back to the target's position. The dummy's 0.5 m hitbox
+radius affects contact only.
+
+With aligned facing the male track at selection has retreated 2.676078 m
+and moved sideways 0.200121 m. The strict starting limit is 9.322254 m
+at unit scale. The female track gives 9.469363 m. Use the male track for
+the calculator. Scale only clip 24956's dash between 849 and 1049 source ms
+toward the far-side 2.5 m offset with 0.1 m lateral offset. The subsequent
+raw movement leaves about 2.69 m at the one-hit cancel and about 1.52 m at
+the second hit from melee. The first attachment sweeps during 0.795-0.983 s.
+The second uses its signed interval behind the actor at 2.025 s.
+
+Regenerate `data/skill-walking.json` with
+`node script/import-skill-walking.mjs <path-to-wwm-skill-walking-v1.json>`
+and `npm run format`. The WDM export links Global skill IDs to actions.
+The import keeps unambiguous routes with positive translation evidence or
+gameplay observations. A direction write alone can turn the character.
+The simulator requires evidence of actual translation and rejects locked
+denials, unmapped phases and components with their own forced path.
+Use Medicine grants run input at entry. Flute has an input-driven movement
+controller. Scarlet Spin and Ribbon Heavy do not permit directed walking.
+
+For a sustained direction, the export distinguishes movement applied to the
+character from animation played in place. The rates below are predictions
+from the game data. They assume full input, one world unit per metre and no
+acceleration or blending.
+
+- Piercing Dart (20702101) uses the same movement layer during startup and
+  hold. The four directional clips apply 2.275 m of root travel over 1 s.
+  Both phases therefore share the calculator's 1.5 s charge window. Release
+  is separate and has no walking evidence.
+- Cyclone Waltz (20603102) enables movement from 0.7 to 3.3 local seconds
+  on timeline 67. Clip 440996 runs at 1.6× until the walking selector
+  at about 1.554 s. The movement controller requests 6 units/s with
+  `MaxSpeed` set to 1. The model assumes the cap applies to horizontal
+  travel. A full window covers 1.746 m at 1 m/s. The engine's enforcement
+  of this cap remains unverified. A 2.816 s cancel leaves 1.262 s to walk.
+  A full channel plays exit clip 379700 from 3.3 to 3.95 s.
+- Flute (2300075) commands 5 m/s on both movement branches. The export
+  shows no generic speed override. A 0.8 s cancel permits up to 4 m.
+  The final effect of controller blending remains unmeasured.
+
+`wwm-avatar-speeds.json` gives 4.75 m/s for ordinary combat movement.
+The three modao entries (15, 28, 44) in `804-weapon_data.json` map to
+`weapon_106`. Both `fight_skill` and `fight_run` are 4.2 m/s.
+`fast_run` is 6.6 m/s.
+Burning Heart (20402002) selects a separate run loop during normal and
+enhanced Charge 2 or 3. The loop moves the character 3.397067 m in
+0.866 s at unit playback, giving 3.92271 m/s. The 0.4s pre-charge,
+ping and release contribute no walking. A fast third-stage hold permits
+4.053467 m of travel over 1.0333s, reaching 6.553467 m from 2.5 m.
+The release has separate controller motion, sampled from `skill_20402101_3`
+at 1.2×, with a 2.5 m destination in its tracking band. The middle branch starts at 2 m and excludes 8 m.
+Mixed presets aim for 7.99 m. A shorter hold can release closer. The
+tracked slam reaches 2.5 m by 0.70833 s. Clip 247506's male weapon
+cylinder is active at 0.64262-0.72597 s and its sphere at 0.80015-0.84099 s.
+At 7.99 m contact begins around 0.7173 s and 0.8001 s. At 8 m only
+the sphere connects. Only this second hit can grant Charge Enhancement
+when the target is already Exhausted. Keep the first action slot as the
+historical cancel marker so saved hit attachments do not change indices.
+
+Movement speed alone does not establish permission to walk during a cast.
+Legion Summon stops any previous walk. The player
+reports a stationary cast, action 20402102 has no `SetSkillMoveable` node
+in either Global variant, and its animation 20402103 has no root travel.
+The 1.167s MOVEPOST marker is an interrupt gate. The player confirmed that
+Flute of the Tides allows walking. Mixed IV and Mixed Mhysa start the
+voluntary approach on their first Flute. Finite Mixed opens without Flute
+and relies on the two General's Bane slides to reach Fleeting Trace range.
+Mixed Dummy 1 Min IV opens at 18 m. Its two slides leave 4.48 m, so Flute
+can finish the walk to 1.5 m in about 0.63s before Deflect.
+Mixed Mhysa starts at 5 m and reaches 1.5 m during its 0.8s Flute.
+The v4 cast movement export denies walking by default for both variants
+of action 23727001. Deflect and Successful Deflect stop inherited walking
+and have no walking selector. A saved walking goal on either has no effect.
+
+Fleeting Trace (20801105) applies animation motion to the player. The
+locked-target model samples the female Hengdao `skill_cyz_01` root track
+from 0.2143s into the cast, aligned to the nine contact times. It retreats
+about 0.82 m, surges up to 2.21 m ahead of the starting point, then ends
+about 0.25 m behind it. The unlocked direction flag does not establish
+free walking while locked on. Snowparting Conversion (20801110) starts its
+approach at 0.35s and closes from 1.5–6 m to 1.5 m. This puts Leaping
+Toad in range even when the preceding Deflect stays stationary.
+
+Mixed Strength uses 1.5 m for voluntary melee approaches. This matches the
+target offset in Snowparting's standard light attack and Snowbreak Spring
+approach branches (Global Hengdao actions 20801001 and 20801206). A skill
+can still move closer.
+
 ### Timing and state
 
 1. Modifiers snapshot when the owning skill/component starts. Use them for
@@ -387,12 +658,11 @@ clear on the next input, with explicit preservation rules such as the three
 seconds from an interrupted attack's end for Infernal Twinblades Dodge.
 
 For General's Bane, `from: "hit"` selects at the resolved damage action
-(0.526s for Q and 0.611s for Q2 before modifiers). Slide contact before the
+(at the earliest 0.526s for Q and 0.611s for Q2 before modifiers). Slide contact before the
 battle anchor automatically counts as a miss. Contact on the anchor is in
-combat. A completed prepull or explicit miss uses `from: "miss"` at cast end
+combat. A completed prepull, out-of-range or explicit miss uses `from: "miss"` at cast end
 as a proxy for HitOver cue 129. Its live
-arrival time is unknown. An interrupted miss supplies no callback. Distance
-alone does not establish a miss. Q's miss grants Q2 (200141). A Q hit or
+arrival time is unknown. An interrupted miss supplies no callback. Q's miss grants Q2 (200141). A Q hit or
 either Q2 outcome selects Stab (200143) with Inner Passion (200139), otherwise
 Slash (200142). Thus Q → Q2 → Fleeting Trace → Stab works with both slides
 in prep and no Force Miss. Q alone in prep leaves only Q2 available.
@@ -495,7 +765,8 @@ For a composite, `segment` limits the window to that zero-based component.
 Burning Heart uses priority 2 during the slam only. The Normal action layers
 set it at different points before or on release. Both agree on release-local
 hits at 0.48175799 / 0.60844938s for stage one and 0.642618515 /
-0.8001455641666667s for stages two and three. MOVEPOST opens at 1s.
+0.8001455641666667s for stage two. Stage three keeps 0.7158s as the first
+interrupt key and computes the actual contacts from the weapon track. MOVEPOST opens at 1s.
 Charge speed changes the hold duration. The December 11 Global Normal row
 keeps priority 1 until the selected `e_hold_*` release sets 2. Its nominal
 setup is 0.312s or 0.322s. Keep the measured 0.4s opening until the time from
@@ -1141,7 +1412,10 @@ New resource actions are appended to the skill arrays at their authored times,
 preserving existing action indexes used by saved anchors and attachments.
 
 `required: true` on a numeric `consumeResource` action opts its ordered cast into
-the existing readiness wait. Pending resource gains and timed events continue
+the existing readiness wait. A skill's `minimumResources` sets a starting
+balance without spending it. The readiness check takes the greater of the
+minimum and required costs per resource. Flamelash requires 80 Hellfire and
+its drain begins only after activation. Pending resource gains and timed events continue
 while it waits. An unfundable cast with no future event is skipped; Battle End
 clips unfinished waits. Natural recovery also supplies an exact funding wakeup,
 including the shared below-cap regeneration bonus. Triggered casts retain their
@@ -1203,7 +1477,10 @@ Normal/Grey configurations.
 The WTS Solo/Team presets open with Fan H1 / H2 / H3 [Cancel] / Deflect before
 Serene Breeze. Serene remains the battle-start anchor, so the refill and its
 out-of-combat recovery are prepull. The first Endless Cloud is funded without
-an automatic Dew wait, preserving the intended 20/30/50-second Qi segment.
+an automatic Dew wait. Calibrate all four Deluge presets on BT19 Fully
+Relayed Max IB with Simmering Fish Slices, Fire and no script. The team
+break follows the fifth Smolder Explosion of that Drunken Poet, after
+direct damage and before the concurrent Solid Foundation strike.
 
 ## Resources and rotation records
 
@@ -1312,34 +1589,40 @@ attack. A real overlapping incoming hit invokes the existing Perfect Dodge
 success path, including Breaking Point's cooldown-gated T6 proc.
 
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
-displayed as Grounded Dummy 30 Sec IV. Qi exhaustion is attached immediately before
-the third UF's first damage hit, with proportional
-59.99% and 39.99% markers. Opening Drink/Deflect/Flute/Deflect/Ghostly Umbra/Fan Q
-keeps Jadebreak through its second application. Flute and Ghostly Umbra have
+displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP
+and breaks at 21.930s. Drink/Deflect/Golden Body/Flute/Deflect/Ghostly Umbra/Fan Q
+delays the first Ripple until 0.147 s after the opener. Flute and Ghostly Umbra have
 equal priority, so Deflect must cancel Flute before Ghostly Umbra here.
 The rotation uses full two-hit Soaring, full Smolder with Deflect, and the final
-one-hit Smolder/Deflect/Poet 1, a 0.02s hold, then Fan Q/Poet 2/Tide.
-Ordinary Dodge refreshes Mystic damage at 17.5s. The hold places the 23.5s
-attack inside Fan Q's defensive window. The first Umbrella Q hit anchors battle time.
+one-hit Smolder/Deflect/Poet 1, then Fan Q/Poet 2/Tide. Ordinary Dodge
+refreshes Mystic damage at 17.5s. The last Fan Q covers the attack at 23.5s.
+The first Umbrella Q hit anchors battle time.
 BP builds use relayed All Mystic damage rolls on tier-100 helmet and chestpiece;
 the affix is not available on their tier-96 gear.
-Hybrid refills before UF one and four with one Umbrella Q and a Spring Away
-hold (4s and 1.871s respectively). Both reach
-100 Blossoms. Peak returns to melee after each charged refill. UF five uses
-a partial single-Q refill, and UF six uses QHL.
+Hybrid starts at 7 m and uses Flute to close to 3 m for the precombat Fan Q
+miss. The first Ripple lands 0.427 s after the opening Umbrella Q. Spring Away
+holds of 4.08 s and 1.871 s refill UF one and four to 100 Blossoms. The first
+hold fires 25 shots. Walking after Fan Q closes to 3.8 m before the opener,
+3.98 m before the double Umbrella Q refill for UF two, and 4.02 m before
+the second channel sequence. The in-combat Flute closes to 1 m before Fan Q.
+UF five uses a partial single-Q refill, and UF six uses QHL.
 
-Flying opens with Flute and Fan Q before the first Umbrella Q impact. Each
-10s Spring Away ends with UF at 100 Blossoms and a Deflect cancel. In each
-completed recovery, Peak closes to 1m for three-hit pursuit. Mystic fillers
-allow Endurance to recover, followed by Fan Q and five-hit pursuit. The
-first recovery uses Smolder and Serene Breeze. The second uses Golden Body,
-Smolder and Flute. Fan Q and Combo can expire between applications.
-Both new presets attach a Move to 9m at Spring Away's start and attach the
-return to 1m immediately before Peak's main hit (action 1, at 0.557581475s).
-The earlier small hit at 0.35s remains at 9m and misses. Pursuit preserves the
-resulting distance; Peak casts that already begin at 1m retain their small hit.
-These are the user's instantaneous repositioning assumptions,
-not inferred travel speeds. Projectile contact retains the export's nominal delay.
+Flying starts at 7 m and approaches to 3 m during Flute. Fan Q misses before
+combat and retreats to 7.20 m. A 0.72s walk returns to 3.8 m for Umbrella Q.
+The first 10s Spring Away starts at 2.80 m. UF leaves 1.20 m for Peak.
+The next two channels start at 1 m. Each channel ends with 100 Blossoms.
+The second Flute approaches for Fan Q so all in-combat Fan Qs connect.
+Flying, Hybrid and Grounded land both Peak contacts at every use.
+Emerald Barrier and Moon Shatter Spring have no voluntary walk in the v4
+export. Both move the caster automatically. Projectile contact retains the
+export's nominal delay.
+
+Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
+Divinecraft and Wraithstrike Script. Use the default Jade build for the one-minute
+rotations and Fully Relayed Max BP for Three Rounds. Dust uses its default BT19
+build and snapshot selections. Timed Qi markers follow each crossing by 0.15 ms
+or 1 ms for the first crossing after recovery. These fixtures determine the
+fixed schedule without replacing the player's gear or consumables.
 
 The rotation editor displays Blossoms followed by Endurance for Jade. Cast and
 expanded-action cells read the corresponding worker resource states and ranges;
@@ -1384,8 +1667,8 @@ its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 With Automatic Qi damage off, Qi events control depletion. New and updated presets must record
 `0.9999`, `0.5999`, `0.3999`, `0.2999`, `0` in order. After recovery, repeat only the
 crossings reached before Battle End, including the first indirect Qi loss.
-Older partial schedules are listed in `legacyQiPresets` in `tests/rotation-qi-ramps.test.ts`.
-Remove the exemption when editing the preset and calibrate the full schedule.
+All shipped presets use complete first ramps. The replay and coverage checks
+are in `tests/default-rotation-moves.test.ts` and `tests/rotation-qi-ramps.test.ts`.
 The `0` event applies Exhausted, and its expiry is
 the only thing that refills the meter. The refill runs before damage triggered by
 other effects expiring at the same time. An indirect hit at that boundary depletes
@@ -1571,7 +1854,9 @@ The 2026-10-21 16:50 export supplies normal-route hit clocks for Fleeting Trace,
 All Under Justice, Wicked Defiance, and Storm Roar. Fleeting Trace retains its
 authored cast-end buffs and cast duration because its route has no interrupt
 clock. Wicked Defiance's Heaven's Will gain follows its second hit. Storm Roar's
-Drumbeat follows its hit. Floating Grace uses the cast-timeline healing request
+Drumbeat applies at the attack marker even if the target center is outside
+the 8 m area. Might starts at 10 m and approaches during Flute.
+Floating Grace uses the cast-timeline healing request
 at one second for both healing and its associated buff; its animation interrupt
 is the next-cast boundary. Thunder Shock imports its ordinary interrupt without
 inventing missing hit clocks or changing the one-hit cancel. Animation-relative
@@ -1660,6 +1945,40 @@ Cancel, Leaping Toad/Deflect, Bursting Nine, Soaring Spin, Smolder, and Drunken
 Poet. Yaksha Rush was also considered but was not selected. This is a constrained
 sequence search, not a claim of a global optimum.
 
+Jade uses the December 14 Global geometry archive (a88da978). Forward
+travel samples the female binding's root Z relative to clip entry at its
+playback rate, clipped to the selected interrupt. The 1 m stop for untracked
+approaches is a modeling assumption. The export does not establish the live
+minimum separation, blending or exact contact with the dummy.
+
+| Action           | Clip and timing                                            | Unobstructed travel                                                                                        |
+| ---------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Emerald Barrier  | 17361 then 17364 at 1.2×, second section starts at 0.8333s | Retreat 0.11 m at Jadebreak cancel or 4.20 m by Windrider                                                  |
+| Spring Sorrow    | 18093 at 1.2× or 18104 at 1.56× with Barrage               | Approach 1.59 m by impact, recover at 1.00 m net                                                           |
+| Vernal Heavy     | 95628 at 1.25×                                             | Approach 1.29 m                                                                                            |
+| Colorful Phoenix | 45323 from normalized time 0.086481                        | Approach 1.81, 3.20, 3.65 or 4.06 m at the one-hit, two-hit, 35-Blossom or full boundary                   |
+| Unfading Flower  | 45406 at 1.3×                                              | Approach 1.60 m at mode cancel or 2.19 m on full release. The resource wait and projectiles add no travel. |
+
+Umbrella melee contact uses the female HP_slot_a_R finite cylinders
+projected along the attack axis with a 0.5 m dummy. The Heavy sweep ends
+at 0.2121s and reaches about 3.325 m including forward travel.
+Its five Blossoms follow the hit. UF's C1 socket swings forward. Its
+sampled dummy reach grows from 3.02 m at activation to about 3.159 m by
+the 0.6s mode cancel. Contact is independent of mode activation. Phoenix
+samples the moving cylinders for its three damage markers. The four-Blossom grants on contact share these gates.
+Graph 12's seven independent area checks use a 3 m radius centered 0.5 m
+forward and test the target center. These estimates omit vertical separation,
+exact end-cap behavior and motion blending.
+
+Pursuit uses the target-relative controller in action 20302105. Graphs 5
+and 10 select a 1.5 m offset below 15 m. Model the approach over the
+0.097s ordinary or 0.088s Windrider startup. Graphs 8 and 12 reissue
+that offset for a selected target without the startup range branch.
+For longer approaches the model interpolates to it by first impact.
+These are controller destinations and estimated interpolation times.
+Lingering Bone or Airborne enables the editor choice. As with other
+combo warnings, existing invalid casts still simulate for inspection.
+
 Moon Shatter Spring uses the October 30 13:05 event-clock-migration export's
 current action 20302105, including its recovered startup and landing phases.
 The ordinary three-hit route reaches its interruption boundary at 1.557s;
@@ -1677,33 +1996,20 @@ export's distinct second-hit timing against Airborne targets.
 The route is selected once: Windrider expiring during an enhanced cast must not
 append the ordinary route. Internal dispatch and attack components ignore
 additional ping; the ordered pursuit pays input latency once. The current
-Grounded preset uses six pursuits: one ordinary and five Windrider routes. Three
-Peak cancels supply additional Windrider windows, replacing Fan charged-light
-fillers. Every Flower activation retains its immediate Deflect, including the
-sixth activation before pursuit. Seven Flower activations remain: five full and
-two partial at roughly 60 Blossoms. The final enhanced pursuit lands all five
-contacts before Battle End; its recovery is clipped at 60 seconds. The earlier
-second Soaring Spin and charged-light tail are displaced by this ending.
-The fourth Flower still anchors the Qi break at 29.131806391s. Fixed estimated
-Qi thresholds follow that depletion duration: 11.652722557 / 17.479083835 /
-20.392264474s before the break and 54.784528948s after recovery/protection. The
-next 40% threshold falls beyond Battle End. Retiming these estimates does not
-change DPS for any supported Grounded build at breakthroughs 18/19.
+Grounded preset uses seven five-hit Windrider pursuits. Each Flower
+activation retains its immediate Deflect. Flowers two and three use single-Q refills. The other five start full.
+The last enhanced Pursuit lands all five hits before Battle End.
+Both Toad impacts during the fourth Flower land during exhaustion.
+A second Toad follows the sixth Pursuit.
 
-Hybrid lands five five-hit Pursuits and one ordinary Pursuit while keeping its
-two Spring Away holds and six Flower activations. Charged Fan light applies
-Lingering Bone at 9m before the first Peak cancel. The first and fourth Flower
-windows use Peak to return to melee and immediately start a five-hit Pursuit.
-The third Flower window uses the shorter three-hit Pursuit before the refill.
-The fourth Flower breaks Qi at 35.984s. After the first Pursuit during
-exhaustion, one-hit Dragon's Breath / Deflect and five-hit Poet lead into a full
-Fan Q and another five-hit Pursuit. The final Peak starts in melee and lands
-its preliminary hit. All six Flowers start with Jadebreak and cancel into
-Deflect. The last Fan Q's Jadebreak expires during the final Pursuit.
-
-At 40ms ping, all nine Hybrid builds at breakthroughs 18/19 fit these casts in
-60 seconds with no cooldown waits. The simulator retains its requirement waits
-for Flower mode.
+Hybrid lands five enhanced Pursuits and one ordinary Pursuit while keeping
+both Spring Away holds. A full Colorful Phoenix sets up Flower three at
+23.272 s. Its release breaks Qi at 23.869 s, before the first projectile.
+All three hits of the ordinary Pursuit land during this break. Dragon's
+Breath, Deflect and Forsaken Fame fill the extended Flower window before
+Flute and Fan Q. Both Leaping Toad impacts land after Pursuit four.
+Fan Q after Flower five covers the last Pursuit. All six Flowers start with
+Jadebreak and cancel into Deflect.
 
 Peak's Springless Silence uses the October 30 13:23 export's resolved action 20302101. The full variant uses its 1.1133333333333333s interruption boundary;
 Cancel ends at the 0.557581475s main contact/Windrider application and must be
@@ -1713,8 +2019,8 @@ damage only when distance is strictly below 2.5m and the target lacks Airborne.
 The main hit contributes the other 99.5%. Existing LB or Airborne enables the
 three-second Windrider grant; an unmarked target receives LB but no guaranteed
 Windrider from that same contact. The contact also refreshes SR through its
-shared grant cooldown. These are nominal immediate-contact timings; travel,
-whiffs, and hit-reaction motion are not simulated. Thunder Enlightenment - Jade
+shared grant cooldown. Travel and range affect contact. Hit reactions,
+Thunder Enlightenment - Jade
 and Gourd Toss variants are outside this implementation.
 
 Refreshing an existing Lingering Bone with an Unfading Flower projectile also
@@ -1816,8 +2122,7 @@ Umbrella Q / Umbrella Heavy + Light VC until 100 Blossoms / Unfading Flower /
 Fan charged light. Subsequent rounds begin Umbrella Q, refill to 100 with Q or
 Heavy + Light VC, then activate Unfading Flower. Fillers are Fan charged light,
 Fan Special + five-hit pursuit, or Mystics. Umbrella attacks must not be cast
-during Unfading Flower. Maintain Jadebreak, Combo, and Lingering Bone; author
-the one-minute Grounded target break at the fourth round's Unfading Flower.
+during Unfading Flower. Maintain Jadebreak, Combo and Lingering Bone. Use the BT19 Qi calibration below.
 
 Confirmed resource data is in `blossoms` on the October 28 01:03 skill export,
 with supporting analysis in `where-datas-mine-internal/reports/jade-blossoms.md`.
@@ -1858,10 +2163,11 @@ The retired 25 ms selection maps to this preset. Select Swallow’s Agility,
 Simmering Fish Slices, Fire-Poison Divinecraft and Voidrot Script to match the
 DPS fixtures. The preset does not replace the player's saved setup.
 
-Stay 12 m from the Sword Trial dummy. Cast Qiankun's Lock before combat,
-wait 2.15 seconds, cancel Flute of the Tides with Deflect and wait 0.15 seconds.
-The first Vagrant Sword hit starts the 60-second clock. Flute buffs the third
-wave of the opener. Count the 28 tier-2 Vagrant Sword casts from the opener.
+Start 12 m from the Sword Trial dummy. Qiankun's Lock closes to 10.64 m
+before combat. Wait 2.15 seconds, retreat to 12 m during Flute of the Tides,
+cancel with Deflect and walk back for 0.74 seconds to 15.5 m.
+The first Vagrant Sword hit starts the 60-second clock. Fourteen waves
+land from at least 9 m with Flute active. Count the 28 tier-2 Vagrant Sword casts from the opener.
 
 - Cancel wave three of casts 1, 7, 13, 19 and 24 into Daunting Strike.
   At its projectile request, go directly into the instant Vagrant Sword
@@ -1870,22 +2176,19 @@ wave of the opener. Count the 28 tier-2 Vagrant Sword casts from the opener.
 - After cast 6, cancel wave three into Ghostly Step.
 - After casts 4, 10, 16 and 27, use Spear Q and immediately Deflect.
   After cast 21, cancel wave three into Flute, Deflect, then use full
-  Spear Q. At 12 m Spear Q restores Endurance but misses. Sword Q hits.
+  Spear Q. Both Flutes aim for 12 m. Repeated Vagrant Sword releases
+  bring the player to 1 m before the second Flute, so 0.8 seconds of
+  movement at 5 m/s only gets back to 5 m. Full Spear Q closes to 3.64 m,
+  hits with its forearm cylinder and restores Endurance. Sword Q hits.
 - Cancel wave three of cast 28 into Shadow Step. The simulator credits
-  its projectile at 59.900s. Contact at 12 m
-  before the cutoff remains unverified in game.
+  its projectile at 59.838s. Contact before the cutoff remains unverified in game.
 
 The preset uses fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two
 cycles, then 99.99% again after the second recovery. The schedule comes
 from the BT19 Fully Relayed automatic Qi run with the setup above.
-Events occur 1 ms after each crossing because fixed events at the same
-timestamp precede damage. This keeps the breaking hit and simultaneous
-follow-ups outside Exhausted. Tidesurge and Divinecraft Fire deal periodic
-Qi damage during recovery immunity, which blocks direct hits.
-
-| Ping  | First break | Second break | Last wave |
-| ----- | ----------: | -----------: | --------: |
-| 40 ms |     14.688s |      48.492s |   59.573s |
+The first 39.99% marker at 8.832 s and first break at 14.625 s attach
+directly after wave three so the simultaneous Moon Burst sees the updated Qi.
+The second break occurs at 48.595 s and the last wave hits at 59.511 s.
 
 Both Ghostly Step variants' 30-second Mystery buffs reduce all Endurance costs
 by 10%. This combines additively with Endless Gale's general 20% reduction:
@@ -1915,6 +2218,16 @@ cancel share `QiankunsLock` readiness; Sword Q has its own cooldown. Early
 rotation casts wait automatically without storing explicit Delay steps.
 
 ### Vagrant Sword charge tiers
+
+Forward travel belongs to the release. Pre-charge and hold add no travel.
+The exported `AL.skill.jian` animation paths for `skill_20201102_4`
+(single wave) and `skill_20201102_5` (three waves) include the playback
+rate, clip offset and forward scale in the release-relative samples.
+The single wave advances 0.534 m by the projectile request and 1.405 m
+on a full release. Three waves advance 1.325 m by the third request and
+1.382 m on a full release. Energy Surge uses the same three-wave release.
+Interrupts truncate the path. The 1 m stop is a calculator assumption
+because the animation export does not establish minimum separation.
 
 Vagrant Sword (both release variants) and Shadow Step carry `SwordEnergy`. Each
 damage hit applies Sword Slash Damage Boost (劍氣增傷) after that hit: one stack,
@@ -2126,6 +2439,9 @@ it must be active when FA5 starts, and may expire before the final hit. Rampage,
 Echoes T6, and distance requirements still resolve when the final hit triggers.
 FA5 Rodent retains only its single immediate Rodent.
 
+Enhanced Rodent Rampage checks `battleStarted` on each automatic launch.
+Precombat ticks cannot launch an attack that lands after combat begins.
+
 FA1 remains 0.357s and full FA5 remains 1.401s. The preset uses FA5 Cancel's
 1.023s last-hit boundary followed by World to Sword on the first cycle and
 Addled Mind on subsequent cycles while Flamelash remains active. The FA5 that
@@ -2139,8 +2455,9 @@ including otherwise reachable partial hits. FA5 reserves enough time for the fol
 Addled Mind to finish before the dodge as well. FA3 now has that same existing
 Rodent-only mechanism. Ordinary attacks restart at A1 after Flamelash expires.
 Every Bladebound Thread Cancel is immediately followed by Deflect, including
-the opening cast and the later Rodent Rampage refresh sequences. Hit 1 retains
-the 0.385s opening. Full cast uses the nominal boss-fly continuation with hits
+the opening cast and the later Rodent Rampage refresh sequences. Hit 1 uses the sampled 1 m contact at 0.4003s. The sphere
+opens at 0.385s and the broader cylinder at 0.419s. The first overlap moves the
+cancel and its grants together. A full cast after a hit on the dummy uses the nominal boss-fly continuation with hits
 at 0.493333333s and 0.697253668s and ordinary recovery at 1.144444444s. The
 continuation markers are source timings, and actual contact can vary. The ordinary
 light-attack sequence after the first in-combat Rampage refresh starts only
@@ -2149,11 +2466,13 @@ from LA2/LA3.
 
 The manually authored second window restarts at FA1 after its first dodge.
 Perfect Dodge itself preserves the combo; this restart is retained by user request.
-A 0.066s Delay before the late second-window FA4 lets it start with Flamelash
-active and continue after Hellfire depletion. Its remaining hits regenerate
-Hellfire, followed by the normal LA1–LA4, Flute Cancel / Deflect, and LA1 refill
-sequence. The next Flamelash starts at 80 Hellfire without changing the drain
-cadence or forcing a resource value.
+A 0.25s Delay before the late second-window FA4 keeps the cast start
+inside Flamelash and lets later contacts regenerate Hellfire after depletion.
+Continue with normal LA1–LA4, cancel LA4 into Flute after both hits,
+Deflect, then use LA1 Cancel. The third Flamelash starts at 36.995s with
+80 Hellfire. The fourth attack in the next enhanced chain can still cancel
+into the 41.4s dodge. All six Perfect Dodges remain in their windows.
+BT19 Fully Relayed Min breaks Qi at 22.749s and 59.773s.
 
 Hellfire remains governed by its accelerating 0.132s drain and Echoes'
 Samsara hit recovery; no duration override or resource refill is authored.
@@ -2173,41 +2492,35 @@ dodge resets.
 
 ### Bamboocut Dust definitions
 
-#### Cyclone Waltz and Dummy 1 Min (20 November 2026)
+#### Cyclone Waltz and Dummy 1 Min
 
-`dust-dummy-1-min` retains its opener and three fourteen-throw Scarlet Spin
-batches. After the first batch it channels Cyclone Waltz to converted-charge
-depletion, returns, casts two Bubbles and Burn and Bury. The required opening
-0.5-second movement delay remains. The second batch breaks
-Qi immediately after its first forward hit, then channels Cyclone for 3.11 seconds
-to land its terminal hit before Return,
-Burn and Bury, Flute Cancel and Deflect. The third batch leads into a 2.816-second
-Cyclone, Deflect and Burn and Bury, with Battle End fixed at 60 seconds. The
-final Cyclone spends all five converted Chime charges; its ninth ordinary hit
-at 3.1 seconds is intentionally omitted. Burn and Bury lands at
-59.98463170163172 seconds. The 100% PC preset is unchanged.
+Both presets land all 84 Scarlet Spin hits and their 81 Martial Art Resonances
+at 8 m or farther. This maximizes the distance portion of Starweave. Its
+first hit of Scarlet Spin has four stacks on the calibration build.
+The remaining 164 eligible hits have five stacks. Bubbles Resonance uses the Heavy
+and Charged tags instead. Both presets retain the four-hit melee Piercing
+Dart opener and land all four Burn and Bury hits at range during Soulbreak.
 
-Scarlet Spin has a 20-second cooldown from cast start, exported on its opening
-skill `20603202` (normal layer 0); continuation stages have no cooldown. The
-parent skill declares this cooldown so the shared scheduler inserts a wait
-before an early batch. At 30 ms ping, Dummy 1 Min starts its batches at 1.976,
-22.26031585081586 and 42.26031585081586 seconds. The second starts 0.28431585081586
-seconds after readiness; the third starts exactly on cooldown. All fourteen
-throws in each batch still land before Battle End.
+Regular Dust uses one Bubbles and two backward Dodges after the first
+Waltz Return. The second Return leaves the caster at 9.42 m. Flute moves
+back to 10.86 m. Burn and Bury now lands at 57.133 s before the last
+2.516-second Waltz, which retains four Chime bonuses. The three Scarlet
+Spin batches start at 2.440, 22.554 and 42.554 s at 30 ms ping. The
+20-second cooldown belongs to the opening skill `20603202`.
 
-The user-confirmed second Qi break attaches after the last landed ordinary
-Cyclone hit, at 59.114631701631716 seconds. The ordinary hit depletes Qi; its
-subsequently resolved same-contact Phantom Chime bonus observes Exhausted,
-following the existing after-hit attachment ordering. The first break stays on the second Scarlet
-Spin's first forward hit, at 22.706641446882482 seconds.
-Both ramps use estimated linear depletion between these observed break anchors:
-the opening 60%/40% crossings are 9.08265657875299/13.623984868129485 seconds.
-After ten seconds of Exhausted and four seconds of Qi immunity, the second
-ramp starts at 36.70664144688248 seconds and crosses 60%/40% at
-45.66983754878217/50.15143559973202 seconds. The stored crossing ratios are
-0.5999/0.3999 to satisfy strict low-Qi predicates. These are authored encounter
-markers, not simulated per-hit Qi damage. This sequence supersedes the older
-regular-preset Qi anchors described below.
+At 40 ms, 100% PC follows each of the first two Soaring Spins with two
+Bubbles. A backward Dodge and 0.5 s of walking reach 8.305 m for the second
+Scarlet Spin. Two backward Dodges set up the third Burn and Bury, then
+Flute moves to 9.2 m before Deflect. This keeps the last two-hit Soaring
+Spin within tracking range after Burn and Bury hits at 57.826 s.
+Its last hit lands at 59.971 s.
+
+The two Dust presets use fixed Qi events from the default BT19 build.
+Dummy 1 Min breaks at 25.135 s and 100% PC at 26.757 s. Both cross
+99.99%, 59.99%, 39.99% and 29.99% again after recovery. Neither reaches a
+second break in 60 seconds. The authored times follow the simulated hits by
+0.15 ms, or 1 ms for the first DOT after recovery. This supersedes the earlier
+proportional ramps in the historical timing notes below.
 
 The 17 November export's `20603102.timings.phantomChime` resolves the
 single-target nominal sequence. Ordinary hits occur at `0.706 + 0.3n`, `n=0..7`.
@@ -2224,17 +2537,50 @@ Five newly converted target charges produce bonus hits at 1.006, 1.306, 1.906,
 2.506 and 2.806 seconds, then depletion at 2.816 seconds. The first preset channel stops at depletion, canceling the
 3.1-second terminal hit. The second holds for 3.11 seconds to land that hit
 before Return, using part of the third Scarlet Spin's cooldown wait without
-delaying it. The final channel continues until Battle End, which
-clips its terminal hit after the third Scarlet Spin's cooldown wait. Return is a separate skill with a
+delaying it. The final channel stops after the 2.506 s hit. Return is a separate skill with a
 0.24-second hit and 0.65-second recovery; it cannot spend converted charges.
 `CycloneWaltzReturnNoHit` retains the same recovery and removes Phantom Umbrella
 at 0.2 seconds, but has no damage contact. The regular Dummy 1 Min preset uses
-this variant for both returns at 9m. Ordinary Waltz and hitting Return damage
+ordinary Return. Both Returns connect at the saved pre-teleport position. Ordinary Waltz and hitting Return damage
 share the Cyclone Waltz breakdown category; converted-charge damage has its own
 Cyclone Waltz - Phantom Chime category.
 Ordinary full-channel recovery is 3.95 seconds. Rotation ping is paid between
-ordered casts, in addition to these nominal clocks. The preset places the
-character near the target for Cyclone and back at nine metres after Return.
+ordered casts, in addition to these nominal clocks. Both Dust presets
+start at 2 m. Charge and Flute stay in melee. The release uses the Global
+20702104 character track (clip 100418 at 1.35×) on the existing hit clock.
+The four-hit cancel waits until 0.9 s. In melee, C4 first overlaps at
+0.879–0.885 s. The full release runs to 1.9 s so C7 can connect after
+its nominal 1.841 s opening. The calculator assumes a 1 m collision stop.
+The C1–C7 bounds sample the outer reach of the four animated chain cylinders
+on `Bone_Chain_up_5/9/13/17` in the shengbiao weapon graph (clip 2962,
+`skill_xlj_03`). Each trigger and its Soul Loss grants share one contact.
+The projected reach assumes a continuous interval back to the caster.
+
+Backward Dodge uses the grounded Rope Dart 20700201 locked backward branch
+(clip 450474, female binding, 0.9 forward-axis scale). It spends 15 Endurance
+and retreats 4.93 m over the 0.4 s recovery. The male binding estimates
+5.11 m. Blending and live collision can change these estimates. Two backward
+Dodges take both presets from 1 m to 10.86 m for Burn and Bury and Scarlet Spin.
+Ordinary Dodge retains its existing direction semantics.
+
+Burn and Bury checks strictly inside 16.5 m at 0 and 0.5 s. Keep the
+Soul Loss and Soulbreak groups separately and settle at 0.53 s. As a separate check on the preset,
+sample the C1 and C2 spheres on `HP_slot_a_R` over each active window of
+Scarlet Spin clips 304193, 304243, 304218 and 304268. Subtract the character
+root because the throws have zero movement scale. With the dummy's 0.5 m
+radius the shortest estimated centerline reach is 12.58 m across the two
+bindings. Waltz checks the owned phantom at 0.25 s and swaps positions
+at 0.45 s if present. The locked summon is approximated at the dummy
+center because the live raycast endpoint is unavailable. Return teleports
+to the remaining phantom at 0.2 s and consumes it. Return queries strictly inside 5 m of the saved position at 0.24 s, using the
+target center. The ordinary channel retains its padded 5 m check. Without a phantom the animation still plays.
+
+In 100% PC, walk toward 9 m for 0.327 s after the first Scarlet Spin.
+Both animation tracks miss at 10.86 m. The walk reaches 9.307 m and
+preserves tracking and both hits with either rig.
+
+In regular Dust the first two Waltz channels
+stay at range for Return. The last one approaches during its active window.
 Return destroys the replacement phantom; subsequent Bubbles/Spin can summon anew.
 
 Ordinary and return hits use the exported normal level-100 coefficients
@@ -2277,19 +2623,9 @@ does not itself start the next throw: the continuation starts at the exported
 gate and is admitted only while the owning Flower Burial application is active.
 The queued final throw lands after Flower Burial expires, without a Perfect
 Catch or its Resonance. This retains fourteen throws and 84 direct hits across
-the three batches. The 100% PC preset resolves 84 Resonances, including three
-from Bubbles; the regular preset resolves 86, including five from Bubbles.
-The Global 2.4 filler review adds one Delicate Bubbles immediately before full
-Flute in the 100% PC preset, raising its Resonance count to 85. This trades the
-closing Soaring Spin's single landed hit for two Bubbles hits and one Resonance.
-At 40ms ping, the third Scarlet Spin starts at 45.103490s instead of 44.063490s;
-all 84 direct Spin hits, post-opening Phantom Chime coverage and four Soulbreak
-connections remain intact. The final Burn and Bury hits at 59.691806s. Adding
-another Bubbles loses the closing Burn and Bury and reduces DPS. The regular
-preset retains its existing filler counts.
-
-These counts arise from events, not a hit-count override. Battle End still
-filters damage at 60 seconds.
+the three batches. The 100% PC preset resolves 85 Resonances, including four
+from Bubbles. Regular Dust resolves 82, including one from Bubbles.
+Battle End filters damage at 60 seconds.
 
 Normal stage clocks from `20603202`–`20603205` in the October 23 export are:
 
@@ -2326,36 +2662,10 @@ remain outside this scheduled-recovery cleanup. Direct-hit and
 next-throw timestamps are unchanged, so the existing authored Qi anchors are
 retained rather than recalibrated solely for the shifted supporting events.
 
-Qi is authored as absolute-time `Qi` steps on the rotation. A rotation cannot
-attach one beyond a Scarlet Spin throw's first, because an attachment's `trigger`
-ordinal indexes the anchoring step's own trigger actions and later throws are
-raised by the stage rows. The exhaust therefore sits on the sixth throw's
-forward hit of the second Scarlet Spin, and a second proportional ramp follows
-the first Exhausted window without reaching a second exhaust.
-
-The second ramp's spacing is measured from the end of the four-second Qi
-damage immunity after the exhaust's expiry, so re-authoring
-the exhaust moves its steps twice: once by the exhaust's own shift and once by
-whatever change the first ramp's shape took. Shortening the four-hit release
-moved the whole downstream timeline 0.2209835277 s earlier, so the first ramp
-shifted by that much and the second by twice it. The 100% Phantom Chime variant
-places its own exhaust on the fifth forward hit of its second Scarlet Spin and
-stops there; it keeps the same two ramp gaps so the exhaust lands on that hit.
-The regular variant crosses 60% Qi at 51.44970650513562s after recovery immunity;
-its shifted 40% threshold falls after Battle End and is omitted.
-
-The regular preset keeps all three Scarlet Spin windows at 12s, producing
-14 throws per cast at rank 13. After the second Scarlet Spin, it uses two
-Dreamwrought Bubbles casts followed by full Flute of the Tides, replacing
-the former Bubbles / two-hit Soaring Spin / Flute sequence. The additional
-Bubbles stays at 9m; the obsolete movement to 1m is removed. This saves
-0.78992899s and preserves Soulbreak for the third Burn and Bury.
-At 35ms ping, that Burn and Bury starts at battle time 42.7375606916s,
-with its hit at 43.2675606916s before Soulbreak expires at 43.2942448408s.
-The fourth Burn and Bury hit lands at 59.9958055324s, leaving only about
-4ms before Battle End; this tight timing was explicitly accepted by the user.
-The first cast and the sixth throw of the second cast retain their timing,
-so the authored Qi ramp and Exhausted anchor remain unchanged.
+Dust uses timed Qi steps because later throws are raised by stage
+rows. An attachment's trigger ordinal only indexes the anchoring step's
+own trigger actions. Recalculate every threshold from the automatic run
+when changing the order or timing of the casts.
 
 Out of scope by user instruction: Fading Crimson, Tokens of Gratitude, Song of
 Tang HP drain, and Tenacity damage. These are exclusions rather than gaps, so
@@ -2501,24 +2811,41 @@ cooldown boundary and the rotation's 38 total Blood Bursts.
 
 ### Umbra Sword Trial dummy presets
 
-Both one-minute Infinite Vitality presets start battle on the first charged
-sword hit. The 41 BB preset remains the default. Both use Sober Sorrow
+Sword Special (Inner Balance Strike III, 20202109) selects four forward
+rectangles at 0.480, 0.586, 0.724 and 1.266 seconds. Global Lite calcpoints
+2020210901–04 extend 4.5, 5.5, 6.5 and 10 m forward and 2.5 m to either side.
+The straight-line model samples each reach during the retreat. Damage, Bleed
+and the burst check share the same bounds. The initial cost remains on a miss.
+The native rectangle filter's treatment of target radius is unknown. Use
+the center because a second consecutive Special from 4.763 m missed before
+Crisscross in play. At 6.769 m the third hit would otherwise clip the dummy.
+Crisscross uses cylinder contact and still lands at 1.3 m.
+
+Both one-minute Infinite Vitality presets retreat to 4.8 m during the
+opening Flute. This preserves the first charged sword contact and its
+battle-start anchor at the action-specific speed. The 41 BB preset remains
+the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
-The 39 BB DH route uses Ghostly Step immediately after the first full Inner
-Track Slash, then waits 30 ms. The second Flute covers Dragon Head – Tide
-during Exhausted. Take two hits on the fifth Sweep All. The final Crisscross
-lands burst 39 at 59.978s.
+The 39 BB DH route retreats for 0.55 seconds before the second Sword Charged.
+After the first full Inner Track Slash, use two Special → Crisscross → Deflect
+sequences. Use Ghostly Step after the second Flute and its Deflect so its
+Endurance discount covers the late casts. Dragon Head – Tide completes its
+full cast and hits during Flute and Exhausted. After the last Inner Track
+Slash, use Special → Crisscross → Deflect, wait 0.15 seconds for Endurance,
+then use a full Special to set up the last Sword Charged without a separate
+retreat. The final Crisscross lands burst 39 at 59.829 seconds.
 
 The default 41 BB route replaces the separate 20 ms variant. At 40 ms, move
 back during the opening Flute. Sword Special followed by Crisscross ends
-too close for Sword Charged, even after Deflect. Retreat for 0.5 seconds
-before the second and third charges. The remaining three charges follow
+too close for Sword Charged, even after Deflect. Retreat for 0.55 seconds
+before the second charge so the following Special lands its first hit.
+Retreat for 0.5 seconds before the third charge. The remaining three charges follow
 full Sword Specials. Use Ghostly Step after the second full Inner Track Slash
 and wait 150 ms before each of the last two Inner Track Slashes. Cancel
-subsequent Sober Sorrow casts after five hits with Deflect. Burst 41 lands
-at 59.607s.
+subsequent Sober Sorrow casts after five hits with Deflect. The final
+Sword Special now fits all four hits before Battle End.
 
 | Preset ID              | Blood Bursts |  Ping | Dragon Head |
 | ---------------------- | -----------: | ----: | ----------- |
@@ -2567,7 +2894,10 @@ Inner Track Slash uses three separate animation clocks: stage one advances at
 the 0.3s combo boundary, stage two at the 1.0224s perfect-input boundary, and
 stage three finishes at its 1.426s interrupt boundary. All seven damage hits
 (one, four, then two) are imported, including both Horizon follow-up coefficients.
-Second Track Slash adds 0.2s of pre-charge and a minimum 0.3s charge before the
+Second Track Slash (20202006) rejects standard walking throughout pre-charge
+and hold. In `wwm-skill-charge-walking-v1.json` the only direction setter
+belongs to the unlocked ordinary heavy branch. The charged lunge follows its
+own animation path. Second Track Slash adds 0.2s of pre-charge and a minimum 0.3s charge before the
 release. On a successful Sword Horizon perfect input, Crisscross starts at the
 0.947s release transition, after four hits. The normal release instead reaches a
 fifth hit at 1.801788396s and ends at the 2.013s Normal interrupt boundary. The
@@ -2588,10 +2918,12 @@ coefficients for the active stance.
 
 Inner Balance Strike III's full cast keeps all four hits and ends at 1.4s.
 The Sword Horizon perfect input switches to Crisscross at 1.063s, after the
-first three hits. Crisscross hits at 0.224s using the user-confirmed timing
-at 5m, and its full cast ends at the 0.946s recovery boundary. The Umbra
-presets cancel Crisscross on its hit with Deflect. That pair of casts takes
-1.287s before input latency or timing modifiers. Bleed and the Blood Burst
+first three hits. Crisscross's 0.224s marker represents the confirmed 5m
+timing. Its actual contact follows the shared charged sword track and its
+full cast ends at the 0.946s recovery boundary. The Umbra presets cancel
+Crisscross on contact with Deflect. The direct and controlled clips use
+different active windows, and the 6–9m band scales travel to 11m.
+Bleed and the Blood Burst
 check occur on the hit. Inner Track
 Slash's first two stages use the source one-plus-four hit series; the third
 stage is the two-hit Horizon follow-up. Second Track Slash is the charged route;
@@ -2630,7 +2962,9 @@ Damage coverage and remaining omissions:
 - Horizon's description scopes its five-stack Blood Burst to follow-up attacks.
   This does not add a global threshold trigger to ordinary Q or charge hits.
 
-Sword Blood Burst clears all Bleed stacks, then T6 reapplies two while Zenith
+Standard Sword Blood Burst clears Bleed on application of 109620 and
+schedules 2038006 on that target 0.1 s later without another range test.
+T6 reapplies two at the delayed hit while Zenith
 exists after the burst's Spirit grant, including the first burst as observed
 in the user's confirmed special sequence. Raw Horizon passive `102154301` grants 20 Sword Spirit per burst,
 stored as 20 units of the Zenith resource. At 100 Spirit the next burst forces
@@ -2812,15 +3146,22 @@ increase feeds automatic Qi through the settled HP damage.
 
 Both one-minute Wings presets use fixed Qi events against the non-attacking
 Sword Trial dummy with infinite Vitality. The first arrow of Bursting Nine starts
-the clock. Both casts use two seven-hit volleys at 1m. The first Ripple starts
-at 6m and heavy 1–3 / VC combos return to 1m. Only hits before Battle End count.
+the clock. From 9 m Northwind Sweep advances to about 5.3 m. Its three
+checks use the position at 0.264 s and miss. Flute closes to 1.5 m
+before Bursting Nine retreats. Below 2.5 m Northwind uses the
+backward clip to reach 3 m. From 5 m it uses uncorrected forward travel.
+End of Gale approaches and then teleports 1.5 m behind its saved start
+at 0.7 s. The return marker faces the target. Ribbon Heavy advances,
+retreats and advances again under animation control. Dawnsun's later
+Flute closes to 1.5 m so both hits of Leaping Toad connect. Soaring Spin
+puts the last Dawnsun Ripple about 1.51 m from the dummy.
 
 With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
 Fire-Poison, each route casts Ripple four times at 100 Noble Will. Harmony Song
 T4 resets the cooldown and refills Noble Will when Crane's Cry hits during
 Exhausted. The fixed events reproduce the 40ms automatic Qi simulation for this setup.
 Jadebreaker breaks at 29.392s and crosses 60% again at 59.154s after recovery.
-Dawnsun breaks at 45.156s. Recalculate both schedules when changing the routes.
+Dawnsun breaks at 45.762s. Recalculate both schedules when changing the routes.
 
 - Jadebreaker waits 0.15s after the opening Flute cancel and Deflect, uses
   Serene Breeze after the first Ripple and casts Flute three times. The second
@@ -3214,6 +3555,12 @@ Snaring Lash and its Cancel variant share the `SnaringLash` cooldown group.
 Ordinary light/heavy attacks and Wicked Defiance have zero exported cooldown;
 Vile Condemned End retains its existing resettable 18-second effect marker.
 
+Calibrate all three Kite schedules on BT17 Fully Relayed Min BP with
+no food, script or Divinecraft to preserve the authored reset sequence.
+IV breaks at 46.745 s. BP and DH break immediately after the first Spin
+hit at 41.936 s. Retain the one-hit cancel on BP, where the following
+Leaping Toad misses its first hit from 2.686 m.
+
 The DH preset dodges the 41.5-second attack and uses Soaring Spin's first hit
 to trigger the authored Qi break, matching the BP preset. Dragon Head follows
 Soaring directly, then the third four-HW End. Both hit during Exhausted with
@@ -3282,11 +3629,8 @@ their existing Rodent variants. No FA5 Combo exists because FA5 ends the chain.
 The Wind preset uses 30ms ping. FA5 Rodent / Dodge / FA5 is not a valid
 continuation and its Rodent-only entry is removed. Only the last attack before dodge may use Combo; preceding attacks must complete.
 The late sequence removes the FA2 before Bladebound Thread Cancel and uses full
-FA1 / FA2 / FA3 / FA4 Combo after the Rampage refresh. The pre-Flamelash Cancel variants and 0.066s delay preserve the 80-Hellfire
-refill and the 41.475s dodge at 30ms ping. At millisecond precision, 0.065s
-refills only to 74.5. A 40ms trial could not satisfy both constraints: its
-minimum delay for 80 Hellfire was 0.132s, which ended FA4 Combo at 41.521333s
-and missed the incoming attack. The preset therefore retains 30ms.
+FA1 / FA2 / FA3 / FA4 Combo after the Rampage refresh. The second-window FA4 delay and LA4 cancel into Flute preserve all
+four full refills and the 41.5s Perfect Dodge at 30ms ping.
 
 Ordinary Infernal A1–A4 can cancel into Flamelash after their final hit. Their
 Cancel variants retain every hit, Hellfire gain, and combo-state action, with
@@ -3313,8 +3657,9 @@ launches its coordinated Rodent, and FA5 keeps its two final-hit Echoes Rodents.
 No dodge, Rodent-only light variant, or Combo shortcut is authored.
 Flute is used outside Flamelash. New Flamelash casts start at 80 Hellfire;
 a 0.021s wait after one A1 Cancel lets an already-launched Rodent complete
-that refill. The shared authored Qi markers are retained, with the break
-attached to the second Flamelash window’s first FA1.
+that refill. The second Flute follows the A4 cancel. A 0.3014s wait
+after Deflect keeps the third Rampage early enough to land the last periodic
+Rodent before the cutoff. BT19 Fully Relayed Min breaks Qi at 26.893s.
 
 Before the third Rampage activation, full FA3 follows FA2: its first hit launches
 the coordinated Rodent before the outgoing Rampage expires, while the rest of
@@ -3352,8 +3697,8 @@ Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
 39.99%, 29.99% and 0% in each cycle. Attach direct hits and the triggered
 Quake using `after`. Place periodic damage crossings 1 ms after the tick,
 including Combustion during recovery immunity. The first break must follow
-Quake at 20.659958s before the Cleave ends for Mountain Shaker to activate.
-The second follows Avalanche's second hit at 54.737917s.
+Quake at 20.665230s before the Cleave ends for Mountain Shaker to activate.
+The second follows Avalanche's second hit at 54.748460s.
 
 ### Golden Body precombat shield
 
@@ -3366,9 +3711,9 @@ through the existing timed-action mechanism. This entry models shield presence
 for Rain Whisper; shield absorption, defensive bonuses, healing on expiry, and
 Vitality cost are not modeled yet.
 
-Jade's 30-second IV preset uses Fan Q / Golden Body before the opening
-Umbrella Q. Its second UF cancels directly into Fan Q to retain Jadebreak. Battle start remains that Q's first damage action,
-so the extra precombat Deflect does not shift the in-combat dodge or Qi clocks.
+Jade's 30-second IV preset opens with Golden Body before Fan Q and walks
+to 3.75 m before the first Umbrella Q. The first Q damage anchors battle.
+The second UF cancels into Deflect before Fan Q refreshes Jadebreak.
 
 Overlapping defensive response windows award success only to the most recently
 started active response. One incoming attack cannot award both a canceled dodge
@@ -3409,9 +3754,22 @@ attack itself.
 
 ### Jade one-minute rotation continuity
 
-At 40ms ping, Grounded fits seven UF activations, Hybrid six and Flying
-three. Grounded uses two single-Q partial refills and Hybrid uses one.
-The Qi break lands on UF four for Grounded and Hybrid and UF two for Flying.
+Measure the following with BT19 Fire-Poison and Wraithstrike at 40 ms.
+The counts include projectiles that land while Exhausted is active.
+Grounded and Hybrid reach a second break just before Battle End.
+
+| Preset              | UF casts | Breaks (s)     | UF shots during exhaustion | Total UF shots |
+| ------------------- | -------: | -------------- | -------------------------: | -------------: |
+| Grounded            |        7 | 24.350, 59.438 |                         40 |            146 |
+| Hybrid              |        6 | 23.869, 58.923 |                         42 |            133 |
+| Flying              |        3 | 33.406         |                         40 |             69 |
+| Three Rounds (30 s) |        3 | 19.896         |                         34 |             75 |
+
+Flying holds Spring Away for 10, 7.25 and 10 seconds. This puts the second
+Flower before the break. Full Forsaken Fame restores 10 Endurance and gives
+Vitality time to reach 50 before the second Flute. All three Flowers open
+at 100 Blossoms. Grounded uses partial refills on UF two and three. Hybrid
+uses one on UF five.
 
 ### Jade source-review boundaries
 
@@ -3458,21 +3816,24 @@ external review.
 
 The Jade 30-second IV opener cancels Flute with Deflect before Ghostly Step;
 Ghostly Step is not a legal Flute cancel. Battle start remains the first Umbrella
-Q hit. The opening Fan Q precedes Golden Body. The second UF uses Deflect
-as its cancel follow-up, then Fan Q refreshes Jadebreak before expiry.
-A second Golden Body precedes the late Smolder, covering Smolder, the two-hit
-Poet chain, and Dragon Head's impact.
-Golden Body finishes at 0.65 seconds. After the second shield, the preset
-switches to Fan and uses Emerald Barrier to interrupt the preceding Poet on its
-0.4439s hit. This fits the shielded Dragon Head hit before 30 seconds while
-preserving the later two-hit Poet filler.
+Q hit. Golden Body precedes Flute. The opening Fan Q misses, then a 0.7 s
+approach restores the 3.75 m starting distance for Umbrella Q. The second
+UF cancels into Deflect. Jadebreak expires at 12.629 s and Fan Q refreshes
+it at 13.014 s. Only Smolder, Divinecraft Fire and the refresh cast itself
+hit in that interval. None benefits from Jadebreak. Extending Jadebreak
+through the gap leaves every damage result unchanged.
+The second Golden Body shields Smolder, the late Poet hits and Dragon Head.
+Golden Body finishes at 0.65 seconds. Switch to Fan and use Emerald Barrier
+to interrupt Poet on its 0.4439 s hit. Use one more Poet hit so Dragon Head
+connects at 29.557 s before exhaustion ends at 29.896 s.
+
 Shield survival against incoming damage remains a model assumption.
 
 After the middle five-hit Poet cancel and Deflect, a one-hit Poet fills the
 space before ordinary Dodge. At the preset's 40ms ping, Dodge begins around
 17.49s and still catches the 17.5s attack, granting Mystery DMG Boost for the
-following Umbrella Q. The extra hit preserves all four perfect dodges and the
-late Dragon Head impact before the 30-second cutoff.
+following Umbrella Q. A 0.025s approach after Dodge puts the third UF within its cancel
+window. At 40 ms ping all four perfect dodges land.
 
 The 30-second IV preset uses full Forsaken Fame followed by Soaring Spin,
 without Serene Breeze. Forsaken Fame's normal 0.44-second recovery replaces the
@@ -3496,25 +3857,24 @@ The name describes the refill requirement: the accepted four-Blossom pulses
 actually grant 36 before the cap. It omits the third hit and its resource grant
 at 0.7442s. The existing two-hit variant still ends at 0.53s and grants 32.
 
-Grounded opens with Fan Q [Miss] to grant Jadebreak and Windrider while its
-charge recovers. The first Umbrella Q hit starts the clock. The Q / Heavy /
+Grounded starts at 3 m so Fan Q misses naturally and grants Jadebreak
+and Windrider. The caster walks to 3.75 m for the opener. The later
+0.4 s approach after Fan Q reaches 3.805 m, close enough for Heavy. The first Umbrella Q hit starts the clock. The Q / Heavy /
 two-hit Colorful Phoenix / Q opener fills Blossoms to 100 and lets the second Q
 benefit from Mistwillow. Light VC grants 28 Blossoms by its second impact at
 0.4442s and 32 after the 0.53s pulse.
 
-The one-minute sequence lands seven five-hit Pursuits. Forsaken Fame marks the
-target for the first Peak cancel and Windrider Pursuit. Full Fan Q enables the
-second, fourth, and sixth Pursuits. Flute cancel follows the third Pursuit.
-The fourth UF breaks Qi at 29.455s. Its Fan Q leads directly into Pursuit during
-exhaustion. Leaping Toad cancels into Deflect on the lunge hit. The first
-charged Fan light cancels into Deflect and the second cancels into Peak, which
-enables another five-hit Pursuit before the fifth refill. The fifth UF window
-still funds two-hit Soaring Spin on a passive dummy.
+After the first and second Pursuits, a single Umbrella Q starts the next
+Flower with about 60 Blossoms. This leaves enough Qi for a full fourth
+Flower at 23.754 s. Its release hit breaks Qi at 24.350 s on the calibration
+build. Attach the first break to that hit. Fan Q and Flute retreat to 9 m
+before the fourth Pursuit closes the gap for Toad. The fourth Flower lands
+38 projectiles during exhaustion.
 
-Every UF cancel has an immediate Deflect. Single-Q refills start the fifth and
-seventh UFs at about 60 Blossoms. Two Forsaken Fame cancel / Deflect pairs
-maintain Lingering Bone through the sixth UF and the seventh refill. Peak
-cancel enables the final Pursuit, whose five hits land before the 60s cutoff.
+The remaining three Flowers start at 100 Blossoms. All seven Windrider
+Pursuits land five hits each. The seventh Flower breaks Qi at 59.438 s,
+then lands two more projectiles. Forsaken Fame hits at 59.988 s at 40 ms
+ping, leaving about 12 ms before Battle End.
 
 Forsaken Fame [Cancel] ends at its 1.19-second damage hit, retaining Lingering
 Bone and the 10-Endurance grant at that same timestamp. It saves 0.44 seconds
@@ -3523,34 +3883,7 @@ that is neither Forsaken Fame (including its cancel variant) nor an Umbrella
 skill. As with the other cancel variants, this is an authored-sequence contract
 checked for presets; the editor does not enforce follow-up selection.
 
-### Jade one-minute filler review (2026-11-05)
-
-On Fully Relayed Max BP at BT19, Hybrid's fourth UF breaks Qi at 39.09s.
-On Fully Relayed Max TB, Flying starts its channels at 0.38s, 23.61s and
-48.02s. All three complete the full hold. The second UF breaks Qi at 35.57s.
-
-### Jade low-Qi filler review (2026-11-06)
-
-Flying sets distance to 9m and switches to Inkwell Fan before the opening Flute.
-Emerald Barrier cancels Flute on the Fan before the first Umbrella Q.
-Both Peak casts cancel directly into three-hit pursuit. Removing Golden Body
-from the exhausted filler window advances the third full channel and UF.
-A short automatic wait for UF expiry remains before the third Umbrella Q.
-All three channels retain their full ten-second hold.
-
-Hybrid uses FF cancel / Deflect pairs during UF three, with its final FF
-refresh moved after Umbrella Q and before the second charged-light refill.
-This preserves Lingering Bone through the fourth UF. Removing Serene Breeze
-and shortening the full FF casts advances the fourth and subsequent UFs.
-Fan Q cancel leads directly into pursuit during exhaustion.
-A final FF cancel into Fan Q refreshes Jadebreak through the cutoff.
-Pursuit follows that Fan Q at 59.319s; its first two hits land within 60 seconds.
-
-Both presets retain their second/fourth UF exhaust triggers. The 60%, 40%
-and 30% Qi events use the existing linear decline convention with the new
-break timing. These sequences were selected by comparing legal filler and
-cancel variants with finite Vitality, full intended Blossom refills, and
-normal production damage calculations.
+See [Jade one-minute rotation continuity](#jade-one-minute-rotation-continuity) for calibration totals.
 
 ### Draught audit follow-up
 
@@ -3654,6 +3987,29 @@ on top. These are sheet values; combat-only Direct Affinity increases resolve pe
 ### Bolt combat implementation
 
 The 40 ms Sword Trial Dummy preset starts at the first 平風掃寶 hit and ends at 60 seconds.
+Start 10 m away. Dragonheart Rush (20205105) grants 王行 on cast and
+advances 6.226 m. All four hits miss. Windcalm Plunder begins at 3.774 m,
+lands both hits and supplies the first Qi marker. Rush checks its
+remaining travel scale at 0.4 / 1.4 seconds, with thresholds at 2 and 4 m.
+
+Movement uses the December 14 Global geometry archive and the local
+damage clocks below. Blue VC (20205201, normal and enhanced) approaches
+1.5 m in the locked 3 to under 6 m branch and stays in front. Enhanced
+blue rechecks at 0.85 s. Direct Onslaught (20204110) passes through by
+2.4 m below 4.5 m and aims for 1.5 m in front from 4.5 to under 8 m.
+Red VC (20204201) initially targets 2 m from 3 to under 4.5 m. Its
+finisher aims 3 m past a target within 8 m, or 4 m past one within 10 m
+when enhanced. Enhanced red faces the dummy again and starts a return
+dash with a 3 m far-side destination. The cast can end before it gets there.
+
+The red paths align the C4 and C5 clip markers to the calculator's
+respective contact clocks. The paths interpolate sampled root travel
+between controller decisions. The 1 m near-side stops, corrected distances,
+and finite-cylinder reach envelopes are estimates. The game export supplies
+branches, offsets and animation tracks, without native collision resolution.
+The dummy's radius is added once. Hit checks gate the corresponding 載戈
+and ordinary 槍勢 grants. The initial enhanced spend remains on a miss.
+
 Flute Cancel → Deflect starts at −2.736 and 23.886 seconds with 100 and 74 Vitality.
 Five ordinary Blue VCs use Deflect after their second contact. The four 鋒銳
 windows complete at 12.203, 30.946, 40.556 and 58.122 seconds. 王行 stays active.

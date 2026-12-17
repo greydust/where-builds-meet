@@ -39,8 +39,8 @@ function castWithFollowup(skill: string, intoxicated = false, interruptAt?: stri
 
 describe("Mystic cast timing with ping", () => {
   it.each([
-    { skill: "SoaringSpin1", duration: 1.1818181818181817, hits: [0.7946970054545454] },
-    { skill: "SoaringSpin2", duration: 2.02492899, hits: [0.7946970054545454, 2.02492899] },
+    { skill: "SoaringSpin1", duration: 1.1818181818181817, hits: [0.8363151561377549] },
+    { skill: "SoaringSpin2", duration: 2.02492899, hits: [0.8363151561377549, 2.02492899] },
     { skill: "DragonHeadTide", duration: 5.8, hits: [4.7375] },
     { skill: "BurstingNine", duration: 1.4, hits: Array(9).fill(1.1625) },
     { skill: "BurstingNine7Hits", duration: 1.4, hits: Array(7).fill(1.1625) },

@@ -27,7 +27,58 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Gauntlet", "HeavenwillGauntlets", "HeavenwillDeclared"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, 0.905181],
+        [0.1, 2.100701],
+        [0.15, 3.319486],
+        [0.2, 4.547298],
+        [0.25, 5.777635],
+        [0.3, 6.988386],
+        [0.35, 8.190799],
+        [0.4, 9.24052],
+        [0.45, 10.040636],
+        [0.5, 10.739536],
+        [0.55, 11.392334],
+        [0.6, 11.850752],
+        [0.625, 12.081039]
+      ],
+      "bands": [
+        {
+          "below": 1,
+          "to": 0,
+          "path": [
+            [0, 0.0],
+            [0.06, 0.333657],
+            [0.12, 0.996092],
+            [0.18, 1.567266],
+            [0.24, 2.024102],
+            [0.3, 2.291806],
+            [0.36, 2.705824],
+            [0.42, 2.83464],
+            [0.625, 2.83464]
+          ]
+        },
+        {
+          "below": 7.5,
+          "to": 1,
+          "path": [
+            [0, 0.0],
+            [0.06, 0.333657],
+            [0.12, 0.996092],
+            [0.18, 1.567266],
+            [0.24, 2.024102],
+            [0.3, 2.291806],
+            [0.36, 2.705824],
+            [0.42, 2.83464],
+            [0.625, 2.83464]
+          ]
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "CelestialMandate": {
     "interruptAtActionTimes": true,
@@ -128,7 +179,28 @@
       "CelestialMandate"
     ],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.08, -0.395275],
+        [0.16, -1.000293],
+        [0.24, -1.791949],
+        [0.32, -2.170619],
+        [0.4, -2.51106],
+        [0.48, -2.563855],
+        [0.56, -2.587562],
+        [0.64, -2.604382],
+        [0.72, -2.615148],
+        [0.8, -2.616025],
+        [0.88, -2.832228],
+        [0.96, -3.170652],
+        [1.04, -3.498823],
+        [1.12, -3.801027],
+        [1.2, -3.865136],
+        [1.4, -3.865136]
+      ]
+    }
   },
   "VirtuousEnthroned1stHit": {
     "interruptPriority": { "sourceSkillId": 20901006, "priority": 1 },
@@ -145,7 +217,24 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Gauntlet", "HeavenwillGauntlets", "VirtuousEnthroned"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.476556],
+        [0.12, 0.942915],
+        [0.18, 1.262631],
+        [0.24, 1.417601],
+        [0.3, 1.469411],
+        [0.36, 1.527269],
+        [0.4125, 1.55326]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0 },
+        { "below": 4.5, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "VirtuousEnthroned2ndHit": {
     "interruptPriority": { "sourceSkillId": 20901007, "priority": 1 },
@@ -162,7 +251,24 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Gauntlet", "HeavenwillGauntlets", "VirtuousEnthroned"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.076923077, 0.0],
+        [0.136923077, 0.301836],
+        [0.196923077, 0.954572],
+        [0.256923077, 1.138704],
+        [0.316923077, 1.21887],
+        [0.376923077, 1.223355],
+        [0.436923077, 1.22521],
+        [0.4375, 1.225196]
+      ],
+      "bands": [
+        { "below": 1.0, "travel": 0.0 },
+        { "below": 4.5, "to": 1.0 }
+      ],
+      "stopAt": 1
+    }
   },
   "VirtuousEnthroned3rdHit": {
     "interruptAtActionTimes": true,
@@ -189,7 +295,34 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Gauntlet", "HeavenwillGauntlets", "VirtuousEnthroned"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.06, 0.31687],
+        [0.12, 0.505172],
+        [0.18, 0.714515],
+        [0.24, 1.194558],
+        [0.3, 1.585554],
+        [0.36, 1.694056],
+        [0.42, 1.818997],
+        [0.48, 2.162273],
+        [0.54, 2.58469],
+        [0.6, 2.84815],
+        [0.66, 2.909811],
+        [0.72, 2.922518],
+        [0.78, 2.913555],
+        [0.84, 2.905604],
+        [0.9, 2.899678],
+        [0.96, 2.894517],
+        [0.9625, 2.894314]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.0 },
+        { "below": 3.0, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "WickedDefiance": {
     "interruptAtActionTimes": true,
@@ -204,7 +337,8 @@
         "phyBonus": 134,
         "attrCoef": 0.4836,
         "attrBonus": 73.2,
-        "time": 0.216078956
+        "time": 0.216078956,
+        "hitbox": [-1.1, 1.9]
       },
       {
         "type": "damage",
@@ -212,9 +346,17 @@
         "phyBonus": 201,
         "attrCoef": 0.7254,
         "attrBonus": 109.8,
-        "time": 0.6023075699130436
+        "time": 0.6023075699130436,
+        "hitbox": [-0.67051, 2.35495]
       },
-      { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.6023075699130436 },
+      {
+        "type": "addResource",
+        "value": "HeavensWill",
+        "amount": 0.1,
+        "time": 0.6023075699130436,
+        "hitbox": [-0.67051, 2.35495],
+        "requiresHit": true
+      },
       {
         "type": "consume",
         "target": "self",
@@ -235,7 +377,41 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "VariedCombo", "Gauntlet", "HeavenwillGauntlets", "WickedDefiance"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.03, 0.0],
+        [0.09, -0.009966],
+        [0.15, 0.681045],
+        [0.21, 1.516294],
+        [0.27, 1.799668],
+        [0.33, 1.794024],
+        [0.45, 1.794024],
+        [0.51, 1.80113],
+        [0.57, 1.849802],
+        [0.58, 1.869349]
+      ],
+      "bands": [
+        { "below": 2, "to": 0 },
+        { "below": 12, "to": 1.5 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.58, 0.0],
+            [0.64, 0.503773],
+            [0.7, 0.788675],
+            [0.9, 0.788675]
+          ],
+          "bands": [
+            { "below": 1.5, "to": 0 },
+            { "below": 4.5, "to": 1.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign1stHit": {
     "interruptAtActionTimes": true,
@@ -251,7 +427,25 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.189139],
+        [0.12, 0.359877],
+        [0.18, 0.499383],
+        [0.24, 0.995905],
+        [0.3, 1.414623],
+        [0.36, 1.62948],
+        [0.42, 1.65882],
+        [0.466, 1.671223]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0 },
+        { "below": 3, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign2ndHit": {
     "interruptAtActionTimes": true,
@@ -268,7 +462,25 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.06, 0.618732],
+        [0.12, 0.98493],
+        [0.18, 1.254605],
+        [0.24, 1.614129],
+        [0.3, 2.014003],
+        [0.36, 2.524398],
+        [0.42, 2.536132],
+        [0.462, 2.537017]
+      ],
+      "bands": [
+        { "below": 1.5, "to": -0.0 },
+        { "below": 3.5, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign3rdHit": {
     "interruptAtActionTimes": true,
@@ -284,7 +496,35 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.02, -0.006524],
+        [0.04, 0.001836],
+        [0.06, 0.038694],
+        [0.08, 0.119194],
+        [0.083333333, 0.13454]
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.083333333, 0],
+            [0.133266667, 0.365761],
+            [0.1832, 0.694755],
+            [0.233133333, 0.743473],
+            [0.283066667, 0.763414],
+            [0.333, 0.768825]
+          ],
+          "bands": [
+            { "below": 1.5, "to": 0 },
+            { "below": 3.5, "to": 1.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign4thHit": {
     "interruptAtActionTimes": true,
@@ -301,7 +541,36 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.02, 0.065573],
+        [0.04, 0.120059],
+        [0.06, 0.196974],
+        [0.08, 0.330018],
+        [0.0825, 0.34911]
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.0825, 0.0],
+            [0.1425, 0.990933],
+            [0.2025, 1.272778],
+            [0.2625, 1.584026],
+            [0.3225, 1.610734],
+            [0.3825, 1.614599],
+            [0.417, 1.617498]
+          ],
+          "bands": [
+            { "below": 1, "to": 0 },
+            { "below": 3.5, "to": 1 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign5thHit": {
     "interruptAtActionTimes": true,
@@ -331,7 +600,24 @@
     ],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.774255],
+        [0.12, 0.98044],
+        [0.18, 1.072902],
+        [0.24, 2.259998],
+        [0.3, 2.815774],
+        [0.36, 2.961975],
+        [0.512, 2.961975]
+      ],
+      "bands": [
+        { "below": 1, "to": 0 },
+        { "below": 6, "to": 1 }
+      ],
+      "stopAt": 1
+    }
   },
   "RighteousReign6thHit": {
     "interruptPriority": { "sourceSkillId": 20901001, "priority": 1 },
@@ -358,7 +644,42 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Light", "Gauntlet", "HeavenwillGauntlets", "RighteousReign"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.02, 0.113223],
+        [0.038461538, 0.222586]
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.038461538, 0.0],
+            [0.098461538, 0.437612],
+            [0.158461538, 0.863252],
+            [0.218461538, 1.070505],
+            [0.278461538, 1.480206],
+            [0.338461538, 1.504256],
+            [0.398461538, 1.504268],
+            [0.458461538, 1.504279],
+            [0.518461538, 1.504291],
+            [0.578461538, 1.504302],
+            [0.638461538, 1.504314],
+            [0.698461538, 1.504325],
+            [0.758461538, 1.504337],
+            [0.818461538, 1.504348],
+            [0.878461538, 1.50436],
+            [0.923, 1.504369]
+          ],
+          "bands": [
+            { "below": 1.5, "to": 1 },
+            { "below": 6, "to": 1.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    }
   },
   "LightAttackFalcon": {
     "name": "Light Attack Falcon",
@@ -466,7 +787,30 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Special", "Gauntlet", "HeavenwillGauntlets", "AllUnderJustice"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.283304],
+        [0.12, 0.475458],
+        [0.18, 0.561891],
+        [0.24, 0.60914],
+        [0.3, 0.651095],
+        [0.36, 0.783226],
+        [0.42, 0.914102],
+        [0.48, 0.989964],
+        [0.54, 1.14719],
+        [0.6, 1.279529],
+        [0.66, 1.342826],
+        [0.72, 1.407784],
+        [0.78, 1.549469],
+        [0.84, 1.762832],
+        [0.9, 1.863919],
+        [0.96, 1.828894],
+        [1.018181818, 1.781805]
+      ],
+      "stopAt": 1
+    }
   },
   "VileCondemned": {
     "interruptPriority": { "sourceSkillId": 209011092, "priority": 1000 },
@@ -515,7 +859,8 @@
     "castTime": 0.643,
     "action": [],
     "modifier": [],
-    "tags": ["Charged", "Gauntlet", "HeavenwillGauntlets", "VileCondemned", "MartialArtEffect", "SubAction"]
+    "tags": ["Charged", "Gauntlet", "HeavenwillGauntlets", "VileCondemned", "MartialArtEffect", "SubAction"],
+    "movement": null
   },
   "VileCondemnedHit": {
     "ignorePing": true,
@@ -551,7 +896,61 @@
       "SubAction"
     ],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, -0.00555],
+        [0.12, -0.004735],
+        [0.18, 0.04634],
+        [0.24, 0.117423],
+        [0.3, 0.378795],
+        [0.36, 0.645757],
+        [0.42, 0.864275],
+        [0.48, 1.028722],
+        [0.54, 1.113544],
+        [0.6, 1.216291],
+        [0.66, 1.340543],
+        [0.72, 1.469094],
+        [0.78, 1.629627],
+        [0.84, 1.837031],
+        [0.9, 2.056203],
+        [0.96, 2.282926],
+        [1.02, 2.488381],
+        [1.08, 2.660734],
+        [1.14, 2.8415],
+        [1.2, 2.975975],
+        [1.26, 2.912453],
+        [1.32, 2.855063],
+        [1.38, 2.834344],
+        [1.44, 2.824212],
+        [1.5, 2.817917],
+        [1.56, 2.814606],
+        [1.62, 2.813053],
+        [1.68, 2.813528],
+        [1.74, 2.815265],
+        [1.8, 2.817827],
+        [1.86, 2.820388],
+        [1.92, 2.82245],
+        [1.98, 2.824636],
+        [2.04, 2.827608],
+        [2.1, 2.832435],
+        [2.16, 2.848357],
+        [2.22, 2.874586],
+        [2.28, 2.907481],
+        [2.34, 2.940034],
+        [2.4, 2.968712],
+        [2.46, 2.99087],
+        [2.52, 3.006344],
+        [2.58, 3.0176],
+        [2.64, 3.025262],
+        [2.7, 3.03015],
+        [2.76, 3.03074],
+        [2.82, 3.026455],
+        [2.8375, 3.025056]
+      ],
+      "stopAt": 1
+    }
   },
   "VileCondemnedEndHit": {
     "ignorePing": true,
@@ -618,7 +1017,8 @@
       "SubAction"
     ],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": { "path": "VileCondemnedHit", "stopAt": 1 }
   },
   "SoaringHighT6Refund": {
     "name": "Soaring High T6 Refund",
@@ -727,7 +1127,30 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "Heavy", "Gauntlet", "HeavenwillGauntlets", "VirtuousEnthroned"],
     "martialArt": "heavenwill",
-    "weapon": "Gauntlet"
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.06, 0.754757],
+        [0.12, 1.64552],
+        [0.18, 2.657109],
+        [0.24, 2.70729],
+        [0.3, 2.854333],
+        [0.36, 2.859388],
+        [0.42, 2.830889],
+        [0.48, 2.812125],
+        [0.54, 2.798954],
+        [0.6, 2.792049],
+        [0.66, 2.788501],
+        [0.72, 2.788204],
+        [0.75, 2.788184]
+      ],
+      "bands": [
+        { "below": 1.5, "travel": 0.0 },
+        { "below": 4.5, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
   },
   "VileCondemnedEndFastCharge": {
     "silent": true,
@@ -744,6 +1167,7 @@
         "effect": { "castTimeModifier": -0.32 }
       }
     ],
-    "tags": ["Charged", "Gauntlet", "HeavenwillGauntlets", "VileCondemned", "MartialArtEffect", "SubAction"]
+    "tags": ["Charged", "Gauntlet", "HeavenwillGauntlets", "VileCondemned", "MartialArtEffect", "SubAction"],
+    "movement": null
   }
 }

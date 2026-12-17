@@ -162,11 +162,27 @@ describe("Hellfire", () => {
     const refilled = Object.values(observer(buildRotationTimeline(data)).actionStates)
     expect(refilled[2].resources.Hellfire).toBeCloseTo(78.7)
   })
-  it("allows editor casts below 80, ends a zero-resource activation, and never extends the rotation", () => {
-    const zero = buildRotationTimeline(input([cast("Flamelash"), cast("End")]))
-    expect(active(rowCasting(zero, "End")!)).toBe(false)
-    const partial = buildRotationTimeline(input([cast("Flamelash"), cast("End")], 20))
-    expect(active(rowCasting(partial, "End")!)).toBe(true)
+  it.each([0, 79, 79.99])("skips Flamelash at %s Hellfire without a pending refill", amount => {
+    const rows = buildRotationTimeline(input([cast("Flamelash"), cast("End")], amount))
+    expect(rows[0].skipped).toBe(true)
+    expect(active(rowCasting(rows, "End")!)).toBe(false)
+  })
+  it("waits for the last Hellfire point without spending the activation threshold", () => {
+    const rows = buildRotationTimeline(
+      input(
+        [
+          cast("Observe"),
+          cast("Flamelash"),
+          { type: "event", event: "Hellfire", startTime: 0.5, amount: 1 },
+          cast("End"),
+        ],
+        79,
+      ),
+    )
+    const castRow = rowCasting(rows, "Flamelash")!
+    expect(castRow.startTime).toBeCloseTo(0.5)
+    expect(castRow.resources.Hellfire).toBe(80)
+    expect(active(rowCasting(rows, "End")!)).toBe(true)
     const alone = buildRotationTimeline(input([cast("Flamelash")], 80))
     expect(alone.every(row => row.startTime <= 0.85)).toBe(true)
   })

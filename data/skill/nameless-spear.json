@@ -7,7 +7,16 @@
     "cooldown": 12,
     "cooldownGroup": "QiankunsLock",
     "action": [
-      { "type": "damage", "phyCoef": 0.57317, "attrCoef": 0.57317, "phyBonus": 160, "attrBonus": 87, "time": 0.294 },
+      {
+        "type": "damage",
+        "phyCoef": 0.57317,
+        "attrCoef": 0.57317,
+        "phyBonus": 160,
+        "attrBonus": 87,
+        "time": 0.294,
+        "hitbox": [-0.01379, 3.22077],
+        "sweep": true
+      },
       {
         "type": "apply",
         "target": "self",
@@ -49,6 +58,19 @@
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Spear", "NamelessSpear", "QiankunsLock"],
     "martialArt": "namelessSpear",
-    "weapon": "Spear"
+    "weapon": "Spear",
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.2941176, 1.354285],
+        [0.3541416, 1.360232]
+      ],
+      "bands": [
+        { "upTo": 1.5, "travel": 0 },
+        { "upTo": 4.5, "to": 1.5 }
+      ],
+      "stopAt": 1.5,
+      "window": [0.2941176, 0.3541416]
+    }
   }
 }

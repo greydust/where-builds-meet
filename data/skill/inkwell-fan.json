@@ -16,7 +16,15 @@
           "route": { "legacySkillId": "EmeraldBarrierCancel", "actions": [0, 1] }
         }
       },
-      { "type": "damage", "phyCoef": 0.92712, "attrCoef": 0.92712, "phyBonus": 257, "attrBonus": 140, "time": 0.15006 },
+      {
+        "type": "damage",
+        "phyCoef": 0.92712,
+        "attrCoef": 0.92712,
+        "phyBonus": 257,
+        "attrBonus": 140,
+        "time": 0.15006,
+        "hitbox": [0, 2.25]
+      },
       { "type": "apply", "target": "self", "value": "Windrider", "time": 1.02 }
     ],
     "modifier": [],
@@ -28,7 +36,32 @@
     "cooldownRecovery": "sequential",
     "cooldownGroup": "EmeraldBarrier",
     "skillBreakdownCategory": "Emerald Barrier",
-    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" }
+    "attackResponse": { "duration": 0.4, "onSuccess": "PerfectDodgeSuccess" },
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.05, -0.087109],
+        [0.105, -0.124732],
+        [0.15006, -0.128341],
+        [0.167, -0.111381],
+        [0.2, 0.006891],
+        [0.236, 0.105564],
+        [0.26, 0.096248],
+        [0.29, 0.037928],
+        [0.34, -0.134199],
+        [0.41, -0.45198],
+        [0.52, -1.075928],
+        [0.63, -1.644972],
+        [0.72, -2.111642],
+        [0.833333333, -2.792668],
+        [0.89, -3.140203],
+        [0.94, -3.47978],
+        [0.98, -3.839431],
+        [1, -4.037469],
+        [1.02, -4.204553]
+      ],
+      "stopAt": 1
+    }
   },
   "ForsakenFame": {
     "interruptPriority": { "sourceSkillId": 20301001, "priority": 1 },
@@ -71,7 +104,35 @@
     ],
     "martialArt": "inkwellFan",
     "weapon": "Fan",
-    "cooldown": 0.1
+    "cooldown": 0.1,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.24, 0.0],
+        [0.3, -0.114468],
+        [0.36, -0.277658],
+        [0.42, -0.3405],
+        [0.48, -0.324697],
+        [0.54, -0.282171],
+        [0.6, -0.227057],
+        [0.66, -0.16481],
+        [0.72, -0.16384],
+        [0.78, -0.179295],
+        [0.79, -0.182741],
+        [1.03, -0.182741],
+        [1.09, -0.142441],
+        [1.15, -0.059177],
+        [1.21, 0.028644],
+        [1.27, 0.109972],
+        [1.33, 0.173227],
+        [1.39, 0.208598],
+        [1.45, 0.229675],
+        [1.51, 0.245674],
+        [1.57, 0.256617],
+        [1.63, 0.262708]
+      ],
+      "stopAt": 1
+    }
   },
   "StarReacherGrant": {
     "name": "Star Reacher",
@@ -194,7 +255,26 @@
     "martialArt": "inkwellFan",
     "weapon": "Fan",
     "skillBreakdownCategory": "Moon Shatter Spring",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.097, 1]
+      ],
+      "bands": [
+        { "below": 15, "to": 1.5 },
+        { "upTo": 100, "travel": 0 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.097, 0],
+            [0.161, 1]
+          ],
+          "bands": [{ "upTo": 100, "to": 1.5 }]
+        }
+      ]
+    }
   },
   "MoonShatterSpringWindrider": {
     "name": "Moon Shatter Spring [Windrider]",
@@ -274,7 +354,26 @@
     "martialArt": "inkwellFan",
     "weapon": "Fan",
     "skillBreakdownCategory": "Moon Shatter Spring",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.088, 1]
+      ],
+      "bands": [
+        { "below": 15, "to": 1.5 },
+        { "upTo": 100, "travel": 0 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.088, 0],
+            [0.23415384615384616, 1]
+          ],
+          "bands": [{ "upTo": 100, "to": 1.5 }]
+        }
+      ]
+    }
   },
   "MoonShatterSpringDispatch": {
     "name": "Moon Shatter Spring",
@@ -312,7 +411,8 @@
         "requirement": [
           { "target": "distance", "comparison": "<", "amount": 2.5 },
           { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
-        ]
+        ],
+        "hitbox": [0, 1.8]
       },
       {
         "type": "damage",
@@ -321,7 +421,8 @@
         "phyBonus": 353.225,
         "attrBonus": 192.035,
         "time": 0.557581475,
-        "interrupt": { "only": ["MoonShatterSpring"], "route": { "legacySkillId": "PeaksSpringlessSilenceCancel" } }
+        "interrupt": { "only": ["MoonShatterSpring"], "route": { "legacySkillId": "PeaksSpringlessSilenceCancel" } },
+        "hitbox": [0, 2]
       },
       {
         "type": "apply",
@@ -337,9 +438,18 @@
               { "target": "target", "value": "Airborne" }
             ]
           }
-        ]
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
       },
-      { "type": "apply", "target": "target", "value": "LingeringBone", "time": 0.557581475 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "LingeringBone",
+        "time": 0.557581475,
+        "hitbox": [0, 2],
+        "requiresHit": true
+      },
       {
         "type": "trigger",
         "value": "StarReacherGrant",
@@ -347,7 +457,9 @@
         "requirement": [
           { "target": "self", "value": "StarReacherT0" },
           { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
-        ]
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
       },
       {
         "type": "trigger",
@@ -356,12 +468,24 @@
         "requirement": [
           { "target": "self", "value": "StarReacherT0" },
           { "target": "target", "value": "Airborne" }
-        ]
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
       }
     ],
     "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "Special"],
     "martialArt": "inkwellFan",
-    "weapon": "Fan"
+    "weapon": "Fan",
+    "movement": {
+      "path": [
+        [0.35, 0],
+        [0.557581475, 5]
+      ],
+      "bands": [
+        { "upTo": 2, "travel": 0 },
+        { "upTo": 12, "to": 1 }
+      ]
+    }
   },
   "StarReacherAirborneGrant": {
     "name": "Star Reacher",

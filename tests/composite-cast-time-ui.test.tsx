@@ -111,6 +111,73 @@ it("flags saved out-of-order combo stages and disables them in the skill picker"
   expect(option?.disabled).toBe(true)
 })
 
+it("edits a walking goal separately from the starting distance and saves Stand Still", async () => {
+  localStorage.setItem("wwm-path-session-v1", "stonesplitStrength")
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "walking" }))
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "walking",
+        martialArts: ["snowparting", "phalanxbane"],
+        rotation: {
+          name: "Walking",
+          steps: [
+            { type: "skill", skill: "FluteOfTheTides", interruptAt: "FluteOfTheTidesCancel" },
+            { type: "skill", skill: "PhalanxbaneHeavyCharged3", moveTo: 8 },
+            { type: "skill", skill: "Deflect", moveTo: 1.5 },
+            { type: "skill", skill: "DeflectSuccessful" },
+            { type: "event", event: "Delay", duration: 0.4, moveTo: 6 },
+          ],
+        },
+      },
+    ]),
+  )
+  dpsResolves("editorTimeline", async request => ({
+    ...calculateEditorTimeline(request.build().timeline),
+    fingerprint: "walking",
+  }))
+  await act(async () => root.render(<App />))
+  await openRotationEditor()
+  await act(async () => vi.advanceTimersByTimeAsync(300))
+  const cell = (index: number) =>
+    container.querySelector<HTMLElement>(
+      `.rotation-table-row[data-rotation-step-index="${index}"] .rotation-distance-value`,
+    )!
+  const choose = async (index: number, mode: string) => {
+    const select = cell(index).querySelector("select")!
+    await act(async () => {
+      select.value = mode
+      select.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+  }
+  expect(cell(0).firstElementChild?.textContent).toBe("1m")
+  expect(cell(2).querySelector("select, input")).toBeNull()
+  expect(cell(3).querySelector("select, input")).toBeNull()
+  expect(cell(4).querySelector("input")?.value).toBe("6")
+  expect(cell(0).querySelector("input")).toBeNull()
+  await choose(0, "move")
+  const input = cell(0).querySelector("input")!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "2.75")
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await act(async () => {
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+  })
+  await choose(1, "stand")
+  expect(cell(1).querySelector("input")).toBeNull()
+  await click("Save")
+  const entries = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
+  expect(entries.find((entry: { id: string }) => entry.id === "walking").rotation.steps).toMatchObject([
+    { skill: "FluteOfTheTides", interruptAt: "FluteOfTheTidesCancel", moveTo: 2.75 },
+    { skill: "PhalanxbaneHeavyCharged3", moveTo: null },
+    { skill: "Deflect", moveTo: 1.5 },
+    { skill: "DeflectSuccessful" },
+    { event: "Delay", duration: 0.4, moveTo: 6 },
+  ])
+})
+
 it("shows separate cast times for a saved Crisscross chain and exposes Sweep All timings", async () => {
   localStorage.setItem("wwm-dev-mode-v1", "true")
   localStorage.setItem("wwm-path-session-v1", "bellstrikeUmbra")
@@ -145,7 +212,7 @@ it("shows separate cast times for a saved Crisscross chain and exposes Sweep All
   const rows = [...container.querySelectorAll(".rotation-table-row[data-rotation-step-index]")]
   for (const [index, duration] of [
     [0, "1.06s"],
-    [1, "0.22s"],
+    [1, "0.21s"],
     [2, "0.3s"],
     [3, "1.4s"],
     [4, "1.7s"],

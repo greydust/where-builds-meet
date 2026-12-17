@@ -8,6 +8,7 @@
     ],
     "modifier": [],
     "tags": ["Mechanism"],
-    "cooldown": 30
+    "cooldown": 30,
+    "movement": null
   }
 }

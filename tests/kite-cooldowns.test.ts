@@ -113,7 +113,7 @@ it("Kite DH lands Dragon Head during Exhausted and its final two-HW hit before c
     expect(spin.step).toMatchObject({ type: "skill", skill: "SoaringSpin2" })
     const breakingHit = spin.actions.findIndex(action => action.type === "damage")
     expect(qi.startTime).toBeCloseTo(spin.startTime + Number(spin.actions[breakingHit].time), 8)
-    expect(spin.actionStates[breakingHit].debuffs.has("Exhausted")).toBe(true)
+    expect(spin.actionStates[breakingHit].debuffs.has("Exhausted")).toBe(false)
     const thirdHit = ends[2].actions.findIndex(action => action.type === "damage")
     expect(ends[2].actionStates[thirdHit].debuffs.has("Exhausted")).toBe(true)
     expect(ends[2].actionStates[thirdHit].buffs.get("Disintegration")?.stack).toBe(

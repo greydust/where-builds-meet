@@ -20,6 +20,8 @@ import type { WeaponFamily, WeaponId } from "@/types"
 import { finishCalculationPhase, startCalculationPhase } from "./calculationBenchmark"
 import {
   automaticQiProfile,
+  bossDefinitionFor,
+  resolveTargetType,
   targetAttackPatterns,
   resolveTargetMaxHP,
   targetRatioAfterDamage,
@@ -47,6 +49,15 @@ import {
 } from "./outcomeTriggeredBuffs"
 import { regenerateResource, resourceRegenerationDelay, type ResourceRegenerationBonus } from "./resourceRegeneration"
 import { createRotationCombos, grantsOnHit, hasComboRule } from "./rotationCombos"
+import {
+  combatMoveSpeed,
+  contactBounds,
+  distanceAt,
+  planSkillMovement,
+  skillWalkWindow,
+  type Movement,
+  type SkillMovement,
+} from "./skillMovement"
 import { requirementIsUnconditional } from "./statEffects"
 import {
   nextEffectExpiry,
@@ -111,6 +122,12 @@ export type EditableCastTimeOptions = {
 }
 export type SkillRecord = {
   [key: string]: unknown
+  /** Starting balance for an ordered cast. Only consumeResource actions spend it. */
+  minimumResources?: ResourceState
+  /** null records that this action has no forced travel. Walking has separate evidence. */
+  movement?: SkillMovement | null
+  /** Which phase of the source game action this timed component executes. */
+  sourcePhase?: "startup" | "hold" | "release"
   name?: string
   damageGroup?: { id: string; name: string }
   shortName?: string
@@ -235,7 +252,7 @@ type RotationEventStep =
       before: AttachedEventTarget & { action: "start"; trigger?: undefined }
       martialArt: WeaponId
     }
-  | { event: "Delay"; duration: number; automatic?: "cooldown" | "attack" | "requirement" }
+  | { event: "Delay"; duration: number; moveTo?: number | null; automatic?: "cooldown" | "attack" | "requirement" }
   | { event: "Controlled"; before: AttachedEventTarget; duration?: number; startTime?: number }
   | { event: "ShieldBroken"; before: AttachedEventTarget; startTime?: number }
   | { event: "BattleEnd"; before: AttachedEventTarget; startTime?: number }
@@ -251,6 +268,9 @@ export type RotationStep =
       duration?: number
       interruptAt?: number | string
       hitModifier?: RotationHitModifier
+      /** Metres from the target. Omit to continue walking, null to stop. */
+      moveTo?: number | null
+      moveAfter?: number
       causesBreak?: boolean
       condition?: string
     }
@@ -308,6 +328,8 @@ export type RotationRecord = {
   eventTimeReference?: "battleStart"
 }
 export type TrackedEffect = {
+  /** Position of a placed object relative to the target. */
+  distance?: number
   /** Per-activation effect rules supplied by a manual encounter event. */
   appliedEffectRules?: unknown[]
   name: string
@@ -377,6 +399,9 @@ export type TimelineRow = {
   step: RotationStep
   startTime: number
   distance: number
+  /** Metres per second during the first executed walking window, if any. */
+  walkSpeed?: number
+  inheritedMoveTo?: number
   currentHP: number
   currentHPRatio: number
   targetHPRatio: number
@@ -1656,6 +1681,7 @@ export function buildRotationTimeline(
       | "attackResponse"
       | "subActionStart"
       | "queueTrigger"
+      | "targetSample"
       | "action"
       | "periodicTick"
       | "expectedTick"
@@ -1908,6 +1934,15 @@ export function buildRotationTimeline(
         }),
       )
     actions.forEach((action, actionIndex) => {
+      if (Array.isArray(action.targetSamples))
+        for (const sample of action.targetSamples)
+          events.push({
+            kind: "targetSample",
+            time: startTime + sample,
+            sortOrder: [...sortPrefix, 1, actionIndex, -1],
+            row,
+            actionIndex,
+          })
       events.push({
         time: startTime + (typeof action.time === "number" ? action.time : 0),
         sortOrder: [...sortPrefix, 1, actionIndex, 0],
@@ -2239,6 +2274,52 @@ export function buildRotationTimeline(
     if (!sameContributions) refreshUnconditionalDamageEffects()
   }
   let distance = 1
+  let movement: Movement | undefined
+  let walking: (Movement & { until: number; stopsEarly: boolean }) | undefined
+  // Only executed components can grant walking. Cap travel at their end, including
+  // when the next component pays ping or the next cast waits for a cooldown.
+  const startWalk = (
+    row: TimelineRow,
+    skill: SkillRecord | undefined,
+    time: number,
+    duration: number,
+    adjust: (time: number) => number,
+  ) => {
+    const step = row.step
+    if (row.kind !== "rotation" || (step.type !== "skill" && step.event !== "Delay") || duration <= 0) return
+    const window =
+      step.type === "skill"
+        ? skillWalkWindow(skill, row.skill, duration, adjust)
+        : { from: 0, until: duration, speed: combatMoveSpeed() }
+    if (!window) {
+      walking = undefined
+      return
+    }
+    const { speed, from, until } = window
+    const previousGoal = walking?.distances[1]
+    let goal = previousGoal
+    if (row.walkSpeed === undefined) {
+      row.walkSpeed = speed
+      if (step.moveTo === undefined) row.inheritedMoveTo = previousGoal
+      else goal = step.moveTo ?? undefined
+    }
+    if (goal === undefined || (!skill?.movement && goal === distance)) {
+      walking = undefined
+      return
+    }
+    const delay = step.type === "skill" ? (step.moveAfter ?? 0) : 0
+    const start = Math.max(time + from, row.startTime + delay)
+    if (skill?.movement) {
+      walking = undefined
+      return { from: Math.max(from, row.startTime + delay - time), until, speed, goal }
+    }
+    walking = {
+      times: [start, start + Math.abs(distance - goal) / speed],
+      distances: [distance, goal],
+      until: time + until,
+      stopsEarly: until < duration,
+    }
+  }
   const maxHP = Math.max(0, input.maxHP ?? 1)
   let currentHP = maxHP
   let currentHPRatio = maxHP > 0 ? 1 : 0
@@ -2247,6 +2328,7 @@ export function buildRotationTimeline(
     currentHPRatio = maxHP > 0 ? currentHP / maxHP : 0
   }
   const targetMaxHP = resolveTargetMaxHP(rotation)
+  const targetRadius = bossDefinitionFor(resolveTargetType(rotation)).hitboxRadius ?? 0
   let targetHPRatio = targetMaxHP ? 1 : DEFAULT_TARGET_HP_RATIO
   let targetQi = qiProfile?.initial ?? 100
   let targetQiRatio = targetQi / (qiProfile?.max ?? 100)
@@ -3640,7 +3722,7 @@ export function buildRotationTimeline(
       evaluateRequirement(requirement, activeBuffs, activeDebuffs, [], innerWayConditions, weapons, resources, state)
   }
   // Contact decides the outcome, but only a completed cast can report a miss.
-  let pendingPrepullMiss: TimelineRow | undefined
+  let landedComboHit: TimelineRow | undefined
   const grantComboEvent = (id: string, time: number, phase: "hit" | "miss" | "end", missed = phase === "miss") => {
     combos?.grant(
       id,
@@ -3701,7 +3783,8 @@ export function buildRotationTimeline(
         time = adjust(resolveActionTime(action?.time, state, Number.NaN))
       } else {
         const eventSkill = sharedDirectTiming ? source : activeSkill
-        time = adjust(resolveInterruptEventTime(point, eventSkill, state, usingFallback))
+        const local = resolveInterruptEventTime(point, eventSkill, state, usingFallback)
+        time = adjust(activeSkill.movement && movement?.contact?.marker === local ? movement.contact.time : local)
       }
       if (!Number.isFinite(time)) continue
       ;(row.interruptTimes ??= new Map()).set(skillInterruptKey(point), inputOffset + time)
@@ -3712,6 +3795,28 @@ export function buildRotationTimeline(
     const point = skillInterruptPoint(row.step, row.skill, skills)
     const interrupt = point && { ...point, time: resolveInterruptEventTime(point, row.skill, requirementState()) }
     row.effectiveCastTime = adjust(baseCastTime)
+    if (row.kind === "rotation" && row.skill?.movement) {
+      const walk = startWalk(row, row.skill, row.startTime, baseCastTime, time => time)
+      walking = undefined
+      movement = planSkillMovement(
+        row.skill.movement,
+        skills,
+        distance,
+        targetRadius,
+        row.actions,
+        baseCastTime,
+        row.startTime,
+        adjust,
+        TIMELINE_TIME_EPSILON,
+        buffs,
+        walk,
+      )
+      // A resolved route can already be a standalone cast ending at the hit.
+      if (movement?.contact && movement.contact.marker === (interrupt?.time ?? baseCastTime)) {
+        if (interrupt) interrupt.time = movement.contact.time
+        row.effectiveCastTime = adjust(movement.contact.time)
+      }
+    }
     row.actions = row.actions.map((action, actionIndex) => {
       const originalTime = resolveActionTime(action.time, requirementState(), Number.NaN)
       const time = interrupt ? interruptedActionTime(originalTime, actionIndex, interrupt) : originalTime
@@ -3747,7 +3852,7 @@ export function buildRotationTimeline(
       }
     })
     syncDirectAttachments(row)
-    return row.effectiveCastTime
+    if (!row.skill?.movement) startWalk(row, row.skill, row.startTime, row.effectiveCastTime, adjust)
   }
 
   const modifiersFor = (skill: SkillRecord | undefined, time = currentTimelineTime) => {
@@ -3883,7 +3988,7 @@ export function buildRotationTimeline(
     }
     return true
   }
-  const requiredResourceCosts = (row: TimelineRow, time: number) => {
+  const requiredStartingBalances = (row: TimelineRow, time: number) => {
     const costs: ResourceState = {}
     for (const candidate of row.skill?.action ?? []) {
       const action = candidate as EditableObject
@@ -3911,14 +4016,21 @@ export function buildRotationTimeline(
       costs[action.value] =
         (costs[action.value] ?? 0) + action.amount * resourceCostMultiplier(action.value, row.skill?.tags ?? [], time)
     }
+    if (row.skill?.minimumResources) {
+      for (const [resource, minimum] of Object.entries(row.skill.minimumResources)) {
+        if (!infiniteResources.has(resource)) costs[resource] = Math.max(costs[resource] ?? 0, minimum)
+      }
+    }
     return costs
   }
   const canPayRequiredResources = (row: TimelineRow, time: number) =>
-    Object.entries(requiredResourceCosts(row, time)).every(([resource, amount]) => (resources[resource] ?? 0) >= amount)
+    Object.entries(requiredStartingBalances(row, time)).every(
+      ([resource, amount]) => (resources[resource] ?? 0) >= amount,
+    )
   const requiredResourcesReadyAt = (row: TimelineRow, time: number) =>
     Math.max(
       time,
-      ...Object.entries(requiredResourceCosts(row, time)).map(
+      ...Object.entries(requiredStartingBalances(row, time)).map(
         ([resource, amount]) =>
           time +
           resourceRegenerationDelay(
@@ -4166,6 +4278,8 @@ export function buildRotationTimeline(
       unconditionalDamageEffects,
       debuffCoverageTime,
       distance,
+      walking,
+      movement,
       currentHP,
       currentHPRatio,
       targetHPRatio,
@@ -4182,7 +4296,7 @@ export function buildRotationTimeline(
       anchoredInstant,
       nextDerivedOrder,
       processedEvents,
-      pendingPrepullMiss,
+      landedComboHit,
       firstTargetAttack,
       targetAttackOccurrence,
       resourceBoundaryQueued,
@@ -4250,6 +4364,8 @@ export function buildRotationTimeline(
       unconditionalDamageEffects,
       debuffCoverageTime,
       distance,
+      walking,
+      movement,
       currentHP,
       currentHPRatio,
       targetHPRatio,
@@ -4266,7 +4382,7 @@ export function buildRotationTimeline(
       anchoredInstant,
       nextDerivedOrder,
       processedEvents,
-      pendingPrepullMiss,
+      landedComboHit,
       firstTargetAttack,
       targetAttackOccurrence,
       resourceBoundaryQueued,
@@ -4362,6 +4478,12 @@ export function buildRotationTimeline(
     }
     const queueStartedAt = import.meta.env.DEV ? startCalculationPhase() : 0
     const event = events.shift()!
+    if (movement) distance = Math.abs(distanceAt(movement, event.time))
+    if (walking) {
+      const sample = Math.min(event.time, walking.until)
+      distance = distanceAt(walking, sample)
+      if (sample >= walking.times[1] || (walking.stopsEarly && sample >= walking.until)) walking = undefined
+    }
     if (import.meta.env.DEV) finishCalculationPhase("timelineQueueOrdering", queueStartedAt)
     if (event.kind === "action" && event.row.actions[event.actionIndex ?? -1]?.type === "interrupt") continue
     responseContext = responseContexts.get(event.row)
@@ -4393,13 +4515,15 @@ export function buildRotationTimeline(
       continue
     }
     if (event.kind === "nextOrdered") {
+      movement = undefined
       nextOrderedEvent = undefined
       timelineEndTime = event.time
       if (combos && !event.row.skipped && !event.row.invalidCombo) {
         const id = comboId(event.row)
         if (id && hasComboRule(id)) {
           const step = event.row.step
-          const missed = step.type === "skill" && (step.hitModifier === "miss" || pendingPrepullMiss === event.row)
+          const missed =
+            step.type === "skill" && (step.hitModifier === "miss" || (grantsOnHit(id) && landedComboHit !== event.row))
           if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
           grantComboEvent(id, event.time, "end", missed)
         }
@@ -4718,7 +4842,7 @@ export function buildRotationTimeline(
         events.push({ ...event, time: event.time + ping, selectedSubAction: { skillId: selectedId } })
         continue
       }
-      const selectedActions = Array.isArray(selectedSkill?.action) ? (selectedSkill.action as EditableObject[]) : []
+      let selectedActions = Array.isArray(selectedSkill?.action) ? (selectedSkill.action as EditableObject[]) : []
       const segmentStartOffset = event.time - event.row.startTime
       segment.skillId = selectedId ?? segment.skillId
       segment.skill = selectedSkill ?? { name: "Inactive sub-action", castTime: 0, action: [], tags: ["SubAction"] }
@@ -4741,6 +4865,30 @@ export function buildRotationTimeline(
           : undefined
       const baseCastTime = resolveSkillCastTime(selectedSkill, requirementState())
       segment.baseCastTime = segmentInterrupt?.time ?? baseCastTime
+      const modifiers = modifiersFor(segment.skill)
+      const adjust = castTimingAdjuster(modifiers)
+      if (event.row.kind === "rotation" && selectedSkill?.movement) {
+        const walk = startWalk(event.row, selectedSkill, event.time, segment.baseCastTime, time => time)
+        walking = undefined
+        selectedActions = selectedActions.map(action => ({ ...action }))
+        movement = planSkillMovement(
+          selectedSkill.movement,
+          skills,
+          distance,
+          targetRadius,
+          selectedActions,
+          segment.baseCastTime,
+          event.time,
+          adjust,
+          TIMELINE_TIME_EPSILON,
+          buffs,
+          walk,
+        )
+        if (segmentInterrupt && movement?.contact?.marker === segmentInterrupt.time) {
+          segmentInterrupt.time = movement.contact.time
+          segment.baseCastTime = segmentInterrupt.time
+        }
+      }
       registerEnduranceRates(segment.skill, event.time, segment.baseCastTime)
       segment.localActionTimes = segment.actionIndexes.map((_, localIndex) => {
         const action = selectedActions[localIndex]
@@ -4798,8 +4946,6 @@ export function buildRotationTimeline(
         if (category !== undefined) event.row.actionSkillCategories![actionIndex] = category
       })
       resolveStartBoundActionValues(event.row, segment.actionIndexes)
-      const modifiers = modifiersFor(segment.skill)
-      const adjust = castTimingAdjuster(modifiers)
       recordInterruptTimes(
         event.row,
         selectedSkill,
@@ -4834,6 +4980,7 @@ export function buildRotationTimeline(
       }
       const shift = adjustedCastTime - segment.effectiveCastTime
       segment.effectiveCastTime = adjustedCastTime
+      if (!selectedSkill?.movement) startWalk(event.row, selectedSkill, event.time, adjustedCastTime, adjust)
       shiftSkillSegments(event.row, (event.subActionIndex ?? -1) + 1, shift)
       if (
         combos &&
@@ -5075,20 +5222,35 @@ export function buildRotationTimeline(
       }
     const skillTags = event.row.actionSkillTags?.[event.actionIndex ?? -1] ?? event.row.skill?.tags ?? []
     const resolutionKey = actionResolutionKey(event.row, event.actionIndex ?? -1)
-    const requirementPasses = startResolvedActionRequirements.has(resolutionKey)
-      ? startResolvedActionRequirements.get(resolutionKey) === true
-      : evaluateRequirement(
-          action.requirement,
-          buffs,
-          debuffs,
-          skillTags,
-          innerWayConditions,
-          weapons,
-          resources,
-          requirementState(),
-          { buffs: event.row.buffs, debuffs: event.row.debuffs },
-        )
-    if (!requirementPasses) continue
+    const sampling = event.kind === "targetSample"
+    const requirementPasses =
+      !sampling && startResolvedActionRequirements.has(resolutionKey)
+        ? startResolvedActionRequirements.get(resolutionKey) === true
+        : evaluateRequirement(
+            action.requirement,
+            buffs,
+            debuffs,
+            skillTags,
+            innerWayConditions,
+            weapons,
+            resources,
+            requirementState(),
+            { buffs: event.row.buffs, debuffs: event.row.debuffs },
+          )
+    if (!sampling && !requirementPasses) continue
+    if (action.sweep && action.type === "inactive") continue
+    let inRange = true
+    if (Array.isArray(action.hitbox) && (sampling || !action.targetSamples) && !(action.sweep && movement)) {
+      const offset = movement ? (movement.hitboxDistance ?? distanceAt(movement, event.time)) : distance
+      const [low, high] = contactBounds(action, targetRadius)
+      inRange = action.strictHitbox ? low < offset && offset < high : low <= offset && offset <= high
+    }
+    if (sampling) {
+      // Retain each route's union of eligible targets until settlement.
+      if (!startResolvedActionRequirements.get(resolutionKey))
+        startResolvedActionRequirements.set(resolutionKey, requirementPasses && inRange)
+      continue
+    }
     const skillKey = event.row.step.type === "skill" ? (event.row.step.skill ?? "") : event.row.step.event
     if (
       combos &&
@@ -5097,8 +5259,14 @@ export function buildRotationTimeline(
       !event.row.invalidCombo &&
       grantsOnHit(skillKey)
     ) {
-      pendingPrepullMiss = battleStarted ? undefined : event.row
-      if (battleStarted) grantComboEvent(skillKey, event.time, "hit")
+      if (battleStarted && inRange) {
+        landedComboHit = event.row
+        grantComboEvent(skillKey, event.time, "hit")
+      }
+    }
+    if (!inRange) {
+      event.row.actions[event.actionIndex!] = { ...action, type: "inactive" }
+      continue
     }
     // Keep the editor marker and prepull miss, but never resolve a hit before
     // combat. Even an unscored hit would advance outcome trackers and consume RNG.
@@ -5169,7 +5337,9 @@ export function buildRotationTimeline(
       continue
     }
     if (action.type === "move" && typeof action.distance === "number" && Number.isFinite(action.distance)) {
-      distance = Math.max(0, Math.floor(action.distance))
+      movement = undefined
+      walking = undefined
+      distance = Math.max(0, action.distance)
       continue
     }
     if (action.type === "setHP") {
@@ -6478,9 +6648,10 @@ export function buildRotationTimeline(
         const applied = next.get(effectKey(action.value, playerRecipientIndex))
         if (applied) applied.accumulatorThreshold = snapshotThreshold
       }
+      const appliedEffect = next.get(effectKey(action.value, playerRecipientIndex))
+      if (shouldApply && appliedEffect && action.saveStartDistance) appliedEffect.distance = event.row.distance
       if (action.target === "target") setDebuffs(next)
       else setBuffs(next)
-      const appliedEffect = next.get(effectKey(action.value, playerRecipientIndex))
       if (shouldApply && appliedEffect && periodicTarget === "self") combos?.applyBuff(action.value, event.time)
       if (shouldApply && definition.periodic && appliedEffect) {
         const key = periodicEffectKey(periodicTarget, action.value, playerRecipientIndex)

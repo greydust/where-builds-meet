@@ -349,7 +349,8 @@ describe("Wings preset combat", () => {
       expect(fan.startTime).toBeLessThan(perception.startTime)
       expect(perception.buffs.has("Tailwind")).toBe(true)
       expect(rows[0].battleStartTime).toBe(volley.startTime + Number(firstHit.time))
-      expect(special.distance).toBe(6)
+      expect(volley.distance).toBe(1.5)
+      expect(special.distance).toBeCloseTo(perception.distance + 1.5, 8)
       expect(special.buffs.get("FlowingWind")!.expiresAt).toBeCloseTo(
         perception.startTime + Number(perception.actions.find(action => action.type === "damage")!.time) + 20,
       )

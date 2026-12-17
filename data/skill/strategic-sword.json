@@ -18,7 +18,18 @@
     "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "MartialArt", "SubAction", "InnerTrackSlash1"],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.08, 0.343987375],
+        [0.133333333, 0.569304466],
+        [0.186666667, 0.635590076],
+        [0.28, 0.636597753],
+        [0.346666667, 0.635341167]
+      ],
+      "stopAt": 1
+    }
   },
   "InnerTrackSlash2": {
     "name": "Inner Track Slash 2nd Cast",
@@ -66,7 +77,29 @@
     "tags": ["DirectDamage", "MartialArts", "Sword", "StrategicSword", "MartialArt", "SubAction", "InnerTrackSlash2"],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.064, 0.515583992],
+        [0.128, 0.907854676],
+        [0.192, 1.199957967],
+        [0.256, 1.394849896],
+        [0.32, 1.839280486],
+        [0.384, 2.333847046],
+        [0.448, 2.580156326],
+        [0.512, 2.870268345],
+        [0.576, 3.060119152],
+        [0.64, 3.255576611],
+        [0.704, 3.615282059],
+        [0.768, 3.882611752],
+        [0.832, 3.974470139],
+        [0.896, 3.976628304],
+        [1.008, 3.966845989],
+        [1.04, 3.963107109]
+      ],
+      "stopAt": 1
+    }
   },
   "InnerTrackSlash3": {
     "name": "Inner Track Slash 3rd",
@@ -148,7 +181,28 @@
     "martialArt": "strategicSword",
     "weapon": "Sword",
     "ignorePing": true,
-    "skillBreakdownCategory": "Crisscross - Inner Track"
+    "skillBreakdownCategory": "Crisscross - Inner Track",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.14, 0.15700302],
+        [0.22, 0.251095513],
+        [0.3, 0.349372399],
+        [0.4, 0.480455589],
+        [0.48, 0.616873556],
+        [0.56, 0.717310393],
+        [0.64, 0.741695213],
+        [0.84, 0.752104831],
+        [0.92, 0.75873574],
+        [1.0, 0.7780743],
+        [1.1, 0.822661018],
+        [1.18, 0.837116706],
+        [1.26, 0.842720723],
+        [1.34, 0.85558008],
+        [1.44, 0.87597065]
+      ],
+      "stopAt": 1
+    }
   },
   "InnerTrackSlash": {
     "cooldown": 12,
@@ -209,14 +263,28 @@
         "attrCoef": 0.196354,
         "phyBonus": 54.4,
         "attrBonus": 29.6,
-        "time": 0.48
+        "time": 0.48,
+        "hitbox": [0, 4.5],
+        "targetCenterOnly": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.48 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.48,
+        "hitbox": [0, 4.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
+      },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
         "time": 0.48,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
+        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }],
+        "hitbox": [0, 4.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
       },
       {
         "type": "damage",
@@ -224,14 +292,28 @@
         "attrCoef": 0.392708,
         "phyBonus": 108.8,
         "attrBonus": 59.2,
-        "time": 0.586
+        "time": 0.586,
+        "hitbox": [0, 5.5],
+        "targetCenterOnly": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.586 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.586,
+        "hitbox": [0, 5.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
+      },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
         "time": 0.586,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
+        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }],
+        "hitbox": [0, 5.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
       },
       {
         "type": "damage",
@@ -239,14 +321,28 @@
         "attrCoef": 0.196354,
         "phyBonus": 54.4,
         "attrBonus": 29.6,
-        "time": 0.724
+        "time": 0.724,
+        "hitbox": [0, 6.5],
+        "targetCenterOnly": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.724 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.724,
+        "hitbox": [0, 6.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
+      },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
         "time": 0.724,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
+        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }],
+        "hitbox": [0, 6.5],
+        "targetCenterOnly": true,
+        "requiresHit": true
       },
       {
         "type": "damage",
@@ -254,14 +350,28 @@
         "attrCoef": 0.392708,
         "phyBonus": 108.8,
         "attrBonus": 59.2,
-        "time": 1.266
+        "time": 1.266,
+        "hitbox": [0, 10],
+        "targetCenterOnly": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 1.266 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 1.266,
+        "hitbox": [0, 10],
+        "targetCenterOnly": true,
+        "requiresHit": true
+      },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
         "time": 1.266,
-        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }]
+        "requirement": [{ "target": "target", "value": "UmbraBleeding", "stack": 5 }],
+        "hitbox": [0, 10],
+        "targetCenterOnly": true,
+        "requiresHit": true
       },
       {
         "type": "interrupt",
@@ -277,7 +387,30 @@
     "martialArt": "strategicSword",
     "weapon": "Sword",
     "shortName": "Sword Special",
-    "skillBreakdownCategory": "Inner Balance Strike"
+    "skillBreakdownCategory": "Inner Balance Strike",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.08, 0.044437302],
+        [0.16, 0.138188691],
+        [0.24, 0.265883631],
+        [0.32, 0.124718694],
+        [0.4, -0.288624096],
+        [0.48, -0.785249531],
+        [0.56, -1.24275533],
+        [0.64, -1.536467743],
+        [0.72, -1.966896319],
+        [0.8, -2.740812731],
+        [0.88, -3.184819555],
+        [0.96, -3.474518442],
+        [1.04, -3.686332369],
+        [1.12, -3.790960598],
+        [1.2, -3.818104744],
+        [1.3, -3.698764229],
+        [1.38, -3.759470892],
+        [1.42, -3.767090559]
+      ]
+    }
   },
   "CrisscrossInnerBalanceStrikeIII": {
     "name": "Crisscross - Inner Balance Strike III",
@@ -296,9 +429,20 @@
         "attrCoef": 0.625421412,
         "phyBonus": 0,
         "attrBonus": 0,
-        "time": 0.224
+        "time": 0.224,
+        "hitbox": [-0.8, 0.8],
+        "sweep": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.224 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.224,
+        "hitbox": [-0.8, 0.8],
+        "requiresHit": true,
+        "sweep": true
+      },
       {
         "type": "trigger",
         "value": "StrategicSwordSpecialBloodBurst",
@@ -306,7 +450,10 @@
         "requirement": [
           { "target": "target", "value": "UmbraBleeding", "stack": 5 },
           { "target": "self", "value": "SwordHorizonT0" }
-        ]
+        ],
+        "hitbox": [-0.8, 0.8],
+        "requiresHit": true,
+        "sweep": true
       }
     ],
     "modifier": [],
@@ -324,7 +471,12 @@
     "ignorePing": true,
     "skillBreakdownCategory": "Crisscross - Inner Balance Strike III",
     "interruptPriority": { "sourceSkillId": 20202109, "priority": 2 },
-    "requiresInterrupt": true
+    "requiresInterrupt": true,
+    "movement": {
+      "path": "SecondTrackSlash1Release",
+      "bands": [{ "upTo": 6 }, { "upTo": 9, "travel": 11, "window": [0.095032672, 0.401134666] }],
+      "window": [0.095977985, 0.401716866]
+    }
   },
   "SecondTrackSlash1": {
     "cooldown": 1,
@@ -415,7 +567,8 @@
     ],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "skillBreakdownCategory": "Crisscross - Second Track"
+    "skillBreakdownCategory": "Crisscross - Second Track",
+    "movement": { "path": "CrisscrossSecondTrackSlash2", "stopAt": 1 }
   },
   "CrisscrossSecondTrackSlash2": {
     "interruptPriority": { "sourceSkillId": 20202111, "priority": 2 },
@@ -481,9 +634,33 @@
     ],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "skillBreakdownCategory": "Crisscross - Second Track"
+    "skillBreakdownCategory": "Crisscross - Second Track",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.066666667, -0.05663028],
+        [0.133333333, 0.637056649],
+        [0.2, 1.097473025],
+        [0.266666667, 1.486071825],
+        [0.333333333, 2.384923697],
+        [0.4, 3.331731319],
+        [0.466666667, 3.751142502],
+        [0.533333333, 4.143476009],
+        [0.6, 4.774868011],
+        [0.666666667, 5.565580368],
+        [0.733333333, 6.412881374],
+        [0.8, 6.71877861],
+        [0.866666667, 6.77626133],
+        [0.95, 6.816471577],
+        [1.033333333, 6.816260815],
+        [1.3, 6.821775913],
+        [1.45, 6.822982788]
+      ],
+      "stopAt": 1
+    }
   },
   "SecondTrackSlash1Release": {
+    "sourcePhase": "release",
     "name": "Second Track Slash Stage 1 Release",
     "castTime": 2.013,
     "editableCastTime": true,
@@ -494,27 +671,56 @@
         "attrCoef": 0.402924,
         "phyBonus": 111.6,
         "attrBonus": 60.75,
-        "time": 0.094987652
+        "time": 0.094987652,
+        "hitbox": [-0.8, 0.8],
+        "sweep": true
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.094987652 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.094987652,
+        "hitbox": [-0.8, 0.8],
+        "requiresHit": true,
+        "sweep": true
+      },
       {
         "type": "damage",
         "phyCoef": 0.268616,
         "attrCoef": 0.268616,
         "phyBonus": 74.4,
         "attrBonus": 40.5,
-        "time": 0.507586139
+        "time": 0.507586139,
+        "hitbox": [-9, 0.5]
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.507586139 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.507586139,
+        "hitbox": [-9, 0.5],
+        "requiresHit": true
+      },
       {
         "type": "damage",
         "phyCoef": 0.268616,
         "attrCoef": 0.268616,
         "phyBonus": 74.4,
         "attrBonus": 40.5,
-        "time": 0.6649105629999998
+        "time": 0.6649105629999998,
+        "hitbox": [-9, 0.5]
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.6649105629999998 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.6649105629999998,
+        "hitbox": [-9, 0.5],
+        "requiresHit": true
+      },
       {
         "type": "damage",
         "phyCoef": 0.268616,
@@ -525,9 +731,18 @@
         "interrupt": {
           "description": { "kind": "hit", "count": 4 },
           "route": { "legacySkillId": "SecondTrackSlash1ReleaseCancel", "actions": [0, 1, 2, 3, 4, 5, 6, 7] }
-        }
+        },
+        "hitbox": [-9, 0.5]
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 0.8311389539999998 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 0.8311389539999998,
+        "hitbox": [-9, 0.5],
+        "requiresHit": true
+      },
       { "type": "interrupt", "time": 0.947 },
       {
         "type": "damage",
@@ -535,9 +750,18 @@
         "attrCoef": 1.477388,
         "phyBonus": 409.2,
         "attrBonus": 222.75,
-        "time": 1.801788396
+        "time": 1.801788396,
+        "hitbox": [-9, 0.5]
       },
-      { "type": "apply", "target": "target", "value": "UmbraBleeding", "stack": 1, "time": 1.801788396 }
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "stack": 1,
+        "time": 1.801788396,
+        "hitbox": [-9, 0.5],
+        "requiresHit": true
+      }
     ],
     "modifier": [],
     "tags": [
@@ -551,9 +775,59 @@
     ],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.02, 0.231929913],
+        [0.04, 0.464572072],
+        [0.06, 0.698430836],
+        [0.08, 0.915487647],
+        [0.1, 1.130199194],
+        [0.12, 1.354510427],
+        [0.14, 1.684684992],
+        [0.16, 2.167654991],
+        [0.18, 2.639861107],
+        [0.2, 3.180739403],
+        [0.22, 4.032320976],
+        [0.24, 4.863147736],
+        [0.26, 5.546991348],
+        [0.28, 6.147217274],
+        [0.3, 6.625650883],
+        [0.32, 6.873673916],
+        [0.34, 6.999549389],
+        [0.36, 7.03930378],
+        [0.38, 7.085477829],
+        [0.4, 7.131091595],
+        [0.42, 7.162314892],
+        [0.48, 7.217361927],
+        [0.56, 7.287554264],
+        [0.64, 7.344353199],
+        [0.72, 7.403990269],
+        [0.8, 7.456392288],
+        [0.88, 7.548005104],
+        [0.96, 7.810054779],
+        [1.04, 8.112401962],
+        [1.12, 8.283823967],
+        [1.2, 8.353017807],
+        [1.28, 8.394442558],
+        [1.38, 8.4327631],
+        [1.46, 8.451642036],
+        [1.58, 8.463312149],
+        [1.7, 8.466371536],
+        [1.78, 8.462485313],
+        [1.96, 8.439879417],
+        [2.06, 8.433834076],
+        [2.24, 8.429122925],
+        [2.62, 8.429520607],
+        [3.0, 8.430344582]
+      ],
+      "bands": [{ "upTo": 6 }, { "upTo": 9, "travel": 11, "window": [0.094987651, 0.323063644] }],
+      "window": [0.095977985, 0.325530467]
+    }
   },
   "SecondTrackSlashCharge": {
+    "sourcePhase": "hold",
     "name": "Second Track Slash [Charging]",
     "castTime": 0.3,
     "editableCastTime": true,
@@ -571,33 +845,37 @@
     "martialArt": "strategicSword",
     "weapon": "Sword",
     "endurance": { "regeneration": 0.001, "consumption": 14 },
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": null
   },
   "SecondTrackSlashPreCharge": {
+    "sourcePhase": "startup",
     "name": "Second Track Slash [Pre-charge]",
     "castTime": 0.2,
     "action": [],
     "tags": ["MartialArts", "Sword", "StrategicSword", "Charged", "SubAction", "SecondTrackSlashPreCharge"],
     "martialArt": "strategicSword",
     "weapon": "Sword",
-    "ignorePing": true
+    "ignorePing": true,
+    "movement": null
   },
   "BloodBurst": {
     "name": "Blood Burst",
     "castTime": 0,
     "action": [
-      { "type": "trigger", "value": "BloodBurstDamage", "time": 0 },
+      { "type": "trigger", "value": "BloodBurstDamage", "time": 0.1, "afterCast": true },
       { "type": "consume", "target": "target", "value": "UmbraBleeding", "stack": "all", "time": 0 },
       {
         "type": "apply",
         "target": "target",
         "value": "UmbraBleeding",
         "stack": 2,
-        "time": 0,
+        "time": 0.1,
         "requirement": [
           { "target": "self", "value": "SwordHorizonT6" },
           { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 20 }
-        ]
+        ],
+        "afterCast": true
       },
       {
         "type": "extend",
@@ -605,14 +883,15 @@
         "value": "UmbraBleeding",
         "duration": 10,
         "maxRemaining": 16,
-        "time": 0,
+        "time": 0.1,
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
             { "target": "self", "value": "SwordHorizonT3" },
             { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }
           ]
-        }
+        },
+        "afterCast": true
       }
     ],
     "tags": ["Triggered", "StrategicSword", "Bleed", "HighBleed", "BloodBurst"],

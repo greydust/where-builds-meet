@@ -122,7 +122,7 @@ describe("damage-recording", () => {
       castStep("RodentRampage"),
       castStep("InfernalLight1"),
       castStep("InfernalFlamelashLight5"),
-      // Land a direct Rodent after Hunt expires at 20.385s.
+      // Land a direct Rodent after Hunt expires at 20.4003s.
       // Its delayed hit lands after Rampage expiry, outside the recording window.
       delayStep(17.5),
       castStep("Rodent"),
@@ -135,7 +135,11 @@ describe("damage-recording", () => {
       4,
       "One ordinary Rodent plus all three FA5 Rodents are recorded",
     )
-    close(payouts(result)[0].timelineTime, 20.385, "Hunt uses its base 20-second window without a T4 duration modifier")
+    close(
+      payouts(result)[0].timelineTime,
+      20.4003,
+      "Hunt uses its base 20-second window without a T4 duration modifier",
+    )
     checkPayouts(result)
     assert.equal(rodents(result).length, 5, "A later Rodent still attacks but is outside the recording window")
     const enhanced = calculateRotationBaseline(
@@ -191,8 +195,8 @@ describe("damage-recording", () => {
       ]),
     )
     assert.equal(payouts(reapply).length, 2, "Reapply settles old hits and expiry settles new hits once")
-    close(payouts(reapply)[0].timelineTime, 8.385, "Reapplication settles immediately")
-    close(payouts(reapply)[1].timelineTime, 28.385, "Old expiry does not settle the replacement window")
+    close(payouts(reapply)[0].timelineTime, 8.4003, "Reapplication settles immediately")
+    close(payouts(reapply)[1].timelineTime, 28.4003, "Old expiry does not settle the replacement window")
     assert.deepEqual(
       payouts(reapply).map(entry => recordedHits(reapply, entry).length),
       [1, 1],
@@ -203,15 +207,15 @@ describe("damage-recording", () => {
       bundle([
         castStep("BladeboundThreadCancel"),
         castStep("Rodent"),
-        delayStep(19.615),
+        delayStep(19.5997),
         castStep("BladeboundThreadCancel"),
         castStep("Rodent"),
         delayStep(21),
       ]),
     )
     assert.equal(payouts(boundary).length, 2, "Same-time expiry and reapplication settle each activation once")
-    close(payouts(boundary)[0].timelineTime, 20.385, "Old activation settles at the boundary")
-    close(payouts(boundary)[1].timelineTime, 40.385, "New activation retains its full window")
+    close(payouts(boundary)[0].timelineTime, 20.4003, "Old activation settles at the boundary")
+    close(payouts(boundary)[1].timelineTime, 40.4003, "New activation retains its full window")
     checkPayouts(boundary)
     const exact = calculateRotationBaseline(
       bundle([
@@ -238,7 +242,7 @@ describe("damage-recording", () => {
         delayStep(21),
       ]),
     )
-    close(payouts(fixed)[0].timelineTime, 20.385, "Extension and Token refresh do not delay settlement")
+    close(payouts(fixed)[0].timelineTime, 20.4003, "Extension and Token refresh do not delay settlement")
     assert.equal(
       payouts(calculateRotationBaseline(bundle([castStep("BladeboundThreadCancel"), delayStep(21)]))).length,
       0,
@@ -257,11 +261,11 @@ describe("damage-recording", () => {
       bundle([castStep("BladeboundThreadCancel"), castStep("Rodent"), delayStep(1)]),
     )
     assert.equal(payouts(short).length, 0, "Recording does not extend combat")
-    close(short.duration, 1.385, "Combat ends at the final explicit Delay")
+    close(short.duration, 1.4003, "Combat ends at the final explicit Delay")
     const ended = bundle([
       castStep("BladeboundThreadCancel"),
       castStep("Rodent"),
-      { type: "event", event: "BattleEnd", startTime: 20.385 },
+      { type: "event", event: "BattleEnd", startTime: 20.4003 },
     ])
     ended.timeline.eventDefinitions.BattleEnd = { name: "Battle End", action: [] }
     assert.equal(

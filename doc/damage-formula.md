@@ -908,8 +908,15 @@ Hardened Foe before applying and extending a fresh Shield.
 Flute supplies damage bonus from the damage action's distance snapshot: 1%, 2%, 3%,
 4%, 5%, 8%, 11%, 14%, 17%, and 20% in the bands starting at 0m through 9m
 respectively. Each lower bound is inclusive; the next bound is exclusive.
-The 20% band ends at 20m, where the bonus becomes 0%. A Move event changes
-distance for subsequent timeline actions; the initial distance remains 1m.
+The 20% band ends at 20m, where the bonus becomes 0%. Distance starts at 1m
+and follows skill travel, speed-limited walking and manual Move events.
+An action with a hitbox contributes a hit and its on-hit effects only if its
+range overlaps the target. The dummy's 0.5 m radius affects physical contact. Exact tangency fails for sampled physical sweeps and strict circles.
+An action with `targetCenterOnly` requires the center itself to fall in the
+range. Damage bonuses always use center-to-center distance. A swept attack
+can switch to a contact animation before damage resolves. A cancel before
+contact suppresses both the hit and its dependent effects. A teleport
+changes the sampled position instantly without sweeping the intervening area.
 
 Dragon Head - Tide receives an always-active conditional `dmgBonus` rule from
 its `global: true` definition in `data/buff/mystic.json`. At each hit it
