@@ -5,6 +5,7 @@ import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { compactInnerWayResults } from "@/calculations/compactInnerWayResults"
 import { createEditorCalculator } from "@/calculations/editorCalculator"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
+import { ExpectedInsightfulStrikeTracker } from "@/calculations/insightfulStrike"
 import {
   calculateRotationBaseline,
   calculateRotationComparisons,
@@ -178,6 +179,32 @@ it.each([
   },
   30000,
 )
+
+it("reuses Focus history only while both conditional Affinity transitions match", async () => {
+  const {
+    pathId,
+    fixture: settings,
+    rotation,
+  } = (await loadDpsSnapshotFixtures("19")).find(item => item.id === "bellstrikeBolt/bolt-dummy-1-min")!
+  const bundle = buildPresetRotationBundle(
+    { ...settings, pathId, rotation: { ...rotation, ping: settings.ping }, skillOverrides: {}, previewId: null },
+    settings.build,
+  )!
+  const stats = bundle.baseStats!
+  bundle.statPriority = [{ label: "Attack", stats: { ...stats, minPhys: stats.minPhys + 1 } }]
+  const baseline = structuredClone(calculateRotationBaseline(bundle, true))
+  const mixed = Object.values(baseline.actionBreakdowns).find(hit => hit.concentrationRates)
+  expect(mixed?.concentrationRates).toBeDefined()
+  const advance = vi.spyOn(ExpectedInsightfulStrikeTracker.prototype, "resolveAffinity")
+  const expected = calculateRotationComparisons(bundle, baseline)
+  expect(advance).not.toHaveBeenCalled()
+  // A stale conditional transition must invalidate replay even if the
+  // published weighted outcome and damage still match the original hit.
+  const rates = mixed!.concentrationRates!
+  rates.active = rates.active === 0 ? 1 : 0
+  expect(calculateRotationComparisons(bundle, baseline)).toEqual(expected)
+  expect(advance).toHaveBeenCalled()
+}, 30000)
 
 it("batches custom rotations by live feedback and preserves every sampled result and percentile", () => {
   const bundle = fixture()

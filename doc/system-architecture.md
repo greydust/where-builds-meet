@@ -2236,6 +2236,13 @@ multiple sources or changed combat feedback (including a hit becoming zero)
 force live resolution on this path. The ordinary stat resolver keeps no source
 damage map.
 
+During stat replay each hit can reuse the baseline Concentration probability
+only after all preceding hits have preserved combat feedback. Pre-anchor hits
+retain their own stacks. For mixed Concentration states the inactive and active
+Affinity rates must both match because the weighted rate alone does not
+determine the next Focus distribution. Missing probabilities or changed
+transitions force live resolution.
+
 Each worker keeps one ordered hit plan for stat-only comparisons on a
 reusable baseline timeline. The first request prepares the sequence from
 action snapshots. Later requests reuse it only when the recording-source

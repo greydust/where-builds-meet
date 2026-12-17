@@ -148,6 +148,8 @@ export type RotationDamageEntry = {
 }
 
 export type RotationActionBreakdown = DamageBreakdown & {
+  /** Both transitions feed Focus when Concentration is only partly active. */
+  concentrationRates?: { inactive: number; active: number }
   /** Conditional probabilities actually queried by the linked buff machine. */
   machineChecks?: { effects: EditableObject[]; distributionIndex: number; affinity?: number }[]
   /** HP recovered from the resolved hit, before the timeline clamps to maximum HP. */
@@ -498,7 +500,7 @@ function createRotationDamageResolver(
     random
       ? Number(simulatedInsightfulStrike!.concentrationActive(effect, outcomeBuffTick(time)))
       : expectedInsightfulStrike!.expectedConcentration(effect, outcomeBuffTick(time))
-  const resolve = (entry: RotationDamageEntry): ResolvedRotationDamage => {
+  const resolve = (entry: RotationDamageEntry, savedFocus?: number): ResolvedRotationDamage => {
     const tick = outcomeBuffTick(entry.timelineTime)
     const expectedBuffStacks: Record<string, number> = {}
     if (entry.outcomeStackBuffs?.length) {
@@ -558,7 +560,8 @@ function createRotationDamageResolver(
     if (entry.insightfulStrike) {
       concentrationProbability = random
         ? Number(simulatedInsightfulStrike!.concentrationActive(entry.insightfulStrike, tick))
-        : (schedule?.[entry.id ?? ""]?.Concentration ??
+        : (savedFocus ??
+          schedule?.[entry.id ?? ""]?.Concentration ??
           expectedInsightfulStrike!.expectedConcentration(entry.insightfulStrike, tick))
       expectedBuffStacks.Concentration = concentrationProbability
       concentrationEffects = {
@@ -809,15 +812,19 @@ function createRotationDamageResolver(
       if (entry.insightfulStrike && entry.action.type === "damage" && !entry.context.isDot) {
         if (random && breakdown.outcome === entry.insightfulStrike.outcome)
           simulatedInsightfulStrike!.resolveAffinity(entry.insightfulStrike, tick)
-        else if (!random && !schedule)
-          expectedInsightfulStrike!.resolveAffinity(
-            entry.insightfulStrike,
-            tick,
-            ((inactiveBreakdown ?? breakdown).outcomeRates?.[entry.insightfulStrike.outcome] ?? 0) *
-              Number(entry.action.hitProbability ?? 1),
-            ((activeBreakdown ?? breakdown).outcomeRates?.[entry.insightfulStrike.outcome] ?? 0) *
-              Number(entry.action.hitProbability ?? 1),
-          )
+        else if (!random) {
+          const outcome = entry.insightfulStrike.outcome
+          const inactive = (inactiveBreakdown ?? breakdown).outcomeRates?.[outcome] ?? 0
+          const active = (activeBreakdown ?? breakdown).outcomeRates?.[outcome] ?? 0
+          if (inactiveBreakdown && activeBreakdown) breakdown.concentrationRates = { inactive, active }
+          if (!schedule && savedFocus === undefined)
+            expectedInsightfulStrike!.resolveAffinity(
+              entry.insightfulStrike,
+              tick,
+              inactive * Number(entry.action.hitProbability ?? 1),
+              active * Number(entry.action.hitProbability ?? 1),
+            )
+        }
       }
     }
     const selfRecovery = breakdown.selfRecovery ?? 0
@@ -3087,6 +3094,8 @@ function requiresLiveRotationResolution(
 function sameCombatFeedback(hit: RotationActionBreakdown, saved: RotationActionBreakdown) {
   return (
     hit.total > 0 === saved.total > 0 &&
+    hit.concentrationRates?.inactive === saved.concentrationRates?.inactive &&
+    hit.concentrationRates?.active === saved.concentrationRates?.active &&
     hit.outcomeRates?.abrasion === saved.outcomeRates?.abrasion &&
     hit.outcomeRates?.normal === saved.outcomeRates?.normal &&
     hit.outcomeRates?.critical === saved.outcomeRates?.critical &&
@@ -3118,7 +3127,12 @@ function preAnchorHitsForReplay(
     scored.some((hit, i) => hit !== sequence[offset + i])
   )
     return undefined
-  return sequence.slice(0, offset).map(({ entry, breakdown }) => ({ id: entry.id!, breakdown }))
+  return sequence
+    .slice(0, offset)
+    .map(({ entry, breakdown, expectedBuffStacks }) => ({
+      id: entry.id!,
+      breakdown: entry.insightfulStrike ? { ...breakdown, expectedBuffStacks } : breakdown,
+    }))
 }
 
 // Keep source bookkeeping out of ordinary stat replay. Only listener-generated
@@ -3127,15 +3141,15 @@ function linkedDamageResolver() {
   const resolver = createRotationDamageResolver()
   const damage = new Map<string, number>()
   return {
-    resolve(entry: RotationDamageEntry) {
+    resolve(entry: RotationDamageEntry, savedFocus?: number) {
       if (entry.replay) {
         const ids = entry.replay.sourceActionIds
         if (ids?.length !== 1) return undefined
         const sourceDamage = damage.get(ids[0])
         if (sourceDamage === undefined) return undefined
-        return resolver.resolve({ ...entry, replay: { ...entry.replay, sourceDamage } })
+        return resolver.resolve({ ...entry, replay: { ...entry.replay, sourceDamage } }, savedFocus)
       }
-      const hit = resolver.resolve(entry)
+      const hit = resolver.resolve(entry, savedFocus)
       if (entry.id && entry.action.type === "damage") damage.set(entry.id, hit.breakdown.total)
       return hit
     },
@@ -3183,8 +3197,11 @@ function replayStatVariant(
       )
         return undefined
     }
+    const savedFocus = entry.insightfulStrike ? saved?.expectedBuffStacks?.Concentration : undefined
+    if (entry.insightfulStrike && savedFocus === undefined) return undefined
     const hit = resolver.resolve(
       selfMaximum ? { ...entry, context: { ...entry.context, currentHPRatio: hp / selfMaximum } } : entry,
+      savedFocus,
     )
     if (!hit || !saved || !sameCombatFeedback(hit.breakdown, saved)) return undefined
     if (!selfMaximum && hit.breakdown.selfRecovery !== saved.selfRecovery) return undefined
