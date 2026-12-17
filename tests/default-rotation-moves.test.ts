@@ -356,16 +356,21 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite"])(
 it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
   "%s follows Fleeting Trace and keeps both slam hits within the tracked release range",
   async id => {
-    const { timeline, casts } = await mixedTimeline(id)
+    const { timeline, casts, actionBreakdowns } = await mixedTimeline(id)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
+    // The first five contacts move the caster before the selected battle start on hit six.
     const contacts = trace.actions.flatMap((action, index) =>
-      action.type === "damage" && trace.actionStates[index]?.combatOrder !== undefined
-        ? [trace.actionStates[index].distance]
+      action.type === "damage"
+        ? [{ ...trace.actionStates[index], scored: Boolean(actionBreakdowns[`${trace.id}:${index}`]) }]
         : [],
     )
     expect(contacts).toHaveLength(9)
-    expect(contacts[0]).toBeGreaterThan(trace.distance)
-    expect(contacts[1]).toBeLessThan(trace.distance)
+    expect(contacts[0].distance).toBeGreaterThan(trace.distance)
+    expect(contacts[1].distance).toBeLessThan(trace.distance)
+    for (const [index, contact] of contacts.entries()) {
+      expect(contact.combatOrder !== undefined).toBe(index >= 5)
+      expect(contact.scored).toBe(index >= 5)
+    }
     expect(casts[casts.indexOf(trace) + 1].distance).toBeCloseTo(trace.distance + 0.254, 3)
     const charges = casts.filter(row => row.step.skill === "PhalanxbaneHeavyCharged3")
     expect(charges).toHaveLength(id === "mhysa-5-min" ? 63 : 15)
