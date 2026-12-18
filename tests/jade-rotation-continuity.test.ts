@@ -22,7 +22,7 @@ describe("Jade one-minute preset continuity", () => {
     const delays = rows.filter(row => row.step.type === "event" && row.step.event === "Delay")
     for (const { step } of delays) {
       if (step.event !== "Delay" || step.automatic === "requirement") continue
-      if (step.automatic === "cooldown") continue
+      if (step.automatic === "cooldown" || step.automatic === "attack") continue
       expect(step.moveTo).toBeGreaterThan(0)
       expect(step.duration).toBeLessThanOrEqual(0.75)
     }
@@ -42,7 +42,7 @@ describe("Jade one-minute preset continuity", () => {
     switch (fixture.rotation) {
       case "jade-flying":
         expectedFlowers = 3
-        expectedPursuits = 4
+        expectedPursuits = 3
         break
       case "jade-grounded":
         expectedFlowers = 7

@@ -119,7 +119,7 @@ it.each([
   )!
   if (pathId === "silkbindJade" || pathId === "bamboocutDraught")
     Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
-  if (id === "jade-hybrid") fixture.build = "jade-fully-relayed-max"
+  if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
   if (pathId === "bamboocutDust")
     Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
@@ -149,7 +149,8 @@ it.each([
           row.actionStates[i].debuffs.has("Exhausted"),
       ),
   )
-  expect(exhaustedShots.length).toBeGreaterThanOrEqual(pathId === "silkbindJade" ? 25 : 0)
+  const minimumJadeShots = id === "jade-flying" ? 14 : 25
+  expect(exhaustedShots.length).toBeGreaterThanOrEqual(pathId === "silkbindJade" ? minimumJadeShots : 0)
   const markers = fixed.timeline.filter(row => row.step.event === "Qi")
   const crossings = auto.qiTimings!.filter(marker => marker.time < auto.duration)
   expect(markers).toHaveLength(crossings.length)

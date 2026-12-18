@@ -1608,13 +1608,10 @@ success path, including Breaking Point's cooldown-gated T6 proc.
 
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
 displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP
-and breaks at 21.930s. Drink/Deflect/Golden Body/Flute/Deflect/Ghostly Umbra/Fan Q
-delays the first Ripple until 0.147 s after the opener. Flute and Ghostly Umbra have
-equal priority, so Deflect must cancel Flute before Ghostly Umbra here.
-The rotation uses full two-hit Soaring, full Smolder with Deflect, and the final
-one-hit Smolder/Deflect/Poet 1, then Fan Q/Poet 2/Tide. Ordinary Dodge
-refreshes Mystic damage at 17.5s. The last Fan Q covers the attack at 23.5s.
-The first Umbrella Q hit anchors battle time.
+and breaks at 21.099 s. The first Umbrella Q hit anchors battle time.
+The last Colorful Phoenix ends after one hit. This leaves time for two
+Drunken Poet strikes before Dodge catches the 23.5 s attack. The next cast
+finishes the three remaining strikes. The final hit lands at 29.61 s.
 BP builds use relayed All Mystic damage rolls on tier-100 helmet and chestpiece;
 the affix is not available on their tier-96 gear.
 Hybrid starts at 7 m and uses Flute to close to 3 m for the precombat Fan Q
@@ -1625,21 +1622,20 @@ hold fires 25 shots. Walking after Fan Q closes to 3.8 m before the opener,
 the second channel sequence. The in-combat Flute closes to 1 m before Fan Q.
 UF five uses a partial single-Q refill, and UF six uses QHL.
 
-Flying starts at 7 m and approaches to 3 m during Flute. Fan Q misses before
-combat and retreats to 7.20 m. A 0.72s walk returns to 3.8 m for Umbrella Q.
-The first 10s Spring Away starts at 2.80 m. UF leaves 1.20 m for Peak.
-The next two channels start at 1 m. Each channel ends with 100 Blossoms.
-The second Flute approaches for Fan Q so all in-combat Fan Qs connect.
-Flying, Hybrid and Grounded land both Peak contacts at every use.
+Flying starts at 3.86 m. Fan Q misses before combat and Flute closes the gap
+for Umbrella Q. Each Spring Away channel ends with 100 Blossoms. Peak closes
+the gap after each in-combat Fan Q that precedes Moon Shatter Spring.
+The second Peak hit connects even when the first starts out of range.
 Emerald Barrier and Moon Shatter Spring have no voluntary walk in the v4
 export. Both move the caster automatically. Projectile contact retains the
 export's nominal delay.
 
 Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
-Divinecraft and Wraithstrike Script. Use the default Jade build for the one-minute
-rotations and Fully Relayed Max BP for Three Rounds. Dust uses its default BT19
+Divinecraft and Wraithstrike Script. Use Fully Relayed Max TB for Flying and Hybrid
+and Fully Relayed Max BP for Grounded and Three Rounds. Dust uses its default BT19
 build and snapshot selections. Timed Qi markers follow each crossing by 0.15 ms
-or 1 ms for the first crossing after recovery. These fixtures determine the
+or 1 ms for the first crossing after recovery. Flying uses 0.05 ms at the
+first 29.99% crossing so Star Reacher sees the new Qi state. These fixtures determine the
 fixed schedule without replacing the player's gear or consumables.
 
 The rotation editor displays Blossoms followed by Endurance for Jade. Cast and
@@ -3775,13 +3771,14 @@ Grounded and Hybrid reach a second break just before Battle End.
 | ------------------- | -------: | -------------- | -------------------------: | -------------: |
 | Grounded            |        7 | 24.350, 59.438 |                         40 |            146 |
 | Hybrid              |        6 | 23.869, 58.923 |                         42 |            133 |
-| Flying              |        3 | 33.406         |                         40 |             69 |
-| Three Rounds (30 s) |        3 | 19.896         |                         34 |             75 |
+| Flying              |        3 | 27.255         |                         14 |             68 |
+| Three Rounds (30 s) |        3 | 21.099         |                         35 |             77 |
 
-Flying holds Spring Away for 10, 7.25 and 10 seconds. This puts the second
-Flower before the break. Full Forsaken Fame restores 10 Endurance and gives
-Vitality time to reach 50 before the second Flute. All three Flowers open
-at 100 Blossoms. Grounded uses partial refills on UF two and three. Hybrid
+Flying holds Spring Away for 10 seconds three times, firing 60 projectiles
+per channel. The second Flower opens during exhaustion. Ghostly Step
+reduces the third flight's Endurance cost. Save Dodge for the 53.5 s
+attack after landing. Dodging before takeoff cuts the channel short.
+Grounded uses partial refills on UF two and three. Hybrid
 uses one on UF five.
 
 ### Jade source-review boundaries

@@ -320,7 +320,7 @@ describe("Jade combat", () => {
           .filter(row => row.step.skill === "PerfectDodgeSuccess")
           .map(row => row.startTime - result.anchorTime),
       ).toEqual([5.5, 11.5, 23.5].map(time => expect.closeTo(time, 9)))
-      const dodge = result.timeline.find(row => row.step.skill === "PerfectDodge")!
+      const dodge = result.timeline.find(row => row.step.skill === "Dodge")!
       expect(dodge.debuffs.has("Exhausted")).toBe(true)
       expect(
         result.timeline.some(row => row.step.skill === "PerfectDodgeSuccess" && row.sourceRowId === soaring.id),
@@ -330,7 +330,7 @@ describe("Jade combat", () => {
         row => row.step.skill === "DrunkenPoet5HitsCancel" && row.startTime > dodge.startTime,
       )
       expect(punches).toHaveLength(2)
-      expect(punches.map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([4, 5])
+      expect(punches.map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([3, 5])
       for (const row of punches) {
         expect(row.debuffs.has("Exhausted")).toBe(true)
         for (const [index, action] of row.actions.entries()) {
@@ -411,84 +411,53 @@ describe("Jade combat", () => {
       const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
       const flowers = casts.filter(row => row.step.skill === "UnfadingFlowerCancel")
       expect(flowers).toHaveLength(3)
-      for (const flower of flowers) {
-        const channel = casts[casts.indexOf(flower) - 1]
-        expect(channel.step.skill).toBe("SpringAway")
-        const hold = flower === flowers[1] ? 7.25 : 10
-        expect(channel.effectiveCastTime).toBeCloseTo(hold + 0.74 + 0.5909090909090908, 8)
-        expect(flower.resources.Blossoms).toBe(100)
+      const channels = casts.filter(row => row.step.skill === "SpringAway")
+      expect(channels).toHaveLength(3)
+      for (const [index, channel] of channels.entries()) {
+        expect(channel.effectiveCastTime).toBeCloseTo(10 + 0.74 + 0.5909090909090908, 8)
+        expect(channel.buffs.has("UnfadingFlowerMode")).toBe(false)
+        expect(flowers[index].resources.Blossoms).toBe(100)
+        const shots = result.timeline.filter(
+          row =>
+            row.step.skill === "SpringAwayProjectile" &&
+            row.startTime >= channel.startTime &&
+            row.startTime < flowers[index].startTime &&
+            row.actions.some(
+              (action, i) => action.type === "damage" && result.actionBreakdowns[`${row.id}:${i}`]?.total,
+            ),
+        )
+        expect(shots).toHaveLength(60)
       }
-      const openingQ = casts.find(row => row.step.skill === "SpringSorrow")!
-      expect(casts[0].step.skill).toBe("FluteOfTheTidesCancel")
       expect(casts[0].currentMartialArt).toBe("inkwellFan")
-      expect(casts[1].step.skill).toBe("EmeraldBarrier")
-      expect(casts[0].distance).toBe(7)
-      expect(casts[1].distance).toBe(3)
-      expect(casts[1].actions[1].type).toBe("inactive")
-      expect(openingQ.distance).toBeCloseTo(3.8, 3)
-      expect(openingQ.actionStates[0].distance).toBeCloseTo(2.214, 3)
+      expect(casts[0].step.skill).toBe("EmeraldBarrier")
+      expect(casts[0].actions[1].type).toBe("inactive")
+      const openingQ = casts.find(row => row.step.skill === "SpringSorrow")!
+      expect(openingQ.startTime + Number(openingQ.actions[0].time)).toBeCloseTo(result.anchorTime, 8)
+      expect(openingQ.distance).toBeLessThan(casts[1].distance)
       const qi = result.timeline.filter(row => row.step.event === "Qi")
       const exhaustion = qi.find(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)!
       expect(qi[0].startTime).toBeLessThan(exhaustion.startTime)
       expect(qi.at(-1)!.startTime).toBeGreaterThan(exhaustion.startTime + 10)
-      expect(casts.find(row => row.startTime > exhaustion.startTime)!.debuffs.has("Exhausted")).toBe(true)
-      expect(casts.filter(row => row.step.skill === "FluteOfTheTidesCancel")).toHaveLength(2)
-      const secondFlute = casts.findLast(row => row.step.skill === "FluteOfTheTidesCancel")!
-      expect(secondFlute.resources.Vitality).toBeGreaterThanOrEqual(50)
-      expect(flowers[1].startTime).toBeLessThan(exhaustion.startTime)
-      const peaks = casts.filter(row =>
-        ["PeaksSpringlessSilence", "PeaksSpringlessSilenceCancel"].includes(row.step.skill ?? ""),
-      )
-      expect(peaks[0].distance).toBeCloseTo(1.202, 3)
-      expect(peaks[1].distance).toBe(1)
+      expect(flowers[1].debuffs.has("Exhausted")).toBe(true)
+      const peaks = casts.filter(row => row.step.skill === "PeaksSpringlessSilenceCancel")
+      expect(peaks).toHaveLength(3)
       for (const peak of peaks) {
-        expect(peak.actionStates[0].distance).toBe(peak.distance)
-        expect(peak.actionStates[1].distance).toBe(peak.distance)
-        expect(result.actionBreakdowns[`${peak.id}:0`]).toBeDefined()
+        expect(peak.distance).toBeGreaterThan(2.5)
+        expect(peak.actionStates[1].distance).toBeLessThanOrEqual(2)
         expect(result.actionBreakdowns[`${peak.id}:1`]).toBeDefined()
-        const previous = casts[casts.indexOf(peak) - 1]
-        expect(previous.distance).toBe(peak.distance)
+        const pursuit = casts[casts.indexOf(peak) + 1]
+        expect(pursuit.step.skill).toBe("MoonShatterSpring")
+        expect(pursuit.buffs.has("Windrider")).toBe(true)
+        expect(pursuit.effectiveCastTime).toBeCloseTo(2.433, 9)
       }
+      expect(
+        result.timeline
+          .filter(row => row.step.skill === "PerfectDodgeSuccess")
+          .map(row => row.startTime - result.anchorTime),
+      ).toEqual([expect.closeTo(53.5, 8)])
       for (const row of result.timeline)
         for (const state of Object.values(row.actionStates))
           expect(state.resourceRanges?.Vitality?.minimum ?? state.resources.Vitality ?? 0).toBeGreaterThanOrEqual(0)
-      const enduranceMaximum = casts[0].resources.Endurance
-      for (const flower of casts.filter(row => row.step.skill === "UnfadingFlowerCancel")) {
-        const nextChannel = casts.find(row => row.startTime > flower.startTime && row.step.skill === "SpringAway")
-        const recovery = casts.filter(
-          row =>
-            row.startTime >= flower.startTime &&
-            row.startTime <= (nextChannel?.startTime ?? result.anchorTime + result.duration),
-        )
-        expect(
-          recovery.filter(row =>
-            ["PeaksSpringlessSilence", "PeaksSpringlessSilenceCancel"].includes(row.step.skill ?? ""),
-          ),
-        ).toHaveLength(nextChannel ? 1 : 0)
-        expect(recovery.filter(row => row.step.skill === "MoonShatterSpring")).toHaveLength(nextChannel ? 2 : 0)
-        let refunded = 0
-        for (const row of recovery) {
-          expect(row.resourceConsumption?.Endurance ?? 0).toBe(0)
-          expect(row.resources.Endurance).toBeCloseTo(
-            Math.min(enduranceMaximum, flower.resources.Endurance + refunded + 10 * (row.startTime - flower.startTime)),
-            8,
-          )
-          if (row.step.skill === "ForsakenFame") refunded += 10
-        }
-      }
-      const channels = casts.filter(row => row.step.skill === "SpringAway")
-      expect(channels[0].distance).toBeCloseTo(2.797, 3)
-      expect(channels.slice(1).map(row => row.distance)).toEqual([1, 1])
-      for (const row of channels) {
-        expect(row.buffs.has("UnfadingFlowerMode")).toBe(false)
-      }
-      for (const row of casts.filter(row => row.step.skill === "MoonShatterSpring")) {
-        const previous = casts[casts.indexOf(row) - 1].step.skill
-        expect(["EmeraldBarrier", "PeaksSpringlessSilence", "PeaksSpringlessSilenceCancel"]).toContain(previous)
-        expect(row.distance > 5).toBe(previous === "EmeraldBarrier")
-        expect(row.actionStates[0].distance).toBe(1.5)
-        expect(row.effectiveCastTime).toBeCloseTo(previous === "EmeraldBarrier" ? 2.433 : 1.557, 9)
-      }
       for (const row of result.timeline.filter(row => row.step.skill === "SpringAwayProjectile"))
         for (const [index, action] of row.actions.entries()) {
           if (row.startTime + Number(action.time ?? 0) > result.anchorTime + result.duration) continue
@@ -950,12 +919,12 @@ describe("Jade combat", () => {
       )
       expect(Math.max(...hits)).toBeLessThan(battleEnd.startTime)
       expect(Math.max(...hits)).toBeGreaterThan(battleEnd.startTime - 2)
-      for (const flower of flowers) {
-        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(97)
+      for (const [index, flower] of flowers.entries()) {
+        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(index === 2 ? 81 : 97)
         expect(flower.buffs.has("Jadebreak")).toBe(true)
         expect(flower.debuffs.has("JadeCombo")).toBe(true)
       }
-      const phoenixCasts = casts.filter(row => row.step.skill === "colorfulphoenix2")
+      const phoenixCasts = casts.filter(row => ["colorfulphoenix1", "colorfulphoenix2"].includes(row.step.skill ?? ""))
       expect(phoenixCasts.every(row => row.effectiveCastTime < 0.7442)).toBe(true)
       for (const phoenix of phoenixCasts) {
         const next = casts[casts.indexOf(phoenix) + 1]
@@ -973,7 +942,7 @@ describe("Jade combat", () => {
       const exhaustedShots = result.timeline.filter(
         row => row.step.skill === "UnfadingFlowerProjectile" && row.debuffs.has("Exhausted"),
       )
-      expect(exhaustedShots).toHaveLength(34)
+      expect(exhaustedShots).toHaveLength(35)
       expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(18)
       expect(result.metrics.totalDamage).toBeGreaterThan(0)
     },
