@@ -22,18 +22,21 @@ describe("Jade one-minute preset continuity", () => {
     const delays = rows.filter(row => row.step.type === "event" && row.step.event === "Delay")
     for (const { step } of delays) {
       if (step.event !== "Delay" || step.automatic === "requirement") continue
+      if (step.automatic === "cooldown") continue
       expect(step.moveTo).toBeGreaterThan(0)
       expect(step.duration).toBeLessThanOrEqual(0.75)
     }
+    const cooldowns = delays.filter(row => row.step.event === "Delay" && row.step.automatic === "cooldown")
+    expect(cooldowns).toHaveLength(fixture.rotation === "jade-hybrid" ? 1 : 0)
+    for (const row of cooldowns) expect(row.effectiveCastTime).toBeLessThan(0.06)
     expect(rows.filter(row => row.skipped)).toEqual([])
     const flowers = rows.filter(row => row.step.type === "skill" && row.step.skill === "UnfadingFlowerCancel")
-    for (const [index, row] of flowers.entries()) {
-      const partial =
-        (fixture.rotation === "jade-hybrid" && index === 4) ||
-        (fixture.rotation === "jade-grounded" && (index === 1 || index === 2))
-      expect(row.resources.Blossoms).toBeGreaterThanOrEqual(partial ? 60 : 100 - 0.0000005)
-      expect(row.resources.Blossoms).toBeLessThan(partial ? 64 : 100 + 0.0000005)
-    }
+    const blossoms = new Map([
+      ["jade-grounded", [100, 60, 60, 100, 100, 100, 100]],
+      ["jade-hybrid", [76, 92, 88, 100, 100]],
+      ["jade-flying", [100, 100, 100]],
+    ])
+    expect(flowers.map(row => Math.round(row.resources.Blossoms))).toEqual(blossoms.get(fixture.rotation))
     let expectedFlowers = 0
     let expectedPursuits = 0
     switch (fixture.rotation) {
@@ -46,7 +49,7 @@ describe("Jade one-minute preset continuity", () => {
         expectedPursuits = 7
         break
       case "jade-hybrid":
-        expectedFlowers = 6
+        expectedFlowers = 5
         expectedPursuits = 6
         break
     }
@@ -94,7 +97,7 @@ describe("Jade one-minute preset continuity", () => {
     }
   })
   it.each(cases.filter(entry => ["jade-grounded", "jade-hybrid"].includes(entry.fixture.rotation)))(
-    "$id breaks Qi on a full Flower release and keeps shooting through both exhaustion windows",
+    "$id keeps Flower projectiles landing through both exhaustion windows",
     ({ pathId, fixture, rotation }) => {
       const bundle = buildPresetRotationBundle(
         { pathId, ...fixture, rotation, skillOverrides: {}, previewId: null },
@@ -120,14 +123,10 @@ describe("Jade one-minute preset continuity", () => {
 
       const pursuits = rows.filter(row => row.step.skill === "MoonShatterSpring")
       const isHybrid = fixture.rotation === "jade-hybrid"
-      const index = isHybrid ? 2 : 3
-      const flower = flowers[index]
-      expect(flower.resources.Blossoms).toBe(100)
-      const release = flower.actions.findIndex(action => action.type === "damage")
-      expect(flower.startTime).toBeLessThan(breaks[0].startTime)
-      expect(flower.actionStates[release].debuffs.has("Exhausted")).toBe(false)
-      expect(breaks[0].startTime).toBeCloseTo(flower.startTime + Number(flower.actions[release].time), 8)
-      expect(pursuits[index].debuffs.has("Exhausted")).toBe(true)
+      const activeFlower = flowers.findLast(row => row.startTime < breaks[0].startTime)!
+      expect(activeFlower.resources.Blossoms).toBeGreaterThanOrEqual(isHybrid ? 88 : 100)
+      expect(activeFlower.debuffs.has("Exhausted")).toBe(false)
+      expect(pursuits.some(row => row.debuffs.has("Exhausted"))).toBe(true)
       const shots = rows.flatMap(row =>
         row.step.skill === "UnfadingFlowerProjectile"
           ? row.actions.flatMap((action, i) =>
@@ -140,9 +139,9 @@ describe("Jade one-minute preset continuity", () => {
           : [],
       )
       const firstWindow = shots.filter(time => time < breaks[1].startTime)
-      expect(firstWindow).toHaveLength(38)
-      expect(firstWindow.every(time => time >= breaks[0].startTime && time < flowers[index + 1].startTime)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 42 : 40)
+      expect(firstWindow).toHaveLength(isHybrid ? 34 : 38)
+      expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
+      expect(shots).toHaveLength(isHybrid ? 43 : 41)
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(

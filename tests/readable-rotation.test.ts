@@ -113,14 +113,16 @@ describe("readableRotationText", () => {
     expect(readable).not.toContain("interrupt at 0.224s")
   })
 
-  it("distinguishes two hits from the 35-blossom timing in the Jade preset", () => {
+  it("distinguishes two hits from the 35-blossom timing in a Jade rotation", () => {
+    const rotation = structuredClone(jadeRotation)
+    rotation.steps.find(step => step.skill === "ColorfulPhoenix")!.interruptAt = "colorfulphoenix2"
     const bundle = buildPresetRotationBundle(
       {
         ...dpsSnapshotEnvironment,
         pathId: "silkbindJade",
         breakthrough: "19",
         martialArts: ["vernalUmbrella", "inkwellFan"],
-        rotation: jadeRotation as RotationRecord,
+        rotation: rotation as RotationRecord,
         skillOverrides: {},
         previewId: null,
       },
