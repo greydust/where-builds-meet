@@ -11,6 +11,26 @@ const combatPlan = { mainMartialArt: 20701, secondaryMartialArt: "20501", innerW
 
 afterEach(() => vi.unstubAllGlobals())
 
+it("preserves leading zeros in the lookup path", async () => {
+  const request = vi.fn<typeof fetch>(async () =>
+    Response.json({ uid: "0023136966", region: "EU", gear: [], combatPlan }),
+  )
+  vi.stubGlobal("fetch", request)
+  const { preview } = await lookupUidLoadout("0023136966", weapons, signal)
+  expect(preview.exportValue.builds[0].name).toBe("UID 0023136966 Import")
+  expect(request).toHaveBeenCalledWith(
+    expect.objectContaining({ pathname: "/v1/loadouts/0023136966" }),
+    expect.anything(),
+  )
+})
+
+it.each(["", "0000000000", "000000000000000000001", "00a1"])("rejects invalid UID %j before lookup", async value => {
+  const request = vi.fn<typeof fetch>()
+  vi.stubGlobal("fetch", request)
+  await expect(lookupUidLoadout(value, weapons, signal)).rejects.toMatchObject({ kind: "invalidUid" })
+  expect(request).not.toHaveBeenCalled()
+})
+
 it.each(["EU", "HMT", "NA_WEST", "GLOBAL"])(
   "imports gear, the combat plan, and set suffixes for a %s UID",
   async region => {

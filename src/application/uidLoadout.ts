@@ -53,7 +53,7 @@ export async function lookupUidLoadout(
   signal: AbortSignal,
   challenge?: ProfileChallenge,
 ) {
-  if (!/^[1-9][0-9]{0,19}$/.test(uid)) throw new UidLoadoutError("invalidUid")
+  if (!/^[0-9]{1,20}$/.test(uid) || !/[1-9]/.test(uid)) throw new UidLoadoutError("invalidUid")
   const key = "wbm.uidVerification." + uid
   let token = challenge?.token
   try {
