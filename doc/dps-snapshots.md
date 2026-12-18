@@ -1,5 +1,22 @@
 # DPS regression snapshots
 
+## Dust v5 (December 18, 2026)
+
+Both [one-minute Dust presets](skill-data.md#cyclone-waltz-and-dummy-1-min)
+use the 0.832 m Bubbles release movement and new fixed Qi schedules.
+The regular preset is the default. Its second exhaustion covers the closing
+Burn and Bury. The 100% PC route keeps Phantom Chime active until the
+closing Waltz. The approved Fire / no-script fixtures all last 60 seconds.
+
+| Preset  | Build             | BT18 previous |   BT18 v5 | BT19 previous |   BT19 v5 |
+| ------- | ----------------- | ------------: | --------: | ------------: | --------: |
+| Regular | Full Min          |     85,437.02 | 88,311.60 |     89,765.38 | 92,789.01 |
+| Regular | Fully Relayed Max |     80,173.88 | 82,708.49 |     84,553.19 | 87,225.01 |
+| Regular | Fully Relayed Min |     82,294.60 | 84,883.87 |     86,112.78 | 88,819.98 |
+| 100% PC | Full Min          |     78,005.55 | 81,570.79 |     81,893.17 | 85,662.49 |
+| 100% PC | Fully Relayed Max |     73,566.35 | 76,730.35 |     77,539.32 | 80,891.77 |
+| 100% PC | Fully Relayed Min |     75,520.82 | 78,757.16 |     78,975.71 | 82,378.85 |
+
 ## Splendor Energy Surge correction (December 14, 2026)
 
 The [40 ms preset](skill-data.md#bellstrike-splendor) uses priority 3 for
@@ -602,7 +619,7 @@ Timing and coefficients account for +0.085% and -0.843% respectively. Because
 Piercing Dart is a small share of this rotation's damage, a 62% coefficient
 correction moves total DPS by under 1%.
 
-Dust's second rotation, `dust-dummy-1-min-100pc`, is the path default and uses its
+Dust's second rotation, `dust-dummy-1-min-100pc`, uses its
 user-approved result at its own 40 ms ping: 58,915.82 DPS with 3,534,949.26 total
 damage over 60 seconds. It anchors battle start on the four-hit release's first
 hit, which depends on the anchored action's own resolved time rather than its

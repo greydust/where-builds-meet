@@ -2489,33 +2489,27 @@ dodge resets.
 
 #### Cyclone Waltz and Dummy 1 Min
 
-Both presets land all 84 Scarlet Spin hits and their 81 Martial Art Resonances
-at 8 m or farther. This maximizes the distance portion of Starweave. Its
-first hit of Scarlet Spin has four stacks on the calibration build.
-The remaining 164 eligible hits have five stacks. Bubbles Resonance uses the Heavy
-and Charged tags instead. Both presets retain the four-hit melee Piercing
-Dart opener and land all four Burn and Bury hits at range during Soulbreak.
+Both v5 presets land all 84 Scarlet Spin hits and 81 Martial Art Resonances
+at 8 m or farther. Regular Dust adds two Bubbles Resonances and 100% PC
+adds five. Both land two Leaping Toad hits, three Burn and Bury hits during
+Soulbreak and five bonus hits on the closing Waltz. Battle End remains at 60 s.
 
-Regular Dust uses one Bubbles and two backward Dodges after the first
-Waltz Return. The second Return leaves the caster at 9.42 m. Flute moves
-back to 10.86 m. Burn and Bury now lands at 57.133 s before the last
-2.516-second Waltz, which retains four Chime bonuses. The three Scarlet
-Spin batches start at 2.440, 22.554 and 42.554 s at 30 ms ping. The
-20-second cooldown belongs to the opening skill `20603202`.
+Regular Dust (30 ms) starts at 5.8 m. Piercing Dart sweeps 3 through 6
+connect before the 1.268 s interrupt. Sweep 3 starts combat. Two backward
+dodges put the first Scarlet Spin at 10.90 m. After the first Waltz, walk
+in for 0.12 s, cancel Leaping Toad with Return, then use Burn and Bury
+before Bubbles. The second and third Spins begin at 8.42 and 9.02 m.
+The final Burn and Bury lands at 59.472 s.
 
-At 40 ms, 100% PC follows each of the first two Soaring Spins with two
-Bubbles. A backward Dodge and 0.5 s of walking reach 8.305 m for the second
-Scarlet Spin. Two backward Dodges set up the third Burn and Bury, then
-Flute moves to 9.2 m before Deflect. This keeps the last two-hit Soaring
-Spin within tracking range after Burn and Bury hits at 57.826 s.
-Its last hit lands at 59.971 s.
+100% PC (40 ms) starts at 5.21 m. A backward dodge and 0.47 s walk put the
+first Spin and Soaring Spin at 9.02 m. Bubbles refreshes Phantom Chime
+between Spin batches until the only Waltz converts it. Burn and Bury
+lands at 59.499 s.
 
-The two Dust presets use fixed Qi events from the default BT19 build.
-Dummy 1 Min breaks at 25.135 s and 100% PC at 26.757 s. Both cross
-99.99%, 59.99%, 39.99% and 29.99% again after recovery. Neither reaches a
-second break in 60 seconds. The authored times follow the simulated hits by
-0.15 ms, or 1 ms for the first DOT after recovery. This supersedes the earlier
-proportional ramps in the historical timing notes below.
+Both fixed Qi schedules use BT19 Fully Relayed Min with Fire-Poison and
+Wraithstrike. Regular Dust breaks at 23.034 and 58.611 s. PC breaks at
+25.175 s and crosses all four nonzero thresholds after recovery. Markers
+follow their triggering hits by 0.15 ms, or 1 ms for the first recovery DOT.
 
 The 17 November export's `20603102.timings.phantomChime` resolves the
 single-target nominal sequence. Ordinary hits occur at `0.706 + 0.3n`, `n=0..7`.
@@ -2529,19 +2523,18 @@ and authored channel durations model this sequence without a separate damage for
 Conversion copies one through five charges using explicit threshold applications.
 
 Five newly converted target charges produce bonus hits at 1.006, 1.306, 1.906,
-2.506 and 2.806 seconds, then depletion at 2.816 seconds. The first preset channel stops at depletion, canceling the
-3.1-second terminal hit. The second holds for 3.11 seconds to land that hit
-before Return, using part of the third Scarlet Spin's cooldown wait without
-delaying it. The final channel stops after the 2.506 s hit. Return is a separate skill with a
+2.506 and 2.806 seconds, then depletion at 2.816 seconds. Regular Dust ends all three
+channels between 2.807 and 2.810 s, after the fifth bonus. The 100% PC
+closing channel lasts 3.101 s to land the terminal hit.
+Return is a separate skill with a
 0.24-second hit and 0.65-second recovery; it cannot spend converted charges.
 `CycloneWaltzReturnNoHit` retains the same recovery and removes Phantom Umbrella
 at 0.2 seconds, but has no damage contact. The regular Dummy 1 Min preset uses
-ordinary Return. Both Returns connect at the saved pre-teleport position. Ordinary Waltz and hitting Return damage
+ordinary Return. Its single Return connects at the saved pre-teleport position. Ordinary Waltz and hitting Return damage
 share the Cyclone Waltz breakdown category; converted-charge damage has its own
 Cyclone Waltz - Phantom Chime category.
 Ordinary full-channel recovery is 3.95 seconds. Rotation ping is paid between
-ordered casts, in addition to these nominal clocks. Both Dust presets
-start at 2 m. Charge and Flute stay in melee. The release uses the Global
+ordered casts, in addition to these nominal clocks. The release uses the Global
 20702104 character track (clip 100418 at 1.35×) on the existing hit clock.
 The four-hit cancel waits until 0.9 s. In melee, C4 first overlaps at
 0.879–0.885 s. The full release runs to 1.9 s so C7 can connect after
@@ -2554,9 +2547,7 @@ The projected reach assumes a continuous interval back to the caster.
 Backward Dodge uses the grounded Rope Dart 20700201 locked backward branch
 (clip 450474, female binding, 0.9 forward-axis scale). It spends 15 Endurance
 and retreats 4.93 m over the 0.4 s recovery. The male binding estimates
-5.11 m. Blending and live collision can change these estimates. Two backward
-Dodges take both presets from 1 m to 10.86 m for Burn and Bury and Scarlet Spin.
-Ordinary Dodge retains its existing direction semantics.
+5.11 m. Blending and live collision can change these estimates. Ordinary Dodge retains its existing direction semantics.
 
 Burn and Bury checks strictly inside 16.5 m at 0 and 0.5 s. Keep the
 Soul Loss and Soulbreak groups separately and settle at 0.53 s. As a separate check on the preset,
@@ -2570,12 +2561,7 @@ center because the live raycast endpoint is unavailable. Return teleports
 to the remaining phantom at 0.2 s and consumes it. Return queries strictly inside 5 m of the saved position at 0.24 s, using the
 target center. The ordinary channel retains its padded 5 m check. Without a phantom the animation still plays.
 
-In 100% PC, walk toward 9 m for 0.327 s after the first Scarlet Spin.
-Both animation tracks miss at 10.86 m. The walk reaches 9.307 m and
-preserves tracking and both hits with either rig.
-
-In regular Dust the first two Waltz channels
-stay at range for Return. The last one approaches during its active window.
+Regular Dust uses Return only after the first Waltz.
 Return destroys the replacement phantom; subsequent Bubbles/Spin can summon anew.
 
 Ordinary and return hits use the exported normal level-100 coefficients
@@ -2591,8 +2577,8 @@ These are nominal eligible-contact clocks, not measured network/input latency.
 
 Dust implements only the skills its rotations cast. The rotations live at
 `data/rotation/bamboocut-dust/`, and each is the subject of its own DPS snapshot,
-so they are the reference rather than a separate draft. `dust-dummy-1-min-100pc`
-is the path default and the 100% Phantom Chime variant; it anchors battle start on
+so they are the reference rather than a separate draft. `dust-dummy-1-min` is the path default.
+The 100% Phantom Chime variant, `dust-dummy-1-min-100pc`, anchors battle start on
 the four-hit release's first hit, which is why its opener break lands in combat.
 
 Unmeasured damage hits use **0 seconds**, as requested. Unmeasured buff
@@ -2618,8 +2604,8 @@ does not itself start the next throw: the continuation starts at the exported
 gate and is admitted only while the owning Flower Burial application is active.
 The queued final throw lands after Flower Burial expires, without a Perfect
 Catch or its Resonance. This retains fourteen throws and 84 direct hits across
-the three batches. The 100% PC preset resolves 85 Resonances, including four
-from Bubbles. Regular Dust resolves 82, including one from Bubbles.
+the three batches. The 100% PC preset resolves 86 Resonances, including five
+from Bubbles. Regular Dust resolves 83, including two from Bubbles.
 Battle End filters damage at 60 seconds.
 
 Normal stage clocks from `20603202`–`20603205` in the October 23 export are:
@@ -2695,6 +2681,9 @@ deliberately equal; the ramp is 0.334122, 0.334122, 0.445496, 0.313564, 0.470346
 coefficients, so it is not applied again.
 
 Dreamwrought Bubbles is split into a charge and a release sub-action.
+The release uses the character clip's 0.832048 m forward movement, stopping
+at 1 m. Although action 20603005 computes mode 2020110201, the release
+animation tree has no motion controller consuming that destination.
 The Normal description's 20% non-player HP damage bonus belongs to the release
 sub-action so both outbound and returning hits receive it. Parent modifiers do
 not propagate to sub-action damage. Normal calcpoints `2060320101` and

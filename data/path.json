@@ -193,7 +193,7 @@
     "buildGroup": "bamboocut-dust",
     "defaultBuild": "dust-fully-relayed-min",
     "graduated": ["dust-full-min"],
-    "defaultRotation": "dust-dummy-1-min-100pc",
+    "defaultRotation": "dust-dummy-1-min",
     "lockedWeapons": ["everspring", "unfettered"],
     "arsenal": "Bamboocut",
     "curatedInnerWays": [

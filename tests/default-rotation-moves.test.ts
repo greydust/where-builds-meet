@@ -118,6 +118,8 @@ it.each([
     entry => entry.fixture.rotation === id,
   )!
   if (pathId === "silkbindJade") Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
+  if (pathId === "bamboocutDust")
+    Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
   if (pathId === "bamboocutKite")
     Object.assign(fixture, {
@@ -267,9 +269,10 @@ it("moves slowly during Dart charge and lets Flute continue or stop the retreat"
   const { pathId, rotation, fixture } = (await loadDpsSnapshotFixtures("19")).find(
     entry => entry.fixture.rotation === "dust-dummy-1-min",
   )!
-  const index = rotation.steps.findIndex(step => step.skill === "FluteOfTheTidesCancel")
+  const index = rotation.steps.findIndex(step => step.skill === "FluteOfTheTides")
   const simulate = (stand: boolean) => {
     const steps = rotation.steps.map((step, i) => {
+      if (step.type === "event" && step.event === "Move") return { ...step, distance: 2 }
       if (step.type !== "skill") return step
       if (step.skill === "PiercingDartCharge") return { ...step, moveTo: 9 }
       return stand && i === index ? { ...step, moveTo: null } : step
