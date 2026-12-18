@@ -1,8 +1,8 @@
+import dustBuffs from "@gamedata/buff/bamboocut-dust.json"
+import strengthBuffs from "@gamedata/buff/stonesplit-strength.json"
 import { describe, expect, it } from "vitest"
 
-import dustBuffs from "../data/buff/bamboocut-dust.json"
-import strengthBuffs from "../data/buff/stonesplit-strength.json"
-import { visibleTimelineEffects } from "../src/rotationDisplay"
+import { visibleTimelineEffects } from "@/rotationDisplay"
 
 const definitions = { ...dustBuffs, ...strengthBuffs } as Record<string, { hidden?: boolean }>
 
@@ -16,6 +16,7 @@ describe("timeline effect visibility", () => {
     ]
     expect(visibleTimelineEffects(effects, definitions).map(effect => effect.name)).toEqual([
       "PhantomUmbrella",
+      "Cadence",
       "Riposte",
     ])
   })
