@@ -3673,7 +3673,10 @@ admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
 
 Both Might presets guard the dummy attack pairs at 5.5, 17.5, 29.5, 41.5
 and 53.5 seconds at 40 ms ping. Both finish with Avalanche. Dummy 1 Min IV
-uses Perfect Dodge at 23.5 and 35.5 seconds and lands its final hit at
+uses ordinary Spear Dodge at 23.4 and 35.4 seconds. The dummy attacks at
+23.5 and 35.5 seconds trigger Perfect Dodge. Shorten the Cleaves before
+the 29.5 and 41.5 second guards at their first hits, then use the second
+Mountain Shaker pair after the 53.5 second guard. The final hit lands at
 59.597s. Dummy 1 Min uses finite Vitality, skips Perfect Dodge and lands its
 final hit at 59.593s. Its longer Defense at 41.5s lets the fifth Morale Chant
 trigger in time for a sixth on the final Avalanche.
@@ -3684,7 +3687,7 @@ Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
 Quake using `after`. Place periodic damage crossings 1 ms after the tick,
 including Divinecraft Fire after recovery. Attach the first break to Quake
 so Mountain Shaker activates before Cleave ends. IV breaks at 20.112230s
-and 53.362939s (first Cleave hit). Practical breaks at 20.949230s and
+and 54.054115s (first Avalanche hit). Practical breaks at 20.949230s and
 54.502460s (first Avalanche hit).
 
 ### Golden Body precombat shield
@@ -3714,8 +3717,10 @@ Perfect Dodge uses the same weapon-dependent recovery as ordinary Dodge:
 0.4s for Spear, Sword, Umbrella, Rope Dart, Heng Blade and Gauntlets; 0.5s for
 Fan; 0.7s for Mo Blade; 0.3s for grounded Dual Blades. Older saved and imported
 Perfect Dodge Cancel steps load as Perfect Dodge with its normal recovery.
-Ordinary Dodge separately limits its defensive window to 0.2s (0.25s for
-Gauntlets) and requires an incoming attack to award success.
+Both Dodge and Perfect Dodge use the first 0.2s (0.25s for Gauntlets)
+of the cast for attack detection and auto-alignment. The scheduler targets
+a window ending 0.1s after the incoming attack, independently of the remaining
+recovery. Only ordinary Dodge requires an incoming attack to award success.
 
 For the modeled grounded Dual Blades route, Dodge and Perfect Dodge set
 `attackResponse.successRecovery` to 0.1s. A successful response replaces the

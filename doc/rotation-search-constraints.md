@@ -1,0 +1,55 @@
+# Dummy rotation search constraints
+
+Use these settings to draft and compare rotations. A row overrides the shared settings only where specified.
+
+- Use BT19, the path's default build, Fire-Poison Divinecraft and 40 ms ping.
+- Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
+- Target a Sword Trial dummy with automatic Qi damage. Enable target auto attacks where marked On. A dash leaves the setting unspecified.
+- Exclude encounter mechanisms such as Summon Lightning from all dummy rotations, including pre-fight setup.
+- Verify intended hits against simulated movement. For Pure and Pure IV, approach after the opener and confirm the first Snowbreak Spring connects before counting its damage or soldiers.
+- Minimize pre-fight time. Schedule setup skills as late as their cooldowns, buff windows and follow-ups allow. Fit Legion Summon into existing waits where possible. If Drunken Poet must be used twice, let the first Intoxicated buff expire before the second drink. Recheck both Dragon's Breath timings, automatic Qi crossings and the final hit after shortening setup.
+- Aim for the last intended hit around 59.5 seconds. Keep Battle End at 60 seconds and score the entire fight. Grounded Jade's 30-second variant uses a 30-second fight.
+- IV means infinite Vitality. For finite rotations, check that each cast can pay its cost when it occurs, even if the final balance is positive.
+- Replace XX with the simulated count. BB means Blood Burst, DH means Dragon Head, WTS means World to Sword and PC means Phantom Chime.
+
+| Path     | Rotation name              | Vitality | Auto attacks | Build or rotation requirements                                                                                                                |
+| -------- | -------------------------- | -------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Splendor | Dummy 1 Min XX Waves       | Finite   | —            | Include the wave count.                                                                                                                       |
+| Umbra    | XX BB DH                   | Infinite | —            | Use Dragon Head.                                                                                                                              |
+| Umbra    | XX BB                      | Infinite | —            | Exclude Dragon Head.                                                                                                                          |
+| Bolt     | Dummy 1 Min                | Finite   | —            | Default build                                                                                                                                 |
+| Might    | Dummy 1 Min IV             | Infinite | On           | Use Dodge and let dummy attacks trigger Perfect Dodge.                                                                                        |
+| Might    | Dummy 1 Min                | Finite   | On           | No Perfect Dodge.                                                                                                                             |
+| Strength | Mixed Dummy 1 Min IV       | Infinite | —            | Mixed Fully Relayed Min                                                                                                                       |
+| Strength | Mixed Dummy 1 Min          | Finite   | —            | Mixed Fully Relayed Min                                                                                                                       |
+| Strength | Pure Dummy 1 Min IV        | Infinite | On           | Pure Fully Relayed Min                                                                                                                        |
+| Strength | Pure Dummy 1 Min           | Finite   | On           | Pure Fully Relayed Min                                                                                                                        |
+| Jade     | Grounded Dummy 1 Min       | Finite   | On           | Fully Relayed Max BP. For each Blossom top-up, use the 35-Blossom Colorful Phoenix cancel or another Umbrella Q if it is off cooldown.        |
+| Jade     | Grounded Dummy 30 Sec IV   | Infinite | On           | Fully Relayed Max BP Mystic. Set Battle End to 30 seconds.                                                                                    |
+| Jade     | Hybrid Dummy 1 Min         | Finite   | On           | Fully Relayed Max TB. Follow Umbrella Q with Light Charged for every Blossom top-up, including after the opener. Do not use Colorful Phoenix. |
+| Jade     | Flying Dummy 1 Min         | Finite   | On           | Fully Relayed Max TB. Maximize uninterrupted Light Charged time on each cast. See Jade Flying below.                                          |
+| Deluge   | Dummy 1 Min Regular Fire   | Finite   | On           | Use regular Dragon's Breath. Exclude World to Sword.                                                                                          |
+| Deluge   | Dummy 1 Min Smolder        | Finite   | On           | Use Dragon's Breath Smolder. Exclude World to Sword.                                                                                          |
+| Deluge   | Dummy 1 Min WTS Team       | Finite   | On           | Use World to Sword with group type Team.                                                                                                      |
+| Deluge   | Dummy 1 Min WTS            | Finite   | On           | Use World to Sword with group type Solo.                                                                                                      |
+| Wings    | Dummy 1 Min IV Jadebreaker | Infinite | —            | Use Jadebreaker for Ripple.                                                                                                                   |
+| Wings    | Dummy 1 Min IV Dawnsun     | Infinite | —            | Use Dawnsun for Ripple.                                                                                                                       |
+| Winds    | Dummy 1 Min IV             | Infinite | On           | Default build                                                                                                                                 |
+| Winds    | Dummy 1 Min IV No Dodge    | Infinite | —            | No dodge.                                                                                                                                     |
+| Dust     | Dummy 1 Min                | Finite   | —            | Default build                                                                                                                                 |
+| Dust     | Dummy 1 Min 100% PC        | Finite   | —            | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
+| Kite     | Dummy 1 Min IV BP          | Infinite | On           | Fully Relayed Max BP. Exclude Dragon Head.                                                                                                    |
+| Kite     | Dummy 1 Min IV BP DH       | Infinite | On           | Fully Relayed Max BP. Use Dragon Head.                                                                                                        |
+| Kite     | Dummy 1 Min IV             | Infinite | On           | Fully Relayed Max                                                                                                                             |
+| Draught  | Dummy 1 Min                | Finite   | —            | Fully Relayed Min                                                                                                                             |
+| Draught  | Dummy 1 Min BP             | Finite   | On           | Fully Relayed Min BP                                                                                                                          |
+
+Both Might variants allow all legal Defense cancels. See [Might encounter alignment](skill-data.md#might-encounter-alignment) for the minimum hold exceptions. For Bursting Nine, use seven hits per volley at 1 m and fewer farther away. Verify the count at the actual distance.
+
+Keep automatic Qi enabled for search exports. Before saving a preset under `data/rotation/`, follow the fixed Qi calibration procedure in [AGENTS.md](../AGENTS.md).
+
+## Jade Flying
+
+Aim for the full 10 seconds of Light Charged (Spring Away) every time. Let Endurance recover between casts. Prioritize sustained flight over cast count and DPS.
+
+The one-minute benchmark fits three full channels for 30 seconds of flight. Keep all three when optimizing damage. Check actual channel time in the simulator, excluding startup and recovery. A 10-second setting can end early if Endurance runs out. At BT19 and 40 ms, each complete channel fires 60 projectiles.

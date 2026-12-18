@@ -137,31 +137,32 @@ describe("attack response windows", () => {
     },
   )
 
-  it.each([
-    ["Spear", 0.4, 0.2],
-    ["Sword", 0.4, 0.2],
-    ["Fan", 0.5, 0.2],
-    ["MoBlade", 0.7, 0.2],
-    ["DualBlades", 0.3, 0.2],
-    ["Umbrella", 0.4, 0.2],
-    ["RopeDart", 0.4, 0.2],
-    ["HengBlade", 0.4, 0.2],
-    ["Gauntlet", 0.4, 0.25],
-  ] as const)("ends the %s Dodge window before its ordinary follow-up", (weapon, recovery, window) => {
-    const data = input([cast("Dodge"), cast("Follow"), attack(5), attack(5.1), attack(5.101), end(7)])
-    data.weapons = ["heavenwill"]
-    data.martialArtState = { heavenwill: { weapon } }
-    const rows = buildRotationTimeline(data)
-    const dodge = rowsFor(rows, "Dodge")[0]
-    expect(dodge.startTime + window).toBeCloseTo(5.1, 9)
-    const recoveryEnd = weapon === "DualBlades" ? 5.1 : dodge.startTime + recovery
-    expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(recoveryEnd + 0.04, 9)
-    expect(incoming(rows)).toEqual([0, 0, 200])
-    expect(rowsFor(rows, "PerfectDodgeSuccess").map(row => row.startTime)).toEqual([5])
+  describe.each(["Dodge", "PerfectDodge"])("%s", skill => {
+    it.each([
+      ["Spear", 0.4, 0.2],
+      ["Sword", 0.4, 0.2],
+      ["Fan", 0.5, 0.2],
+      ["MoBlade", 0.7, 0.2],
+      ["DualBlades", 0.3, 0.2],
+      ["Umbrella", 0.4, 0.2],
+      ["RopeDart", 0.4, 0.2],
+      ["HengBlade", 0.4, 0.2],
+      ["Gauntlet", 0.4, 0.25],
+    ] as const)("aligns the %s defensive window independently of recovery", (weapon, recovery, window) => {
+      const data = input([cast(skill), cast("Follow"), attack(5), attack(5.1), attack(5.101), end(7)])
+      data.weapons = ["heavenwill"]
+      data.martialArtState = { heavenwill: { weapon } }
+      const rows = buildRotationTimeline(data)
+      const dodge = rowsFor(rows, skill)[0]
+      expect(dodge.startTime + window).toBeCloseTo(5.1, 9)
+      const recoveryEnd = weapon === "DualBlades" ? 5.1 : dodge.startTime + recovery
+      expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(recoveryEnd + 0.04, 9)
+      expect(incoming(rows)).toEqual([0, 0, 200])
+      expect(rowsFor(rows, "PerfectDodgeSuccess").map(row => row.startTime)).toEqual([5])
+    })
   })
-
-  it.each([0.15, 0.29])("ends Twinblades reaction exactly 0.1s after success at %s", hitTime => {
-    const data = input([cast("PerfectDodge"), cast("Follow"), attack(hitTime), attack(hitTime), attack(0.31), end(2)])
+  it.each([0.15, 0.2])("ends Twinblades reaction exactly 0.1s after success at %s", hitTime => {
+    const data = input([cast("PerfectDodge"), cast("Follow"), attack(hitTime), attack(hitTime), attack(0.201), end(2)])
     data.rotation.ping = 0
     data.weapons = ["infernalTwinblades"]
     data.martialArtState = { infernalTwinblades: { weapon: "DualBlades" } }
@@ -173,7 +174,7 @@ describe("attack response windows", () => {
     expect(rowsFor(rows, "PerfectDodge")[0].effectiveCastTime).toBeCloseTo(hitTime + 0.1, 9)
     expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(hitTime + 0.1, 9)
     expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(1)
-    // Recovery extension does not extend the original 0.30s defensive window.
+    // Recovery does not extend the 0.2s defensive window.
     expect(incoming(rows)).toEqual([0, 0, 200])
   })
 
@@ -258,8 +259,8 @@ describe("attack response windows", () => {
     data.initialBuffs = [{ name: "MysteryUmbra" }]
     const rows = buildRotationTimeline(data)
     const dodge = rowsFor(rows, skill)[0]
-    expect(dodge.startTime).toBeCloseTo(4.8)
-    expect(dodge.effectiveCastTime).toBeCloseTo(skill === "PerfectDodge" ? 0.3 : 0, 9)
+    expect(dodge.startTime).toBeCloseTo(skill === "PerfectDodge" ? 4.9 : 4.8)
+    expect(dodge.effectiveCastTime).toBeCloseTo(skill === "PerfectDodge" ? 0.2 : 0, 9)
     expect(rowsFor(rows, "Follow")[0].startTime).toBeCloseTo(skill === "PerfectDodge" ? 5.14 : 4.84)
     const procs = rowsFor(rows, "GhostlyStepsUmbraDodgeDualBlades")
     expect(procs).toHaveLength(1)
@@ -282,7 +283,8 @@ describe("attack response windows", () => {
     data.skills.Charged = { castTime: 0, cooldown: 20, cooldownGroup: "AddledMind", action: [] }
     data.setupEffects = rankTalentEffects(infernal.talent[13])
     const rows = buildRotationTimeline(data)
-    expect(rowsFor(rows, "Charged").map(row => row.startTime)).toEqual([0, 5.1])
+    expect(rowsFor(rows, "PerfectDodgeSuccess").map(row => row.startTime)).toEqual([5])
+    expect(rowsFor(rows, "Charged").map(row => row.startTime)).toEqual([0, 5.3])
   })
 
   it("keeps Dodge attack-gated without an incoming attack", () => {
@@ -344,7 +346,7 @@ it("preserves legacy defense anchors on load and import without rewriting the so
 it("starts a late dodge immediately, but skips attacks that land before its ping gap ends", () => {
   for (const [lead, expected] of [
     [4.9, 4.98],
-    [5, 7.7],
+    [5, 7.9],
   ]) {
     const data = input([cast("Lead"), cast("PerfectDodge"), cast("Follow"), attack(5), attack(8), end(9)])
     data.skills.Lead = { castTime: lead, action: [] }

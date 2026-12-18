@@ -54,7 +54,14 @@ describe.each([iv, practical])("$name", preset => {
     const hit = last.actions.findLastIndex(action => action.type === "damage")
     expect(fixed.actionBreakdowns[last.id + ":" + hit].total).toBeGreaterThan(0)
     expect(Math.abs(last.startTime + Number(last.actions[hit].time) - start - 59.5)).toBeLessThan(0.1)
-    expect(fixed.timeline.some(row => row.step.skill === "PerfectDodge")).toBe(preset.infiniteVitality)
+    expect(fixed.timeline.some(row => row.step.skill === "PerfectDodge")).toBe(false)
+    const inputs = fixed.timeline.filter(row => row.step.skill === "Dodge")
+    expect(inputs.map(row => Math.round((row.startTime - start) * 1000))).toEqual(
+      preset.infiniteVitality ? [23400, 35400] : [],
+    )
+    expect(fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess").map(row => row.sourceRowId)).toEqual(
+      inputs.map(row => row.id),
+    )
     const balances = fixed.timeline.flatMap(row =>
       [row, ...Object.values(row.actionStates ?? {})].map(state => state.resources?.Vitality ?? 0),
     )
