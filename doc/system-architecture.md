@@ -1874,7 +1874,7 @@ Inner Way, and tracked effects use the same path as Concentration's conditional
 recovery. Expected branches weight damage and recovery together; sampled runs
 use their rolled damage. HP is clamped before the following action resolves.
 Leech-bearing calculation inputs require live comparison resolution because
-changing attack damage can change subsequent HP conditions.
+changing attack damage can change subsequent HP conditions. The skill check follows timeline rows and their resolved modifiers so unused catalog skills preserve comparison reuse.
 
 ## Damage calculation
 

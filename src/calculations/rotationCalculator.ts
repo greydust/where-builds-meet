@@ -3070,7 +3070,8 @@ function requiresLiveRotationResolution(
     liveCollectors ||
     (Boolean(resolveTargetMaxHP(input.rotation)) && (!replayProfileStats || readsTargetHP(input))) ||
     // Damage changes leech recovery, which can change later HP requirements and events.
-    containsLeech([input.setupEffects, input.innerWayRules, input.effectDefinitions, input.skills]) ||
+    containsLeech([input.setupEffects, input.innerWayRules, input.effectDefinitions]) ||
+    timeline.some(row => containsLeech(row.skill) || containsLeech(row.modifierEffects)) ||
     // Outcome-triggered resource gains can change later spending and combat events.
     input.innerWayRules.some(rule => rule.listen?.event === "damage" || rule.trigger?.event === "damageOutcome") ||
     input.setupEffects.some(effect => effect.resourceRegenerationBonus) ||

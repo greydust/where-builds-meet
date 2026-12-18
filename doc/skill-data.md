@@ -312,6 +312,8 @@ not a second catalog of current values:
   is a different route and must not replace it.
   Its unconditional outcome-rate conversion prevents Abrasion on every combat path,
   independently of Deluge's Mystic Precision talent.
+  After the hit, Dragon Head restores 80% of final damage as self HP through
+  leech. Its missing-HP damage bonus uses HP before this recovery.
 - Panacea's extra **Mystic Precision Enhancement** talent is intentional despite
   its absence from the rank-13 source list; see the talent audit.
 - Echoes of Oblivion's Karma reduction is **10 flat Bamboocut Resistance** at

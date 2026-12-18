@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { allSkillDefinitions } from "@/application/gameData/skills"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import {
   calculateRotationBaseline,
@@ -60,6 +61,24 @@ function bundle(): RotationSimulationBundle {
 }
 
 describe("hit-based leech", () => {
+  it("restores 80% of Dragon Head Tide damage after the hit", () => {
+    const input = bundle()
+    input.timeline.setupEffects = []
+    input.timeline.skills = { ...input.timeline.skills, DragonHeadTide: allSkillDefinitions.DragonHeadTide }
+    input.timeline.rotation.steps = [
+      { type: "skill", skill: "Hits" },
+      { type: "skill", skill: "DragonHeadTide" },
+      { type: "skill", skill: "Hits" },
+    ]
+    const result = calculateRotationBaseline(input)
+    const row = result.timeline[1]
+    const index = row.actions.findIndex(action => action.type === "damage")
+    const hit = result.actionBreakdowns[`${row.id}:${index}`]
+    expect(row.actionStates[index].currentHP).toBe(70)
+    expect(hit.selfRecovery).toBeCloseTo(hit.total * 0.8)
+    expect(result.timeline[2].currentHP).toBe(100)
+  })
+
   it("uses final damage and updates HP before the next hit rechecks its condition", () => {
     const result = calculateRotationBaseline(bundle())
     const first = result.actionBreakdowns["rotation-0:1"]

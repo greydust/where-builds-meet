@@ -1331,7 +1331,7 @@
         "requirement": [{ "target": "self", "value": "FuryHarvestT6" }]
       }
     ],
-    "modifier": [{ "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 } } }],
+    "modifier": [{ "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 }, "leech": 0.8 } }],
     "tags": ["DirectDamage", "Mystic", "SingleTargetMystic", "HP", "DragonHead", "DragonHeadTide"],
     "ignorePing": true,
     "movement": {

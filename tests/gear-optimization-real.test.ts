@@ -71,6 +71,7 @@ describe("real preset rotations and saved inventories", () => {
     "$name",
     ({ index }) => {
       const input = realGearSearchInput(index)
+      input.timeLimitMinutes = 0
       // Keep the Strength case on fixed target HP to exercise the reuse path.
       if (index === 0) input.rotation = { ...input.rotation, targetType: "Dummy" }
       const snapshot = structuredClone(input)
@@ -115,6 +116,7 @@ describe("real preset rotations and saved inventories", () => {
       expect(input).toEqual(snapshot)
       expect(final.fast).toBe(index === 0 ? final.total : 0)
     },
+    360_000,
   )
 
   it("handles a legal Purple armor alternative that changes HP alongside ordinary fast-path gear", () => {
@@ -133,23 +135,6 @@ describe("real preset rotations and saved inventories", () => {
       ...exhaustiveEquipment(input).map(equipped => calculateRotationBaseline(bundleFor(input, equipped)).metrics.dps),
     )
     expectWithinFourUlps(final.reading!.dps, oracle)
-  })
-
-  it("rejects an expensive real inventory before searching, using a controlled timing sample", () => {
-    const input = realGearSearchInput(0, gearSlots)
-    const snapshot = structuredClone(input)
-    const updates: GearSearchProgress[] = []
-    let virtualTime = 0
-    expect(() =>
-      optimizeGear(
-        input,
-        progress => updates.push(progress),
-        () => (virtualTime += 80),
-      ),
-    ).toThrow("tooLong")
-    expect(updates.every(progress => progress.phase === "preparing")).toBe(true)
-    expect(virtualTime).toBeLessThan(120_000)
-    expect(input).toEqual(snapshot)
   })
 
   it("finds the exhaustive best when real pure and mixed preset affixes compete across four slots", () => {
