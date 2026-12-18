@@ -3669,24 +3669,23 @@ export's `priorities` or `additionalCombat` definitions for the incoming action.
 Timed events do not interrupt this pairing. A Delay does. Defense retains
 priority 1 when entering from another skill. Stonebreaker Cleave
 admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
-1.090909091s Normal recovery boundary. Might's 40 ms Sword Trial Dummy preset
-holds Defense through the attack pairs at 5.5, 17.5, 29.5, 41.5 and 53.5s
-and uses Perfect Dodge for the 23.5s pair. Avalanche leads directly into
-Stonebreaker Cleave without an intervening Deflect. Mountain Shaker enables
-the additional Cleaves during Exhausted. The last Avalanche leads to Yaksha Rush.
+1.090909091s Normal recovery boundary.
 
-Deflect cancels the second Drink immediately, replacing the 0.16s wait.
-The 41.5s pair needs a 0.2s Defense. For the 53.5s pair, cancel Cleave
-on its first hit and hold Defense for 0.413s. Giving up that Quake keeps
-the second break and Yaksha Rush on schedule.
+Both Might presets guard the dummy attack pairs at 5.5, 17.5, 29.5, 41.5
+and 53.5 seconds at 40 ms ping. Both finish with Avalanche. Dummy 1 Min IV
+uses Perfect Dodge at 23.5 and 35.5 seconds and lands its final hit at
+59.597s. Dummy 1 Min uses finite Vitality, skips Perfect Dodge and lands its
+final hit at 59.593s. Its longer Defense at 41.5s lets the fifth Morale Chant
+trigger in time for a sixth on the final Avalanche.
 
 Calibrate with BT19 Might Fully Relayed Max, Simmering Fish Slices,
 Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
 39.99%, 29.99% and 0% in each cycle. Attach direct hits and the triggered
 Quake using `after`. Place periodic damage crossings 1 ms after the tick,
-including Combustion during recovery immunity. The first break must follow
-Quake at 20.665230s before the Cleave ends for Mountain Shaker to activate.
-The second follows Avalanche's second hit at 54.748460s.
+including Divinecraft Fire after recovery. Attach the first break to Quake
+so Mountain Shaker activates before Cleave ends. IV breaks at 20.112230s
+and 53.362939s (first Cleave hit). Practical breaks at 20.949230s and
+54.502460s (first Avalanche hit).
 
 ### Golden Body precombat shield
 
