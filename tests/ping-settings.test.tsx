@@ -238,6 +238,8 @@ it("selects a target category and profile, and persists the dummy's attack and Q
   expect(hp().value).toBe("")
   expect(hp().placeholder).toBe("45,291,951.00")
   expect(checkbox("Auto Attack").disabled).toBe(false)
+  if (checkbox("Auto Attack").checked) await act(async () => checkbox("Auto Attack").click())
+  expect(checkbox("Auto Attack").checked).toBe(false)
   await act(async () => {
     checkbox("Auto Attack").click()
     checkbox("Qi calculation").click()
