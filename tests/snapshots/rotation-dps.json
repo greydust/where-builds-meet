@@ -7387,6 +7387,122 @@
       "totalHealing": 0,
       "duration": 60
     },
+    "stonesplitMight/dummy-1-min-practical/might-full-max/18": {
+      "fixture": {
+        "build": "might-full-max",
+        "rotation": "dummy-1-min-practical",
+        "martialArts": ["thundercry", "stormbreaker"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 96647.7681293877,
+      "totalDamage": 5798866.087763262,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitMight/dummy-1-min-practical/might-full-max/19": {
+      "fixture": {
+        "build": "might-full-max",
+        "rotation": "dummy-1-min-practical",
+        "martialArts": ["thundercry", "stormbreaker"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 102181.39657173934,
+      "totalDamage": 6130883.794304361,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitMight/dummy-1-min-practical/might-fully-relayed-max/18": {
+      "fixture": {
+        "build": "might-fully-relayed-max",
+        "rotation": "dummy-1-min-practical",
+        "martialArts": ["thundercry", "stormbreaker"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 94001.83542575306,
+      "totalDamage": 5640110.125545183,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitMight/dummy-1-min-practical/might-fully-relayed-max/19": {
+      "fixture": {
+        "build": "might-fully-relayed-max",
+        "rotation": "dummy-1-min-practical",
+        "martialArts": ["thundercry", "stormbreaker"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 99398.34395184269,
+      "totalDamage": 5963900.637110561,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
     "stonesplitMight/dummy-1-min/might-full-max/18": {
       "fixture": {
         "build": "might-full-max",
@@ -7410,8 +7526,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 97716.66714329745,
-      "totalDamage": 5863000.028597848,
+      "dps": 98961.10956225681,
+      "totalDamage": 5937666.5737354085,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7439,8 +7555,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 103306.58109824233,
-      "totalDamage": 6198394.865894539,
+      "dps": 104610.35317021557,
+      "totalDamage": 6276621.190212934,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7468,8 +7584,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 95051.83924258045,
-      "totalDamage": 5703110.354554827,
+      "dps": 96270.73988114094,
+      "totalDamage": 5776244.392868456,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -7497,8 +7613,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 100504.93846555726,
-      "totalDamage": 6030296.307933436,
+      "dps": 101785.1829621343,
+      "totalDamage": 6107110.977728059,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
