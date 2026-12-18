@@ -338,18 +338,19 @@ it.each([
 })
 
 it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite"])(
-  "%s stands still through Legion Summon before closing with both slides and later slams",
+  "%s holds position during Legion Summon between the opening slides",
   async id => {
     const { casts, actionBreakdowns } = await mixedTimeline(id)
     const opening = 18
     expect(casts[0].distance).toBe(opening)
-    expect(casts[0].actionStates[0].distance).toBe(opening)
-    expect(casts[1].distance).toBe(opening)
+    const summon = casts.find(row => row.step.skill === "PhalanxbaneSpecial")!
+    expect(summon.actionStates[0].distance).toBeCloseTo(summon.distance, 8)
     const special = casts.find(row => row.step.skill === "SnowpartingSpecial")!
     const opener = casts.slice(0, casts.indexOf(special))
     const firstSlide = opener.find(row => row.step.skill === "SnowpartingQ")!
     const secondSlide = opener.find(row => row.step.skill === "SnowpartingQ2")!
     expect(firstSlide.distance).toBe(opening)
+    expect(secondSlide.distance).toBeCloseTo(summon.distance, 8)
     expect(secondSlide.distance).toBeLessThan(firstSlide.distance)
     expect(secondSlide.distance).toBeGreaterThanOrEqual(10)
     expect(special.distance).toBeCloseTo(2.8, 2)

@@ -2,6 +2,7 @@ import effects from "@gamedata/buff/stonesplit-strength.json"
 import skills from "@gamedata/skill/snowparting-blade.json"
 import { describe, expect, it } from "vitest"
 
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { buildRotationTimeline, type TimelineBuildInput, type RotationStep } from "@/calculations/rotationTimeline"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
@@ -14,7 +15,7 @@ function run(steps: RotationStep[], exhausted = false) {
   const input: TimelineBuildInput = {
     rotation: { name: "Forgetfulness", ping: 0, steps },
     skills: asSkillRecords(skills),
-    eventDefinitions: {},
+    eventDefinitions: rotationEventDefinitions,
     dots: {},
     effectDefinitions: asEffectDefinitions({ ...effects, Exhausted: { duration: 30, maxStack: 1 } }),
     innerWayConditions: ["FrostCladNightT6"],
@@ -27,6 +28,17 @@ function run(steps: RotationStep[], exhausted = false) {
 }
 
 describe("Forgetfulness cooldown", () => {
+  it.each([
+    [4.09, true],
+    [7.38, false],
+    [10.4, false],
+  ] as const)("checks Snowbreak Spring contact at %s m", (distance, connects) => {
+    const move: RotationStep = { type: "event", event: "Move", before: { action: "start" }, distance }
+    const rows = run([vc, lc, move, vc, lc], true)
+    expect(rows[2].actions.some(action => action.type === "damage")).toBe(connects)
+    expect(rows[3].effectiveCastTime).toBeCloseTo(connects ? 0.955 : 1.605, 8)
+    expect(run([move, vc, lc])[1].effectiveCastTime).toBeCloseTo(0.955, 8)
+  })
   it("starts cooldown when Grave Frost consumes Forgetfulness and blocks the next grant", () => {
     const rows = run([vc, lc, vc, lc], false)
     expect(rows[1].effectiveCastTime).toBeCloseTo(0.955, 8)

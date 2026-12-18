@@ -238,12 +238,22 @@ The battle timer starts on Fleeting Trace hit seven for finite Mixed and
 hit nine for Mixed IV and both Pure presets. Earlier hits of the same cast
 retain their normal contact checks.
 
-Finite Pure starts at 24 m and waits 3.75 s between the two missed slides
-to fit two early Stabs. Pure IV starts at 12.2 m and waits 10 s after the
-opening drink and Deflect so Intoxicated expires before the next drink.
-The first Snowbreak Spring damage resolves at about 6.76 m in Pure and
-9.78 m in Pure IV. Its damage action lacks a hitbox, so these contacts
-still need in-game range verification.
+Both Mixed presets and finite Pure cast Legion Summon between the two
+missed slides. Mixed IV drinks after the second slide. Finite Pure starts
+at 24 m and waits 1.36 s after the first slide so the next General's Bane
+comes off cooldown in time. Pure IV opens on Mo with Drink and Deflect,
+waits 7.72 s and casts Legion Summon immediately before Flute. This lets
+Intoxicated expire before the second drink at 17.002 s. At 7.71 s the
+later Dragon's Breath loses its fast cast.
+
+Pure and Pure IV move inward after the opener. Snowbreak Spring starts
+at 4.09 m and 3.81 m respectively and connects at 2.04 m and 1.98 m.
+The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
+The animated hitbox approximates Global 20801206 graph 1 C1 from the
+female clip 176668 right-hand cylinder projected onto the forward axis
+at 565–600.716 ms. A miss prevents damage, soldier triggers, Dread
+extension and the exhaustion cooldown reset. The ordinary Forgetfulness
+grant uses a separate cast timer (graph 9).
 
 ### Export interpretation
 
