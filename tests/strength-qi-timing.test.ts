@@ -6,18 +6,18 @@ import type { RotationRecord } from "@/calculations/rotationTimeline"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-function checkNaturalVcs(fixed: ReturnType<typeof calculateRotationBaseline>) {
+function checkNaturalVcs(fixed: ReturnType<typeof calculateRotationBaseline>, finite: boolean) {
   const casts = fixed.timeline.filter(row => row.step.skill === "SnowpartingHeavyVC")
-  expect(casts).toHaveLength(23)
+  expect(casts).toHaveLength(24)
   for (const cast of casts) expect(cast.effectiveCastTime).toBe(cast.skill?.castTime)
   const soldiers = fixed.timeline.filter(row => row.step.skill?.startsWith("AnxiSoldierSnowbreakSpring"))
   expect(soldiers).toHaveLength(casts.length)
-  for (const row of soldiers) {
+  for (const [index, row] of soldiers.entries()) {
     const hits = row.actions.filter(
       action =>
         action.type === "damage" && row.startTime + Number(action.time ?? 0) <= fixed.anchorTime + fixed.duration,
     )
-    expect(hits).toHaveLength(4)
+    expect(hits).toHaveLength(index === soldiers.length - 1 && finite ? 3 : 4)
   }
 }
 
@@ -41,7 +41,7 @@ it("replays Strength slide choices and every calibrated Qi cycle with the fixed 
   for (const { pathId, fixture, rotation } of cases) {
     const build = fixture.rotation.includes("pure") ? "pure-fully-relayed-min" : "mixed-fully-relayed-min"
     const setup =
-      fixture.rotation.startsWith("mixed-dummy-1-min") || fixture.rotation === "pure-dummy-1-min"
+      fixture.rotation.startsWith("mixed-dummy-1-min") || fixture.rotation.startsWith("pure-dummy-1-min")
         ? { divinecraft: "FirePoison", script: "Wraithstrike" }
         : {}
     const simulate = (record: RotationRecord) =>
@@ -53,7 +53,7 @@ it("replays Strength slide choices and every calibrated Qi cycle with the fixed 
         true,
       )
     const fixed = simulate(rotation)
-    if (fixture.rotation === "pure-dummy-1-min") checkNaturalVcs(fixed)
+    if (fixture.rotation.startsWith("pure-dummy-1-min")) checkNaturalVcs(fixed, !rotation.infiniteVitality)
     expect(fixed.timeline.filter(row => row.invalidCombo || row.skipped).map(row => row.rotationIndex)).toEqual([])
     const events = fixed.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
     if (fixture.rotation.startsWith("mhysa-")) {

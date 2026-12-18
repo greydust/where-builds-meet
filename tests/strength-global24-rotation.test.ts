@@ -37,9 +37,7 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(4)
-    expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierTotalAnnihilation")?.hits).toBe(
-      entry.rotation.infiniteVitality ? 6 : 8,
-    )
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierTotalAnnihilation")?.hits).toBe(8)
     const lastCharge = casts.findLast(row => row.step.skill === "PhalanxbaneHeavyCharged3")!
     expect(lastCharge.startTime + Number(lastCharge.actions[6].time) - result.anchorTime).toBeLessThanOrEqual(59.75)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "SnowpartingQStab")?.hits).toBe(8)
@@ -87,8 +85,6 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     expect(conversionSources.every(source => source === "phalanxbane")).toBe(true)
     const breath = casts.find(row => row.step.skill === "DragonsBreath1")!
     expect(breath.currentMartialArt).toBe("snowparting")
-    const toadIndex = casts.findIndex(row => row.step.skill === "LeapingToad")
-    expect(casts[toadIndex + 1].step.skill).toBe("Deflect")
     const linkedVcHits = result.baseline.filter(
       hit =>
         hit.context.skillTags.includes("AnxiSoldier") &&
@@ -98,7 +94,10 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     expect(linkedVcHits.length).toBeGreaterThan(0)
     expect(Math.max(...linkedVcHits.map(hit => hit.timelineTime! - result.anchorTime))).toBeLessThan(60)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
-    expect(result.anchorTime).toBeCloseTo(trace.startTime + Number(trace.actions[5].time), 8)
+    expect(result.anchorTime).toBeCloseTo(
+      trace.startTime + Number(trace.actions[entry.rotation.infiniteVitality ? 8 : 6].time),
+      8,
+    )
     expect(result.duration).toBeCloseTo(60, 12)
     const retry = casts.find(row => row.step.skill === "SnowpartingQ2")!
     expect(retry.startTime).toBeGreaterThan(slides[0].startTime)
@@ -108,7 +107,7 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
     const contacts = casts
       .filter(row => row.step.skill === "DragonsBreath1")
       .map(row => row.startTime + Number(row.actions[3].time))
-    expect(contacts).toHaveLength(entry.rotation.infiniteVitality ? 4 : 5)
+    expect(contacts).toHaveLength(entry.rotation.infiniteVitality ? 3 : 2)
     for (const [i, time] of contacts.slice(1).entries()) expect(time - contacts[i]).toBeGreaterThanOrEqual(8.25)
   }
 })
@@ -116,7 +115,7 @@ it.each(mixedRotations)("%s fits 15 charges and four legal Stabs", async rotatio
 function checkVitality(result: ReturnType<typeof calculateRotationBaseline>) {
   const ledger = result.timeline.find(row => row.timelineResourceSummary)!.timelineResourceSummary!.Vitality
   expect(ledger.consumed).toBeGreaterThan(0)
-  expect(ledger.final).toBe(ledger.initial + ledger.regenerated - ledger.consumed)
+  expect(ledger.final).toBeCloseTo(ledger.initial + ledger.regenerated - ledger.consumed, 10)
   expect(ledger.final).toBeGreaterThanOrEqual(0)
   for (const row of result.timeline.filter(row => row.resourceConsumption?.Vitality)) {
     expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.resourceConsumption!.Vitality!)

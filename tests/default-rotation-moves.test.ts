@@ -238,9 +238,10 @@ it.each([
   const next = casts[casts.indexOf(flute) + 1]
   expect(flute.distance).toBeCloseTo(from, 2)
   expect(next.step.skill).toBe("Deflect")
-  expect(next.distance).toBe(1.5)
+  const goal = id === "mixed-dummy-1-min" ? 2.8 : 1.5
+  expect(next.distance).toBe(goal)
   expect(next.inheritedMoveTo).toBeUndefined()
-  expect(casts.find(row => row.step.skill === "SnowpartingSpecial")!.distance).toBe(1.5)
+  expect(casts.find(row => row.step.skill === "SnowpartingSpecial")!.distance).toBe(goal)
   expect(flute.walkSpeed).toBe(5)
   expect((flute.distance - next.distance) / 5).toBeLessThan(0.8)
 })
@@ -337,10 +338,10 @@ it.each([
 })
 
 it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite"])(
-  "%s stands still through Legion Summon and Drunken Poet before closing with both slides and later slams",
+  "%s stands still through Legion Summon before closing with both slides and later slams",
   async id => {
     const { casts, actionBreakdowns } = await mixedTimeline(id)
-    const opening = id === "mixed-dummy-1-min" ? 18 : 17
+    const opening = 18
     expect(casts[0].distance).toBe(opening)
     expect(casts[0].actionStates[0].distance).toBe(opening)
     expect(casts[1].distance).toBe(opening)
@@ -351,22 +352,32 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite"])(
     expect(firstSlide.distance).toBe(opening)
     expect(secondSlide.distance).toBeLessThan(firstSlide.distance)
     expect(secondSlide.distance).toBeGreaterThanOrEqual(10)
-    expect(special.distance).toBeCloseTo(id === "mixed-dummy-1-min" ? 1.5 : 2.83, 2)
+    expect(special.distance).toBeCloseTo(2.8, 2)
     const stab = casts.find(row => row.step.skill === "SnowpartingQStab")!
     for (const hit of [0, 1]) expect(actionBreakdowns[`${stab.id}:${hit}`]?.total).toBeGreaterThan(0)
-    const toad = casts.find(row => row.step.skill === "LeapingToad")!
-    expect(toad.distance).toBeGreaterThan(0)
-    expect(toad.distance).toBeLessThanOrEqual(1.77)
-    expect(actionBreakdowns[`${toad.id}:2`]?.total).toBeGreaterThan(0)
   },
 )
+
+it("connects with Leaping Toad before the Mixed IV Deflect", async () => {
+  const { casts, actionBreakdowns } = await mixedTimeline("mixed-dummy-1-min")
+  const toad = casts.find(row => row.step.skill === "LeapingToad")!
+  expect(toad.distance).toBeGreaterThan(0)
+  expect(toad.distance).toBeLessThanOrEqual(1.77)
+  expect(actionBreakdowns[`${toad.id}:2`]?.total).toBeGreaterThan(0)
+  expect(casts[casts.indexOf(toad) + 1].step.skill).toBe("Deflect")
+})
 
 it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
   "%s follows Fleeting Trace and keeps both slam hits within the tracked release range",
   async id => {
     const { timeline, casts, actionBreakdowns } = await mixedTimeline(id)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
-    // The first five contacts move the caster before the selected battle start on hit six.
+    const firstScored = trace.actions.findIndex(
+      action =>
+        trace.startTime + Number(action.time) >=
+        timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime! - 1e-8,
+    )
+    expect(firstScored).toBeGreaterThan(0)
     const contacts = trace.actions.flatMap((action, index) =>
       action.type === "damage"
         ? [{ ...trace.actionStates[index], scored: Boolean(actionBreakdowns[`${trace.id}:${index}`]) }]
@@ -376,8 +387,8 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
     expect(contacts[0].distance).toBeGreaterThan(trace.distance)
     expect(contacts[1].distance).toBeLessThan(trace.distance)
     for (const [index, contact] of contacts.entries()) {
-      expect(contact.combatOrder !== undefined).toBe(index >= 5)
-      expect(contact.scored).toBe(index >= 5)
+      expect(contact.combatOrder !== undefined).toBe(index >= firstScored)
+      expect(contact.scored).toBe(index >= firstScored)
     }
     expect(casts[casts.indexOf(trace) + 1].distance).toBeCloseTo(trace.distance + 0.254, 3)
     const charges = casts.filter(row => row.step.skill === "PhalanxbaneHeavyCharged3")

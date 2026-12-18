@@ -2,8 +2,7 @@
 
 This review records the earlier manual movement and damage calibration.
 For current movement and contact rules see [Skill data](skill-data.md).
-Finite Mixed now opens at 17 m with a 0.13 s pre-fight approach and IV at 18 m. Both aim for 7.99 m
-during the Burning Heart III hold.
+Both current Mixed presets open at 18 m and aim for 7.99 m during the Burning Heart III hold. The sequences and measurements below are historical.
 
 ## Mixed Dummy 1 Min
 

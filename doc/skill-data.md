@@ -221,29 +221,29 @@ Tab must immediately follow a Mo Blade ability.
 Pure Mhysa waits 0.7s before the second round's Conversion so waiting for
 Fleeting Trace to recover does not consume the VC window.
 
-Mixed Mhysa and Pure Dummy 1 Min IV reserve the first Heng Q for combat.
-Their prep waits preserve the former slide duration plus one input at
-20 ms and 40 ms respectively. Mixed Mhysa shortens the wait after Deflect
-by 50 ms because Deflect now runs on Mo before switching to Heng.
+Mixed Mhysa reserves the first Heng Q for combat. Its wait after Deflect is
+50 ms shorter because Deflect runs on Mo before switching to Heng.
 
-Calibrate the one-minute Mixed and Pure presets using BT19 Fully Relayed Min
-of the matching build, preset ping, Simmering Fish Slices and default global debuffs.
-Use Fire-Poison and Wraithstrike for Mixed and finite Pure. Pure IV uses Fire with no script.
-Mixed IV breaks at 25.705442s on the second hit of the fifth Burning Heart.
-Finite Mixed breaks around 27.077s on the first hit of the sixth Burning Heart.
-Finite Pure breaks at 28.196s on Snowbreak Spring. Timed crossings follow
-the triggering damage by 1 ms.
+Calibrate all four one-minute dummy presets with BT19 Fully Relayed Min
+of the matching build, 40 ms ping, Simmering Fish Slices, default global
+debuffs, Fire-Poison, Wraithstrike and dummy auto attacks. Attach each Qi
+crossing after the triggering hit where possible. In Mixed IV the Flute
+ripples at 8.053 s and 25.540 s require trigger attachments to preserve
+the automatic damage total. Independent timed crossings follow damage by 1 ms.
 The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
-Pure presets start at 7 m so Snowparting Conversion misses. The two
-one-minute Mixed presets start at 18 m and 17 m. In finite Mixed the
-second slide starts at 10.169 m, beyond the strict tracking range.
-A 0.13 s approach to 2.83 m before Fleeting Trace leaves Stab at 3.083 m
-with both contacts and preserves the in-combat timing. Manual Move
-events retain fractional metres in the editor, import and simulation. When a preset selects Fleeting
-Trace hit six, hits one through five belong to the same cast and retain
-their normal contact checks. The selected hit still starts the timer.
+Both Mixed openers start at 18 m and close to 2.8 m during Flute.
+The battle timer starts on Fleeting Trace hit seven for finite Mixed and
+hit nine for Mixed IV and both Pure presets. Earlier hits of the same cast
+retain their normal contact checks.
+
+Finite Pure starts at 24 m and waits 3.75 s between the two missed slides
+to fit two early Stabs. Pure IV starts at 12.2 m and waits 10 s after the
+opening drink and Deflect so Intoxicated expires before the next drink.
+The first Snowbreak Spring damage resolves at about 6.76 m in Pure and
+9.78 m in Pure IV. Its damage action lacks a hitbox, so these contacts
+still need in-game range verification.
 
 ### Export interpretation
 
