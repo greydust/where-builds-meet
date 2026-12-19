@@ -136,8 +136,9 @@ describe("rodent-rampage", () => {
           hitCount,
           "Stage keeps every original damage hit: " + row.step.skill,
         )
-        const procs = rodentRows(rows).filter(proc => Math.abs(proc.startTime - (offset + firstHit)) < 1e-9)
-        assert.equal(procs.length, 1, "The coordinated Rodent fires on the first hit of each stage")
+        close(Number(row.actions.find(a => a.type === "damage")?.time), firstHit, "First blade contact")
+        const procs = rodentRows(rows).filter(proc => Math.abs(proc.startTime - offset) < 1e-9)
+        assert.equal(procs.length, 1, "The coordinated Rodent fires at the start of each stage")
         if (index === 8) {
           assert.equal(
             rodentRows(rows).filter(proc => Math.abs(proc.startTime - (offset + 1.023)) < 1e-9).length,
@@ -215,7 +216,7 @@ describe("rodent-rampage", () => {
     assert.equal(rodentRows(expired).length, 1, "Expiry resets progress before the next activation")
     assert.ok(rodentRows(expired)[0].startTime > 12, "Only the second new stage triggers after reapplication")
     assert.equal(
-      rodentRows(build([castStep("RodentRampage"), delayStep(9.9), castStep("MortalLight")])).length,
+      rodentRows(build([castStep("RodentRampage"), delayStep(10), castStep("MortalLight")])).length,
       0,
       "Buff is inactive at its exact expiry",
     )

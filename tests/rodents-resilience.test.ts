@@ -75,13 +75,9 @@ describe("Rodent's Resilience charge", () => {
     ).toEqual([["EnhancedRodentRampage"], ["EnhancedRodentRampage"], ["EnhancedRodentRampage"], ["RodentRampage"]])
     // Every blade cast still triggers its coordinated Rodent, independently of automatic ticks.
     for (const light of lights) {
-      expect(
-        rows.some(
-          row =>
-            row.step.skill === "Rodent" &&
-            Math.abs(row.startTime - light.startTime - Number(light.actions[0].time)) < 1e-6,
-        ),
-      ).toBe(true)
+      expect(rows.some(row => row.step.skill === "Rodent" && Math.abs(row.startTime - light.startTime) < 1e-6)).toBe(
+        true,
+      )
     }
   })
 })

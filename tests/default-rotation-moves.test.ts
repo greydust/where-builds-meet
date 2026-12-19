@@ -117,7 +117,7 @@ it.each([
   const { pathId, fixture, rotation } = (await loadDpsSnapshotFixtures("19")).find(
     entry => entry.fixture.rotation === id,
   )!
-  if (pathId === "silkbindJade" || pathId === "bamboocutDraught")
+  if (["silkbindJade", "bamboocutWind", "bamboocutDraught"].includes(pathId))
     Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
   if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
   if (pathId === "bamboocutDust")

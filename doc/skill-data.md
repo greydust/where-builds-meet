@@ -2438,6 +2438,10 @@ the former explicit cast-start application.
 
 ### Wind dummy rotation behavior
 
+Wind presets must let Flamelash end through Hellfire depletion. The player
+cannot cancel the form manually. Exclude routes that recast it while active
+to reset the accelerating drain, even if Hellfire reaches 80 during the form.
+
 Blade of Heaven's Wrath must start while Flamelash is active. The user confirmed
 that Flamelash may expire during an already-started cast; its remaining hits
 continue with the actual buff state. Do not restore Flamelash or extend its
@@ -2447,7 +2451,15 @@ without Flamelash remains an invalid state to investigate.
 The 2026-10-20 timing export supplies normal animation-route interrupt boundaries
 of 0.466s, 2/3s, and 0.866s for FA2, FA3, and FA4. Hit clocks are unchanged;
 FA5’s two Echoes T6 bonus Rodents launch on its final blade hit at 1.023s
-(full and Cancel variants); the ordinary coordinated Rodent launches on its first hit.
+(full and Cancel variants); the ordinary coordinated Rodent launches at accepted light attack start.
+Passive 4100101 listens for trigger 120 (E_SKILL_START in buff_passive_consts.lua).
+Rampage checks range (<12 m) at that instant. The skillStart trigger's
+includeSubActions option counts subsequent active stages of composite attacks.
+RodentOnly routes launch directly to preserve the selected hit modifier and
+are excluded from the counter to prevent double launches. We assume a launched
+Rodent survives a higher-priority cancel after 40 ms and lands 0.500s after launch.
+Both Wind presets open at 3.5 m. A1 starts at −0.45934s and Bladebound Thread
+at −0.41934s, so the coordinated Rodent lands at +0.04066s.
 The Flamelash requirement for those two bonus Rodents uses resolveAt: skillStart:
 it must be active when FA5 starts, and may expire before the final hit. Rampage,
 Echoes T6, and distance requirements still resolve when the final hit triggers.
@@ -2456,53 +2468,26 @@ FA5 Rodent retains only its single immediate Rodent.
 Enhanced Rodent Rampage checks `battleStarted` on each automatic launch.
 Precombat ticks cannot launch an attack that lands after combat begins.
 
-FA1 remains 0.357s and full FA5 remains 1.401s. The preset uses FA5 Cancel's
-1.023s last-hit boundary followed by World to Sword on the first cycle and
-Addled Mind on subsequent cycles while Flamelash remains active. The FA5 that
-ends the first Flamelash window uses Deflect instead because Flamelash expires
-during that cast. The next enhanced cycle restarts at FA1. Across
-a dodge, it retries the stage replaced by a Rodent-only cast. It preserves the
-dummy's incoming attack schedule, with earlier dodge starts aligned to their
-authored attacks. If an attack cannot finish and leave the 40ms dodge input latency,
-it uses the zero-duration Rodent-only variant and discards all blade hits,
-including otherwise reachable partial hits. FA5 reserves enough time for the following
-Addled Mind to finish before the dodge as well. FA3 now has that same existing
-Rodent-only mechanism. Ordinary attacks restart at A1 after Flamelash expires.
+FA1 remains 0.357s and full FA5 remains 1.401s. Both Wind presets cancel
+completed FA5 casts at the 1.023s last hit. Both use World to Sword after
+the first FA5 in the opening window and after the last FA5 in the closing window.
+A Rodent-only cast can retry the interrupted stage after dodging or
+restart at FA1. A timed interrupt on a confirmed blade hit keeps that hit
+and its coordinated Rodent. Reserve 40ms for the Dodge input after the hit.
+A zero-duration Rodent-only variant instead discards all blade hits. Ordinary attacks restart at A1 after Flamelash expires.
 Every Bladebound Thread Cancel is immediately followed by Deflect, including
-the opening cast and the later Rodent Rampage refresh sequences. Hit 1 uses the sampled 1 m contact at 0.4003s. The sphere
+the opening cast and the later Rodent Rampage refresh sequences. The opener connects at
+0.41934s. Later casts connect at 1 m at 0.4003s. The sphere
 opens at 0.385s and the broader cylinder at 0.419s. The first overlap moves the
 cancel and its grants together. A full cast after a hit on the dummy uses the nominal boss-fly continuation with hits
 at 0.493333333s and 0.697253668s and ordinary recovery at 1.144444444s. The
-continuation markers are source timings, and actual contact can vary. The ordinary
-light-attack sequence after the first in-combat Rampage refresh starts only
-after Bladebound Thread Cancel, Deflect, and Rodent Rampage, so utility casts do not split LA1
-from LA2/LA3.
+continuation markers are source timings, and actual contact can vary.
 
-The manually authored second window restarts at FA1 after its first dodge.
-Perfect Dodge itself preserves the combo; this restart is retained by user request.
-A 0.25s Delay before the late second-window FA4 keeps the cast start
-inside Flamelash and lets later contacts regenerate Hellfire after depletion.
-Continue with normal LA1–LA4, cancel LA4 into Flute after both hits,
-Deflect, then use LA1 Cancel. The third Flamelash starts at 36.995s with
-80 Hellfire. The fourth attack in the next enhanced chain can still cancel
-into the 41.4s dodge. All six Perfect Dodges remain in their windows.
-BT19 Fully Relayed Min breaks Qi at 22.749s and 59.773s.
+Neither Wind preset uses Medicine. Bladebound Thread's first contact starts the battle.
 
 Hellfire remains governed by its accelerating 0.132s drain and Echoes'
-Samsara hit recovery; no duration override or resource refill is authored.
-New enhanced casts must start with Flamelash active; an accepted cast can
-finish after depletion. Qi markers follow the damage-based break anchor.
-
-The in-combat refresh blocks use Bladebound Thread Cancel / Deflect, then
-Rodent Rampage. After the third activation, full FA1 and FA2 precede that
-block so the existing Rampage can launch its coordinated attacks before refresh. Its later cycle
-continues FA1–FA5 instead of reverting to normal attacks while Flamelash is active.
-When that FA5 exhausts Hellfire, Deflect precedes normal LA1–LA4 loops. The fourth
-activation waits until Hellfire is 80, then resumes FA1–FA5 with Addled Mind after
-FA5. The late 53.475s and 59.475s dodges are omitted while Breaking Point
-Cooldown is active and no Mystery buff remains. Full LA1 completes the refill,
-and full FA2 connects directly into FA3 instead of using Rodent-only casts and
-dodge resets.
+Samsara hit recovery. New enhanced casts must start with Flamelash active.
+An accepted cast can finish after depletion.
 
 ### Bamboocut Dust definitions
 
@@ -3614,6 +3599,20 @@ ordinary timing unless that separate marker is already present.
 
 ### Wind combo windows
 
+Infernal Twinblades uses Flamelash as its Heavy and Calamity's Greed as its
+Special. The Special spends 30 Endurance. In Global a88da978,
+`AL.skill.shuangdao` 20502002 timeline 48 opens Greed Bane - Pursuit at
+0.300s, replaces it with Greed Bane - Soul at 0.900s and clears slot 5 at
+1.380s. Use the early interrupt for Pursuit. Soul's two hits use the Normal
+layer 1 route. Its second hit reduces Addled Mind's cooldown by three seconds.
+
+Soul (20502005, Normal layer 1, timeline 40, graph 10) grants one Perfect
+Dodge at +0.002s at default speed in Sword Trial training (scene 24029,
+space 123). The `attackResponse.automatic` event delivers the same rewards as
+a successful dodge without requiring a hit or granting an avoidance window.
+The other graph branches check Tianji and space 162. Only the confirmed
+Sword Trial dummy target is mapped here. Pursuit has no such trigger.
+
 Ordinary Infernal light attacks track the next stage in hidden `InfernalLightCombo`:
 A1 sets 2 for 0.794s, A2 sets 3 for 0.797s, A3 sets 4 for 1.059s, and A4 clears it.
 Blade of Heaven's Wrath uses separate hidden `InfernalFlamelashCombo`: FA1 sets 2
@@ -3627,55 +3626,34 @@ also requires Flamelash at its own start.
 `[Combo]` variants end at the window's opening: A1/A2/A3 at
 0.230/0.230/0.260s and FA1/FA2/FA3/FA4 at 0.186/0.260/0.217/0.260s.
 Only actions at or before that boundary survive; later blade hits and their
-Hellfire gains are omitted. The two FA4 / Perfect Dodge / FA5 connections in
-the Wind preset use FA4 Combo. Retry, restart, and utility dodge sequences keep
-their existing Rodent variants. No FA5 Combo exists because FA5 ends the chain.
-
-The Wind preset uses 30ms ping. FA5 Rodent / Dodge / FA5 is not a valid
-continuation and its Rodent-only entry is removed. Only the last attack before dodge may use Combo; preceding attacks must complete.
-The late sequence removes the FA2 before Bladebound Thread Cancel and uses full
-FA1 / FA2 / FA3 / FA4 Combo after the Rampage refresh. The second-window FA4 delay and LA4 cancel into Flute preserve all
-four full refills and the 41.5s Perfect Dodge at 30ms ping.
+Hellfire gains are omitted. Only the last attack before Dodge may
+use Combo. COMBO_START selects the next stage. Equal-priority light attacks must wait for MOVEPOST, including FA1 → FA2 at 0.357s after both FA1 hits. FA5 ends the chain and has no Combo variant.
 
 Ordinary Infernal A1–A4 can cancel into Flamelash after their final hit. Their
 Cancel variants retain every hit, Hellfire gain, and combo-state action, with
-cast times 0.339/0.343/0.419/0.167s respectively. The Wind preset uses these
-variants whenever an ordinary light attack is immediately followed by Flamelash.
+cast times 0.339/0.343/0.419/0.167s respectively. A Rodent-only cancel instead forgoes blade damage when Hellfire is already full.
 
-The opening Flamelash window fits full FA1 / FA2 before FA3 Rodent and the
-first Perfect Dodge at 5.475s; the dodge is followed by the selected FA1 restart.
+### Wind and No Dodge rotations
 
-### Wind no-dodge dummy rotation
+Both 40ms presets open with Ghostly Steps Umbra after Deflect, then A1
+Rodent, Calamity’s Greed and Greed Bane - Soul. Soul triggers Perfect Dodge
+automatically 0.002s into the cast. Neither preset inserts Perfect Dodge directly.
 
-`wind-dummy-1-min-iv-no-dodge` is the separate **Dummy 1 Min IV No Dodge**
-preset: non-attacking Dummy, infinite Vitality, 30ms ping, and a 60-second
-battle cutoff. It retains the charged Rampage preparation and RD Q damage
-battle-start anchor. Ghostly Step - Umbra cancels the first A4; World to Sword
-cancels the first FA5. Subsequent completed FA5 casts use Addled Mind while
-Flamelash remains active, or Deflect at the depletion transition.
+Regular Wind uses Dodge against six Sword Trial dummy attacks from 5.5s
+through 35.5s at six-second intervals. Two Soul casts supplement these
+responses. Breaking Point activates on the opening Soul, the attacks at
+17.5s and 35.5s, and the closing Soul. The other responses fall inside
+its 15s cooldown.
 
-Light attacks use full A1–A4 or FA1–FA5 sequences until Flamelash depletion
-or an RD refresh interrupts them. RD Q / Deflect / RD Special refresh together
-after Rampage expires, at the next completed-attack boundary; short waits let
-the outgoing Rampage expire instead of refreshing it early. Every light attack
-launches its coordinated Rodent, and FA5 keeps its two final-hit Echoes Rodents.
-No dodge, Rodent-only light variant, or Combo shortcut is authored.
-Flute is used outside Flamelash. New Flamelash casts start at 80 Hellfire;
-a 0.021s wait after one A1 Cancel lets an already-launched Rodent complete
-that refill. The second Flute follows the A4 cancel. A 0.3014s wait
-after Deflect keeps the third Rampage early enough to land the last periodic
-Rodent before the cutoff. BT19 Fully Relayed Min breaks Qi at 26.893s.
+No Dodge disables dummy attacks and uses no Dodge inputs. Four Greed and
+Soul pairs trigger Breaking Point, one before each Flamelash. Wait 80ms
+after the opening window's last FA2 before starting the second pair.
 
-Before the third Rampage activation, full FA3 follows FA2: its first hit launches
-the coordinated Rodent before the outgoing Rampage expires, while the rest of
-the cast finishes across expiry. RD Q / Deflect / RD Special follow that full
-FA3 without the previous expiry wait. Rampage need not cover later blade hits
-of a stage once its coordinated Rodent has launched; FA5 still needs Rampage
-through the final hit for the two additional Echoes Rodents.
-
-The preset ends its authored skill sequence on the final in-battle FA4.
-The post-battle RD Q / Deflect / RD Special refresh and its expiry wait are
-omitted; the fixed Battle End event still closes the measurement at 60 seconds.
+Both presets start all four Flamelashes at 80 Hellfire and let the form
+expire naturally. In the final window, launch FA3 Rodent into Deflect,
+complete FA1 through FA5 and use World to Sword on the last hit. Repeat
+FA1 through FA3 Rodent and wait 40ms before Bursting Nine. Both volleys
+land at 1 m before Battle End.
 
 ### Might encounter alignment
 
@@ -3744,10 +3722,7 @@ For the modeled grounded Dual Blades route, Dodge and Perfect Dodge set
 still-active dodge's recovery end with success time plus 0.1s, without a cap at
 the original recovery. It can shorten or extend the cast, but does not change
 the defensive window or duplicate rewards. An already-canceled dodge does not
-rewind a subsequent action. Wind uses ordinary Dodge at the six selected
-attack windows at 5.5/11.5/17.5/23.5/29.5/41.5s. After the last Addled Mind
-before the 47.5s attack, it starts FA1 directly. A Rodent-only FA1 followed
-by Dodge would spend the same 0.5s cooldown and delay FA5 past Flamelash expiry.
+rewind a subsequent action.
 
 Gauntlets' separate response animation is deliberately deferred. The reported
 response recovery is approximately 0.4167s from accepted response start (about

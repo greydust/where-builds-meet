@@ -46,7 +46,8 @@
       "consecutive": true
     },
     "castlink": { "skills": ["CastlinkSelect"] },
-    "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true }
+    "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true },
+    "greedBane": { "skills": ["GreedBanePursuit", "GreedBaneSoul"], "consecutive": true }
   },
   "grants": {
     "SnowpartingQ": [
@@ -438,7 +439,11 @@
     "PeakfallJadeflush": [{ "group": "castlink", "from": 0.283, "opens": 0.504, "duration": 3 }],
     "Dragonquench1": [{ "group": "dragonquench", "from": 0.222, "skills": ["Dragonquench2"], "until": 0.794 }],
     "Dragonquench2": [{ "group": "dragonquench", "from": 0.212, "skills": ["Dragonquench3"], "until": 0.895 }],
-    "Dragonquench3": [{ "group": "dragonquench", "from": 0.13, "skills": ["Dragonquench4"], "until": 0.923 }]
+    "Dragonquench3": [{ "group": "dragonquench", "from": 0.13, "skills": ["Dragonquench4"], "until": 0.923 }],
+    "CalamitysGreed": [
+      { "group": "greedBane", "from": 0.3, "until": 0.9, "skills": ["GreedBanePursuit"] },
+      { "group": "greedBane", "from": 0.9, "until": 1.38, "skills": ["GreedBaneSoul"] }
+    ]
   },
   "requirements": {
     "InfernalLight1": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
