@@ -141,6 +141,8 @@ export type SkillRecord = {
   /** An inert charging component: no actions, cooldown, or skill-start notifications. */
   silent?: boolean
   attackResponse?: {
+    /** Grant the response directly in this encounter without opening an avoidance window. */
+    automatic?: { targetType: TargetType; time: number }
     /** Window length. The default cast-start window is clipped by an earlier cast end. */
     duration?: number | SwitchValue
     /** Independent window starts in seconds relative to the cast start. */
@@ -5017,7 +5019,9 @@ export function buildRotationTimeline(
         )
       }
       syncDirectAttachments(event.row)
-      continue
+      // The parent start already counted the first stage. Later active stages can opt into the same lifecycle.
+      if (!event.subActionIndex || !selectedSkill || selectedSkill.silent || !effectTriggersByEvent.has("skillStart"))
+        continue
     }
     if (event.kind === "start") {
       const skillId = event.row.step.type === "skill" ? (event.row.step.skill ?? "") : ""
@@ -5121,7 +5125,16 @@ export function buildRotationTimeline(
         )
       }
       const response = event.row.skill?.attackResponse
-      if (event.row.skill && response) {
+      if (response?.automatic) {
+        if (response.automatic.targetType === resolveTargetType(rotation) && !event.row.invalidCombo) {
+          const time = event.time + response.automatic.time
+          queueAttackResponse(
+            { row: event.row, startTime: time, endTime: time, succeeded: false },
+            time,
+            event.sortOrder,
+          )
+        }
+      } else if (event.row.skill && response) {
         const limit = responseWindowLimit(event.row.skill)
         const duration = response.durationFrom
           ? responseDuration(event.row.skill, event.time)
@@ -5175,6 +5188,7 @@ export function buildRotationTimeline(
         case "battleStart":
           return { type: "battleStart" }
         case "start":
+        case "subActionStart":
           return { type: "skillStart" }
         case "castEnd":
           return { type: "skillEnd" }
@@ -6070,6 +6084,7 @@ export function buildRotationTimeline(
       ;(effectTriggersByEvent.get(triggerEvent)?.[tracked ? "owned" : "permanent"] ?? []).forEach(
         ({ triggerIndex, trigger, owner, actions: runnable }) => {
           if (owner && !buffs.has(owner)) return
+          if (event.kind === "subActionStart" && !trigger.includeSubActions) return
           if (trigger.oncePerSkill) {
             if (action.type !== "damage" || (!procRoll && action.hitProbability !== undefined)) return
             if (!isFirstDamageAction()) return
@@ -6215,7 +6230,7 @@ export function buildRotationTimeline(
     }
     if (event.kind === "start" || action.type === "skillStart") {
       runEffectTriggers("skillStart")
-      runInnerWayTriggers("skillStart", event.row)
+      if (event.kind !== "subActionStart") runInnerWayTriggers("skillStart", event.row)
       runEffectTriggers("skillStart", true)
       continue
     }

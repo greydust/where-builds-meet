@@ -95,7 +95,7 @@ describe("Infernal light attack variants", () => {
       expect(skillRows(rows, "RodentsResilienceCharge")[0].startTime).toBeCloseTo(bladeHits.at(-1)!.time + 0.04)
       const rodentHits = hits(rows).filter(hit => hit.skill === "Rodent")
       expect(rodentHits).toHaveLength(3)
-      expect(rodentHits.filter(hit => Math.abs(hit.time - bladeHits[0].time - 0.5) < 1e-9)).toHaveLength(1)
+      expect(rodentHits.filter(hit => Math.abs(hit.time - fa5.startTime - 0.5) < 1e-9)).toHaveLength(1)
       expect(rodentHits.filter(hit => Math.abs(hit.time - bladeHits.at(-1)!.time - 0.5) < 1e-9)).toHaveLength(2)
       config.rotation.steps = [cast("RodentRampage"), cast("InfernalFlamelashLight5"), cast("RodentsResilienceCharge")]
       const normal = buildRotationTimeline(config)

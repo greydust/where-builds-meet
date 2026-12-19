@@ -86,7 +86,7 @@ describe("vendetta", () => {
         ]) {
           const boundary = build(
             tier,
-            [castStep("RodentRampage"), delayStep(duration - 0.339 + offset), castStep("InfernalLight1")],
+            [castStep("RodentRampage"), delayStep(duration + offset), castStep("InfernalLight1")],
             roll,
           )
           assert.equal(rodent(boundary).length, expected, "Rodent attacks stop at the selected tier's exact expiry")
@@ -94,7 +94,7 @@ describe("vendetta", () => {
       }
     }
     assert.equal(
-      rodent(build(0, [castStep("RodentRampage"), delayStep(15 - 0.339), castStep("InfernalLight1")])).length,
+      rodent(build(0, [castStep("RodentRampage"), delayStep(15), castStep("InfernalLight1")])).length,
       0,
       "Extended buff expires at the exact 15-second boundary",
     )

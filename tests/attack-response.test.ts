@@ -4,6 +4,7 @@ import generalBuffs from "@gamedata/buff/general.json"
 import mysticBuffs from "@gamedata/buff/mystic.json"
 import infernal from "@gamedata/martial-art/infernal-twinblades.json"
 import general from "@gamedata/skill/general.json"
+import twinblades from "@gamedata/skill/infernal-twinblades.json"
 import waistDrum from "@gamedata/skill/museflow-waist-drum.json"
 import mystic from "@gamedata/skill/mystic.json"
 import { describe, expect, it } from "vitest"
@@ -59,6 +60,33 @@ const incoming = (rows: ReturnType<typeof buildRotationTimeline>) =>
     .flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage))
 
 describe("attack response windows", () => {
+  it("grants Soul's Perfect Dodge without a dummy attack and keeps both slashes", () => {
+    const data = input([cast("CalamitysGreed"), cast("GreedBaneSoul"), cast("Follow"), end(4)])
+    data.rotation.targetType = "SwordTrialDummy"
+    Object.assign(data.skills, twinblades)
+    data.initialResources = { Endurance: 100, Hellfire: 0 }
+    const rows = buildRotationTimeline(data)
+    const soul = rowsFor(rows, "GreedBaneSoul")[0]
+    expect(soul.invalidCombo).toBeFalsy()
+    const successes = rowsFor(rows, "PerfectDodgeSuccess")
+    expect(successes).toHaveLength(1)
+    expect(successes[0].startTime - soul.startTime).toBeCloseTo(0.002, 6)
+    expect(soul.actions.filter(action => action.type === "damage")).toHaveLength(2)
+    expect(rowsFor(rows, "Follow")[0].resources.Hellfire).toBe(42)
+  })
+
+  it("offers Pursuit on an early recast and rejects Soul before the blade returns", () => {
+    for (const skill of ["GreedBanePursuit", "GreedBaneSoul"]) {
+      const data = input([{ type: "skill", skill: "CalamitysGreed", interruptAt: 0.3 }, cast(skill), end(3)])
+      Object.assign(data.skills, twinblades)
+      data.rotation.targetType = "SwordTrialDummy"
+      data.initialResources = { Endurance: 100 }
+      const rows = buildRotationTimeline(data)
+      expect(Boolean(rowsFor(rows, skill)[0].invalidCombo)).toBe(skill === "GreedBaneSoul")
+      expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(0)
+    }
+  })
+
   it.each([
     { skill: "RippleJadebreaker", beats: [2.5, 3.5, 4.5] },
     { skill: "RippleDawnsun", beats: [2.3, 4.2] },

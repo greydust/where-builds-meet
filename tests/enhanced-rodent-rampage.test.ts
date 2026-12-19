@@ -68,7 +68,7 @@ for (const sampled of [false, true]) {
       const rows = build(data)
       const coordinated = rows.filter(row => row.step.skill === "Rodent" && row.startTime < 0.4)
       expect(coordinated).toHaveLength(1)
-      expect(coordinated[0].startTime).toBeCloseTo(0.25)
+      expect(coordinated[0].startTime).toBeCloseTo(0.2)
       expect(coordinated[0].sourceRowId).toBe(rowCasting(rows, "Second")!.id)
     })
 
@@ -88,7 +88,7 @@ for (const sampled of [false, true]) {
       const rows = build(data)
       const rodent = rows.filter(row => row.step.skill === "Rodent")
       expect(rodent).toHaveLength(1)
-      expect(rodent[0].startTime).toBeCloseTo(1.15)
+      expect(rodent[0].startTime).toBeCloseTo(1.1)
       expect(rodent[0].sourceRowId).toBe(rows.findLast(row => row.step.skill === "Apply")!.id)
     })
 
@@ -145,7 +145,7 @@ for (const sampled of [false, true]) {
       const isCancel = skill === "InfernalFlamelashLight5Cancel"
       expect(times).toHaveLength(isCancel ? 4 : 1)
       expect(times.filter(time => Math.abs(time - appliedAt - 1.523) < 1e-6)).toHaveLength(isCancel ? 2 : 0)
-      expect(times.filter(time => Math.abs(time - appliedAt - (isCancel ? 0.842 : 0.5)) < 1e-6)).toHaveLength(1)
+      expect(times.filter(time => Math.abs(time - appliedAt - 0.5) < 1e-6)).toHaveLength(1)
     })
     it.each([15, 20])("blocks all Rodent routes out of range and resumes after moving back from %s", distance => {
       const data = input([

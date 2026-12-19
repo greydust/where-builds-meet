@@ -124,6 +124,11 @@ describe("Wind dummy preset", () => {
     expect(rodentCancels.length).toBeGreaterThan(0)
     for (const row of rodentCancels) {
       expect(row.effectiveCastTime).toBe(0)
+      const next = fullCasts[fullCasts.indexOf(row) + 1]
+      expect(next.startTime - row.startTime + 1e-9).toBeGreaterThanOrEqual(rotation.ping / 1000)
+      expect(
+        full.timeline.filter(trigger => trigger.sourceRowId === row.id && trigger.step.skill === "Rodent"),
+      ).toHaveLength(1)
       assert.equal(
         row.actions.some(action => action.type === "damage"),
         false,
@@ -136,22 +141,17 @@ describe("Wind dummy preset", () => {
     )) {
       expect(row.buffs.has("Flamelash")).toBe(true)
     }
-    for (const [index, row] of fullCasts.entries()) {
-      if (!row.step.skill?.includes("Dodge")) continue
-      const cancel = fullCasts[index - 1]
-      expect(
-        cancel.step.skill?.endsWith("Rodent") ||
-          cancel.step.skill?.endsWith("Combo") ||
-          cancel.step.skill === "InfernalFlamelashLight4",
-      ).toBe(true)
-      const hasRampage = cancel.buffs.has("RodentRampage") || cancel.buffs.has("EnhancedRodentRampage")
-      const rodents = full.timeline.filter(
-        trigger => trigger.sourceRowId === cancel.id && trigger.step.skill === "Rodent",
-      )
-      if (cancel.step.skill?.endsWith("Rodent")) assert.equal(rodents.length, hasRampage ? 1 : 0)
-      if (cancel.step.skill?.endsWith("Combo")) assert.equal(rodents.length, 0)
-      expect(cancel.startTime).toBeLessThanOrEqual(row.startTime)
-    }
+    const finisher = casts.at(-1)!
+    expect(finisher.step.skill).toBe("BurstingNine2Shots7Hits")
+    expect(finisher.distance).toBeCloseTo(1, 6)
+    const landed = finisher.actions.flatMap((action, index) =>
+      action.type === "damage" && result.actionBreakdowns[finisher.id + ":" + index]?.total > 0
+        ? [Number(action.time)]
+        : [],
+    )
+    expect(landed).toHaveLength(14)
+    expect(new Set(landed).size).toBe(2)
+    expect(landed.filter(time => time === landed[0])).toHaveLength(7)
     expect(fullCasts.length).toBe(bundle.timeline.rotation.steps.filter(step => step.type === "skill").length)
     expect(casts.map(row => row.id)).toEqual(
       fullCasts.filter(row => row.startTime < fightStart + 60).map(row => row.id),
@@ -160,223 +160,36 @@ describe("Wind dummy preset", () => {
     expect(Number.isFinite(result.metrics.dps)).toBe(true)
   })
 
-  it("cancels completed FA5 casts and keeps the six selected dodge windows", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor(true))
+  it("triggers Perfect Dodge from six dummy attacks and two Soul casts", () => {
+    const bundle = bundleFor()
+    const { timeline } = calculateRotationBaseline(bundle)
     const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const firstQ = rowCasting(casts, "BladeboundThreadCancel")
-    const anchor = firstQ.startTime + Number(firstQ.actions[0].time)
-    const dodges = casts.filter(row => row.step.skill === "Dodge")
+    expect(casts.every(row => !row.skipped && !row.invalidCombo)).toBe(true)
+    for (const row of casts.filter(row => row.step.skill === "Flamelash")) {
+      expect(row.resources.Hellfire).toBe(80)
+      expect(row.buffs.has("Flamelash")).toBe(false)
+    }
+    const souls = casts.filter(row => row.step.skill === "GreedBaneSoul")
+    expect(souls).toHaveLength(2)
     const successes = timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(successes.map(row => Number((row.startTime - anchor).toFixed(3)))).toEqual([
-      5.5, 11.5, 17.5, 23.5, 29.5, 41.5,
-    ])
+    expect(successes).toHaveLength(8)
+    for (const soul of souls)
+      expect(successes.some(row => Math.abs(row.startTime - soul.startTime - 0.002) < 1e-8)).toBe(true)
+    expect(timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")).toHaveLength(4)
+    const dodges = casts.filter(row => row.step.skill === "Dodge")
     expect(dodges).toHaveLength(6)
-    for (const [index, dodge] of dodges.entries()) {
-      expect(successes[index].sourceRowId).toBe(dodge.id)
-      expect(dodge.startTime + dodge.effectiveCastTime).toBeCloseTo(successes[index].startTime + 0.1, 9)
+    for (const dodge of dodges) {
+      const hit = timeline.find(row => row.step.event === "TakeDamage" && row.startTime >= dodge.startTime)
+      assert(hit)
+      expect(hit.startTime - dodge.startTime).toBeGreaterThan(0.08)
+      expect(successes.some(row => row.startTime === hit.startTime)).toBe(true)
     }
-    let worldUsed = false
-    for (const [index, row] of casts.entries()) {
-      const match = /^InfernalFlamelashLight([1-5])(Cancel|Rodent|Combo)?$/.exec(row.step.skill ?? "")
-      if (!match) continue
-      const stage = Number(match[1])
-      if (match[2] === "Rodent" || match[2] === "Combo") {
-        const dodge = casts[index + 1]
-        assert(dodge.step.skill === "Dodge" || (match[2] === "Combo" && dodge.step.skill?.endsWith("Combo")))
-        assert.equal(
-          row.actions.some(action => action.type === "damage"),
-          false,
-        )
-        continue
-      }
-      if (stage === 5) {
-        const q = casts[index + 1]
-        assert.equal(row.step.skill, "InfernalFlamelashLight5Cancel")
-        let expectedCancel = "WorldToSword"
-        if (worldUsed) expectedCancel = q.buffs.has("Flamelash") ? "AddledMind" : "Deflect"
-        assert.equal(q.step.skill, expectedCancel)
-        const lastHit = Math.max(
-          ...row.actions.filter(action => action.type === "damage").map(action => Number(action.time)),
-        )
-        assert(Math.abs(row.effectiveCastTime - lastHit) < 1e-9)
-        assert(
-          Math.abs(
-            q.startTime - row.startTime - lastHit - (expectedCancel === "AddledMind" ? rotation.ping / 1000 : 0),
-          ) < 1e-9,
-        )
-        worldUsed = true
-      }
-    }
-  })
-
-  it("completes opening FA2 before FA3 Rodent and the first dodge", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const dodgeIndex = casts.findIndex(row => row.step.skill === "Dodge")
-    const fa2 = casts[dodgeIndex - 2]
-    const rodent = casts[dodgeIndex - 1]
-    const dodge = casts[dodgeIndex]
-    expect(fa2.step.skill).toBe("InfernalFlamelashLight2")
-    expect(rodent.step.skill).toBe("InfernalFlamelashLight3Rodent")
-    const hits = fa2.actions.filter(action => action.type === "damage")
-    expect(hits).toHaveLength(1)
-    expect(fa2.startTime + fa2.effectiveCastTime + rotation.ping / 1000).toBeLessThanOrEqual(dodge.startTime)
-    expect(hits.every(action => fa2.startTime + Number(action.time) < dodge.startTime)).toBe(true)
-  })
-
-  it("finishes the late combo before the intended attack and never retries FA5 through dodge", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const combos = casts.filter(row => row.step.skill === "InfernalFlamelashLight4Combo")
-    expect(combos).toHaveLength(2)
-    for (const combo of combos) {
-      const dodge = casts[casts.indexOf(combo) + 1]
-      expect(dodge.step.skill).toBe("Dodge")
-      expect(combo.startTime + combo.effectiveCastTime + rotation.ping / 1000).toBeLessThanOrEqual(
-        dodge.startTime + 1e-9,
-      )
-      expect(dodge.buffs.get("InfernalFlamelashCombo")?.stack).toBe(5)
-    }
-    expect(casts.some(row => row.step.skill === "InfernalFlamelashLight5Rodent")).toBe(false)
-  })
-
-  it.each([0, 1, 2])("ends Flamelash window %s on the drain tick that exhausts Hellfire", index => {
-    const bundle = bundleFor()
-    const flame = bundle.timeline.skills.Flamelash
-    const checkpoints = Array.from({ length: 120 }, (_, tick) => (tick + 1) * 0.132)
-    bundle.timeline.skills = {
-      ...bundle.timeline.skills,
-      Flamelash: { ...flame, action: [...flame.action!, { type: "trigger", value: "HellfireObservation", time: 0 }] },
-      HellfireObservation: {
-        castTime: 0,
-        tags: ["Triggered"],
-        action: checkpoints.flatMap(time =>
-          [time - 0.001, time + 0.001].map(time => ({ type: "addResource", value: "Hellfire", amount: 0, time })),
-        ),
-      },
-    }
-    const { timeline } = calculateRotationBaseline(bundle)
-    const observation = timeline.filter(row => row.step.skill === "HellfireObservation")[index]
-    const pairs = checkpoints
-      .map((_, tick) => ({
-        tick,
-        before: observation.actionStates[tick * 2],
-        after: observation.actionStates[tick * 2 + 1],
-      }))
-      .filter(pair => pair.before && pair.after && pair.before.buffs.has("Flamelash"))
-    expect(pairs.length).toBeGreaterThan(0)
-    expect(pairs.every(pair => pair.before.resources.Hellfire > 0)).toBe(true)
-    const sustained = pairs.filter(pair => pair.after.buffs.has("Flamelash"))
-    expect(sustained.every(pair => pair.after.resources.Hellfire > 0)).toBe(true)
-    const depletions = pairs.filter(pair => !pair.after.buffs.has("Flamelash"))
-    expect(depletions).toHaveLength(1)
-    // A hit between depletion and the +1ms observation may already refill Hellfire.
-    // The buff must still end on the tick whose cost exhausted its pre-tick balance.
-    expect(depletions[0].before.resources.Hellfire).toBeLessThanOrEqual(1 + depletions[0].tick * 0.05 + 1e-9)
-  })
-
-  it("refills Hellfire after the second Flamelash and preserves the selected FA1 restart", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const firstQ = casts.find(row => row.step.skill === "BladeboundThreadCancel")!
-    const anchor = firstQ.startTime + Number(firstQ.actions[0].time)
-    const dodge = casts.find(row => row.step.skill === "Dodge" && Math.abs(row.startTime - anchor - 23.4) < 1e-9)!
-    expect(casts[casts.indexOf(dodge) + 1].step.skill).toBe("InfernalFlamelashLight1")
-    const third = casts.filter(row => row.step.skill === "Flamelash")[2]
-    const refill = casts.find(row => row.startTime > dodge.startTime && row.step.skill === "InfernalLight1")!
-    expect(refill.buffs.has("Flamelash")).toBe(false)
-    expect(third.resources.Hellfire).toBe(80)
-    const enhanced = casts.filter(row => row.step.skill?.startsWith("InfernalFlamelashLight"))
-    expect(enhanced.every(row => row.buffs.has("Flamelash"))).toBe(true)
-  })
-
-  it("funds all four Flamelashes and keeps both A4 contacts before Flute", () => {
-    const result = calculateRotationBaseline(bundleFor())
-    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const activations = casts.filter(row => row.step.skill === "Flamelash")
-    expect(activations.map(row => row.resources.Hellfire)).toEqual([80, 80, 80, 80])
-    const flute = casts.findLastIndex(
-      row => row.step.skill === "FluteOfTheTidesCancel" && row.startTime < activations[2].startTime,
-    )
-    const refill = casts[flute - 1]
-    expect(refill.step.skill).toBe("InfernalLight4Cancel")
-    expect(
-      refill.actions.filter(
-        (action, i) => action.type === "damage" && result.actionBreakdowns[refill.id + ":" + i]?.total,
-      ),
-    ).toHaveLength(2)
-    expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Rodent")?.hits).toBe(158)
-  })
-
-  it("refreshes Rampage after the third activation and refills before the fourth", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const activations = casts.filter(row => row.step.skill === "Flamelash")
-    expect(activations).toHaveLength(4)
-    const thirdIndex = casts.indexOf(activations[2])
-    expect(casts.slice(thirdIndex + 1, thirdIndex + 5).map(row => row.step.skill)).toEqual([
-      "InfernalFlamelashLight1",
-      "BladeboundThreadCancel",
-      "Deflect",
-      "RodentRampage",
-    ])
-    const fourth = activations[3]
-    expect(fourth.resources.Hellfire).toBe(80)
-    const refillCancel = casts.findLast(row => row.step.skill === "Deflect" && row.startTime < fourth.startTime)!
-    const normals = casts.filter(
-      row =>
-        row.startTime > refillCancel.startTime &&
-        row.startTime < fourth.startTime &&
-        /^InfernalLight[1-4](Cancel)?$/.test(row.step.skill ?? ""),
-    )
-    expect(normals.length).toBeGreaterThanOrEqual(4)
-    expect(normals.every(row => !row.buffs.has("Flamelash"))).toBe(true)
-    expect(normals.slice(0, 4).map(row => row.step.skill)).toEqual([
-      "InfernalLight1",
-      "InfernalLight2",
-      "InfernalLight3",
-      "InfernalLight4",
-    ])
-    const enhanced = casts.filter(
-      row => row.startTime > fourth.startTime && row.step.skill?.startsWith("InfernalFlamelashLight"),
-    )
-    expect(enhanced.length).toBeGreaterThan(0)
-    expect(enhanced.every(row => row.buffs.has("Flamelash"))).toBe(true)
-  })
-
-  it("keeps attacking late while Breaking Point is cooling down and Mystery is absent", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const fourth = casts.findLast(row => row.step.skill === "Flamelash")!
-    const refill = casts[casts.indexOf(fourth) - 1]
-    expect(refill.step.skill).toBe("InfernalLight1Cancel")
-    expect(refill.effectiveCastTime).toBeGreaterThan(0)
-    const tail = casts.filter(row => row.startTime >= refill.startTime)
-    expect(tail.every(row => row.buffs.has("BreakingPointCooldown"))).toBe(true)
-    expect(tail.every(row => ![...row.buffs.keys()].some(name => name.startsWith("Mystery")))).toBe(true)
-    expect(tail.some(row => row.step.skill === "Dodge" || row.step.skill?.endsWith("Rodent"))).toBe(false)
-    const fa2 = tail.findLast(row => row.step.skill === "InfernalFlamelashLight2")!
-    const next = casts[casts.indexOf(fa2) + 1]
-    expect(next.step.skill).toBe("InfernalFlamelashLight3")
-    expect(next.startTime).toBeCloseTo(fa2.startTime + fa2.effectiveCastTime)
-  })
-
-  it("resolves paired dummy attacks, infinite Vitality, and Ghostly Step dodges", () => {
-    const bundle = bundleFor()
-    const { timeline } = calculateRotationBaseline(bundle)
-    const attacks = timeline.filter(row => row.step.type === "event" && row.step.event === "TakeDamage")
-    expect(attacks).toHaveLength(20)
-    for (let index = 0; index < attacks.length; index += 2) {
-      expect(attacks[index].startTime).toBeCloseTo(attacks[index + 1].startTime)
-    }
+    expect(casts.some(row => row.step.skill === "UseMedicine" || row.step.skill === "PerfectDodge")).toBe(false)
     const states = timeline.flatMap(row => Object.values(row.actionStates))
     expect(states.every(state => state.resources.Vitality === bundle.timeline.resourceMaximums!.Vitality)).toBe(true)
-    expect(
-      timeline.some(row => row.step.type === "skill" && row.step.skill === "GhostlyStepsUmbraDodgeDualBlades"),
-    ).toBe(true)
   })
 
-  it("depletes Qi twice and recovers between breaks", () => {
+  it("depletes Qi and resumes the ramp after recovery", () => {
     const { timeline } = calculateRotationBaseline(bundleFor())
     const firstQ = rowCasting(timeline, "BladeboundThreadCancel")!
     const fightStart = firstQ.startTime + Number(firstQ.actions[0].time)

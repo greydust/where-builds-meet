@@ -15,9 +15,142 @@
     "action": [{ "type": "apply", "target": "self", "value": "Flamelash", "time": 0 }],
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
-    "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Special"],
+    "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Heavy"],
     "cooldown": 5,
     "movement": null
+  },
+  "CalamitysGreed": {
+    "interruptPriority": { "sourceSkillId": 20502002, "priority": 2 },
+    "name": "Calamity's Greed",
+    "castTime": 0.9,
+    "cooldown": 1,
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 30, "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.500223876,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.500223876 },
+      {
+        "type": "damage",
+        "time": 0.600269098,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.600269098 },
+      {
+        "type": "damage",
+        "time": 0.70031432,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.70031432 },
+      {
+        "type": "damage",
+        "time": 0.800357308,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.800357308 },
+      {
+        "type": "damage",
+        "afterCast": true,
+        "time": 0.90040253,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "afterCast": true, "time": 0.90040253 },
+      {
+        "type": "damage",
+        "afterCast": true,
+        "time": 1.000447752,
+        "phyCoef": 0.1377816,
+        "attrCoef": 0.1377816,
+        "phyBonus": 38.25,
+        "attrBonus": 20.91
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "afterCast": true, "time": 1.000447752 }
+    ],
+    "martialArt": "infernalTwinblades",
+    "weapon": "DualBlades",
+    "tags": ["DirectDamage", "MartialArts", "Special", "InfernalTwinblades", "DualBlades"],
+    "movement": null,
+    "minimumResources": { "Endurance": 30 },
+    "interruptPoints": [
+      {
+        "time": 0.3,
+        "allow": ["GreedBanePursuit"],
+        "description": { "kind": "skillShortName", "skillId": "GreedBanePursuit" }
+      }
+    ]
+  },
+  "GreedBanePursuit": {
+    "interruptPriority": { "sourceSkillId": 20502004, "priority": 2 },
+    "name": "Greed Bane - Pursuit",
+    "castTime": 0.7,
+    "cooldown": 0.2,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.14403905,
+        "phyCoef": 1.8084,
+        "attrCoef": 1.8084,
+        "phyBonus": 501,
+        "attrBonus": 273
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.14403905 }
+    ],
+    "martialArt": "infernalTwinblades",
+    "weapon": "DualBlades",
+    "tags": ["DirectDamage", "MartialArts", "Special", "InfernalTwinblades", "DualBlades"],
+    "movement": null
+  },
+  "GreedBaneSoul": {
+    "interruptPriority": { "sourceSkillId": 20502005, "priority": 3 },
+    "name": "Greed Bane - Soul",
+    "castTime": 0.693,
+    "cooldown": 0.2,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.272798526,
+        "phyCoef": 0.866635,
+        "attrCoef": 0.866635,
+        "phyBonus": 239.75,
+        "attrBonus": 130.55
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 15, "time": 0.272798526 },
+      {
+        "type": "damage",
+        "time": 0.56560699,
+        "phyCoef": 1.609465,
+        "attrCoef": 1.609465,
+        "phyBonus": 445.25,
+        "attrBonus": 242.45
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 15, "time": 0.56560699 },
+      { "type": "clearCD", "value": "AddledMind", "seconds": 3, "time": 0.56560699 }
+    ],
+    "martialArt": "infernalTwinblades",
+    "weapon": "DualBlades",
+    "tags": ["DirectDamage", "MartialArts", "Special", "InfernalTwinblades", "DualBlades", "PerfectDodge"],
+    "movement": null,
+    "attackResponse": {
+      "automatic": { "targetType": "SwordTrialDummy", "time": 0.002 },
+      "onSuccess": "PerfectDodgeSuccess"
+    }
   },
   "AddledMind": {
     "interruptAtActionTimes": true,
@@ -85,7 +218,7 @@
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "InfernalTwinblades", "DualBlades", "AddledMind"],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, -0.025589],
         [0.1, 0.060702],
         [0.15, 0.262463],
@@ -94,7 +227,7 @@
       "phases": [
         {
           "path": [
-            [0.2, 0.0],
+            [0.2, 0],
             [0.26, 0.878239],
             [0.32, 1.718965],
             [0.38, 2.615135],
@@ -144,7 +277,9 @@
         "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight1Rodent",
-          "fields": { "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"] },
+          "fields": {
+            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1", "RodentOnly"]
+          },
           "unset": ["interruptPriority"],
           "actions": [
             {
@@ -177,7 +312,7 @@
     "cooldown": 0.3,
     "movement": {
       "path": [
-        [0.016363636, 0.0],
+        [0.016363636, 0],
         [0.076363636, 0.150973],
         [0.136363636, 0.186124],
         [0.196363636, 0.214203],
@@ -226,7 +361,9 @@
         "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight2Rodent",
-          "fields": { "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2"] },
+          "fields": {
+            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2", "RodentOnly"]
+          },
           "unset": ["interruptPriority"],
           "actions": [
             {
@@ -258,7 +395,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.081448],
         [0.12, -0.026059],
         [0.18, 0.210131],
@@ -304,7 +441,9 @@
         "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight3Rodent",
-          "fields": { "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"] },
+          "fields": {
+            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3", "RodentOnly"]
+          },
           "unset": ["interruptPriority"],
           "actions": [
             {
@@ -340,7 +479,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.246135],
         [0.12, 0.503324],
         [0.18, 0.767331],
@@ -386,7 +525,9 @@
         "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight4Rodent",
-          "fields": { "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4"] },
+          "fields": {
+            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4", "RodentOnly"]
+          },
           "unset": ["interruptPriority"],
           "actions": [
             {
@@ -411,7 +552,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.370478],
         [0.12, 0.686925],
         [0.18, 0.973684],
@@ -465,7 +606,8 @@
               "Light",
               "InfernalFlamelashLight1",
               "BladeOfHeavensWrath",
-              "Empowered"
+              "Empowered",
+              "RodentOnly"
             ]
           },
           "unset": ["interruptPriority"],
@@ -504,7 +646,7 @@
     "cooldown": 0.5,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.681443],
         [0.12, 0.971487],
         [0.18, 1.21524],
@@ -556,7 +698,8 @@
               "Light",
               "InfernalFlamelashLight2",
               "BladeOfHeavensWrath",
-              "Empowered"
+              "Empowered",
+              "RodentOnly"
             ]
           },
           "unset": ["interruptPriority"],
@@ -590,7 +733,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.02209],
         [0.12, 0.669325],
         [0.18, 1.310099],
@@ -714,7 +857,8 @@
               "Light",
               "InfernalFlamelashLight3",
               "BladeOfHeavensWrath",
-              "Empowered"
+              "Empowered",
+              "RodentOnly"
             ]
           },
           "unset": ["interruptPriority"],
@@ -752,7 +896,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.156103],
         [0.12, 0.312101],
         [0.18, 0.467887],
@@ -853,7 +997,8 @@
               "Light",
               "InfernalFlamelashLight4",
               "BladeOfHeavensWrath",
-              "Empowered"
+              "Empowered",
+              "RodentOnly"
             ]
           },
           "unset": ["interruptPriority"],
@@ -891,7 +1036,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.123476],
         [0.12, 0.251397],
         [0.18, 0.39673],
@@ -1028,7 +1173,8 @@
               "Light",
               "InfernalFlamelashLight5",
               "BladeOfHeavensWrath",
-              "Empowered"
+              "Empowered",
+              "RodentOnly"
             ]
           },
           "unset": ["interruptPriority"],
@@ -1055,7 +1201,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.118579],
         [0.12, 0.237413],
         [0.18, 0.354483],

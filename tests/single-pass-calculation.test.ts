@@ -166,8 +166,18 @@ describe("single-pass calculation", () => {
   )
   it("reuses a Wind comparison and resolves baseline, forced variant, and sampled run once each", async () => {
     const bundle = await windBundle()
-    // Fixed target HP lets the penetration comparison reuse the timeline.
-    bundle.timeline.rotation = { ...bundle.timeline.rotation, targetType: "Dummy" }
+    // Healing requires live collectors. Keep the charge between doses and the Bladebound Thread anchor.
+    const rotation = bundle.timeline.rotation
+    assert(rotation.start)
+    const opener = rotation.steps
+      .slice(0, rotation.start.step)
+      .filter(step => step.type !== "skill" || step.skill !== "UseMedicine")
+    bundle.timeline.rotation = {
+      ...rotation,
+      targetType: "Dummy",
+      steps: [...opener, ...rotation.steps.slice(rotation.start.step)],
+      start: { ...rotation.start, step: opener.length },
+    }
     const observed = observeTraversals()
     const baseline = calculateRotationBaseline(bundle)
     expect(observed.build).toHaveBeenCalledTimes(1)

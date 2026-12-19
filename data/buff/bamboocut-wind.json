@@ -87,11 +87,12 @@
     "showCoverage": true,
     "action": [{ "type": "consume", "target": "self", "value": "EnhancedRodentRampage", "stack": "all", "time": 0 }],
     "trigger": {
-      "event": "damage",
-      "oncePerSkill": true,
+      "event": "skillStart",
       "requirement": [
         { "target": "skillTag", "value": "MartialArts" },
-        { "target": "skillTag", "value": "Light" }
+        { "target": "skillTag", "value": "Light" },
+        { "target": "distance", "comparison": "<", "amount": 12 },
+        { "operator": "not", "operand": [{ "target": "skillTag", "value": "RodentOnly" }] }
       ],
       "action": {
         "type": "apply",
@@ -110,7 +111,8 @@
           ],
           "stack": 1
         }
-      }
+      },
+      "includeSubActions": true
     }
   },
   "EnhancedRodentRampage": {
@@ -136,11 +138,12 @@
       ]
     },
     "trigger": {
-      "event": "damage",
-      "oncePerSkill": true,
+      "event": "skillStart",
       "requirement": [
         { "target": "skillTag", "value": "MartialArts" },
-        { "target": "skillTag", "value": "Light" }
+        { "target": "skillTag", "value": "Light" },
+        { "target": "distance", "comparison": "<", "amount": 12 },
+        { "operator": "not", "operand": [{ "target": "skillTag", "value": "RodentOnly" }] }
       ],
       "action": {
         "type": "apply",
@@ -159,7 +162,8 @@
           ],
           "stack": 1
         }
-      }
+      },
+      "includeSubActions": true
     }
   },
   "RodentRampageCount": {
