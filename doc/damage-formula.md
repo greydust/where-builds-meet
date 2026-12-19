@@ -911,9 +911,12 @@ respectively. Each lower bound is inclusive; the next bound is exclusive.
 The 20% band ends at 20m, where the bonus becomes 0%. Distance starts at 1m
 and follows skill travel, speed-limited walking and manual Move events.
 An action with a hitbox contributes a hit and its on-hit effects only if its
-range overlaps the target. The dummy's 0.5 m radius affects physical contact. Exact tangency fails for sampled physical sweeps and strict circles.
-An action with `targetCenterOnly` requires the center itself to fall in the
-range. Damage bonuses always use center-to-center distance. A swept attack
+range overlaps the target. The dummy's 0.5 m radius affects physical contact.
+An action with `targetCenterOnly` ignores that radius. Once combat starts,
+the simulation extends each edge of an inclusive instantaneous physical
+hitbox by 0.17 m. Strict checks, center-only checks and sweeps receive no
+margin. Exact tangency fails for sampled physical sweeps and strict circles.
+Damage bonuses always use center-to-center distance. A swept attack
 can switch to a contact animation before damage resolves. A cancel before
 contact suppresses both the hit and its dependent effects. A teleport
 changes the sampled position instantly without sweeping the intervening area.

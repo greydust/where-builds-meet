@@ -193,8 +193,12 @@ it.each([
   ["SwordTrialDummy", 1.7, true],
   ["HerosRealmDummy", 1.76, true],
   ["HerosRealmDummy", 1.78, true],
-  ["SwordTrialDummy", 1.79, false],
+  ["SwordTrialDummy", 1.79, true],
+  ["SwordTrialDummy", 1.954, true],
+  ["SwordTrialDummy", 1.955, false],
   ["HerosRealmDummy", 1.5, true],
+  ["Boss", 1.454, true],
+  ["Boss", 1.455, false],
   ["Boss", 1.5, false],
 ] as const)(
   "checks Leaping Toad's first hit against %s at %s m independently of the lunge",

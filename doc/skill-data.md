@@ -412,15 +412,16 @@ the two characters are assumed. The calculator does not load animation assets.
 - A fixed `hitbox` is an inclusive pair of signed forward distances.
   `strictHitbox` excludes exact tangency, as on Fleeting Trace. Its first
   five cylinders extend to 8 m and its last four to 9 m before padding.
-  The target overlaps when its signed center lies between the lower bound
-  minus `hitboxRadius` and the upper bound plus `hitboxRadius`. The radius
+  Physical contact expands both bounds by `hitboxRadius`. The radius
   comes from `data/boss.json` and defaults to zero. Both training presets
   use model 37384 in the Global `wwm-target-models.zip`, whose Scene Root
   cylinder has a 0.5 m radius. The two legacy dummy profiles use the same
-  radius. Leaping Toad's first hit therefore reaches a dummy centered at
-  about 1.784 m at release, including opener travel. An action with
-  `targetCenterOnly: true` instead tests the signed
-  center against the unexpanded bounds, including for a swept check.
+  radius. An action with `targetCenterOnly: true` omits the target radius.
+  Once combat starts, inclusive instantaneous physical contact allows an
+  extra 0.17 m at each edge. Strict checks, center-only checks and sweeps keep
+  their original bounds. In the Leaping Toad simulation test, opener travel
+  and the margin let the first hit reach a dummy starting at 1.954 m.
+  It misses at 1.955 m. The follow-up uses its own swept contact window.
   Walking goals, movement bands and damage bonuses use center distance.
   Give on-contact applications and triggers the same bounds and `requiresHit`.
   Keep independent costs and cast grants separate. With `sweep`, use the
