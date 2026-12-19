@@ -1,6 +1,6 @@
 # Localization catalog coverage
 
-The catalog contains 2,336 messages. Guo Xin and Moongazing Maiden use Global
+The catalog contains 2,339 messages. Guo Xin and Moongazing Maiden use Global
 snapshot `78177b4d`, base references `10972797341551249197` and
 `10809444708563565319`, respectively. All eleven published translations
 received independent AI review. The Maiden uses the encounter actor's recount
