@@ -15,7 +15,9 @@ data.arsenal.General.name,General,通用,通用,共通,일반,General,Général,
 data.boss.Boss.name,Boss,首領,首领,首領,보스,Jefe,Boss,Boss,Chefe,Thủ lĩnh,,หัวหน้า,Босс
 data.boss.Dummy.name,Dummy,木樁,木桩,訓練人形,꼭두각시,Muñeco de entrenamiento,Pieu en Bois,Holzpfahl,Estaca de Madeira,Cọc gỗ,,หุ่นไม้,Деревянный манекен
 data.boss.DummyAttack.name,Dummy (Attack),木樁（攻擊）,木桩（攻击）,訓練人形 (攻撃),허수아비 (공격),Muñeco de entrenamiento (Ataque),Pieu en Bois (attaque),Holzpfahl (Angriff),Estaca de Madeira (Ataque),Cọc gỗ (tấn công),,หุ่นไม้ (โจมตี),Деревянный манекен (атака)
+data.boss.GuoXin.name,Guo Xin,郭昕,郭昕,郭昕,곽흔,Guo Xin,Guo Xin,Guo Xin,Guo Xin,Quách Hân,,กั๋วซิน,Го Синь
 data.boss.HerosRealmDummy.name,Hero's Realm,俠境,侠境,侠境,협경,Reino del Héroe,Royaume des héros,Reich der Helden,Reino dos Heróis,Hiệp Cảnh,,แดนวีรชน,Царство героев
+data.boss.MoongazingMaiden.name,Moongazing Maiden,望月嬋媛,望月婵媛,望月姫,망월 선녀,Doncella que Contempla la Luna,Jeune Fille Contemplant la Lune,Mondschauende Maid,Donzela Contempladora da Lua,Vọng Nguyệt Thiền Viện,,วั่งเยวี่ยฉานหยวน,Дева Лунного Созерцания
 data.boss.Peng.name,Peng,鵬,鹏,ペン,펑,Peng,Peng,Peng,Peng,Bằng,,เผิง,Пэн
 data.boss.RosyFaced.name,Rosy-Faced,桃夭,桃夭,桃夭,도요,Rostro Rosado,Visage Rosé,Rosengesicht,Rosto Rosado,Đào Yêu,,เถาเยา,Розоволицая
 data.boss.SwordTrialDummy.name,Sword Trial,試劍,试剑,試剣,시검,Prueba de Espada,Épreuve de l’épée,Schwertprüfung,Prova da Espada,Thử Kiếm,,ทดสอบดาบ,Испытание меча

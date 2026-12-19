@@ -31,6 +31,8 @@ export const TARGET_TYPES = [
   "YeluAbuli",
   "Wayfarer",
   "Peng",
+  "GuoXin",
+  "MoongazingMaiden",
 ] as const
 export type TargetType = (typeof TARGET_TYPES)[number]
 export const DEFAULT_TARGET_TYPE: TargetType = "Dummy"

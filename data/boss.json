@@ -85,5 +85,7 @@
       "recoveryImmunity": 4
     }
   },
-  { "id": "Peng", "name": "Peng", "type": "Boss", "attackPattern": [], "maxHP": 91791687.36 }
+  { "id": "Peng", "name": "Peng", "type": "Boss", "attackPattern": [], "maxHP": 91791687.36 },
+  { "id": "GuoXin", "name": "Guo Xin", "type": "Boss", "attackPattern": [], "maxHP": 46491145.14 },
+  { "id": "MoongazingMaiden", "name": "Moongazing Maiden", "type": "Boss", "attackPattern": [], "maxHP": 51311451.4 }
 ]

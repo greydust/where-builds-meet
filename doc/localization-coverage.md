@@ -1,6 +1,12 @@
 # Localization catalog coverage
 
-The catalog contains 2,333 messages. All 36 gear affix labels use the Global
+The catalog contains 2,336 messages. Guo Xin and Moongazing Maiden use Global
+snapshot `78177b4d`, base references `10972797341551249197` and
+`10809444708563565319`, respectively. All eleven published translations
+received independent AI review. The Maiden uses the encounter actor's recount
+name, including the Vietnamese spelling Viện.
+
+All 36 gear affix labels use the Global
 Lite export `2026-12-11-a88da978` in English and all eleven published translations.
 Each `stat.*` label uses the matching `equip_affix_config.affix_des` reference
 from the highest supported tier, preferring the higher matching ID and the

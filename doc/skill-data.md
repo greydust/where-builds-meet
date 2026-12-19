@@ -1698,12 +1698,17 @@ The Sword Trial and Hero's Realm dummies use the Lv. 100 fixed BT18 Emberbearer
 profiles. Sword Trial has 12,572,847.6 max HP and 800 Qi. Hero's Realm has
 45,291,951 max HP and 1,200 Qi.
 
-Named bosses use the steady layer-0 values in the Global `wwm-boss-hp.json`
-export. Rosy-Faced has 33,946,688.52 HP, Yelu Abuli has 35,832,615.66 HP,
-Wayfarer has 80,619,672.78 HP, and Peng has 91,791,687.36 HP. These values
-precede live encounter scaling. Peng's HP comes from the Horizon's Chart actor
-`130000300`. Peng still uses authored Qi events pending a verified Qi profile
-for that actor.
+The named boss profiles represent these encounters.
+
+| Mode         | Encounter       | Bosses                        |
+| ------------ | --------------- | ----------------------------- |
+| Sword Trial  | Rouge & Rite    | Rosy-Faced and Yelu Abuli     |
+| Hero's Realm | Horizon's Chart | Wayfarer and Peng             |
+| Skyward Bond | Abyss Floor 10  | Guo Xin and Moongazing Maiden |
+
+The rotation editor uses the practice HP defaults in `data/boss.json`.
+Override HP to match a specific encounter. Peng, Guo Xin and Moongazing
+Maiden use authored Qi events.
 
 With Qi calculation enabled for a profile, authored Qi and Exhausted
 events have no combat effect. Hits deplete the live meter after settlement.
