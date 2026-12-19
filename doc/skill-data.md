@@ -111,7 +111,14 @@ readiness from Castlink or a supported Nightwick follow-up. Native Peakfall
 20902101 and Peakfall - Jadeflush 20902103 grant Castlink readiness. Castlink
 20902102 and Castlink - Jadeflush 20902104 attach the Whaledraft marker 200268
 and Binge bonus 200266. The ordinary and held drinking action 20902006 and
-light-attack Binge Marks are outside this route. The checked-space
+light-attack Binge Marks are outside this route. In both dummy presets,
+use Whaledraft immediately after Nightwick – Primepick. Primepick installs
+Quick Drink in slot 2 for its current action. Starting Reveldrift clears
+that replacement even if the two-second accumulation buffs remain active.
+Realmplay does not restore it. Source evidence comes from Global Normal
+20902110 and the Global Lite al_driver.lua action callbacks (children 10, 24 and 15).
+The simulator checks the accumulation mark, so the preset test separately
+checks the next action. The checked-space
 0.301s branch is not used by this preset. The full-meter check applies Deepdaze
 at the grant timestamp with no additional delay, as confirmed by the user.
 Inebriate starts at the source 50-percent resource threshold. Peakfall and
@@ -154,21 +161,19 @@ Quick drinking's Falcon projectile is requested at the raw action's 0.3s
 timeline marker. Three contacts land at 0.550s, 0.683s, and 0.816s from the
 drink start, each with 0.487872 Physical and Attribute coefficients and zero flat bonus.
 
-`draught-dummy-1-min` uses three full Heavy 1–4 chains, then Hero's Blood - Inebriate in every Deepdaze window: twelve heavy casts per window, 48 casts / 72 damage contacts overall. Every Heavy 4 [Cancel] retains all three contacts and is followed by Deflect. Q [Cancel] / Deflect follows the enhanced Special. At 40ms ping, all 44 enhanced Special contacts land during Deepdaze and the final ordinary Hero's Blood settles Drunkslay at 59.675180s before the 60-second cutoff. Three full chains are the highest-DPS eligible one-minute combination among the 256 tested arrangements of three full chains, 2+4, 3+3 and 3+4 around Special. See [the timing and numerical review](draught-rotation-cancel-review.md).
+At 40 ms, the ordinary Draught preset uses 14 Dragonquench casts in each Deepdaze window. BP uses 15 in the first window and 14 in each subsequent window. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
 
-Both one-minute presets use 4–4–2–Special–4 in all four Deepdaze windows. All 56 heavy casts and 44 enhanced Special contacts land inside their windows. The ordinary 10 ms preset settles its final Drunkslay payout at 59.768736s. The attacking-dummy BP preset uses Peakfall, Hero's Blood, Castlink, then Whaledraft to begin the second drink cycle. Hero's Blood brings Binge to 100, Castlink enables the 50-point Quick Drink, and the Quick Drink after Nightwick - Primepick brings Binge to 200. Ghostly Step - Umbra starts before Heavy 1 of the third window's first chain, which leaves the four stages consecutive and catches the 35.5s attack. A 0.40s wait replaces the Q refresh after the fourth chain in that window. Umbra triggers at 35.5s and 53.5s. Breaking Point activates at 5.5s, 23.5s and 53.5s. At the preset's saved 25 ms ping, the final Drunkslay payout lands at 59.765983s after Strayhunt expires.
+Reveldrift's second hit at 0.401941710 s does not permit a same-priority Deepdaze Special. The ordinary opener uses Deflect after that hit. The BP opener uses the explicit 0.63 s Realmplay follow-up.
 
-Reveldrift's second contact at 0.401941710s is not an ordinary recovery gate: Deepdaze Special has the same native priority as Q, and the explicit early follow-up allowlist names Realmplay rather than Special. The initial Draught Q [Cancel] / Deflect pair remains unchanged.
-
-Both presets open at 8 m. Peakfall travels about 0.66 m before the strict
+The ordinary preset opens at 6 m with Hero's Blood after Flute and Defense.
+BP starts at 8 m. Peakfall travels about 0.66 m before the strict
 6 m decision at 0.2 s. The far branch advances another 3.3 m and finishes
 the uncorrected tail at 3.09 m separation. Peakfall misses and the first
 Hero's Blood overlap at about 0.468 s starts the clock. Jadeflush uses the sampled root motion until
 0.45 s, then corrects toward the target. Its first strike therefore uses
 the uncorrected displacement even when the second strike tracks.
 Fixed Qi events reproduce the BT19 Fully Relayed Min and Min BP runs,
-including the thresholds after recovery. They break at 27.164 s and
-27.197 s respectively.
+including the thresholds after recovery. The first fixed breaks occur at 25.182 s and 25.425 s respectively. Only the ordinary preset breaks again at 58.497 s. BP reaches 29.99% at 53.046 s and ends before another break.
 Draught is available in the standard path selector.
 
 The four Fully Relayed builds derive from Dust's corresponding Min/Max gear at

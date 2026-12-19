@@ -117,7 +117,8 @@ it.each([
   const { pathId, fixture, rotation } = (await loadDpsSnapshotFixtures("19")).find(
     entry => entry.fixture.rotation === id,
   )!
-  if (pathId === "silkbindJade") Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
+  if (pathId === "silkbindJade" || pathId === "bamboocutDraught")
+    Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
   if (pathId === "bamboocutDust")
     Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"

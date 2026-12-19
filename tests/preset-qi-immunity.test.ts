@@ -39,14 +39,15 @@ it("allows only DOT-triggered preset Qi loss during the four seconds after Exhau
         assert(dotHit && row.step.targetQiRatio === 0.9999, id + ": recovery Qi loss requires a triggering DOT hit")
       }
       if (row.step.targetQiRatio === 0) {
-        const nextState = timeline
-          .flatMap(next => Object.values(next.actionStates))
-          .find(state => {
-            const exhausted = state.debuffs.get("Exhausted")
+        // A late break can appear in a row snapshot without another action before Battle End.
+        const nextDebuffs = timeline
+          .flatMap(next => [next.debuffs].concat(Object.values(next.actionStates).map(state => state.debuffs)))
+          .find(debuffs => {
+            const exhausted = debuffs.get("Exhausted")
             return exhausted?.appliedAt !== undefined && Math.abs(exhausted.appliedAt - row.startTime) < 1e-8
           })
-        assert(nextState, id + ": Qi break must apply Exhausted")
-        immuneUntil = nextState!.debuffs.get("Exhausted")!.expiresAt! - battleStart + 4
+        assert(nextDebuffs, id + ": Qi break must apply Exhausted")
+        immuneUntil = nextDebuffs!.get("Exhausted")!.expiresAt! - battleStart + 4
       }
     }
   }

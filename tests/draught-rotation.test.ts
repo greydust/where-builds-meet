@@ -274,15 +274,9 @@ describe("Draught timing", () => {
   })
 
   it.each([
-    { preset: fastRotation, build: "draught-fully-relayed-min", procsAt: [], umbraAt: [], payout: 59.768735694334424 },
-    {
-      preset: bpRotation,
-      build: "draught-fully-relayed-min-bp",
-      procsAt: [5.5, 23.5, 53.5],
-      umbraAt: [35.5, 53.5],
-      payout: 59.76598291019327,
-    },
-  ])("lands all four accelerated chains and payouts in $preset.name", ({ preset, build, procsAt, umbraAt, payout }) => {
+    { preset: fastRotation, build: "draught-fully-relayed-min", procsAt: [] },
+    { preset: bpRotation, build: "draught-fully-relayed-min-bp", procsAt: [5.5, 23.5, 41.5] },
+  ])("lands all four accelerated chains and payouts in $preset.name", ({ preset, build, procsAt }) => {
     const bundle = buildPresetRotationBundle(
       {
         ...dpsSnapshotEnvironment,
@@ -300,18 +294,35 @@ describe("Draught timing", () => {
     const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
     const ordinary = result.timeline.filter(row => row.step.skill === "HeroesBlood")
     const opener = ordinary[0]
-    expect(opener.distance).toBeCloseTo(3.087691, 5)
+    expect(opener.buffs.has("YiRiver")).toBe(false)
+    expect(opener.distance).toBeCloseTo(preset === fastRotation ? 6 : 3.087691, 5)
     expect(opener.startTime + Number(opener.actions[0].time)).toBeCloseTo(start, 8)
     expect(opener.actionStates[0].distance).toBeCloseTo(1.5, 5)
     expect(result.actionBreakdowns[opener.id + ":0"]?.total).toBeGreaterThan(0)
     expect(ordinary.every(row => !row.buffs.has("InebriateDeepdaze"))).toBe(true)
     const umbraDodges = result.timeline.filter(row => row.step.skill?.startsWith("GhostlyStepsUmbraDodge"))
-    expect(umbraDodges.map(row => row.startTime - start)).toEqual(umbraAt.map(time => expect.closeTo(time, 9)))
-    expect(ordinary.at(-1)!.debuffs.has("Strayhunt")).toBe(preset === fastRotation)
+    expect(umbraDodges.map(row => row.startTime - start)).toEqual(
+      [23.5, 29.5, 35.5, 41.5, 47.5].map(time => expect.closeTo(time, 9)),
+    )
+    for (const row of ordinary.slice(1)) {
+      expect(row.debuffs.has("Strayhunt")).toBe(true)
+      expect(row.debuffs.has("Wildstride")).toBe(true)
+    }
+    // Primepick's Quick Drink replacement ends when the next main action starts.
+    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.skill)
+    for (const [index, cast] of casts.entries()) {
+      if (cast.step.skill !== "NightwickPrimepick") continue
+      const drink = casts[index + 1]
+      expect(drink.step.skill).toBe("Whaledraft")
+      expect(drink.buffs.has("DraughtDrinkMarks")).toBe(true)
+      expect(drink.buffs.has("Carouse")).toBe(true)
+    }
     const heavies = result.timeline.filter(row => row.kind === "rotation" && row.step.skill?.startsWith("Dragonquench"))
-    expect(heavies).toHaveLength(56)
+    const chains = [preset === fastRotation ? 14 : 15, 14, 14, 14]
     expect(heavies.every(row => row.buffs.has("InebriateDeepdaze"))).toBe(true)
-    expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(80)
+    expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(
+      preset === fastRotation ? 80 : 81,
+    )
     expect(procs.map(row => row.startTime - start)).toEqual(procsAt.map(time => expect.closeTo(time, 9)))
     const enhanced = result.timeline.filter(row => row.step.skill === "HeroesBloodInebriate")
     expect(enhanced).toHaveLength(4)
@@ -328,10 +339,15 @@ describe("Draught timing", () => {
       for (const hit of row.actions.filter(action => action.type === "damage"))
         expect(row.startTime + Number(hit.time)).toBeLessThan(expiry)
     }
-    expect([...counts.values()]).toEqual([14, 14, 14, 14])
-    expect(result.timeline.every(row => (row.resources.Vitality ?? 0) >= 0)).toBe(true)
+    expect([...counts.values()]).toEqual(chains)
+    expect(enhanced.map(row => row.buffs.get("InebriateDeepdaze")!.expiresAt)).toEqual([...counts.keys()])
+    expect(result.timeline.some(row => row.startTime < start && row.step.skill === "UseMedicine")).toBe(false)
+    for (const row of result.timeline) {
+      const spends = row.actions.filter(action => action.type === "consumeResource" && action.value === "Vitality")
+      for (const spend of spends) expect(row.resources.Vitality).toBeGreaterThanOrEqual(Number(spend.amount))
+    }
     const payouts = result.baseline.filter(entry => entry.replay)
     expect(payouts).toHaveLength(3)
-    expect(payouts.at(-1)!.timelineTime! - start).toBeCloseTo(payout, 8)
+    expect(payouts.at(-1)!.timelineTime! - start).toBeCloseTo(59.65420084556432, 8)
   })
 })

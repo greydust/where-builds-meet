@@ -1,6 +1,24 @@
 # Draught heavy ping and dummy retiming
 
-Current behavior (15 November 2026): Inebriate Heavy 1–4 and Heavy 4 [Cancel] ignore ping. Both surviving one-minute presets use 25 ms for other inputs and omit ping from their display names. The former 40 ms rotation was removed; the surviving non-BP preset retains its `draught-dummy-1-min-10ms` ID for stored preset references. Both presets retain all 80 heavy contacts and 44 enhanced Special contacts inside Deepdaze, and all three Drunkslay payouts land before 60 seconds. The final payouts occur at 59.877488 s (ordinary) and 59.765983 s (BP). BP dodge procs occur at 5.5, 23.5 and 53.5 s; Umbra dodges occur at 35.5 and 53.5 s. Authored Qi threshold times follow each preset's updated break timing. DPS snapshots remain unchanged pending review: at BT18 with Full Max BP, ordinary DPS changes from 87653.214569 to 87741.865256, while BP changes from 94729.388239 to 94054.607999. Heavy latency removal, 25 ms non-heavy inputs, shifted Qi thresholds and changed BP dodge proc timing alter damage and buff overlap. The comparisons below are historical and predate this correction.
+## 40 ms dummy presets (18 December 2026)
+
+At BT19 with Fire-Poison and Wraithstrike, both 40 ms presets score 60 seconds against an attacking dummy. Both start at full HP, so neither can use medicine before the fight. Both cancel the opening Flute with 200 ms of Defense. Setup takes 1.568 s for ordinary and 2.220 s for BP. Both land all 44 enhanced Special contacts. Ghostly Step – Umbra catches five attacks from 23.5 through 47.5 s. The second Flute spends 50 of 51.13 Vitality.
+
+Each payout has both Wildstride and Strayhunt. Both presets settle the last Drunkslay at 59.654 s, leaving 346 ms before Battle End.
+
+Fully Relayed Min starts 6 m away. After Flute and Defense, open with Hero’s Blood, both Nightwick skills and an immediate Whaledraft. Deflect at 315 ms, use Reveldrift Cancel and Deflect, then enhanced Peakfall, Castlink and another Whaledraft. Follow 4–4–2–Special–4 with both Nightwick skills before the first Drunkslay payout. Cancel the next drink with a successful Deflect at 17.5 s to fund the second Flute. The first payout lands at 18.001 s. Repeat 4–4–2–Special–4 twice, then use the same fourth window as BP for 80 heavy contacts overall.
+
+Use the BP preset with Breaking Point. The ordinary opener misses the 5.5 s activation. BP uses 4–4–3–Special–4 in the first window, 4–4–2–Special–4 in the next two and Special–4–4–2–Reveldrift–4 in the fourth, for 81 heavy contacts. After the first Whaledraft, use Reveldrift and Realmplay. Wait 45 ms, then use Tipsylay, Primepick and Whaledraft in succession. Cancel the second Whaledraft at 315 ms, the next ordinary Hero's Blood after its second hit, and the following two Whaledrafts at 315 ms with Deflect.
+
+Only BP waits 45 ms after the 23.5 s dodge. The first break occurs at 25.182 s for ordinary and 25.425 s for BP. Cast the second Flute at 31.245 s, then Deflect and wait 360 ms for ordinary or 375 ms for BP before Peakfall. This puts the first ripple at 35.070 s inside Exhausted for both presets. The 35.310 s Fire tick also lands during Exhausted for BP and refreshes Disintegration. Cancel the final Whaledraft at 315 ms with Deflect and open the fourth Deepdaze with the enhanced Special. After two full chains and two more heavies, use Reveldrift and Deflect to refresh Strayhunt before the last chain. The final heavy lands 113 ms before Deepdaze expires.
+
+Fully Relayed Min scores 103,962.23 DPS and Fully Relayed Min BP scores 105,504.07 DPS.
+
+The timing comparisons below are historical.
+
+## Previous behavior (15 November 2026)
+
+Inebriate Heavy 1–4 and Heavy 4 [Cancel] ignore ping. Both surviving one-minute presets use 25 ms for other inputs and omit ping from their display names. The former 40 ms rotation was removed; the surviving non-BP preset retains its `draught-dummy-1-min-10ms` ID for stored preset references. Both presets retain all 80 heavy contacts and 44 enhanced Special contacts inside Deepdaze, and all three Drunkslay payouts land before 60 seconds. The final payouts occur at 59.877488 s (ordinary) and 59.765983 s (BP). BP dodge procs occur at 5.5, 23.5 and 53.5 s; Umbra dodges occur at 35.5 and 53.5 s. Authored Qi threshold times follow each preset's updated break timing. DPS snapshots remain unchanged pending review: at BT18 with Full Max BP, ordinary DPS changes from 87653.214569 to 87741.865256, while BP changes from 94729.388239 to 94054.607999. Heavy latency removal, 25 ms non-heavy inputs, shifted Qi thresholds and changed BP dodge proc timing alter damage and buff overlap. The comparisons below are historical and predate this correction.
 
 Deepdaze Heavy 1–4 and Heavy 4 [Cancel] now use the shared ordered-input latency. Their former ignorePing exemptions are removed following the user's 9 November 2026 decision. At 40ms ping each heavy start is delayed by 0.04s; acceleration changes animation and hit clocks, without scaling this input gap. Both full and cancel Heavy 4 retain their existing speed-stack behavior.
 
