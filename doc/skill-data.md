@@ -2449,8 +2449,10 @@ RodentOnly routes launch directly to preserve the selected hit modifier and
 are excluded from the counter to prevent double launches. We assume a launched
 Rodent survives a higher-priority cancel after 40 ms and lands 0.500s after launch.
 Regular Wind starts at 3.3 m and No Dodge at 2.5 m. Dragon's Breath hits at battle start.
-A1 launches a Rodent at +0.240s before Bladebound Thread at +0.280s,
-so the Rodent lands at +0.740s after the mark is applied.
+Rodent-only inputs are early Twinblades interrupts. Neither Bladebound Thread
+nor Rodent Rampage can cancel them. Both presets go directly from Defense
+to Bladebound Thread at +0.280s. For Mystic follow-ups that ignore ping,
+the presets explicitly wait 40 ms from the Rodent launch.
 The Flamelash requirement for those two bonus Rodents uses resolveAt: skillStart:
 it must be active when FA5 starts, and may expire before the final hit. Rampage,
 Echoes T6, and distance requirements still resolve when the final hit triggers.
@@ -2468,8 +2470,7 @@ and its coordinated Rodent. Reserve 40ms for the Dodge input after the hit.
 A zero-duration Rodent-only variant instead discards all blade hits. Ordinary attacks restart at A1 after Flamelash expires.
 Every Bladebound Thread Cancel is immediately followed by Deflect, including
 the opening cast and the later Rodent Rampage refresh sequences. Regular Wind's
-opening cast connects at 0.41437s, leaving about 46ms before the first
-Rodent lands. The other casts in both presets connect at 0.4003s. The sphere
+opening cast connects at 0.41437s. The other casts in both presets connect at 0.4003s. The sphere
 opens at 0.385s and the broader cylinder at 0.419s. The first overlap moves the
 cancel and its grants together. A full cast after a hit on the dummy uses the nominal boss-fly continuation with hits
 at 0.493333333s and 0.697253668s and ordinary recovery at 1.144444444s. The
@@ -3628,7 +3629,7 @@ cast times 0.339/0.343/0.419/0.167s respectively. A Rodent-only cancel instead f
 
 Both 40ms presets use Drunken Poet into Deflect twice. Regular Wind drinks
 before the first charge and again at 24.623s. No Dodge drinks after the first
-charge and again at 33.743s. Cancel Dragon's Breath with Defense on its first
+charge and again at 33.723s. Cancel Dragon's Breath with Defense on its first
 hit. Intoxicated covers all six breaths in regular Wind and four in No Dodge.
 After the opening Bladebound Thread and Deflect, regular Wind adds A1
 and A2 Rodent. Allow 40 ms for A2 Rodent before Ghostly Steps Umbra.
@@ -3641,7 +3642,8 @@ the cast. Neither preset inserts Perfect Dodge directly.
 Regular Wind uses Dodge against six Sword Trial dummy attacks from 5.5s
 through 35.5s at six-second intervals, then again at 53.5s. Three Soul casts
 supplement these responses. Breaking Point activates on the opening Soul,
-the attacks at 17.5s and 35.5s, and the closing Soul. Use the FA1 combo
+the attacks at 17.5s and 35.5s, and the closing Soul. Cancel FA4 on its first
+hit at 0.345s to dodge the 23.5s attack. Use the FA1 combo
 window before the 29.5s attack and resume at FA2. During the third Flamelash,
 cancel FA1 into the fifth Dragon's Breath on its first hit at 0.104s.
 After the sixth breath, 0.2s of Defense lets the last Soul clear Breaking
@@ -3651,12 +3653,12 @@ No Dodge disables dummy attacks and uses no Dodge inputs. Five Greed and
 Soul pairs trigger five Perfect Dodges. Pairs one, two, four and five
 activate Breaking Point. The third refreshes Ghostly Step's damage buff
 during cooldown. Wait 40ms after the first Flamelash and hold Defense for
-0.22s after the second breath to space the first two activations. Refresh Bladebound Thread
+0.2s after the second breath to space the first two activations. Refresh Bladebound Thread
 before the third breath, then use A1 and A2 Rodent into Flamelash.
 In the second Flamelash, cancel FA1 into Flute
 after its first hit and continue from the full FA5 into FA3. Drink after the
-last FA5 of this window. In the third window, use FA1 and FA2 Rodent into
-Rampage before refreshing Bladebound Thread. This keeps the final Rodents
+last FA5 of this window. In the third window, use FA1 before
+Rampage and refresh Bladebound Thread. This keeps the final Rodents
 inside Rodent Hunt. Cancel FA1 on its first hit into the fourth breath.
 
 Both presets start all four Flamelashes at 80 Hellfire and let the form

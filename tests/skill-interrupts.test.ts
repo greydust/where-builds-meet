@@ -643,6 +643,24 @@ describe("skill interrupts", () => {
     ).toBe(1)
   })
 
+  it.each(["InfernalLight1", "InfernalFlamelashLight1"])("keeps %s Rodent cancels on Twinblades", skill => {
+    const check = (followUp: string) => {
+      const rotation = migrateRotation({
+        name: "Rodent",
+        ping: 40,
+        steps: [
+          { type: "skill", skill: skill + "Rodent" },
+          { type: "skill", skill: followUp },
+        ],
+      })
+      return rotationInterrupts(rotation.steps, allSkillDefinitions).invalidSteps
+    }
+    expect(check("BladeboundThread")).toEqual(new Set([0]))
+    expect(check("RodentRampage")).toEqual(new Set([0]))
+    expect(check("CalamitysGreed").size).toBe(0)
+    expect(check("Dodge").size).toBe(0)
+  })
+
   it("requires a legal cancel between Flute and Ghostly Step", () => {
     const flute = { type: "skill", skill: "FluteOfTheTides", interruptAt: 0.8 } as const
     const ghostly = { type: "skill", skill: "GhostlyStepsUmbra" } as const
