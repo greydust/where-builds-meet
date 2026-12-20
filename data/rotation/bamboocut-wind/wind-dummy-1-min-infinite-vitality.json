@@ -143,7 +143,7 @@
     { "type": "event", "event": "Qi", "targetQiRatio": 0.3999, "startTime": 12.30015 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.2999, "startTime": 14.05615 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0, "startTime": 20.46705699 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0.9999, "startTime": 30.49229582030303 },
+    { "type": "event", "event": "Qi", "targetQiRatio": 0.9999, "startTime": 30.49314582030303 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.5999, "startTime": 42.480629153636364 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.3999, "startTime": 46.44681666666666 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.2999, "startTime": 48.75292915363636 },
