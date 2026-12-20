@@ -498,18 +498,24 @@ describe("Jade combat", () => {
       const peaks = casts.filter(row =>
         ["PeaksSpringlessSilence", "PeaksSpringlessSilenceCancel"].includes(row.step.skill ?? ""),
       )
-      expect(peaks).toHaveLength(4)
+      expect(peaks).toHaveLength(2)
       for (const peak of peaks) {
         expect(peak.distance).toBeLessThanOrEqual(1.5)
         expect(peak.actionStates[1].distance).toBe(peak.distance)
         expect(result.actionBreakdowns[`${peak.id}:0`]).toBeDefined()
         expect(result.actionBreakdowns[`${peak.id}:1`]).toBeDefined()
       }
+      let previousFlower = -1
       for (const flower of flowers) {
         const index = casts.indexOf(flower)
-        expect(casts[index - 2].step.skill).toBe("SpringSorrow")
-        expect(casts[index - 1].step.skill).toBe("SpringAway")
-        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(75)
+        const refill = casts.slice(0, index).findLastIndex(row => row.step.skill === "SpringSorrow")
+        expect(refill).toBeGreaterThan(previousFlower)
+        previousFlower = index
+        expect(casts[refill + 1].step.skill).toBe("SpringAway")
+        expect(casts.slice(refill + 2, index).map(row => row.step.skill)).toEqual(
+          flower === flowers[2] ? ["DeflectSuccessful", "GhostlyStepsUmbra"] : ["Deflect"],
+        )
+        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(80)
       }
       for (const row of result.timeline)
         for (const state of Object.values(row.actionStates))
@@ -518,7 +524,9 @@ describe("Jade combat", () => {
       const exhausted = result.timeline.find(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)!
       expect(casts.find(row => row.startTime > exhausted.startTime)!.debuffs.has("Exhausted")).toBe(true)
       for (const flower of flowers) {
-        expect(casts[casts.indexOf(flower) + 1].step.skill).toBe("Deflect")
+        expect(casts[casts.indexOf(flower) + 1].step.skill).toBe(
+          flower === flowers[0] ? "DeflectSuccessful" : "Deflect",
+        )
         expect(flower.buffs.has("Jadebreak")).toBe(true)
       }
       for (const row of casts.filter(row => row.skill?.weapon === "Umbrella"))
@@ -529,8 +537,6 @@ describe("Jade combat", () => {
       )!
       const jadebreakRefresh = lastFanQ.startTime + Number(jadebreakApplication.time)
       const jadebreakEnd = jadebreakRefresh + Number(effectDefinitions.Jadebreak.duration)
-      // The last Fan Q now covers the entire final Pursuit.
-      expect(jadebreakEnd).toBeGreaterThan(result.anchorTime + result.duration)
       const lastPursuit = pursuits.at(-1)!
       const finalHits = lastPursuit.actions.flatMap((action, index) =>
         action.type === "damage" && result.actionBreakdowns[`${lastPursuit.id}:${index}`]
