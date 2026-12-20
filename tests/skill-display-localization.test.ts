@@ -25,6 +25,14 @@ it("translates DOT rows when the breakdown regular-skill lookup has no definitio
   expect(skillDisplayName(undefined, "DivinecraftPoison", "DivinecraftPoison")).toBe("天工・毒")
 })
 
+it("shows the localized cancel variant for a breakdown row with a legacy rotation ID", async () => {
+  const id = "DragonsBreath1"
+  const label = () => skillDisplayName(allSkillDefinitions[id], "Dragon's Breath", id)
+  expect(label()).toBe("神龍吐火1下[打斷] (吐火1)")
+  await selectLocale("en")
+  expect(label()).toBe("Dragon's Breath 1-Hit [Cancel] (Breath 1 Hit)")
+})
+
 it("preserves custom DOT names and unknown identifiers", () => {
   expect(skillDisplayName({ ...dotDefinitions.DivinecraftFire, name: "Custom fire" }, "", "DivinecraftFire")).toBe(
     "Custom fire",
