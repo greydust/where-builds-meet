@@ -1,5 +1,6 @@
 {
   "upgradesOnBuff": { "InnerPassion": { "from": "SnowpartingQSlash", "to": "SnowpartingQStab", "duration": 4 } },
+  "blockRepeatAfter": { "DrunkenPoet": ["DrunkenPoet1", "DrunkenPoet2", "DrunkenPoet3", "DrunkenPoet4"] },
   "groups": {
     "generalsBane": { "skills": ["SnowpartingQ2", "SnowpartingQSlash", "SnowpartingQStab"] },
     "infernalLight": {

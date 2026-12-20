@@ -772,6 +772,12 @@ counting direct actions would give the wrong label. A `skillShortName`
 description uses the localized short name of its referenced component, such as
 Drunken Poet's Drink. Drink completes at 0.626s without a follow-up and skips all strikes.
 Instant Drink uses the zero-second route and requires an interrupt.
+The `blockRepeatAfter` rule in `data/skill-combo.json` prevents restarting
+Poet directly after strikes one through four. Select all five in one cast
+or insert another skill, such as Deflect, before restarting. A delay alone
+does not reset the chain. Drink alone and a completed fifth strike allow
+another Poet subject to normal interrupt rules. The editor flags 3+2 as
+invalid and the calculator retains the assigned 1–2–3 then 1–2.
 The first four Poet strikes reach ordinary recovery at 0.580, 0.436, 0.550
 and 0.600 seconds on their respective component clocks. On strike five
 (2300150), the hit at 0.5382s occurs before ordinary recovery at 1.750s.

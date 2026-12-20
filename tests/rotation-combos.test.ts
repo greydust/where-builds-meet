@@ -28,6 +28,35 @@ const input = (
 const casts = (setup: TimelineBuildInput) =>
   buildRotationTimeline(setup).filter(row => row.kind === "rotation" && row.step.type === "skill")
 
+describe("Drunken Poet restart validation", () => {
+  const poet = (interruptAt: string) => ({ type: "skill", skill: "DrunkenPoet", interruptAt }) as const
+  const two = poet("DrunkenPoet2Hits")
+  const three = poet("DrunkenPoet3Hits")
+
+  it.each([true, false])("flags 3+2 without changing the second attack, editor timing %s", collectInterruptTimes => {
+    const rows = casts(input([three, two, two], { collectInterruptTimes }))
+    expect(rows.map(row => row.invalidCombo)).toEqual([undefined, true, true])
+    expect(
+      rows[1].actions.flatMap((action, i) => (action.type === "damage" ? [rows[1].actionSkillIds?.[i]] : [])),
+    ).toEqual(["DrunkenPoet1", "DrunkenPoet2"])
+    expect(rows[1].effectiveCastTime).toBeCloseTo(0.58 + 0.436)
+  })
+  it.each(["DrunkenPoet1Hit", "DrunkenPoet2Hits", "DrunkenPoet3Hits", "DrunkenPoet4Hits"])(
+    "blocks a restart after %s even with a delay",
+    cut => {
+      const rows = casts(input([poet(cut), delayStep(0.2), castStep("DrunkenPoet")]))
+      expect(rows[1].unavailableComboSkills).toContain("DrunkenPoet")
+      expect(rows[1].invalidCombo).toBe(true)
+    },
+  )
+  it("allows a restart after another skill, the fifth strike or Drink alone", () => {
+    const drink = { type: "skill", skill: "DrunkenPoet", interruptAt: 0.626 } as const
+    const rows = casts(input([drink, three, castStep("Deflect"), castStep("DrunkenPoet"), two]))
+    expect(rows.filter(row => row.invalidCombo)).toHaveLength(0)
+    expect(rows.at(-1)?.unavailableComboSkills).not.toContain("DrunkenPoet")
+  })
+})
+
 describe("rotation combo eligibility", () => {
   const q = castStep("SnowpartingQ")
   const q2 = castStep("SnowpartingQ2")

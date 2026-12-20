@@ -4539,6 +4539,7 @@ export function buildRotationTimeline(
           const missed =
             step.type === "skill" && (step.hitModifier === "miss" || (grantsOnHit(id) && landedComboHit !== event.row))
           if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
+          combos.finish(id, event.row.actionSkillIds)
           grantComboEvent(id, event.time, "end", missed)
         }
       }
