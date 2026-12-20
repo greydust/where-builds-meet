@@ -3643,35 +3643,20 @@ Snaring Lash and its Cancel variant share the `SnaringLash` cooldown group.
 Ordinary light/heavy attacks and Wicked Defiance have zero exported cooldown;
 Vile Condemned End retains its existing resettable 18-second effect marker.
 
-Calibrate all three Kite schedules on BT17 Fully Relayed Min BP with
-no food, script or Divinecraft to preserve the authored reset sequence.
-IV breaks at 46.745 s. BP and DH break immediately after the first Spin
-hit at 41.936 s. Retain the one-hit cancel on BP, where the following
-Leaping Toad misses its first hit from 2.686 m.
+Calibrate the original Kite IV schedule on BT17 Fully Relayed Min BP with
+no food, script or Divinecraft. IV breaks at 46.745 s.
 
-The DH preset dodges the 41.5-second attack and uses Soaring Spin's first hit
-to trigger the authored Qi break, matching the BP preset. Dragon Head follows
-Soaring directly, then the third four-HW End. Both hit during Exhausted with
-five Disintegration stacks on BP builds. Q1/Q2 and A5/A6 follow that End,
-then Deflect / Snaring Lash / Deflect / Sky Grasped.
+For IV BP and IV BP DH use BT19 Fully Relayed Max BP, Simmering Fish Slices,
+Fire-Poison, Wraithstrike, 40 ms ping, Distance Evaluation and dummy attacks.
+Record the automatic Qi crossings 0.15 ms after the triggering damage,
+including crossings after recovery. BP breaks at 26.335 s and reaches
+29.99% again. DH breaks at 30.165 s and reaches 39.99% again.
 
-The preset intentionally does not reset End again during Exhausted. Its final
-ordinary Vile Condemned falls back to the two-HW hit while End cooldown remains
-active. The four charged casts spend 4 / 4 / 4 / 2 HW. At 40ms ping, the Qi
-break is at 41.894697 seconds, Dragon Head hits at 47.862429 seconds, and the
-third End hits at 51.187929 seconds, before Exhausted expires at 51.894697.
-The final weak hit lands at 59.656429 seconds; the 60-second cutoff leaves
-little timing margin. Dragon Head already had five stacks in the old preset.
-
-Both Kite BP presets use Soaring's own dodge window for the 17.5, 29.5, and
-41.5-second attacks, without a preceding Perfect Dodge. A 0.45331818181819-second
-Delay before the first Soaring preserves the attack alignment formerly supplied
-by Perfect Dodge's automatic wait. Soaring starts at 17.1, 29.1, and 41.1 seconds.
-Both BP presets retain the 41.5-second Breaking Point opportunity.
-
-All three Kite presets use Deflect wherever a 0.256s Righteous Reign A6
-cancel leads directly into Snaring Lash or Sky Grasped. Deflect is the
-interrupting skill and the Rope Dart input follows its recovery.
+Both routes spend four Heaven's Will on each of three Ends. The second
+lands during exhaustion and the third after recovery. DH starts Dragon
+Head before exhaustion and cancels into the second End at contact (31.201 s).
+Ghostly Steps Umbra starts 6.571 s before battle so it can be cast again
+before dodging the 53.5 s attack. Use ordinary Dodge for every response.
 
 ### Kite combo stage indicators
 
