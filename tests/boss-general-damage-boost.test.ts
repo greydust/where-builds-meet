@@ -58,7 +58,7 @@ describe("Boss General Damage Boost", () => {
 
   it("adds the percentage to the existing damage category through the central calculator", () => {
     const stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1 }
-    const run = (events: RotationStep[]) => {
+    const run = (events: RotationStep[], player = false) => {
       const input: RotationSimulationBundle = {
         timeline: { ...timelineInput(events), setupEffects: [{ dmgBonus: 0.5 }] },
         stats,
@@ -82,9 +82,14 @@ describe("Boss General Damage Boost", () => {
         innerWayPriority: [],
         setupComparisons: {},
       }
+      if (player) {
+        input.timeline.rotation.targetType = "Player"
+        input.stats = { ...stats, vsPlayerDmg: 0.15, vsBossDmg: 0.9 }
+      }
       return calculateRotationBaseline(input).metrics
     }
     const plain = run([])
+    expect(run([boost(0, 8, 0.3)], true).totalDamage / plain.totalDamage).toBeCloseTo(1.1, 12)
     const boosted = run([boost(0, 2, 0.3)])
     // Two of eight equal hits gain 0.3 on top of the existing 1.5 multiplier.
     expect(boosted.totalDamage / plain.totalDamage).toBeCloseTo(1.05, 12)

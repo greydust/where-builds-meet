@@ -2438,7 +2438,7 @@ export function RotationEditorTab({
                 <label className="rotation-option-toggle">
                   <input
                     type="checkbox"
-                    disabled={rotationLocked || target.type === "Boss"}
+                    disabled={rotationLocked || target.type !== "Dummy"}
                     checked={target.type === "Dummy" && targetAutoAttackEnabled(rotation)}
                     onChange={event =>
                       updateRotationCalculationSetting(current => ({

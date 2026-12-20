@@ -69,7 +69,7 @@
                 6.7,
                 6.7,
                 6.7,
-                8.0,
+                8,
                 9.3,
                 10.9,
                 12.1,
@@ -99,7 +99,7 @@
                 13.5,
                 13.5,
                 13.5,
-                16.0,
+                16,
                 18.7,
                 21.7,
                 24.1,
@@ -140,7 +140,8 @@
                 { "target": "skillTag", "value": "DrumSeries" }
               ]
             },
-            { "target": "target", "value": "Cuncao", "stack": 5 }
+            { "target": "target", "value": "Cuncao", "stack": 5 },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.05 }
         }

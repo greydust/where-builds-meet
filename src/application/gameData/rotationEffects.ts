@@ -22,7 +22,16 @@ export const rotationEventDefinitions: Record<string, SkillRecord> = {
   BossGeneralDamageBoost: {
     name: "Event: Boss General Damage Boost",
     castTime: 0,
-    action: [{ type: "apply", target: "self", value: "BossGeneralDamageBoost", stack: 1, time: 0 }],
+    action: [
+      {
+        type: "apply",
+        target: "self",
+        value: "BossGeneralDamageBoost",
+        requirement: [{ operator: "not", operand: [{ target: "targetType", value: "Player" }] }],
+        stack: 1,
+        time: 0,
+      },
+    ],
     modifier: [],
     tags: ["Event"],
   },

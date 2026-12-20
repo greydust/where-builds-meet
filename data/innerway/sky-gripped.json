@@ -44,7 +44,13 @@
     },
     "SkyGrippedT3": {
       "effect": [
-        { "requirement": [{ "target": "skillTag", "value": "SkyGrippedQiHit" }], "effect": { "qiDMGBonus": 0.3 } }
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "SkyGrippedQiHit" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+          ],
+          "effect": { "qiDMGBonus": 0.3 }
+        }
       ]
     },
     "SkyGrippedT4": {},

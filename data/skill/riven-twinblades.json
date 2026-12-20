@@ -208,7 +208,7 @@
         "phyBonus": 564,
         "attrCoef": 2.0394,
         "attrBonus": 307.5,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -217,7 +217,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -226,7 +226,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -235,7 +235,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -244,7 +244,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -253,7 +253,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -262,7 +262,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -271,7 +271,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -280,7 +280,7 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -289,7 +289,7 @@
         "phyBonus": 282,
         "attrCoef": 1.0197,
         "attrBonus": 153.75,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       {
         "type": "damage",
@@ -298,7 +298,7 @@
         "phyBonus": 282,
         "attrCoef": 1.0197,
         "attrBonus": 153.75,
-        "damageScale": 1.5
+        "npcDamageScale": 1.5
       },
       { "type": "apply", "target": "self", "value": "Carouse", "stack": 1, "time": 0 }
     ],

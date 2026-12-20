@@ -76,7 +76,7 @@
         "phyBonus": 527,
         "attrBonus": 287,
         "time": 1.19,
-        "damageScale": 1.45,
+        "npcDamageScale": 1.45,
         "interrupt": {
           "denyTags": ["Umbrella"],
           "route": {

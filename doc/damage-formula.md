@@ -830,7 +830,7 @@ it is not 0.4 added to that category. Recorded replay inherits this in its
 source damage and does not receive the multiplier a second time.
 
 Authored `damageScale` also multiplies the complete physical and attribute hit.
-UF projectiles use 1.15 and Forsaken Fame uses 1.45 for their NPC target
+The action field `npcDamageScale` defaults to 1 and is ignored for Player. UF projectiles use 1.15 and Forsaken Fame uses 1.45 for their NPC target
 corrections, replacing the former additive `hpDMGBonus` entries. Every currently
 supported encounter target qualifies. These factors remain separate from
 Jadebreak's additive 30% projectile and 10% boss-target branches. FF qualifies
@@ -847,7 +847,7 @@ T6's separate 10% damage bonus remains in Category 1.
 
 Category 1 currently contains:
 
-- `vsBossDmg` (the current encounter is treated as a boss, so `vsPlayerDmg` contributes no damage)
+- `vsPlayerDmg` for Player, or `vsBossDmg` for all boss and dummy profiles
 - `allMartialArts` for skills tagged `MartialArts`
 - Art of Mo Blade for `MoBlade`, or Art of Heng Blade for `HengBlade`
 - All Mystic Skill DMG Boost for skills tagged `Mystic`
@@ -1038,8 +1038,7 @@ Wings support presets adds 2% to those same channel pools. Each channel receives
 one contribution, while the healing bonus remains separate.
 
 Blade of Grass also joins Category 1 for the existing Light/Heavy plus
-VariedCombo predicates, including its separate T6 bonus. The calculator models
-PvE targets without an additional non-player condition; exact source hit-tag
+VariedCombo predicates, including its separate T6 bonus. The calculator excludes Player from these bonuses; exact source hit-tag
 1112 membership beyond these predicates remains unverified.
 
 End of Gale's T3 bonus adds 20% to Category 1 for that skill; it does not

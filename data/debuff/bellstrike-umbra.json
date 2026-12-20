@@ -8,7 +8,12 @@
     "showCoverage": true,
     "maxStack": 1,
     "shared": true,
-    "effect": [{ "effect": { "defenseBonus": -0.05 } }]
+    "effect": [
+      {
+        "effect": { "defenseBonus": -0.05 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ]
   },
   "SoulShaken": {
     "name": "Soul-Shaken",

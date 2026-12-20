@@ -223,7 +223,7 @@
     "movement": {
       "hitboxAt": 0.5416666666666666,
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.084656],
         [0.12, -0.118672],
         [0.18, -0.161398],
@@ -256,7 +256,13 @@
       { "type": "addResource", "value": "NobleWill", "amount": 10, "time": 0 }
     ],
     "modifier": [
-      { "requirement": [{ "target": "target", "value": "TangledGauze" }], "effect": { "baseDMGBonus": 0.2 } }
+      {
+        "requirement": [
+          { "target": "target", "value": "TangledGauze" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "baseDMGBonus": 0.2 }
+      }
     ],
     "tags": [
       "DirectDamage",
@@ -271,7 +277,7 @@
     "weapon": "RibbonAndDrum",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.208103],
         [0.12, -0.345682],
         [0.18, -0.381132],
@@ -324,7 +330,7 @@
     "skillBreakdownCategory": "Rhythm of Accord",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.281856],
         [0.12, 0.500886],
         [0.18, 0.719294],
@@ -363,7 +369,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.085865],
         [0.12, 0.168354],
         [0.18, 0.295624],
@@ -401,7 +407,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.372838],
         [0.12, -0.497326],
         [0.18, -0.584253],
@@ -443,7 +449,7 @@
     "skillBreakdownCategory": "Waist Drum: Heavy Attack",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.016837],
         [0.12, 0.075345],
         [0.18, 0.432656],
@@ -539,7 +545,12 @@
         "requirement": [{ "target": "self", "value": "HarmonySongT1" }]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -721,7 +732,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -766,7 +782,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -850,7 +871,7 @@
     "weapon": "RibbonAndDrum",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.614461],
         [0.12, 0.852764],
         [0.18, 0.997095],
@@ -884,7 +905,7 @@
         [1.82, 8.853677],
         [1.88, 9.051073],
         [1.94, 9.161684],
-        [2.0, 9.171453],
+        [2, 9.171453],
         [2.033, 9.165208]
       ],
       "stopAt": 1
@@ -1027,7 +1048,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",

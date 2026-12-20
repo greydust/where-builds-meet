@@ -132,6 +132,17 @@ describe("ordinary combat formulas", () => {
     expect(damage.outcomeRates?.normal).toBeCloseTo(0.8)
   })
 
+  it("uses only the matching target boost in expected and sampled damage", () => {
+    const input = context({ minPhys: 100, maxPhys: 100, vsBossDmg: 0.2, vsPlayerDmg: 0.5 }, {})
+    for (const [playerTarget, amount] of [
+      [true, 150],
+      [false, 120],
+    ] as const) {
+      const ctx = { ...input, playerTarget }
+      expect(calculateDamageBreakdown({ phyCoef: 1 }, ctx).total).toBeCloseTo(amount)
+      expect(calculateSimulatedDamageBreakdown({ phyCoef: 1 }, ctx, () => 0).total).toBe(amount)
+    }
+  })
   it("divides type bonuses separately and rounds sampled damage once across channels", () => {
     const input = context({ maxPhys: 100, minSilkbind: 100, vsBossDmg: 0.15 }, { typeBonusDivisor: 1.15 })
     input.effects = [{ dmgBonus: 0.2 }]

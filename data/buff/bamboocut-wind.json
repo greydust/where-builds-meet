@@ -6,7 +6,8 @@
       {
         "requirement": [
           { "target": "martialArt", "value": "InfernalTwinblades" },
-          { "target": "skillTag", "value": "Light" }
+          { "target": "skillTag", "value": "Light" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "effect": { "hpDMGBonus": 0.1 }
       }

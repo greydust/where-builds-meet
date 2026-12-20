@@ -716,6 +716,17 @@ export function StatsTab({
                 />
               </StatPair>
               <StatPair>
+                {" "}
+                <CalculatedStatField
+                  definition={statDefinition("vsPlayerDmg")}
+                  compact
+                  stats={stats}
+                  statOverrides={statOverrides}
+                  onStatChange={onStatChange}
+                  onStatReset={onStatReset}
+                />
+              </StatPair>
+              <StatPair>
                 {selectedArtStats.map(definition => (
                   <CalculatedStatField
                     definition={definition}

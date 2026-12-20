@@ -53,7 +53,15 @@
           }
         }
       },
-      { "type": "addResource", "value": "Endurance", "amount": 30, "time": 0 }
+      { "type": "addResource", "value": "Endurance", "amount": 30, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PeerlessStance",
+        "stack": 1,
+        "time": 0.294,
+        "requirement": [{ "target": "targetType", "value": "Player" }]
+      }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "MartialArt", "Spear", "NamelessSpear", "QiankunsLock"],

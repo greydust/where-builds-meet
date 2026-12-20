@@ -1,4 +1,5 @@
 [
+  { "id": "Player", "name": "Player", "type": "Player", "hitboxRadius": 0.5, "attackPattern": [] },
   { "id": "Dummy", "name": "Dummy", "type": "Dummy", "hitboxRadius": 0.5, "attackPattern": [] },
   {
     "id": "DummyAttack",

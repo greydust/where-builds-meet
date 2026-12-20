@@ -51,7 +51,8 @@
                   { "target": "skillTag", "value": "VariedCombo" }
                 ]
               ]
-            }
+            },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.02 }
         },
@@ -70,7 +71,8 @@
                 ]
               ]
             },
-            { "target": "self", "value": "BladesWillT3" }
+            { "target": "self", "value": "BladesWillT3" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.02 }
         }
@@ -90,7 +92,8 @@
                   { "target": "skillTag", "value": "VariedCombo" }
                 ]
               ]
-            }
+            },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.04 }
         },
@@ -109,7 +112,8 @@
                 ]
               ]
             },
-            { "target": "self", "value": "BladesWillT3" }
+            { "target": "self", "value": "BladesWillT3" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.04 }
         }
@@ -129,7 +133,8 @@
                   { "target": "skillTag", "value": "VariedCombo" }
                 ]
               ]
-            }
+            },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.06 }
         },
@@ -148,7 +153,8 @@
                 ]
               ]
             },
-            { "target": "self", "value": "BladesWillT3" }
+            { "target": "self", "value": "BladesWillT3" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.06 }
         }
@@ -168,7 +174,8 @@
                   { "target": "skillTag", "value": "VariedCombo" }
                 ]
               ]
-            }
+            },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.08 }
         },
@@ -187,7 +194,8 @@
                 ]
               ]
             },
-            { "target": "self", "value": "BladesWillT3" }
+            { "target": "self", "value": "BladesWillT3" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.08 }
         }
@@ -207,7 +215,8 @@
                   { "target": "skillTag", "value": "VariedCombo" }
                 ]
               ]
-            }
+            },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.1 }
         },
@@ -226,7 +235,8 @@
                 ]
               ]
             },
-            { "target": "self", "value": "BladesWillT3" }
+            { "target": "self", "value": "BladesWillT3" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
           ],
           "effect": { "dmgBonus": 0.1 }
         }

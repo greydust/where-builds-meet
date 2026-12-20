@@ -10,7 +10,8 @@
               { "target": "skillTag", "value": "DragonquenchInebriate" },
               { "target": "skillTag", "value": "SkystrikeCoefficientEnhanced" }
             ]
-          }
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "effect": { "qiDMGBonus": 0.538 }
       },

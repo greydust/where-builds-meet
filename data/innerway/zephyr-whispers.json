@@ -8,7 +8,13 @@
         {
           "requirement": [
             { "target": "target", "value": "InkRhyme" },
-            { "operator": "not", "operand": [{ "target": "self", "value": "ZephyrWhispersT4" }] }
+            {
+              "operator": "or",
+              "operand": [
+                { "operator": "not", "operand": [{ "target": "self", "value": "ZephyrWhispersT4" }] },
+                { "target": "targetType", "value": "Player" }
+              ]
+            }
           ],
           "effect": { "directDamageReduction": 0.05 }
         }
@@ -68,14 +74,21 @@
                       { "target": "skillTag", "value": "WillowbendFan" },
                       { "target": "skillTag", "value": "DrumSeries" }
                     ]
-                  }
+                  },
+                  { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
                 ],
                 "effect": { "dmgBonus": 0.05 }
               }
             ]
           }
         },
-        { "requirement": [{ "target": "target", "value": "InkRhyme" }], "effect": { "directDamageReduction": 0.1 } }
+        {
+          "requirement": [
+            { "target": "target", "value": "InkRhyme" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+          ],
+          "effect": { "directDamageReduction": 0.1 }
+        }
       ]
     },
     "ZephyrWhispersT5": { "effect": [{ "rawStat": { "critDmgBonus": 0.04 } }] },

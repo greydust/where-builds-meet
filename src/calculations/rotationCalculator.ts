@@ -2238,6 +2238,7 @@ function createTimelineEntryBuilder(
       attributeWeapons,
       buffs: trackedEffectMetadata(buffs).names,
       enemy: state.enemy,
+      playerTarget: input.rotation.targetType === "Player",
       derivedStats: skillStaticEffects.derivedStats,
       effects: effectsForState(buffs, debuffs, resources),
       unconditionalDamageEffects: aggregate,

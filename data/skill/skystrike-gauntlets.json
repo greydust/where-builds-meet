@@ -12,7 +12,7 @@
         "phyBonus": 255,
         "attrCoef": 0.91934,
         "attrBonus": 139,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [-0.34, 2.04968],
         "sweep": true
       }
@@ -73,7 +73,7 @@
         "phyBonus": 171,
         "attrCoef": 0.616165,
         "attrBonus": 93,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -82,7 +82,7 @@
         "phyBonus": 171,
         "attrCoef": 0.616165,
         "attrBonus": 93,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 0.5615436235454546 }
     ],
@@ -148,7 +148,7 @@
         "phyBonus": 262,
         "attrCoef": 0.9444,
         "attrBonus": 143,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       }
     ],
     "tags": [
@@ -194,7 +194,7 @@
         "phyBonus": 180,
         "attrCoef": 0.64565,
         "attrBonus": 98,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 0.33006486 },
       { "type": "apply", "target": "target", "value": "Wildstride", "stack": 1, "time": 0.33006486 }
@@ -260,7 +260,7 @@
         "phyBonus": 218.5,
         "attrCoef": 0.78782,
         "attrBonus": 119,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [
           [0.306, -0.83967, 0.75851],
           [0.31, -0.79642, 0.80182],
@@ -301,7 +301,7 @@
         "phyBonus": 218.5,
         "attrCoef": 0.78782,
         "attrBonus": 119,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [
           [0.581, -0.84024, 1.54847],
           [0.628, -0.84888, 1.5414],
@@ -379,7 +379,7 @@
         "phyBonus": 176,
         "attrCoef": 0.635355,
         "attrBonus": 95.75,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -388,7 +388,7 @@
         "phyBonus": 176,
         "attrCoef": 0.635355,
         "attrBonus": 95.75,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -397,7 +397,7 @@
         "phyBonus": 176,
         "attrCoef": 0.635355,
         "attrBonus": 95.75,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -406,7 +406,7 @@
         "phyBonus": 176,
         "attrCoef": 0.635355,
         "attrBonus": 95.75,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       { "type": "apply", "target": "self", "value": "DraughtDrinkMarks", "stack": 1, "time": 1.22355507010101 }
     ],
@@ -658,7 +658,7 @@
         "phyBonus": 191,
         "attrCoef": 0.68814,
         "attrBonus": 104,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [0, 3.2]
       }
     ],
@@ -729,7 +729,7 @@
         "phyBonus": 184,
         "attrCoef": 0.66144,
         "attrBonus": 100,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [0, 3.2]
       }
     ],
@@ -795,7 +795,7 @@
         "phyBonus": 224,
         "attrCoef": 0.80698,
         "attrBonus": 122,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "hitbox": [0, 3.2]
       }
     ],
@@ -862,7 +862,7 @@
         "phyBonus": 151.5,
         "attrCoef": 0.546408,
         "attrBonus": 82.5,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -872,7 +872,7 @@
         "phyBonus": 151.5,
         "attrCoef": 0.546408,
         "attrBonus": 82.5,
-        "damageScale": 1.4
+        "npcDamageScale": 1.4
       },
       {
         "type": "damage",
@@ -882,7 +882,7 @@
         "phyBonus": 202,
         "attrCoef": 0.728544,
         "attrBonus": 110,
-        "damageScale": 1.4,
+        "npcDamageScale": 1.4,
         "interrupt": {
           "atEnd": [3, 4],
           "route": {

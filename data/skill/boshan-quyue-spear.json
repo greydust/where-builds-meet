@@ -37,7 +37,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.058231],
         [0.1, 0.138924],
         [0.15, 0.457897],
@@ -57,7 +57,7 @@
         [0.85, 2.938635],
         [0.9, 2.92495],
         [0.95, 2.913102],
-        [1.0, 2.90771],
+        [1, 2.90771],
         [1.05, 2.90708],
         [1.1, 2.906546],
         [1.15, 2.901335],
@@ -82,7 +82,7 @@
     "shortName": "Blue Q",
     "movement": {
       "path": [
-        [1, 0.0],
+        [1, 0],
         [1.025, 0.016107],
         [1.05, 0.032815],
         [1.075, 0.050101],
@@ -126,12 +126,17 @@
       }
     ],
     "martialArt": "boshanQuyueSpear",
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.3 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.3 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Blue Q Follow-up",
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.173678],
         [0.1, 0.349937],
         [0.15, 0.491769],
@@ -238,7 +243,7 @@
     "shortName": "Blue Special",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.04, 0.8652103],
         [0.08, 1.1881457],
         [0.14, 1.4589117],
@@ -250,7 +255,7 @@
       "phases": [
         {
           "path": [
-            [0.285714286, 0.0],
+            [0.285714286, 0],
             [0.35, 0.3181571],
             [0.40223057, 0.5213024],
             [0.47, 0.7806873],
@@ -310,7 +315,7 @@
     "shortName": "Switch to Blue",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.1, -0.2657868],
         [0.2, -0.3612404],
         [0.3, -0.3612404],
@@ -390,11 +395,16 @@
       }
     ],
     "martialArt": "boshanQuyueSpear",
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.3 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.3 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Blue Counter",
     "movement": {
       "path": [
-        [0.181818182, 0.0],
+        [0.181818182, 0],
         [0.241818182, 0.209261],
         [0.301818182, 0.447512],
         [0.361818182, 0.680679],
@@ -431,7 +441,7 @@
         [2.221818182, 13.984978],
         [2.272727273, 13.978974]
       ],
-      "bands": [{ "below": 3.0 }, { "below": 4.5, "to": 2.0 }],
+      "bands": [{ "below": 3 }, { "below": 4.5, "to": 2 }],
       "stopAt": 1
     }
   },
@@ -518,11 +528,16 @@
       }
     ],
     "ignorePing": true,
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.3 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.3 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Blue VC",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.1, 0.0591869],
         [0.2, 0.1651015],
         [0.24, 0.3504572],
@@ -699,12 +714,17 @@
       { "type": "trigger", "value": "BoltZaige", "time": 0.9735278750686276, "requiresHit": true, "hitDelay": 0.016 }
     ],
     "ignorePing": true,
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.5 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.5 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Blue VC",
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.1, 0.0591903],
         [0.2, 0.1651034],
         [0.24, 0.3504572],
@@ -727,7 +747,7 @@
       "phases": [
         {
           "path": [
-            [0.85, 0.0],
+            [0.85, 0],
             [0.88, 0.5589867],
             [0.92, 1.3060446],
             [0.96, 1.6669254],
@@ -872,7 +892,12 @@
       }
     ],
     "ignorePing": true,
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.5 } }]
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.5 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ]
   },
   "BoltMingGe": {
     "name": "Ringing Spear",
@@ -896,7 +921,10 @@
     "action": [{ "type": "damage", "phyCoef": 1.8, "attrCoef": 1.8, "attrBonus": 0, "time": 0 }],
     "ignorePing": true,
     "modifier": [
-      { "effect": { "targetCorrectionBonus": 0.6 } },
+      {
+        "effect": { "targetCorrectionBonus": 0.6 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      },
       { "requirement": [{ "target": "self", "value": "FuLiangYiYeT6" }], "effect": { "GuaranteedAffinity": true } }
     ]
   },
@@ -922,7 +950,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.355002],
         [0.12, 0.620874],
         [0.18, 0.803361],
@@ -958,7 +986,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.081753],
         [0.12, 0.176472],
         [0.18, 0.271933],
@@ -1000,7 +1028,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.190649],
         [0.12, 0.423777],
         [0.18, 0.66228],
@@ -1055,7 +1083,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.333648],
         [0.12, 0.642188],
         [0.18, 0.923011],
@@ -1100,7 +1128,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.186013],
         [0.1, 0.371846],
         [0.15, 0.557087],
@@ -1141,7 +1169,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.454178],
         [0.1, 0.615233],
         [0.15, 0.786283],
@@ -1184,7 +1212,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.392502],
         [0.1, 0.54826],
         [0.15, 0.761576],
@@ -1204,7 +1232,7 @@
         [0.85, 2.064137],
         [0.9, 2.150582],
         [0.95, 2.234079],
-        [1.0, 2.31313],
+        [1, 2.31313],
         [1.197345785, 2.31313]
       ],
       "stopAt": 1
@@ -1267,7 +1295,10 @@
     ],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "YueYongFangYuanT6" }],
+        "requirement": [
+          { "target": "self", "value": "YueYongFangYuanT6" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
         "effect": {
           "targetCorrectionBonus": {
             "formula": {
@@ -1291,7 +1322,10 @@
     "action": [{ "type": "damage", "phyCoef": 1.85, "phyBonus": 0, "attrCoef": 1.85, "attrBonus": 0, "time": 0 }],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "YueYongFangYuanT6" }],
+        "requirement": [
+          { "target": "self", "value": "YueYongFangYuanT6" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
         "effect": {
           "targetCorrectionBonus": {
             "formula": {

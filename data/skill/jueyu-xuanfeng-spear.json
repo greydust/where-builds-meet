@@ -46,7 +46,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, -0.038168],
         [0.12, -0.062037],
         [0.18, -0.084084],
@@ -117,7 +117,12 @@
     ],
     "cooldown": 12,
     "martialArt": "jueyuXuanfengSpear",
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.3 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.3 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "cooldownUses": 2,
     "cooldownRecovery": "sequential",
     "shortName": "Red Q",
@@ -158,7 +163,7 @@
     "shortName": "Red Special",
     "movement": {
       "path": [
-        [0.6, 0.0],
+        [0.6, 0],
         [0.66, 0.292497],
         [0.72, 2.996447],
         [0.78, 6.407647],
@@ -224,7 +229,7 @@
     "shortName": "Switch to Red",
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.6070027],
         [0.1, 0.9799105],
         [0.15, 1.3577394],
@@ -235,7 +240,7 @@
       "phases": [
         {
           "path": [
-            [0.2125, 0.0],
+            [0.2125, 0],
             [0.25, 0.1767103],
             [0.291354724, 0.4571285],
             [0.34, 1.028638],
@@ -269,7 +274,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0.0, 0.0],
+        [0, 0],
         [0.06, 0.060296],
         [0.12, 0.199714],
         [0.18, 0.368521],
@@ -280,7 +285,7 @@
         [0.48, 1.510984],
         [0.5, 1.515251]
       ],
-      "bands": [{ "below": 2.0 }, { "below": 4.0, "to": 2.0 }],
+      "bands": [{ "below": 2 }, { "below": 4, "to": 2 }],
       "stopAt": 1
     }
   },
@@ -307,7 +312,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.006548],
         [0.1, 0.04693],
         [0.15, 0.444683],
@@ -493,11 +498,16 @@
       }
     ],
     "ignorePing": true,
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.3 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.3 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Red VC",
     "movement": {
       "path": [
-        [0.0, 0.0],
+        [0, 0],
         [0.074359199, 0.2743606],
         [0.130128598, 0.5036029],
         [0.185897997, 1.1414893],
@@ -516,7 +526,7 @@
       "phases": [
         {
           "path": [
-            [0.929489984, 0.0],
+            [0.929489984, 0],
             [0.966669583, 0.082164],
             [1.003849182, 0.2223158],
             [1.041028782, 0.4228411],
@@ -687,12 +697,17 @@
       { "type": "trigger", "value": "BoltZaige", "time": 1.6845503658546128, "hitbox": [-1, 1], "requiresHit": true }
     ],
     "ignorePing": true,
-    "modifier": [{ "effect": { "targetCorrectionBonus": 0.5 } }],
+    "modifier": [
+      {
+        "effect": { "targetCorrectionBonus": 0.5 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "shortName": "Red VC",
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0.0, 0.0],
+        [0, 0],
         [0.088906726, 0.2743606],
         [0.15558677, 0.5036029],
         [0.222266814, 1.1414893],
@@ -711,7 +726,7 @@
       "phases": [
         {
           "path": [
-            [1.111334071, 0.0],
+            [1.111334071, 0],
             [1.155787433, 0.082164],
             [1.200240796, 0.2223158],
             [1.244694159, 0.4228411],
@@ -729,7 +744,7 @@
         },
         {
           "path": [
-            [1.518121794, 0.0],
+            [1.518121794, 0],
             [1.546693223, 0.0601962],
             [1.575264652, 0.6064086],
             [1.60383608, 1.1733937],

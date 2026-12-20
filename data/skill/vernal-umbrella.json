@@ -235,7 +235,7 @@
         "phyBonus": 141.375,
         "attrBonus": 77,
         "time": 0,
-        "damageScale": 1.15
+        "npcDamageScale": 1.15
       }
     ],
     "modifier": [],
