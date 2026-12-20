@@ -130,6 +130,12 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrate
   expect(strikes.length > 0).toBe(rotation === dawn)
   expect(explosions).toHaveLength(strikes.length)
   for (const explosion of explosions) expect(actionBreakdowns[`${explosion.id}:0`]?.total).toBeGreaterThan(0)
+  for (const row of skills.filter(row =>
+    ["RibbonHeavyComboVC", "CranesCry", "SereneBreeze"].includes(row.step.skill ?? ""),
+  )) {
+    const expected = row.step.skill === "RibbonHeavyComboVC" ? 4 : 1
+    expect(row.actions.filter(action => action.type === "damage")).toHaveLength(expected)
+  }
   const enhanced = timeline.filter(row => row.step.skill === "JadebreakerEnhanced")
   expect(enhanced).toHaveLength(rotation === jade ? 4 : 0)
   for (const breath of skills.filter(row => row.step.skill?.startsWith("DragonsBreath"))) {

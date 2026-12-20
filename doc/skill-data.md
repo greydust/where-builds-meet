@@ -445,6 +445,21 @@ the two characters are assumed. The calculator does not load animation assets.
   `hitbox` alongside that band's path. `missHitbox` on a continuation
   replaces its usual contact when the opening sweep misses. `hitboxAt` samples separation once for an attack
   fixed in the world while the player continues to move.
+- An animated hitbox with `sampledIntervals` uses rows of
+  `[seconds, low1, high1, low2, high2, ...]`. Test each interval separately
+  at that instant and take the first overlap. Global Lite fa420855 Drum
+  Heavy 1 (107150, ribbons 877/872) uses the female track at 1.2×.
+  The aligned 18-sphere reconstruction subtracts root travel and the
+  0.5 m reference dummy padding before runtime movement and radius apply.
+  The first 46 samples are about 1 ms apart, then about 5 ms. Other
+  target shapes are approximate. The male track peaks at 8.50 m versus
+  8.84 m for female. Heavy 2 assumes caster-relative cylinders 266825/6.
+- Serene Breeze uses a 2.5 m sphere (Drum collider 230247). Crane's Cry
+  freezes selection at 0.507619 s and dispatches at 0.567619 s. Against
+  one stationary level target the near branch below 8 m and the 3.6 m
+  sphere centered 6 m forward cover through 9.6 m before padding.
+  `markedRange` extends selection for an active target effect at sample
+  time (caster-owned Tangled Gauze 200211 within 16 m).
 - An action with `targetSamples` collects all successful range and
   requirement checks at the listed seconds from cast start. Keep a separate
   selection per action and settle once at its damage or trigger time.
@@ -3161,22 +3176,18 @@ that reset immediately with Ripple.
 
 For Jadebreaker, move to 9.46 m during Flute of the Tides and cancel with
 0.44s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings,
-Serene Breeze and Crane's Cry before End of Gale and Ripple one.
-Serene Breeze gives the projectiles time to apply Tangled Gauze before
-Crane's Cry. Separate two heavy combos with Deflect. Use Crane Wings,
-retreat for 0.32s, then use a third heavy combo and Crane's Cry.
-Use Boundless Bloom and End of Gale, retreat for 0.21s and continue
-moving during Flute. Cancel with Defense for Ripple two. Its enhanced
-wave breaks the dummy at 30.183s. Move to 9.63 m over 0.19s. Use Crane
-Wings, Serene Breeze and Crane's Cry, then cast Ripple immediately.
+approach for 0.21s, then use Crane's Cry, End of Gale and Ripple one.
+Approach for 0.36s so the first heavy combo starts at 7.42 m.
+Separate two heavy combos with Deflect. Follow Crane Wings with a third
+heavy combo and Crane's Cry. Use Boundless Bloom and End of Gale,
+move during Flute and cancel with Defense for Ripple two. Its enhanced
+wave breaks the dummy at 30.118s. Retreat toward 9.64 m for 0.72s,
+use Crane Wings and Crane's Cry, then cast Ripple immediately.
 After Ripple three, use Boundless Bloom and End of Gale. Approach for
-0.17s and separate two heavy combos with Deflect. After Crane Wings,
-approach for 0.07s before Crane's Cry to benefit from Tangled Gauze.
-Spend the last 50 Vitality on Flute, use Serene Breeze and cast
-Ripple four. Finish with Boundless Bloom and cancel its first hit with
-ordinary Deflect. The hit lands at 59.972s with 40 ms ping.
-The simulator credits heavy combos starting at 10.13 m
-and 9.49 m. These attacks have movement paths but no modeled range check.
+0.6s to start at 7.46 m and separate two heavy combos with Deflect.
+Use the Crane combo, spend the last 50 Vitality on Flute and cast
+Ripple four. Cancel Boundless Bloom with ordinary Deflect after its
+first hit at 59.760s. All five heavy combos land all four hits.
 
 Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
 Cancel the first hit with Defense, then use two Drunken Poet strikes,
@@ -3185,9 +3196,9 @@ followed by a heavy combo. Cancel the second hit of Dragon's Breath
 into five Drunken Poet strikes, then use Verdant Gust and End of Gale.
 After Ripple two, use a heavy combo, the Crane combo, Boundless Bloom
 and End of Gale. Cancel Dragon's Breath after one hit with Defense,
-then use five Drunken Poet strikes. End both cycles with a heavy combo
-into Ripple. After Ripple three, use two pairs of Drunken Poet strikes
-with Serene Breeze between them. All 16 strikes trigger Combustion
+then use four Drunken Poet strikes and Serene Breeze at 1 m.
+End both cycles with a heavy combo into Ripple. After Ripple three,
+use two pairs of Drunken Poet strikes. All 15 strikes trigger Combustion
 explosions. Use the Crane combo and cast Ripple immediately after the reset.
 
 Charged light
@@ -3201,7 +3212,7 @@ Individual hit clocks remain zero because they are unresolved. It carries both `
 
 `RibbonLightChargedVC` and `RibbonHeavyComboVC` are selectable composite skills
 using the shared `subAction` mechanism. The heavy composite uses
-`RibbonHeavy3PreVC`; ordinary `RibbonHeavy3` keeps its original timing for stored
+`RibbonHeavy3PreVC`; ordinary `RibbonHeavy3` keeps its longer cast for stored
 references. Heavy stages and charged light carry `SubAction` and are hidden from
 rotation selection. The composite wrappers ignore ping; each component retains
 its own input latency, preserving the original separate-input timing. Both

@@ -49,6 +49,36 @@ function timeline(
   })
 }
 describe("Wings preset combat", () => {
+  function atDistance(distance: number, skill: string, setup: string[] = []) {
+    const rows = timeline({
+      name: "Contact",
+      ping: 0,
+      targetType: "SwordTrialDummy",
+      start: { step: 1 },
+      steps: [
+        { type: "event", event: "Move", before: { action: "start" }, distance },
+        ...[...setup, skill, "Defense"].map(skill => ({ type: "skill", skill })),
+      ],
+    })
+    return rows.find(row => row.step.skill === skill)!
+  }
+  it("resolves ribbon contact across separate near and far intervals before the gap closes", () => {
+    const hit = (distance: number) => atDistance(distance, "RibbonHeavyComboVC").actions[0]
+    expect(hit(7.37).time).toBeCloseTo(0.55843, 4)
+    expect(hit(5.95).time).toBeCloseTo(0.57132, 4)
+    expect(hit(8.8).type).toBe("damage")
+    expect(hit(9.49).type).toBe("inactive")
+    expect(hit(10.13).type).toBe("inactive")
+  })
+  it("limits Serene Breeze to the caster sphere and uses the forward fallback for Crane's Cry", () => {
+    expect(atDistance(2.9, "SereneBreeze").actions[0].type).toBe("damage")
+    expect(atDistance(9, "SereneBreeze").actions[0].type).toBe("inactive")
+    expect(atDistance(9.46, "CranesCry").actionStates[1].combatOrder).toBeDefined()
+    const miss = atDistance(12, "CranesCry")
+    expect(miss.actionStates[1].combatOrder).toBeUndefined()
+    expect(miss.actionStates[2].combatOrder).toBeUndefined()
+    expect(atDistance(12, "CranesCry", ["CraneWings"]).actionStates[1].combatOrder).toBeDefined()
+  })
   it.each([
     ["T3", 6.5],
     ["T6", 10.5],
@@ -170,7 +200,7 @@ describe("Wings preset combat", () => {
     })
     const combo = rows.find(row => row.step.skill === "RibbonLightChargedVC")!
     const vcHit = combo.actions.find(action => action.type === "damage" && Number(action.time) > 0)!
-    expect(Number(vcHit.time)).toBeCloseTo(0.2 + 1.833 + 0.5471428571428572)
+    expect(Number(vcHit.time)).toBeCloseTo(0.2 + 1.833 + 0.5971428571428572)
     expect(rows.find(row => row.step.skill === "CraneWings")!.startTime - combo.startTime).toBeCloseTo(
       0.2 + 1.833 + 1.1785714285714286,
     )
@@ -274,7 +304,7 @@ describe("Wings preset combat", () => {
     const hit = Object.entries(light.actionStates).find(
       ([index, state]) => light.actions[Number(index)].type === "damage" && state.combatOrder !== undefined,
     )!
-    expect(Number(light.actions[Number(hit[0])].time)).toBeCloseTo(0.5471428571428572)
+    expect(Number(light.actions[Number(hit[0])].time)).toBeCloseTo(0.5971428571428572)
     expect(hit[1].resources.NobleWill).toBe(0)
   })
   it("does not refresh Cloudshear when Radiant Drum expires into Tailwind", () => {

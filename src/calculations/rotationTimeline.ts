@@ -5262,6 +5262,8 @@ export function buildRotationTimeline(
       const [low, high] = contactBounds(action, targetRadius)
       const margin = battleStarted && !action.sweep && !action.targetCenterOnly ? instantContactMargin : 0
       inRange = action.strictHitbox ? low < offset && offset < high : low - margin <= offset && offset <= high + margin
+      const mark = action.markedRange as { effect: string; distance: number } | undefined
+      if (mark && debuffs.has(mark.effect) && Math.abs(offset) <= mark.distance) inRange = true
     }
     if (sampling) {
       // Retain each route's union of eligible targets until settlement.
