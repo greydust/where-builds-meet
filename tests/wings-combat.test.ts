@@ -298,9 +298,11 @@ describe("Wings preset combat", () => {
     expect(observed.buffs.has("Tailwind")).toBe(true)
     expect(observed.buffs.has("Cloudshear")).toBe(false)
   })
-  it.each([jadebreaker, dawnsun])("refreshes Cloudshear on each enhanced Fan Q in $name", rotation => {
+  it.each([jadebreaker, dawnsun])("refreshes Cloudshear on each Fan Q in $name", rotation => {
     const rows = timeline(rotation)
-    const fans = rows.filter(row => row.kind === "rotation" && row.step.skill === "BoundlessBloom")
+    const fans = rows.filter(
+      row => row.kind === "rotation" && (row.step.skill === "BoundlessBloom" || row.step.skill === "VerdantGust"),
+    )
     expect(fans.length).toBeGreaterThan(0)
     for (const fan of fans) {
       const next = rows.find(row => row.kind === "rotation" && row.step.skill && row.startTime > fan.startTime)!
@@ -338,23 +340,27 @@ describe("Wings preset combat", () => {
     expect(observations[1].buffs.has("Cloudshear")).toBe(false)
   })
   it.each([jadebreaker, dawnsun])(
-    "starts combat on Bursting Nine and carries refreshed Driftbreeze into Drum Special",
+    "starts combat on the first opening hit and carries refreshed Driftbreeze into Drum Special",
     rotation => {
       const rows = timeline(rotation)
-      const fan = rows.find(row => row.kind === "rotation" && row.step.skill === "BoundlessBloom")!
+      const fan = rows.find(
+        row => row.kind === "rotation" && (row.step.skill === "BoundlessBloom" || row.step.skill === "VerdantGust"),
+      )!
       const perception = rows.find(row => row.kind === "rotation" && row.step.skill === "EndOfGale")!
       const special = rows.find(row => row.kind === "rotation" && row.step.skill?.startsWith("Ripple"))!
-      const volley = rows.find(row => row.step.skill === "BurstingNine2Shots7Hits")!
-      const firstHit = volley.actions.find(action => action.type === "damage")!
+      const openingCast = rows.find(
+        row => row.step.skill?.startsWith("DragonsBreath") || row.step.skill === "BurstingNine2Shots7Hits",
+      )!
+      const firstHit = openingCast.actions.find(action => action.type === "damage")!
       expect(fan.startTime).toBeLessThan(perception.startTime)
       expect(perception.buffs.has("Tailwind")).toBe(true)
-      expect(rows[0].battleStartTime).toBe(volley.startTime + Number(firstHit.time))
-      expect(volley.distance).toBe(1.5)
+      expect(rows[0].battleStartTime).toBe(openingCast.startTime + Number(firstHit.time))
+      expect(openingCast.startTime).toBeLessThanOrEqual(fan.startTime)
       expect(special.distance).toBeCloseTo(perception.distance + 1.5, 8)
       expect(special.buffs.get("FlowingWind")!.expiresAt).toBeCloseTo(
         perception.startTime + Number(perception.actions.find(action => action.type === "damage")!.time) + 20,
       )
-      expect(rows.filter(row => row.kind === "rotation" && row.step.skill === "NorthwindSweep")).toHaveLength(1)
+      expect(fan.buffs.has("FlowingWind")).toBe(fan.step.skill === "BoundlessBloom")
     },
   )
   it("adds the second enhanced Jadebreaker beat only at Harmony T6", () => {

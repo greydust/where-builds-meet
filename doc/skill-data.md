@@ -3136,7 +3136,7 @@ passives 2002431/2002432 check wave tags 21001105011/21001105012. The finisher's
 second wave still requires Harmony Song T6 and Radiant Drum. The damage
 increase feeds automatic Qi through the settled HP damage.
 
-Both one-minute Wings presets use fixed Qi events against the non-attacking
+Jadebreaker uses fixed Qi events against the non-attacking
 Sword Trial dummy with infinite Vitality. The first arrow of Bursting Nine starts
 the clock. From 9 m Northwind Sweep advances to about 5.3 m. Its three
 checks use the position at 0.264 s and miss. Flute closes to 1.5 m
@@ -3144,23 +3144,31 @@ before Bursting Nine retreats. Below 2.5 m Northwind uses the
 backward clip to reach 3 m. From 5 m it uses uncorrected forward travel.
 End of Gale approaches and then teleports 1.5 m behind its saved start
 at 0.7 s. The return marker faces the target. Ribbon Heavy advances,
-retreats and advances again under animation control. Dawnsun's later
-Flute closes to 1.5 m so both hits of Leaping Toad connect. Soaring Spin
-puts the last Dawnsun Ripple about 1.51 m from the dummy.
+retreats and advances again under animation control.
 
 With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
 Fire-Poison, each route casts Ripple four times at 100 Noble Will. Harmony Song
 T4 resets the cooldown and refills Noble Will when Crane's Cry hits during
 Exhausted. The fixed events reproduce the 40ms automatic Qi simulation for this setup.
 Jadebreaker breaks at 29.392s and crosses 60% again at 59.154s after recovery.
-Dawnsun breaks at 45.762s. Recalculate both schedules when changing the routes.
+Dawnsun breaks at 44.200s. Recalculate both schedules when changing the routes.
 
 - Jadebreaker waits 0.15s after the opening Flute cancel and Deflect, uses
   Serene Breeze after the first Ripple and casts Flute three times. The second
   Bursting Nine follows the second Ripple, before the reset.
-- Dawnsun resets after the third Ripple. Bursting Nine follows Crane's Cry,
-  then Boundless Bloom and Soaring Spin lead into the final Ripple. Only its
-  opening wave lands before the cutoff in the BT19 setup.
+
+Dawnsun uses finite Vitality. Northwind Sweep starts at 8.6 m and misses. The first hit of Dragon’s Breath starts the clock. All four Ripples finish before Battle End.
+Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
+Cancel the first hit with Defense, then use two Drunken Poet strikes,
+Boundless Bloom and End of Gale. After Ripple one, use the Crane combo
+followed by a heavy combo. Cancel the second hit of Dragon's Breath
+into five Drunken Poet strikes, then use Verdant Gust and End of Gale.
+After Ripple two, use a heavy combo, the Crane combo, Boundless Bloom
+and End of Gale. Cancel Dragon's Breath after one hit with Defense,
+then use five Drunken Poet strikes. End both cycles with a heavy combo
+into Ripple. After Ripple three, use two pairs of Drunken Poet strikes
+with Serene Breeze between them. All 16 strikes trigger Combustion
+explosions. Use the Crane combo and cast Ripple immediately after the reset.
 
 Charged light
 羅袖動香 followed by VC remains selectable. Charged light uses numerical skill `2100100101`: five

@@ -24,7 +24,7 @@ const renamedPresetLabels = new Map([
   ["Dummy 1 Min Infinite Vitality", "Dummy 1 Min IV"],
   ["Dummy 1 Min 37 BB DH", "Dummy 1 Min IV 37 BB DH"],
   ["Dummy 1 Min 39 BB", "Dummy 1 Min IV 39 BB"],
-  ["Dummy 1 Min Dawnsun", "Dummy 1 Min IV Dawnsun"],
+  ["Dummy 1 Min IV Dawnsun", "Dummy 1 Min Dawnsun"],
   ["Dummy 1 Min Jadebreaker", "Dummy 1 Min IV Jadebreaker"],
   ["Dummy 1 min", "Dummy 1 Min IV"],
   ["Mixed Mhysa 5 Min", "Mixed Mhysa Dummy 5 Mins IV"],
