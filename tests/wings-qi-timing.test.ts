@@ -122,7 +122,7 @@ it.each([
       expect(["CranesCry", "RibbonHeavyComboVC"]).toContain(resetCast.step.skill)
       expect(resetCast.debuffs.has("Exhausted")).toBe(true)
       expect(early[0].startTime - resetCast.startTime).toBeCloseTo(resetCast.effectiveCastTime! + ping, 6)
-      expect(rotation.targetAutoAttack).toBe(false)
+      expect(dawn.targetAutoAttack).toBe(false)
       const attackResponses = new Set([
         "PerfectDodge",
         "PerfectDodgeSuccess",
