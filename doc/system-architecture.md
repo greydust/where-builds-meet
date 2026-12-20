@@ -593,8 +593,11 @@ publishes metrics globally only when it is also active.
 ### Optional editor extension
 
 The public build has a generic, opt-in Discord sign-in route at
-\`#/internal\`. Set \`VITE_ACCESS_ORIGIN\` and \`VITE_ACCESS_CDN_ORIGIN\` to distinct
-HTTPS origins without trailing slashes. Both default to disabled. The
+\`#/internal\`. Set \`VITE_ACCESS_ORIGIN\` to the HTTPS access service origin
+without a trailing slash. Sign-in defaults to disabled. The authorized
+view request includes \`includeCdn=1\`. The service supplies \`cdnOrigin\`
+and is trusted to select the executable source. The host requires a distinct
+HTTPS origin and checks both module and pack URLs against it. The
 invitation is the only public entry point. Sign-in is independent of Drive
 and UID import. Save drafts before leaving. With browser remembering enabled,
 an allowlisted user can resume for up to 30 days. The sign-in service holds
@@ -1698,6 +1701,7 @@ The timeline owns mutable simulation state while it is being built:
 - active player buffs
 - active target debuffs
 - current target distance, initially 1m
+- optional rotation flag `distanceEvaluation`, enabled on presets and off when absent. Disabling it bypasses range misses while retaining movement, distance bonuses, and ordinary cast and interrupt rules.
 - absolute self HP initialized from calculated Max HP, plus its derived ratio
 - stacks, maximum stacks, and expirations
 - per-definition duration refresh behavior for stacked effects

@@ -43,7 +43,6 @@ jobs:
         env:
           VITE_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_OAUTH_CLIENT_ID }}
           VITE_ACCESS_ORIGIN: https://v71jvhrdn3.execute-api.eu-west-1.amazonaws.com
-          VITE_ACCESS_CDN_ORIGIN: https://d3ij7gb44koquo.cloudfront.net
         run: npm run build
 
       - name: Check release DPS snapshots
