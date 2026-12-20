@@ -3,7 +3,9 @@ import retuningJson from "@gamedata/retuning.json"
 import type { PathId } from "@/application/contracts"
 import { affixOptionsForGearDefinition, gearData, legalAdditionalAffixes, type GearItem } from "@/gear"
 
-export { legalAdditionalAffixes } from "@/gear"
+export function legalSuggestedAffixes(keys: readonly string[]) {
+  return legalAdditionalAffixes(keys, "suggestion")
+}
 
 export type RetuneOutcome = { key: string; min: number; max: number }
 type RetuningData = { items: Record<string, string>; pools: Record<string, Partial<Record<PathId, RetuneOutcome[]>>> }
@@ -29,7 +31,7 @@ export function retuneCandidates(item: GearItem, pathId: PathId): RetuneCandidat
       const additionalAffixes = item.additionalAffixes.map((affix, position) =>
         position === index ? { key: outcome.key, value: outcome.max } : affix,
       )
-      if (!legalAdditionalAffixes(additionalAffixes.map(affix => affix.key))) return []
+      if (!legalSuggestedAffixes(additionalAffixes.map(affix => affix.key))) return []
       return [{ ...outcome, index, item: { ...item, additionalAffixes, turnedAffixIndex: index } }]
     })
   })

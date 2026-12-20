@@ -3,7 +3,7 @@ import { expect, it } from "vitest"
 import { applySuggestion, fullItemCandidates, planBuildSuggestions } from "@/calculations/buildSuggestions"
 import { suggestionAffixCounts, suggestionAffixKey } from "@/calculations/suggestionAffixes"
 import { maxGearRoll, buildPresetInventory, defaultBuildPresets, type GearItem, type GearLevel } from "@/gear"
-import { legalAdditionalAffixes, retuneCandidates } from "@/gearRetuning"
+import { legalSuggestedAffixes, retuneCandidates } from "@/gearRetuning"
 
 const roll = (key: string) => ({ key, value: maxGearRoll(key, "affix", true, 100)! })
 const make = (id: string, definitionId: string, keys: string[]): GearItem => ({
@@ -44,7 +44,7 @@ it("replays varied plans without losing needed copies, inventing quotas, or misr
         const changed = item.additionalAffixes.map((affix, position) =>
           position === index ? roll(["power", "minBellstrike", "maxPhys"][pick(3)]) : affix,
         )
-        if (legalAdditionalAffixes(changed.map(affix => affix.key))) item.additionalAffixes = changed
+        if (legalSuggestedAffixes(changed.map(affix => affix.key))) item.additionalAffixes = changed
       }
       item.relayed = pick(2) === 1
       item.turnedAffixIndex = item.relayed ? undefined : pick(4)
@@ -141,13 +141,13 @@ it("preserves needed copies when replaying damaged legal Default presets across 
   for (const tier of [91, 96, 100, 105, 110, 115] as GearLevel[]) {
     for (const preset of defaultBuildPresets.filter(preset => !preset.test && preset.gearByTier[String(tier)])) {
       const goal = buildPresetInventory(preset, tier).items
-      if (!goal.every(item => legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))) continue
+      if (!goal.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))) continue
       const normalize = suggestionAffixKey(preset.martialArts)
       const target = suggestionAffixCounts(goal, normalize)
       const original = structuredClone(goal)
       const first = original[0]
       const damaged = first.additionalAffixes.map((affix, index) => (index === 0 ? { key: "body", value: 1 } : affix))
-      if (!legalAdditionalAffixes(damaged.map(affix => affix.key))) continue
+      if (!legalSuggestedAffixes(damaged.map(affix => affix.key))) continue
       first.additionalAffixes = damaged
       const measure = (items: GearItem[]) =>
         100 +

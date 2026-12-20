@@ -21,7 +21,7 @@ import {
   type GearItem,
   type BuildPreset,
 } from "@/gear"
-import { legalAdditionalAffixes } from "@/gearRetuning"
+import { legalSuggestedAffixes } from "@/gearRetuning"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 const item = (id: string): GearItem => ({
@@ -149,15 +149,13 @@ describe("complete replacement item suggestions", () => {
   it("can complete catalog presets with legal additional affixes at tier 100 using interchangeable recipes", () => {
     for (const preset of defaultBuildPresets.filter(preset => preset.gearByTier["100"])) {
       const original = buildPresetInventory(preset, 100).items
-      if (!original.every(item => legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))) continue
+      if (!original.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))) continue
       const target = new Map(summarizeGearAffixes(original).affixes.map(row => [row.key, row.count]))
       const domains = original.map(item => [...fullItemCandidates(item, target, [])])
       const completed = createPresetCompletion(domains, target)()
       expect(completed).toBeDefined()
       expect(summarizeGearAffixes(completed!).affixes).toEqual(summarizeGearAffixes(original).affixes)
-      expect(completed!.every(item => legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))).toBe(
-        true,
-      )
+      expect(completed!.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))).toBe(true)
     }
   })
 
@@ -408,7 +406,7 @@ describe("complete replacement item suggestions", () => {
     expect(candidates.length).toBeGreaterThan(1)
     for (const candidate of candidates) {
       expect(candidate.additionalAffixes).toHaveLength(4)
-      expect(legalAdditionalAffixes(candidate.additionalAffixes.map(row => row.key))).toBe(true)
+      expect(legalSuggestedAffixes(candidate.additionalAffixes.map(row => row.key))).toBe(true)
       for (const affix of [candidate.baseAffix, ...candidate.additionalAffixes])
         expect(affix.value).toBe(maxGearRoll(affix.key, "affix", true, original.level))
       for (const row of summarizeGearAffixes([candidate]).affixes)

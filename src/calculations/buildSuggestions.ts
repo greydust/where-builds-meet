@@ -15,7 +15,7 @@ import {
   type GearItem,
   type GearLevel,
 } from "@/gear"
-import { legalAdditionalAffixes, retuneCandidates } from "@/gearRetuning"
+import { legalSuggestedAffixes, retuneCandidates } from "@/gearRetuning"
 import type { WeaponId } from "@/types"
 
 import { createGearCandidateEvaluator } from "./gearCandidateEvaluator"
@@ -186,7 +186,7 @@ export function* fullItemCandidates(
         const key = additionalKeys[index]
         if (
           (available.get(keyFor(key)) ?? 0) < (keyFor(key) === keyFor(base) ? 2 : 1) ||
-          !legalAdditionalAffixes([...chosen, key])
+          !legalSuggestedAffixes([...chosen, key])
         )
           continue
         chosen.push(key)

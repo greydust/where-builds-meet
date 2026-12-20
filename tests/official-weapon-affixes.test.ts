@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { mergeImportedBuildState } from "@/gear"
+import { legalAdditionalAffixes, mergeImportedBuildState } from "@/gear"
 import { parseOfficialGearExport } from "@/officialGearImport"
 import type { WeaponId } from "@/types"
 
@@ -163,6 +163,18 @@ describe("official weapon damage affixes", () => {
     [96, 9713001, 9793023],
     [100, 10113001, 10193023],
   ]) {
+    it(`preserves legacy minimum and maximum pairs through both imports at tier ${level}`, () => {
+      const baseAffixes = [[baseId, 30], ...[0, 1, 2, 3].map(offset => [firstAdditionalId! + offset, 30])]
+      const parsed = parseOfficialGearExport(
+        { wearEquipsDetailed: { 1: { exVo: { level, rarity: "Gold", baseAffixes } } } },
+        ["snowparting", "phalanxbane"],
+      )
+      expect(parsed.warnings).toEqual([])
+      const merged = mergeImportedBuildState({ entries: [], activeBuildId: "", gearItems: [] }, parsed.exportValue)
+      const item = merged.state.gearItems[0]!
+      expect(item.additionalAffixes.map(row => row.key)).toEqual(elementalKeys.slice(0, 4))
+      expect(item.relayed === true).toBe(level !== 91)
+    })
     for (const alternateOffset of [0, 1000]) {
       it.each(elementalKeys)(`preserves %s at tier ${level}, ID variant ${alternateOffset}`, key => {
         const id = firstAdditionalId! + elementalKeys.indexOf(key) + alternateOffset
@@ -191,6 +203,14 @@ describe("official weapon damage affixes", () => {
       })
     }
   }
+  it.each(["min", "max"])("keeps %s legacy pairs distinct and excludes Formless in either order", prefix => {
+    const attack = prefix + "Bellstrike"
+    const formless = prefix + "VoidAttack"
+    expect(legalAdditionalAffixes([attack, attack])).toBe(false)
+    expect(legalAdditionalAffixes([attack, formless])).toBe(false)
+    expect(legalAdditionalAffixes([formless, attack])).toBe(false)
+    expect(legalAdditionalAffixes([attack, prefix + "Stonesplit", prefix + "Silkbind"])).toBe(false)
+  })
   it.each(elementalKeys)("imports tier-100 relayed %s as a base affix", key => {
     const parsed = parseOfficialGearExport(
       {

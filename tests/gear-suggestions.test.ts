@@ -12,7 +12,7 @@ import {
   suggestionItem,
 } from "@/features/build/gearSuggestionItems"
 import { exportBuildState, mergeImportedBuildState, type BuildState, type GearItem } from "@/gear"
-import { legalAdditionalAffixes, retuneCandidates } from "@/gearRetuning"
+import { legalSuggestedAffixes, retuneCandidates } from "@/gearRetuning"
 
 import { realGearSearchInput } from "./helpers/gearOptimizationScenarios"
 
@@ -139,11 +139,11 @@ describe("gear suggestion drafts and saved Turn markers", () => {
     expect(candidates.some(candidate => candidate.index === 0 && candidate.key === "maxStonesplit")).toBe(false)
     expect(candidates.some(candidate => candidate.index === 1 && candidate.key === "maxStonesplit")).toBe(true)
     for (const candidate of candidates) {
-      expect(legalAdditionalAffixes(candidate.item.additionalAffixes.map(affix => affix.key))).toBe(true)
+      expect(legalSuggestedAffixes(candidate.item.additionalAffixes.map(affix => affix.key))).toBe(true)
     }
-    expect(legalAdditionalAffixes(["maxVoidAttack", "maxStonesplit"])).toBe(false)
-    expect(legalAdditionalAffixes(["minBellstrike", "minStonesplit"])).toBe(false)
-    expect(legalAdditionalAffixes(["minBellstrike", "maxStonesplit"])).toBe(true)
+    expect(legalSuggestedAffixes(["maxVoidAttack", "maxStonesplit"])).toBe(false)
+    expect(legalSuggestedAffixes(["minBellstrike", "minStonesplit"])).toBe(false)
+    expect(legalSuggestedAffixes(["minBellstrike", "maxStonesplit"])).toBe(true)
   })
 
   it("compares a relay preview with exactly the saved-and-equipped result through the full rotation", () => {
