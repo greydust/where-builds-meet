@@ -12,7 +12,7 @@ import {
   skillCategoryByWeapon,
   skillDataNamespaceById,
 } from "./gameData/skills"
-import { rotationSkillAliasName } from "./rotationSkillAliases"
+import { rotationSkillAliasLabel, rotationSkillAliasName } from "./rotationSkillAliases"
 
 export function skillCategoryLabel(category: EditorCategory) {
   switch (category) {
@@ -142,6 +142,7 @@ export function skillFieldText(skillId: string, skill: SkillRecord | undefined, 
 
 export function skillDisplayName(skill: SkillRecord | undefined, fallback = "", skillId = fallback) {
   const name = skillFieldText(skillId, skill, "name")
+  if (!skill && name === skillId) return rotationSkillAliasLabel(skillId)
   const shortName = skillFieldText(skillId, skill, "shortName")
   return shortName && shortName !== name ? `${name} (${shortName})` : name
 }
