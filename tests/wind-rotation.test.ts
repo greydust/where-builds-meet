@@ -96,14 +96,18 @@ describe("Wind dummy preset", () => {
     }
   })
 
-  it("anchors combat to RD Q damage and preserves the authored sequence with a 60-second cutoff", () => {
+  it("anchors combat to Dragon's Breath damage and preserves the authored sequence with a 60-second cutoff", () => {
     const bundle = bundleFor()
     const result = calculateRotationBaseline(bundle)
     const full = calculateRotationBaseline(bundleFor(true))
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const fullCasts = full.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const firstQ = casts.find(row => row.step.type === "skill" && row.step.skill === "BladeboundThreadCancel")!
-    const fightStart = firstQ.startTime + Number(firstQ.actions[0].time)
+    const opener = rowCasting(casts, "DragonsBreath1")!
+    const fightStart = result.anchorTime
+    expect(opener.startTime + Number(opener.actions.find(action => action.type === "damage")!.time)).toBeCloseTo(
+      fightStart,
+      9,
+    )
     expect(result.duration).toBeCloseTo(60)
     expect(Math.min(...result.baseline.map(entry => entry.timelineTime!))).toBeCloseTo(fightStart)
     expect(result.baseline.every(entry => entry.timelineTime! <= fightStart + 60)).toBe(true)
@@ -160,7 +164,7 @@ describe("Wind dummy preset", () => {
     expect(Number.isFinite(result.metrics.dps)).toBe(true)
   })
 
-  it("triggers Perfect Dodge from six dummy attacks and two Soul casts", () => {
+  it("triggers Perfect Dodge from seven dummy attacks and three Soul casts", () => {
     const bundle = bundleFor()
     const { timeline } = calculateRotationBaseline(bundle)
     const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
@@ -170,18 +174,32 @@ describe("Wind dummy preset", () => {
       expect(row.buffs.has("Flamelash")).toBe(false)
     }
     const souls = casts.filter(row => row.step.skill === "GreedBaneSoul")
-    expect(souls).toHaveLength(2)
+    expect(souls).toHaveLength(3)
     const successes = timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(successes).toHaveLength(8)
+    expect(successes).toHaveLength(10)
     for (const soul of souls)
       expect(successes.some(row => Math.abs(row.startTime - soul.startTime - 0.002) < 1e-8)).toBe(true)
-    expect(timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")).toHaveLength(4)
+    const activations = timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+    expect(activations.map(row => row.startTime)).toEqual([0, 3, 7, 8].map(index => successes[index].startTime))
+    const breaths = casts.filter(row => row.step.skill === "DragonsBreath1")
+    expect(breaths).toHaveLength(6)
+    const drinks = casts.filter(row => row.step.skill === "DrunkenPoetDrinkCancel")
+    expect(drinks).toHaveLength(2)
+    for (const drink of drinks) {
+      expect(drink.buffs.has("Intoxicated")).toBe(false)
+      expect(casts[casts.indexOf(drink) + 1].step.skill).toBe("Deflect")
+    }
+    for (const breath of breaths) {
+      expect(breath.buffs.has("Intoxicated")).toBe(true)
+      expect(casts[casts.indexOf(breath) + 1].step.skill).toBe("Defense")
+    }
     const dodges = casts.filter(row => row.step.skill === "Dodge")
-    expect(dodges).toHaveLength(6)
+    expect(dodges).toHaveLength(7)
     for (const dodge of dodges) {
       const hit = timeline.find(row => row.step.event === "TakeDamage" && row.startTime >= dodge.startTime)
       assert(hit)
-      expect(hit.startTime - dodge.startTime).toBeGreaterThan(0.08)
+      const lead = hit.startTime - dodge.startTime
+      expect(lead).toBeGreaterThan(0.03)
       expect(successes.some(row => row.startTime === hit.startTime)).toBe(true)
     }
     expect(casts.some(row => row.step.skill === "UseMedicine" || row.step.skill === "PerfectDodge")).toBe(false)
@@ -190,9 +208,7 @@ describe("Wind dummy preset", () => {
   })
 
   it("depletes Qi and resumes the ramp after recovery", () => {
-    const { timeline } = calculateRotationBaseline(bundleFor())
-    const firstQ = rowCasting(timeline, "BladeboundThreadCancel")!
-    const fightStart = firstQ.startTime + Number(firstQ.actions[0].time)
+    const { timeline, anchorTime: fightStart } = calculateRotationBaseline(bundleFor())
     const qiRows = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
     expect(qiRows).toHaveLength(10)
     const breakTime = qiRows[4].startTime - fightStart

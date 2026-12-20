@@ -53,13 +53,31 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
       casts.every(row => !row.invalidCombo && !row.skill?.tags?.includes("Dodge") && row.step.skill !== "PerfectDodge"),
     ).toBe(true)
     expect(timeline.some(row => row.step.event === "TakeDamage")).toBe(false)
+    const breaths = casts.filter(row => row.step.skill === "DragonsBreath1")
+    expect(breaths).toHaveLength(4)
+    const drinks = casts.filter(row => row.step.skill === "DrunkenPoetDrinkCancel")
+    expect(drinks).toHaveLength(2)
+    for (const drink of drinks) {
+      expect(drink.buffs.has("Intoxicated")).toBe(false)
+      expect(casts[casts.indexOf(drink) + 1].step.skill).toBe("Deflect")
+    }
+    const opener = breaths[0]
+    expect(opener.startTime + Number(opener.actions.find(action => action.type === "damage")!.time)).toBeCloseTo(
+      result.anchorTime,
+      9,
+    )
+    for (const breath of breaths) {
+      expect(breath.buffs.has("Intoxicated")).toBe(true)
+      expect(casts[casts.indexOf(breath) + 1].step.skill).toBe("Defense")
+    }
     const souls = casts.filter(row => row.step.skill === "GreedBaneSoul")
-    expect(souls).toHaveLength(4)
+    expect(souls).toHaveLength(5)
     const successes = timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(successes).toHaveLength(4)
+    expect(successes).toHaveLength(souls.length)
     for (const soul of souls)
       expect(successes.some(row => Math.abs(row.startTime - soul.startTime - 0.002) < 1e-8)).toBe(true)
-    expect(timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")).toHaveLength(4)
+    const activations = timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+    expect(activations.map(row => row.startTime)).toEqual([0, 1, 3, 4].map(index => successes[index].startTime))
     for (const sword of casts.filter(row => row.step.skill === "WorldToSword")) {
       const previous = casts[casts.indexOf(sword) - 1]
       const hit = previous.actions.findLast(action => action.type === "damage")
@@ -68,7 +86,9 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
       expect(sword.startTime).toBeCloseTo(previous.startTime + previous.effectiveCastTime, 9)
     }
     const flutes = casts.filter(row => row.step.skill === "FluteOfTheTidesCancel")
-    expect(flutes).toHaveLength(2)
+    expect(flutes).toHaveLength(3)
+    const lastGreed = casts.findLast(row => row.step.skill === "CalamitysGreed")!
+    expect(lastGreed.distance).toBeLessThan(3)
     for (const [index, flute] of flutes.slice(1).entries()) {
       expect(flute.startTime - flutes[index].startTime).toBeGreaterThanOrEqual(flutes[index].skill!.cooldown!)
     }
@@ -108,7 +128,14 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
   })
 
   it("launches a Rodent on each light and renews Rampage across light chains", () => {
-    const { timeline } = simulate(breakthrough)
+    const { timeline, metrics } = simulate(breakthrough)
+    const rodent = metrics.breakdown.skills.find(skill => skill.id === "Rodent")
+    assert(rodent)
+    const recorded = timeline
+      .filter(row => row.step.skill === "RodentHuntDamage")
+      .flatMap(row => row.actions)
+      .reduce((sum, action) => sum + Number(action.replaySourceDamage ?? 0), 0)
+    expect(recorded).toBeCloseTo(rodent.damage, 6)
     const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const lights = casts.filter(row => row.skill?.tags?.includes("Light"))
     expect(lights.length).toBeGreaterThan(50)
@@ -133,6 +160,7 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
             "BladeboundThreadCancel",
             "RodentRampage",
             "Flamelash",
+            "DragonsBreath1",
             "CalamitysGreed",
             "BurstingNine2Shots7Hits",
             "Deflect",
@@ -140,7 +168,8 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
             "WorldToSword",
           ].includes(next.step.skill ?? ""),
         )
-        assert(Math.abs(next.startTime - row.startTime - rotation.ping / 1000) < 1e-9)
+        const wait = rotation.ping / 1000
+        assert(Math.abs(next.startTime - row.startTime - wait) < 1e-9)
         assert(!row.actions.some(a => a.type === "damage"))
       }
     }
