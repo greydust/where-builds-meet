@@ -47,8 +47,10 @@ enemy HP or change enemy level or Judgement Resistance.
 Breakthrough 17 selects martial-art talent rank 13 and breakthrough 18 selects
 rank 14 through `martialArtTalentRank`.
 Breakthrough 19 selects Solo Level 19 and martial-art rank 15, with 19.2%
-level Precision and 178 of each base attribute. It retains breakthrough 18's
-enemy profile (including level 96) and equipment tier 100. Its Enhancement
+level Precision and 178 of each base attribute. The default target displays
+level 100. The Sword Trial training dummy uses selection 14 (entity value
+240000057), which retains breakthrough 18's defense and resistances.
+The displayed level does not select the defense row. Equipment tier remains 100. Its Enhancement
 totals are 46,223 HP, 276–552 Physical Attack, and 138 Physical Defense.
 Character talent totals use the grey variant's cumulative Solo Level 19 rewards.
 Rank 15 raises the base-attribute conversion cap to 325, adds 114–228 attribute

@@ -122,26 +122,29 @@ function useTapDismiss(
 }
 
 function useTooltip(align: "start" | "end", openOnTap: boolean, onClick: TooltipProps["onClick"]) {
-  const [open, setOpen] = useState(false)
+  const [portal, setPortal] = useState<HTMLElement>()
+  const open = Boolean(portal)
+  // A native modal sits above body portals and makes them inert.
+  const show = () => setPortal(anchorRef.current?.closest("dialog") ?? document.body)
   const { anchorRef, boxRef, placement } = usePlacement(open, align)
-  const close = useCallback(() => setOpen(false), [])
+  const close = useCallback(() => setPortal(undefined), [])
   useTapDismiss(open && openOnTap, anchorRef, boxRef, close)
 
   const anchorEvents: HTMLAttributes<HTMLSpanElement> = {
     onClick: event => {
       onClick?.(event)
       if (openOnTap && !event.defaultPrevented && event.target instanceof Element && event.target.closest("button")) {
-        setOpen(true)
+        show()
       }
     },
     onPointerEnter: event => {
-      if (!openOnTap || event.pointerType !== "touch") setOpen(true)
+      if (!openOnTap || event.pointerType !== "touch") show()
     },
     onPointerLeave: event => {
       if (openOnTap && event.pointerType === "touch") return
       if (!containsTarget(boxRef.current, event.relatedTarget)) close()
     },
-    onFocus: () => setOpen(true),
+    onFocus: show,
     onBlur: event => {
       // Focus moving between the trigger's own parts is not the trigger losing focus.
       if (!containsTarget(event.currentTarget, event.relatedTarget, boxRef.current)) close()
@@ -152,7 +155,7 @@ function useTooltip(align: "start" | "end", openOnTap: boolean, onClick: Tooltip
     if (!containsTarget(anchorRef.current, event.relatedTarget)) close()
   }
 
-  return { open, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave }
+  return { portal, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave }
 }
 
 export function Tooltip({
@@ -165,7 +168,11 @@ export function Tooltip({
   children,
   ...rest
 }: TooltipProps) {
-  const { open, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave } = useTooltip(align, openOnTap, onClick)
+  const { portal, anchorRef, boxRef, placement, anchorEvents, onBoxPointerLeave } = useTooltip(
+    align,
+    openOnTap,
+    onClick,
+  )
   // Measured before paint, so the first frame is already in the right place. Until it is, the
   // box is rendered but invisible rather than absent, because measuring it requires it to exist.
   const style = useMemo<CSSProperties>(
@@ -184,12 +191,12 @@ export function Tooltip({
       className={`${styles.anchor}${triggerClassName ? ` ${triggerClassName}` : ""}`}
     >
       {children}
-      {open && typeof document !== "undefined"
+      {portal
         ? createPortal(
             <span ref={boxRef} role="tooltip" className={boxClassName} style={style} onPointerLeave={onBoxPointerLeave}>
               {content}
             </span>,
-            document.body,
+            portal,
           )
         : null}
     </span>

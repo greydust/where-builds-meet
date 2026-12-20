@@ -1125,7 +1125,9 @@
         "phyCoef": 3.973702744406,
         "phyBonus": 906.633828235674,
         "attrBonus": 0,
-        "time": 3.275,
+        "time": 3.187,
+        "afterCast": true,
+        "growingRing": { "innerRadius": 0.25, "radius": 2, "speed": 40, "limitRadius": 20 },
         "attrCoef": 3.973702744406
       },
       { "type": "apply", "target": "self", "value": "Flute", "reapply": true, "time": 3.275 },
