@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min BP",
   "order": 2,
   "targetAutoAttack": true,

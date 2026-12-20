@@ -50,6 +50,7 @@ it("round-trips speed-limited goals alongside explicit user positions", () => {
       martialArts: ["phalanxbane", "snowparting"],
       rotation: {
         name: "Approach",
+        distanceEvaluation: true,
         steps: [
           { type: "event", event: "Move", before: { action: "start" }, distance: 19 },
           { type: "skill", skill: "FluteOfTheTides", moveTo: 1.5, moveAfter: 0.1 },
@@ -60,12 +61,48 @@ it("round-trips speed-limited goals alongside explicit user positions", () => {
     },
   ])
   const { entries } = mergeImportedRotationEntries([], JSON.parse(data))
+  expect(entries[0].rotation.distanceEvaluation).toBe(true)
   expect(entries[0].rotation.steps).toMatchObject([
     { event: "Move", distance: 19 },
     { skill: "FluteOfTheTides", moveTo: 1.5, moveAfter: 0.1 },
     { skill: "PhalanxbaneHeavyCharged3", moveTo: null },
     { event: "Delay", duration: 0.4, moveTo: 6 },
   ])
+})
+
+it("checks each Mo slam against a manual Move only when distance evaluation is enabled", async () => {
+  const { pathId, fixture, rotation } = (await loadDpsSnapshotFixtures("19")).find(
+    entry => entry.fixture.rotation === "mixed-dummy-1-min",
+  )!
+  const hits = (distance: number, distanceEvaluation?: boolean) => {
+    const bundle = buildPresetRotationBundle(
+      {
+        pathId,
+        ...fixture,
+        rotation: {
+          name: "Mo slam",
+          targetType: rotation.targetType,
+          distanceEvaluation,
+          steps: [
+            { type: "event", event: "Move", before: { action: "start" }, distance: 2 },
+            { type: "event", event: "Move", before: { action: 3 }, distance },
+            { type: "skill", skill: "PhalanxbaneHeavyCharged3" },
+          ],
+        },
+        skillOverrides: {},
+        previewId: null,
+      },
+      fixture.build,
+    )!
+    return (
+      calculateRotationBaseline(bundle).metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")
+        ?.hits ?? 0
+    )
+  }
+  expect(hits(2, true)).toBe(2)
+  expect(hits(4, true)).toBe(1)
+  expect(hits(20, true)).toBe(0)
+  expect(hits(20)).toBe(2)
 })
 
 it("keeps earlier casts and automatic attacks from hitting before the selected opener", async () => {

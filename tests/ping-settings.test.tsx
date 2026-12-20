@@ -201,7 +201,10 @@ it("selects a target category and profile, and persists the dummy's attack and Q
     "Auto Attack",
     "Qi calculation",
     "Target HP",
+    "Distance Evaluation",
   ])
+  expect(checkbox("Distance Evaluation").checked).toBe(true)
+  expect(checkbox("Distance Evaluation").disabled).toBe(true)
   expect(category().disabled).toBe(true)
 
   await click("Duplicate")
@@ -243,10 +246,12 @@ it("selects a target category and profile, and persists the dummy's attack and Q
   await act(async () => {
     checkbox("Auto Attack").click()
     checkbox("Qi calculation").click()
+    checkbox("Distance Evaluation").click()
     await vi.advanceTimersByTimeAsync(300)
   })
   const latest = dpsBundles("editorTimeline").at(-1)!.timeline.rotation
   expect(latest).toMatchObject({ targetType: "HerosRealmDummy", targetAutoAttack: true, automaticQiDamage: true })
+  expect(latest.distanceEvaluation).toBeFalsy()
   expect(resolveTargetMaxHP(latest)).toBe(45291951)
   expect(targetAttackPatterns(latest)).not.toHaveLength(0)
   await click("Save")

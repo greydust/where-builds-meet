@@ -52,6 +52,7 @@ describe("Wings preset combat", () => {
   function atDistance(distance: number, skill: string, setup: string[] = []) {
     const rows = timeline({
       name: "Contact",
+      distanceEvaluation: true,
       ping: 0,
       targetType: "SwordTrialDummy",
       start: { step: 1 },

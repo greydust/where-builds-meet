@@ -2192,6 +2192,7 @@ ui.app.discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,D
 ui.app.displaySizing,Display sizing,顯示大小,显示大小,表示サイズ,화면 크기 조절,Tamaño de visualización,Taille d’affichage,Anzeigegröße,Tamanho da exibição,Kích thước hiển thị,,ขนาดการแสดงผล,Масштаб интерфейса
 ui.app.distance,Distance,距離,距离,距離,거리,Distancia,Distance,Entfernung,Distância,Khoảng cách,,ระยะห่าง,Расстояние
 ui.app.distanceAfterMove,Distance after move,移動後距離,移动后距离,移動後の距離,이동 후 거리,Distancia después del movimiento,Distance après déplacement,Entfernung nach Bewegung,Distância após o movimento,Khoảng cách sau di chuyển,,ระยะห่างหลังเคลื่อนที่,Расстояние после перемещения
+ui.app.distanceEvaluation,Distance Evaluation,距離判定,距离判定,距離判定,거리 판정,Evaluación de distancia,Évaluation de la distance,Entfernungsprüfung,Avaliação de distância,Kiểm tra khoảng cách,,ตรวจสอบระยะทาง,Проверка расстояния
 ui.app.divinecraft,Divinecraft,天工,天工,天工,천공,Arte divino,Art divin,Himmelskunst,Arte Divina,Thiên công,,งานช่างสวรรค์,Божественное ремесло
 ui.app.divinecraftDamage,Divinecraft damage,天工傷害,天工伤害,天工ダメージ,천공 피해,Daño de arte divino,Dégâts d’art divin,Himmelskunst-Schaden,Dano de Arte Divina,Sát thương Thiên công,,ความเสียหายจากงานช่างสวรรค์,Урон божественного ремесла
 ui.app.divinecraftUnavailableBadge,Not available yet,尚未開放,尚未开放,未対応,아직 출시 전,Aún no disponible,Pas encore disponible,Noch nicht verfügbar,Ainda indisponível,Chưa khả dụng,,ยังไม่เปิดให้ใช้,Пока недоступно

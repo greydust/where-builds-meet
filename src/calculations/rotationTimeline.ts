@@ -52,6 +52,7 @@ import { createRotationCombos, grantsOnHit, hasComboRule } from "./rotationCombo
 import {
   combatMoveSpeed,
   contactBounds,
+  stationaryContact,
   distanceAt,
   planSkillMovement,
   skillWalkWindow,
@@ -311,6 +312,7 @@ export function canAnchorAttachedEvent(step: RotationStep | undefined, target: A
 export type RotationRecord = {
   name: string
   steps: RotationStep[]
+  distanceEvaluation?: boolean
   targetHP?: number
   /** Practice target for the encounter; omitted records resolve to `DEFAULT_TARGET_TYPE`. */
   targetType?: TargetType
@@ -2378,6 +2380,7 @@ export function buildRotationTimeline(
     currentHPRatio = maxHP > 0 ? currentHP / maxHP : 0
   }
   const targetMaxHP = resolveTargetMaxHP(rotation)
+  const evaluateDistance = rotation.distanceEvaluation === true
   const targetRadius = bossDefinitionFor(resolveTargetType(rotation)).hitboxRadius ?? 0
   let targetHPRatio = targetMaxHP ? 1 : DEFAULT_TARGET_HP_RATIO
   let targetQi = qiProfile?.initial ?? 100
@@ -3921,6 +3924,7 @@ export function buildRotationTimeline(
         TIMELINE_TIME_EPSILON,
         buffs,
         walk,
+        evaluateDistance,
       )
       // A resolved route can already be a standalone cast ending at the hit.
       if (movement?.contact && movement.contact.marker === (interrupt?.time ?? baseCastTime)) {
@@ -4608,7 +4612,7 @@ export function buildRotationTimeline(
       const action = row.actions[index]
       if (!action || action.interrupted) continue
       const ring = action.growingRing as { innerRadius: number; radius: number; speed: number; limitRadius: number }
-      if (distance < ring.innerRadius || distance > ring.limitRadius) {
+      if (evaluateDistance && (distance < ring.innerRadius || distance > ring.limitRadius)) {
         row.actions[index] = { ...action, type: "inactive" }
         continue
       }
@@ -5029,6 +5033,7 @@ export function buildRotationTimeline(
           TIMELINE_TIME_EPSILON,
           buffs,
           walk,
+          evaluateDistance,
         )
         if (segmentInterrupt && movement?.contact?.marker === segmentInterrupt.time) {
           segmentInterrupt.time = movement.contact.time
@@ -5404,11 +5409,23 @@ export function buildRotationTimeline(
     if (!sampling && !requirementPasses) continue
     if (action.sweep && action.type === "inactive") continue
     let inRange = true
-    if (Array.isArray(action.hitbox) && (sampling || !action.targetSamples) && !(action.sweep && movement)) {
+    if (
+      evaluateDistance &&
+      Array.isArray(action.hitbox) &&
+      (sampling || !action.targetSamples) &&
+      !(action.sweep && movement)
+    ) {
       const offset = movement ? (movement.hitboxDistance ?? distanceAt(movement, event.time)) : distance
-      const [low, high] = contactBounds(action, targetRadius)
-      const margin = battleStarted && !action.sweep && !action.targetCenterOnly ? instantContactMargin : 0
-      inRange = action.strictHitbox ? low < offset && offset < high : low - margin <= offset && offset <= high + margin
+      if (Array.isArray(action.hitbox[0])) {
+        // A manual Move stopped travel. Test the animated weapon against the new stationary position.
+        inRange = stationaryContact(action, offset, targetRadius)
+      } else {
+        const [low, high] = contactBounds(action, targetRadius)
+        const margin = battleStarted && !action.sweep && !action.targetCenterOnly ? instantContactMargin : 0
+        inRange = action.strictHitbox
+          ? low < offset && offset < high
+          : low - margin <= offset && offset <= high + margin
+      }
       const mark = action.markedRange as { effect: string; distance: number } | undefined
       if (mark && debuffs.has(mark.effect) && Math.abs(offset) <= mark.distance) inRange = true
     }

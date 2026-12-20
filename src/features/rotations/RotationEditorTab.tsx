@@ -2554,6 +2554,20 @@ export function RotationEditorTab({
                   disabled={rotationLocked}
                   onCommit={targetHP => updateRotationCalculationSetting(current => ({ ...current, targetHP }))}
                 />
+                <label className="rotation-option-toggle">
+                  <input
+                    type="checkbox"
+                    disabled={rotationLocked}
+                    checked={rotation.distanceEvaluation === true}
+                    onChange={event =>
+                      updateRotationCalculationSetting(current => ({
+                        ...current,
+                        distanceEvaluation: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{t("ui.app.distanceEvaluation")}</span>
+                </label>
               </div>
             </div>
             <div className="rotation-toolbar">

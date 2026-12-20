@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min Smolder",
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "targetAutoAttack": true,

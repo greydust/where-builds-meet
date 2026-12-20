@@ -141,6 +141,12 @@ function firstContact(move: Movement, samples: number[][], radius = 0) {
   }
 }
 
+export function stationaryContact(action: EditableObject, distance: number, targetRadius: number) {
+  const move = { times: [0], distances: [distance] }
+  const contact = action.sampledIntervals ? sampledContact : firstContact
+  return contact(move, action.hitbox as number[][], action.targetCenterOnly ? 0 : targetRadius) !== undefined
+}
+
 function fixedContact(move: Movement, window: number[], action: EditableObject, radius: number) {
   const bounds = contactBounds(action, radius)
   return firstContact(
@@ -288,6 +294,7 @@ export function planSkillMovement(
   tolerance: number,
   buffs?: ReadonlyMap<string, TrackedEffect>,
   walk?: { from: number; until: number; speed: number; goal: number },
+  evaluateDistance = true,
 ) {
   const path = phasePath(definition, skills)
   if (!path) return
@@ -338,8 +345,10 @@ export function planSkillMovement(
       // Keep the resolved aim even on a miss. A follow-up cast can move the player during flight.
       if (fired && limit) action.projectileAimWeight = weight
       const flight = fired ? projectileContact(shot, weight, move.hitboxDistance, targetRadius) : undefined
-      if (flight === undefined) action.type = "inactive"
-      else {
+      if (flight === undefined) {
+        if (!fired || evaluateDistance) action.type = "inactive"
+        else first = Math.min(first, Number(action.time))
+      } else {
         action.time = launch + flight
         first = Math.min(first, launch + flight)
       }
@@ -364,6 +373,7 @@ export function planSkillMovement(
         if (extra !== undefined) contact = Math.min(contact ?? Infinity, extra)
       }
       const marker = opening.time
+      if (!evaluateDistance && contact === undefined && typeof marker === "number") contact = marker
       // Overlap-driven hits retain their old interrupt key without imposing it as a minimum time.
       if (animated && opening.sweep !== "overlap" && contact !== undefined && typeof marker === "number")
         contact = Math.max(marker, contact)
@@ -431,8 +441,9 @@ export function planSkillMovement(
       const delay = Number(action.hitDelay ?? 0)
       if (action !== hit && !(action.requiresHit && action.time === marker + delay)) continue
       action.sweep = true
-      if (contact === undefined || contact > duration + tolerance) action.type = "inactive"
-      else action.time = Math.max(marker, Math.min(contact, duration)) + delay
+      if (contact === undefined || contact > duration + tolerance) {
+        if (evaluateDistance) action.type = "inactive"
+      } else action.time = Math.max(marker, Math.min(contact, duration)) + delay
     }
   }
   const stop = distanceAt(current, duration)

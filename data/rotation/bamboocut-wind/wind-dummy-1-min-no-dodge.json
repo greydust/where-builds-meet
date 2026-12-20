@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min No Dodge",
   "martialArts": ["infernalTwinblades", "mortalRopeDart"],
   "ping": 40,

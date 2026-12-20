@@ -16,6 +16,7 @@ function mysticInput(skill: string, intoxicated = false, interruptAt?: string): 
   return {
     rotation: {
       name: "Mystic timing",
+      distanceEvaluation: true,
       ping: 40,
       infiniteVitality: true,
       steps: [

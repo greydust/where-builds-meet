@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min Jadebreaker",
   "martialArts": ["museflowWaistDrum", "willowbendFan"],
   "targetType": "SwordTrialDummy",

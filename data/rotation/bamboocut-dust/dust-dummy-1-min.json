@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min",
   "steps": [
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 5.8 },

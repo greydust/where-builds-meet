@@ -301,6 +301,7 @@ function parseRotation(value: unknown): RotationRecord | undefined {
   const candidate = value as {
     name?: unknown
     steps?: unknown
+    distanceEvaluation?: unknown
     targetHP?: unknown
     targetType?: unknown
     targetAutoAttack?: unknown
@@ -358,6 +359,7 @@ function parseRotation(value: unknown): RotationRecord | undefined {
       migrateAutomaticDelays({
         name: candidate.name,
         steps: split.steps,
+        ...(candidate.distanceEvaluation === true ? { distanceEvaluation: true } : {}),
         ...(typeof candidate.targetHP === "number" && Number.isFinite(candidate.targetHP) && candidate.targetHP > 0
           ? { targetHP: candidate.targetHP }
           : {}),

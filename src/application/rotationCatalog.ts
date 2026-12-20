@@ -74,6 +74,7 @@ export function normalizeRotation(rotation: RotationRecord): RotationRecord {
   return {
     name: rotation.name,
     steps: split.steps,
+    ...(rotation.distanceEvaluation === true ? { distanceEvaluation: true } : {}),
     ...(typeof rotation.targetHP === "number" && rotation.targetHP > 0 ? { targetHP: rotation.targetHP } : {}),
     ...(normalizePing(rotation.ping) !== undefined ? { ping: normalizePing(rotation.ping) } : {}),
     targetType: resolveTargetType(rotation),
