@@ -18,7 +18,7 @@ export function normalizeEnemyCount(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1
 }
 
-export const TARGET_CATEGORIES = ["Dummy", "Boss"] as const
+export const TARGET_CATEGORIES = ["Dummy", "Boss", "Player"] as const
 export type TargetCategory = (typeof TARGET_CATEGORIES)[number]
 
 export const TARGET_TYPES = [
@@ -26,6 +26,7 @@ export const TARGET_TYPES = [
   "DummyAttack",
   "SwordTrialDummy",
   "HerosRealmDummy",
+  "Player",
   "Boss",
   "RosyFaced",
   "YeluAbuli",

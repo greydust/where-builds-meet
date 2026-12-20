@@ -188,8 +188,18 @@
     ],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "FragrantSong" }],
-        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692, "targetCorrectionBonus": 0.2 }
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
+      },
+      {
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "targetCorrectionBonus": 0.2, "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
       }
     ],
     "tags": [
@@ -335,8 +345,18 @@
     ],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "FragrantSong" }],
-        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692, "targetCorrectionBonus": 0.2 }
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
+      },
+      {
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "targetCorrectionBonus": 0.2, "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
       }
     ],
     "tags": [
@@ -476,8 +496,18 @@
     ],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "FragrantSong" }],
-        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692, "targetCorrectionBonus": 0.2 }
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
+      },
+      {
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "targetCorrectionBonus": 0.2, "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
       }
     ],
     "tags": [
@@ -617,8 +647,18 @@
     ],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "FragrantSong" }],
-        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692, "targetCorrectionBonus": 0.2 }
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
+      },
+      {
+        "requirement": [
+          { "target": "self", "value": "FragrantSong" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "targetCorrectionBonus": 0.2, "GuaranteedCrit": true, "castTimeMultiplier": 0.7692307692307692 }
       }
     ],
     "tags": [
@@ -639,8 +679,18 @@
     "action": [{ "type": "damage", "time": 0, "phyCoef": 0.54, "attrCoef": 0.54, "phyBonus": 0, "attrBonus": 0 }],
     "modifier": [
       {
-        "requirement": [{ "target": "self", "value": "FragrantSongResonance" }],
-        "effect": { "GuaranteedCrit": true, "targetCorrectionBonus": 0.2 }
+        "requirement": [
+          { "target": "self", "value": "FragrantSongResonance" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "GuaranteedCrit": true }
+      },
+      {
+        "requirement": [
+          { "target": "self", "value": "FragrantSongResonance" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "targetCorrectionBonus": 0.2, "GuaranteedCrit": true }
       }
     ],
     "tags": [
@@ -716,7 +766,7 @@
     "tags": ["Umbrella", "EverspringUmbrella", "MartialArt", "SubAction"],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.010711],
         [0.12, -0.022754],
         [0.18, -0.039949],
@@ -762,7 +812,12 @@
         "requirement": [{ "target": "self", "value": "PhantomRallyT6" }]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.2 } }],
+    "modifier": [
+      {
+        "effect": { "baseDMGBonus": 0.2 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ],
     "tags": [
       "MartialArts",
       "DirectDamage",
@@ -776,7 +831,7 @@
     ],
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.06, 0.150941],
         [0.12, 0.210387],
         [0.18, 0.239602],
@@ -948,13 +1003,13 @@
         { "at": 0.45, "selectAt": 0.25, "effect": "PhantomUmbrella", "defaultDistance": 0 },
         {
           "path": [
-            [0.7, 0.0],
+            [0.7, 0],
             [0.75, 0.066199],
             [0.8, 0.240281],
             [0.85, 0.537273],
             [0.9, 0.795344],
             [0.95, 1.086162],
-            [1.0, 1.416181],
+            [1, 1.416181],
             [1.05, 1.694517],
             [1.1, 1.96547],
             [1.15, 2.226259],
@@ -972,7 +1027,7 @@
         { "walkFrom": 1.554 },
         {
           "path": [
-            [3.3, 0.0],
+            [3.3, 0],
             [3.35, 0.085395],
             [3.4, 0.178801],
             [3.45, 0.299536],
@@ -1019,7 +1074,7 @@
     "cooldown": 0.1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.05, 0.085395],
         [0.1, 0.178801],
         [0.15, 0.299536],
@@ -1029,7 +1084,7 @@
         { "at": 0.2, "selectAt": 0.2, "effect": "PhantomUmbrella", "defaultDistance": 0 },
         {
           "path": [
-            [0.2, 0.0],
+            [0.2, 0],
             [0.24, 0.117044],
             [0.25, 0.146784],
             [0.3, 0.294304],

@@ -272,6 +272,14 @@
           "description": { "kind": "hit", "count": 1 },
           "route": { "legacySkillId": "DauntingStrikeCancel" }
         }
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PeerlessStance",
+        "stack": 1,
+        "time": 0.293,
+        "requirement": [{ "target": "targetType", "value": "Player" }]
       }
     ],
     "modifier": [],
@@ -280,7 +288,7 @@
     "weapon": "Sword",
     "movement": {
       "path": [
-        [0.465, 0.0],
+        [0.465, 0],
         [0.515, 0.00416],
         [0.565, 0.220686],
         [0.615, 2.543039],
@@ -338,7 +346,7 @@
     "cooldown": 1,
     "movement": {
       "path": [
-        [0, 0.0],
+        [0, 0],
         [0.08, 0.027706],
         [0.16, 0.036771],
         [0.24, 0.119772],

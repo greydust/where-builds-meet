@@ -234,7 +234,7 @@
               "rules": {
                 "recover": {
                   "order": 50,
-                  "requirement": [],
+                  "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
                   "operations": [
                     { "type": "remove", "cell": "MoonPhase" },
                     { "type": "add", "cell": "MoonDark", "amount": 5 },

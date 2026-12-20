@@ -918,21 +918,13 @@ duration. Target HP follows explicit HP events or damage against a supplied
 maximum HP; otherwise it stays at the ordinary 99% default.
 
 Each rotation stores a `targetType` practice target selected from `data/boss.json`.
-That file is the single source for a target's display name, its `Dummy` or `Boss`
+That file is the single source for a target's display name, its `Dummy`, `Boss` or `Player`
 type, and its attack patterns. The removed `dummyAttack` flag is the former
 two-value form of this setting; a stored `true` migrates to `DummyAttack` and any
 other value to `Dummy`, so previously saved rotations keep their exact timeline.
 The timeline exposes the resolved target to data as the `targetType` requirement
 target, letting a definition gate itself on the encounter rather than on a
-skill ID. `vsBossDmg` applies for every practice target.
-
-Both `Dummy` and `DummyAttack` count as a boss, so the boss role is implicit
-rather than a property to test. A mechanic whose source says it works "against a
-boss" must therefore not gate itself on `targetType`, because matching `Boss`
-would exclude both dummies. Write such a mechanic unconditionally, exactly as
-`vsBossDmg` is applied. Reserve `targetType` for conditions that genuinely
-distinguish one practice target from another, such as a target that attacks or a
-target with a different resistance profile.
+skill ID. Player uses `vsPlayerDmg` and has no default HP or Qi. All dummy and boss profiles use `vsBossDmg`. Gate NPC-only actions, triggers and modifiers by negating the Player category. A Boss category check excludes dummies.
 
 The fight-start anchor is also the boundary for anything put on the target. The
 event loop sets one `battleStarted` boolean when it reaches the anchor; target

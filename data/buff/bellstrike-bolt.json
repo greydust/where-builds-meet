@@ -40,14 +40,37 @@
     "maxStack": 1,
     "refresh": true,
     "effect": [
-      { "requirement": [{ "target": "skillTag", "value": "BoltBlueVC" }], "effect": { "hpDMGBonus": 0.2 } },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltBlueVC" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "hpDMGBonus": 0.2 }
+      },
       {
         "requirement": [
           { "target": "skillTag", "value": "BoltBlueVC" },
           { "target": "self", "value": "ShenDuanQingFengT3" },
-          { "target": "self", "value": "BoltFengRui" }
+          { "target": "self", "value": "BoltFengRui" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "effect": { "hpDMGBonus": 0.1 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltBlueVC" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "hpDMGBonus": 0.1 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltBlueVC" },
+          { "target": "self", "value": "ShenDuanQingFengT3" },
+          { "target": "self", "value": "BoltFengRui" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "hpDMGBonus": 0.05 }
       }
     ],
     "description": "20% Blue VC HP DMG. Increases to 30% during Lethal with Sacred Sunderpoint T3."
@@ -58,14 +81,37 @@
     "maxStack": 1,
     "refresh": true,
     "effect": [
-      { "requirement": [{ "target": "skillTag", "value": "BoltRedVC" }], "effect": { "hpDMGBonus": 0.2 } },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltRedVC" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "hpDMGBonus": 0.2 }
+      },
       {
         "requirement": [
           { "target": "skillTag", "value": "BoltRedVC" },
           { "target": "self", "value": "ShenDuanQingFengT3" },
-          { "target": "self", "value": "BoltFengRui" }
+          { "target": "self", "value": "BoltFengRui" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "effect": { "hpDMGBonus": 0.1 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltRedVC" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "hpDMGBonus": 0.1 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "BoltRedVC" },
+          { "target": "self", "value": "ShenDuanQingFengT3" },
+          { "target": "self", "value": "BoltFengRui" },
+          { "target": "targetType", "value": "Player" }
+        ],
+        "effect": { "hpDMGBonus": 0.05 }
       }
     ],
     "description": "20% Red VC HP DMG. Increases to 30% during Lethal with Sacred Sunderpoint T3."
@@ -245,7 +291,7 @@
             { "operator": "not", "operand": [{ "target": "self", "value": "MingFeiTongPanT3" }] },
             { "operator": "not", "operand": [{ "target": "self", "value": "MingFeiTongPanT1" }] }
           ],
-          "effect": { "physicalPenetration": 3.0 }
+          "effect": { "physicalPenetration": 3 }
         },
         {
           "requirement": [

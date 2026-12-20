@@ -1040,10 +1040,7 @@ Requirement arrays are AND groups. `operator: "or"` supplies alternatives,
 including nested AND arrays. `operator: "not"` takes exactly one operand.
 `self` checks buffs or active tier/setup conditions; `target` checks debuffs.
 `skillTag` checks the action's tags. `targetType` matches the rotation's
-`targetType` practice target. Both dummies count as a boss, so the boss role is
-implicit: do not gate a mechanic on `targetType: "Boss"` when its source says it
-works against a boss, because that would exclude `Dummy` and `DummyAttack`.
-Express those unconditionally, as `vsBossDmg` is. Tracked-effect `stack` means at
+`targetType` practice target. Player has no preset HP or Qi. Gate NPC and boss-role mechanics with a negated Player requirement so they still apply to all dummies. A positive Boss requirement selects only the Boss category. Tracked-effect `stack` means at
 least that many stacks; `"max"` means its resolved maximum.
 
 `battleStarted` is true only at or after the fight-start anchor, so a rule can
@@ -1742,10 +1739,10 @@ beyond Battle End are omitted. A rotation may stop its last ramp early, but ever
 authored event must fall inside the fight. Move events use nonnegative whole-meter
 distances, including zero meters. Initial distance is one meter.
 
-The rotation editor groups target profiles under Dummy and Boss. Legacy generic
+The rotation editor groups target profiles under Dummy, Boss and Player. Legacy generic
 targets retain their authored encounter behavior until a named type is selected.
 The Dummy Auto Attack checkbox uses the existing practice attack pattern for
-either type. Boss attack patterns are unavailable.
+either type. Boss and Player have no automatic attacks. Player uses the same 0.5 m contact radius as the practice dummy.
 
 The Sword Trial and Hero's Realm dummies use the Lv. 100 fixed BT18 Emberbearer
 profiles. Sword Trial has 12,572,847.6 max HP and 800 Qi. Hero's Realm has
@@ -1844,7 +1841,7 @@ The simulator assumes the owner is active when Skystrike is equipped. Its
 initial grant in live Sword Trial remains unverified. Passives 2002615 and
 2002617 add 53.8% outgoing Qi correction against non-player targets to
 Dragonquench – Inebriate (native tag 1126) and Falcon's Pursuit (tag 1123).
-All current simulator targets are non-player targets. Passive 2002616 adds
+Passive 2002616 adds
 0.625 to Falcon's base Qi rate when Riven Twinblades is also equipped. This
 model uses Global Normal outside Equip PvP and reuses the existing simulator
 applications and lifetimes for modeled marks.
@@ -2458,8 +2455,7 @@ second effect. Store it as `EndlessGale` only; do not add a `LongWind` alias.
 Its base duration is 5 seconds with a maximum of one stack; Mountain's Might T0
 sets the duration to 10 seconds. T4
 is therefore reachable and grants 3% Direct Affinity Rate while it is active —
-the source splits that into 1.5% plus 1.5% against bosses, and the boss role is
-implicit because both dummies count as a boss.
+the source splits that into 1.5% plus 1.5% against bosses, and Player receives only the first 1.5%.
 
 Daunting Strike's first-hit interrupt keeps its flying-sword hit at 0.293s.
 Global Normal action 20201101 has priority 2 and enters MOVEPRE before
@@ -2824,7 +2820,7 @@ matching the modeled originating class-108 skill contexts. The broad
 attacks do not gain the bonus. This does not change the stack-application triggers.
 Fragrant Song's throw-scoped Resonance marker grants both guaranteed critical
 and 20% Category 1 HP damage while active, using the existing throw ownership
-and expiry rules. Current encounters are non-player targets.
+and expiry rules. Player retains guaranteed critical hits without the 20% correction.
 Light Anew T3 immobilization/lockouts, Candlelight slow, Phantom Rally pull,
 and Burn and Bury slow/Breath-hold are intentionally ignored by user instruction.
 
@@ -3006,8 +3002,7 @@ stored as 20 units of the Zenith resource. At 100 Spirit the next burst forces
 Affinity; T6 retains 20 and then credits that burst's ordinary 20 gain.
 The T4 bonus and T1 follow-up Endurance restore are implemented. T3's full-Zenith
 burst extends Bleeding, Smolder, Qingyi's Poison, and Weeping Blood by ten seconds,
-capped at sixteen seconds remaining; missing effects are left absent. All
-currently supported encounter targets are non-player targets.
+capped at sixteen seconds remaining; missing effects are left absent.
 Strategic Sword rank 13/14 restores ten Endurance on the first qualifying
 five-stack Special hit of each cast. Special stages apply their Bleed stack
 before checking the threshold. Their shared `StrategicSwordSpecialBloodBurst`
@@ -3478,7 +3473,7 @@ now apply to Current; the Global 2.4 preview selection has been retired.
 | Empty Peak                       | Inkwell Fan's existing talent applies a caster-owned, one-stack ten-second target debuff on outgoing pursuit damage adjustment. It grants 5% Qi damage to the applier; later applications renew the deadline. A generic `beforeDamage` setup trigger runs before settlement and refreshes that action's tracked-effect snapshot. Thunderous Bloom recognizes the anomaly. Exhaustive other Qi-Anomaly consumers are not inferred from this classification.                                                                                                          |
 | Might conversions                | Thundercry selects .132 Defense per steady Constitution when Constitution exceeds Power, otherwise .264 Max Physical Attack per steady Power. Stormbreaker selects 10 HP per Constitution or .264 Min Physical Attack per Power. Ties select Power. The old max-stat conversion is replaced. All recovered rank 1–21 input caps are represented without changing Global rank availability. Conditional formulas freeze against the same raw talent snapshot as existing STEADY formulas.                                                                            |
 | Formless T2                      | Celestial Vigor, Blade's Will and Volutefit use the complete curve1421 world-level mapping, including empty levels 1–4, instead of curve1521. Other tier effects remain intact.                                                                                                                                                                                                                                                                                                                                                                                     |
-| Peerless Stance                  | The three-second non-boss buff is not granted by Daunting Strike or either Qiankun's Lock route against any supported practice target: Dummy, DummyAttack and Boss all have boss classification. Only Vagrant's charge phase runs at 1.5× speed; the .2-second opening and release clocks remain intact. Sword Morph admits the three-wave route without Shield while Peerless is active, and that release consumes it. The absent Legion Crusher action route is not fabricated.                                                                                   |
+| Peerless Stance                  | The three-second non-boss buff is granted by Daunting Strike and Qiankun's Lock only against Player. Only Vagrant's charge phase runs at 1.5× speed; the .2-second opening and release clocks remain intact. Sword Morph admits the three-wave route without Shield while Peerless is active, and that release consumes it. The absent Legion Crusher action route is not fabricated.                                                                                                                                                                               |
 | Vile Condemned                   | The modeled immediate-release prefix is .643 seconds, or .323 seconds when Soaring High is active, at least three Heaven's Will are available, and End is off cooldown at entry. The fast route shortens the .40-second gate to .08 seconds. Release-relative hit clocks are unchanged.                                                                                                                                                                                                                                                                             |
 | Dreamwrought Bubbles             | The charge threshold reduction removes .14 seconds from the retained .743-second charge, producing .603 seconds including existing .003-second overhead. Continuous drain is 14 Endurance/second after the unchanged .24-second opening. The hold-drain buff is bounded to 1.3 seconds; the preset uses the threshold release. Delicate still skips charging. Release recovery is 1.0 second in the changed Global route; authored hit clocks remain unchanged.                                                                                                     |
 | General's Bane                   | The regular faster Q branch uses .615384615 seconds and Slash uses .576923077 seconds; the slower .708-second Q2 is unchanged. Alternate faster animation branches are not globally substituted. Strength's prep delay absorbs the Q reduction to retain Drink's countdown placement.                                                                                                                                                                                                                                                                               |
@@ -3847,10 +3842,9 @@ UF one and three.
 ### Jade source-review boundaries
 
 UF projectiles and both Forsaken Fame variants use the existing damage-action
-`damageScale` for their separate NPC target corrections, respectively 1.15 and
+`npcDamageScale` for their separate NPC target corrections, respectively 1.15 and
 1.45. These multiply the complete physical and attribute hit, including flat
-bonuses, rather than adding to Category 1. All supported encounter targets are
-PvE NPCs. A future player-target mode must gate these corrections by target type.
+bonuses, rather than adding to Category 1. Player skips both corrections.
 
 Forsaken Fame carries `JadebreakProjectile`, qualifying for Jadebreak without
 qualifying for Combo's distinct `Ballistic` filter. Jadebreak grants 30% for
@@ -3961,7 +3955,7 @@ See [Jade one-minute rotation continuity](#jade-one-minute-rotation-continuity) 
 ### Draught audit follow-up
 
 The 7 November source review is tracked in [draught-audit-followup.md](draught-audit-followup.md).
-All current target profiles, including both dummy profiles, count as bosses for
+All non-player profiles, including all dummies, count as bosses for
 Draught's exhausted-target proc, as confirmed by the user. The existing generic
 Dummy selection is preserved. `DraughtExhaustedTrigger` represents source tag
 1125 on Peakfall and Castlink contacts; it is independent of Inebriate-enhanced

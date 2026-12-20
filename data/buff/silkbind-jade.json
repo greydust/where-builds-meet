@@ -27,7 +27,8 @@
               { "target": "skillTag", "value": "Pursuit" },
               { "target": "skillTag", "value": "JadebreakProjectile" }
             ]
-          }
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "effect": { "targetCorrectionBonus": 0.1 }
       }
@@ -101,7 +102,7 @@
   },
   "SpringThunderSpent": {
     "name": "Spring Thunder Spent",
-    "duration": 1e-6,
+    "duration": 0.000001,
     "maxStack": 1,
     "refresh": true,
     "hidden": true

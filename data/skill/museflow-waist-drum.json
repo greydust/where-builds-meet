@@ -275,7 +275,13 @@
       }
     ],
     "modifier": [
-      { "requirement": [{ "target": "target", "value": "TangledGauze" }], "effect": { "baseDMGBonus": 0.2 } }
+      {
+        "requirement": [
+          { "target": "target", "value": "TangledGauze" },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "baseDMGBonus": 0.2 }
+      }
     ],
     "tags": [
       "DirectDamage",
@@ -637,7 +643,12 @@
         "requirement": [{ "target": "self", "value": "HarmonySongT1" }]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -819,7 +830,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -864,7 +880,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -1126,7 +1147,12 @@
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.3 } }],
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",

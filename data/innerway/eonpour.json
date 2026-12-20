@@ -86,6 +86,7 @@
           "trigger": {
             "event": "damage",
             "requirement": [
+              { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] },
               { "target": "skillTag", "value": "DraughtExhaustedTrigger" },
               { "target": "target", "value": "Exhausted" },
               { "operator": "not", "operand": [{ "target": "self", "value": "EonpourExhaustedCooldown" }] }

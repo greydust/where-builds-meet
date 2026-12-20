@@ -120,6 +120,7 @@ export type DamageAction = {
   hitModifier?: Exclude<RotationHitModifier, "miss">
   /** Whole-hit multiplier, including authored PvE target corrections and runtime stack/probability weights. */
   damageScale?: unknown
+  npcDamageScale?: unknown
   hitProbability?: unknown
   phyBonus?: unknown
   attrBonus?: unknown
@@ -154,6 +155,7 @@ const attributeDamageTypes = (["bellstrike", "stonesplit", "silkbind", "bamboocu
 }))
 
 export type DamageContext = {
+  playerTarget?: boolean
   stats: CharacterStats
   attunement: AttunementStats
   skillTags: string[]
@@ -320,7 +322,7 @@ function evaluateAdditiveBonusResponse(response: AdditiveBonusResponse, unresolv
     )
       bonus += damageEffectValue(effect.hpDMGBonus, context)
   }
-  const category = typeDamageBonus(stats, skillTags, skillWeaponArtBonus, mysticSkillBonus, context.enemy) + bonus
+  const category = typeDamageBonus(stats, skillTags, skillWeaponArtBonus, mysticSkillBonus, context) + bonus
   const physicalShared =
     damageScale *
     (1 + resolvedEffects.baseDmgBonus) *
@@ -375,10 +377,13 @@ function typeDamageBonus(
   skillTags: string[],
   weaponBonus: number,
   mysticBonus: number,
-  enemy: EnemyProfile,
+  { enemy, playerTarget }: DamageContext,
 ) {
   return (
-    (stats.vsBossDmg + (skillTags.includes("MartialArts") ? stats.allMartialArts : 0) + weaponBonus + mysticBonus) /
+    ((playerTarget ? stats.vsPlayerDmg : stats.vsBossDmg) +
+      (skillTags.includes("MartialArts") ? stats.allMartialArts : 0) +
+      weaponBonus +
+      mysticBonus) /
     (enemy.typeBonusDivisor ?? 1)
   )
 }
@@ -554,8 +559,10 @@ function calculateDamageBreakdownInternal(
   const skillWeaponArtBonus = weaponArtBonus(stats, skillTags)
   const mysticSkillBonus = skillTags.includes("Mystic") ? stats.allMysticDmgBoost : 0
   const damageBonusCategory1 =
-    typeDamageBonus(stats, skillTags, skillWeaponArtBonus, mysticSkillBonus, enemy) + resolvedEffects.innerWayDmgBonus
-  const damageScale = action.damageScale === undefined ? 1 : numberValue(action.damageScale)
+    typeDamageBonus(stats, skillTags, skillWeaponArtBonus, mysticSkillBonus, context) + resolvedEffects.innerWayDmgBonus
+  const damageScale =
+    (action.damageScale === undefined ? 1 : numberValue(action.damageScale)) *
+    (context.playerTarget || action.npcDamageScale === undefined ? 1 : numberValue(action.npcDamageScale))
   const physicalSharedBonus =
     damageScale *
     (1 + resolvedEffects.baseDmgBonus) *

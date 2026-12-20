@@ -5,10 +5,11 @@ import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs, globalDebuffTimelineEffects } from "@/globalDebuffs"
 import { visibleTimelineEffects } from "@/rotationDisplay"
 
-function run(buff: string, persistent = false) {
+function run(buff: string, persistent = false, targetType: "Dummy" | "Player" = "Dummy") {
   return buildRotationTimeline({
     rotation: {
       name: "Shattered Stone refresh",
+      targetType,
       ping: 0,
       steps: ["SweepAll", "Observe", "Wait", "SweepAll", "Observe", "Expire", "Observe"].map(skill => ({
         type: "skill" as const,
@@ -56,6 +57,9 @@ describe("Sweep All Shattered Stone", () => {
     },
   )
 
+  it("skips Shattered Stone against players", () => {
+    expect(run("RiverFlow", false, "Player").every(row => !row.debuffs.has("ShatteredStone"))).toBe(true)
+  })
   it("does not apply with Water Drop", () => {
     expect(run("WaterDrop").every(row => !row.debuffs.has("ShatteredStone"))).toBe(true)
   })
@@ -67,6 +71,6 @@ describe("Sweep All Shattered Stone", () => {
     expect(first.expiresAt! - first.appliedAt!).toBeCloseTo(10, 8)
     expect(refreshed.expiresAt!).toBeGreaterThan(first.expiresAt!)
     expect(fallback.persistent).toBe(true)
-    expect(fallback.appliedEffectRules).toEqual([{ effect: { defenseBonus: -0.05 * (10 / 12) } }])
+    expect(fallback.appliedEffectRules).toMatchObject([{ effect: { defenseBonus: -0.05 * (10 / 12) } }])
   })
 })

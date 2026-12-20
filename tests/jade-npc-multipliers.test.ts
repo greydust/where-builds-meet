@@ -87,7 +87,10 @@ describe("Jade NPC hit factors and distinct boost eligibility", () => {
         { hpDMGBonus: additive },
         ...((skill.modifier ?? []) as EditableObject[]).map(e => e.effect as EditableObject),
       ])
-      const base = { ...action, damageScale: 1 }
+      const base = { ...action, npcDamageScale: 1 }
+      expect(calculateDamageBreakdown(action, { ...ctx, playerTarget: true }).total).toBe(
+        calculateDamageBreakdown(base, ctx).total,
+      )
       expect(calculateDamageBreakdown(action, ctx).total).toBeCloseTo(
         calculateDamageBreakdown(base, context(skill.tags!, [{ hpDMGBonus: additive }])).total * factor,
         9,

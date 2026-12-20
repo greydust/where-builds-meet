@@ -11,7 +11,12 @@
     "name": "Boss Talent",
     "description": "Increases general damage by 15%.",
     "maxStack": 1,
-    "effect": [{ "effect": { "dmgBonus": 0.15 } }]
+    "effect": [
+      {
+        "effect": { "dmgBonus": 0.15 },
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
+      }
+    ]
   },
   "Turnaround": {
     "name": "Turnaround",

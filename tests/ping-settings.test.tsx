@@ -185,7 +185,7 @@ it("selects a target category and profile, and persists the dummy's attack and Q
       await vi.advanceTimersByTimeAsync(300)
     })
   }
-  expect([...category().options].map(option => option.textContent)).toEqual(["Dummy", "Boss"])
+  expect([...category().options].map(option => option.textContent)).toEqual(["Dummy", "Boss", "Player"])
   const labelsIn = (selector: string) =>
     [...container.querySelectorAll(`${selector} > label`)].map(label => label.querySelector("span")?.textContent)
   expect(labelsIn(".rotation-target-settings")).toEqual([
@@ -271,4 +271,10 @@ it("selects a target category and profile, and persists the dummy's attack and Q
   const boss = dpsBundles("editorTimeline").at(-1)!.timeline.rotation
   expect(boss).toMatchObject({ targetType: "RosyFaced", targetAutoAttack: true })
   expect(targetAttackPatterns(boss)).toHaveLength(0)
+  await select(category(), "Player")
+  const player = dpsBundles("editorTimeline").at(-1)!.timeline.rotation
+  expect(player.targetType).toBe("Player")
+  expect(resolveTargetMaxHP(player)).toBeUndefined()
+  expect(targetAttackPatterns(player)).toHaveLength(0)
+  expect(checkbox("Auto Attack").disabled).toBe(true)
 })

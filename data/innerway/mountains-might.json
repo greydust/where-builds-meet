@@ -108,7 +108,22 @@
     },
     "MountainsMightT3": {},
     "MountainsMightT4": {
-      "effect": [{ "requirement": [{ "target": "self", "value": "EndlessGale" }], "stat": { "directAffinity": 0.03 } }]
+      "effect": [
+        {
+          "requirement": [
+            { "target": "self", "value": "EndlessGale" },
+            { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+          ],
+          "stat": { "directAffinity": 0.03 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "EndlessGale" },
+            { "target": "targetType", "value": "Player" }
+          ],
+          "stat": { "directAffinity": 0.015 }
+        }
+      ]
     },
     "MountainsMightT5": { "effect": [{ "rawStat": { "bellstrikePenetration": 6 } }] },
     "MountainsMightT6": {
