@@ -2153,7 +2153,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2170,11 +2170,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 89007.10996590601,
-      "totalDamage": 5340426.59795436,
+      "dps": 101478.5738151442,
+      "totalDamage": 6088714.428908653,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-full-min/19": {
       "fixture": {
@@ -2182,7 +2182,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2199,11 +2199,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 93312.02202618224,
-      "totalDamage": 5598721.321570934,
+      "dps": 106317.9185799597,
+      "totalDamage": 6379075.114797582,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-max/18": {
       "fixture": {
@@ -2211,7 +2211,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2228,11 +2228,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 84121.13502870886,
-      "totalDamage": 5047268.101722531,
+      "dps": 95866.09784358031,
+      "totalDamage": 5751965.870614818,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-max/19": {
       "fixture": {
@@ -2240,7 +2240,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2257,11 +2257,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 89279.88178383501,
-      "totalDamage": 5356792.9070301,
+      "dps": 101678.17842002604,
+      "totalDamage": 6100690.7052015625,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-min/18": {
       "fixture": {
@@ -2269,7 +2269,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2286,11 +2286,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 86151.8307478057,
-      "totalDamage": 5169109.844868341,
+      "dps": 98144.94137659234,
+      "totalDamage": 5888696.482595541,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-min/19": {
       "fixture": {
@@ -2298,7 +2298,7 @@
         "rotation": "wind-dummy-1-min-infinite-vitality",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2315,11 +2315,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 90596.36734841342,
-      "totalDamage": 5435782.040904804,
+      "dps": 103141.51661366955,
+      "totalDamage": 6188490.996820173,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-full-min/18": {
       "fixture": {
@@ -2327,7 +2327,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2344,11 +2344,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 76051.50263957054,
-      "totalDamage": 4563090.158374231,
+      "dps": 96799.08569656537,
+      "totalDamage": 5807945.141793922,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-full-min/19": {
       "fixture": {
@@ -2356,7 +2356,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2373,11 +2373,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 79755.53454138388,
-      "totalDamage": 4785332.072483032,
+      "dps": 101421.61106131172,
+      "totalDamage": 6085296.663678703,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-max/18": {
       "fixture": {
@@ -2385,7 +2385,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2402,11 +2402,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 71796.87034626998,
-      "totalDamage": 4307812.220776198,
+      "dps": 91473.62275900808,
+      "totalDamage": 5488417.365540485,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-max/19": {
       "fixture": {
@@ -2414,7 +2414,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2431,11 +2431,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 76210.01894478798,
-      "totalDamage": 4572601.136687279,
+      "dps": 97029.28518346278,
+      "totalDamage": 5821757.111007767,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-min/18": {
       "fixture": {
@@ -2443,7 +2443,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "18",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2460,11 +2460,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 73624.79090840564,
-      "totalDamage": 4417487.454504338,
+      "dps": 93641.08314305144,
+      "totalDamage": 5618464.988583086,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-min/19": {
       "fixture": {
@@ -2472,7 +2472,7 @@
         "rotation": "wind-dummy-1-min-iv-no-dodge",
         "martialArts": ["infernalTwinblades", "mortalRopeDart"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -2489,11 +2489,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 77441.34041127161,
-      "totalDamage": 4646480.424676296,
+      "dps": 98416.70160219545,
+      "totalDamage": 5905002.096131727,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60
     },
     "bellstrikeBolt/bolt-dummy-1-min/bolt-full-hawkwing/18": {
       "fixture": {
