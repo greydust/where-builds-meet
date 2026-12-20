@@ -11,6 +11,7 @@ const descriptor = {
   v: 1,
   id: "private-view",
   label: "Example",
+  cdnOrigin: origin,
   module: url,
   release: "r1",
   expiresIn: 120,
@@ -42,7 +43,6 @@ it("replaces the old top-level handoff hint only after the new cookie exchange",
 it("resumes a remembered browser on reload and after idle without navigating or keeping idle sessions alive", async () => {
   vi.useFakeTimers()
   vi.stubEnv("VITE_ACCESS_ORIGIN", "https://api.example.org")
-  vi.stubEnv("VITE_ACCESS_CDN_ORIGIN", origin)
   history.replaceState(null, "", "/?tab=rotations")
   const until = Math.floor(Date.now() / 1000) + 86400
   rememberUntil(until)
@@ -58,6 +58,9 @@ it("resumes a remembered browser on reload and after idle without navigating or 
     if (path === "/v1/session") {
       if (denied) return new Response(null, { status: 401 })
       return Response.json({ session: ticket, rememberUntil: until, expiresIn: 3600 })
+    }
+    if (path === "/v1/view" && new URL(url).searchParams.get("includeCdn") !== "1") {
+      return new Response(null, { status: 400 })
     }
     return Response.json(descriptor)
   })
@@ -130,9 +133,12 @@ it("leaves shared links intact and rejects a stale redirect even before storage 
   expect(sessionStorage.getItem(key)).toBeNull()
 })
 it("refuses unexpected executable origins, paths and extra fields", () => {
-  expect(validateView(descriptor, origin).url).toBe(url)
+  expect(validateView(descriptor).url).toBe(url)
   for (const patch of [
     { v: 2 },
+    { cdnOrigin: undefined },
+    { cdnOrigin: origin + "/" },
+    { cdnOrigin: "http://static.example.org" },
     { html: "example" },
     { slot: "a" },
     { release: "../r1" },
@@ -145,11 +151,10 @@ it("refuses unexpected executable origins, paths and extra fields", () => {
     { module: url.split("?")[0] },
     { module: url + "&unknown=arg" },
   ])
-    expect(() => validateView({ ...descriptor, ...patch }, origin)).toThrow("Invalid access response")
+    expect(() => validateView({ ...descriptor, ...patch })).toThrow("Invalid access response")
 })
-it("makes no network calls with either origin missing", async () => {
+it("makes no network calls with the service origin missing", async () => {
   vi.stubEnv("VITE_ACCESS_ORIGIN", "")
-  vi.stubEnv("VITE_ACCESS_CDN_ORIGIN", "")
   vi.resetModules()
   const access = await import("@/access/session")
   const request = vi.fn<typeof fetch>()

@@ -14,8 +14,7 @@ function origin(value: unknown) {
   }
 }
 const service = origin(import.meta.env.VITE_ACCESS_ORIGIN)
-const cdn = origin(import.meta.env.VITE_ACCESS_CDN_ORIGIN)
-export const configured = !!service && !!cdn && service !== cdn
+export const configured = !!service
 const id = /^[a-zA-Z0-9_-]{1,64}$/
 function check(condition: unknown): asserts condition {
   if (!condition) throw new Error("Invalid access response")
@@ -35,8 +34,10 @@ function signed(value: unknown, base: string, path: string) {
   check([...params].length === 3 && ["Expires", "Signature", "Key-Pair-Id"].every(k => params.get(k)))
   return value
 }
-export function validateView(v: Record<string, unknown>, base: string) {
-  check(Object.keys(v).sort().join() === "expiresIn,id,label,module,release,slot,v")
+export function validateView(v: Record<string, unknown>) {
+  const cdn = origin(v.cdnOrigin)
+  check(cdn && cdn !== service)
+  check(Object.keys(v).sort().join() === "cdnOrigin,expiresIn,id,label,module,release,slot,v")
   check(
     v.v === 1 &&
       v.id === "private-view" &&
@@ -46,8 +47,8 @@ export function validateView(v: Record<string, unknown>, base: string) {
   )
   check(typeof v.label === "string" && v.label.trim() && v.label.length <= 80 && !/[<>\p{Cc}\p{Cf}]/u.test(v.label))
   check(typeof v.expiresIn === "number" && Number.isInteger(v.expiresIn) && v.expiresIn > 0 && v.expiresIn <= 120)
-  const url = signed(v.module, base, "/" + v.release + "/viewer.mjs")
-  return { url, label: v.label, release: v.release, until: Date.now() + 1000 * v.expiresIn }
+  const url = signed(v.module, cdn, "/" + v.release + "/viewer.mjs")
+  return { url, cdn, label: v.label, release: v.release, until: Date.now() + 1000 * v.expiresIn }
 }
 type View = ReturnType<typeof validateView>
 type State = { view?: View; status: "off" | "loading" | "restoring" | "ready" | "denied" | "retry"; retryAt?: number }
@@ -200,10 +201,10 @@ export function refresh() {
   const session = lifetime
   const load = async () => {
     try {
-      const data = await request("/v1/view?host=1&locale=" + encodeURIComponent(getLocale()))
+      const data = await request("/v1/view?host=1&includeCdn=1&locale=" + encodeURIComponent(getLocale()))
       session.signal.throwIfAborted()
-      const view = validateView(data, cdn!)
-      if (state.view?.release !== view.release) cache.clear()
+      const view = validateView(data)
+      if (state.view?.release !== view.release || state.view.cdn !== view.cdn) cache.clear()
       publish({ status: "ready", view })
       return view
     } catch (e) {
@@ -249,7 +250,7 @@ async function bytes(res: Response, size: number) {
     await reader.cancel()
   }
 }
-async function download(release: string, pack: string, signal: AbortSignal) {
+async function download({ release, cdn }: View, pack: string, signal: AbortSignal) {
   check(typeof pack === "string" && id.test(pack))
   async function attempt() {
     const g = await request("/v1/grants", { release, pack }, signal)
@@ -264,7 +265,7 @@ async function download(release: string, pack: string, signal: AbortSignal) {
         g.decoded > 0 &&
         g.decoded <= 16 * 1024 * 1024,
     )
-    const url = signed(g.url, cdn!, "/" + release + "/" + g.digest + ".bin")
+    const url = signed(g.url, cdn, "/" + release + "/" + g.digest + ".bin")
     const response = await fetch(url, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
       credentials: "omit",
@@ -307,10 +308,10 @@ export async function openExtension(
           cache.set(id, hit)
           return hit.value
         }
-        const grant = await download(view.release, id, loading)
+        const grant = await download(view, id, loading)
         const value = await decode(grant, loading)
         loading.throwIfAborted()
-        check(state.view?.release === view.release)
+        check(state.view?.release === view.release && state.view.cdn === view.cdn)
         let total = grant.decoded
         for (const entry of cache.values()) total += entry.bytes
         for (const [key, entry] of cache) {
