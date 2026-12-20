@@ -32,8 +32,8 @@ describe("Jade one-minute preset continuity", () => {
     const flowers = rows.filter(row => row.step.type === "skill" && row.step.skill === "UnfadingFlowerCancel")
     const blossoms = new Map([
       ["jade-grounded", [100, 60, 60, 100, 100, 100, 100]],
-      ["jade-hybrid", [89, 88, 81, 100, 100]],
-      ["jade-flying", [100, 100, 100]],
+      ["jade-hybrid", [62, 100, 85, 100, 100]],
+      ["jade-flying", [66, 100, 100]],
     ])
     expect(flowers.map(row => Math.round(row.resources.Blossoms))).toEqual(blossoms.get(fixture.rotation))
     let expectedFlowers = 0
@@ -106,13 +106,12 @@ describe("Jade one-minute preset continuity", () => {
       const end = result.timeline.find(row => row.step.type === "event" && row.step.event === "BattleEnd")!
       const rows = result.timeline.filter(row => row.startTime < end.startTime)
       const flowers = rows.filter(row => row.step.type === "skill" && row.step.skill === "UnfadingFlowerCancel")
-      for (const [index, flower] of flowers.entries()) {
+      for (const flower of flowers) {
         const next = rows.find(row => row.kind === "rotation" && row.rotationIndex === flower.rotationIndex! + 1)!
-        const timedDeflect = fixture.rotation === "jade-hybrid" && index === 0
-        expect(next.step.skill).toBe(timedDeflect ? "DeflectSuccessful" : "Deflect")
+        expect(next.step.skill).toBe("Deflect")
         const wait = next.startTime - flower.startTime - flower.effectiveCastTime
         expect(wait).toBeGreaterThanOrEqual(-1e-9)
-        expect(wait).toBeLessThan(timedDeflect ? 0.02 : 1e-9)
+        expect(wait).toBeLessThan(1e-9)
       }
       const qi = rows.filter(row => row.step.event === "Qi")
       const breaks = qi.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)

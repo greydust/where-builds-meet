@@ -1664,34 +1664,24 @@ success path, including Breaking Point's cooldown-gated T6 proc.
 
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
 displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP
-and breaks at 21.099 s. The first Umbrella Q hit anchors battle time.
-The last Colorful Phoenix ends after one hit. This leaves time for two
-Drunken Poet strikes before Dodge catches the 23.5 s attack. The next cast
-finishes the three remaining strikes. The final hit lands at 29.61 s.
+and breaks at 19.573 s. Forsaken Fame anchors battle time. After the last
+Soaring Spin, Drunken Poet completes five hits before Deflect and a fresh
+one-hit cast. The last Flower projectile lands at 29.976 s.
 BP builds use relayed All Mystic damage rolls on tier-100 helmet and chestpiece;
 the affix is not available on their tier-96 gear.
-Hybrid starts at 7 m and uses Flute to close to 3 m for the precombat Fan Q
-miss. The first Ripple lands 0.427 s after the opening Umbrella Q. Spring Away
-holds of 4.08 s and 1.871 s refill UF one and four to 100 Blossoms. The first
-hold fires 25 shots. Walking after Fan Q closes to 3.8 m before the opener,
-3.98 m before the double Umbrella Q refill for UF two, and 4.02 m before
-the second channel sequence. The in-combat Flute closes to 1 m before Fan Q.
-UF five uses a partial single-Q refill, and UF six uses QHL.
+Hybrid starts at 2.7 m. Each of its five Spring Sorrow casts leads directly
+into Spring Away. Forsaken Fame starts the clock after Flute and Defense.
 
-Flying starts at 3.86 m. Fan Q misses before combat and Flute closes the gap
-for Umbrella Q. Each Spring Away channel ends with 100 Blossoms. Peak closes
-the gap after each in-combat Fan Q that precedes Moon Shatter Spring.
-The second Peak hit connects even when the first starts out of range.
-Emerald Barrier and Moon Shatter Spring have no voluntary walk in the v4
-export. Both move the caster automatically. Projectile contact retains the
-export's nominal delay.
+Flying starts at 2.5 m and moves to 2.65 m during Flute so that Emerald
+Barrier misses before Forsaken Fame starts the clock. Two Spring Sorrow
+casts supply the first Flower. Each Flower precedes a full flight.
 
 Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
 Divinecraft and Wraithstrike Script. Use Fully Relayed Max TB for Flying and Hybrid
 and Fully Relayed Max BP for Grounded and Three Rounds. Dust uses its default BT19
 build and snapshot selections. Timed Qi markers follow each crossing by 0.15 ms
-or 1 ms for the first crossing after recovery. Flying uses 0.05 ms at the
-first 29.99% crossing so Star Reacher sees the new Qi state. These fixtures determine the
+or 1 ms for the first crossing after recovery. Hybrid uses 0.001 ms at both
+29.99% crossings so Star Reacher sees the new Qi state. These fixtures determine the
 fixed schedule without replacing the player's gear or consumables.
 
 The rotation editor displays Blossoms followed by Endurance for Jade. Cast and
@@ -2077,14 +2067,9 @@ The last enhanced Pursuit lands all five hits before Battle End.
 Both Toad impacts during the fourth Flower land during exhaustion.
 A second Toad follows the sixth Pursuit.
 
-Hybrid lands five enhanced Pursuits and one ordinary Pursuit while keeping
-both Spring Away holds. A full Colorful Phoenix sets up Flower three at
-23.272 s. Its release breaks Qi at 23.869 s, before the first projectile.
-All three hits of the ordinary Pursuit land during this break. Dragon's
-Breath, Deflect and Forsaken Fame fill the extended Flower window before
-Flute and Fan Q. Both Leaping Toad impacts land after Pursuit four.
-Fan Q after Flower five covers the last Pursuit. All six Flowers start with
-Jadebreak and cancel into Deflect.
+Hybrid lands six enhanced Pursuits. Flower three breaks Qi at 24.315 s
+before its first projectile. All five Flowers start with Jadebreak
+and cancel into Deflect.
 
 Peak's Springless Silence uses the October 30 13:23 export's resolved action 20302101. The full variant uses its 1.1133333333333333s interruption boundary;
 Cancel ends at the 0.557581475s main contact/Windrider application and must be
@@ -3850,16 +3835,14 @@ Grounded and Hybrid reach a second break just before Battle End.
 | Preset              | UF casts | Breaks (s)     | UF shots during exhaustion | Total UF shots |
 | ------------------- | -------: | -------------- | -------------------------: | -------------: |
 | Grounded            |        7 | 24.350, 59.438 |                         40 |            146 |
-| Hybrid              |        6 | 23.869, 58.923 |                         42 |            133 |
-| Flying              |        3 | 27.255         |                         14 |             68 |
-| Three Rounds (30 s) |        3 | 21.099         |                         35 |             77 |
+| Hybrid              |        5 | 24.315, 56.333 |                         52 |            121 |
+| Flying              |        3 | 24.975         |                         19 |             65 |
+| Three Rounds (30 s) |        3 | 19.573         |                         40 |             79 |
 
 Flying holds Spring Away for 10 seconds three times, firing 60 projectiles
-per channel. The second Flower opens during exhaustion. Ghostly Step
-reduces the third flight's Endurance cost. Save Dodge for the 53.5 s
-attack after landing. Dodging before takeoff cuts the channel short.
-Grounded uses partial refills on UF two and three. Hybrid
-uses one on UF five.
+per channel. The second flight starts during exhaustion. Grounded uses
+partial refills on UF two and three. Hybrid uses partial refills on
+UF one and three.
 
 ### Jade source-review boundaries
 
