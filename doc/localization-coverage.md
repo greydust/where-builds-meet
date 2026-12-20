@@ -1,6 +1,6 @@
 # Localization catalog coverage
 
-The catalog contains 2,339 messages. Guo Xin and Moongazing Maiden use Global
+The catalog contains 2,350 messages. Guo Xin and Moongazing Maiden use Global
 snapshot `78177b4d`, base references `10972797341551249197` and
 `10809444708563565319`, respectively. All eleven published translations
 received independent AI review. The Maiden uses the encounter actor's recount
@@ -18,6 +18,13 @@ All eleven published non-English translations received independent AI review.
 
 The rotation editor's Move to and Stand Still options have AI translations
 and independent AI review in all eleven published non-English locales.
+
+The original ten site-authored sign-in messages have AI translations and independent
+AI review in all eleven published non-English locales. Review clarified that
+sign-out ends local access, kept the editor's translated name and checked the
+draft warning. The private module's eleven messages moved to its internal
+catalog. The browser retention label and updated sign-out explanation are
+AI translations pending independent review. None have received human language review.
 
 The UID confirmation, instructions, and neutral verification failure message
 have AI translations and independent AI review in all eleven published

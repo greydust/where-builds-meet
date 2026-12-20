@@ -152,10 +152,7 @@ function fixedContact(move: Movement, window: number[], action: EditableObject, 
 type Projectile = { radius: number; ticksPerSecond: number; aimLimit?: number; swept?: boolean; path: number[][] }
 
 /** Launch-relative pose keys at zero and maximum aim. Motion correction is linear in the aim point. */
-function projectileContact(shot: Projectile, release: number, launch: number, targetRadius: number) {
-  const limit = shot.aimLimit
-  const aim = limit && release >= limit ? limit + launch - release : launch
-  const weight = limit ? aim / limit : 0
+function projectileContact(shot: Projectile, weight: number, launch: number, targetRadius: number) {
   const radius2 = (shot.radius + targetRadius) ** 2
   let previousX = 0
   let previousZ = 0
@@ -333,10 +330,14 @@ export function planSkillMovement(
     let first = Infinity
     for (const action of actions) {
       if (!action.projectile) continue
-      const flight =
-        launch <= duration + tolerance
-          ? projectileContact(action.projectile as Projectile, distance, move.hitboxDistance, targetRadius)
-          : undefined
+      const shot = action.projectile as Projectile
+      const limit = shot.aimLimit
+      const aim = limit && distance >= limit ? limit + move.hitboxDistance - distance : move.hitboxDistance
+      const weight = limit ? aim / limit : 0
+      const fired = launch <= duration + tolerance
+      // Keep the resolved aim even on a miss. A follow-up cast can move the player during flight.
+      if (fired && limit) action.projectileAimWeight = weight
+      const flight = fired ? projectileContact(shot, weight, move.hitboxDistance, targetRadius) : undefined
       if (flight === undefined) action.type = "inactive"
       else {
         action.time = launch + flight

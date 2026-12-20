@@ -700,7 +700,7 @@
     ],
     "ignorePing": true,
     "modifier": [{ "effect": { "targetCorrectionBonus": 0.5 } }],
-    "shortName": "Blue VC",
+    "shortName": "Blue VC Lethal",
     "cooldown": 0.1,
     "movement": {
       "path": [

@@ -69,6 +69,13 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             },
           }
           const fingerprint = rotationBundleFingerprint(resolvedBundle)
+          // Playback needs a complete history, including the prefix that an
+          // incremental editor calculation can skip. Keep it out of both caches.
+          if (editorBundle.timeline.collectPlayback) {
+            const { timeline, expectedOutcomeBuffSchedule } = calculateRotationBaseline(resolvedBundle, true)
+            if (timeline[0]?.playback) timeline[0].playback.expectedBuffs = expectedOutcomeBuffSchedule
+            return { editorTimeline: { rotation: editorBundle.timeline.rotation, timeline, fingerprint } }
+          }
           const calculated = calculateEditor(resolvedBundle)
           editorTimelineCache.set(fingerprint, calculated)
           if (editorTimelineCache.size > 8) editorTimelineCache.delete(editorTimelineCache.keys().next().value!)

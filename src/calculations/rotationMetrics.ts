@@ -94,6 +94,10 @@ export const emptyRotationBreakdown = (): RotationBreakdown => ({
   debuffCoverage: [],
 })
 
+export function damagePerSecond(damage: number, duration: number) {
+  return duration > 0 ? damage / duration : 0
+}
+
 export type RotationMetrics = {
   totalDamage: number
   dps: number
