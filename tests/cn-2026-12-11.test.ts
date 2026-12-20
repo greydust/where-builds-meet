@@ -5,7 +5,7 @@ import { combatDefinitionsFor } from "@/application/gameData/previews"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
-import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { buildRotationTimeline, type EditableObject, type TimelineBuildInput } from "@/calculations/rotationTimeline"
 import { distanceAt, planSkillMovement } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
 import { defaultGlobalDebuffs, globalDebuffTimelineEffects } from "@/globalDebuffs"
@@ -517,4 +517,37 @@ it("starts training recovery from replay damage without a calcpoint refund", () 
     resourceEvents: preview.resourceEvents,
   })[0].actionStates
   expect(states[1].resources.Vitality).toBe(1)
+})
+
+it.each([
+  ["BoltRedVCBase", 1.15, [0.306381, 0.434684, 0.660991, 0.991172]],
+  ["BoltRedVCSharp", 1.7, [0.309804, 0.452911, 0.693986, 1.070965, 1.398617]],
+] as const)("settles %s contacts and their follow-ups before the next cast", (skill, recovery, contacts) => {
+  const setup = input(preview, [], [skill, "Probe"])
+  setup.rotation.ping = 0
+  setup.rotation.targetType = "Dummy"
+  setup.skills.Probe = { castTime: 0.1, action: [] }
+  const rows = buildRotationTimeline(setup)
+  const row = rows[0]
+  const settled = row.actions.filter((_, index) => row.actionStates[index]?.combatOrder !== undefined)
+  const hits = settled.filter(action => action.type === "damage").map(action => Number(action.time))
+  // Lethal C5 opens at 1.356028 s. The returning sphere reaches the dummy later.
+  expect(hits).toHaveLength(contacts.length)
+  for (const [i, contact] of contacts.entries()) expect(hits[i]).toBeCloseTo(contact, 6)
+  expect(settled.filter(action => action.value === "BoltZaige").map(action => action.time)).toEqual(
+    hits.filter((_, i) => i === 1 || i >= 3),
+  )
+  expect(rows.find(next => next.step.skill === "Probe")!.startTime).toBeCloseTo(recovery)
+})
+
+it("cuts off the Rainhush finisher and its Momentum grant together before C4", () => {
+  const { skills } = input(preview, [], [])
+  const skill = skills.BoltRedVCBase
+  function finish(duration: number) {
+    const actions = structuredClone(skill.action as EditableObject[])
+    planSkillMovement(skill.movement!, skills, 1, 0.5, actions, duration, 0, t => t, 1e-4)
+    return actions.filter(action => action.type !== "inactive" && Number(action.time) > 0.9).map(action => action.type)
+  }
+  expect(finish(0.99)).toEqual([])
+  expect(finish(1)).toEqual(["damage", "trigger", "addResource", "addResource"])
 })
