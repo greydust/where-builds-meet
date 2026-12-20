@@ -31,7 +31,7 @@ describe("Jade one-minute preset continuity", () => {
     expect(rows.filter(row => row.skipped)).toEqual([])
     const flowers = rows.filter(row => row.step.type === "skill" && row.step.skill === "UnfadingFlowerCancel")
     const blossoms = new Map([
-      ["jade-grounded", [100, 60, 60, 100, 100, 100, 100]],
+      ["jade-grounded", [100, 56, 61, 100, 100, 100, 60]],
       ["jade-hybrid", [62, 100, 85, 100, 100]],
       ["jade-flying", [66, 100, 100]],
     ])
@@ -45,7 +45,7 @@ describe("Jade one-minute preset continuity", () => {
         break
       case "jade-grounded":
         expectedFlowers = 7
-        expectedPursuits = 7
+        expectedPursuits = 10
         break
       case "jade-hybrid":
         expectedFlowers = 5
@@ -61,8 +61,9 @@ describe("Jade one-minute preset continuity", () => {
     }
     const pursuits = casts.filter(row => row.step.skill === "MoonShatterSpring")
     expect(pursuits).toHaveLength(expectedPursuits)
+    const minimumSpacing = fixture.rotation === "jade-grounded" ? 2.433 + fixture.ping / 1000 : 6
     for (const [index, pursuit] of pursuits.slice(1).entries())
-      expect(pursuit.startTime - pursuits[index].startTime).toBeGreaterThanOrEqual(6 - 1e-9)
+      expect(pursuit.startTime - pursuits[index].startTime).toBeGreaterThanOrEqual(minimumSpacing - 1e-9)
     for (const pursuit of pursuits) {
       expect(pursuit.debuffs.has("LingeringBone") || pursuit.debuffs.has("Airborne")).toBe(true)
       const enhanced = pursuit.buffs.has("Windrider")
@@ -142,7 +143,7 @@ describe("Jade one-minute preset continuity", () => {
       const firstWindow = shots.filter(time => time < breaks[1].startTime)
       expect(firstWindow).toHaveLength(38)
       expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 52 : 41)
+      expect(shots).toHaveLength(isHybrid ? 52 : 60)
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(
@@ -171,7 +172,7 @@ describe("Jade one-minute preset continuity", () => {
       expect(refillWindow.some(row => row.step.event === "Delay" && row.step.automatic === "cooldown")).toBe(false)
       expect(pursuits.every(row => row.buffs.has("Windrider"))).toBe(true)
       const finisher = rows.findLast(row => row.kind === "rotation" && row.step.skill)!
-      expect(finisher.step.skill).toBe("ForsakenFame")
+      expect(finisher.step.skill).toBe("MoonShatterSpring")
       expect(
         finisher.actions.some(
           (action, i) =>

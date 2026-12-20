@@ -2064,11 +2064,9 @@ export's distinct second-hit timing against Airborne targets.
 The route is selected once: Windrider expiring during an enhanced cast must not
 append the ordinary route. Internal dispatch and attack components ignore
 additional ping; the ordered pursuit pays input latency once. The current
-Grounded preset uses seven five-hit Windrider pursuits. Each Flower
-activation retains its immediate Deflect. Flowers two and three use single-Q refills. The other five start full.
-The last enhanced Pursuit lands all five hits before Battle End.
-Both Toad impacts during the fourth Flower land during exhaustion.
-A second Toad follows the sixth Pursuit.
+Grounded preset uses ten five-hit Windrider pursuits. Each Flower
+activation retains its immediate Deflect. The final pursuit lands all
+five hits during the second exhaustion window.
 
 Hybrid lands six enhanced Pursuits. Flower three breaks Qi at 24.315 s
 before its first projectile. All five Flowers start with Jadebreak
@@ -3836,14 +3834,14 @@ Grounded and Hybrid reach a second break just before Battle End.
 
 | Preset              | UF casts | Breaks (s)     | UF shots during exhaustion | Total UF shots |
 | ------------------- | -------: | -------------- | -------------------------: | -------------: |
-| Grounded            |        7 | 24.350, 59.438 |                         40 |            146 |
+| Grounded            |        7 | 24.300, 54.463 |                         60 |            152 |
 | Hybrid              |        5 | 24.315, 56.333 |                         52 |            121 |
 | Flying              |        3 | 24.975         |                         19 |             65 |
 | Three Rounds (30 s) |        3 | 19.573         |                         40 |             79 |
 
 Flying holds Spring Away for 10 seconds three times, firing 60 projectiles
 per channel. The second flight starts during exhaustion. Grounded uses
-partial refills on UF two and three. Hybrid uses partial refills on
+partial refills on UF two, three and seven. Hybrid uses partial refills on
 UF one and three.
 
 ### Jade source-review boundaries
@@ -3932,23 +3930,17 @@ actually grant 36 before the cap. It omits the third hit and its resource grant
 at 0.7442s. The existing two-hit variant still ends at 0.53s and grants 32.
 
 Grounded starts at 3 m so Fan Q misses naturally and grants Jadebreak
-and Windrider. The caster walks to 3.75 m for the opener. The later
-0.4 s approach after Fan Q reaches 3.805 m, close enough for Heavy. The first Umbrella Q hit starts the clock. The Q / Heavy /
-two-hit Colorful Phoenix / Q opener fills Blossoms to 100 and lets the second Q
-benefit from Mistwillow. Light VC grants 28 Blossoms by its second impact at
-0.4442s and 32 after the 0.53s pulse.
+and Windrider. The caster walks toward 3.75 m for 0.57 s. The Forsaken Fame
+hit starts the clock. Deflect connects the cancel to Umbrella Q. Heavy,
+the 35-Blossom Colorful Phoenix cancel and another Umbrella Q fill the
+first Flower to 100 Blossoms.
 
-After the first and second Pursuits, a single Umbrella Q starts the next
-Flower with about 60 Blossoms. This leaves enough Qi for a full fourth
-Flower at 23.754 s. Its release hit breaks Qi at 24.350 s on the calibration
-build. Attach the first break to that hit. Fan Q and Flute retreat to 9 m
-before the fourth Pursuit closes the gap for Toad. The fourth Flower lands
-38 projectiles during exhaustion.
-
-The remaining three Flowers start at 100 Blossoms. All seven Windrider
-Pursuits land five hits each. The seventh Flower breaks Qi at 59.438 s,
-then lands two more projectiles. Forsaken Fame hits at 59.988 s at 40 ms
-ping, leaving about 12 ms before Battle End.
+The seven Flowers open with approximately 100, 56, 61, 100, 100, 100 and
+60 Blossoms. The fourth Flower lands 38 shots during the first exhaustion
+window. The seventh lands 22 during the second. Fixed Qi markers follow
+each automatic crossing by 0.15 ms so the triggering hit keeps its original
+damage. The final Moon Shatter Spring hit lands at 59.513 s and the last
+Flower projectile at 59.963 s.
 
 Forsaken Fame [Cancel] ends at its 1.19-second damage hit, retaining Lingering
 Bone and the 10-Endurance grant at that same timestamp. It saves 0.44 seconds

@@ -231,7 +231,7 @@ describe("Jade combat", () => {
     expect(projectiles(boosted).damage).toBeGreaterThan(projectiles(plain).damage)
     expect(projectiles(boosted).hits).toBe(projectiles(plain).hits)
   })
-  it("funds the Grounded Smolder combo and lands its punches during exhaustion", async () => {
+  it("funds Grounded refills and lands the finishing pursuit during exhaustion", async () => {
     const fixtures = (await loadDpsSnapshotCases()).filter(entry => entry.id.startsWith("silkbindJade/jade-grounded/"))
     expect(fixtures).toHaveLength(18)
     for (const fixture of fixtures) {
@@ -247,7 +247,7 @@ describe("Jade combat", () => {
           fixture.fixture.build,
         )!,
       )
-      const opener = result.timeline.find(row => row.step.skill === "SpringSorrow")!
+      const opener = result.timeline.find(row => row.step.skill === "ForsakenFameCancel")!
       expect(opener.buffs.has("Jadebreak")).toBe(true)
       expect(opener.buffs.has("Windrider")).toBe(true)
       const firstHit = opener.actions.findIndex(action => action.type === "damage")
@@ -258,19 +258,23 @@ describe("Jade combat", () => {
         expect(row.resourceConsumption?.Vitality ?? 0).toBeLessThanOrEqual(row.resources.Vitality + 1e-8)
       }
       const refills = casts.filter(row => row.step.skill === "ColorfulPhoenix35Blossoms")
-      expect(refills).toHaveLength(5)
+      expect(refills).toHaveLength(4)
       for (const row of refills) {
         expect(casts[casts.indexOf(row) - 1].step.skill).toBe("VernalHeavy")
         expect(
           row.actions.filter((action, i) => action.type === "damage" && result.actionBreakdowns[row.id + ":" + i]),
         ).toHaveLength(2)
       }
-      const poet = casts.find(
-        row => row.step.skill === "DrunkenPoet" && row.step.interruptAt === "DrunkenPoet5HitsCancel",
-      )!
-      expect(poet.debuffs.has("Smolder")).toBe(true)
-      expect(poet.debuffs.has("Exhausted")).toBe(true)
-      expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(6)
+      const finish = casts.at(-1)!
+      expect(finish.step.skill).toBe("MoonShatterSpring")
+      expect(
+        finish.actions.filter(
+          (action, i) =>
+            action.type === "damage" &&
+            result.actionBreakdowns[finish.id + ":" + i]?.total &&
+            finish.actionStates[i].debuffs.has("Exhausted"),
+        ),
+      ).toHaveLength(5)
     }
   })
   it.each([
