@@ -3205,32 +3205,46 @@ Rhythm of Accord, Crane's Cry and End of Gale restore 100 Noble Will
 once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
 that reset immediately with Ripple.
 
-For Jadebreaker, move to 9.46 m during Flute of the Tides and cancel with
-0.44s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings,
-approach for 0.21s, then use Crane's Cry, End of Gale and Ripple one.
-Approach for 0.36s so the first heavy combo starts at 7.42 m.
-Separate two heavy combos with Deflect. Follow Crane Wings with a third
-heavy combo and Crane's Cry. Use Boundless Bloom and End of Gale,
-move during Flute and cancel with Defense for Ripple two. Its enhanced
-wave breaks the dummy at 30.118s. Retreat toward 9.64 m for 0.72s,
-use Crane Wings and Crane's Cry, then cast Ripple immediately.
-After Ripple three, use Boundless Bloom and End of Gale. Approach for
-0.6s to start at 7.46 m and separate two heavy combos with Deflect.
-Use the Crane combo, spend the last 50 Vitality on Flute and cast
-Ripple four. Cancel Boundless Bloom with ordinary Deflect after its
-first hit at 59.760s. All five heavy combos land all four hits.
+For Jadebreaker, move to 7.44 m during Flute of the Tides and cancel with
+0.93s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings
+and End of Gale, then wait 0.06s before Crane's Cry to align Yi River
+stacks with Ripple one. Cancel the recovery with ordinary Deflect.
+Approach for 0.18s after Ripple one. Start the first heavy combo at
+7.46 m and separate it from the second with ordinary Deflect. Follow Crane
+Wings with Verdant Gust, a third heavy combo and Crane's Cry. Cancel with
+ordinary Deflect, retreat for 0.40s and use End of Gale. Retreat
+during Flute, cancel with Defense and retreat for another 0.138s to start Ripple two
+at 9.06 m for the top Flute bonus. Its enhanced wave breaks the dummy at
+29.884s. Retreat for 0.44s and use Crane Wings. Walk toward 9.46 m for
+0.12s so Tangled Gauze lands before Crane's Cry. Cast Ripple immediately,
+then use Boundless Bloom and approach for 0.704s. End of Gale returns
+you to 6.95 m. Separate two heavy combos with Deflect. All five heavy combos
+land all four hits. Use the Crane combo and cancel Crane's Cry with
+ordinary Deflect. Spend the last 50 Vitality on Flute and cast Ripple
+four. At 40 ms the first Boundless Bloom hit at 59.397s triggers the
+sixth Morale Chant strike. The second hit lands at 59.897s.
 
 Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
-Cancel the first hit with Defense, then use two Drunken Poet strikes,
-Boundless Bloom and End of Gale. After Ripple one, use the Crane combo
-followed by a heavy combo. Cancel the second hit of Dragon's Breath
-into five Drunken Poet strikes, then use Verdant Gust and End of Gale.
-After Ripple two, use a heavy combo, the Crane combo, Boundless Bloom
-and End of Gale. Cancel Dragon's Breath after one hit with Defense,
-then use four Drunken Poet strikes and Serene Breeze at 1 m.
-End both cycles with a heavy combo into Ripple. After Ripple three,
-use two pairs of Drunken Poet strikes. All 15 strikes trigger Combustion
-explosions. Use the Crane combo and cast Ripple immediately after the reset.
+Cancel the first hit with Defense. Follow Boundless Bloom with two
+Drunken Poet strikes to close the distance. Cast Serene Breeze at
+1 m and follow with End of Gale so the next
+Dragon's Breath hits just after Combustion expires.
+Cast it immediately after Ripple one and cancel its second hit into
+two Drunken Poet strikes. Use Crane Wings and Crane's Cry while Radiant
+Drum is active. Cancel Crane's Cry with ordinary Deflect, then use Verdant
+Gust and End of Gale. Separate the next two heavy combos with three
+Drunken Poet strikes. The dummy breaks at 44.629s, just before Ripple three.
+After Ripple two, use a heavy combo and the Crane combo. Cancel Crane's
+Cry with ordinary Deflect. Cast Serene Breeze at 1 m and wait 0.065s
+before Boundless Bloom so Combustion lasts into the final Poet chain.
+Cancel Dragon's Breath after
+one hit with Defense. Use four Drunken Poet strikes and End of Gale so
+Ink Rhyme covers the last Ripple hit. End both cycles with a heavy combo
+into Ripple. After Ripple three, use two Drunken Poet strikes, Crane
+Wings and two more Poet strikes. Crane Wings allows the second pair
+to restart at strike one. All 15 strikes trigger Combustion explosions.
+Use Crane's Cry and cast Ripple
+immediately after the reset.
 
 Charged light
 羅袖動香 followed by VC remains selectable. Charged light uses numerical skill `2100100101`: five

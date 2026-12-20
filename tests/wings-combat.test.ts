@@ -335,8 +335,10 @@ describe("Wings preset combat", () => {
     )
     expect(fans.length).toBeGreaterThan(0)
     for (const fan of fans) {
-      const next = rows.find(row => row.kind === "rotation" && row.step.skill && row.startTime > fan.startTime)!
-      expect(next.buffs.get("Cloudshear")!.expiresAt).toBeCloseTo(fan.startTime + 15)
+      const next = rows.find(row => row.kind === "rotation" && row.step.skill && row.startTime > fan.startTime)
+      // A finishing Bloom has no following skill. Its last hit occurs after the refresh.
+      const observed = next ?? fan.actionStates[fan.actions.findLastIndex(action => action.type === "damage")]
+      expect(observed.buffs.get("Cloudshear")!.expiresAt).toBeCloseTo(fan.startTime + 15)
     }
   })
   it("caps repeated Cloudshear applications at one stack and expires 15 seconds after refresh", () => {
@@ -389,7 +391,10 @@ describe("Wings preset combat", () => {
       expect(perception.buffs.has("Tailwind")).toBe(true)
       expect(rows[0].battleStartTime).toBe(openingCast.startTime + Number(firstHit.time))
       expect(openingCast.startTime).toBeLessThanOrEqual(fan.startTime)
-      expect(special.distance).toBeCloseTo(perception.distance + 1.5, 8)
+      const afterGale = rows.find(
+        row => row.kind === "rotation" && row.step.skill && row.startTime > perception.startTime,
+      )!
+      expect(afterGale.distance).toBeCloseTo(perception.distance + 1.5, 8)
       expect(special.buffs.get("FlowingWind")!.expiresAt).toBeCloseTo(
         perception.startTime + Number(perception.actions.find(action => action.type === "damage")!.time) + 20,
       )

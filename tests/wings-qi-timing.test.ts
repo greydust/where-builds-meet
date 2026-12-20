@@ -6,6 +6,7 @@ import { buildPresetRotationBundle } from "@/application/graduation"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their automatic Qi damage", () => {
   const bundle = buildPresetRotationBundle(
@@ -67,6 +68,13 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrate
     "wings-fully-relayed-min",
   )!
   const { timeline, duration, metrics, actionBreakdowns } = calculateRotationBaseline(bundle)
+  const { invalidSteps } = rotationInterrupts(
+    bundle.timeline.rotation.steps,
+    bundle.timeline.skills,
+    undefined,
+    timeline,
+  )
+  expect([...invalidSteps]).toEqual([])
   const casts = timeline.filter(row => row.kind === "rotation" && !row.skipped)
   const specials = casts.filter(row => row.step.skill?.startsWith("Ripple"))
   expect(specials.map(row => row.resourceConsumption?.NobleWill)).toEqual([100, 100, 100, 100])
@@ -123,6 +131,12 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrate
   })
   expect(specials.every(row => row.debuffs.has("InkRhyme"))).toBe(true)
   expect(specials.every(row => row.buffs.has("Cloudshear"))).toBe(true)
+  // Consecutive Poet inputs advance the chain. A second cast would restart it in the simulator.
+  const poetRestarts = skills.filter(
+    (row, index) =>
+      row.step.skill?.startsWith("DrunkenPoet") && skills[index + 1]?.step.skill?.startsWith("DrunkenPoet"),
+  )
+  expect(poetRestarts).toHaveLength(0)
   const strikes = skills
     .filter(row => row.step.skill?.startsWith("DrunkenPoet"))
     .flatMap(row => row.actions.filter(action => action.type === "damage"))
