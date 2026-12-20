@@ -3649,7 +3649,7 @@ no food, script or Divinecraft. IV breaks at 46.745 s.
 For IV BP and IV BP DH use BT19 Fully Relayed Max BP, Simmering Fish Slices,
 Fire-Poison, Wraithstrike, 40 ms ping, Distance Evaluation and dummy attacks.
 Record the automatic Qi crossings 0.15 ms after the triggering damage,
-including crossings after recovery. BP breaks at 26.335 s and reaches
+except for the first post-recovery DOT crossing, which uses 1 ms. BP breaks at 26.335 s and reaches
 29.99% again. DH breaks at 30.165 s and reaches 39.99% again.
 
 Both routes spend four Heaven's Will on each of three Ends. The second
