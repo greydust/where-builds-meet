@@ -349,7 +349,10 @@ describe("Wings preset combat", () => {
       const perception = rows.find(row => row.kind === "rotation" && row.step.skill === "EndOfGale")!
       const special = rows.find(row => row.kind === "rotation" && row.step.skill?.startsWith("Ripple"))!
       const openingCast = rows.find(
-        row => row.step.skill?.startsWith("DragonsBreath") || row.step.skill === "BurstingNine2Shots7Hits",
+        row =>
+          row.kind === "rotation" &&
+          row.step.skill !== "NorthwindSweep" &&
+          row.actions.some(action => action.type === "damage"),
       )!
       const firstHit = openingCast.actions.find(action => action.type === "damage")!
       expect(fan.startTime).toBeLessThan(perception.startTime)

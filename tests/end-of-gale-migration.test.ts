@@ -47,7 +47,11 @@ it("restores saved End of Gale rotations without changing their damage or anchor
   }
   const migrated = migrateRotation(saved)
   expect(migrated.start).toEqual(current.start)
-  expect(migrated.steps.filter(step => step.type === "skill" && step.skill === "EndOfGale")).toHaveLength(3)
+  const galeIndices = (rotation: RotationRecord) =>
+    rotation.steps.flatMap((step, index) => (step.type === "skill" && step.skill === "EndOfGale" ? [index] : []))
+  const originalIndices = galeIndices(current)
+  expect(originalIndices.length).toBeGreaterThan(0)
+  expect(galeIndices(migrated)).toEqual(originalIndices)
   const calculate = (rotation: RotationRecord) =>
     calculateRotationBaseline(
       buildPresetRotationBundle(

@@ -3136,28 +3136,48 @@ passives 2002431/2002432 check wave tags 21001105011/21001105012. The finisher's
 second wave still requires Harmony Song T6 and Radiant Drum. The damage
 increase feeds automatic Qi through the settled HP damage.
 
-Jadebreaker uses fixed Qi events against the non-attacking
-Sword Trial dummy with infinite Vitality. The first arrow of Bursting Nine starts
-the clock. From 9 m Northwind Sweep advances to about 5.3 m. Its three
-checks use the position at 0.264 s and miss. Flute closes to 1.5 m
-before Bursting Nine retreats. Below 2.5 m Northwind uses the
+Both one-minute Wings presets use fixed Qi events against the
+Sword Trial dummy with finite Vitality. Northwind Sweep advances from 10 m to about
+6.3 m on Jadebreaker and from 8.6 m to about 4.9 m on Dawnsun. Its three checks use the position at 0.264 s and
+miss.
+Below 2.5 m Northwind uses the
 backward clip to reach 3 m. From 5 m it uses uncorrected forward travel.
 End of Gale approaches and then teleports 1.5 m behind its saved start
 at 0.7 s. The return marker faces the target. Ribbon Heavy advances,
 retreats and advances again under animation control.
 
 With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
-Fire-Poison, each route casts Ripple four times at 100 Noble Will. Harmony Song
-T4 resets the cooldown and refills Noble Will when Crane's Cry hits during
-Exhausted. The fixed events reproduce the 40ms automatic Qi simulation for this setup.
-Jadebreaker breaks at 29.392s and crosses 60% again at 59.154s after recovery.
-Dawnsun breaks at 44.200s. Recalculate both schedules when changing the routes.
+Fire-Poison, both routes land four Ripples at 100 Noble Will each.
+Target auto attacks are off. Ordinary Defense cancels Flute recovery.
+The fixed Qi events reproduce automatic damage at 40 ms. Recalibrate
+both schedules whenever the routes change.
 
-- Jadebreaker waits 0.15s after the opening Flute cancel and Deflect, uses
-  Serene Breeze after the first Ripple and casts Flute three times. The second
-  Bursting Nine follows the second Ripple, before the reset.
+Cast Ripple on cooldown to maintain buff coverage. At 40 ms ping the
+normal interval is 20.04s. For a normal recharge, two heavy combos through
+Rhythm of Accord, Crane's Cry and End of Gale restore 100 Noble Will
+(20 + 20 + 30 + 30). Harmony Song T4 refills Noble Will and resets Ripple
+once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
+that reset immediately with Ripple.
 
-Dawnsun uses finite Vitality. Northwind Sweep starts at 8.6 m and misses. The first hit of Dragon’s Breath starts the clock. All four Ripples finish before Battle End.
+For Jadebreaker, move to 9.46 m during Flute of the Tides and cancel with
+0.44s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings,
+Serene Breeze and Crane's Cry before End of Gale and Ripple one.
+Serene Breeze gives the projectiles time to apply Tangled Gauze before
+Crane's Cry. Separate two heavy combos with Deflect. Use Crane Wings,
+retreat for 0.32s, then use a third heavy combo and Crane's Cry.
+Use Boundless Bloom and End of Gale, retreat for 0.21s and continue
+moving during Flute. Cancel with Defense for Ripple two. Its enhanced
+wave breaks the dummy at 30.183s. Move to 9.63 m over 0.19s. Use Crane
+Wings, Serene Breeze and Crane's Cry, then cast Ripple immediately.
+After Ripple three, use Boundless Bloom and End of Gale. Approach for
+0.17s and separate two heavy combos with Deflect. After Crane Wings,
+approach for 0.07s before Crane's Cry to benefit from Tangled Gauze.
+Spend the last 50 Vitality on Flute, use Serene Breeze and cast
+Ripple four. Finish with Boundless Bloom and cancel its first hit with
+ordinary Deflect. The hit lands at 59.972s with 40 ms ping.
+The simulator credits heavy combos starting at 10.13 m
+and 9.49 m. These attacks have movement paths but no modeled range check.
+
 Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
 Cancel the first hit with Defense, then use two Drunken Poet strikes,
 Boundless Bloom and End of Gale. After Ripple one, use the Crane combo
