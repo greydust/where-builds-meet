@@ -1,3 +1,4 @@
+import { IconX } from "@tabler/icons-react"
 import { useState, type Dispatch, type SetStateAction, type ReactNode } from "react"
 
 import {
@@ -8,11 +9,13 @@ import {
   canonicalGearAffixKey,
   gearLevels,
   legalAdditionalAffixes,
+  limitGearName,
   maxGearRoll,
   type GearDefinition,
   type GearItem,
   type GearLevel,
   type GearRarity,
+  type GearSlot,
   type GearValueDefinition,
 } from "@/gear"
 import type { GearOcrResult } from "@/gearOcr"
@@ -287,10 +290,87 @@ export function itemToDraft(item: GearItem): GearDraft {
   }
 }
 
+export function prepareGearItem({
+  draft,
+  definitionId,
+  slot,
+  name: enteredName,
+  existingItem,
+  baseAffixOptions,
+  additionalAffixOptions,
+  attunementOptions,
+}: {
+  draft: GearDraft
+  definitionId: string
+  slot: GearSlot
+  name: string
+  existingItem?: GearItem
+  baseAffixOptions: string[]
+  additionalAffixOptions: string[]
+  attunementOptions: string[]
+}): { item: GearItem } | { error: string } {
+  const baseAffix = normalizeDraftValue(draft.baseAffix, gearData.affixes)
+  const additionalAffixDrafts = draft.additionalAffixes.filter(affix => affix.key || affix.value.trim())
+  const additionalAffixes = additionalAffixDrafts.map(affix => normalizeDraftValue(affix, gearData.affixes))
+  const hasAttunementDraft = Boolean(draft.attunement.key || draft.attunement.value.trim())
+  const attunement = hasAttunementDraft ? normalizeDraftValue(draft.attunement, attunementData) : undefined
+  if (!baseAffix) return { error: t("ui.buildTab.baseAffixValueError") }
+  if (!baseAffixOptions.includes(baseAffix.key)) return { error: t("ui.buildTab.baseAffixAvailabilityError") }
+  if (additionalAffixes.some(affix => !affix) || (hasAttunementDraft && !attunement)) {
+    return { error: t("ui.buildTab.optionalAttributeError") }
+  }
+  const existingAttunement = existingItem?.attunement
+  const unchangedAttunement =
+    existingAttunement?.key === draft.attunement.key &&
+    savedValueToDraft(existingAttunement, attunementData).value === draft.attunement.value
+  if (attunement && !unchangedAttunement && !attunementOptions.includes(attunement.key)) {
+    return { error: t("ui.buildTab.attunementAvailabilityError") }
+  }
+  const normalizedAdditional = additionalAffixes.filter((affix): affix is NonNullable<typeof affix> => Boolean(affix))
+  if (normalizedAdditional.some(affix => !additionalAffixOptions.includes(affix.key))) {
+    return { error: t("ui.buildTab.additionalAffixAvailabilityError") }
+  }
+  const keys = normalizedAdditional.map(affix => affix.key)
+  if (!legalAdditionalAffixes(keys)) {
+    return {
+      error:
+        new Set(keys).size !== keys.length
+          ? t("ui.buildTab.duplicateAffixError")
+          : t("ui.buildTab.additionalAffixAvailabilityError"),
+    }
+  }
+  const existingName = existingItem?.name ?? ""
+  const name = enteredName === existingName ? existingName : limitGearName(enteredName)
+  return {
+    item: {
+      id: existingItem?.id ?? createGearId(),
+      ...(name ? { name } : {}),
+      ...(gearData.gear[definitionId].weapon ? {} : { slot }),
+      definitionId,
+      level: draft.level,
+      rarity: draft.rarity,
+      ...(draft.relayed ? { relayed: true } : {}),
+      ...(draft.turnedAffixIndex !== undefined && draft.additionalAffixes[draft.turnedAffixIndex]?.key
+        ? { turnedAffixIndex: additionalAffixDrafts.indexOf(draft.additionalAffixes[draft.turnedAffixIndex]) }
+        : {}),
+      baseAffix,
+      additionalAffixes: normalizedAdditional,
+      ...(attunement ? { attunement: unchangedAttunement ? existingAttunement : attunement } : {}),
+    },
+  }
+}
+
 export function GearEditor({
   definitionId,
   definitionName,
   editingExisting,
+  allowImageImport = false,
+  allowTurn = true,
+  showCloseButton = false,
+  topControls,
+  attunementDiffStatus,
+  attunementDiffBadge,
+  attunementReferenceNote,
   nameField,
   draft,
   error,
@@ -310,6 +390,13 @@ export function GearEditor({
   definitionId: string
   definitionName: string
   editingExisting: boolean
+  allowImageImport?: boolean
+  allowTurn?: boolean
+  showCloseButton?: boolean
+  topControls?: ReactNode
+  attunementDiffStatus?: "added" | "changed" | "removed"
+  attunementDiffBadge?: string
+  attunementReferenceNote?: string
   nameField?: { value: string; onChange: (name: string) => void }
   draft: GearDraft
   error: string
@@ -318,7 +405,7 @@ export function GearEditor({
   attunementOptions: string[]
   selectedAdditionalKeys: Set<string>
   onDraftChange: Dispatch<SetStateAction<GearDraft>>
-  onImportSlot: (definitionId: string) => void
+  onImportSlot?: (definitionId: string) => void
   onLevelChange: (level: GearLevel) => void
   onRelayedChange: (relayed: boolean) => void
   onCancel: () => void
@@ -328,7 +415,7 @@ export function GearEditor({
   const [ocrOpen, setOcrOpen] = useState(false)
 
   const importOcrResult = (result: GearOcrResult) => {
-    onImportSlot(result.definitionId)
+    onImportSlot?.(result.definitionId)
     const importedAdditional = result.additionalAffixes
       .slice(0, 4)
       .map(affix => savedValueToDraft(affix, gearData.affixes))
@@ -338,7 +425,7 @@ export function GearEditor({
         level: result.level,
         rarity: result.rarity,
         relayed: result.relayed,
-        turnedAffixIndex: result.turnedAffixIndex,
+        turnedAffixIndex: allowTurn ? result.turnedAffixIndex : undefined,
         baseAffix: result.baseAffix ? savedValueToDraft(result.baseAffix, gearData.affixes) : blankValue(),
         additionalAffixes: [
           ...importedAdditional,
@@ -378,14 +465,28 @@ export function GearEditor({
           </h2>
           <p>{t("ui.buildTab.percentageValuesAreEnteredAsPercentagePoints")}</p>
         </div>
-        {!editingExisting && (
-          <Button variant="secondary" size="small" type="button" onClick={() => setOcrOpen(true)}>
-            {t("ui.buildTab.importFromImage")}
-          </Button>
+        {showCloseButton ? (
+          <div className="gear-editor-header-actions">
+            {((!editingExisting && onImportSlot) || allowImageImport) && (
+              <Button variant="secondary" size="small" type="button" onClick={() => setOcrOpen(true)}>
+                {t("ui.buildTab.importFromImage")}
+              </Button>
+            )}
+            <button className="icon-button" type="button" aria-label={t("ui.buildTab.cancel")} onClick={onCancel}>
+              <IconX size="1em" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          ((!editingExisting && onImportSlot) || allowImageImport) && (
+            <Button variant="secondary" size="small" type="button" onClick={() => setOcrOpen(true)}>
+              {t("ui.buildTab.importFromImage")}
+            </Button>
+          )
         )}
       </PanelHeading>
       <div className="gear-editor-layout">
         <div className="gear-editor-fields">
+          {topControls}
           {nameField && (
             <label className="editor-field">
               <span>{t("ui.app.name")}</span>
@@ -461,45 +562,70 @@ export function GearEditor({
                         onDraftChange(current => ({
                           ...current,
                           turnedAffixIndex:
-                            current.turnedAffixIndex === index && !nextAffix.key ? undefined : current.turnedAffixIndex,
+                            allowTurn && !(current.turnedAffixIndex === index && !nextAffix.key)
+                              ? current.turnedAffixIndex
+                              : undefined,
                           additionalAffixes: current.additionalAffixes.map((currentAffix, currentIndex) =>
                             currentIndex === index ? nextAffix : currentAffix,
                           ),
                         }))
                       }
                     />
-                    <label className="gear-turn-toggle">
-                      <Checkbox
-                        aria-label={t("ui.gearSuggestions.turnAffix", { number: index + 1 })}
-                        checked={draft.turnedAffixIndex === index}
-                        disabled={
-                          !affix.key || (draft.turnedAffixIndex !== undefined && draft.turnedAffixIndex !== index)
-                        }
-                        onChange={event => {
-                          const checked = event.target.checked
-                          onDraftChange(current => ({ ...current, turnedAffixIndex: checked ? index : undefined }))
-                        }}
-                      />
-                      <span>{t("ui.gearSuggestions.turn")}</span>
-                    </label>
+                    {allowTurn && (
+                      <label className="gear-turn-toggle">
+                        <Checkbox
+                          aria-label={t("ui.gearSuggestions.turnAffix", { number: index + 1 })}
+                          checked={draft.turnedAffixIndex === index}
+                          disabled={
+                            !affix.key || (draft.turnedAffixIndex !== undefined && draft.turnedAffixIndex !== index)
+                          }
+                          onChange={event => {
+                            const checked = event.target.checked
+                            onDraftChange(current => ({ ...current, turnedAffixIndex: checked ? index : undefined }))
+                          }}
+                        />
+                        <span>{t("ui.gearSuggestions.turn")}</span>
+                      </label>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
-            <div>
-              <h3>{t("ui.buildTab.attunementOptional")}</h3>
-              <GearValueEditor
-                label={t("ui.buildTab.attunement")}
-                value={draft.attunement}
-                options={attunementOptions}
-                definitions={attunementData}
-                category="attunement"
-                relayed={draft.relayed}
-                level={draft.level}
-                optional
-                onChange={attunement => onDraftChange(current => ({ ...current, attunement }))}
-              />
-            </div>
+            {attunementDiffStatus || attunementDiffBadge || attunementReferenceNote ? (
+              <div className="gear-editor-attunement-section" data-attunement-diff={attunementDiffStatus}>
+                <div className="gear-editor-attunement-heading">
+                  <h3>{t("ui.buildTab.attunementOptional")}</h3>
+                  {attunementDiffBadge && <span className="gear-editor-attunement-badge">{attunementDiffBadge}</span>}
+                </div>
+                <GearValueEditor
+                  label={t("ui.buildTab.attunement")}
+                  value={draft.attunement}
+                  options={attunementOptions}
+                  definitions={attunementData}
+                  category="attunement"
+                  relayed={draft.relayed}
+                  level={draft.level}
+                  optional
+                  onChange={attunement => onDraftChange(current => ({ ...current, attunement }))}
+                />
+                {attunementReferenceNote && <p className="gear-editor-attunement-note">{attunementReferenceNote}</p>}
+              </div>
+            ) : (
+              <div>
+                <h3>{t("ui.buildTab.attunementOptional")}</h3>
+                <GearValueEditor
+                  label={t("ui.buildTab.attunement")}
+                  value={draft.attunement}
+                  options={attunementOptions}
+                  definitions={attunementData}
+                  category="attunement"
+                  relayed={draft.relayed}
+                  level={draft.level}
+                  optional
+                  onChange={attunement => onDraftChange(current => ({ ...current, attunement }))}
+                />
+              </div>
+            )}
           </div>
         </div>
         {suggestions}

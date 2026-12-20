@@ -1011,7 +1011,7 @@ function comparableGearValue(value: GearValue) {
   return `${value.key}\u0000${value.value}`
 }
 
-function gearValuesMatch(left: GearItem, right: GearItem) {
+export function gearValuesMatch(left: GearItem, right: GearItem) {
   if (
     left.definitionId !== right.definitionId ||
     left.level !== right.level ||

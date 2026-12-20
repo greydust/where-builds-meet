@@ -2,7 +2,9 @@ import type { RotationSimulationBundle } from "./rotationCalculator"
 import type { SimulationRequest, SimulationWorkerMessage } from "./simulationBatches"
 import type { SimulationSummary } from "./simulationCalculator"
 
-export type SimulationTask = { promise: Promise<SimulationSummary>; cancel: () => void }
+export type SimulationTask<Result = SimulationSummary> = { promise: Promise<Result>; cancel: () => void }
+export type SimulationProgressUpdate = (completed: number, total: number) => void
+export const simulationCancelledMessage = "Simulation cancelled"
 
 let requestId = 0
 
@@ -10,7 +12,8 @@ let requestId = 0
 export function startSimulation(
   bundle: RotationSimulationBundle,
   runCount: number,
-  onProgress: (completed: number, total: number) => void,
+  onProgress: SimulationProgressUpdate,
+  seed?: number,
 ): SimulationTask {
   const id = ++requestId
   const workers = new Set<Worker>()
@@ -33,7 +36,7 @@ export function startSimulation(
       completed += increment
       onProgress(completed, runCount)
     }
-    function launch(count: number, helper?: SimulationRequest["helper"]) {
+    function launch(count: number, workerSeed?: number, helper?: SimulationRequest["helper"]) {
       try {
         const worker = new Worker(new URL("./simulationWorker.ts", import.meta.url), { type: "module" })
         workers.add(worker)
@@ -41,7 +44,7 @@ export function startSimulation(
           if (settled || data.id !== id) return
           switch (data.type) {
             case "helper":
-              launch(data.runCount, data.helper)
+              launch(data.runCount, data.seed, data.helper)
               break
             case "progress":
               report(data.increment)
@@ -62,14 +65,40 @@ export function startSimulation(
           fail(new Error("Simulation worker returned an unreadable result")),
         )
         worker.postMessage(
-          { id, bundle, runCount: count, helper } satisfies SimulationRequest,
+          { id, bundle, runCount: count, seed: workerSeed, helper } satisfies SimulationRequest,
           helper ? [helper.port] : [],
         )
       } catch (error) {
         fail(error instanceof Error ? error : new Error("Simulation worker failed"))
       }
     }
-    launch(runCount)
+    launch(runCount, seed)
   })
-  return { promise, cancel: () => fail(new Error("Simulation cancelled")) }
+  return { promise, cancel: () => fail(new Error(simulationCancelledMessage)) }
+}
+
+/** Run the same sample count for each snapshot, with one disposable simulation task active at a time. */
+export function startSimulationComparison(
+  current: RotationSimulationBundle,
+  planned: RotationSimulationBundle,
+  runCount: number,
+  onProgress: SimulationProgressUpdate,
+): SimulationTask<{ current: number; planned: number }> {
+  const seed = Math.floor(Math.random() * 0x100000000)
+  const total = runCount * 2
+  let cancelled = false
+  let task = startSimulation(current, runCount, completed => onProgress(completed, total), seed)
+  const promise = task.promise.then(async currentSummary => {
+    if (cancelled) throw new Error(simulationCancelledMessage)
+    task = startSimulation(planned, runCount, completed => onProgress(runCount + completed, total), seed)
+    const plannedSummary = await task.promise
+    return { current: currentSummary.averageDps, planned: plannedSummary.averageDps }
+  })
+  return {
+    promise,
+    cancel: () => {
+      cancelled = true
+      task.cancel()
+    },
+  }
 }

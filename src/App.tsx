@@ -61,6 +61,7 @@ import { Dialog } from "./ui/Dialog"
 import { Select } from "./ui/Select"
 import { Tab } from "./ui/Tab"
 const loadBuildTab = () => import("./features/build/BuildTab")
+const GearPlannerTab = lazy(() => import("@/features/build/GearPlannerTab"))
 const loadSimulationTab = () => import("./features/simulation/SimulationTab")
 type EditorModule = typeof import("./features/rotations/RotationEditorTab")
 let preloadedEditor: EditorModule | undefined
@@ -279,9 +280,9 @@ function Workspace({
   const systemPrefersDark = useSyncExternalStore(subscribeToDarkScheme, darkSchemeSnapshot, () => true)
   const tabsRef = useRef<HTMLElement>(null)
   const [locale, setLocale] = useState(getLocale)
-  // Mount the simulator only on first use, then keep it mounted while hidden. Its module is preloaded below.
-  // Remounting would cancel its worker and discard progress/results on every tab switch.
+  // Keep both simulation views mounted after first use so switching tabs preserves their runs.
   const [simulationMounted, setSimulationMounted] = useState(requestedTab === "simulation")
+  const [gearPlannerMounted, setGearPlannerMounted] = useState(requestedTab === "gear-planner")
   // Preload the module during idle time or tab intent. Mount the editor only
   // when selected so its initial timeline work stays off the Main tab.
   const [rotationsMounted, setRotationsMounted] = useState(requestedTab === "rotations")
@@ -322,7 +323,9 @@ function Workspace({
   const setAppearance = useSettingsStore(state => state.setAppearance)
   const devMode = useSettingsStore(state => state.devMode)
   const activeTab: WorkspaceTab = !devMode && requestedTab === "skills" ? "main" : requestedTab
+  const gearPlannerActive = activeTab === "gear-planner"
   if (activeTab === "simulation" && !simulationMounted) setSimulationMounted(true)
+  if (gearPlannerActive && !gearPlannerMounted) setGearPlannerMounted(true)
   if (activeTab === "rotations" && !rotationsMounted) setRotationsMounted(true)
 
   useEffect(() => {
@@ -829,6 +832,13 @@ function Workspace({
               {t("ui.app.build")}
             </Tab>
             <Tab
+              active={activeTab === "gear-planner"}
+              aria-current={activeTab === "gear-planner" ? "page" : undefined}
+              onClick={() => setActiveTab("gear-planner")}
+            >
+              {t("ui.gearPlanner.title")}
+            </Tab>
+            <Tab
               active={activeTab === "breakdown"}
               aria-current={activeTab === "breakdown" ? "page" : undefined}
               onClick={() => setActiveTab("breakdown")}
@@ -972,6 +982,39 @@ function Workspace({
             onPreviewChange={changePreview}
           />
         ) : null}
+        {gearPlannerMounted && (
+          <div className={gearPlannerActive ? "" : "tab-hidden"}>
+            <FeatureLoadBoundary>
+              <Suspense fallback={tabSuspenseFallback}>
+                <GearPlannerTab
+                  key={pathId}
+                  pathId={pathId}
+                  tabActive={gearPlannerActive}
+                  activeBuild={activeBuild}
+                  builds={availableBuildEntries}
+                  gearItems={visibleGear}
+                  weapons={settings.weapons}
+                  martialArtTags={buildTabMartialArtTags}
+                  pathTag={pathId === "mixed" ? undefined : typedPathDefinitions[pathId].tag}
+                  gearTier={breakthrough.gearTier}
+                  measurement={buildMeasurementContext}
+                  rotation={
+                    gearPlannerActive &&
+                    activeResult?.pathId === pathId &&
+                    activeResult.rotationId === selectedRotationId
+                      ? activeResult.rotation
+                      : undefined
+                  }
+                  rotationName={activeRotationDisplayName}
+                  onOpenBuildTab={buildId => {
+                    activateBuildForPath(buildId)
+                    setActiveTab("build")
+                  }}
+                />
+              </Suspense>
+            </FeatureLoadBoundary>
+          </div>
+        )}
         {rotationsMounted && (
           <div className={`viewport-tab-content ${activeTab === "rotations" ? "" : "tab-hidden"}`}>
             <FeatureLoadBoundary>

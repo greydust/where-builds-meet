@@ -5,8 +5,10 @@ import { resolveBuildStatState } from "@/application/buildStatState"
 import { typedPathDefinitions } from "@/application/gameData/paths"
 import { breakthroughProfile, defaultSettings } from "@/application/gameData/setup"
 import { buildPresetRotationBundle } from "@/application/graduation"
-import { measurementSubject, type MeasurementContext } from "@/calculations/rotationCalculationBundle"
+import { buildMeasurement, measurementSubject, type MeasurementContext } from "@/calculations/rotationCalculationBundle"
+import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationComparisonBundle } from "@/calculations/rotationComparisonBundle"
+import { seededSimulationRandom, simulateRotation } from "@/calculations/simulationCalculator"
 import {
   affixOptionsForGearDefinition,
   attunementData,
@@ -43,6 +45,76 @@ const sheet = (breakthrough: string) =>
   })
 
 describe("gear progression", () => {
+  it("measures planned gear with its preset scaling and the current sheet's override offsets", () => {
+    const settings = settingsFor("17")
+    const context: MeasurementContext = {
+      environment: {
+        pathId,
+        settings,
+        setupSelections,
+        skillOverrides: {},
+        previewId: null,
+        globalDebuffs: defaultGlobalDebuffs,
+        enemy: breakthroughProfile(settings),
+      },
+      statOverrides: {},
+      attunementOverrides: {},
+    }
+    const rotation = { name: "Planner", steps: [{ type: "skill" as const, skill: "SnowpartingQ" }] }
+    const input = { build, gearItems: [], context, rotation }
+    const current = buildMeasurement(input)
+    const inventory = resolveBuildInventory(build, [], weapons, breakthroughProfile(settings).gearTier)
+    expect(buildMeasurement({ ...input, gearInventory: inventory }).cacheKey).toBe(current.cacheKey)
+    const planned = buildMeasurement({
+      ...input,
+      gearInventory: {
+        ...inventory,
+        items: inventory.items.map(item =>
+          item.id === inventory.equipped.leftWeapon ? Object.assign({}, item, { additionalAffixes: [] }) : item,
+        ),
+      },
+    })
+    expect(calculateRotationBaseline(planned.bundle).metrics.dps).toBeLessThan(
+      calculateRotationBaseline(current.bundle).metrics.dps,
+    )
+
+    const overridden = {
+      ...input,
+      context: { ...context, statOverrides: { minPhys: 1800 }, attunementOverrides: { physicalPenetration: 30 } },
+    }
+    const baseline = buildMeasurement(overridden)
+    const unchanged = buildMeasurement({ ...overridden, gearInventory: inventory })
+    const upgraded = buildMeasurement({
+      ...overridden,
+      gearInventory: {
+        ...inventory,
+        items: inventory.items.map(item => {
+          if (item.id !== inventory.equipped.leftWeapon) return item
+          const previousPenetration = item.attunement?.key === "physicalPenetration" ? item.attunement.value : 0
+          return Object.assign({}, item, {
+            additionalAffixes: [...item.additionalAffixes, { key: "minPhys", value: 100 }],
+            attunement: { key: "physicalPenetration", value: previousPenetration + 10 },
+          })
+        }),
+      },
+    })
+    expect(unchanged.cacheKey).toBe(baseline.cacheKey)
+    expect(baseline.bundle.stats.minPhys).toBe(1800)
+    expect(upgraded.bundle.stats.minPhys).toBe(1900)
+    expect(upgraded.bundle.attunement.physicalPenetration - baseline.bundle.attunement.physicalPenetration).toBeCloseTo(
+      10 / (breakthroughProfile(settings).correctablePenetrationDivisor ?? 1),
+    )
+    expect(calculateRotationBaseline(upgraded.bundle).metrics.dps).toBeGreaterThan(
+      calculateRotationBaseline(baseline.bundle).metrics.dps,
+    )
+
+    const simulate = (bundle: typeof baseline.bundle) => simulateRotation(bundle, 5, seededSimulationRandom(17))
+    const sampledCurrent = simulate(baseline.bundle)
+    expect(sampledCurrent.averageDps).toBe(simulate(unchanged.bundle).averageDps)
+    expect(sampledCurrent.averageDps).toBeCloseTo(sampledCurrent.runs.reduce((sum, run) => sum + run.dps, 0) / 5)
+    expect(simulate(upgraded.bundle).averageDps).toBeGreaterThan(sampledCurrent.averageDps)
+  })
+
   it.each([
     { level: 91, key: "areaMysticDmgBoost" },
     { level: 96, key: "singleTargetMysticDmgBoost" },
