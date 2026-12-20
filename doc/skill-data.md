@@ -205,9 +205,19 @@ CN snapshot 34ee586c, Patch97.mpk at offset 230643823, `demo_char__grey.graph` n
 | Ordinary | 0.306381–0.382949 | 0.434684–0.511729 | 0.660991–0.737930 | 0.991172–1.112409 | —                 |
 | Lethal   | 0.309804–0.395206 | 0.452911–0.538313 | 0.693986–0.777337 | 1.070965–1.189559 | 1.356028–1.498922 |
 
-These are eligibility windows at default speed. Sweep the sampled weapon and root spheres against the target and move dependent actions to first overlap. Retime the male root channel on the same clock, interpolating at movement decisions. Ordinary timeline 347 switches targeting at 0.893 s (graph 21) and opens MOVEPOST at 1.15 s (graph 16), after C4 closes. Graph 12 registers calcpoints 2020420101–04. The separate 2020420111–14 attacks require buff 240000113 and saved targets, so they supply no ordinary contact times.
+These are eligibility windows at default speed. Sweep the sampled weapon and root spheres against the target and move dependent actions to first overlap. Retime the male root channel on the same clock, interpolating at movement decisions. Ordinary timeline 347 switches targeting at 0.893 s (graph 21) and opens MOVEPOST at 1.15 s (graph 16), after C4 closes. Graph 12 registers calcpoints 2020420101–04.
 
 Lethal uses the same cues in both game layers. The preview corrects the inherited camera-based timings. Node 328704 uses rates 0.6, 1.3, 1.2 and 1.4 at fractions 0, 0.033427, 0.120822 and 0.174386. At fraction 0.275070, `@action_end` starts the second clip (254749, 3.967 s at 1.4×). As for other Bolt transitions, playback begins with the 0.2 s blend. Native collision delivery during the blend is unconfirmed. Timeline 349 retargets at 1.0 and 1.3 s and opens MOVEPOST at 1.7 s.
+
+#### Rainhush Verdict in Guild War
+
+Exclude buff `240000113` and its bonus attacks from ordinary PvE and training rotations. CN `imp_baiye.lua` (806, 1268, 1309) gates the ultimate skill slot on Guild War space `35006`. The `skill_map_id` values 34, 103 and 40015 identify controls (`wuxue_misc.lua` 114).
+
+Solo and multiplayer PvE training use spaces `24029` and `240291` in both layers of `training_hall_const_data`. The 先琢 toggle passes `is_grey` to the same training launch path (`muzhuang_pve_setting_side_page.lua` 469, 615 and `imp_training_hall.lua` 408–440). Both buff layers set the third owner destruction flag to zero, which schedules removal on space exit (`buff_funcs.lua` 19).
+
+`club_skill_level_data` rows 42301–42305 link effects 8805–8809 to skills 20204700300–20204700304. Shared actionline 20204700300 can grant the caster `240000113`. The paired spear route 20205700300 also grants it through graph 13, after looking up the Guild War skill for 20204 in graph 2.
+
+Rainhush checks that buff, the saved targets of each collision and hit immunity before selecting the single-target bonus damage branch (grey graphs 47–55, calcpoints 2020420111–2020420114 and 2020420211–2020420215). A lone armored boss or dummy cannot enable the branch by itself.
 
 #### Deferred CN details
 
