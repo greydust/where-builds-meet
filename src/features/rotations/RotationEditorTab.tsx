@@ -2541,19 +2541,6 @@ export function RotationEditorTab({
                   />
                   <span>{t("ui.app.targetQiCalculation")}</span>
                 </label>
-                <RotationOverrideField
-                  key={editingRotationId}
-                  label={t("ui.app.targetHp")}
-                  className="rotation-target-hp"
-                  inheritedValue={target.maxHP}
-                  value={rotation.targetHP}
-                  min={1}
-                  step="any"
-                  inputMode="decimal"
-                  formatDisplay={formatThroughput}
-                  disabled={rotationLocked}
-                  onCommit={targetHP => updateRotationCalculationSetting(current => ({ ...current, targetHP }))}
-                />
                 <label className="rotation-option-toggle">
                   <input
                     type="checkbox"
@@ -2568,6 +2555,19 @@ export function RotationEditorTab({
                   />
                   <span>{t("ui.app.distanceEvaluation")}</span>
                 </label>
+                <RotationOverrideField
+                  key={editingRotationId}
+                  label={t("ui.app.targetHp")}
+                  className="rotation-target-hp"
+                  inheritedValue={target.maxHP}
+                  value={rotation.targetHP}
+                  min={1}
+                  step="any"
+                  inputMode="decimal"
+                  formatDisplay={formatThroughput}
+                  disabled={rotationLocked}
+                  onCommit={targetHP => updateRotationCalculationSetting(current => ({ ...current, targetHP }))}
+                />
               </div>
             </div>
             <div className="rotation-toolbar">

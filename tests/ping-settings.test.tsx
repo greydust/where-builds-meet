@@ -200,8 +200,8 @@ it("selects a target category and profile, and persists the dummy's attack and Q
     "Infinite Vitality",
     "Auto Attack",
     "Qi calculation",
-    "Target HP",
     "Distance Evaluation",
+    "Target HP",
   ])
   expect(checkbox("Distance Evaluation").checked).toBe(true)
   expect(checkbox("Distance Evaluation").disabled).toBe(true)
