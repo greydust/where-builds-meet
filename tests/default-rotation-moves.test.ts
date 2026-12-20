@@ -102,6 +102,7 @@ it.each([
   "dust-dummy-1-min-100pc",
   "wind-dummy-1-min-infinite-vitality",
   "wind-dummy-1-min-iv-no-dodge",
+  "wind-dummy-1-min-no-dodge",
   "jade-flying",
   "jade-hybrid",
   "jade-grounded",
@@ -139,6 +140,7 @@ it.each([
     )
   const fixed = simulate(false)
   const auto = simulate(true)
+  if (id === "wind-dummy-1-min-no-dodge") checkFiniteWind(fixed, fixture.ping)
   const exhaustedShots = fixed.timeline.filter(
     row =>
       row.step.skill === "UnfadingFlowerProjectile" &&
@@ -163,6 +165,41 @@ it.each([
   })
   expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
 })
+
+function checkFiniteWind(fixed: ReturnType<typeof calculateRotationBaseline>, ping: number) {
+  // Rodent-only routes discard the original light's priority, so check their follow-ups separately.
+  const casts = fixed.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+  const cancels = casts.flatMap((row, i) => (row.step.skill?.endsWith("Rodent") ? [i] : []))
+  for (const i of cancels) {
+    const next = casts[i + 1]
+    expect(next.startTime - casts[i].startTime).toBeGreaterThanOrEqual(ping / 1000 - 1e-9)
+    expect(["BladeboundThread", "BladeboundThreadCancel", "RodentRampage"]).not.toContain(next.step.skill)
+  }
+  const souls = fixed.timeline.filter(row => row.step.skill === "GreedBaneSoul")
+  const activations = fixed.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+  expect(activations).toHaveLength(4)
+  expect(activations.at(-1)!.startTime).toBeCloseTo(souls.at(-1)!.startTime + 0.002, 8)
+  expect(fixed.timeline.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)).toHaveLength(2)
+  const finisher = fixed.timeline.find(row => row.step.skill === "BurstingNine2Shots7Hits")!
+  const hits = finisher.actions.flatMap((action, index) =>
+    action.type === "damage" && fixed.actionBreakdowns[`${finisher.id}:${index}`]?.total
+      ? [finisher.startTime + Number(action.time) - fixed.anchorTime]
+      : [],
+  )
+  expect(hits).toHaveLength(14)
+  // Keep the final volley near 59.5 s even when a later volley would still score.
+  expect(Math.abs(hits.at(-1)! - 59.5)).toBeLessThanOrEqual(0.2)
+  expect(fixed.duration).toBeCloseTo(60, 8)
+  for (const row of fixed.timeline) {
+    expect(row.step.event).not.toBe("TakeDamage")
+    if (row.kind !== "rotation" || row.step.type !== "skill") continue
+    expect(row.invalidCombo || row.skipped).toBeFalsy()
+    expect(row.skill?.tags?.includes("Dodge")).toBeFalsy()
+    expect(["PerfectDodge", "UseMedicine"]).not.toContain(row.step.skill)
+    const cost = row.baseResourceConsumption?.Vitality
+    expect(row.resources.Vitality).toBeGreaterThanOrEqual(cost ?? 0)
+  }
+}
 
 async function mixedTimeline(id: string, approach?: { targetType: TargetType; distance: number }) {
   const { pathId, rotation, fixture } = (await loadDpsSnapshotFixtures("19")).find(

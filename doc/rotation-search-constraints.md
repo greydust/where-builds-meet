@@ -4,7 +4,7 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 
 - Use BT19, the path's default build, Fire-Poison Divinecraft and 40 ms ping.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
-- Target a Sword Trial dummy with automatic Qi damage. Enable target auto attacks where marked On. A dash leaves the setting unspecified. Never insert Perfect Dodge directly in either Wind rotation.
+- Target a Sword Trial dummy with automatic Qi damage. Enable target auto attacks where marked On. A dash leaves the setting unspecified. Never insert Perfect Dodge directly in any Wind rotation.
 - Exclude encounter mechanisms such as Summon Lightning from all dummy rotations, including pre-fight setup.
 - Verify intended hits against simulated movement. For Pure and Pure IV, approach after the opener and confirm the first Snowbreak Spring connects before counting its damage or soldiers.
 - Minimize pre-fight time. Schedule setup skills as late as their cooldowns, buff windows and follow-ups allow. Fit Legion Summon into existing waits where possible. If Drunken Poet must be used twice, let the first Intoxicated buff expire before the second drink. Recheck both Dragon's Breath timings, automatic Qi crossings and the final hit after shortening setup.
@@ -34,8 +34,9 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Deluge   | Dummy 1 Min WTS          | Finite   | On           | Use World to Sword with group type Solo.                                                                                                      |
 | Wings    | Dummy 1 Min Jadebreaker  | Finite   | Off          | Cast Ripple Jadebreaker on cooldown for buff coverage, including immediately after the reset. Spend 100 Noble Will on each of four casts.     |
 | Wings    | Dummy 1 Min Dawnsun      | Finite   | Off          | Cast Ripple Dawnsun on cooldown for buff coverage, including immediately after the reset. Spend 100 Noble Will on each of four casts.         |
-| Winds    | Dummy 1 Min IV           | Infinite | On           | No Medicine. Use ordinary Dodge against dummy attacks. Greed Bane - Soul may also trigger Perfect Dodge.                                      |
-| Winds    | Dummy 1 Min IV No Dodge  | Infinite | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
+| Wind     | Dummy 1 Min IV           | Infinite | On           | No Medicine. Use ordinary Dodge against dummy attacks. Greed Bane - Soul may also trigger Perfect Dodge.                                      |
+| Wind     | Dummy 1 Min IV No Dodge  | Infinite | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
+| Wind     | Dummy 1 Min No Dodge     | Finite   | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Dust     | Dummy 1 Min              | Finite   | —            | Default build                                                                                                                                 |
 | Dust     | Dummy 1 Min 100% PC      | Finite   | —            | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
 | Kite     | Dummy 1 Min IV BP        | Infinite | On           | Fully Relayed Max BP. Exclude Dragon Head.                                                                                                    |
