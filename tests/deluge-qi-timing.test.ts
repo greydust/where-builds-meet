@@ -6,9 +6,11 @@ import wts from "@gamedata/rotation/silkbind-deluge/dummy-1-min-wts.json"
 import { assert, describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
+import { migrateRotation } from "@/application/rotationCatalog"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
-import { compareTimelineTime, type RotationRecord } from "@/calculations/rotationTimeline"
+import { type RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 describe("Deluge Qi timing", () => {
   it.each([
@@ -16,25 +18,49 @@ describe("Deluge Qi timing", () => {
     { name: "Smolder", rotation: smolder },
     { name: "World to Sword", rotation: wts },
     { name: "World to Sword Team", rotation: wtsTeam },
-  ])("$name funds the opener, deflects incoming attacks and breaks Qi at default ping", ({ rotation: preset }) => {
-    const rotation = { ...preset, ping: 40 } as RotationRecord
-    const bundle = buildPresetRotationBundle(
-      {
-        pathId: "silkbindDeluge",
-        martialArts: ["panaceaFan", "soulshadeUmbrella"],
-        rotation,
-        breakthrough: "19",
-        food: "SimmeringFishSlices",
-        divinecraft: "Fire",
-        script: "None",
-        globalDebuffs: { ...defaultGlobalDebuffs },
-        skillOverrides: {},
-        previewId: null,
-      },
-      paths.silkbindDeluge.defaultBuild,
-    )
+  ])("$name funds the opener, avoids incoming attacks and breaks Qi at default ping", ({ rotation: preset }) => {
+    const rotation = migrateRotation({ ...preset, ping: 40 } as RotationRecord)
+    const build = (rotation: RotationRecord) =>
+      buildPresetRotationBundle(
+        {
+          pathId: "silkbindDeluge",
+          martialArts: ["panaceaFan", "soulshadeUmbrella"],
+          rotation,
+          breakthrough: "19",
+          food: "SimmeringFishSlices",
+          divinecraft: "FirePoison",
+          script: "Purewrath",
+          globalDebuffs: { ...defaultGlobalDebuffs },
+          skillOverrides: {},
+          previewId: null,
+        },
+        paths.silkbindDeluge.defaultBuild,
+      )
+    const bundle = build(rotation)
     expect(bundle).toBeDefined()
-    const { timeline } = calculateRotationBaseline(bundle!)
+    const calibration = structuredClone(rotation)
+    const opener = calibration.steps[rotation.start!.step]
+    calibration.automaticQiDamage = true
+    calibration.steps = calibration.steps.filter(step => step.type !== "event" || step.event !== "Qi")
+    calibration.start!.step = calibration.steps.indexOf(opener)
+    const { timeline, metrics } = calculateRotationBaseline(bundle!)
+    expect(rotationInterrupts(rotation.steps, bundle!.timeline.skills, "panaceaFan", timeline).invalidSteps).toEqual(
+      new Set(),
+    )
+    expect(
+      timeline.filter(row => row.invalidCombo || (row.step.event === "Delay" && row.step.automatic === "requirement")),
+    ).toHaveLength(0)
+    // A strike and its triggered explosion can fall on opposite sides of the break.
+    expect(metrics.totalDamage).toBe(calculateRotationBaseline(build(calibration)!).metrics.totalDamage)
+    for (const row of timeline) {
+      row.actions.forEach((action, index) => {
+        if (action.type !== "consumeResource" || action.value !== "Vitality" || !row.actionStates[index]) return
+        assert(
+          row.actionStates[index].resources.Vitality >= Number(action.amount),
+          `${row.id} action ${index} cannot pay its Vitality cost.`,
+        )
+      })
+    }
     const anchor = timeline.find(row => row.rotationIndex === (rotation.start?.step ?? 0))!
     const startTime =
       anchor.startTime + (rotation.start?.action === undefined ? 0 : Number(anchor.actions[rotation.start.action].time))
@@ -60,21 +86,24 @@ describe("Deluge Qi timing", () => {
       )
     }
     const attacks = timeline.filter(row => row.step.type === "event" && row.step.event === "TakeDamage")
-    for (let index = 0; index < ordered.length; index++) {
-      const row = ordered[index]
-      if (row.step.type !== "skill" || row.step.skill !== "DeflectSuccessful") continue
-      const previous = ordered[index - 1]
-      const earliest = previous ? previous.startTime + previous.effectiveCastTime : 0
-      const attack = attacks.find(attack => compareTimelineTime(attack.startTime, earliest) >= 0)
-      if (!attack) {
-        assert(
-          Math.abs(row.startTime - earliest) < 0.005,
-          "Deflect must start at the earliest ready time when no attack is incoming.",
-        )
-        continue
-      }
-      expect(row.startTime).toBeCloseTo(Math.max(earliest, attack.startTime + 0.1 - row.effectiveCastTime))
-      expect(attack.actions.find(action => action.type === "takeDamage")?.damage).toBe(0)
+    expect(timeline.some(row => row.step.event === "Delay" && row.step.automatic === "attack")).toBe(false)
+    const responses = timeline.filter(
+      row => row.step.skill === "DeflectSuccess" || row.step.skill === "PerfectDodgeSuccess",
+    )
+    expect(responses).toHaveLength(10)
+    expect(new Set(responses.map(row => row.startTime)).size).toBe(10)
+    for (const response of responses) {
+      const input = response.step.skill === "PerfectDodgeSuccess" ? "Dodge" : "Deflect"
+      const attack = attacks.find(row => Math.abs(row.startTime - response.startTime) < 1e-8)
+      expect(attack?.actions.find(action => action.type === "takeDamage")?.damage).toBe(0)
+      expect(
+        ordered.some(
+          row =>
+            row.step.skill === input &&
+            row.startTime <= response.startTime &&
+            response.startTime <= row.startTime + row.effectiveCastTime,
+        ),
+      ).toBe(true)
     }
     const qiRows = timeline.filter(
       row => row.kind === "rotation" && row.step.type === "event" && row.step.event === "Qi",
