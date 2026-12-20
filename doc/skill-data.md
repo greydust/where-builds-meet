@@ -3629,16 +3629,17 @@ Snaring Lash and its Cancel variant share the `SnaringLash` cooldown group.
 Ordinary light/heavy attacks and Wicked Defiance have zero exported cooldown;
 Vile Condemned End retains its existing resettable 18-second effect marker.
 
-Calibrate the original Kite IV schedule on BT17 Fully Relayed Min BP with
-no food, script or Divinecraft. IV breaks at 46.745 s.
+Calibrate IV with Fully Relayed Max and both BP variants with Fully Relayed Max BP.
+Use BT19, Simmering Fish Slices, Fire-Poison, Wraithstrike, 40 ms ping,
+Distance Evaluation and dummy attacks for all three.
+Record timed Qi crossings 0.15 ms after the triggering damage.
+Use 1 ms for the first post-recovery DOT crossing. For IV, attach 0% Qi
+directly after Drunken Poet’s third hit so that the simultaneous Smolder
+explosion benefits from exhaustion.
+IV breaks at 26.859 s and BP at 26.335 s. Both reach 29.99% again.
+DH breaks at 30.165 s and reaches 39.99% again.
 
-For IV BP and IV BP DH use BT19 Fully Relayed Max BP, Simmering Fish Slices,
-Fire-Poison, Wraithstrike, 40 ms ping, Distance Evaluation and dummy attacks.
-Record the automatic Qi crossings 0.15 ms after the triggering damage,
-except for the first post-recovery DOT crossing, which uses 1 ms. BP breaks at 26.335 s and reaches
-29.99% again. DH breaks at 30.165 s and reaches 39.99% again.
-
-Both routes spend four Heaven's Will on each of three Ends. The second
+All three routes spend four Heaven's Will on each of three Ends. The second
 lands during exhaustion and the third after recovery. DH starts Dragon
 Head before exhaustion and cancels into the second End at contact (31.201 s).
 Ghostly Steps Umbra starts 6.571 s before battle so it can be cast again

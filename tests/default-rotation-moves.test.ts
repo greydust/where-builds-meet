@@ -162,14 +162,11 @@ it.each([
     Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
   if (id === "dummy-1-min-wts") Object.assign(fixture, { divinecraft: "FirePoison", script: "Purewrath" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
-  if (pathId === "bamboocutKite" && id !== "dummy-1-min-infinite-vitality")
-    Object.assign(fixture, { build: "kite-fully-relayed-max-bp", divinecraft: "FirePoison", script: "Wraithstrike" })
-  if (pathId === "bamboocutKite" && id === "dummy-1-min-infinite-vitality")
+  if (pathId === "bamboocutKite")
     Object.assign(fixture, {
-      build: "kite-fully-relayed-min-bp",
-      breakthrough: "17",
-      food: "None",
-      divinecraft: "None",
+      build: id === "dummy-1-min-infinite-vitality" ? "kite-fully-relayed-max" : "kite-fully-relayed-max-bp",
+      divinecraft: "FirePoison",
+      script: "Wraithstrike",
     })
   const simulate = (automaticQiDamage: boolean) =>
     calculateRotationBaseline(

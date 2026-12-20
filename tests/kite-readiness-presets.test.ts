@@ -40,7 +40,7 @@ describe("Kite preset release readiness", () => {
       const casts = result.timeline.filter(
         row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"),
       )
-      expect(casts).toHaveLength(fixture.rotation === "dummy-1-min-infinite-vitality" ? 4 : 3)
+      expect(casts).toHaveLength(3)
       for (const [index, row] of casts.entries()) {
         const hit = row.actions.find(action => action.phyCoef === 11.7527)
         expect(hit).toBeDefined()
