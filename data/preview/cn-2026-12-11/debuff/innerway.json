@@ -2,7 +2,7 @@
   "QingyisCharmT6": {
     "name": "Bitter Seasons",
     "shortName": "BS",
-    "description": "Reduces Physical Defense by 1.2% per stack. At 5 stacks, additionally reduces Physical and Attribute Resistances by 10.",
+    "description": "Reduces Physical Defense by 1.2% per stack. At 5 stacks, additionally reduces Physical and Attribute Resistances by 6.",
     "duration": 10,
     "maxStack": 5,
     "shared": true,
@@ -15,12 +15,12 @@
         {
           "effect": {
             "defenseBonus": -0.06,
-            "physicalResistance": -10,
+            "physicalResistance": -6,
             "reductionGroup": "BitterSeasons",
-            "bellstrikeResistance": -10,
-            "silkbindResistance": -10,
-            "stonesplitResistance": -10,
-            "bamboocutResistance": -10
+            "bellstrikeResistance": -6,
+            "silkbindResistance": -6,
+            "stonesplitResistance": -6,
+            "bamboocutResistance": -6
           }
         }
       ]

@@ -1,18 +1,12 @@
 {
   "Vendetta": {
     "effect": {
-      "VendettaT0": {
-        "effect": [
-          { "target": "RodentRampage", "modify": { "duration": 20 } },
-          { "target": "VendettaToken", "modify": { "duration": 20 } },
-          { "target": "EnhancedRodentRampage", "modify": { "duration": 20 } }
-        ]
-      },
-      "VendettaT1": { "effect": [{ "target": "VendettaToken", "modify": { "duration": 25 } }] },
       "VendettaT4": {
         "effect": [
-          { "target": "RodentRampage", "modify": { "duration": 25 } },
-          { "target": "EnhancedRodentRampage", "modify": { "duration": 25 } }
+          { "target": "RodentRampage", "modify": { "duration": 30 } },
+          { "target": "EnhancedRodentRampage", "modify": { "duration": 30 } },
+          { "target": "VendettaToken", "modify": { "duration": 30 } },
+          { "target": "RodentHunt", "modify": { "duration": 30 } }
         ]
       }
     }

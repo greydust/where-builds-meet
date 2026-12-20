@@ -6,6 +6,7 @@ import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { calculateDerivedStats } from "@/calculations/effectiveStats"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { distanceAt, planSkillMovement } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
 import { defaultGlobalDebuffs, globalDebuffTimelineEffects } from "@/globalDebuffs"
 
@@ -131,18 +132,22 @@ it("scales Cleftpeak through five stacks and expires after eight seconds", () =>
   expect(hit("AnxiSoldier", [], 0, "Cleftpeak", 5, 8.1).total).toBeCloseTo(100)
 })
 
-it.each(["T3", "T6"] as const)("rolls Bitter Seasons %s at 30% only on outgoing hits", tier => {
+it.each([
+  ["T3", 0.1],
+  ["T4", 0.15],
+  ["T6", 0.15],
+] as const)("rolls Bitter Seasons %s independently for outgoing and incoming hits", (tier, chance) => {
   const probe = (type: string, roll: number) => {
     const setup = input(preview, [{ innerWay: "BitterSeasons", tier }], ["Probe"])
     setup.skills.Probe = { castTime: 10, tags: ["DirectDamage"], action: [{ type, damage: 1, phyCoef: 1, time: 0 }] }
     return buildRotationTimeline(setup, () => roll).filter(row => row.kind === "dot").length
   }
-  expect(probe("damage", 0.299)).toBe(4)
-  expect(probe("damage", 0.3)).toBe(0)
-  expect(probe("takeDamage", 0.1)).toBe(0)
-  expect(probe("takeDamage", 0.099)).toBe(4)
+  expect(probe("damage", chance - 0.001)).toBe(4)
+  expect(probe("damage", chance)).toBe(0)
+  expect(probe("takeDamage", 0.3)).toBe(0)
+  expect(probe("takeDamage", 0.299)).toBe(4)
 })
-it("removes incoming Vitality only on preview dummies", () => {
+it("retains incoming Vitality until the first outgoing hit", () => {
   function recovery(definitions: typeof preview, targetType: "Dummy" | "Boss") {
     const setup = input(definitions, [], ["Probe"])
     setup.rotation.targetType = targetType
@@ -161,22 +166,22 @@ it("removes incoming Vitality only on preview dummies", () => {
     })[0].actionStates[1].resources.Vitality
   }
   expect(recovery(current, "Dummy")).toBe(4)
-  expect(recovery(preview, "Dummy")).toBe(0)
+  expect(recovery(preview, "Dummy")).toBe(4)
   expect(recovery(preview, "Boss")).toBe(4)
 })
-it("limits Disintegration to one extension per second and ten extra seconds per application", () => {
+it("extends ordinary five-stack Disintegration once per second beyond ten hits", () => {
   const setup = input(preview, [{ innerWay: "BreakingPoint", tier: "T6" }], ["Probe"])
   setup.skills.Probe = {
     castTime: 13,
-    tags: ["Light", "DirectDamage"],
+    tags: ["Rodent", "DirectDamage"],
     action: [
-      { type: "apply", target: "self", value: "Disintegration", time: 0 },
+      { type: "apply", target: "self", value: "Disintegration", stack: 5, time: 0 },
       ...Array.from({ length: 25 }, (_, i) => ({ type: "damage", phyCoef: 1, time: 0.1 + i * 0.5 })),
     ],
   }
   const states = buildRotationTimeline(setup)[0].actionStates
   expect(states[2].buffs.get("Disintegration")?.expiresAt).toBe(6)
-  expect(states[25].buffs.get("Disintegration")?.expiresAt).toBe(15)
+  expect(states[25].buffs.get("Disintegration")?.expiresAt).toBe(17)
 })
 it("retains local Chime stacks only with a second source", () => {
   function convert(shared: boolean) {
@@ -198,6 +203,26 @@ it("retains local Chime stacks only with a second source", () => {
   const state = convert(true)
   expect(state.debuffs.get("PhantomChime")?.stack).toBe(3)
   expect(state.buffs.get("CyclonePhantomChime")?.stack).toBe(3)
+})
+it.each([false, true])("restores Heaven's Will on Wicked Defiance's first contact (miss %s)", missed => {
+  const setup = input(preview, [], ["WickedDefiance", "Probe"])
+  setup.skills.Probe = { castTime: 0.1, action: [{ type: "damage", phyCoef: 1, time: 0 }] }
+  if (missed) setup.rotation.steps[0] = { type: "skill", skill: "WickedDefiance", hitModifier: "miss" }
+  const rows = buildRotationTimeline({ ...setup, initialResources: { HeavensWill: 1 } })
+  expect(rows.find(row => row.step.skill === "Probe")!.actionStates[0].resources.HeavensWill).toBeCloseTo(
+    missed ? 1 : 1.2,
+  )
+})
+it("opens ordinary Rainhush Verdict recovery earlier in the preview", () => {
+  for (const [definitions, seconds] of [
+    [current, 1.3],
+    [preview, 1.15],
+  ] as const) {
+    const setup = input(definitions, [], ["BoltRedVCBase", "Probe"])
+    setup.rotation.ping = 0
+    setup.skills.Probe = { castTime: 0.1, action: [] }
+    expect(buildRotationTimeline(setup)[0].effectiveCastTime).toBeCloseTo(seconds)
+  }
 })
 it("charges exactly one Vile Condemned hit on a successful Wicked Defiance", () => {
   function run(missed: boolean) {
@@ -227,11 +252,17 @@ it("refreshes Empowered River Flow and Soul-Shaken on an exhausted Sweep All bur
   expect(probe.debuffs.has("SoulShaken")).toBe(true)
   expect(rows.some(row => row.step.skill === "BloodBurstDamage")).toBe(true)
 })
-it("restores Blossom on Spring Sorrow without Combo at T6", () => {
+it("requires Combo for the Spring Sorrow refund outside boss encounters", () => {
   const setup = input(preview, [{ innerWay: "BlossomBarrage", tier: "T6" }], ["SpringSorrowNormal", "Probe"])
   setup.skills.Probe = { castTime: 1, action: [{ type: "damage", phyCoef: 1, time: 0.5 }] }
   const rows = buildRotationTimeline({ ...setup, initialResources: { Blossoms: 0 } })
-  expect(rows.find(row => row.step.skill === "Probe")!.actionStates[0].resources.Blossoms).toBe(45)
+  expect(rows.find(row => row.step.skill === "Probe")!.actionStates[0].resources.Blossoms).toBe(20)
+  const boss = buildRotationTimeline({
+    ...setup,
+    rotation: { ...setup.rotation, targetType: "Boss" },
+    initialResources: { Blossoms: 0 },
+  })
+  expect(boss.find(row => row.step.skill === "Probe")!.actionStates[0].resources.Blossoms).toBe(45)
 })
 it("preserves Starweave stacks on incoming damage only in the preview", () => {
   function stacks(definitions: typeof preview) {
@@ -277,7 +308,7 @@ it("applies both Art of Resistance bonuses", () => {
 })
 it.each([
   ["T3", "Inebriate", 1.2],
-  ["T6", "Inebriate", 1.25],
+  ["T6", "Inebriate", 1.2],
   ["T6", "InebriateDeepdaze", 1.35],
 ] as const)("scales Eonpour %s in %s", (tier, buff, ratio) => {
   const ways = [{ innerWay: "Eonpour", tier }]
@@ -285,9 +316,11 @@ it.each([
 })
 
 it.each([
-  ["T0", 20],
-  ["T4", 25],
-] as const)("extends Vendetta's token and summon at %s", (tier, duration) => {
+  ["T0", 15, 15],
+  ["T1", 15, 20],
+  ["T3", 15, 20],
+  ["T4", 30, 30],
+] as const)("applies Vendetta summon and token durations at %s", (tier, summonDuration, tokenDuration) => {
   const setup = input(preview, [{ innerWay: "Vendetta", tier }], ["Prepare", "Probe"])
   setup.skills.Prepare = {
     castTime: 1,
@@ -298,8 +331,8 @@ it.each([
   }
   setup.skills.Probe = { castTime: 0.5, action: [] }
   const probe = buildRotationTimeline(setup)[1]
-  expect(probe.buffs.get("RodentRampage")?.expiresAt).toBeCloseTo(duration + 0.1)
-  expect(probe.debuffs.get("VendettaToken")?.expiresAt).toBeCloseTo(duration + 0.1)
+  expect(probe.buffs.get("RodentRampage")?.expiresAt).toBeCloseTo(summonDuration + 0.1)
+  expect(probe.debuffs.get("VendettaToken")?.expiresAt).toBeCloseTo(tokenDuration + 0.1)
 })
 it("keeps Soaring High's 24% damage scoped to Falcon and Vile Condemned", () => {
   const ways = [{ innerWay: "SoaringHigh", tier: "T0" as const }]
@@ -308,19 +341,180 @@ it("keeps Soaring High's 24% damage scoped to Falcon and Vile Condemned", () => 
   expect(hit("WickedDefiance", ways).total).toBeCloseTo(100)
 })
 
-it("keeps Spring Might's 14% channel bonus separate from the shared 6% all damage", () => {
+it("limits Spring Might series bonuses to Hush and Calm", () => {
   const ways = [{ innerWay: "FuLiangYiYe", tier: "T3" as const }]
   const ratio = (tag: string) => hit(tag, ways, 0, "BoltQuanWei", 1, 1, preview, "target").total / hit(tag, ways).total
-  expect(ratio("BoltVCSeries")).toBeCloseTo(1.14 * 1.06)
-  expect(ratio("Other")).toBeCloseTo(1.08 * 1.06)
+  expect(ratio("BoltVCSeries")).toBeCloseTo(1.14)
+  expect(ratio("Other")).toBeCloseTo(1.03)
 })
 
 it("limits external Spring Might to shared damage and prevents double counting", () => {
   const ways = [{ innerWay: "FuLiangYiYe", tier: "T3" as const }]
   const external = (tag: string, local = false, definitions = preview) =>
     hit(tag, ways, 0, local ? "BoltQuanWei" : undefined, 1, 1, definitions, "target", true).total / hit(tag, ways).total
-  expect(external("Other")).toBeCloseTo(1.06)
-  expect(external("BoltVCSeries")).toBeCloseTo(1.06)
-  expect(external("BoltVCSeries", true)).toBeCloseTo(1.14 * 1.06)
+  expect(external("Other")).toBeCloseTo(1.03)
+  expect(external("BoltVCSeries")).toBeCloseTo(1.03)
+  expect(external("BoltVCSeries", true)).toBeCloseTo(1.14)
   expect(external("Other", false, current)).toBeCloseTo(1)
+})
+
+it("grants Energy Surge independently every twelve seconds against an exhausted target", () => {
+  const setup = input(preview, [{ innerWay: "SwordMorph", tier: "T6" }], ["Probe"])
+  setup.skills.Probe = {
+    castTime: 14,
+    tags: ["MartialArt", "DirectDamage"],
+    action: [0, 6, 7, 12.1, 13].map(time => ({ type: "damage", phyCoef: 1, time })),
+  }
+  const states = buildRotationTimeline({ ...setup, initialDebuffs: [{ name: "Exhausted", persistent: true }] })[0]
+    .actionStates
+  expect(states[2].buffs.has("EnergySurge")).toBe(false)
+  expect(states[4].buffs.get("EnergySurge")?.expiresAt).toBeCloseTo(17.1)
+})
+it("grants five seconds of Bone Grinding and extends it on a T6 light hit", () => {
+  const setup = input(preview, [{ innerWay: "RiptideReflex", tier: "T6" }], ["Control", "Probe"])
+  setup.skills.Control = {
+    castTime: 1,
+    tags: ["BladeboundThread", "MartialArt", "DirectDamage"],
+    action: [{ type: "damage", phyCoef: 1, time: 0 }],
+  }
+  setup.skills.Probe = {
+    castTime: 2,
+    tags: ["Light", "DirectDamage"],
+    action: [0, 1].map(time => ({ type: "damage", phyCoef: 1, time })),
+  }
+  const states = buildRotationTimeline(setup).find(row => row.step.skill === "Probe")!.actionStates
+  expect(states[0].buffs.get("BoneGrinding")?.expiresAt).toBe(5)
+  expect(states[1].buffs.get("BoneGrinding")?.expiresAt).toBe(6)
+})
+
+it("starts dummy recovery on first contact and blocks subsequent incoming recovery", () => {
+  const setup = input(preview, [], ["Probe"])
+  setup.rotation.targetType = "Dummy"
+  setup.skills.Probe = {
+    castTime: 6,
+    tags: ["DirectDamage"],
+    action: [
+      { type: "damage", phyCoef: 1, time: 2 },
+      { type: "takeDamage", damage: 100, time: 2.1 },
+      { type: "damage", phyCoef: 1, time: 2.9 },
+      { type: "damage", phyCoef: 1, time: 3.1 },
+      { type: "damage", phyCoef: 1, time: 4.1 },
+      { type: "damage", phyCoef: 1, time: 5.1 },
+    ],
+  }
+  const states = buildRotationTimeline({
+    ...setup,
+    maxHP: 1000,
+    initialResources: { Vitality: 0 },
+    resourceEvents: preview.resourceEvents,
+  })[0].actionStates
+  expect([0, 1, 2, 3, 4, 5].map(i => states[i].resources.Vitality)).toEqual([0, 2, 2, 3, 4, 7])
+})
+it.each([
+  ["Dummy", false, 6],
+  ["Dummy", true, 7],
+  ["Boss", false, 3],
+] as const)("adds the dummy Deflect refund independently on %s with Fury Harvest %s", (targetType, fury, refund) => {
+  const setup = input(preview, fury ? [{ innerWay: "FuryHarvest", tier: "T4" }] : [], [
+    "Open",
+    "DeflectSuccess",
+    "Probe",
+  ])
+  setup.rotation.targetType = targetType
+  setup.skills.Open = { castTime: 0.2, action: [{ type: "damage", time: 0, phyCoef: 1 }] }
+  setup.skills.Probe = { castTime: 0.2, action: [{ type: "damage", time: 0.1, phyCoef: 1 }] }
+  const rows = buildRotationTimeline({
+    ...setup,
+    initialResources: { Vitality: 0 },
+    resourceEvents: preview.resourceEvents,
+  })
+  expect(
+    rows.find(r => r.step.skill === "Probe")!.actionStates[0].resources.Vitality -
+      rows.find(r => r.step.skill === "DeflectSuccess")!.resources.Vitality,
+  ).toBeCloseTo(refund)
+})
+it("refreshes both Energy Surge charges and spends only one on instant release", () => {
+  const setup = input(preview, [], ["Prepare", "VagrantSwordShootThree", "Probe"])
+  setup.skills.Prepare = {
+    castTime: 4.5,
+    action: [0, 1, 4].map(time => ({ type: "apply", value: "EnergySurge", target: "self", time })),
+  }
+  setup.skills.Probe = { castTime: 0.1, action: [] }
+  const rows = buildRotationTimeline(setup)
+  expect(rows.find(r => r.step.skill === "VagrantSwordShootThree")!.buffs.get("EnergySurge")).toMatchObject({
+    stack: 2,
+    expiresAt: 9,
+  })
+  expect(rows.find(r => r.step.skill === "Probe")!.buffs.get("EnergySurge")).toMatchObject({ stack: 1, expiresAt: 9 })
+})
+
+it("restarts dummy ticks only on an eligible reapplication, with no post-spend lockout", () => {
+  const setup = input(preview, [], ["Probe"])
+  setup.rotation.targetType = "DummyAttack"
+  setup.skills.Probe = {
+    castTime: 12,
+    tags: ["DirectDamage"],
+    action: [
+      { type: "damage", phyCoef: 1, time: 0 },
+      { type: "damage", phyCoef: 1, time: 9.5 },
+      { type: "damage", phyCoef: 1, time: 10.25 },
+      { type: "consumeResource", value: "Vitality", amount: 5, time: 10.8 },
+      { type: "damage", phyCoef: 1, time: 11.1 },
+      { type: "damage", phyCoef: 1, time: 11.3 },
+    ],
+  }
+  const states = buildRotationTimeline({
+    ...setup,
+    initialResources: { Vitality: 0 },
+    resourceEvents: preview.resourceEvents,
+  })[0].actionStates
+  expect(states[2].resources.Vitality).toBe(14)
+  expect(states[4].resources.Vitality).toBe(9)
+  expect(states[5].resources.Vitality).toBe(10)
+})
+
+it("limits Perfect Dodge Disintegration to ten extensions and resets the count on the next grant", () => {
+  const setup = input(
+    preview,
+    [{ innerWay: "BreakingPoint", tier: "T6" }],
+    ["BreakingPointT6Dodge", "Hits", "BreakingPointT6Dodge", "Hits"],
+  )
+  setup.skills.Hits = {
+    castTime: 16,
+    tags: ["Rodent", "DirectDamage"],
+    action: Array.from({ length: 13 }, (_, i) => ({ type: "damage", phyCoef: 1, time: i + 0.1 })),
+  }
+  const hits = buildRotationTimeline(setup).filter(r => r.step.skill === "Hits")
+  expect(hits).toHaveLength(2)
+  for (const row of hits) {
+    const state = row.actionStates[12]
+    expect(state.buffs.get("DodgeDisintegration")?.expiresAt).toBeCloseTo(row.startTime + 15)
+    expect(state.buffs.get("DisintegrationExtensions")?.stack).toBe(10)
+    expect(state.buffs.has("Disintegration")).toBe(false)
+  }
+})
+it("starts the grey Rainhush finisher before the original movement decision", () => {
+  function position(definitions: typeof preview) {
+    const { skills } = input(definitions, [], [])
+    const movement = planSkillMovement(skills.BoltRedVCBase.movement!, skills, 2.4, 0.5, [], 1.15, 0, t => t, 1e-4)!
+    return distanceAt(movement, 0.92)
+  }
+  expect(position(preview)).toBeLessThan(position(current))
+})
+it("starts training recovery from replay damage without a calcpoint refund", () => {
+  const setup = input(preview, [], ["Probe"])
+  setup.rotation.targetType = "Dummy"
+  setup.skills.Probe = {
+    castTime: 1.5,
+    action: [
+      { type: "replay", replaySourceDamage: 100, time: 0 },
+      { type: "damage", phyCoef: 1, time: 1.1 },
+    ],
+  }
+  const states = buildRotationTimeline({
+    ...setup,
+    initialResources: { Vitality: 0 },
+    resourceEvents: preview.resourceEvents,
+  })[0].actionStates
+  expect(states[1].resources.Vitality).toBe(1)
 })

@@ -14,5 +14,46 @@
       [{ "effect": { "physicalPenetration": 15, "bamboocutPenetration": 15, "critDmgBonus": 0.15 } }]
     ],
     "refresh": true
-  }
+  },
+  "BoneGrinding": {
+    "name": "Bone Grinding",
+    "duration": 5,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "skillTag", "value": "MartialArt" },
+              {
+                "operator": "and",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "skillTag", "value": "Light" },
+                      { "target": "skillTag", "value": "Rodent" }
+                    ]
+                  },
+                  { "target": "self", "value": "RiptideReflexT6" }
+                ]
+              }
+            ]
+          }
+        ],
+        "effect": { "hpDMGBonus": 0.2 }
+      }
+    ]
+  },
+  "DodgeDisintegration": {
+    "name": "Disintegration (Perfect Dodge)",
+    "duration": 5,
+    "maxStack": 5,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [{ "effect": { "physicalPenetration": 15, "bamboocutPenetration": 15, "critDmgBonus": 0.15 } }]
+  },
+  "DisintegrationExtensions": { "name": "Disintegration extensions", "maxStack": 10, "hidden": true }
 }

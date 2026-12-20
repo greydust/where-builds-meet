@@ -4,7 +4,15 @@
       "ZephyrWhispersT6": {
         "effect": [
           {
-            "requirement": [{ "target": "self", "value": "Tailwind" }],
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              }
+            ],
             "effect": {
               "bellstrikeAttackBonus": 0.06,
               "stonesplitAttackBonus": 0.06,

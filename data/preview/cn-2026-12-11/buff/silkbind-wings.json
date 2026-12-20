@@ -10,15 +10,54 @@
           { "operator": "not", "operand": [{ "target": "equippedMartialArt", "value": "museflowWaistDrum" }] }
         ],
         "effect": {
-          "bellstrikeAttackBonus": 0.03,
-          "stonesplitAttackBonus": 0.03,
-          "silkbindAttackBonus": 0.03,
-          "bamboocutAttackBonus": 0.03,
-          "physicalAttackBonus": 0.03
+          "bellstrikeAttackBonus": 0.015,
+          "stonesplitAttackBonus": 0.015,
+          "silkbindAttackBonus": 0.015,
+          "bamboocutAttackBonus": 0.015,
+          "physicalAttackBonus": 0.015
         }
       }
     ],
     "showCoverage": true,
-    "description": "Increases all attacks by 3% (6% when paired with Ribbon & Drum). With Ribbon & Drum talents, also increases Drum Series base damage by 40%."
+    "description": "Increases all attacks by 1.5% (3% when paired with Ribbon & Drum). With Ribbon & Drum talents, also increases Drum Series base damage by 60%."
+  },
+  "RadiantDrum": {
+    "name": "Radiant Drum",
+    "description": "Increases all attacks by 6%. Grants Rustling on expiry.",
+    "duration": 4,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "effect": {
+          "physicalAttackBonus": 0.06,
+          "bellstrikeAttackBonus": 0.06,
+          "stonesplitAttackBonus": 0.06,
+          "silkbindAttackBonus": 0.06,
+          "bamboocutAttackBonus": 0.06
+        }
+      }
+    ],
+    "action": [{ "type": "apply", "target": "self", "value": "ResidualTailwind", "time": "expire" }],
+    "showCoverage": true
+  },
+  "ResidualTailwind": {
+    "name": "Rustling",
+    "duration": 12,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "effect": {
+          "bellstrikeAttackBonus": 0.04,
+          "stonesplitAttackBonus": 0.04,
+          "silkbindAttackBonus": 0.04,
+          "bamboocutAttackBonus": 0.04,
+          "physicalAttackBonus": 0.04
+        }
+      }
+    ],
+    "showCoverage": true,
+    "description": "Increases all attacks by 4% after Radiant Drum expires."
   }
 }

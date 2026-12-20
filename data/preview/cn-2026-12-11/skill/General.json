@@ -6,7 +6,150 @@
     "ignorePing": true,
     "tags": ["Triggered"],
     "action": [
-      { "type": "extend", "target": "self", "value": "Disintegration", "duration": 1, "maxExtension": 10, "time": 0 }
+      {
+        "target": "self",
+        "value": "Disintegration",
+        "type": "extend",
+        "duration": 1,
+        "maxRemaining": 15,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Disintegration" }]
+      },
+      {
+        "target": "self",
+        "value": "DodgeDisintegration",
+        "type": "extend",
+        "duration": 1,
+        "maxRemaining": 15,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "DodgeDisintegration" }]
+      },
+      {
+        "target": "self",
+        "value": "DisintegrationExtensions",
+        "type": "apply",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "DodgeDisintegration" }]
+      }
     ]
+  },
+  "BoneGrindingExtension": {
+    "name": "Bone Grinding",
+    "castTime": 0,
+    "hideFromRotationEditor": true,
+    "ignorePing": true,
+    "tags": ["Triggered"],
+    "action": [
+      { "type": "extend", "target": "self", "value": "BoneGrinding", "duration": 1, "maxExtension": 7, "time": 0 }
+    ]
+  },
+  "RiptideControl": {
+    "name": "Riptide Reflex",
+    "castTime": 0,
+    "hideFromRotationEditor": true,
+    "ignorePing": true,
+    "tags": ["Triggered"],
+    "action": [
+      { "type": "apply", "target": "self", "value": "BoneGrinding", "time": 0 },
+      {
+        "type": "clearCD",
+        "value": "BladeboundThread",
+        "seconds": 2,
+        "time": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "mortalRopeDart" }]
+      },
+      {
+        "type": "clearCD",
+        "value": "QiankunsLock",
+        "seconds": 2,
+        "time": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "namelessSpear" }]
+      },
+      {
+        "type": "clearCD",
+        "value": "SpringSorrow",
+        "seconds": 2,
+        "time": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "vernalUmbrella" }]
+      },
+      {
+        "type": "clearCD",
+        "value": "EmeraldBarrier",
+        "seconds": 2,
+        "time": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "inkwellFan" }]
+      },
+      {
+        "type": "clearCD",
+        "value": "CraneWings",
+        "seconds": 2,
+        "time": 0,
+        "requirement": [{ "target": "currentMartialArt", "value": "museflowWaistDrum" }]
+      }
+    ]
+  },
+  "DeflectSuccess": {
+    "name": "Deflect (Successful)",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "AdaptiveSteelHengBlade",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "AdaptiveSteelT0" },
+          { "target": "currentWeapon", "value": "HengBlade" }
+        ]
+      },
+      { "type": "addResource", "value": "Vitality", "amount": 3, "time": 0 },
+      {
+        "type": "addResource",
+        "value": "Vitality",
+        "amount": 1,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "FuryHarvestT4" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cleftpeak",
+        "stack": 5,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Cleftpeak4P" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "RisingMomentum",
+        "stack": 1,
+        "reapply": true,
+        "time": 0,
+        "requirement": [{ "target": "targetType", "value": "Boss" }]
+      },
+      {
+        "type": "addResource",
+        "value": "Vitality",
+        "amount": 3,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "TrainingRecovery" }]
+      }
+    ],
+    "tags": ["Triggered", "Deflect"]
+  },
+  "BreakingPointT6Dodge": {
+    "name": "Disintegration",
+    "castTime": 0,
+    "cooldown": 15,
+    "action": [
+      { "target": "self", "value": "Disintegration", "type": "consume", "stack": "all", "time": 0 },
+      { "target": "self", "value": "DisintegrationExtensions", "type": "consume", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "DodgeDisintegration", "stack": 5, "reapply": true, "time": 0 },
+      { "type": "apply", "target": "self", "value": "BreakingPointCooldown", "time": 0 }
+    ],
+    "tags": ["Triggered"]
   }
 }

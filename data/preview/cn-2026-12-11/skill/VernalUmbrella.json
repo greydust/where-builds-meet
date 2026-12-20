@@ -31,7 +31,16 @@
         "value": "Blossoms",
         "amount": 25,
         "time": 1.0066666666666666,
-        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
         "requiresHit": true
       },
       {
@@ -39,7 +48,16 @@
         "value": "SpringSorrow",
         "seconds": 5,
         "time": 1.0066666666666666,
-        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
         "requiresHit": true
       },
       { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 1.0066666666666666, "requirement": [] },
@@ -84,7 +102,16 @@
         "value": "Blossoms",
         "amount": 25,
         "time": 0.7779487179487179,
-        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
         "requiresHit": true
       },
       {
@@ -92,7 +119,16 @@
         "value": "SpringSorrow",
         "seconds": 5,
         "time": 0.7779487179487179,
-        "requirement": [{ "target": "self", "value": "BlossomBarrageT6" }],
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
         "requiresHit": true
       },
       { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 0.7779487179487179, "requirement": [] },

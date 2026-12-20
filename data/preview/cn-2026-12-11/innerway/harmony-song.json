@@ -9,7 +9,13 @@
               {
                 "operator": "or",
                 "operand": [
-                  { "target": "self", "value": "Tailwind" },
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "Tailwind" },
+                      { "target": "self", "value": "ResidualTailwind" }
+                    ]
+                  },
                   { "target": "self", "value": "RadiantDrum" }
                 ]
               }
@@ -42,7 +48,13 @@
               {
                 "operator": "or",
                 "operand": [
-                  { "target": "self", "value": "Tailwind" },
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "Tailwind" },
+                      { "target": "self", "value": "ResidualTailwind" }
+                    ]
+                  },
                   { "target": "self", "value": "RadiantDrum" }
                 ]
               }

@@ -919,6 +919,8 @@ export type TimelineActionResolverFactory = (
 }
 
 export type ResourceEventRule = {
+  blockedBy?: string
+  trigger?: EditableObject
   targetType?: TargetCategory
   event: "damage" | "takeDamage"
   resource: string
@@ -2560,6 +2562,7 @@ export function buildRotationTimeline(
     resourceEventRules.forEach((rule, ruleIndex) => {
       if (
         rule.event !== eventName ||
+        (rule.blockedBy && buffs.has(rule.blockedBy)) ||
         infiniteResources.has(rule.resource) ||
         (resourceEventCooldowns.get(ruleIndex) ?? 0) > time
       )
@@ -2917,6 +2920,9 @@ export function buildRotationTimeline(
     ;(owner ? group.owned : group.permanent).push(entry)
   }
   let setupTriggerIndex = 0
+  for (const rule of resourceEventRules) {
+    if (rule.trigger) registerEffectTrigger(setupTriggerIndex++, rule.trigger)
+  }
   setupEffects.forEach(setup => {
     const declared = Array.isArray(setup.trigger) ? setup.trigger : [setup.trigger]
     for (const candidate of declared) {
@@ -3233,7 +3239,12 @@ export function buildRotationTimeline(
     pendingTick?: TimelineEvent
     pendingExpiration?: TimelineEvent
     expirationAfter?: number
-    dotSchedule?: { sortOrder: number[]; sourceOrder: number; enduranceLost: number; pendingEvents: TimelineEvent[] }
+    pendingTickSchedule?: {
+      sortOrder: number[]
+      sourceOrder: number
+      enduranceLost: number
+      pendingEvents: TimelineEvent[]
+    }
   }
   let activePeriodicEffects: Record<string, ActivePeriodicEffect> = {}
   type ExpectedDebuffState = {
@@ -3317,10 +3328,11 @@ export function buildRotationTimeline(
     )
     events.remove(
       event =>
-        event.periodicWakeup?.active === activeEffect && (!activeEffect.dotSchedule || pendingRows.has(event.row)),
+        event.periodicWakeup?.active === activeEffect &&
+        (!activeEffect.pendingTickSchedule || pendingRows.has(event.row)),
     )
-    if (activeEffect.dotSchedule?.pendingEvents.some(event => pendingRows.has(event.row)))
-      activeEffect.dotSchedule.pendingEvents = []
+    if (activeEffect.pendingTickSchedule?.pendingEvents.some(event => pendingRows.has(event.row)))
+      activeEffect.pendingTickSchedule.pendingEvents = []
     if (pendingRows.size === 0) return
     activeEffect.rows = activeEffect.rows.filter(row => !pendingRows.has(row))
     for (let index = rows.length - 1; index >= 0; index -= 1) if (pendingRows.has(rows[index])) rows.splice(index, 1)
@@ -3351,12 +3363,13 @@ export function buildRotationTimeline(
     }
     const isDot = Boolean(dots[name])
     const rowSkill = (dots[name] ?? effectDefinitions[name]) as SkillRecord | undefined
-    // DOTs and indefinite effects keep only their next tick; finite non-DOT
-    // periodic effects retain their bounded schedule.
+    // Long-lived resource buffs restart on refresh. Queue only the next tick, as for DOTs.
     const indefinite = !Number.isFinite(activeEffect.expiresAt)
-    const incremental = isDot || indefinite
-    if (isDot && !activeEffect.expected)
-      activeEffect.dotSchedule ??= {
+    const singleTick =
+      isDot || (periodic?.resetOnRefresh === true && baseActions.every(action => action.type === "addResource"))
+    const incremental = singleTick || indefinite
+    if (singleTick && !activeEffect.expected)
+      activeEffect.pendingTickSchedule ??= {
         sortOrder: causalSortOrder,
         sourceOrder,
         enduranceLost: enduranceLost(),
@@ -3454,7 +3467,7 @@ export function buildRotationTimeline(
         targetHPRatio,
         targetQiRatio,
         resources: { ...resources },
-        enduranceLost: activeEffect.dotSchedule?.enduranceLost ?? enduranceLost(),
+        enduranceLost: activeEffect.pendingTickSchedule?.enduranceLost ?? enduranceLost(),
         currentMartialArt,
         currentWeapon,
         effectiveCastTime: 0,
@@ -3465,7 +3478,7 @@ export function buildRotationTimeline(
         modifierEffects: [],
         actionStates: {},
       }
-      if (!activeEffect.dotSchedule) queueWakeup(row, tickTime, derivedSortOrder)
+      if (!activeEffect.pendingTickSchedule) queueWakeup(row, tickTime, derivedSortOrder)
       activeEffect.rows.push(row)
       rows.push(row)
       const tickEvents: TimelineEvent[] = [
@@ -3478,7 +3491,7 @@ export function buildRotationTimeline(
           actionIndex,
         })),
       ]
-      if (activeEffect.dotSchedule) {
+      if (activeEffect.pendingTickSchedule) {
         // Run after this tick's actions and their causal follow-ups. Only then
         // can the next tick be scheduled against the resulting effect lifetime.
         tickEvents.push({
@@ -3488,7 +3501,7 @@ export function buildRotationTimeline(
           row,
           periodicWakeup: { name, active: activeEffect },
         })
-        activeEffect.dotSchedule.pendingEvents = tickEvents
+        activeEffect.pendingTickSchedule.pendingEvents = tickEvents
       }
       events.push(...tickEvents)
     }
@@ -3589,10 +3602,15 @@ export function buildRotationTimeline(
     const retainScheduledRows =
       !resetCadence && samePeriodic && Number.isFinite(activeEffect.expiresAt) === Number.isFinite(expiresAt)
     if (!retainScheduledRows) {
-      removePendingPeriodicRows(activeEffect, eventTime)
-      if (activeEffect.dotSchedule) {
+      // A resource refresh replaces any callback that has not run yet, even at the same deadline.
+      removePendingPeriodicRows(
+        activeEffect,
+        eventTime,
+        resetCadence && !!activeEffect.pendingTickSchedule && !dots[name],
+      )
+      if (activeEffect.pendingTickSchedule) {
         events.remove(event => event.periodicWakeup?.active === activeEffect)
-        activeEffect.dotSchedule.pendingEvents = []
+        activeEffect.pendingTickSchedule.pendingEvents = []
       }
     } else if (expiresAt < activeEffect.expiresAt)
       removePendingPeriodicRows(activeEffect, expiresAt, definition.periodic?.tickOnExpire === false)
@@ -3600,12 +3618,12 @@ export function buildRotationTimeline(
     activeEffect.expiresAt = expiresAt
     activeEffect.sourceRowId = sourceRowId
     if (resetCadence) activeEffect.appliedAt = eventTime
-    const dotSchedule = activeEffect.dotSchedule
-    if (dotSchedule) {
-      dotSchedule.sortOrder = causalSortOrder
-      dotSchedule.sourceOrder = sourceOrder
-      dotSchedule.enduranceLost = enduranceLost()
-      const pending = dotSchedule.pendingEvents[0]?.row
+    const pendingTickSchedule = activeEffect.pendingTickSchedule
+    if (pendingTickSchedule) {
+      pendingTickSchedule.sortOrder = causalSortOrder
+      pendingTickSchedule.sourceOrder = sourceOrder
+      pendingTickSchedule.enduranceLost = enduranceLost()
+      const pending = pendingTickSchedule.pendingEvents[0]?.row
       if (pending) {
         // A refresh at the tick boundary affects subsequent ticks, matching
         // the existing strict-future ownership rule.
@@ -3618,9 +3636,9 @@ export function buildRotationTimeline(
           )
           pending.sourceRowId = sourceRowId
           pending.order = sourceOrder + 10 + (Number.isFinite(expiresAt) ? ordinal / 1000 : 0)
-          pending.enduranceLost = dotSchedule.enduranceLost
+          pending.enduranceLost = pendingTickSchedule.enduranceLost
           const sortOrder = [...causalSortOrder, nextDerivedOrder++]
-          events.update(dotSchedule.pendingEvents, event => {
+          events.update(pendingTickSchedule.pendingEvents, event => {
             switch (event.kind) {
               case "start":
                 event.sortOrder = [...sortOrder, 0]
@@ -4765,12 +4783,18 @@ export function buildRotationTimeline(
     if (event.periodicWakeup) {
       const { name, active } = event.periodicWakeup
       if (Object.values(activePeriodicEffects).includes(active)) {
-        const dotSchedule = active.dotSchedule
-        if (dotSchedule) {
-          if (!dotSchedule.pendingEvents.includes(event)) continue
-          dotSchedule.pendingEvents = []
+        const pendingTickSchedule = active.pendingTickSchedule
+        if (pendingTickSchedule) {
+          if (!pendingTickSchedule.pendingEvents.includes(event)) continue
+          pendingTickSchedule.pendingEvents = []
           active.rows = active.rows.filter(row => row !== event.row)
-          schedulePeriodicActions(name, active, event.time, dotSchedule.sortOrder, dotSchedule.sourceOrder)
+          schedulePeriodicActions(
+            name,
+            active,
+            event.time,
+            pendingTickSchedule.sortOrder,
+            pendingTickSchedule.sourceOrder,
+          )
         } else schedulePeriodicActions(name, active, event.time, event.sortOrder, event.row.order, true)
       }
       continue
@@ -6581,6 +6605,8 @@ export function buildRotationTimeline(
         qiImmuneUntil = (debuffs.get("Exhausted")?.expiresAt ?? event.time) + qiProfile.recoveryImmunity
       }
     }
+    // Replays also dispatch normal damage, independently of outgoing calcpoint recovery.
+    if (action.type === "damage" || action.type === "replay") runEffectTriggers("normalDamage")
     if (action.type === "replay") {
       if (resolvedAction?.damage && targetMaxHP && targetMaxHP > 0)
         targetHPRatio = targetRatioAfterDamage(targetHPRatio, resolvedAction.damage, targetMaxHP)
