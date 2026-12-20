@@ -12,6 +12,7 @@ import {
   type GearValue,
   legalAdditionalAffixes,
 } from "./gear"
+import { loadLocaleMessages } from "./i18n"
 
 const gearTierPattern = new RegExp(`\\btier\\s*(${gearLevels.join("|")})\\b`, "i")
 
@@ -59,14 +60,24 @@ const normalizeLabel = (value: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
-function parseWords(tsv: string): OcrWord[] {
+function parseWords(tsv: string, scale = 1): OcrWord[] {
   return tsv.split(/\r?\n/).flatMap((line, lineIndex): OcrWord[] => {
     const columns = line.split("\t")
     if (columns[0] !== "5" || columns.length < 12) return []
     const [left, top, width, height, confidence] = columns.slice(6, 11).map(Number)
     const text = columns.slice(11).join("\t").trim()
     return text && [left, top, width, height, confidence].every(Number.isFinite)
-      ? [{ text, left, top, width, height, confidence, lineIndex }]
+      ? [
+          {
+            text,
+            left: left / scale,
+            top: top / scale,
+            width: width / scale,
+            height: height / scale,
+            confidence,
+            lineIndex,
+          },
+        ]
       : []
   })
 }
@@ -78,7 +89,9 @@ function definitionFromText(text: string, fallbackDefinitionId?: string) {
     .replace(/\s+/g, " ")
     .trim()
   const namedItems = Object.entries(itemNamesJson)
-    .filter(([name]) => ` ${normalized} `.includes(` ${normalize(name)} `))
+    .filter(([name]) =>
+      /\p{Script=Han}/u.test(name) ? text.includes(name) : ` ${normalized} `.includes(` ${normalize(name)} `),
+    )
     .sort(([left], [right]) => right.length - left.length)
   if (namedItems.length > 0) {
     const longestName = namedItems[0][0].length
@@ -215,23 +228,18 @@ export function parseGearOcrTsv(
   const words = parseWords(tsv)
   if (words.length === 0) throw new Error("No readable text was found in the image.")
   const definitionId = definitionFromText(rawText, fallbackDefinitionId)
-  const definition = gearData.gear[definitionId]
-  if (!definition) throw new Error("The recognized gear type is not supported.")
-  const normalizedText = normalize(rawText)
-  const inferred = inferGearLevelAndRarity(definitionId, rawText)
-  const { level } = inferred
-  const rarity = titleRarity ?? inferred.rarity
-  const relayed = /\brelay(?:ing|ed)?\b/.test(normalizedText)
-
   // The gear's built-in attack value is displayed above the affix rows, and
   // screenshots may be cropped tightly or include extra space below the card.
   // The final six right-aligned scalar values normally span the affixes and
   // attunement. If the attunement has no numeric value, this can include a
   // leading fixed stat, which is removed below.
+  const footer = words.find(word => /\bset\d?\//i.test(word.text))
   const valueCandidates = words
     .filter(
       word =>
-        word.left > imageWidth * 0.7 && isStandaloneNumericValue(word.text) && numericValue(word.text) !== undefined,
+        (!footer || word.top + word.height / 2 < footer.top) &&
+        word.left > imageWidth * 0.7 &&
+        /^\d+(?:[.,]\d+)?%?$/.test(word.text),
     )
     .sort((left, right) => left.top - right.top)
   const inlineWords = inlineValueWords(words)
@@ -276,7 +284,7 @@ export function parseGearOcrTsv(
               word =>
                 word.left >= numberWord.left &&
                 Math.abs(word.top + word.height / 2 - center) <= numberWord.height / 2 &&
-                (word === numberWord || /^[\d.,%]+$/.test(word.text)),
+                (word === numberWord || (!/[.,]\d/.test(numberWord.text) && /^[\d.,%]+$/.test(word.text))),
             )
             .sort((left, right) => left.left - right.left)
             .map(word => (word === numberWord ? word.text.match(inlineValuePattern)?.[0] : word.text))
@@ -287,6 +295,24 @@ export function parseGearOcrTsv(
       return { label, value }
     })
     .filter((row): row is { label: string; value: number } => Boolean(row))
+
+  return assignRows(rows, definitionId, rawText, titleRarity, inlineLayout)
+}
+
+function assignRows(
+  rows: { label: string; value: number }[],
+  definitionId: string,
+  rawText: string,
+  titleRarity: GearRarity | undefined,
+  inlineLayout: boolean,
+): GearOcrResult {
+  const definition = gearData.gear[definitionId]
+  if (!definition) throw new Error("The recognized gear type is not supported.")
+  const normalizedText = normalize(rawText)
+  const inferred = inferGearLevelAndRarity(definitionId, rawText)
+  const { level } = inferred
+  const rarity = titleRarity ?? inferred.rarity
+  const relayed = /\brelay(?:ing|ed)?\b/.test(normalizedText)
 
   if (!inlineLayout) {
     const fixedStats = definition.baseStats[String(level)]?.[rarity]
@@ -312,7 +338,8 @@ export function parseGearOcrTsv(
   let turnedAffixIndex: number | undefined
   const addAdditional = (key: string, row: { label: string; value: number }) => {
     if (!legalAdditionalAffixes([...additionalAffixes.map(affix => affix.key), key])) return
-    if (/\bturn\b/i.test(row.label) && turnedAffixIndex === undefined) turnedAffixIndex = additionalAffixes.length
+    if (/\[turn|\bturn\b/i.test(row.label) && turnedAffixIndex === undefined)
+      turnedAffixIndex = additionalAffixes.length
     additionalAffixes.push(storedValue(key, row.value, gearData.affixes))
   }
 
@@ -372,7 +399,26 @@ export async function recoverGearCardValues(
   blockTsv?: string,
 ) {
   const words = parseWords(tsv)
-  if (inlineValueWords(words).length >= 2) return tsv
+  if (inlineValueWords(words).length >= 2) {
+    const lines = tsv.split(/\r?\n/)
+    // Keep sparse labels, but repair a plus misread as a 4 or a truncated decimal
+    // when the block pass saw the full value at the same position.
+    for (const candidate of inlineValueWords(parseWords(blockTsv ?? ""))) {
+      const value = candidate.text.match(inlineValuePattern)?.[0]
+      if (!value || !/\d[.,]\d/.test(value)) continue
+      const word = words.find(
+        word =>
+          Math.abs(word.top - candidate.top) < candidate.height &&
+          Math.abs(word.left - candidate.left) < candidate.height &&
+          (word.text === "4" + value.slice(1) || (/[.,]$/.test(word.text) && value.startsWith(word.text))),
+      )
+      if (!word) continue
+      const columns = lines[word.lineIndex].split("\t")
+      columns[11] = value
+      lines[word.lineIndex] = columns.join("\t")
+    }
+    return lines.join("\n")
+  }
   // Use well-read values to locate the right-aligned column before retrying
   // nearby glyphs that Tesseract interpreted as letters or uncertain digits.
   const valueColumnLeft = Math.floor(width * 0.75)
@@ -454,11 +500,163 @@ async function imageDetails(file: File) {
     return {
       width: bitmap.width,
       height: bitmap.height,
+      canvas,
       pixels: context.getImageData(0, 0, bitmap.width, bitmap.height).data,
     }
   } finally {
     bitmap.close()
   }
+}
+
+function hasLightPanel(pixels: Uint8ClampedArray, width: number, height: number) {
+  let bright = 0
+  // Sample across the attribute panel so an icon or text cannot decide polarity.
+  for (let y = 4; y <= 7; y++)
+    for (let x = 1; x <= 9; x++) {
+      if (pixels[4 * (Math.floor((height * y) / 10) * width + Math.floor((width * x) / 10)) + 2] > 180) bright++
+    }
+  return bright > 18
+}
+
+function contrastImage(source: HTMLCanvasElement, light: boolean, scale = 1) {
+  const canvas = document.createElement("canvas")
+  canvas.width = source.width * scale
+  canvas.height = source.height * scale
+  const context = canvas.getContext("2d")
+  if (!context) throw new Error("Could not read image colors.")
+  context.drawImage(source, 0, 0, canvas.width, canvas.height)
+  const image = context.getImageData(0, 0, canvas.width, canvas.height)
+  const pixels = image.data
+  // Gold lettering differs most from light panels in blue and dark panels in red.
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = light ? (pixels[i + 2] - 80) * 2 : (205 - pixels[i]) * 1.6
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = gray
+  }
+  context.putImageData(image, 0, 0)
+  return canvas
+}
+
+function recognizedRollCount(result: GearOcrResult) {
+  return Number(Boolean(result.baseAffix)) + result.additionalAffixes.length + Number(Boolean(result.attunement))
+}
+
+function bannerRectangle(values: OcrWord[], width: number) {
+  if (values.length < 2) return
+  const gap = values[1].top - values[0].top
+  if (gap < values[0].height * 2) return
+  const left = Math.max(0, Math.round(values[0].left - gap * 1.3))
+  return {
+    left,
+    top: Math.max(0, Math.round(values[0].top - gap * 0.9)),
+    width: Math.min(width - left, Math.round(gap * 2.08)),
+    height: Math.round(gap * 0.35),
+  }
+}
+
+async function readTraditionalChinese(
+  worker: Worker,
+  canvas: HTMLCanvasElement,
+  light: boolean,
+  blockTsv: string,
+  fallbackDefinitionId?: string,
+) {
+  const { PSM } = await import("tesseract.js")
+  const { width, height } = canvas
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, tessedit_char_whitelist: "" })
+  // The English model distinguishes italic 1 and 7 more reliably. Keep all
+  // word positions in the original image coordinates when enlarging small type.
+  const digitScale = light ? 1 : 2
+  const digitTsv = light
+    ? blockTsv
+    : (await worker.recognize(contrastImage(canvas, false, digitScale), {}, { tsv: true })).data.tsv
+  const digits = parseWords(digitTsv ?? "", digitScale)
+  await worker.reinitialize("chi_tra")
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK })
+  const chinese = (await worker.recognize(contrastImage(canvas, light), {}, { text: true, tsv: true })).data
+  const text = chinese.text.replace(/\s/g, "")
+  if (!/[\u4e00-\u9fff]{3}/.test(text)) return
+  const words = parseWords(chinese.tsv ?? "")
+  const inline = inlineValueWords(words)
+  const tuning = inline.length >= 2
+  const values = tuning ? inline : digits.filter(word => word.left > width * 0.7 && /^\d+[.,]\d+%?$/.test(word.text))
+  if (!values.length) return
+  const locale = await loadLocaleMessages("zh-Hant")
+  const labels = [
+    ...Object.entries(gearData.affixes).map(([key, definition]) => ({
+      name: definition.name,
+      local: locale["stat." + key],
+    })),
+    ...Object.entries(attunementData).map(([key, definition]) => ({
+      name: definition.name,
+      local: locale["system.attunement." + key],
+    })),
+  ]
+    .filter(entry => entry.local)
+    .sort((a, b) => b.local.length - a.local.length)
+  const matchLabel = (label: string) => labels.find(({ local }) => label.includes(local))
+  const rows: { label: string; value: number }[] = []
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE })
+  for (const anchor of values) {
+    const center = anchor.top + anchor.height / 2
+    const line = words.filter(
+      word => word.left < anchor.left && Math.abs(word.top + word.height / 2 - center) < anchor.height,
+    )
+    const label = line.map(word => word.text).join("")
+    const turn = label.includes("轉")
+    let match = matchLabel(label)
+    if (!match && line.length) {
+      const start = line.find(word => /[\u4e00-\u9fff]/.test(word.text) && word.height >= anchor.height) ?? line[0]
+      const left = Math.max(0, start.left - 5)
+      const top = Math.max(0, Math.floor(center - anchor.height * 1.1))
+      const labelWidth = anchor.height * (turn ? 4 : 9)
+      const end = tuning ? anchor.left : Math.min(anchor.left, start.left + labelWidth)
+      const rectangle = {
+        left,
+        top,
+        width: Math.round(end - left),
+        height: Math.min(height - top, Math.round(anchor.height * 2.2)),
+      }
+      // A short turned stat sits next to the recommendation icon. Isolate
+      // its pixels so the icon cannot become part of the final character.
+      let source = canvas
+      if (turn && !tuning) {
+        const crop = document.createElement("canvas")
+        crop.width = rectangle.width
+        crop.height = rectangle.height
+        crop.getContext("2d")?.drawImage(canvas, -left, 1 - top)
+        source = crop
+      }
+      // One Tesseract engine processes the crops in sequence.
+      // eslint-disable-next-line no-await-in-loop
+      const focused = await worker.recognize(source, source === canvas ? { rectangle } : {})
+      match = matchLabel(focused.data.text.replace(/\s/g, ""))
+    }
+    const english = tuning
+      ? digits.find(
+          word => Math.abs(word.top + word.height / 2 - center) < anchor.height && /^\+\d+[.,]\d+%?$/.test(word.text),
+        )
+      : anchor
+    const value = numericValue(english?.text ?? anchor.text)
+    if (value !== undefined) rows.push({ label: (turn ? "[Turn]" : "") + (match?.name ?? ""), value })
+  }
+  const rectangle = bannerRectangle(inline, width)
+  const banner = rectangle ? (await worker.recognize(canvas, { rectangle })).data.text.replace(/\s/g, "") : text
+  const tierWord = digits.find(
+    word => word.top < values[0].top && word.left > width * 0.7 && gearLevels.includes(Number(word.text) as GearLevel),
+  )
+  let tier = tierWord?.text
+  if (rectangle) {
+    await worker.reinitialize("eng")
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE })
+    const line = (await worker.recognize(canvas, { rectangle })).data.text
+    // The glyph for 階 can join the number as a trailing digit.
+    const digitsInBanner = line.match(/\d+/)?.[0]
+    tier = gearLevels.find(level => digitsInBanner?.startsWith(String(level)))?.toString()
+  }
+  if (!rows.some(row => normalizeLabel(row.label))) return
+  const rawText = [text, banner.includes("承音") ? "Relaying" : "", tier ? "Tier " + tier : ""].join("\n")
+  const definitionId = definitionFromText(rawText, fallbackDefinitionId)
+  return assignRows(rows, definitionId, rawText, undefined, tuning)
 }
 
 export async function recognizeGearImage(
@@ -481,70 +679,44 @@ export async function recognizeGearImage(
     },
   })
   try {
+    const { canvas, width, height, pixels } = dimensions
+    const light = hasLightPanel(pixels, width, height)
+    const input = light ? contrastImage(canvas, true) : file
     await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, preserve_interword_spaces: "1" })
-    const metadataResult = await worker.recognize(file, {}, { text: true, tsv: true })
+    const block = (await worker.recognize(input, {}, { text: true, tsv: true })).data
     recognitionPass = 1
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, preserve_interword_spaces: "1" })
-    const positionedResult = await worker.recognize(file, {}, { text: true, tsv: true })
-    if (!positionedResult.data.tsv) throw new Error("OCR did not return positioned text.")
-    const titleRarity = gearRarityFromTitleColor(
-      dimensions.pixels,
-      dimensions.width,
-      dimensions.height,
-      positionedResult.data.tsv,
-    )
-    let rawText = `${metadataResult.data.text}\n${positionedResult.data.text}`
-    const inlineWords = inlineValueWords(parseWords(positionedResult.data.tsv))
-    if (!gearTierPattern.test(rawText) && inlineWords.length >= 2) {
-      // The progression page's tier banner uses dark text on a light strip.
-      // Isolate it from the surrounding light-on-dark title and attributes.
-      const gap = inlineWords[1].top - inlineWords[0].top
-      const left = Math.round(dimensions.width * 0.25)
-      const top = Math.max(0, Math.round(inlineWords[0].top - gap))
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT })
+    const sparse = (await worker.recognize(input, {}, { text: true, tsv: true })).data
+    if (!sparse.tsv) throw new Error("OCR did not return positioned text.")
+    const titleRarity = gearRarityFromTitleColor(pixels, width, height, sparse.tsv)
+    let rawText = block.text + "\n" + sparse.text
+    const inline = inlineValueWords(parseWords(sparse.tsv))
+    const rectangle = bannerRectangle(inline, width)
+    if (!gearTierPattern.test(rawText) && rectangle) {
       await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_LINE })
-      const tierResult = await worker.recognize(file, {
-        rectangle: {
-          left,
-          top,
-          width: Math.round(dimensions.width * 0.35),
-          height: Math.min(dimensions.height - top, Math.max(1, Math.round(gap * 0.6))),
-        },
-      })
-      const tier = tierResult.data.text.match(gearTierPattern)
-      if (tier) rawText += `\nTier ${tier[1]}`
+      const tier = (await worker.recognize(file, { rectangle })).data.text
+      rawText += "\n" + tier
     }
-    const recoveredTsv = await recoverGearCardValues(
-      worker,
-      file,
-      positionedResult.data.tsv,
-      dimensions.width,
-      dimensions.height,
-      metadataResult.data.tsv ?? undefined,
-    )
-    try {
-      return parseGearOcrTsv(
-        recoveredTsv,
-        rawText,
-        dimensions.width,
-        dimensions.height,
-        fallbackDefinitionId,
-        titleRarity,
-      )
-    } catch (sparseError) {
-      if (!metadataResult.data.tsv) throw sparseError
+    const recovered = await recoverGearCardValues(worker, input, sparse.tsv, width, height, block.tsv ?? undefined)
+    let best: GearOcrResult | undefined
+    let failure: unknown
+    function compare(tsv: string | null) {
+      if (!tsv) return
       try {
-        return parseGearOcrTsv(
-          metadataResult.data.tsv,
-          rawText,
-          dimensions.width,
-          dimensions.height,
-          fallbackDefinitionId,
-          titleRarity,
-        )
-      } catch {
-        throw sparseError
+        const result = parseGearOcrTsv(tsv, rawText, width, height, fallbackDefinitionId, titleRarity)
+        if (!best || recognizedRollCount(result) > recognizedRollCount(best)) best = result
+      } catch (error) {
+        failure = error
       }
     }
+    compare(recovered)
+    compare(block.tsv)
+    if (!best || (recognizedRollCount(best) < 2 && !gearTierPattern.test(rawText))) {
+      const localized = await readTraditionalChinese(worker, canvas, light, block.tsv ?? "", fallbackDefinitionId)
+      if (localized && (!best || recognizedRollCount(localized) > recognizedRollCount(best))) return localized
+    }
+    if (!best) throw failure
+    return best
   } finally {
     await worker.terminate()
   }

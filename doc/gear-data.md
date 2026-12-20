@@ -258,8 +258,8 @@ its position while continuing to parse the label normally.
 
 The add-gear editor can populate a draft from a selected, dropped, or
 clipboard-pasted gear details screenshot. OCR is
-performed entirely in the browser with Tesseract; its worker, English language
-model, and WebAssembly core are served from `public/ocr`, so the static GitHub
+performed entirely in the browser with Tesseract. Its worker, English and
+Traditional Chinese models, and WebAssembly core are served from `public/ocr`, so the static GitHub
 Pages build does not depend on an OCR service or upload user images. The bundled
 Mo Blade screenshot is displayed only as a composition example.
 
@@ -271,14 +271,23 @@ Purple markers; attribute colors farther down the page do not determine rarity. 
 are normalized to the existing IDs in `data/gear.json` and
 `data/attunement.json`; percentage points are converted to decimal ratios at
 this UI boundary. Legacy Area and Single-Target Mystic labels map to All Mystic
-Skill DMG Boost. Sparse-layout recognition is preferred. For an uncertain
-integer percentage, the importer can recover a decimal from the block pass
-when the digits and row position agree. If sparse parsing throws, it retries
-with the block-layout result. Unclear metadata defaults to Tier 96 Gold. Unclear, duplicate, unavailable,
+Skill DMG Boost. On light cards, the blue channel separates gold text from the
+background. The importer excludes set footers and compares the number of
+recognized rolls in the sparse and block layouts, preferring sparse on ties.
+Aligned block values can restore missing decimal points, truncated decimals,
+and misread plus signs. Unclear metadata defaults to Tier 96 Gold. Unclear, duplicate, unavailable,
 or missing affix and attunement rows remain empty for manual correction instead
 of rejecting the entire image. The current editor slot supplies the gear type
 when its label is unreadable. A successful import fills the ordinary gear draft
 and still requires the user to review it and press Save.
+
+When English recognition fails or finds fewer than two rolls without a tier,
+the importer loads `chi_tra.traineddata.gz` (the `4.0.0_best_int` model from
+`@tesseract.js-data/chi_tra@1.0.0`). It matches Traditional Chinese labels
+against the existing `zh-Hant` stat and attunement messages without changing
+the interface language. It rereads unclear labels individually and pairs
+them with English-model numbers by row. The supplied Traditional Chinese
+card and tuning view identify 驚沙碎刃 as the Mo Blade Mirage Keening.
 
 The progression detail page is also supported: its values follow each label
 inline rather than aligning at the right edge. Inline values may share an OCR

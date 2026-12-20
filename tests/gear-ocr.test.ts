@@ -336,4 +336,68 @@ describe("gear-ocr", () => {
       "Unclear OCR fields must use the editor gear type and leave attribute rows empty.",
     )
   })
+  it("keeps footer digits out of the six rolls and recognizes an incomplete turn marker", () => {
+    const lines = [
+      ["Max Physical Attack", "85.4"],
+      ["Max Bellstrike Attack", "50.5"],
+      ["All Martial Arts Boost", "3.6%"],
+      ["[TurnCritical Rate", "10.4%"],
+      ["Power", "53.8"],
+      ["Physical Penetration", "10.7"],
+      ["Frostgleam Set1/4", "7"],
+    ]
+    const tsv = lines
+      .flatMap((row, index) =>
+        row.map((text, column) =>
+          [5, 1, 1, 1, index + 1, column + 1, column ? 540 : 50, 180 + index * 42 - column * 4, 60, 18, 95, text].join(
+            "\t",
+          ),
+        ),
+      )
+      .join("\n")
+    const result = parseGearOcrTsv(tsv, "Dustless Charm\nTier 100", 650, 580, "helmet")
+    assert.deepEqual(result.baseAffix, { key: "maxPhys", value: 85.4 })
+    assert.deepEqual(
+      result.additionalAffixes.map(affix => affix.key),
+      ["maxBellstrike", "allMartialArts", "crit", "power"],
+    )
+    assert.equal(result.turnedAffixIndex, 2)
+    assert.deepEqual(result.attunement, { key: "physicalPenetration", value: 10.7 })
+  })
+
+  it.each(["412.8", "+12."])(
+    "uses aligned block digits to recover %s without adjoining unrelated text",
+    async broken => {
+      const lines = [
+        ["Min Physical Attack", "+85.2"],
+        ["[Turn]Agility", "+54.0"],
+        ["Min Physical Attack", "+85.2"],
+        ["Max Formless Attack", "+48.3"],
+        ["Mo Blade DMG Boost", "+7.0%"],
+        ["Physical Penetration", broken, "5"],
+      ]
+      const tsv = lines
+        .flatMap((row, index) =>
+          row.map((text, column) =>
+            [5, 1, 1, 1, index + 1, column + 1, 80 + column * 200, 150 + index * 70, 50, 18, 95, text].join("\t"),
+          ),
+        )
+        .join("\n")
+      const block = tsv.replace(broken, "+12.8")
+      const recovered = await recoverGearCardValues(
+        { setParameters: vi.fn<Worker["setParameters"]>(), recognize: vi.fn<Worker["recognize"]>() },
+        "",
+        tsv,
+        580,
+        620,
+        block,
+      )
+      const result = parseGearOcrTsv(recovered, "驚沙碎刃\nRelaying Tier 100", 580, 620, "helmet")
+      assert.equal(result.definitionId, "moBlade")
+      assert.deepEqual(result.baseAffix, { key: "minPhys", value: 85.2 })
+      assert.equal(result.turnedAffixIndex, 0)
+      assert.equal(result.additionalAffixes.length, 4)
+      assert.deepEqual(result.attunement, { key: "physicalPenetration", value: 12.8 })
+    },
+  )
 })
