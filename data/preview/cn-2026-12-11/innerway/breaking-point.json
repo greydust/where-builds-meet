@@ -7,11 +7,45 @@
             "event": "damage",
             "cooldown": 1,
             "requirement": [
-              { "target": "skillTag", "value": "Light" },
-              { "target": "self", "value": "Disintegration" },
+              { "target": "skillTag", "value": "Rodent" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Disintegration", "stack": 5 },
+                  [
+                    { "target": "self", "value": "DodgeDisintegration", "stack": 5 },
+                    {
+                      "operator": "not",
+                      "operand": [{ "target": "self", "value": "DisintegrationExtensions", "stack": 10 }]
+                    }
+                  ]
+                ]
+              },
               { "operator": "not", "operand": [{ "target": "target", "value": "Exhausted" }] }
             ],
             "action": [{ "type": "trigger", "value": "DisintegrationExtension" }]
+          }
+        ]
+      },
+      "BreakingPointT0": {
+        "trigger": [
+          {
+            "event": "damage",
+            "requirement": [
+              { "target": "target", "value": "Exhausted" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "DodgeDisintegration" }] }
+            ],
+            "action": [{ "target": "self", "value": "Disintegration", "type": "apply", "stack": 1, "reapply": true }]
+          },
+          {
+            "event": "damage",
+            "requirement": [
+              { "target": "target", "value": "Exhausted" },
+              { "target": "self", "value": "DodgeDisintegration" }
+            ],
+            "action": [
+              { "target": "self", "value": "DodgeDisintegration", "type": "apply", "stack": 1, "reapply": true }
+            ]
           }
         ]
       }

@@ -1,0 +1,114 @@
+{
+  "VerdantGust": {
+    "interruptPriority": { "sourceSkillId": 20303101, "priority": 2 },
+    "name": "Verdant Gust",
+    "shortName": "Fan Q",
+    "castTime": 0.75,
+    "action": [
+      { "type": "consume", "target": "self", "value": "ResidualTailwind", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.016904,
+        "phyBonus": 281.6,
+        "attrCoef": 1.016904,
+        "attrBonus": 153.60000000000002,
+        "time": 0
+      },
+      { "type": "apply", "target": "self", "value": "Tailwind", "stack": 1, "reapply": true, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Cloudshear4P" }]
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "WillowbendFan", "MartialArt", "VerdantGust", "Fan"],
+    "martialArt": "willowbendFan",
+    "weapon": "Fan",
+    "cooldown": 15,
+    "cooldownGroup": "BoundlessBloom",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.009863],
+        [0.12, 0.019725],
+        [0.18, 0.029588],
+        [0.24, 0.039353],
+        [0.3, 0.041856],
+        [0.36, 0.104472],
+        [0.42, 0.176558],
+        [0.48, 0.13228],
+        [0.54, 0.119251],
+        [0.6, 0.156608],
+        [0.66, 0.186396],
+        [0.72, 0.198352],
+        [0.75, 0.204235]
+      ],
+      "stopAt": 1
+    }
+  },
+  "BoundlessBloom": {
+    "interruptPriority": { "sourceSkillId": 20303102, "priority": 2 },
+    "name": "Boundless Bloom",
+    "shortName": "Fan Q (Enhanced)",
+    "castTime": 1,
+    "action": [
+      { "type": "consume", "target": "self", "value": "ResidualTailwind", "time": 0 },
+      {
+        "type": "damage",
+        "phyCoef": 1.016904,
+        "phyBonus": 281.6,
+        "attrCoef": 1.016904,
+        "attrBonus": 153.60000000000002,
+        "time": 0.5
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.7586416,
+        "phyBonus": 209.91999999999996,
+        "attrCoef": 0.7586416,
+        "attrBonus": 113.91999999999996,
+        "time": 1
+      },
+      { "type": "apply", "target": "self", "value": "Tailwind", "stack": 1, "reapply": true, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Cloudshear4P" }]
+      }
+    ],
+    "modifier": [{ "effect": { "hpDMGBonus": 0.25 } }],
+    "tags": ["DirectDamage", "MartialArts", "WillowbendFan", "MartialArt", "BoundlessBloom", "Fan"],
+    "martialArt": "willowbendFan",
+    "weapon": "Fan",
+    "cooldown": 15,
+    "cooldownGroup": "BoundlessBloom",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.009863],
+        [0.12, 0.019725],
+        [0.18, 0.029588],
+        [0.24, 0.039353],
+        [0.3, 0.041856],
+        [0.36, 0.104472],
+        [0.42, 0.176558],
+        [0.48, 0.13228],
+        [0.54, 0.119251],
+        [0.6, 0.156608],
+        [0.66, 0.186396],
+        [0.72, 0.198352],
+        [0.78, 0.209369],
+        [0.84, 0.215135],
+        [0.9, 0.218076],
+        [0.96, 0.218297],
+        [1, 0.21716]
+      ],
+      "stopAt": 1
+    }
+  }
+}

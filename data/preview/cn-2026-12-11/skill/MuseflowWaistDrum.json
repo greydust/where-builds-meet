@@ -57,7 +57,27 @@
         "requirement": [{ "target": "self", "value": "HarmonySongT1" }]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "modifier": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          },
+          { "target": "self", "value": "HarmonySongT0" }
+        ],
+        "effect": { "baseDMGBonus": 0.1 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -98,12 +118,19 @@
           {
             "operator": "or",
             "operand": [
-              { "target": "self", "value": "Tailwind" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
               { "target": "self", "value": "RadiantDrum" }
             ]
           }
         ]
       },
+      { "type": "consume", "target": "self", "value": "ResidualTailwind", "time": 0 },
       { "type": "consume", "target": "self", "value": "Tailwind", "time": 0 },
       {
         "type": "damage",
@@ -169,7 +196,13 @@
         "time": 5.165,
         "requirement": [
           { "target": "self", "value": "HarmonySongT6" },
-          { "target": "self", "value": "Tailwind" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "self", "value": "ResidualTailwind" }
+            ]
+          },
           { "operator": "not", "operand": [{ "target": "self", "value": "RadiantDrum" }] },
           {
             "operator": "not",
@@ -205,7 +238,13 @@
             "operator": "or",
             "operand": [
               { "target": "self", "value": "RadiantDrum" },
-              { "target": "self", "value": "Tailwind" }
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              }
             ]
           }
         ]
@@ -222,7 +261,13 @@
             "operator": "or",
             "operand": [
               { "target": "self", "value": "RadiantDrum" },
-              { "target": "self", "value": "Tailwind" }
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              }
             ]
           }
         ]
@@ -239,7 +284,13 @@
             "operator": "or",
             "operand": [
               { "target": "self", "value": "RadiantDrum" },
-              { "target": "self", "value": "Tailwind" }
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              }
             ]
           }
         ]
@@ -256,13 +307,19 @@
             "operator": "or",
             "operand": [
               { "target": "self", "value": "RadiantDrum" },
-              { "target": "self", "value": "Tailwind" }
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              }
             ]
           }
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "modifier": [],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -332,14 +389,40 @@
           {
             "operator": "or",
             "operand": [
-              { "target": "self", "value": "Tailwind" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
               { "target": "self", "value": "RadiantDrum" }
             ]
           }
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "modifier": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          },
+          { "target": "self", "value": "HarmonySongT0" }
+        ],
+        "effect": { "baseDMGBonus": 0.1 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",
@@ -382,14 +465,40 @@
           {
             "operator": "or",
             "operand": [
-              { "target": "self", "value": "Tailwind" },
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
               { "target": "self", "value": "RadiantDrum" }
             ]
           }
         ]
       }
     ],
-    "modifier": [{ "effect": { "baseDMGBonus": 0.45 } }],
+    "modifier": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "ResidualTailwind" }
+                ]
+              },
+              { "target": "self", "value": "RadiantDrum" }
+            ]
+          },
+          { "target": "self", "value": "HarmonySongT0" }
+        ],
+        "effect": { "baseDMGBonus": 0.1 }
+      }
+    ],
     "tags": [
       "DirectDamage",
       "MartialArts",

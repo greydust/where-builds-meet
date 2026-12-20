@@ -1,0 +1,14 @@
+{
+  "TrainingRecovery": {
+    "name": "Training Recovery",
+    "duration": 3600,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true,
+    "periodic": {
+      "interval": 1,
+      "resetOnRefresh": true,
+      "action": [{ "type": "addResource", "value": "Vitality", "amount": 1 }]
+    }
+  }
+}

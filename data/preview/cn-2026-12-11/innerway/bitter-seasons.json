@@ -16,8 +16,8 @@
                 "value": ["QingyisPoison", "QingyisCharmT1"],
                 "chance": {
                   "function": "switch",
-                  "param1": "BitterSeasonsT3",
-                  "param2": { "true": 0.3 },
+                  "param1": "BitterSeasonsT4",
+                  "param2": { "true": 0.15 },
                   "fallback": 0.1
                 }
               }
@@ -30,7 +30,7 @@
               { "target": "self", "value": "BitterSeasonsT3" }
             ],
             "action": [
-              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT1"], "chance": 0.1 }
+              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT1"], "chance": 0.3 }
             ]
           }
         ]
@@ -47,8 +47,8 @@
                 "value": ["QingyisPoison", "QingyisCharmT6"],
                 "chance": {
                   "function": "switch",
-                  "param1": "BitterSeasonsT3",
-                  "param2": { "true": 0.3 },
+                  "param1": "BitterSeasonsT4",
+                  "param2": { "true": 0.15 },
                   "fallback": 0.1
                 }
               }
@@ -58,7 +58,7 @@
             "event": "takeDamage",
             "requirement": [{ "target": "self", "value": "BitterSeasonsT3" }],
             "action": [
-              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT6"], "chance": 0.1 }
+              { "type": "apply", "target": "target", "value": ["QingyisPoison", "QingyisCharmT6"], "chance": 0.3 }
             ]
           }
         ]

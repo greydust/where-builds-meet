@@ -825,9 +825,9 @@ Shared Multiplier =
 `baseDMGBonus` applies to physical damage and all four attributes. It is a separate multiplier from Category 1.
 
 Eonpour uses this multiplier for its PvE Inebriate bonuses (10%, 20% at T3,
-40% in Deepdaze at T6). The native event-34 handler adjusts the ratio of
+40% in Deepdaze at T6 in Current, 35% in the CN preview). The native event-34 handler adjusts the ratio of
 `SKILL.jm_numerial_ratio` via `FORMULA_DATA_ADJ_TARGET[4]`. Thus T6 multiplies
-eligible Deepdaze direct hits by 1.4 regardless of their Category 1 bonuses;
+eligible Deepdaze direct hits by 1.4 in Current and 1.35 in the CN preview regardless of their Category 1 bonuses;
 it is not 0.4 added to that category. Recorded replay inherits this in its
 source damage and does not receive the multiplier a second time.
 
@@ -1242,7 +1242,7 @@ In sampled ordinary damage, the client settles the combined hit with
 its component breakdown. Expected damage uses unrounded outcome values at the
 representative attacks above.
 
-The CN 2026-12-11 preview treats Spring Might’s shared 6% as an ordinary damage bonus and as a replay bonus at replay settlement. Only the applier receives its separate Physical and Bellstrike channel multipliers.
+CN grey passives 4040171–3 apply Spring Might through damage channels. All channels gain 3% shared, plus 5% for the caster’s Hush and Calm series and another 6% with Fuliang T3. The shared effect has no separate replay multiplier.
 
 ## Expected action damage
 

@@ -184,6 +184,13 @@
         "value": "SoulShaken",
         "time": 0,
         "requirement": [{ "target": "target", "value": "Exhausted" }]
+      },
+      {
+        "type": "addResource",
+        "value": "Endurance",
+        "amount": 20,
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "Exhausted" }]
       }
     ]
   }

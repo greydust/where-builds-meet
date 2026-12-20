@@ -8,6 +8,7 @@
       "event": "damage",
       "requirement": [{ "target": "skillTag", "value": "VileCondemned" }],
       "action": { "type": "consume", "target": "self", "value": "WickedDefianceBonus", "stack": "all" }
-    }
+    },
+    "duration": 20
   }
 }

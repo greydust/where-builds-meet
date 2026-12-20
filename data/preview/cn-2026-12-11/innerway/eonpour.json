@@ -20,14 +20,6 @@
               ],
               "action": { "type": "trigger", "value": "EonpourExhausted", "time": 0 }
             }
-          },
-          {
-            "requirement": [
-              { "target": "self", "value": "Inebriate" },
-              { "operator": "not", "operand": [{ "target": "self", "value": "InebriateDeepdaze" }] },
-              { "target": "skillTag", "value": "BamboocutDraught" }
-            ],
-            "effect": { "baseDMGBonus": 0.05 }
           }
         ]
       }

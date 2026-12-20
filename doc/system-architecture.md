@@ -1319,7 +1319,7 @@ record reads exactly as it would in `data/` and an omitted field is genuinely
 absent rather than inherited. A preview cannot introduce an Inner Way the shipped
 data does not define, which keeps the selectors enumerating the same names.
 
-The weapon-set records live in `gear-set/weapon.json`. The active calculation and its setup and Inner Way comparisons resolve the same preview. `system/resourceEvents.json` replaces resource events for the editor, worker and graduation presets. Rules with a `targetType` filter run only for the resolved target category, so attacking and stationary dummies share a rule. Preview-only triggered skills use `hideFromRotationEditor` to stay out of the cast picker.
+The weapon-set records live in `gear-set/weapon.json`. The active calculation and its setup and Inner Way comparisons resolve the same preview. `system/resourceEvents.json` replaces resource events for the editor, worker and graduation presets. Rules with a `targetType` filter run only for the resolved target category, so attacking and stationary dummies share a rule. A resource rule can register a setup trigger with its own cooldown. Its blockedBy field suppresses the resource grant while the named self buff is active. Resource-only periodic effects that restart on refresh use the same single pending tick schedule as DOTs, avoiding a full hour of queued events for training recovery. Preview-only triggered skills use `hideFromRotationEditor` to stay out of the cast picker.
 
 A shared Spring Might definition enables the optional `springMight` global debuff. Only effect rules marked `shared` enter its external fallback. Current ignores this setting. The local version temporarily replaces the fallback through the normal tracked-effect lifecycle.
 

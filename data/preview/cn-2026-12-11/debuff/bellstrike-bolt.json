@@ -5,17 +5,47 @@
     "maxStack": 1,
     "refresh": true,
     "effect": [
-      { "effect": { "stat": { "physDmgBonus": 0.08, "bellstrikeDmgBonus": 0.08 } } },
+      {
+        "shared": true,
+        "effect": {
+          "stat": {
+            "physDmgBonus": 0.03,
+            "bellstrikeDmgBonus": 0.03,
+            "stonesplitDmgBonus": 0.03,
+            "silkbindDmgBonus": 0.03,
+            "bamboocutDmgBonus": 0.03
+          }
+        }
+      },
+      {
+        "requirement": [{ "target": "skillTag", "value": "BoltVCSeries" }],
+        "effect": {
+          "stat": {
+            "physDmgBonus": 0.05,
+            "bellstrikeDmgBonus": 0.05,
+            "stonesplitDmgBonus": 0.05,
+            "silkbindDmgBonus": 0.05,
+            "bamboocutDmgBonus": 0.05
+          }
+        }
+      },
       {
         "requirement": [
           { "target": "skillTag", "value": "BoltVCSeries" },
           { "target": "self", "value": "FuLiangYiYeT3" }
         ],
-        "effect": { "stat": { "physDmgBonus": 0.06, "bellstrikeDmgBonus": 0.06 } }
-      },
-      { "shared": true, "effect": { "dmgBonus": 0.06, "replayDmgBonus": 0.06 } }
+        "effect": {
+          "stat": {
+            "physDmgBonus": 0.06,
+            "bellstrikeDmgBonus": 0.06,
+            "stonesplitDmgBonus": 0.06,
+            "silkbindDmgBonus": 0.06,
+            "bamboocutDmgBonus": 0.06
+          }
+        }
+      }
     ],
-    "description": "All attackers deal 6% more damage. The applier gains 8% Physical and Bellstrike damage, rising to 14% for Hush and Calm with Fuliang Nocturne T3.",
+    "description": "All damage channels gain 3%. Hush and Calm gain another 5%, plus 6% with Fuliang Nocturne T3.",
     "shared": true
   }
 }

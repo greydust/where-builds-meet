@@ -1,0 +1,20 @@
+{
+  "BlossomBarrage": {
+    "effect": {
+      "BlossomBarrageT6": {
+        "trigger": [
+          {
+            "event": "damage",
+            "cooldown": 30,
+            "requirement": [
+              { "target": "skillTag", "value": "SpringSorrow" },
+              { "target": "targetType", "value": "Boss" },
+              { "target": "targetQiPercentage", "comparison": "<", "amount": 30 }
+            ],
+            "action": [{ "type": "clearCD", "value": "SpringSorrow", "charges": 1 }]
+          }
+        ]
+      }
+    }
+  }
+}

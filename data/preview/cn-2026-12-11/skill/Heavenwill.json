@@ -22,7 +22,7 @@
         "attrBonus": 109.8,
         "time": 0.6023075699130436
       },
-      { "type": "addResource", "value": "HeavensWill", "amount": 0.1, "time": 0.6023075699130436 },
+      { "type": "addResource", "value": "HeavensWill", "amount": 0.2, "time": 0.216078956, "requiresHit": true },
       {
         "type": "consume",
         "target": "self",
