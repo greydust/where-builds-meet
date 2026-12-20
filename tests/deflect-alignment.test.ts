@@ -33,6 +33,20 @@ const damage = (rows: ReturnType<typeof buildRotationTimeline>) =>
   rows.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage))
 
 describe("Successful Deflect attack alignment", () => {
+  it("rewards ordinary Deflect once only when an attack lands during the cast", () => {
+    const rows = buildRotationTimeline(
+      input([cast("Lead"), cast("Deflect"), cast("Deflect"), attack(1.1), attack(1.2), attack(2), end(3)]),
+    )
+    expect(rows.filter(row => row.step.skill === "Deflect").map(row => row.startTime)).toEqual([1, 1.3])
+    expect(damage(rows)).toEqual([0, 0, 200])
+    const responses = rows.filter(row => row.step.skill === "DeflectSuccess")
+    expect(responses).toHaveLength(1)
+    expect(responses[0].startTime).toBeCloseTo(1.1)
+    expect(responses[0].actions).toContainEqual(
+      expect.objectContaining({ type: "addResource", value: "Vitality", amount: 3 }),
+    )
+  })
+
   it.each(["HengBlade", "MoBlade", "Spear", "Umbrella", "RopeDart", "Gauntlet", "Sword", "Fan", "DualBlades"])(
     "uses the measured %s duration for both Deflect variants without input latency",
     weapon => {

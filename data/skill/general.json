@@ -92,6 +92,7 @@
     },
     "action": [],
     "modifier": [],
+    "attackResponse": { "onSuccess": "DeflectSuccess" },
     "tags": ["Deflect"],
     "movement": null
   },

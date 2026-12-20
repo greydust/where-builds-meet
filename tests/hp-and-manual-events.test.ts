@@ -11,17 +11,17 @@ import { rowWithId } from "./helpers/timelineRows"
 // Ported from script/probe/check-hp-and-manual-events.mjs.
 describe("hp-and-manual-events", () => {
   it("Self HP, target HP, Qi exhaustion, and manual effect duration checks passed", async () => {
-    const { calculateRotationBaseline } = await import("../src/calculations/rotationCalculator.ts")
+    const { calculateRotationBaseline } = await import("@/calculations/rotationCalculator.ts")
     const { buildRotationTimeline, mergeCalculatedTimelineState } = await probeLoad<
-      typeof import("../src/calculations/rotationTimeline")
+      typeof import("@/calculations/rotationTimeline")
     >("/src/calculations/rotationTimeline.ts")
-    const { calculateDerivedStats } = await import("../src/calculations/effectiveStats.ts")
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
-    const generalBuffs = (await import("../data/buff/general.json")).default
-    const mysticBuffs = (await import("../data/buff/mystic.json")).default
-    const generalDebuffs = (await import("../data/debuff/general.json")).default
-    const scripts = (await import("../data/script.json")).default
-    const rawGeneralSkills = (await import("../data/skill/general.json")).default
+    const { calculateDerivedStats } = await import("@/calculations/effectiveStats.ts")
+    const { emptyStats } = await import("@/data/statDefinitions.ts")
+    const generalBuffs = (await import("@gamedata/buff/general.json")).default
+    const mysticBuffs = (await import("@gamedata/buff/mystic.json")).default
+    const generalDebuffs = (await import("@gamedata/debuff/general.json")).default
+    const scripts = (await import("@gamedata/script.json")).default
+    const rawGeneralSkills = (await import("@gamedata/skill/general.json")).default
     expect(
       mysticBuffs.DragonHeadTide.global === true,
       "Dragon Head - Tide must remain an always-active rule from the Mystic buff definitions.",
@@ -245,6 +245,9 @@ describe("hp-and-manual-events", () => {
           { type: "skill", skill: "Deflect" },
           { type: "event", event: "TakeDamage", startTime: 1, damage: 20 },
           { type: "skill", skill: "NoDamage" },
+          { type: "event", event: "TakeDamage", startTime: 1.5, damage: 20 },
+          { type: "event", event: "Delay", duration: 1 },
+          { type: "skill", skill: "NoDamage" },
         ],
         start: { step: 0 },
       },
@@ -271,14 +274,13 @@ describe("hp-and-manual-events", () => {
       successfulDeflectDamage.actions[0].damage === 0 && perfectDodgeDamage.actions[0].damage === 0,
       "Take Damage inside Successful Deflect or Perfect Dodge cast time must resolve to zero.",
     ).toBeTruthy()
-    expect(
-      ordinaryDeflectDamage.actions[0].damage === 20 && closeTo(afterAvoidance.currentHPRatio, 0.8),
-      "Ordinary Deflect must not avoid Take Damage.",
-    ).toBeTruthy()
-    expect(
-      !ordinaryDeflectDamage.buffs.has("DamageSeen") && afterAvoidance.buffs.has("DamageSeen"),
-      "Avoided damage must not fire take-damage triggers, while a real hit still must.",
-    ).toBeTruthy()
+    expect(ordinaryDeflectDamage.actions[0].damage).toBe(0)
+    expect(afterAvoidance.currentHPRatio).toBeCloseTo(1)
+    expect(afterAvoidance.buffs.has("DamageSeen")).toBe(false)
+    const afterHit = rowWithId(avoidedDamageTimeline, "rotation-9")
+    expect(rowWithId(avoidedDamageTimeline, "rotation-7").actions[0].damage).toBe(20)
+    expect(afterHit.currentHPRatio).toBeCloseTo(0.8)
+    expect(afterHit.buffs.has("DamageSeen")).toBe(true)
 
     const takeDamageAttachmentTimeline = buildRotationTimeline({
       ...baseInput,
