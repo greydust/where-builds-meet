@@ -274,7 +274,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight1Rodent",
           "fields": {
@@ -300,7 +299,8 @@
             2,
             3
           ]
-        }
+        },
+        "afterWait": { "DragonsBreath": 0.04 }
       },
       {
         "event": { "action": 1 },
@@ -358,7 +358,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight2Rodent",
           "fields": {
@@ -384,7 +383,8 @@
             4,
             5
           ]
-        }
+        },
+        "afterWait": { "GhostlyStepsUmbra": 0.04 }
       },
       {
         "event": { "action": 1 },
@@ -438,7 +438,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight3Rodent",
           "fields": {
@@ -522,7 +521,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalLight4Rodent",
           "fields": {
@@ -595,7 +593,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalFlamelashLight1Rodent",
           "fields": {
@@ -687,7 +684,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalFlamelashLight2Rodent",
           "fields": {
@@ -846,7 +842,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalFlamelashLight3Rodent",
           "fields": {
@@ -986,7 +981,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalFlamelashLight4Rodent",
           "fields": {
@@ -1021,7 +1015,8 @@
             10,
             11
           ]
-        }
+        },
+        "afterWait": { "BurstingNine": 0.04 }
       },
       {
         "event": { "action": 1 },
@@ -1162,7 +1157,6 @@
       {
         "event": { "action": 0 },
         "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "InfernalFlamelashLight5Rodent",
           "fields": {

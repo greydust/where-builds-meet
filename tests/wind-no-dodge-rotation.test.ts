@@ -157,8 +157,6 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
         const next = casts[casts.indexOf(row) + 1]
         assert(
           [
-            "BladeboundThreadCancel",
-            "RodentRampage",
             "Flamelash",
             "DragonsBreath1",
             "CalamitysGreed",
@@ -179,11 +177,12 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
       const row = refreshes[i]
       const previous = appliedEffect(refreshes[i - 1], ["RodentRampage", "EnhancedRodentRampage"])
       const index = casts.indexOf(row)
-      const launch = casts[index + 1]
-      expect(launch.skill?.tags).toContain("Light")
+      const launch = casts.slice(index + 1).find(cast => cast.skill?.tags?.includes("Light"))
+      assert(launch)
       const current = appliedEffect(row, ["EnhancedRodentRampage"])
       expect(current.expiresAt!).toBeGreaterThan(previous.expiresAt!)
-      expect(launch.startTime).toBeCloseTo(current.appliedAt!, 9)
+      expect(launch.startTime).toBeGreaterThanOrEqual(current.appliedAt!)
+      expect(launch.buffs.get("EnhancedRodentRampage")?.sourceRowId).toBe(row.id)
       expect(casts[index - 1].startTime).toBeLessThan(previous.expiresAt!)
     }
   })
