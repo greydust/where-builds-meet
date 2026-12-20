@@ -278,7 +278,7 @@ it("offers old skill names next to their base skills and saves the configured ca
   const entries = JSON.parse(localStorage.getItem("wwm-rotation-list-session-v1")!)
   expect(entries.find((entry: { id: string }) => entry.id === "skill-aliases").rotation.steps).toEqual([
     { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoet1Hit" },
-    { type: "skill", skill: "InfernalLight1", interruptAt: "InfernalLight1Rodent" },
+    { type: "skill", skill: "InfernalLight1", interruptAt: 0 },
   ])
 })
 

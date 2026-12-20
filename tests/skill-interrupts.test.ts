@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
-import { allSkillDefinitions } from "@/application/gameData/skills"
+import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { buildPresetRotationBundle } from "@/application/graduation"
 import { defaultRotationEntries, migrateRotation } from "@/application/rotationCatalog"
 import { rotationSkillAliases, rotationSkillAliasValue } from "@/application/rotationSkillAliases"
@@ -661,6 +661,68 @@ describe("skill interrupts", () => {
     expect(check("Dodge").size).toBe(0)
   })
 
+  it.each([
+    "InfernalLight1",
+    "InfernalLight2",
+    "InfernalLight3",
+    "InfernalFlamelashLight1",
+    "InfernalFlamelashLight2",
+    "InfernalFlamelashLight3",
+    "InfernalFlamelashLight4",
+  ])("migrates %s combo cues without permitting a weapon switch", skill => {
+    const alias = skill + "Combo"
+    const cut = migrateSkillTiming({ type: "skill", skill: alias }, allSkillDefinitions)
+    expect(cut).toEqual(migrateSkillTiming({ type: "skill", skill, interruptAt: alias }, allSkillDefinitions))
+    expect(cut).toMatchObject({ skill, interruptAt: expect.any(Number) })
+    const check = (next: string) =>
+      rotationInterrupts([cut, { type: "skill", skill: next }], allSkillDefinitions).invalidSteps
+    expect(check("Dodge").size).toBe(0)
+    expect(check("BladeboundThread")).toEqual(new Set([0]))
+    expect(check("RodentRampage")).toEqual(new Set([0]))
+    expect(check("CalamitysGreed")).toEqual(new Set([0]))
+  })
+  it("distinguishes the fifth Poet hit from recovery with and without Drink", () => {
+    const full = { type: "skill", skill: "DrunkenPoet" } as const
+    const cut = { ...full, interruptAt: "DrunkenPoet5HitsCancel" }
+    const fan = { type: "skill", skill: "EmeraldBarrier" } as const
+    for (const sober of [true, false]) {
+      const setup = { effectDefinitions, initialBuffs: sober ? [] : [{ name: "Intoxicated", stack: 1, appliedAt: 0 }] }
+      const run = (step: typeof full) =>
+        timeline({ name: "Recovery", ping: 0, steps: [step, fan] }, allSkillDefinitions, setup)
+      const a = run(full),
+        b = run(cut)
+      expect(a[0].effectiveCastTime - b[0].effectiveCastTime).toBeCloseTo(1.75 - 0.5382, 8)
+      expect(rotationInterrupts([cut, fan], allSkillDefinitions, "vernalUmbrella", b).invalidSteps).toEqual(
+        new Set([0]),
+      )
+      expect(rotationInterrupts([full, fan], allSkillDefinitions, "vernalUmbrella", a).invalidSteps.size).toBe(0)
+    }
+    expect(
+      rotationInterrupts([cut, { type: "skill", skill: "Deflect" }], allSkillDefinitions, "vernalUmbrella").invalidSteps
+        .size,
+    ).toBe(0)
+    expect(
+      rotationInterrupts([{ ...full, interruptAt: "DrunkenPoet4Hits" }, fan], allSkillDefinitions, "vernalUmbrella")
+        .invalidSteps.size,
+    ).toBe(0)
+  })
+
+  it("keeps the battle start and attached event on the same retained FA1 actions after migration", () => {
+    const saved: RotationRecord = {
+      name: "FA1",
+      start: { step: 1, action: 1 },
+      steps: [
+        { type: "event", event: "Qi", after: { action: 2 }, targetQiRatio: 0.5 },
+        { type: "skill", skill: "InfernalFlamelashLight1Combo" },
+        { type: "skill", skill: "Dodge" },
+      ],
+    }
+    const migrated = migrateRotation(saved)
+    expect(migrated.start).toEqual({ step: 1, action: 2 })
+    expect(migrated.steps[0]).toMatchObject({ after: { action: 4 } })
+    expect(migrateRotation(migrated)).toEqual(migrated)
+  })
+
   it("requires a legal cancel between Flute and Ghostly Step", () => {
     const flute = { type: "skill", skill: "FluteOfTheTides", interruptAt: 0.8 } as const
     const ghostly = { type: "skill", skill: "GhostlyStepsUmbra" } as const
@@ -1050,14 +1112,16 @@ describe("skill interrupts", () => {
           name: "Forced Rodent",
           ping: 0,
           steps: [
+            { type: "event", event: "Qi", before: { trigger: 0, action: 0 }, targetQiRatio: 0.5 },
             { type: "skill", skill, interruptAt: `${skill}Rodent`, hitModifier },
             { type: "event", event: "BattleEnd", startTime: 2 },
           ],
         },
         allSkillDefinitions,
-        { initialBuffs: [{ name: "RodentRampage", stack: 1, appliedAt: 0 }] },
+        { effectDefinitions, initialBuffs: [{ name: "RodentRampage", stack: 1, appliedAt: 0 }] },
       )
       const rodent = rows.find(row => row.step.skill === "Rodent")
+      expect(rodent?.actionStates[0]?.targetQiRatio).toBe(0.5)
       expect(rodent?.actions.find(action => action.type === "damage")?.hitModifier).toBe(hitModifier)
     }
   })

@@ -85,12 +85,6 @@ describe("rodent-rampage", () => {
       extra: Partial<TimelineBuildInput> = {},
       roll?: (key: string) => number,
     ): TimelineRow[] => buildRotationTimeline(input(steps, extra), roll)
-    for (const id of Object.keys(infernal).filter(id => id.endsWith("Rodent"))) {
-      const active = build([castStep("RodentRampage"), castStep(id)])
-      assert.equal(rodentRows(active).length, 1, `${id} launches one Rodent before its light attack hits`)
-      assert.equal(rowCasting(active, id).effectiveCastTime, 0)
-      assert.equal(rodentRows(build([castStep(id)], { initialBuffs: [] })).length, 0, `${id} requires Rampage`)
-    }
     const ids = [
       "InfernalLight1",
       "InfernalLight2",
@@ -102,6 +96,16 @@ describe("rodent-rampage", () => {
       "InfernalFlamelashLight4",
       "InfernalFlamelashLight5",
     ]
+    for (const id of ids) {
+      const active = build([castStep("RodentRampage"), { type: "skill", skill: id, interruptAt: 0 }])
+      assert.equal(rodentRows(active).length, 1, `${id} launches one Rodent before its light attack hits`)
+      assert.equal(rowCasting(active, id).effectiveCastTime, 0)
+      assert.equal(
+        rodentRows(build([{ type: "skill", skill: id, interruptAt: 0 }], { initialBuffs: [] })).length,
+        0,
+        `${id} requires Rampage`,
+      )
+    }
     for (const roll of [undefined, () => 0.5]) {
       const rows = build([castStep("RodentRampage"), ...ids.map(id => castStep(id))], {}, roll)
       assert.equal(

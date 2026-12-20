@@ -11,7 +11,7 @@ import {
   type SkillRecord,
   type TimelineRow,
 } from "@/calculations/rotationTimeline"
-import { migrateCrisscrossRoutes } from "@/rotationEditing"
+import { attachedEventAnchorStepIndex, attachedTargetForStep, migrateCrisscrossRoutes } from "@/rotationEditing"
 import { migrateSkillId } from "@/skillIdMigrations"
 import type { WeaponFamily, WeaponId } from "@/types"
 
@@ -33,8 +33,12 @@ export type SkillInterruptPoint = {
   }
   /** Endpoint on a separate cast definition. */
   routeEvent?: InterruptRouteEvent
-  /** A complete alternate route ends on its own and needs no interrupting input. */
-  completesCast?: boolean
+  /** Saved shortcut now represented by a timing on the base skill. */
+  legacySkillId?: string
+  legacyTriggerSkillId?: string
+  legacyActionIndexes?: number[]
+  /** Component recovery measured on the same clock as time. */
+  recoveryTime?: number
   /** Component to finish when an authored startup cut lacks a legal interrupt. */
   recoverySkill?: string
   /** Additional follow-ups admitted at this timing. */
@@ -89,7 +93,7 @@ export function skillInterruptPoint(
   const points = skillInterruptPoints(skill, step.skill, skills)
   const interruptAt = step.interruptAt
   return (
-    points.find(point => skillInterruptKey(point) === interruptAt) ??
+    points.find(point => skillInterruptKey(point) === interruptAt || point.legacySkillId === interruptAt) ??
     points.find(point => point.time === interruptAt) ??
     (typeof interruptAt === "number"
       ? points.find(point => point.route && Math.abs(point.time - interruptAt) < 1e-9)
@@ -106,15 +110,12 @@ export function skillInterruptPoints(
   if (!skill) return []
   const routePoints = skill.interruptRoutes?.flatMap(({ event, route, ...metadata }) => {
     const definition = skillCastRouteDefinition({ kind: "timing", source: skill, route })
-    const eventTime = interruptRouteEventTime(route.legacySkillId, definition, skills ?? {}, event)
-    if (eventTime === undefined) return []
-    const time =
-      metadata.completesCast && event.segment === undefined
-        ? resolveActionTime(route.fields?.castTime, {}, eventTime)
-        : eventTime
+    const timing = interruptRouteEventTime(route.legacySkillId, definition, skills ?? {}, event)
+    if (!timing) return []
+    const { time, recoveryTime } = timing
     const resolvedRoute =
       event.segment === undefined ? { ...route, fields: { castTime: time, ...route.fields } } : route
-    return [{ ...metadata, time, route: resolvedRoute, routeEvent: event }]
+    return [{ ...metadata, time, recoveryTime, route: resolvedRoute, routeEvent: event }]
   })
   const legacyPoints = skill.interruptPoints ?? []
   const explicit: SkillInterruptPoint[] = routePoints?.length ? [...legacyPoints, ...routePoints] : legacyPoints
@@ -244,7 +245,7 @@ type SkillCastVariant = { source: SkillRecord } & (
   | { kind: "timing"; route: NonNullable<SkillInterruptPoint["route"]> }
   | { kind: "miss" }
 )
-type LegacySkillCast = { sourceId: string } & SkillCastVariant
+type LegacySkillCast = { sourceId: string } & (SkillCastVariant | { kind: "point"; interruptAt: number | string })
 
 const skillCastIndexes = new WeakMap<Record<string, SkillRecord>, Map<string, LegacySkillCast>>()
 
@@ -261,6 +262,8 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
   for (const [sourceId, source] of Object.entries(skills)) {
     if (source?.legacyMissSkillId) casts.set(source.legacyMissSkillId, { sourceId, source, kind: "miss" })
     for (const point of skillInterruptPoints(source, sourceId, skills)) {
+      if (point.legacySkillId)
+        casts.set(point.legacySkillId, { sourceId, kind: "point", interruptAt: skillInterruptKey(point) })
       if (point.route) casts.set(point.route.legacySkillId, { sourceId, source, kind: "timing", route: point.route })
     }
   }
@@ -305,12 +308,41 @@ export function migrateSkillTiming(step: RotationStep, skills: Record<string, Sk
     return { ...rest, skill }
   }
   const normalized = skill === step.skill ? step : { ...step, skill }
-  const legacy = legacySkillCasts(skills).get(skill)
+  const casts = legacySkillCasts(skills)
+  if (typeof step.interruptAt === "string") {
+    const saved = casts.get(step.interruptAt)
+    if (saved?.kind === "point" && saved.sourceId === skill && saved.interruptAt !== step.interruptAt)
+      return { ...normalized, interruptAt: saved.interruptAt }
+  }
+  const legacy = casts.get(skill)
   if (!legacy) return normalized
   const migrated = { ...normalized, skill: legacy.sourceId }
+  if (legacy.kind === "point") return { ...migrated, interruptAt: legacy.interruptAt }
   if (legacy.kind === "miss") return { ...migrated, hitModifier: "miss" }
   if (skillInterruptPoint(migrated, legacy.source, skills)) return migrated
   return { ...migrated, interruptAt: legacy.route.legacySkillId }
+}
+
+/** Legacy timing variants stored only the actions retained at their cutoff. */
+export function migrateSkillTimings(rotation: RotationRecord, skills: Record<string, SkillRecord>): RotationRecord {
+  const steps = rotation.steps.map(step => migrateSkillTiming(step, skills))
+  const remap = (index: number, action: number) => {
+    const saved = rotation.steps[index]
+    const current = steps[index]
+    if (saved?.type !== "skill" || current?.type !== "skill" || !current.skill || saved === current) return action
+    const point = skillInterruptPoint(current, skills[current.skill], skills)
+    return point?.legacyActionIndexes?.[action] ?? action
+  }
+  for (const [index, step] of steps.entries()) {
+    const target = attachedTargetForStep(step)
+    if (!target || target.action === "start" || target.trigger !== undefined) continue
+    const action = remap(attachedEventAnchorStepIndex(steps, index), target.action)
+    if (action !== target.action)
+      steps[index] = { ...step, ["before" in step ? "before" : "after"]: { ...target, action } }
+  }
+  const start = rotation.start
+  if (start?.action === undefined) return { ...rotation, steps }
+  return { ...rotation, steps, start: { ...start, action: remap(start.step, start.action) } }
 }
 
 function skillCastRouteDefinition(cast: SkillCastVariant): SkillRecord {
@@ -337,7 +369,7 @@ export function skillCastDefinitions(skills: Record<string, SkillRecord>) {
   if (!casts.size) return skills
   const resolved = { ...skills }
   for (const [id, cast] of casts) {
-    if (resolved[id]) continue
+    if (resolved[id] || cast.kind === "point") continue
     const definition = skillCastRouteDefinition(cast)
     // A timing or miss route spends the same charge as the original cast.
     if (definition.cooldown !== undefined) definition.cooldownGroup ??= cast.sourceId
@@ -359,7 +391,9 @@ export function resolveSkillCastRoutes(rotation: RotationRecord, skills: Record<
   const steps = rotation.steps.map(original => {
     if (original.type !== "skill" || !original.skill) return original
     const step =
-      original.interruptAt !== undefined && !skills[original.skill] ? migrateSkillTiming(original, skills) : original
+      !skills[original.skill] || typeof original.interruptAt === "string"
+        ? migrateSkillTiming(original, skills)
+        : original
     if (step.type !== "skill" || !step.skill) return step
     if (step.skill === "SweepAll" && skills.SweepAllFull) {
       changedSteps = true
@@ -479,16 +513,20 @@ export function rotationInterrupts(
     if (step.skill) activeWeapon = skillInterruptWeapon(step.skill, skill) ?? activeWeapon
     if (step.interruptAt === undefined) continue
     const point = skillInterruptPoint(step, skill, skills)
-    if (point?.completesCast) continue
     if (!point || !skill) {
       invalidSteps.add(index)
       continue
     }
-    const recovery = resolved?.defaultInterruptTime ?? resolveActionTime(skill.defaultInterruptTime ?? skill.castTime)
+    // Compare component-local times without adding skipped components or input latency.
+    if (!point.only && point.recoveryTime !== undefined && point.time + 1e-9 >= point.recoveryTime) continue
+    const recovery =
+      resolved?.defaultInterruptTime ??
+      resolveActionTime(point.route?.fields?.defaultInterruptTime ?? skill.defaultInterruptTime ?? skill.castTime)
     const restored =
       resolved?.step.type === "skill" && resolved.step.skill === step.skill && resolved.step.interruptAt === undefined
     const cutoff = restored ? point.time : (resolved?.effectiveCastTime ?? point.time)
-    if (!point.only && point.segment === undefined && cutoff + 1e-9 >= recovery) continue
+    if (!point.only && point.recoveryTime === undefined && point.segment === undefined && cutoff + 1e-9 >= recovery)
+      continue
     pending = {
       index,
       source: skill,

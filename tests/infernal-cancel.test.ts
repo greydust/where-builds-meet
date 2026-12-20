@@ -42,7 +42,7 @@ describe("Infernal light attack variants", () => {
       config.initialBuffs = [{ name: buff, stack: 1 }]
       const rows = buildRotationTimeline(config)
       expect(hits(rows)).toEqual([{ skill: "Rodent", time: 0.5 }])
-      expect(skillRows(rows, "InfernalFlamelashLight2Rodent")[0].effectiveCastTime).toBe(0)
+      expect(skillRows(rows, "InfernalFlamelashLight2")[0].effectiveCastTime).toBe(0)
       config.initialBuffs = []
       expect(hits(buildRotationTimeline(config))).toEqual([])
       config.initialBuffs = [{ name: buff, stack: 1 }]
@@ -65,7 +65,7 @@ describe("Infernal light attack variants", () => {
         config.initialBuffs = [{ name: "RodentRampage", stack: 1 }]
         const build = () => buildRotationTimeline(config, sampled ? () => 0.5 : undefined)
         const rows = build()
-        const fa5 = skillRows(rows, skill)[0]
+        const fa5 = skillRows(rows, "InfernalFlamelashLight5")[0]
         expect(fa5.buffs.has("Flamelash")).toBe(true)
         const finalHitIndex = fa5.actions.findIndex(action => action.type === "damage" && Number(action.time) === 1.023)
         expect(fa5.actionStates[finalHitIndex].buffs.has("Flamelash")).toBe(false)
@@ -87,8 +87,8 @@ describe("Infernal light attack variants", () => {
       ])
       config.initialBuffs = [{ name: "Flamelash", stack: 1 }]
       const rows = buildRotationTimeline(config, sampled ? () => 0.5 : undefined)
-      const bladeHits = hits(rows).filter(hit => hit.skill === "InfernalFlamelashLight5Cancel")
-      const [fa5] = skillRows(rows, "InfernalFlamelashLight5Cancel")
+      const bladeHits = hits(rows).filter(hit => hit.skill === "InfernalFlamelashLight5")
+      const [fa5] = skillRows(rows, "InfernalFlamelashLight5")
       expect(bladeHits).toHaveLength(5)
       expect(bladeHits.at(-1)!.time - fa5.startTime).toBeCloseTo(1.023)
       expect(fa5.startTime + fa5.effectiveCastTime).toBeCloseTo(bladeHits.at(-1)!.time)
@@ -139,15 +139,15 @@ describe("Infernal light attack variants", () => {
         sampled ? () => 0.5 : undefined,
       )
       expect(hits(rows).map(hit => hit.skill)).toEqual(["Rodent", "Rodent", "Rodent", "Rodent", "Rodent"])
-      const [a1] = skillRows(rows, "InfernalLight1Rodent")
-      const [a3] = skillRows(rows, "InfernalLight3Rodent")
+      const [a1] = skillRows(rows, "InfernalLight1")
+      const [a3] = skillRows(rows, "InfernalLight3")
       const [charge] = skillRows(rows, "RodentsResilienceCharge")
       expect(a1.effectiveCastTime).toBe(0)
       expect(a3.effectiveCastTime).toBe(0)
-      const [a4] = skillRows(rows, "InfernalLight4Rodent")
+      const [a4] = skillRows(rows, "InfernalLight4")
       expect(a4.effectiveCastTime).toBe(0)
       expect(a4.startTime).toBeCloseTo(a1.startTime)
-      const [fa4] = skillRows(rows, "InfernalFlamelashLight4Rodent")
+      const [fa4] = skillRows(rows, "InfernalFlamelashLight4")
       expect(fa4.effectiveCastTime).toBe(0)
       expect(fa4.startTime).toBeCloseTo(a1.startTime)
       expect(a3.startTime).toBeCloseTo(a1.startTime)

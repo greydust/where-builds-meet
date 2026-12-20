@@ -90,8 +90,7 @@
       "requirement": [
         { "target": "skillTag", "value": "MartialArts" },
         { "target": "skillTag", "value": "Light" },
-        { "target": "distance", "comparison": "<", "amount": 12 },
-        { "operator": "not", "operand": [{ "target": "skillTag", "value": "RodentOnly" }] }
+        { "target": "distance", "comparison": "<", "amount": 12 }
       ],
       "action": {
         "type": "apply",
@@ -141,8 +140,7 @@
       "requirement": [
         { "target": "skillTag", "value": "MartialArts" },
         { "target": "skillTag", "value": "Light" },
-        { "target": "distance", "comparison": "<", "amount": 12 },
-        { "operator": "not", "operand": [{ "target": "skillTag", "value": "RodentOnly" }] }
+        { "target": "distance", "comparison": "<", "amount": 12 }
       ],
       "action": {
         "type": "apply",

@@ -56,7 +56,7 @@ describe("Wind dummy preset", () => {
     const passive = windBuffs.InfernalLightAttackPveBonus.effect[0]
     const productionRules = bundle.timeline.setupEffects!.filter(rule => rule === passive)
     const skills = skillCastDefinitions(bundle.timeline.skills)
-    const ids = ["InfernalLight1", "InfernalFlamelashLight1", "InfernalFlamelashLight5Cancel", "AddledMind", "Rodent"]
+    const ids = ["InfernalLight1", "InfernalFlamelashLight1", "InfernalFlamelashLight5", "AddledMind", "Rodent"]
     bundle.stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1 }
     bundle.derivedStats = calculateDerivedStats(bundle.stats, 0)
     delete bundle.rawStats
@@ -124,14 +124,22 @@ describe("Wind dummy preset", () => {
     }
     const activations = fullCasts.filter(row => row.step.skill === "Flamelash")
     expect(activations).toHaveLength(4)
-    const rodentCancels = fullCasts.filter(row => row.step.skill?.endsWith("Rodent"))
+    const rodentCancels = fullCasts.filter(
+      row => row.step.type === "skill" && row.step.interruptAt === 0 && row.skill?.tags?.includes("Light"),
+    )
     expect(rodentCancels.length).toBeGreaterThan(0)
     for (const row of rodentCancels) {
       expect(row.effectiveCastTime).toBe(0)
       const next = fullCasts[fullCasts.indexOf(row) + 1]
       expect(next.startTime - row.startTime + 1e-9).toBeGreaterThanOrEqual(rotation.ping / 1000)
       expect(
-        full.timeline.filter(trigger => trigger.sourceRowId === row.id && trigger.step.skill === "Rodent"),
+        full.timeline.filter(
+          trigger =>
+            trigger.startTime === row.startTime &&
+            trigger.step.skill === "Rodent" &&
+            trigger.sourceRowId ===
+              (row.buffs.get("EnhancedRodentRampage") ?? row.buffs.get("RodentRampage"))?.sourceRowId,
+        ),
       ).toHaveLength(1)
       assert.equal(
         row.actions.some(action => action.type === "damage"),

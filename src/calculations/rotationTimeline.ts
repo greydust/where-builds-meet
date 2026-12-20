@@ -1138,13 +1138,17 @@ export function interruptRouteEventTime(
     const time = (skill?.action?.[action] as EditableObject | undefined)?.time
     return typeof time === "number" && Number.isFinite(time) && time >= 0 ? time : undefined
   }
-  if (segment === undefined) return numericEventTime(definition)
+  if (segment === undefined) {
+    const time = numericEventTime(definition)
+    return time === undefined ? undefined : { time, recoveryTime: undefined }
+  }
   const { segments } = expandSkill(skillId, skills, false, definition)
   const target = segment + 1
   const time = numericEventTime(segments[target]?.skill)
   if (time === undefined) return undefined
   const start = fromSegment === undefined ? 0 : fromSegment + 1
-  return segments.slice(start, target).reduce((elapsed, component) => elapsed + component.baseCastTime, 0) + time
+  const offset = segments.slice(start, target).reduce((elapsed, component) => elapsed + component.baseCastTime, 0)
+  return { time: offset + time, recoveryTime: offset + segments[target].baseCastTime }
 }
 
 /** Project an authored reference's action slots onto the parent cast's segment indexes. */
@@ -1164,7 +1168,12 @@ export function subActionInterruptPoints(
       const time = actions[action]?.time
       if (typeof time !== "number" || !Number.isFinite(time) || time < 0) continue
       authoredTimes.add(time)
-      const point = { ...metadata, time, segment: index - 1 }
+      const point = {
+        ...metadata,
+        time,
+        segment: index - 1,
+        recoveryTime: resolveActionTime(segment.skill.defaultInterruptTime, {}, segment.baseCastTime),
+      }
       if (point.key) {
         const shared = alternatives.get(point.key)
         if (shared) {
@@ -5531,8 +5540,18 @@ export function buildRotationTimeline(
             actionIndex: index,
           })
       })
-      if (sourceRowId && attachedTriggerOrdinal !== undefined) {
-        ;(triggeredAttachments.get(sourceRowId) ?? [])
+      // A former direct trigger can now fire from a stack threshold. Keep its saved anchors.
+      let attachmentSource = sourceRowId
+      if (
+        attachedTriggerOrdinal === undefined &&
+        triggeredAttachments.has(event.row.id) &&
+        skillInterruptPoint(event.row.step, event.row.skill, skills)?.legacyTriggerSkillId === skillId
+      ) {
+        attachmentSource = event.row.id
+        attachedTriggerOrdinal = 0
+      }
+      if (attachmentSource && attachedTriggerOrdinal !== undefined) {
+        ;(triggeredAttachments.get(attachmentSource) ?? [])
           .filter(attachment => attachment.target.trigger === attachedTriggerOrdinal)
           .forEach(attachment => {
             directAttachments.set(row.id, [...(directAttachments.get(row.id) ?? []), attachment])
@@ -5585,6 +5604,12 @@ export function buildRotationTimeline(
         undefined,
         undefined,
         threshold.triggerTags,
+        undefined,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        event.row.step.type === "skill" ? event.row.step.hitModifier : undefined,
       )
       return true
     }

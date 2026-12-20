@@ -731,7 +731,7 @@ cross-checks `priorities` against the executing action's `priorityOverrides`
 and raw skill definitions. Bolt retains the audited CN clocks except where
 Global measurements are specified below. Use the controller
 carrier where it differs from the owner of the damage, such as the grounded
-Forsaken Fame input on 20301001. Synthetic shield and Rodent-only rows have no
+Forsaken Fame input on 20301001. Synthetic shield rows have no
 native incoming priority. They cannot qualify through a priority comparison.
 
 A cast's `castTime` provides its default interrupt boundary. A route can specify
@@ -772,6 +772,12 @@ counting direct actions would give the wrong label. A `skillShortName`
 description uses the localized short name of its referenced component, such as
 Drunken Poet's Drink. Drink completes at 0.626s without a follow-up and skips all strikes.
 Instant Drink uses the zero-second route and requires an interrupt.
+The first four Poet strikes reach ordinary recovery at 0.580, 0.436, 0.550
+and 0.600 seconds on their respective component clocks. On strike five
+(2300150), the hit at 0.5382s occurs before ordinary recovery at 1.750s.
+The saved fifth-hit shortcut selects this hit on the fifth component.
+It requires a legal follow-up even when Intoxicated skips Drink. Full cast
+retains recovery. Both choices apply the hit and Vitality refund at contact.
 Global Normal and Grey 2300045 use priority 2, with codes 1/2/3 for higher
 priority and code 3 for both equal/lower branches. Timeline 28 enters MOVEPRE
 at 0.505s and POST at 0.626s. Deflect (7) can interrupt at startup. General's
@@ -889,9 +895,12 @@ Action indexes in a route refer to the base actions, and inline entries replace
 or add actions on that route. This preserves delayed actions, cooldowns and
 attachment indexes for older rotations and overrides. Loading a saved variant
 selects its base skill and point. Ending an active cast early requires a legal
-interrupt, including timing options backed by a legacy route. Reserve
-`completesCast` for a release or attack sequence that finishes on its own. It
-can be followed by a wait or any skill. Skill definitions with a single modeled
+interrupt, including timing options backed by a legacy route. Compare the selected time
+with ordinary recovery on the same clock. Use the selected component's
+recovery for a component endpoint and the resolved route's recovery for a
+standalone cast. A shorter sequence can end normally before the longest
+sequence ends. Its endpoint then permits a wait or a weapon switch.
+Skill definitions with a single modeled
 cast retain that cast's source-supported duration.
 The `legacyMissSkillId` routes old saved Emerald Barrier and Cyclone Waltz
 return misses to their base skill with Force Miss and preserves the previous
@@ -2484,8 +2493,9 @@ FA5’s two Echoes T6 bonus Rodents launch on its final blade hit at 1.023s
 Passive 4100101 listens for trigger 120 (E_SKILL_START in buff_passive_consts.lua).
 Rampage checks range (<12 m) at that instant. The skillStart trigger's
 includeSubActions option counts subsequent active stages of composite attacks.
-RodentOnly routes launch directly to preserve the selected hit modifier and
-are excluded from the counter to prevent double launches. We assume a launched
+All light cuts use the same Rampage counter as a full cast, including a
+zero-second cut. Coordinated attacks inherit the initiating hit modifier.
+We assume a launched
 Rodent survives a higher-priority cancel after 40 ms and lands 0.500s after launch.
 Regular Wind starts at 3.3 m and No Dodge at 2.5 m. Dragon's Breath hits at battle start.
 Rodent-only inputs are early Twinblades interrupts. Neither Bladebound Thread
@@ -2506,7 +2516,7 @@ Both use World to Sword after the third and final FA5.
 A Rodent-only cast can retry the interrupted stage after dodging or
 restart at FA1. A timed interrupt on a confirmed blade hit keeps that hit
 and its coordinated Rodent. Reserve 40ms for the Dodge input after the hit.
-A zero-duration Rodent-only variant instead discards all blade hits. Ordinary attacks restart at A1 after Flamelash expires.
+A cut at zero discards all blade hits. Ordinary attacks restart at A1 after Flamelash expires.
 Every Bladebound Thread Cancel is immediately followed by Deflect, including
 the opening cast and the later Rodent Rampage refresh sequences. Regular Wind's
 opening cast connects at 0.41437s. The other casts in both presets connect at 0.4003s. The sphere
@@ -3674,20 +3684,23 @@ A1 sets 2 for 0.794s, A2 sets 3 for 0.797s, A3 sets 4 for 1.059s, and A4 clears 
 Blade of Heaven's Wrath uses separate hidden `InfernalFlamelashCombo`: FA1 sets 2
 for 0.571s, FA2 sets 3 for 0.750s, FA3 sets 4 for 1.000s, FA4 sets 5 for 1.100s,
 and FA5 clears it. Each cast replaces the previous count at cast start, including
-Cancel, Rodent, and Combo variants. The editor admits the next stage once its
+attacks interrupted at startup, a hit or a combo cue. The editor admits the next stage once its
 cue opens and before its close. Ordinary or Perfect Dodge retains an existing
 cue for three seconds from the preceding cut. A Blade of Heaven's Wrath cast
 also requires Flamelash at its own start.
 
-`[Combo]` variants end at the window's opening: A1/A2/A3 at
+Wind presets use a single light skill per stage. Legacy Rodent, Combo and
+Cancel IDs migrate to numeric interrupt times on that skill. A cut at zero
+launches the coordinated Rodent when eligible. The Combo shortcuts select
+the opening of the input window, rounded up to milliseconds: A1/A2/A3 at
 0.230/0.230/0.260s and FA1/FA2/FA3/FA4 at 0.186/0.260/0.217/0.260s.
 Only actions at or before that boundary survive; later blade hits and their
 Hellfire gains are omitted. Only the last attack before Dodge may
 use Combo. COMBO_START selects the next stage. Equal-priority light attacks must wait for MOVEPOST, including FA1 → FA2 at 0.357s after both FA1 hits. FA5 ends the chain and has no Combo variant.
 
 Ordinary Infernal A1–A4 can cancel into Flamelash after their final hit. Their
-Cancel variants retain every hit, Hellfire gain, and combo-state action, with
-cast times 0.339/0.343/0.419/0.167s respectively. A Rodent-only cancel instead forgoes blade damage when Hellfire is already full.
+final-hit cuts retain every hit, Hellfire gain, and combo-state action at
+times 0.339/0.343/0.419/0.167s respectively. A startup cut instead forgoes blade damage when Hellfire is already full.
 
 ### Wind and No Dodge rotations
 

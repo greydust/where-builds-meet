@@ -41,7 +41,6 @@
     "interruptRoutes": [
       {
         "event": { "action": 3 },
-        "completesCast": true,
         "atEnd": [4],
         "description": { "kind": "interrupt" },
         "route": {
@@ -59,7 +58,8 @@
               "time": 1.1818181818181817,
               "requirement": [{ "target": "self", "value": "FuryHarvestT6" }]
             }
-          ]
+          ],
+          "fields": { "defaultInterruptTime": 1.1818181818181817 }
         }
       }
     ],
@@ -740,7 +740,7 @@
   "DrunkenPoet5": {
     "name": "Drunken Poet 5th Hit",
     "shortName": "Poet",
-    "castTime": 0.5382,
+    "castTime": 1.75,
     "action": [
       { "type": "consumeResource", "value": "Vitality", "amount": 6, "time": 0 },
       {
@@ -1601,7 +1601,6 @@
         "requirement": [{ "target": "self", "value": "FuryHarvestT6" }],
         "interrupt": {
           "description": { "kind": "hit", "count": 7 },
-          "completesCast": true,
           "route": { "legacySkillId": "BurstingNine7Hits", "actions": [0, 1, 2, 3, 4, 4, 4, 4, 4, 11] }
         }
       }
@@ -1613,7 +1612,6 @@
       {
         "event": { "action": 20 },
         "description": { "kind": "hit", "count": 18 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "BurstingNine2Shots",
           "actions": [
@@ -1721,7 +1719,6 @@
       {
         "event": { "action": 16 },
         "description": { "kind": "hit", "count": 14 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "BurstingNine2Shots7Hits",
           "actions": [
@@ -2150,11 +2147,7 @@
               ]
             }
           },
-          {
-            "action": 3,
-            "completesCast": true,
-            "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" }
-          }
+          { "action": 3, "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" } }
         ]
       },
       {
@@ -2165,7 +2158,18 @@
       { "value": "DrunkenPoet2", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet3", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet4", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
-      { "value": "DrunkenPoet5", "requirement": [{ "target": "self", "value": "Intoxicated" }] }
+      {
+        "value": "DrunkenPoet5",
+        "requirement": [{ "target": "self", "value": "Intoxicated" }],
+        "interrupts": [
+          {
+            "action": 3,
+            "key": "DrunkenPoet5HitsCancel",
+            "legacySkillId": "DrunkenPoet5HitsCancel",
+            "description": { "kind": "hit", "count": 5 }
+          }
+        ]
+      }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "Mystic", "SingleTargetMystic", "DrunkenPoet"],
@@ -2174,7 +2178,6 @@
       {
         "event": { "segment": 1, "action": 6, "fromSegment": 1 },
         "description": { "kind": "recovery" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet1Hit",
           "fields": {
@@ -2191,7 +2194,6 @@
       {
         "event": { "segment": 2, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 2 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet2Hits",
           "fields": {
@@ -2209,7 +2211,6 @@
       {
         "event": { "segment": 3, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 3 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet3Hits",
           "fields": {
@@ -2228,7 +2229,6 @@
       {
         "event": { "segment": 4, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 4 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet4Hits",
           "fields": {
@@ -2244,12 +2244,6 @@
             ]
           }
         }
-      },
-      {
-        "event": { "segment": 5, "action": 3, "fromSegment": 1 },
-        "description": { "kind": "hit", "count": 5 },
-        "completesCast": true,
-        "route": { "legacySkillId": "DrunkenPoet5HitsCancel" }
       }
     ],
     "cooldown": 0.1

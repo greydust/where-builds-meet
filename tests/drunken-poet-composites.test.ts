@@ -94,7 +94,7 @@ describe("drunken-poet-composites", () => {
       resourceMaximums: { Vitality: 100 },
     })
     const expiringPoet = expiringTimeline.find(
-      row => row.step.type === "skill" && row.step.skill === "DrunkenPoet5HitsCancel",
+      row => row.step.skill === "DrunkenPoet" && row.step.interruptAt === "DrunkenPoet5HitsCancel",
     )
     expect(
       expiringPoet?.actions.filter(action => action.type === "damage").length === 2,

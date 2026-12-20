@@ -37,7 +37,7 @@ import {
 } from "@/rotationEditing"
 import type { RotationEntry } from "@/rotationTransfer"
 import { migrateSkillId } from "@/skillIdMigrations"
-import { migrateSkillTiming, resolveSkillCastRoutes } from "@/skillInterrupts"
+import { migrateSkillTiming, migrateSkillTimings, resolveSkillCastRoutes } from "@/skillInterrupts"
 import { normalizeStoredWeaponIds, weaponIds as allWeaponIds, type WeaponId } from "@/types"
 
 export function normalizeStartAction(start: RotationRecord["start"], steps: RotationStep[]): RotationRecord["start"] {
@@ -344,7 +344,7 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
     }
   }
   migrated.start = normalizeStartAction(normalizeRotationStart(migrated.start, migrated.steps), migrated.steps)
-  return { ...migrated, steps: migrated.steps.map(step => migrateSkillTiming(step, allSkillDefinitions)) }
+  return migrateSkillTimings(migrated, allSkillDefinitions)
 }
 
 export type RotationPresetRecord = RotationRecord & { martialArts?: WeaponId[]; test?: boolean; order?: number }

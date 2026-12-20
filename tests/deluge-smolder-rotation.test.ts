@@ -61,7 +61,10 @@ it("lets Intoxicated expire before Deluge Smolder's third Dragon's Breath withou
   expect(refreshed.expiresAt).toBeGreaterThan(expiry)
   const poet = result.timeline.find(
     row =>
-      row.kind === "rotation" && row.step.skill === "DrunkenPoet5HitsCancel" && row.startTime > breaths[2].startTime,
+      row.kind === "rotation" &&
+      row.step.skill === "DrunkenPoet" &&
+      row.step.interruptAt === "DrunkenPoet5HitsCancel" &&
+      row.startTime > breaths[2].startTime,
   )!
   expect(poet.actionStates[0].buffs.has("Intoxicated")).toBe(true)
   expect(poet.resourceConsumption?.Vitality).toBe(30)

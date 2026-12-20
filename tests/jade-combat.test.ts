@@ -265,7 +265,9 @@ describe("Jade combat", () => {
           row.actions.filter((action, i) => action.type === "damage" && result.actionBreakdowns[row.id + ":" + i]),
         ).toHaveLength(2)
       }
-      const poet = casts.find(row => row.step.skill === "DrunkenPoet5HitsCancel")!
+      const poet = casts.find(
+        row => row.step.skill === "DrunkenPoet" && row.step.interruptAt === "DrunkenPoet5HitsCancel",
+      )!
       expect(poet.debuffs.has("Smolder")).toBe(true)
       expect(poet.debuffs.has("Exhausted")).toBe(true)
       expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(6)
@@ -327,7 +329,10 @@ describe("Jade combat", () => {
       ).toBe(true)
       expect(result.timeline.some(row => row.step.skill === "BreakingPointT6Dodge")).toBe(true)
       const punches = result.timeline.filter(
-        row => row.step.skill === "DrunkenPoet5HitsCancel" && row.startTime > dodge.startTime,
+        row =>
+          row.step.skill === "DrunkenPoet" &&
+          row.step.interruptAt === "DrunkenPoet5HitsCancel" &&
+          row.startTime > dodge.startTime,
       )
       expect(punches).toHaveLength(2)
       expect(punches.map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([3, 5])
@@ -881,7 +886,9 @@ describe("Jade combat", () => {
         "Deflect",
         "GhostlyStepsUmbra",
       ])
-      for (const poet of casts.filter(row => row.step.skill === "DrunkenPoet5HitsCancel"))
+      for (const poet of casts.filter(
+        row => row.step.skill === "DrunkenPoet" && row.step.interruptAt === "DrunkenPoet5HitsCancel",
+      ))
         expect(poet.debuffs.has("Combustion") || poet.debuffs.has("Smolder")).toBe(true)
       const openingQ = casts.find(row => row.step.skill === "SpringSorrow")!
       const goldenBody = casts.find(row => row.step.skill === "GoldenBodyCancel")!

@@ -843,8 +843,11 @@ cast duration as a numeric label and places both controls in the Modifiers
 column. Damage routes offer Force Affinity, Force Critical, and Force Miss.
 Healing-only routes offer Force Critical and Force Miss. When loading a rotation,
 legacy timing IDs migrate to the owning
-skill and its selected point. The timeline resolves each migrated route to
-the historical cast schedule so attached events keep their action indexes.
+skill and its selected point. A legacy ID on a timing point uses the base
+skill's action schedule and filters actions at the cutoff. Only routes that
+specify a separate cast definition reconstruct the historical schedule.
+Interrupt validation compares the cutoff with ordinary recovery, using
+component-local times for conditional components such as Drunken Poet.
 Duration-controlled skill steps use the same authored input for
 editor display, anchor timing, sequential scheduling, and any named tracked
 effect; an omitted bounded input uses its configured maximum, and required

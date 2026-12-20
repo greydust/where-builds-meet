@@ -261,7 +261,7 @@
         "attrCoef": 0.42049,
         "phyBonus": 117,
         "attrBonus": 64,
-        "interrupt": { "afterWait": { "Flamelash": 0.021 }, "route": { "legacySkillId": "InfernalLight1Cancel" } }
+        "interrupt": { "afterWait": { "Flamelash": 0.021 }, "legacySkillId": "InfernalLight1Cancel" }
       },
       { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.339 },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
@@ -270,45 +270,6 @@
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1"],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalLight1Rodent",
-          "fields": {
-            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight1", "RodentOnly"]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            2,
-            3
-          ]
-        },
-        "afterWait": { "DragonsBreath": 0.04 }
-      },
-      {
-        "event": { "action": 1 },
-        "description": { "kind": "alias", "skillId": "InfernalLight1Combo" },
-        "completesCast": true,
-        "route": { "legacySkillId": "InfernalLight1Combo", "actions": [2, 3], "fields": { "castTime": 0.23 } }
-      }
-    ],
     "cooldown": 0.3,
     "movement": {
       "path": [
@@ -326,7 +287,24 @@
         { "below": 3, "to": 0.5 }
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalLight1Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "afterWait": { "DragonsBreath": 0.04 },
+        "legacyActionIndexes": [2, 2, 3]
+      },
+      {
+        "time": 0.23,
+        "legacySkillId": "InfernalLight1Combo",
+        "description": { "kind": "alias", "skillId": "InfernalLight1Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [2, 3]
+      }
+    ]
   },
   "InfernalLight2": {
     "interruptPriority": { "sourceSkillId": 20501002, "priority": 1 },
@@ -344,7 +322,7 @@
         "attrCoef": 0.22542,
         "phyBonus": 63,
         "attrBonus": 34,
-        "interrupt": { "route": { "legacySkillId": "InfernalLight2Cancel" } }
+        "interrupt": { "legacySkillId": "InfernalLight2Cancel" }
       },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.242 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.343 },
@@ -354,45 +332,6 @@
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2"],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalLight2Rodent",
-          "fields": {
-            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight2", "RodentOnly"]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            4,
-            5
-          ]
-        },
-        "afterWait": { "GhostlyStepsUmbra": 0.04 }
-      },
-      {
-        "event": { "action": 1 },
-        "description": { "kind": "alias", "skillId": "InfernalLight2Combo" },
-        "completesCast": true,
-        "route": { "legacySkillId": "InfernalLight2Combo", "actions": [4, 5], "fields": { "castTime": 0.23 } }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -406,7 +345,24 @@
         [0.47, 1.67756]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalLight2Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "afterWait": { "GhostlyStepsUmbra": 0.04 },
+        "legacyActionIndexes": [4, 4, 5]
+      },
+      {
+        "time": 0.23,
+        "legacySkillId": "InfernalLight2Combo",
+        "description": { "kind": "alias", "skillId": "InfernalLight2Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [4, 5]
+      }
+    ]
   },
   "InfernalLight3": {
     "interruptPriority": { "sourceSkillId": 20501003, "priority": 1 },
@@ -424,7 +380,7 @@
         "attrCoef": 0.2886,
         "phyBonus": 80.5,
         "attrBonus": 43.5,
-        "interrupt": { "route": { "legacySkillId": "InfernalLight3Cancel" } }
+        "interrupt": { "legacySkillId": "InfernalLight3Cancel" }
       },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.248 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.419 },
@@ -434,48 +390,6 @@
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3"],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalLight3Rodent",
-          "fields": {
-            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight3", "RodentOnly"]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            4,
-            5
-          ]
-        }
-      },
-      {
-        "event": { "action": 3 },
-        "description": { "kind": "alias", "skillId": "InfernalLight3Combo" },
-        "completesCast": true,
-        "route": {
-          "legacySkillId": "InfernalLight3Combo",
-          "fields": { "interruptAtActionTimes": true, "castTime": 0.26 },
-          "actions": [0, 2, 4, 5]
-        }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -490,7 +404,23 @@
         [0.6, 1.860426]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalLight3Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [4, 4, 5]
+      },
+      {
+        "time": 0.26,
+        "legacySkillId": "InfernalLight3Combo",
+        "description": { "kind": "alias", "skillId": "InfernalLight3Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [0, 2, 4, 5]
+      }
+    ]
   },
   "InfernalLight4": {
     "interruptPriority": { "sourceSkillId": 20501004, "priority": 1 },
@@ -507,7 +437,7 @@
         "attrCoef": 0.254095,
         "phyBonus": 71,
         "attrBonus": 38.5,
-        "interrupt": { "route": { "legacySkillId": "InfernalLight4Cancel" } }
+        "interrupt": { "legacySkillId": "InfernalLight4Cancel" }
       },
       { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
       { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
@@ -517,37 +447,6 @@
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
     "tags": ["DirectDamage", "MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4"],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalLight4Rodent",
-          "fields": {
-            "tags": ["MartialArts", "InfernalTwinblades", "DualBlades", "Light", "InfernalLight4", "RodentOnly"]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            4
-          ]
-        }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -559,7 +458,16 @@
         [0.529, 1.426463]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalLight4Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [4, 4]
+      }
+    ]
   },
   "InfernalFlamelashLight1": {
     "interruptAtActionTimes": true,
@@ -589,57 +497,6 @@
       "BladeOfHeavensWrath",
       "Empowered"
     ],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight1Rodent",
-          "fields": {
-            "tags": [
-              "MartialArts",
-              "InfernalTwinblades",
-              "DualBlades",
-              "Light",
-              "InfernalFlamelashLight1",
-              "BladeOfHeavensWrath",
-              "Empowered",
-              "RodentOnly"
-            ]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            4,
-            5
-          ]
-        }
-      },
-      {
-        "event": { "action": 3 },
-        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight1Combo" },
-        "completesCast": true,
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight1Combo",
-          "fields": { "interruptAtActionTimes": true, "castTime": 0.186 },
-          "actions": [0, 2, 4, 5]
-        }
-      }
-    ],
     "cooldown": 0.5,
     "movement": {
       "path": [
@@ -652,7 +509,23 @@
         [0.357, 2.215437]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalFlamelashLight1Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [4, 4, 5]
+      },
+      {
+        "time": 0.186,
+        "legacySkillId": "InfernalFlamelashLight1Combo",
+        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight1Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [0, 2, 4, 5]
+      }
+    ]
   },
   "InfernalFlamelashLight2": {
     "interruptAtActionTimes": true,
@@ -680,53 +553,6 @@
       "BladeOfHeavensWrath",
       "Empowered"
     ],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight2Rodent",
-          "fields": {
-            "tags": [
-              "MartialArts",
-              "InfernalTwinblades",
-              "DualBlades",
-              "Light",
-              "InfernalFlamelashLight2",
-              "BladeOfHeavensWrath",
-              "Empowered",
-              "RodentOnly"
-            ]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            2,
-            3
-          ]
-        }
-      },
-      {
-        "event": { "action": 1 },
-        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight2Combo" },
-        "completesCast": true,
-        "route": { "legacySkillId": "InfernalFlamelashLight2Combo", "actions": [2, 3], "fields": { "castTime": 0.26 } }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -740,7 +566,23 @@
         [0.466, 1.970384]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalFlamelashLight2Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [2, 2, 3]
+      },
+      {
+        "time": 0.26,
+        "legacySkillId": "InfernalFlamelashLight2Combo",
+        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight2Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [2, 3]
+      }
+    ]
   },
   "InfernalFlamelashLight3": {
     "interruptAtActionTimes": true,
@@ -838,57 +680,6 @@
       "BladeOfHeavensWrath",
       "Empowered"
     ],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight3Rodent",
-          "fields": {
-            "tags": [
-              "MartialArts",
-              "InfernalTwinblades",
-              "DualBlades",
-              "Light",
-              "InfernalFlamelashLight3",
-              "BladeOfHeavensWrath",
-              "Empowered",
-              "RodentOnly"
-            ]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            16,
-            17
-          ]
-        }
-      },
-      {
-        "event": { "action": 1 },
-        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight3Combo" },
-        "completesCast": true,
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight3Combo",
-          "actions": [16, 17],
-          "fields": { "castTime": 0.217 }
-        }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -906,7 +697,23 @@
         [0.666666667, 1.710753]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalFlamelashLight3Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [16, 16, 17]
+      },
+      {
+        "time": 0.217,
+        "legacySkillId": "InfernalFlamelashLight3Combo",
+        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight3Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [16, 17]
+      }
+    ]
   },
   "InfernalFlamelashLight4": {
     "interruptAtActionTimes": true,
@@ -977,58 +784,6 @@
       "BladeOfHeavensWrath",
       "Empowered"
     ],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight4Rodent",
-          "fields": {
-            "tags": [
-              "MartialArts",
-              "InfernalTwinblades",
-              "DualBlades",
-              "Light",
-              "InfernalFlamelashLight4",
-              "BladeOfHeavensWrath",
-              "Empowered",
-              "RodentOnly"
-            ]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            10,
-            11
-          ]
-        },
-        "afterWait": { "BurstingNine": 0.04 }
-      },
-      {
-        "event": { "action": 1 },
-        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight4Combo" },
-        "completesCast": true,
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight4Combo",
-          "actions": [10, 11],
-          "fields": { "castTime": 0.26 }
-        }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -1049,7 +804,24 @@
         [0.866, 1.403676]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalFlamelashLight4Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "afterWait": { "BurstingNine": 0.04 },
+        "legacyActionIndexes": [10, 10, 11]
+      },
+      {
+        "time": 0.26,
+        "legacySkillId": "InfernalFlamelashLight4Combo",
+        "description": { "kind": "alias", "skillId": "InfernalFlamelashLight4Combo" },
+        "only": ["Dodge", "PerfectDodge"],
+        "legacyActionIndexes": [10, 11]
+      }
+    ]
   },
   "InfernalFlamelashLight5": {
     "interruptPriority": { "sourceSkillId": 20501011, "priority": 1 },
@@ -1102,7 +874,7 @@
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
         "attrBonus": 76.4,
-        "interrupt": { "route": { "legacySkillId": "InfernalFlamelashLight5Cancel" } }
+        "interrupt": { "legacySkillId": "InfernalFlamelashLight5Cancel" }
       },
       {
         "type": "trigger",
@@ -1153,46 +925,6 @@
       "BladeOfHeavensWrath",
       "Empowered"
     ],
-    "interruptRoutes": [
-      {
-        "event": { "action": 0 },
-        "description": { "kind": "skillShortName", "skillId": "Rodent" },
-        "route": {
-          "legacySkillId": "InfernalFlamelashLight5Rodent",
-          "fields": {
-            "tags": [
-              "MartialArts",
-              "InfernalTwinblades",
-              "DualBlades",
-              "Light",
-              "InfernalFlamelashLight5",
-              "BladeOfHeavensWrath",
-              "Empowered",
-              "RodentOnly"
-            ]
-          },
-          "unset": ["interruptPriority"],
-          "actions": [
-            {
-              "type": "trigger",
-              "value": "Rodent",
-              "time": 0,
-              "requirement": [
-                {
-                  "operator": "or",
-                  "operand": [
-                    { "target": "self", "value": "RodentRampage" },
-                    { "target": "self", "value": "EnhancedRodentRampage" }
-                  ]
-                },
-                { "target": "distance", "comparison": "<", "amount": 12 }
-              ]
-            },
-            12
-          ]
-        }
-      }
-    ],
     "movement": {
       "path": [
         [0, 0],
@@ -1218,6 +950,15 @@
         [1.401, 2.752553]
       ],
       "stopAt": 1
-    }
+    },
+    "interruptPoints": [
+      {
+        "time": 0,
+        "legacySkillId": "InfernalFlamelashLight5Rodent",
+        "legacyTriggerSkillId": "Rodent",
+        "description": { "kind": "skillShortName", "skillId": "Rodent" },
+        "legacyActionIndexes": [12, 12]
+      }
+    ]
   }
 }

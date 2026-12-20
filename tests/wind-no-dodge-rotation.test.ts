@@ -104,9 +104,9 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
   it("lands the last FA5 and both volleys before Battle End", () => {
     const result = simulate(breakthrough)
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    const fa5 = casts.findLast(row => row.step.skill === "InfernalFlamelashLight5Cancel")!
+    const fa5 = casts.findLast(row => row.step.skill === "InfernalFlamelashLight5" && row.step.interruptAt === 1.023)!
     const volley = casts.at(-1)!
-    expect(fa5.step.skill).toBe("InfernalFlamelashLight5Cancel")
+    expect(fa5.effectiveCastTime).toBeCloseTo(1.023)
     expect(volley.step.skill).toBe("BurstingNine2Shots7Hits")
     expect(volley.distance).toBeCloseTo(1, 6)
     const landed = (row: TimelineRow) =>
@@ -144,16 +144,12 @@ describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", bre
       const launches = timeline.filter(
         trigger => trigger.step.skill === "Rodent" && Math.abs(trigger.startTime - row.startTime) < 1e-9,
       )
-      // Automatic launches and the preceding FA5 bonuses can share this timestamp.
-      assert(
-        launches.some(
-          launch =>
-            launch.sourceRowId === row.id || launch.sourceRowId === row.buffs.get("EnhancedRodentRampage")?.sourceRowId,
-        ),
-        row.id,
-      )
-      if (row.step.skill?.endsWith("Rodent")) {
-        assert.equal(launches.filter(launch => launch.sourceRowId === row.id).length, 1)
+      // FA5 bonuses from the previous cast may land on the same input.
+      const rampage = row.buffs.get("EnhancedRodentRampage") ?? row.buffs.get("RodentRampage")
+      const coordinated = launches.filter(launch => launch.sourceRowId === rampage?.sourceRowId)
+      assert(coordinated.length > 0, row.id)
+      if (row.step.type === "skill" && row.step.interruptAt === 0) {
+        assert.equal(coordinated.length, 1)
         const next = casts[casts.indexOf(row) + 1]
         assert(
           [
