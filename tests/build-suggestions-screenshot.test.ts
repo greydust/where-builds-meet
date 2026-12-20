@@ -9,7 +9,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { suggestionAffixCounts, suggestionAffixKey } from "@/calculations/suggestionAffixes"
 import { buildPresetInventory, defaultBuildPresets, maxGearRoll, type GearSlot } from "@/gear"
-import { legalAdditionalAffixes } from "@/gearRetuning"
+import { legalSuggestedAffixes } from "@/gearRetuning"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 function screenshotBuild() {
@@ -130,7 +130,7 @@ it("suggests the Heng Blade upgrade for a copy of the old Double Min build", () 
     value: maxGearRoll("minPhys", "affix", true, 100),
   })
   expect(upgrade?.gain).toBeGreaterThan(0.03)
-  expect(result.completion?.every(item => legalAdditionalAffixes(item.additionalAffixes.map(affix => affix.key)))).toBe(
+  expect(result.completion?.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))).toBe(
     true,
   )
 })

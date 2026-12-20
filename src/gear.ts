@@ -240,11 +240,18 @@ export function cachedAttunementOptions(
 }
 
 /** Base affixes may repeat an additional affix; exclusivity applies within the additional rows. */
-export function legalAdditionalAffixes(keys: readonly string[]) {
-  return (
-    new Set(keys).size === keys.length &&
-    retuningJson.exclusiveAffixGroups.every(group => keys.filter(key => group.includes(key)).length <= 1)
-  )
+export function legalAdditionalAffixes(keys: readonly string[], mode: "inventory" | "suggestion" = "inventory") {
+  if (new Set(keys).size !== keys.length) return false
+  return retuningJson.exclusiveAffixGroups.every(group => {
+    const matches = keys.filter(key => group.keys.includes(key))
+    if (matches.length <= 1) return true
+    return (
+      mode === "inventory" &&
+      matches.length === 2 &&
+      !!group.legacyPairExcludes &&
+      !matches.includes(group.legacyPairExcludes)
+    )
+  })
 }
 
 export function affixOptionsForGearDefinition(

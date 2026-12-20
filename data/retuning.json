@@ -768,8 +768,14 @@
     }
   },
   "exclusiveAffixGroups": [
-    ["vsBossDmg", "vsPlayerDmg"],
-    ["minVoidAttack", "minBellstrike", "minStonesplit", "minSilkbind", "minBamboocut"],
-    ["maxVoidAttack", "maxBellstrike", "maxStonesplit", "maxSilkbind", "maxBamboocut"]
+    { "keys": ["vsBossDmg", "vsPlayerDmg"] },
+    {
+      "keys": ["minVoidAttack", "minBellstrike", "minStonesplit", "minSilkbind", "minBamboocut"],
+      "legacyPairExcludes": "minVoidAttack"
+    },
+    {
+      "keys": ["maxVoidAttack", "maxBellstrike", "maxStonesplit", "maxSilkbind", "maxBamboocut"],
+      "legacyPairExcludes": "maxVoidAttack"
+    }
   ]
 }

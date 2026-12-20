@@ -218,8 +218,13 @@ Retune candidates replace exactly one occupied additional row with a different
 affix, retaining all other rolls. Additional affixes must be distinct; the JSON's exclusive groups
 also prohibit combining boss and player bonuses, two minimum attribute attacks or two maximum attribute attacks,
 including Formless/Void. Minimum and maximum groups are separate. Base affixes
-may repeat an additional affix, as with existing gear. These rules constrain
-suggestions without deleting historical inventory that violates them.
+may repeat an additional affix, as with existing gear.
+
+The Build picker and imports (including OCR) accept two distinct non-Formless
+minimum attacks or two distinct non-Formless maximum attacks on additional rows.
+Older gear may carry these pairs through relay. This is a reported legacy case,
+unconfirmed by the extracted roll pools, so suggestions still use the stricter
+rule above. Each row must still be available for the item's tier and relay status.
 
 The retune reference is the better DPS of the draft and that same draft fully
 relayed and modulated. Each legal destination is evaluated at its maximum roll,
