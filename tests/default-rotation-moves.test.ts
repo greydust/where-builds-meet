@@ -160,7 +160,8 @@ it.each([
   if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
   if (pathId === "bamboocutDust")
     Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
-  if (id === "dummy-1-min-wts") Object.assign(fixture, { divinecraft: "FirePoison", script: "Purewrath" })
+  if (["dummy-1-min-wts", "dummy-1-min-smolder", "dummy-1-min-wts-team"].includes(id))
+    Object.assign(fixture, { divinecraft: "FirePoison", script: "Purewrath" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
   if (pathId === "bamboocutKite")
     Object.assign(fixture, {
