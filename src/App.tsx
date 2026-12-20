@@ -11,6 +11,8 @@ import {
   useSyncExternalStore,
 } from "react"
 
+import { AccessDialog } from "@/access/AccessDialog"
+import { logout } from "@/access/session"
 import { buildGearItems } from "@/application/buildGearItems"
 import { cancelGearOptimization } from "@/application/gearOptimization"
 import { sharedGearScope, visibleBuilds } from "@/application/gearScope"
@@ -178,6 +180,7 @@ export default function App() {
   }, [])
 
   function reloadCharacter(pathId: PathId) {
+    logout()
     useDpsStore.getState().supersede()
     useDpsStore.getState().reset()
     useOverrideStore.getState().initialise()
@@ -737,6 +740,7 @@ function Workspace({
       data-display-sizing={displaySizing}
       data-path-element={pathCategory(pathId)}
     >
+      <AccessDialog locale={locale} onReady={() => setActiveTab("rotations", { replace: true })} />
       <div className="page-content">
         <header className="page-header">
           <div className="page-brand">

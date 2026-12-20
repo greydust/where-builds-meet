@@ -12,8 +12,8 @@ const mystic = asSkillRecords(mysticJson)
 import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
 import { rotationInterrupts } from "@/skillInterrupts"
 
-function castWithFollowup(skill: string, intoxicated = false, interruptAt?: string) {
-  const input: TimelineBuildInput = {
+function mysticInput(skill: string, intoxicated = false, interruptAt?: string): TimelineBuildInput {
+  return {
     rotation: {
       name: "Mystic timing",
       ping: 40,
@@ -24,7 +24,7 @@ function castWithFollowup(skill: string, intoxicated = false, interruptAt?: stri
       ],
     },
     skills: { ...mystic, Followup: { castTime: 0.5, action: [{ type: "damage", time: 0.5, phyCoef: 1 }] } },
-    eventDefinitions: {},
+    eventDefinitions: { Move: { name: "Move", castTime: 0, action: [{ type: "move", time: 0 }] } },
     dots: {},
     effectDefinitions: { ...mysticBuffs, ...generalBuffs, ...mysticDebuffs },
     initialBuffs: intoxicated ? [{ name: "Intoxicated", stack: 1 }] : [],
@@ -33,9 +33,58 @@ function castWithFollowup(skill: string, intoxicated = false, interruptAt?: stri
     setupEffects: [],
     weapons: [],
   }
-  const rows = buildRotationTimeline(input)
+}
+
+function castWithFollowup(skill: string, intoxicated = false, interruptAt?: string) {
+  const rows = buildRotationTimeline(mysticInput(skill, intoxicated, interruptAt))
   return { cast: rows.find(row => row.rotationIndex === 0)!, next: rows.find(row => row.rotationIndex === 1)! }
 }
+
+describe("Flute release", () => {
+  function atDistance(distance: number, end?: number, anchor?: number, moveTo?: number) {
+    const input = mysticInput("FluteOfTheTides")
+    input.rotation.steps[0] = { type: "skill", skill: "FluteOfTheTides", moveTo }
+    input.rotation.start = { step: 1, action: anchor }
+    input.rotation.steps.unshift({ type: "event", event: "Move", before: { action: "start" }, distance })
+    input.rotation.steps.push({ type: "event", event: "Move", startTime: 3.31, distance: 1 })
+    if (end !== undefined) input.rotation.steps.push({ type: "event", event: "BattleEnd", startTime: end })
+    const rows = buildRotationTimeline(input)
+    const cast = rows.find(row => row.step.skill === "FluteOfTheTides")!
+    const next = rows.find(row => row.step.skill === "Followup")!
+    return { cast, next, battleStart: rows[0].battleStartTime }
+  }
+
+  it.each([
+    [10, 3.387],
+    [20, 3.637],
+  ])("travels to %i m even after the player moves and starts the next cast", (distance, impact) => {
+    const { cast, next } = atDistance(distance)
+    expect(cast.effectiveCastTime).toBeCloseTo(3.3)
+    expect(next.startTime).toBeCloseTo(3.34)
+    expect(cast.actions[3].time).toBeCloseTo(impact, 8)
+    expect(cast.actions[3].type).toBe("damage")
+    expect(cast.actionStates[3].combatOrder).toBeDefined()
+    expect(cast.actionStates[3].distance).toBe(1)
+  })
+
+  it("misses outside the ring even when the player subsequently closes the gap", () => {
+    const { cast, next } = atDistance(21)
+    expect(cast.actions[3].type).toBe("inactive")
+    expect(cast.actionStates[3]?.combatOrder).toBeUndefined()
+    expect(next.buffs.get("Flute")?.appliedAt).toBeCloseTo(3.275)
+  })
+
+  it("does not credit an in-flight hit at Battle End", () => {
+    expect(atDistance(10, 3.387).cast.actionStates[3]?.combatOrder).toBeUndefined()
+  })
+
+  it("samples walking at release and opens an action-anchored battle at impact", () => {
+    const { cast, battleStart } = atDistance(25.935, undefined, 3, 1)
+    expect(cast.actions[3].time).toBeCloseTo(3.387, 8)
+    expect(battleStart).toBeCloseTo(3.387, 8)
+    expect(cast.actionStates[3].combatOrder).toBeDefined()
+  })
+})
 
 describe("Mystic cast timing with ping", () => {
   it.each([
@@ -45,7 +94,7 @@ describe("Mystic cast timing with ping", () => {
     { skill: "BurstingNine", duration: 1.4, hits: Array(9).fill(1.1625) },
     { skill: "BurstingNine7Hits", duration: 1.4, hits: Array(7).fill(1.1625) },
     { skill: "BurstingNine2Shots7Hits", duration: 1.925, hits: [...Array(7).fill(1.1625), ...Array(7).fill(1.6125)] },
-    { skill: "FluteOfTheTides", duration: 3.3, hits: [1.35, 3.275] },
+    { skill: "FluteOfTheTides", duration: 3.3, hits: [1.35, 3.187] },
   ])(
     "$skill preserves its hits, finishes at the selected boundary, and then pays the next ping",
     ({ skill, duration, hits }) => {

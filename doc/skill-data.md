@@ -883,6 +883,17 @@ Flute of the Tide triggers its following ripple at 0.8s. The startup
 interruption keeps the trigger and its delayed hits. A cutoff earlier than
 0.8s drops the trigger. The first ripple hit lands 3.825s after cast start.
 
+The full cast releases a separate expanding ring at 3.187 s. Global Lite
+a88da978, AL.skill.qishu 2300075 timeline 2663, graph 28 node 1138 calls
+graph 30 for damage 230007504. Its unbound timer continues after the 3.3 s
+cast. A damage action with `growingRing` uses `time` for release and
+`afterCast` to let the next input start during flight. Sample the stationary
+target's center distance at release, including walking and Move events.
+From 0.25 through 2 m contact is immediate. Farther out, add (distance − 2)
+/ 40 seconds up to and including 20 m. Outside those limits the finisher
+misses. This continuous model does not estimate native tick jitter, vertical
+filtering or target padding. The separate self buff stays at 3.275 s.
+
 Leaping Toad uses the user-confirmed 1.15-second lunge-hit cancel before
 Deflect in the authored presets. Full cast uses the 2.333095643s Normal
 hit-recovery boundary for the modeled two-impact input (2300053).

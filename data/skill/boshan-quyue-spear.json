@@ -720,7 +720,7 @@
         "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }]
       }
     ],
-    "shortName": "Blue VC",
+    "shortName": "Blue VC Lethal",
     "cooldown": 0.1,
     "movement": {
       "path": [

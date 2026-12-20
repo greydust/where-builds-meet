@@ -590,6 +590,41 @@ arsenal to calculations. The same
 viewed-versus-active distinction applies to rotations; an edited rotation
 publishes metrics globally only when it is also active.
 
+### Optional editor extension
+
+The public build has a generic, opt-in Discord sign-in route at
+\`#/internal\`. Set \`VITE_ACCESS_ORIGIN\` and \`VITE_ACCESS_CDN_ORIGIN\` to distinct
+HTTPS origins without trailing slashes. Both default to disabled. The
+invitation is the only public entry point. Sign-in is independent of Drive
+and UID import. Save drafts before leaving. With browser remembering enabled,
+an allowlisted user can resume for up to 30 days. The sign-in service holds
+a Secure, HttpOnly, partitioned cookie. Only a non-secret expiry hint lives
+in local storage. On the invitation or plain rotation tab, the host restores
+access in the background through a credentialed session request. The service
+checks the exact editor origin, device expiry and current policy. The old
+first-party cookie needs one final top-level handoff to migrate. Other pages
+and shared links skip restoration. Sign-out revokes the remembered browser
+and clears the hint.
+
+\`src/access/redirect.ts\` consumes the return fragment before app startup.
+Only a short-lived redirect verifier uses session storage. The bearer lives
+in memory and goes exclusively to the configured access service. Host v1
+accepts one authorized \`rotation.editor\` action. Only opening the dialog
+requests the selected editor timeline with \`collectPlayback\` and loads the
+signed module. The extension receives a local snapshot of worker frames,
+resources, definitions, timings, and display helpers. When playback is
+requested the baseline also supplies the encounter level, target maxima,
+and cumulative damage at each scored hit. The total uses the same Mystic
+Vitality adjustment as DPS. Individual skills use the Breakdown tab's
+unscaled damage, component ownership, and category grouping. Seeking reads
+the last sample at or before the cursor. Selection changes
+dispose the old mount. No build, UID, Drive credentials or rotation rows go
+to the service. Logout, expiry and character changes clear access.
+
+Keep all extension code, localized labels, catalogs, assets, and release
+tools in the separate internal repository. Do not publish history containing
+an earlier in-tree implementation. Release from a clean public base.
+
 ### Combat timeline event limit
 
 Settings stores the rotation event limit separately from saved rotations under

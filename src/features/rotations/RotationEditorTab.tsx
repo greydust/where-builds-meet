@@ -22,6 +22,8 @@ import {
   type SetStateAction,
 } from "react"
 
+import { EditorExtension } from "@/access/EditorExtension"
+import { logout, useAccess } from "@/access/session"
 import {
   innerWayConditionsFor,
   innerWayEffectRulesFor,
@@ -527,6 +529,11 @@ export function RotationEditorTab({
   const baselineRequestSequenceRef = useRef(0)
   const graduationFingerprintRef = useRef<string | null>(null)
   const [readableDialogOpen, setReadableDialogOpen] = useState(false)
+  const { view } = useAccess()
+  const [extensionOpen, setExtensionOpen] = useState(false)
+  const previewOpen = Boolean(extensionOpen && view && active)
+  if (extensionOpen && (!view || !active)) setExtensionOpen(false)
+  const [previewTimeline, setPreviewTimeline] = useState<TimelineRow[]>()
   const [readableCopyStatus, setReadableCopyStatus] = useState("")
   const readableDialogRef = useRef<HTMLDialogElement>(null)
   const readableTextRef = useRef<HTMLTextAreaElement>(null)
@@ -1550,6 +1557,17 @@ export function RotationEditorTab({
       ? [{ resource: "Endurance", label: t("system.resource.endurance") }]
       : []),
   ]
+  function previewResources() {
+    return [
+      { resource: "Vitality", label: t("system.resource.vitality") },
+      { resource: "Endurance", label: t("system.resource.endurance") },
+      ...displayedResources.filter(item => item.resource !== "Endurance"),
+      ...(showHellfireColumn ? [{ resource: "Hellfire", label: t("system.resource.hellfire") }] : []),
+      ...(showZenithColumn ? [{ resource: "SwordsZenith", label: t("system.resource.swordsZenith") }] : []),
+      ...(showNobleWillColumn ? [{ resource: "NobleWill", label: t("system.resource.nobleWill") }] : []),
+      ...(showHeavensWillColumn ? [{ resource: "HeavensWill", label: t("system.resource.heavensWill") }] : []),
+    ]
+  }
   const showVitalityColumn = useMemo(
     () =>
       rotation.steps.some(step => {
@@ -1802,6 +1820,40 @@ export function RotationEditorTab({
       useDpsStore.getState().cancel("editorTimeline", cacheKey)
     }
   }, [calculationContextKey, editingRotationId, rotation, editorTimelineReady])
+
+  useEffect(() => {
+    if (!previewOpen || !editorTimelineReady) return
+    const cacheKey = `playback:${editingRotationId}:${++editorTimelineRequestRef.current}`
+    let cancelled = false
+    const store = useDpsStore.getState()
+    void store
+      .ensure({
+        kind: "editorTimeline",
+        cacheKey,
+        priority: 450,
+        build: () => {
+          const bundle = calculationBundleFor(rotation)
+          return { ...bundle, timeline: { ...bundle.timeline, collectPlayback: true } }
+        },
+      })
+      .then(result => {
+        if (!cancelled) setPreviewTimeline(result.timeline)
+      })
+      .catch(error => {
+        if (cancelled) return
+        setExtensionOpen(false)
+        publishNotice({
+          id: "internal-experiment",
+          error: true,
+          message: error instanceof Error ? error.message : t("ui.notices.calculationError"),
+        })
+      })
+    return () => {
+      cancelled = true
+      store.cancel("editorTimeline", cacheKey)
+      setPreviewTimeline(undefined)
+    }
+  }, [previewOpen, editorTimelineReady, editingRotationId, calculationContextKey, rotation])
 
   const prepareBaselineCalculation = useEffectEvent((rotationRecord: RotationRecord) => {
     const bundle = calculationBundleFor(rotationRecord)
@@ -2128,6 +2180,16 @@ export function RotationEditorTab({
 
   return (
     <Panel className="rotation-editor-panel">
+      {previewOpen && editorTimelineReady && (
+        <EditorExtension
+          timeline={previewTimeline}
+          resources={previewResources()}
+          definitions={calculationDefinitions}
+          anchor={anchorTime}
+          targetType={target.id}
+          onClose={() => setExtensionOpen(false)}
+        />
+      )}
       {importPreview && (
         <TransferSelectionDialog
           title={t("ui.app.importRotations")}
@@ -2275,6 +2337,22 @@ export function RotationEditorTab({
               </div>
               <div className="detail-active-actions">
                 <span className="rotation-heading-actions">
+                  {view && (
+                    <>
+                      {" "}
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        disabled={!resolvedEditorTimeline?.[0]?.timelineEndTime}
+                        onClick={() => setExtensionOpen(true)}
+                      >
+                        {view.label}
+                      </Button>
+                      <Button variant="secondary" size="small" onClick={logout}>
+                        {t("ui.access.signOut")}
+                      </Button>
+                    </>
+                  )}
                   <Button
                     variant="secondary"
                     size="small"
@@ -3025,7 +3103,7 @@ export function RotationEditorTab({
                                   {isManualEvent ? (
                                     <span>{rotationEventDisplayName(step.event)}</span>
                                   ) : (
-                                    <RotationSkillName skill={skill} fallback={stepSkill ?? ""} />
+                                    <RotationSkillName skill={skill} fallback={stepSkill ?? ""} row={row} />
                                   )}
                                 </span>
                               ) : (
@@ -3050,6 +3128,7 @@ export function RotationEditorTab({
                                 >
                                   <RotationSkillName
                                     skill={isManualEvent ? undefined : skill}
+                                    row={row}
                                     fallback={isManualEvent ? rotationEventDisplayName(step.event) : (stepSkill ?? "")}
                                   />
                                 </RotationSkillPicker>

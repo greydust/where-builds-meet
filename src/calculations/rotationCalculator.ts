@@ -8,6 +8,8 @@ import { attunementDamageMultiplier, attunementPenetrationMultiplier } from "./a
 import { finishCalculationPhase, startCalculationPhase } from "./calculationBenchmark"
 import {
   automaticQiProfile,
+  bossDefinitionFor,
+  resolveTargetType,
   DEFAULT_TARGET_HP_RATIO,
   normalizeEnemyCount,
   resolveTargetMaxHP,
@@ -69,6 +71,7 @@ import {
   type AttackStatField,
 } from "./rotationDamageResponse"
 import {
+  damagePerSecond,
   emptyRotationBreakdown,
   type RotationBreakdown,
   type RotationMetrics,
@@ -1192,8 +1195,8 @@ export function calculateRotationMetrics(
   const baselineDamage = baselineDamageOverride ?? baselineTotals?.total ?? 0
   const unscaledDamage = unscaledDamageOverride ?? baselineDamage
   const baselineHealing = baselineHealingOverride ?? baselineTotals?.healing ?? 0
-  const baselineDps = duration > 0 ? baselineDamage / duration : 0
-  const unscaledDps = duration > 0 ? unscaledDamage / duration : 0
+  const baselineDps = damagePerSecond(baselineDamage, duration)
+  const unscaledDps = damagePerSecond(unscaledDamage, duration)
   const baselineHps = duration > 0 ? baselineHealing / duration : 0
   const setupComparisons = Object.fromEntries(
     Object.entries(bundle.setupComparisons).map(([group, variants]) => [
@@ -1227,6 +1230,7 @@ function calculateBreakdown(
   totalDamage: number,
   totalHealing: number,
   skillDefinitions: TimelineBuildInput["skills"],
+  playbackOwners?: Map<string, string>,
 ): RotationBreakdown {
   const percentage = (damage: number) => (totalDamage > 0 ? (damage / totalDamage) * 100 : 0)
   const healingPercentage = (healing: number) => (totalHealing > 0 ? (healing / totalHealing) * 100 : 0)
@@ -1426,6 +1430,7 @@ function calculateBreakdown(
       if (action.type === "damage" || action.type === "replay") {
         const breakdown = actionBreakdowns[`${row.id}:${actionIndex}`]
         if (!breakdown) return
+        playbackOwners?.set(`${row.id}:${actionIndex}`, id)
         const castId = owningCastId(row)
         const cast = castId ? casts.get(castId) : undefined
         if (row.sourceDamageWeights) {
@@ -2951,6 +2956,8 @@ export function calculateRotationBaseline(
     rawBaselineDamage,
   )
   const castDefinitions = skillCastDefinitions(bundle.timeline.skills)
+  const playback = timeline[0]?.playback
+  const playbackOwners = playback ? new Map<string, string>() : undefined
   metrics.breakdown = calculateBreakdown(
     timeline,
     actionBreakdowns,
@@ -2960,8 +2967,43 @@ export function calculateRotationBaseline(
     rawBaselineDamage,
     baselineHealing,
     castDefinitions,
+    playbackOwners,
   )
   metrics.breakdown.groupedSkills = groupSkillBreakdown(metrics.breakdown.skills, castDefinitions)
+  if (playback && playbackOwners) {
+    // Keep the same component attribution and category grouping as the Breakdown tab.
+    // Each series only needs a new point on hits, including delayed damage and replays.
+    const target = bossDefinitionFor(resolveTargetType(bundle.timeline.rotation))
+    const totals: { time: number; damage: number }[] = []
+    const bySkill = new Map<string, typeof totals>()
+    const skills = metrics.breakdown.groupedSkills.map(group => {
+      const points: typeof totals = []
+      for (const member of group.children ?? [group]) bySkill.set(member.id, points)
+      return { id: group.id, name: group.name, totals: points }
+    })
+    let raw = 0
+    let mystic = 0
+    for (const { entry, breakdown } of resolvedSequence) {
+      if (!entry.id || !breakdown.total || entry.timelineTime === undefined) continue
+      const time = entry.timelineTime
+      raw += breakdown.total
+      if (entry.context.skillTags.includes("Mystic")) mystic += breakdown.total
+      totals.push({ time, damage: raw - mystic * (1 - mysticVitalityDamageScale) })
+      const points = bySkill.get(playbackOwners.get(entry.id) ?? "")
+      if (points) points.push({ time, damage: (points.at(-1)?.damage ?? 0) + breakdown.total })
+    }
+    playback.stats = {
+      target: {
+        name: target.name,
+        level: bundle.enemy.level,
+        maxHP: resolveTargetMaxHP(bundle.timeline.rotation),
+        maxQi: target.qi?.max,
+      },
+      start: anchorTime,
+      totals,
+      skills,
+    }
+  }
   metrics.breakdown.groupedHealingSkills = groupSkillBreakdown(metrics.breakdown.healingSkills, castDefinitions)
   metrics.expectedHawkwingStacks = averageExpectedBuffStack(resolvedSequence, "Hawkwing")
   if (import.meta.env.DEV) finishCalculationPhase("metricsAndBreakdown", metricsStartedAt)

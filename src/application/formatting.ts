@@ -1,4 +1,4 @@
-import type { SkillRecord } from "@/calculations/rotationTimeline"
+import type { SkillRecord, TimelineRow } from "@/calculations/rotationTimeline"
 import { dataText, gameText, getLocale, t } from "@/i18n"
 import { migrateSkillTiming, skillCastDefinitions, type SkillInterruptDescription } from "@/skillInterrupts"
 import type { EditorCategory } from "@/skillOverrides"
@@ -140,10 +140,21 @@ export function skillFieldText(skillId: string, skill: SkillRecord | undefined, 
   return namespace && value === defaultValue ? dataText(`data.skill.${namespace}.${skillId}.${field}`, value) : value
 }
 
-export function skillDisplayName(skill: SkillRecord | undefined, fallback = "", skillId = fallback) {
+export function skillNames(skillId: string, skill: SkillRecord | undefined, row?: TimelineRow) {
+  // The VC input stays selectable under its usual name. Only the worker
+  // knows which variant ran, including a Lethal activation from momentum.
+  const variant = row?.actionSkillTags?.[0]?.includes("BoltSharpVC") && row.actionSkillIds?.[0]
   const name = skillFieldText(skillId, skill, "name")
-  if (!skill && name === skillId) return rotationSkillAliasLabel(skillId)
-  const shortName = skillFieldText(skillId, skill, "shortName")
+  return {
+    name: !skill && name === skillId ? rotationSkillAliasLabel(skillId) : name,
+    shortName: variant
+      ? skillFieldText(variant, allSkillDefinitions[variant], "shortName")
+      : skillFieldText(skillId, skill, "shortName"),
+  }
+}
+
+export function skillDisplayName(skill: SkillRecord | undefined, fallback = "", skillId = fallback, row?: TimelineRow) {
+  const { name, shortName } = skillNames(skillId, skill, row)
   return shortName && shortName !== name ? `${name} (${shortName})` : name
 }
 

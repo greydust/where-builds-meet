@@ -374,7 +374,41 @@ export type InnerWayEffectRule = {
   tier: number
 }
 export type TimelineRowKind = "rotation" | "trigger" | "dot" | "periodic" | "damageGroup"
+export type DamageSample = { time: number; damage: number }
+export type PlaybackStats = {
+  target: { name: string; level: number; maxHP?: number; maxQi?: number }
+  start: number
+  totals: DamageSample[]
+  skills: { id: string; name: string; totals: DamageSample[] }[]
+}
+export type PlaybackFrame = {
+  time: number
+  currentWeapon?: WeaponFamily
+  buffs: EffectState
+  debuffs: EffectState
+  resources: ResourceState
+  rates: Record<string, { regeneration: number; drain: number; bonus?: ResourceRegenerationBonus }>
+  cooldowns: { skill: string; uses: number; readyTimes: number[] }[]
+  currentHPRatio: number
+  targetHPRatio: number
+  targetQiRatio: number
+  distance: number
+  expectedDebuffStacks?: Record<string, number>
+}
+
 export type TimelineRow = {
+  /** Only on the first row of an explicitly requested playback. */
+  playback?: {
+    frames: PlaybackFrame[]
+    stats?: PlaybackStats
+    /** Battle start and each scheduled dummy volley, including the next one beyond the cut. */
+    attackTimes: number[]
+    paths: Movement[]
+    components: Record<string, { skill: string; time: number }[]>
+    maximums: ResourceState
+    infinite: string[]
+    expectedBuffs?: Record<string, Record<string, number>>
+  }
   outcomeMachineToken?: string
   /** Resolved combat endpoint, including a final cast/Delay with no damage. */
   timelineEndTime?: number
@@ -822,6 +856,7 @@ export type TimelineBuildInput = {
   onQiCrossing?: (timing: QiTiming) => void
   /** Collect interrupt timings and combo eligibility for the rotation editor. */
   collectInterruptTimes?: boolean
+  collectPlayback?: boolean
   /** Maximum processed combat events; 0 disables the limit. */
   eventLimit?: number
   /** Storage comparison for the stack-indexed expected tracker. */
@@ -1687,6 +1722,7 @@ export function buildRotationTimeline(
       | "subActionStart"
       | "queueTrigger"
       | "targetSample"
+      | "ringLaunch"
       | "action"
       | "periodicTick"
       | "expectedTick"
@@ -1951,7 +1987,7 @@ export function buildRotationTimeline(
       events.push({
         time: startTime + (typeof action.time === "number" ? action.time : 0),
         sortOrder: [...sortPrefix, 1, actionIndex, 0],
-        kind: "action",
+        kind: action.growingRing ? "ringLaunch" : "action",
         row,
         actionIndex,
       })
@@ -2123,7 +2159,7 @@ export function buildRotationTimeline(
       if (queued.row !== row) return
       if (queued.kind === "subActionStart" && (queued.subActionIndex ?? -1) >= fromIndex) queued.time += shift
       if (
-        (queued.kind === "action" || queued.kind === "queueTrigger") &&
+        (queued.kind === "action" || queued.kind === "ringLaunch" || queued.kind === "queueTrigger") &&
         shiftedActionIndexes.has(queued.actionIndex ?? -1)
       )
         queued.time += shift
@@ -2706,6 +2742,58 @@ export function buildRotationTimeline(
     }
     return { override, drain }
   }
+  const playback = input.collectPlayback
+    ? {
+        frames: [] as PlaybackFrame[],
+        attackTimes: [] as number[],
+        paths: [] as Movement[],
+        components: {} as Record<string, { skill: string; time: number }[]>,
+        maximums: resourceMaximums,
+        infinite: [...infiniteResources],
+        skills: new Map<string, { skill: string; uses: number }>(),
+      }
+    : undefined
+  // Retain the resolved signed path only for playback. Combat snapshots
+  // intentionally report absolute separation, which loses target crossings.
+  const recordPath = (time: number, path?: Movement) => {
+    if (!playback) return
+    if (path) playback.paths.push(path)
+    else if (walking) {
+      const end = Math.min(walking.until, walking.times[1])
+      playback.paths.push({
+        times: [time, Math.max(time, walking.times[0]), Math.max(time, end)],
+        distances: [distance, distance, distanceAt(walking, end)],
+      })
+    } else playback.paths.push({ times: [time], distances: [distance] })
+  }
+  // A span begins after all events at its timestamp. Recording here also captures
+  // changes to recovery rates inside waits without adding events to the queue.
+  const recordFrame = (time: number) => {
+    if (!playback) return
+    const frame: PlaybackFrame = {
+      time,
+      currentWeapon,
+      buffs,
+      debuffs,
+      resources,
+      distance,
+      currentHPRatio,
+      targetHPRatio,
+      targetQiRatio,
+      rates: {},
+      cooldowns: [],
+      expectedDebuffStacks: expectedDebuffs.size ? expectedDebuffSnapshot(time).expectedDebuffStacks : undefined,
+    }
+    for (const [key, source] of playback.skills) {
+      const state = skillCooldownStates[key]
+      if (!state) continue
+      const readyTimes =
+        state.recovery === "window" ? Array<number>(state.uses).fill(state.expiresAt) : state.readyTimes
+      if (readyTimes.some(t => t > time)) frame.cooldowns.push({ ...source, readyTimes })
+    }
+    playback.frames.push(frame)
+    return frame
+  }
   const regenerateResources = (time: number) => {
     const from = lastResourceRegenerationTime
     if (from !== Infinity && time > from) {
@@ -2740,6 +2828,7 @@ export function buildRotationTimeline(
         // Requirements see the same pre-span resources for every resource in this interval.
         const spanRates = spanStart === from ? effectRates : activeEffectResourceRates(spanStart)
         const next = { ...resources }
+        const frame = playback && recordFrame(spanStart)
         for (const name of names) {
           if (infiniteResources.has(name)) continue
           const { override, drain } = resourceRatesAt(name, spanStart, spanRates)
@@ -2750,6 +2839,12 @@ export function buildRotationTimeline(
           const rate = regenerationActive ? (override ?? naturalResourceRate(name, spanStart)) : 0
           const suppressed = (regenSuppressedUntil.get(name) ?? Number.NEGATIVE_INFINITY) > spanStart
           if (rate <= 0 && drain <= 0) continue
+          if (frame)
+            frame.rates[name] = {
+              regeneration: suppressed ? 0 : rate,
+              drain,
+              bonus: resourceRegenerationBonuses.get(name),
+            }
           const before = next[name] ?? 0
           const after = clampResource(
             name,
@@ -2972,12 +3067,14 @@ export function buildRotationTimeline(
     }
   }
   const recordSkillCooldownCast = (
+    skill: string,
     key: string,
     time: number,
     duration: number,
     uses: number,
     recovery: SkillRecord["cooldownRecovery"] = "window",
   ) => {
+    playback?.skills.set(key, { skill, uses })
     const state = skillCooldownStates[key]
     switch (recovery) {
       case "window":
@@ -3844,7 +3941,7 @@ export function buildRotationTimeline(
       events.remove(queued => queued.row === row && Boolean(row.actions[queued.actionIndex ?? -1]?.interrupted))
     events.mutate(queued => {
       if (queued.row !== row) return
-      if (queued.kind === "action")
+      if (queued.kind === "action" || queued.kind === "ringLaunch")
         queued.time =
           queued.expiresEffect?.expiresAt ??
           row.startTime +
@@ -3858,6 +3955,8 @@ export function buildRotationTimeline(
     })
     syncDirectAttachments(row)
     if (!row.skill?.movement) startWalk(row, row.skill, row.startTime, row.effectiveCastTime, adjust)
+    if (playback && row.kind === "rotation" && isSequentialStep(row.step))
+      recordPath(row.startTime, row.skill?.movement ? movement : undefined)
   }
 
   const modifiersFor = (skill: SkillRecord | undefined, time = currentTimelineTime) => {
@@ -4135,7 +4234,8 @@ export function buildRotationTimeline(
     if (initialTimedRow) initialTimedRow.startTime = timed[0].time
     for (const pattern of attackPatterns) {
       firstTargetAttack = time + pattern.firstDelay
-      if (rows[0])
+      if (rows[0]) {
+        playback?.attackTimes.push(time, firstTargetAttack)
         events.push({
           kind: "targetAttack",
           time: firstTargetAttack,
@@ -4143,6 +4243,7 @@ export function buildRotationTimeline(
           row: rows[0],
           pattern,
         })
+      }
     }
     for (const { tracker, linkedDot } of expectedDebuffs.values())
       if (linkedDot && effectDefinitions[linkedDot]?.periodic?.expectedTickAlignment === "battle")
@@ -4490,6 +4591,28 @@ export function buildRotationTimeline(
       if (sample >= walking.times[1] || (walking.stopsEarly && sample >= walking.until)) walking = undefined
     }
     if (import.meta.env.DEV) finishCalculationPhase("timelineQueueOrdering", queueStartedAt)
+    if (event.kind === "ringLaunch") {
+      // Sample the stationary target once, after any walking or Move up to release.
+      // Requeue the original slot so subsequent casts cannot drag the ring with them.
+      const { row } = event
+      const index = event.actionIndex!
+      const action = row.actions[index]
+      if (!action || action.interrupted) continue
+      const ring = action.growingRing as { innerRadius: number; radius: number; speed: number; limitRadius: number }
+      if (distance < ring.innerRadius || distance > ring.limitRadius) {
+        row.actions[index] = { ...action, type: "inactive" }
+        continue
+      }
+      const flight = Math.max(0, distance - ring.radius) / ring.speed
+      const time = Number(action.time) + flight
+      if (flight > 0) {
+        row.actions[index] = { ...action, time }
+        if (row === anchoredRow) anchoredInstant = undefined
+        syncDirectAttachments(row)
+      }
+      events.push({ ...event, kind: "action", time: row.startTime + time })
+      continue
+    }
     if (event.kind === "action" && event.row.actions[event.actionIndex ?? -1]?.type === "interrupt") continue
     responseContext = responseContexts.get(event.row)
     if (pendingCharge) pendingCharge.observed = event.time
@@ -4516,7 +4639,9 @@ export function buildRotationTimeline(
           ),
         )
       }
-      events.push({ ...event, time: event.time + pattern.interval })
+      const nextAttack = event.time + pattern.interval
+      playback?.attackTimes.push(nextAttack)
+      events.push({ ...event, time: nextAttack })
       continue
     }
     if (event.kind === "nextOrdered") {
@@ -4848,6 +4973,12 @@ export function buildRotationTimeline(
         continue
       }
       let selectedActions = Array.isArray(selectedSkill?.action) ? (selectedSkill.action as EditableObject[]) : []
+      // Record the actual dispatch after choices, waits and ping. Charge and
+      // wind-up segments may have no actions to recover this time from.
+      if (playback && reference && selectedId && event.row.kind === "rotation") {
+        const components = (playback.components[event.row.id] ??= [])
+        components.push({ skill: selectedId, time: event.time })
+      }
       const segmentStartOffset = event.time - event.row.startTime
       segment.skillId = selectedId ?? segment.skillId
       segment.skill = selectedSkill ?? { name: "Inactive sub-action", castTime: 0, action: [], tags: ["SubAction"] }
@@ -4928,6 +5059,7 @@ export function buildRotationTimeline(
       // subsequent components can spend an additional skill cooldown.
       if ((event.subActionIndex ?? 0) > 0 && selectedId && typeof selectedSkill?.cooldown === "number")
         recordSkillCooldownCast(
+          selectedId,
           skillCooldownKey(selectedId, selectedSkill),
           event.time,
           selectedSkill.cooldown,
@@ -4966,7 +5098,7 @@ export function buildRotationTimeline(
         event.row.actionModifierEffects![actionIndex] = modifiers
         events.mutate(queued => {
           if (queued.row !== event.row || queued.actionIndex !== actionIndex) return
-          if (queued.kind === "action") queued.time = event.row.startTime + actionTime
+          if (queued.kind === "action" || queued.kind === "ringLaunch") queued.time = event.row.startTime + actionTime
           if (queued.kind === "queueTrigger") {
             const queueTime = event.row.actions[actionIndex]?.queueTime
             if (typeof queueTime === "number" && Number.isFinite(queueTime))
@@ -4986,6 +5118,10 @@ export function buildRotationTimeline(
       const shift = adjustedCastTime - segment.effectiveCastTime
       segment.effectiveCastTime = adjustedCastTime
       if (!selectedSkill?.movement) startWalk(event.row, selectedSkill, event.time, adjustedCastTime, adjust)
+      // An empty composite parent can dispatch after its moving child at
+      // the same timestamp. It leaves the worker's movement in force.
+      if (playback && event.row.kind === "rotation" && (selectedSkill?.movement || walking || !movement))
+        recordPath(event.time, selectedSkill?.movement ? movement : undefined)
       shiftSkillSegments(event.row, (event.subActionIndex ?? -1) + 1, shift)
       if (
         combos &&
@@ -5041,6 +5177,7 @@ export function buildRotationTimeline(
       if (waitingCast?.row === event.row) waitingCast = undefined
       if (event.row.kind === "rotation" && event.row.step.type === "skill" && typeof cooldownDuration === "number")
         recordSkillCooldownCast(
+          skillId,
           cooldownKey,
           event.time,
           cooldownDuration,
@@ -5358,6 +5495,7 @@ export function buildRotationTimeline(
       movement = undefined
       walking = undefined
       distance = Math.max(0, action.distance)
+      if (playback) recordPath(event.time)
       continue
     }
     if (action.type === "setHP") {
@@ -5548,7 +5686,14 @@ export function buildRotationTimeline(
           })
       }
       if (typeof triggeredSkill.cooldown === "number")
-        recordSkillCooldownCast(key, triggeredStartTime, triggeredSkill.cooldown, uses, triggeredSkill.cooldownRecovery)
+        recordSkillCooldownCast(
+          skillId,
+          key,
+          triggeredStartTime,
+          triggeredSkill.cooldown,
+          uses,
+          triggeredSkill.cooldownRecovery,
+        )
       return true
     }
     const resolveMaxStackApplication = (
@@ -6840,6 +6985,17 @@ export function buildRotationTimeline(
     sortedRows.unshift(...groupRows)
   }
   if (sortedRows[0]) {
+    if (playback) {
+      recordFrame(timelineEndTime)
+      sortedRows[0].playback = {
+        frames: playback.frames,
+        attackTimes: playback.attackTimes,
+        paths: playback.paths,
+        components: playback.components,
+        maximums: playback.maximums,
+        infinite: playback.infinite,
+      }
+    }
     sortedRows[0].battleStartTime = battleStartTime
     sortedRows[0].timelineEndTime = timelineEndTime
     if (keepHistory) {
