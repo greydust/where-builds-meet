@@ -52,30 +52,34 @@ describe("deluge-wts-rotation", () => {
       weapons: ["panaceaFan", "soulshadeUmbrella"],
     }
     const timeline = buildRotationTimeline(timelineInput)
-    // The preset anchors on the first step, and no action index, so the anchor is
-    // the row's own start time.
     const anchorRow = rowWithId(timeline, `rotation-${rotation.start?.step ?? 0}`)
-    const anchorTime = anchorRow.startTime
+    const anchorAction = rotation.start?.action
+    const anchorTime =
+      anchorRow.startTime + (anchorAction === undefined ? 0 : Number(anchorRow.actions[anchorAction].time))
     for (const preset of [
       rotation,
       (await import("@gamedata/rotation/silkbind-deluge/dummy-1-min-wts-team.json")).default as RotationRecord,
     ]) {
       const rows = buildRotationTimeline({ ...timelineInput, rotation: preset })
-      assert(
-        !rows.some(row => row.step.skill === "EchoesOfAThousandPlantsFanQQ"),
-        "Cancelled Fan QQ must not trigger Echoes in either WTS preset.",
+      const fullCasts = rows.filter(row => row.kind === "rotation" && !row.skipped && row.step.skill === "EndlessCloud")
+      const triggered = rows.filter(row => row.step.skill === "EchoesOfAThousandPlantsFanQQ" && !row.skipped)
+      assert.equal(triggered.length, fullCasts.length, "Only completed Endless Cloud casts should trigger Echoes.")
+      const echoes = rows.filter(
+        row =>
+          (row.kind === "rotation" || row.step.skill === "EchoesOfAThousandPlantsFanQQ") &&
+          !row.skipped &&
+          row.actions.some(action => action.type === "apply" && action.value === "EchoesOfAThousandPlants"),
       )
-      const echoes = rows.filter(row => row.kind === "rotation" && row.step.skill === "EchoesOfAThousandPlants")
-      assert(echoes.length > 1, "Both manual Umbrella Special casts must execute.")
+      assert.equal(echoes.length, 2, "Both World to Sword windows need Echoes.")
       for (let index = 1; index < echoes.length; index++) {
         assert(
           echoes[index].startTime - echoes[index - 1].startTime >= soulshade.EchoesOfAThousandPlants.cooldown,
-          "Manual Umbrella Special casts must respect their own cooldown after faster Mystic inputs.",
+          "Echoes casts must respect the shared cooldown.",
         )
       }
     }
     const deflectRows = timeline.filter(
-      row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill === "DeflectSuccessful",
+      row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill === "Deflect",
     )
     const manualAttackRows = timeline.filter(
       row =>
@@ -100,8 +104,8 @@ describe("deluge-wts-rotation", () => {
       "The preset must use only the standard paired dummy attacks every six seconds from 5.5 seconds.",
     )
     assert(
-      deflectRows.every(row => row.startTime < 60),
-      "Every requested Successful Deflect must occur before the one-minute battle end.",
+      deflectRows.length > 0 && deflectRows.every(row => row.startTime - anchorTime < 60),
+      "Every Deflect must occur before the one-minute battle end.",
     )
     const stats = { ...emptyStats, minPhys: 1000, maxPhys: 1000, minSilkbind: 500, maxSilkbind: 500, precision: 1 }
     const weapons = ["panaceaFan", "soulshadeUmbrella"] as const
@@ -140,7 +144,7 @@ describe("deluge-wts-rotation", () => {
     const simulate = (bundle: TimelineBuildInput) =>
       calculateRotationBaseline({
         timeline: bundle,
-        startAnchor: { rowId: "rotation-0" },
+        startAnchor: { rowId: anchorRow.id, actionIndex: anchorAction },
         stats,
         attunement: emptyAttunementStats,
         enemy,

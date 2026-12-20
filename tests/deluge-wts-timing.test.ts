@@ -18,15 +18,14 @@ it("preserves WTS proc counts and downstream timing after the Floating Grace int
       fixture.build,
     )!
     const control = structuredClone(bundle)
-    // Reconstruct the previous schedule with the same coefficients and setup.
+    // Isolate the interrupt change. Moving the heal and buff to 0.975 s
+    // also changes which hits receive Floating Grace in optimized rotations.
     control.timeline.rotation.steps = control.timeline.rotation.steps.filter(
       (step, index, steps) =>
         !(step.type === "event" && step.event === "Delay" && steps[index - 1]?.skill === "FloatingGrace"),
     )
     const grace = control.timeline.skills.FloatingGrace
     grace.castTime = 1.15
-    for (const action of grace.action ?? [])
-      if (action && typeof action === "object" && "time" in action && action.time === 1) action.time = 0.975
     const before = calculateRotationBaseline(control)
     const after = calculateRotationBaseline(bundle)
     const hitCounts = (result: typeof after) =>
