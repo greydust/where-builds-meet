@@ -23,7 +23,7 @@ import { loadDpsSnapshotFixtures, loadDpsSnapshotCases } from "./helpers/dps-sna
 const selected = ["BlossomBarrage", "StarReacher", "ThunderousBloom"].map(innerWay => ({ innerWay, tier: "T6" }))
 function input(steps: RotationStep[], blossoms = 0): TimelineBuildInput {
   return {
-    rotation: { name: "Jade", ping: 0, steps },
+    rotation: { name: "Jade", distanceEvaluation: true, ping: 0, steps },
     skills: allSkillDefinitions,
     effectDefinitions,
     eventDefinitions: {},

@@ -2,6 +2,7 @@
 
 Use these settings to draft and compare rotations. A row overrides the shared settings only where specified.
 
+- Always enable Distance Evaluation (`distanceEvaluation: true`) when drafting, improving, calibrating, or comparing rotations. Keep it enabled in every saved preset.
 - Use BT19, the path's default build, Fire-Poison Divinecraft and 40 ms ping.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
 - Target a Sword Trial dummy with automatic Qi damage. Enable target auto attacks where marked On. A dash leaves the setting unspecified. Never insert Perfect Dodge directly in either Wind rotation.

@@ -12,7 +12,7 @@ const input = (
   steps: TimelineBuildInput["rotation"]["steps"],
   setup: Partial<TimelineBuildInput> = {},
 ): TimelineBuildInput => ({
-  rotation: { name: "Combo eligibility", steps },
+  rotation: { name: "Combo eligibility", distanceEvaluation: true, steps },
   skills: allSkillDefinitions,
   eventDefinitions: rotationEventDefinitions,
   effectDefinitions,

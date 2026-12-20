@@ -1832,6 +1832,7 @@
   "ui.app.displaySizing": "ขนาดการแสดงผล",
   "ui.app.distance": "ระยะห่าง",
   "ui.app.distanceAfterMove": "ระยะห่างหลังเคลื่อนที่",
+  "ui.app.distanceEvaluation": "ตรวจสอบระยะทาง",
   "ui.app.divinecraft": "งานช่างสวรรค์",
   "ui.app.divinecraftDamage": "ความเสียหายจากงานช่างสวรรค์",
   "ui.app.divinecraftUnavailableBadge": "ยังไม่เปิดให้ใช้",

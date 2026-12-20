@@ -95,6 +95,7 @@ describe("Global 2.4 shipped combat behavior", () => {
     function hits(distance: number) {
       const input = timelineFor(current, {
         name: "Burning Heart boundary",
+        distanceEvaluation: true,
         targetType: "SwordTrialDummy",
         steps: [
           { type: "event", event: "Move", before: { action: "start" }, distance },

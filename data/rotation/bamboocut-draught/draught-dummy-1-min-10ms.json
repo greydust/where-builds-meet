@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "targetType": "SwordTrialDummy",
   "name": "Dummy 1 Min",
   "order": 1,

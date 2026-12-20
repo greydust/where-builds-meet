@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "41 BB",
   "martialArts": ["strategicSword", "heavenquakerSpear"],
   "ping": 40,

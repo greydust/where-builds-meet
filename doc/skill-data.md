@@ -362,6 +362,7 @@ percentage points. Keep IDs stable and references resolvable.
 ### Distance and contact
 
 Rotation distance starts at 1 m unless a Move specifies another position.
+For animated hitboxes, a manual Move replaces player travel but the weapon still sweeps against the new position.
 Manual Move events keep their original ordering and replace any travel in progress.
 Every cast samples the current separation. Actions, including triggers and DOTs,
 sample again at their own times. A stationary target and a straight line between

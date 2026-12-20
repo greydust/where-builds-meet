@@ -1832,6 +1832,7 @@
   "ui.app.displaySizing": "Масштаб интерфейса",
   "ui.app.distance": "Расстояние",
   "ui.app.distanceAfterMove": "Расстояние после перемещения",
+  "ui.app.distanceEvaluation": "Проверка расстояния",
   "ui.app.divinecraft": "Божественное ремесло",
   "ui.app.divinecraftDamage": "Урон божественного ремесла",
   "ui.app.divinecraftUnavailableBadge": "Пока недоступно",

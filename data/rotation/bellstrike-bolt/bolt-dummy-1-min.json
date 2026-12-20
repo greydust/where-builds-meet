@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Dummy 1 Min",
   "martialArts": ["jueyuXuanfengSpear", "boshanQuyueSpear"],
   "ping": 40,

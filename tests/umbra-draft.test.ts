@@ -36,7 +36,12 @@ function run(
 ) {
   return buildRotationTimeline(
     {
-      rotation: { name: "Umbra probe", ping: 0, steps: bleed ? [...casts("UmbraTestSetup"), ...steps] : steps },
+      rotation: {
+        name: "Umbra probe",
+        distanceEvaluation: true,
+        ping: 0,
+        steps: bleed ? [...casts("UmbraTestSetup"), ...steps] : steps,
+      },
       skills: {
         ...allSkillDefinitions,
         ...skillOverrides,

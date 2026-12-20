@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "targetType": "SwordTrialDummy",
   "name": "Pure Dummy 1 Min",
   "martialArts": ["snowparting", "phalanxbane"],

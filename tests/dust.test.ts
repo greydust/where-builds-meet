@@ -86,7 +86,7 @@ function bundle(selected: Partial<Record<keyof typeof catalogs, number>> = {}): 
   }
   return {
     timeline: {
-      rotation: { name: "Dust behavior", steps: [] },
+      rotation: { name: "Dust behavior", distanceEvaluation: true, steps: [] },
       skills: {
         ...umbrella,
         ...rope,

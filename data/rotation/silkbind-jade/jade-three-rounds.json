@@ -1,4 +1,5 @@
 {
+  "distanceEvaluation": true,
   "name": "Grounded Dummy 30 Sec IV",
   "order": 10,
   "martialArts": ["vernalUmbrella", "inkwellFan"],

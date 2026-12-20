@@ -12,7 +12,7 @@ const lc = cast("SnowpartingLightCharged")
 const delay = (duration: number): RotationStep => ({ type: "event", event: "Delay", duration })
 function run(steps: RotationStep[], exhausted = false) {
   const input: TimelineBuildInput = {
-    rotation: { name: "Forgetfulness", ping: 0, steps },
+    rotation: { name: "Forgetfulness", distanceEvaluation: true, ping: 0, steps },
     skills: asSkillRecords(skills),
     eventDefinitions: {},
     dots: {},
