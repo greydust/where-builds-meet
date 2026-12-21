@@ -307,13 +307,13 @@ it.each([
 it.each([
   ["mixed-dummy-1-min", 18, 4.41],
   ["mhysa-5-min", 5, 5],
-] as const)("%s reaches melee distance during Flute without walking during Deflect", async (id, opening, from) => {
+] as const)("%s reaches melee distance during Flute and stops walking at the cancel", async (id, opening, from) => {
   const { casts } = await mixedTimeline(id)
   expect(casts[0].distance).toBe(opening)
   const flute = casts.find(row => row.step.skill === "FluteOfTheTidesCancel")!
   const next = casts[casts.indexOf(flute) + 1]
   expect(flute.distance).toBeCloseTo(from, 2)
-  expect(next.step.skill).toBe("Deflect")
+  expect(next.step.skill).toBe(id === "mixed-dummy-1-min" ? "Defense" : "Deflect")
   const goal = id === "mixed-dummy-1-min" ? 2.8 : 1.5
   expect(next.distance).toBe(goal)
   expect(next.inheritedMoveTo).toBeUndefined()
@@ -473,8 +473,9 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
     for (const charge of charges) {
       const release = charge.actionStates[1].distance
       expect(charge.walkSpeed).toBeCloseTo(3.397067 / 0.866, 5)
-      // All three presets use enhanced charging. Pre-charge and ping must add no travel.
-      expect(release).toBeCloseTo(Math.min(7.99, charge.distance + 3.92271 * (1.55 / 1.5)), 8)
+      // Only the accelerated hold contributes travel.
+      const hold = 1.55 / 1.5
+      expect(release).toBeCloseTo(Math.min(7.99, charge.distance + 3.92271 * hold), 8)
       const soldierDistance = (skill: string) =>
         timeline.find(row => row.kind === "trigger" && row.sourceRowId === charge.id && row.step.skill === skill)
           ?.actionStates[0]?.distance

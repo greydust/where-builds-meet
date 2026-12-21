@@ -51,7 +51,7 @@
     { "type": "skill", "skill": "PhalanxbaneQ", "interruptAt": "segment:0:0" },
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "FluteOfTheTides", "moveTo": 5, "interruptAt": "FluteOfTheTidesCancel" },
-    { "type": "skill", "skill": "Defense", "duration": 0.25 },
+    { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "PhalanxbaneHeavyCharged3", "moveTo": 7.99 },
     { "type": "skill", "skill": "PhalanxbaneHeavyCharged3", "moveTo": 7.99 },
     { "type": "skill", "skill": "SnowpartingSpecial" },
