@@ -1230,7 +1230,9 @@ covers Flute of the Tide's ripples, Scarlet Spin's later stages, and Rodent hits
 launched by the Infernal light attack routes. Force Miss suppresses the covered
 damage actions. Cast timing, resource costs and other authored actions still resolve.
 
-`SteadfastGuaranteedCrit` is a separate conditional rate override and applies to `BurningHeart` and `AnxiSoldier` in Current. In the CN 2026-12-11 preview, Frost-Clad Night T3 grants the same rule to those two tags, `GraveFrost` (Heng LC), and `SnowbreakSpring` (Heng VC) without requiring Mountain Splitter or Exhausted. Mountain Splitter retains its 10% Critical DMG bonus for Burning Heart and Anxi Soldier.
+`SteadfastGuaranteedCrit` is a separate conditional rate override. In Current, Mountain Splitter grants it and 10% Critical DMG to Burning Heart and both blades' Anxi Soldiers (Global buff 10255251). With Mountain Splitter inactive, Steadfast Devotion T6 grants the same benefits only to the player's Burning Heart against an exhausted target (buff 10255252, tag 1108). The two sources cannot stack.
+
+In the CN 2026-12-11 preview, Frost-Clad Night T3 grants the same rate override to those two tags, `GraveFrost` (Heng LC), and `SnowbreakSpring` (Heng VC) without requiring Mountain Splitter or Exhausted. Mountain Splitter retains its 10% Critical DMG bonus for Burning Heart and Anxi Soldier.
 
 - If the normal Final Critical is at least 75%, Critical Rate becomes 100% and every other outcome rate becomes zero.
 - Otherwise, 15% Direct Critical is added and the rates are recalculated; this fallback does not guarantee a critical hit.
