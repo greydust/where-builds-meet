@@ -4,6 +4,7 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 
 - Always enable Distance Evaluation (`distanceEvaluation: true`) when drafting, improving, calibrating, or comparing rotations. Keep it enabled in every saved preset.
 - Use BT19, the path's default build, Fire-Poison Divinecraft and 40 ms ping.
+- For Deluge, do not use pre-fight healing to stack Yi River. Keep only the minimum healing needed for opening buffs and resources. Incidental Yi River stacks from those casts are allowed.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
 - Target a Sword Trial dummy with automatic Qi damage. Set target auto attacks to the explicit On or Off value for each rotation. An unspecified setting means Off. When On, use Dodge and let incoming attacks trigger Perfect Dodge. Never insert Perfect Dodge directly. When Off, exclude Perfect Dodge, successful Deflect and any other effect that requires an incoming attack. Ordinary Deflect cancels are allowed.
 - Never use Defense to cancel into a charged attack. Holding Defense can block the charge input. Use ordinary Deflect where legal or let the previous skill recover. Defense is fine before a non-charged skill. Ignore Qi events when identifying the next input.
