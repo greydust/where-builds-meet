@@ -81,7 +81,27 @@
     "shortName": "Heng VC",
     "castTime": 0.857,
     "action": [
-      { "type": "damage", "phyCoef": 2.07686, "phyBonus": 575, "attrBonus": 313, "time": 0.565, "attrCoef": 2.07686 },
+      {
+        "type": "damage",
+        "phyCoef": 2.07686,
+        "phyBonus": 575,
+        "attrBonus": 313,
+        "time": 0.565,
+        "attrCoef": 2.07686,
+        "hitbox": [
+          [0.565, 0.154195, 2.06514],
+          [0.5685716, 0.277621, 2.075977],
+          [0.5721432, 0.392107, 2.008546],
+          [0.5757148, 0.499577, 1.870427],
+          [0.5792864, 0.536754, 1.705688],
+          [0.582858, 0.265847, 1.745095],
+          [0.5864296, -0.022047, 1.707062],
+          [0.5900012, -0.299978, 1.587782],
+          [0.5935728, -0.549491, 1.392157],
+          [0.5971444, -0.751842, 1.137458],
+          [0.600716, -0.866, 0.924391]
+        ]
+      },
       { "type": "consume", "target": "self", "value": "InnerPassion", "stack": 1, "time": 0.565 },
       {
         "type": "trigger",
@@ -94,7 +114,8 @@
           ]
         },
         "value": "AnxiSoldierSnowbreakSpringEnhanced",
-        "time": 0.565
+        "time": 0.565,
+        "requiresHit": true
       },
       {
         "type": "trigger",
@@ -107,7 +128,8 @@
           ]
         },
         "value": "AnxiSoldierSnowbreakSpring",
-        "time": 0.565
+        "time": 0.565,
+        "requiresHit": true
       },
       {
         "type": "extend",
@@ -118,7 +140,8 @@
         "target": "target",
         "value": "Dread",
         "duration": 2,
-        "time": 0.565
+        "time": 0.565,
+        "requiresHit": true
       },
       {
         "type": "consume",
@@ -129,7 +152,8 @@
         "target": "self",
         "value": "ForgetfulnessCooldown",
         "time": 0.565,
-        "stack": "all"
+        "stack": "all",
+        "requiresHit": true
       },
       {
         "type": "apply",

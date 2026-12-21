@@ -92,6 +92,15 @@
     },
     "action": [],
     "modifier": [],
+    "attackResponse": {
+      "duration": {
+        "function": "switch",
+        "param1": "currentWeapon",
+        "param2": { "HengBlade": 0.25, "MoBlade": 0.3 },
+        "fallback": 0
+      },
+      "onSuccess": "DeflectSuccess"
+    },
     "tags": ["Deflect"],
     "movement": null
   },

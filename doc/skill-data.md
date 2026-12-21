@@ -215,8 +215,7 @@ The grey preview uses secondary rows where present. Independent cooldown tables 
 
 ### Strength mixed preset fillers
 
-The Mixed IV one-minute preset retains
-fifteen Burning Heart charged casts. Snowbreak Spring (VC) is enabled by
+The one-minute Mixed presets disable target auto attacks and use no Perfect Dodge or successful Deflect. Both routes use fifteen fast Burning Heart charges. Finite Mixed uses Leaping Toad at 1 m after its first two Snowbreak Springs. It spends 50, 25 and 50 Vitality on Flute, Toad and Flute. Its third Fleeting Trace precedes the last Heng Q, so that slide lands during Inner Passion. Cancel the second Flute with ordinary Deflect before charging Burning Heart. The final Snowbreak Spring triggers the second exhaustion at 59.527 s. Snowbreak Spring (VC) is enabled by
 Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect with
 Frost-Clad Night. Tab and Grave Frost require T3 in Current. The CN 2026-12-11 preview unlocks both at T1 and moves the Iron Guard soldier follow-ups for Stab and Snowbreak Spring to T0. Steadfast Devotion T1 adds 10% base damage to all Anxi Soldier hits in PvE. Cleftpeak lasts eight seconds and adds 1.2% HP damage per stack, plus 10% for eligible hits at five stacks. The native readiness buff
 lasts three seconds from application. Intervening Fleeting Trace or General's
@@ -227,29 +226,41 @@ Tab must immediately follow a Mo Blade ability.
 Pure Mhysa waits 0.7s before the second round's Conversion so waiting for
 Fleeting Trace to recover does not consume the VC window.
 
-Mixed Mhysa and Pure Dummy 1 Min IV reserve the first Heng Q for combat.
-Their prep waits preserve the former slide duration plus one input at
-20 ms and 40 ms respectively. Mixed Mhysa shortens the wait after Deflect
-by 50 ms because Deflect now runs on Mo before switching to Heng.
+Mixed Mhysa reserves the first Heng Q for combat. Its wait after Deflect is
+50 ms shorter because Deflect runs on Mo before switching to Heng.
 
-Calibrate the one-minute Mixed and Pure presets using BT19 Fully Relayed Min
-of the matching build, preset ping, Simmering Fish Slices and default global debuffs.
-Use Fire-Poison and Wraithstrike for Mixed and finite Pure. Pure IV uses Fire with no script.
-Mixed IV breaks at 25.705442s on the second hit of the fifth Burning Heart.
-Finite Mixed breaks around 27.077s on the first hit of the sixth Burning Heart.
-Finite Pure breaks at 28.196s on Snowbreak Spring. Timed crossings follow
-the triggering damage by 1 ms.
+Calibrate the one-minute Strength presets at BT19, 40 ms ping, Simmering
+Fish Slices, default global debuffs, Fire-Poison and Wraithstrike.
+Use Mixed Fully Relayed Min for both Mixed routes. Enable dummy auto attacks only
+for the two BP routes. Disable them for EW and both Mixed routes. Pure Dummy 1 Min uses Pure Fully Relayed Min EW.
+Pure Dummy 1 Min BP and Pure Dummy 1 Min BP IV use Pure Fully Relayed Min
+with Breaking Point. The BP presets retain their original IDs. The finite
+EW preset uses `pure-dummy-1-min-ew` and its own Qi schedule because the build
+changes exhaustion timing and the fast Grave Frost window.
+Attach each Qi crossing after the triggering hit where possible. Independent
+timed crossings follow damage by 1 ms.
 The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
-Pure presets start at 7 m so Snowparting Conversion misses. The two
-one-minute Mixed presets start at 18 m and 17 m. In finite Mixed the
-second slide starts at 10.169 m, beyond the strict tracking range.
-A 0.13 s approach to 2.83 m before Fleeting Trace leaves Stab at 3.083 m
-with both contacts and preserves the in-combat timing. Manual Move
-events retain fractional metres in the editor, import and simulation. When a preset selects Fleeting
-Trace hit six, hits one through five belong to the same cast and retain
-their normal contact checks. The selected hit still starts the timer.
+Both Mixed openers start at 18 m and close to 2.8 m during Flute.
+The battle timer starts on Fleeting Trace hit six for Pure EW, hit seven for BP IV, hit eight for both Mixed presets and hit nine for finite BP. Earlier hits of the same cast
+retain their normal contact checks.
+
+All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV holds Defense for 0.32 s after Flute and drinks immediately before the opening Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 48.13 s between the third Flute and fourth Dragon’s Breath. The last slam lands at 59.546 s. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+
+Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.75 s and 38.42 s and before Serene Breeze. Use three Stabs. Wait 0.10 s after Heng Tab at 5.39 s and 0.04 s after Serene Breeze at 8.80 s to keep Grave Frost and Snowbreak Spring available. Cast Dragon’s Breath at 4.71, 13.27, 22.06, 39.38 and 48.45 s for 80 Combustion ticks. Bursting Nine spends 30 of 34 Vitality at 54.52 s. The 25th Snowbreak Spring lands at 59.502 s and brings the soldier total to 99 hits. The sixth Morale Chant lands at 59.662 s.
+
+Finite BP switches to Mo before the first drink at 3.85 s, Dragon’s Breath at 11.73 s, Serene Breeze at 13.83 s and Ghostly Step at 21.27 s. After Ghostly Step, use Heng Tab and wait 0.4 s before Stab to extend Fearful Blade coverage into the next Mo Q and Heng Tab. Use ordinary Deflect to cancel the first drink and the first Dragon’s Breath. Use the 41.5 s Deflect to cancel the second drink, then cast Fleeting Trace, Snowbreak Spring and Deflect. Wait 0.05 s before Grave Frost, slide and Stab to align the late hits with Fearful Blade. Dodge at 47.4 s. Cast Dragon’s Breath at 48.65 s and cancel with Defense into Heng Tab. The 25th Snowbreak Spring lands at 59.529 s, bringing the soldier total to 99 hits.
+
+On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Ghostly Step covers the first four Dodges. Drink at 28.45 s before Heng Tab and the 29.5 s Dodge. Cast Dragon’s Breath at 5.87, 21.08, 38.41 and 50.59 s. Mo Q at 9.87 and 34.44 s keeps Iron Guard active through the second Flute at 44.60 s. Hold Defense for 0.16 s after Flute, then use Heng Tab, Stab and Deflect before the 47.4 s Dodge. Use ordinary Deflect at impact (0.565 s) on Snowbreak Springs 1–5, 9, 10, 12–14, 23 and 24 to shorten recovery while retaining the full soldier volleys. The first Dodge starts at 5.474 s and the third at 23.456 s. The 25th Snowbreak Spring lands at 59.529 s with three soldier hits before Battle End. At 1 m, Pure EW uses two seven-hit Bursting Nine volleys and both BP routes use one.
+
+Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Finite BP moves to 8.35 m, starts Snowbreak Spring at 5.49 m and connects at 2.33 m. BP IV moves to 8 m, starts Snowbreak Spring at 5.14 m and connects at 2.25 m including the dummy’s 0.5 m radius.
+The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
+The animated hitbox approximates Global 20801206 graph 1 C1 from the
+female clip 176668 right-hand cylinder projected onto the forward axis
+at 565–600.716 ms. A miss prevents damage, soldier triggers, Dread
+extension and the exhaustion cooldown reset. The ordinary Forgetfulness
+grant uses a separate cast timer (graph 9).
 
 ### Export interpretation
 
@@ -610,11 +621,7 @@ Legion Summon stops any previous walk. The player
 reports a stationary cast, action 20402102 has no `SetSkillMoveable` node
 in either Global variant, and its animation 20402103 has no root travel.
 The 1.167s MOVEPOST marker is an interrupt gate. The player confirmed that
-Flute of the Tides allows walking. Mixed IV and Mixed Mhysa start the
-voluntary approach on their first Flute. Finite Mixed opens without Flute
-and relies on the two General's Bane slides to reach Fleeting Trace range.
-Mixed Dummy 1 Min IV opens at 18 m. Its two slides leave 4.48 m, so Flute
-can finish the walk to 1.5 m in about 0.63s before Deflect.
+Flute of the Tides allows walking. Both Mixed dummy presets open at 18 m. After two General's Bane slides, they walk from 4.41 m to 2.8 m during the first Flute. Finite Mixed cancels with Deflect and Mixed IV uses Defense.
 Mixed Mhysa starts at 5 m and reaches 1.5 m during its 0.8s Flute.
 The v4 cast movement export denies walking by default for both variants
 of action 23727001. Deflect and Successful Deflect stop inherited walking
@@ -629,7 +636,7 @@ free walking while locked on. Snowparting Conversion (20801110) starts its
 approach at 0.35s and closes from 1.5–6 m to 1.5 m. This puts Leaping
 Toad in range even when the preceding Deflect stays stationary.
 
-Mixed Strength uses 1.5 m for voluntary melee approaches. This matches the
+Outside the dummy openers, Mixed Strength uses 1.5 m for voluntary melee approaches. This matches the
 target offset in Snowparting's standard light attack and Snowbreak Spring
 approach branches (Global Hengdao actions 20801001 and 20801206). A skill
 can still move closer.
@@ -3372,8 +3379,7 @@ Mixed Dummy 1 Min IV opens with two prepull slides. Fleeting Trace upgrades
 the first, second and fourth pending Slashes to Stabs. The third slide
 selects Stab on contact. The first Dragon's Breath follows Stab on Heng. The bundled
 Double Stab, old Mixed Infinite Vitality and Mixed Smolder Poet presets are retired;
-saved custom rotations are preserved. The replacement
-rotation still uses the sixth Fleeting Trace hit as its battle anchor and a
+saved custom rotations are preserved. Mixed Dummy 1 Min IV uses the sixth Fleeting Trace hit as its battle anchor and a
 60-second cutoff. See [the filler/Vitality review](strength-global24-rotation.md).
 
 ### Global 2.4 known-value updates
