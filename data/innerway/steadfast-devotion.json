@@ -50,13 +50,8 @@
         {
           "requirement": [
             { "target": "target", "value": "Exhausted" },
-            {
-              "operator": "or",
-              "operand": [
-                { "target": "skillTag", "value": "BurningHeart" },
-                { "target": "skillTag", "value": "AnxiSoldier" }
-              ]
-            }
+            { "target": "skillTag", "value": "BurningHeart" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "MountainSplitter" }] }
           ],
           "effect": { "SteadfastGuaranteedCrit": true, "critDmgBonus": 0.1 }
         }
