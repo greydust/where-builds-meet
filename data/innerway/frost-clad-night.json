@@ -47,13 +47,7 @@
       "effect": [
         {
           "requirement": [
-            {
-              "operator": "or",
-              "operand": [
-                { "target": "skillTag", "value": "SnowbreakSpring" },
-                { "target": "skillTag", "value": "AnxiSoldierSnowbreakSpring" }
-              ]
-            },
+            { "target": "skillTag", "value": "SnowbreakSpring" },
             {
               "operator": "or",
               "operand": [

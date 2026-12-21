@@ -17,6 +17,12 @@ short explanation only when it prevents a likely misinterpretation.
 
 ### Temporary enhanced Anxi soldier attunement exception
 
+Global Snowbreak Spring (20801206) checks Frost-Clad Night T4 and Inner Passion
+at skill start to select the enhanced Anxi Soldier (graphs 11, 18 and 19).
+That soldier carries its own 40% base damage bonus. T6 also allows exhaustion
+at hit time to enhance the player's Snowbreak Spring (graph 8). Neither
+soldier variant inherits the player's hit-time modifier.
+
 As reported by the user on November 17, 2026, enhanced Snowbreak Spring's
 Anxi follow-up does not receive Snowparting Varied Combo attunement Boost in
 game, while the ordinary soldier and the player's Snowbreak Spring do.
