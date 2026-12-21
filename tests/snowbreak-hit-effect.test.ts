@@ -1,3 +1,4 @@
+import skills from "@gamedata/skill/snowparting-blade.json"
 import { assert, describe, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
@@ -8,10 +9,10 @@ import { isClose } from "./helpers/floatEquality"
 // Ported from script/probe/check-snowbreak-hit-effect.mjs.
 describe("snowbreak-hit-effect", () => {
   it("Snowbreak Spring hit-time Frost-Clad Night checks passed", async () => {
-    const { calculateRotationBaseline } = await import("../src/calculations/rotationCalculator.ts")
-    const { calculateDerivedStats } = await import("../src/calculations/effectiveStats.ts")
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
-    const frostCladNight = (await import("../data/innerway/frost-clad-night.json")).default
+    const { calculateRotationBaseline } = await import("@/calculations/rotationCalculator.ts")
+    const { calculateDerivedStats } = await import("@/calculations/effectiveStats.ts")
+    const { emptyStats } = await import("@/data/statDefinitions.ts")
+    const frostCladNight = (await import("@gamedata/innerway/frost-clad-night.json")).default
     const closeTo = (actual: number, expected: number) => isClose(actual, expected, 1e-9)
     const stats = { ...emptyStats, minPhys: 1000, maxPhys: 1000, precision: 1 }
     const enemy = {
@@ -41,13 +42,16 @@ describe("snowbreak-hit-effect", () => {
       tags: ["Event"],
     }
 
-    const damage = ({ exhaustedAt, innerPassion = false }: { exhaustedAt?: number; innerPassion?: boolean } = {}) => {
+    const damage = (
+      { exhaustedAt, innerPassion = false }: { exhaustedAt?: number; innerPassion?: boolean } = {},
+      skill = hit,
+    ) => {
       const steps: RotationStep[] = [{ type: "skill", skill: "Hit" }]
       if (exhaustedAt !== undefined) steps.push({ type: "event", event: "Exhausted", startTime: exhaustedAt })
       return calculateRotationBaseline({
         timeline: {
           rotation: { name: "Snowbreak hit-time probe", steps },
-          skills: { Hit: hit },
+          skills: { Hit: skill },
           eventDefinitions: { Exhausted: exhausted },
           dots: {},
           effectDefinitions: { Exhausted: { duration: 10 } },
@@ -71,6 +75,11 @@ describe("snowbreak-hit-effect", () => {
     }
 
     const baseline = damage()
+    const regular = { ...hit, tags: skills.AnxiSoldierSnowbreakSpring.tags }
+    assert(
+      closeTo(damage({ exhaustedAt: 0.5 }, regular), damage({}, regular)),
+      "Exhaustion must not upgrade a regular Anxi Soldier.",
+    )
     assert(
       closeTo(damage({ exhaustedAt: 0.5 }) / baseline, 1.4),
       "Exhausted applied after cast start but before the hit must grant the 40% bonus.",
