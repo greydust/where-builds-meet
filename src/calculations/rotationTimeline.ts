@@ -125,6 +125,7 @@ export type SkillRecord = {
   [key: string]: unknown
   /** Starting balance for an ordered cast. Only consumeResource actions spend it. */
   minimumResources?: ResourceState
+  requiresMissingHP?: boolean
   /** null records that this action has no forced travel. Walking has separate evidence. */
   movement?: SkillMovement | null
   /** Which phase of the source game action this timed component executes. */
@@ -3801,7 +3802,7 @@ export function buildRotationTimeline(
   }
   const syncDirectAttachments = (row: TimelineRow) => {
     ;(directAttachments.get(row.id) ?? []).forEach(attachment => {
-      if (attachment.target.action !== "start" && row.actions[attachment.target.action]?.interrupted) {
+      if (attachment.target.action !== "start" && (row.skipped || row.actions[attachment.target.action]?.interrupted)) {
         attachment.eventRow.skipped = true
         events.remove(queued => queued.row === attachment.eventRow)
         return
@@ -5199,6 +5200,17 @@ export function buildRotationTimeline(
         continue
     }
     if (event.kind === "start") {
+      const row = event.row
+      if (row.kind === "rotation" && row.step.type === "skill" && row.skill?.requiresMissingHP && currentHP >= maxHP) {
+        row.skipped = true
+        row.effectiveCastTime = 0
+        row.actions = []
+        events.remove(queued => queued.row === row)
+        syncDirectAttachments(row)
+        resolvedRows.add(row)
+        scheduleNextOrdered(row)
+        continue
+      }
       const skillId = event.row.step.type === "skill" ? (event.row.step.skill ?? "") : ""
       const skillModifiers = event.row.step.type === "skill" ? modifiersFor(event.row.skill, event.time) : []
       // A composite casts each phase as its own segment, so only standalone

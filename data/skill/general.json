@@ -1,6 +1,7 @@
 {
   "UseMedicine": {
     "name": "Use Medicine",
+    "requiresMissingHP": true,
     "castTime": 1.623,
     "defaultInterruptTime": 1.371,
     "cooldown": 1,

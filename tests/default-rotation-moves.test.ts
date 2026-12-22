@@ -20,6 +20,7 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
         { type: "skill", skill: "Item", interruptAt: 1.371 },
         { type: "skill", skill: "Unknown", moveTo: 20 },
         { type: "skill", skill: "Observe" },
+        { type: "event", event: "TakeDamage", startTime: 0.05, damage: 1 },
       ],
     },
     skills: {
@@ -27,6 +28,7 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
       Unknown: { castTime: 1, interruptPriority: { sourceSkillId: -1, priority: 2 } },
       Observe: { castTime: 0.1 },
     },
+    maxHP: 1000,
     eventDefinitions: rotationEventDefinitions,
     dots: {},
     effectDefinitions: {},
@@ -34,8 +36,8 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
     innerWayRules: [],
     setupEffects: [],
     weapons: [],
-  }).filter(row => row.kind === "rotation")
-  const [, medicine, unknown, after] = rows
+  }).filter(row => row.kind === "rotation" && row.step.type === "skill")
+  const [medicine, unknown, after] = rows
   expect(medicine.inheritedMoveTo).toBe(20)
   expect(medicine.actionStates[0].distance).toBeCloseTo(1 + 4.75 * (0.1 + 0.797), 8)
   expect(unknown.distance).toBeCloseTo(1 + 4.75 * (0.1 + 1.371), 8)

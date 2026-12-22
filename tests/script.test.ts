@@ -288,6 +288,38 @@ describe("medicine Scripts", () => {
     expect(result.metrics.totalHealing).toBe(112_000)
   })
 
+  it("skips medicine at full HP without delaying a subsequent valid cast or activating its Script", () => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Medicine eligibility",
+        steps: [
+          { type: "event", event: "SelfHP", before: { action: 0 }, currentHP: 500 },
+          { type: "skill", skill: "UseMedicine" },
+          { type: "skill", skill: "Wait" },
+          { type: "event", event: "TakeDamage", startTime: 0.1, damage: 1 },
+          { type: "skill", skill: "UseMedicine" },
+        ],
+      },
+      skills: {
+        UseMedicine: defaultSkillMaps.General.UseMedicine,
+        Wait: { castTime: 0.2, ignorePing: true, action: [] },
+      },
+      eventDefinitions: rotationEventDefinitions,
+      dots: {},
+      effectDefinitions: asEffectDefinitions(generalBuffs),
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: [scripts.Clarity.effect],
+      weapons: [],
+      maxHP: 1000,
+    })
+    expect(rowWithId(rows, "rotation-1")).toMatchObject({ skipped: true, effectiveCastTime: 0, actions: [] })
+    const second = rowWithId(rows, "rotation-4")
+    expect(second.startTime).toBeCloseTo(0.2)
+    expect(second.actionStates[0].currentHP).toBe(999)
+    expect(second.actionStates[0].buffs.has("ClarityScript")).toBe(false)
+  })
+
   it("offers the exported recovery and uses medicine's ordinary priority", () => {
     const { UseMedicine, Deflect } = defaultSkillMaps.General
     const options = expandedSkillInterruptOptions("UseMedicine", defaultSkillMaps.General)

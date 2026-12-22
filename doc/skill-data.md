@@ -4255,7 +4255,9 @@ DPS adjustment remains separate. These scripts rebuild comparison timelines.
 December 11 Global Lite snapshot `a88da978` supplies Clarity (230048),
 Honed-Blade (230049), and Dusting (230050). Select the Script on the
 character sheet and insert **Use Medicine** from the rotation editor's
-Actions group. Normal skill `57001001` has priority 2 and a one-second
+Actions group. The skill requires missing HP at cast start (`requiresMissingHP`).
+At full HP the timeline skips the cast without spending time or cooldown,
+healing, or activating the Script. Normal skill `57001001` has priority 2 and a one-second
 cooldown. Timeline 28 uses the item at 0.797 seconds and opens recovery at
 1.371 seconds. Fever-Clear Powder (item 203012, buff 300034) heals for 26%
 of Max HP plus 60,000 HP at item use. The Script passives listen for
