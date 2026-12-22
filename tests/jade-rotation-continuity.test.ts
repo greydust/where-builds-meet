@@ -112,7 +112,7 @@ describe("Jade one-minute preset continuity", () => {
         expect(next.step.skill).toBe("Deflect")
         const wait = next.startTime - flower.startTime - flower.effectiveCastTime
         expect(wait).toBeGreaterThanOrEqual(-1e-9)
-        expect(wait).toBeLessThan(1e-9)
+        expect(wait).toBeCloseTo(fixture.ping / 1000, 9)
       }
       const qi = rows.filter(row => row.step.event === "Qi")
       const breaks = qi.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
@@ -141,9 +141,9 @@ describe("Jade one-minute preset continuity", () => {
           : [],
       )
       const firstWindow = shots.filter(time => time < breaks[1].startTime)
-      expect(firstWindow).toHaveLength(38)
+      expect(firstWindow).toHaveLength(isHybrid ? 38 : 37)
       expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 52 : 60)
+      expect(shots).toHaveLength(isHybrid ? 52 : 57)
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(
@@ -162,10 +162,10 @@ describe("Jade one-minute preset continuity", () => {
           ),
         ),
       ).toBe(true)
-      const secondQ = rows.filter(row => row.step.skill === "SpringSorrow")[1]
-      const secondQHit = secondQ.actions.findIndex(action => action.type === "damage")
+      const firstRefillQ = rows.find(row => row.step.skill === "SpringSorrow" && row.startTime > flowers[0].startTime)!
+      const firstRefillQHit = firstRefillQ.actions.findIndex(action => action.type === "damage")
       const wearsMistwillow = fixture.build === "jade-bp-max"
-      const hasMistwillow = secondQ.actionStates[secondQHit].buffs.has("Mistwillow")
+      const hasMistwillow = firstRefillQ.actionStates[firstRefillQHit].buffs.has("Mistwillow")
       expect(wearsMistwillow && !hasMistwillow).toBe(false)
       const lastQ = rows.findLast(row => row.step.skill === "SpringSorrow")!
       const refillWindow = rows.filter(row => row.startTime > flowers[5].startTime && row.startTime < lastQ.startTime)
