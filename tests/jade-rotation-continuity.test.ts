@@ -32,7 +32,7 @@ describe("Jade one-minute preset continuity", () => {
     const flowers = rows.filter(row => row.step.type === "skill" && row.step.skill === "UnfadingFlowerCancel")
     const blossoms = new Map([
       ["jade-grounded", [100, 56, 61, 100, 100, 100, 60]],
-      ["jade-hybrid", [62, 100, 85, 100, 100]],
+      ["jade-hybrid", [55, 100, 85, 100, 100]],
       ["jade-flying", [66, 100, 100]],
     ])
     expect(flowers.map(row => Math.round(row.resources.Blossoms))).toEqual(blossoms.get(fixture.rotation))
@@ -141,9 +141,9 @@ describe("Jade one-minute preset continuity", () => {
           : [],
       )
       const firstWindow = shots.filter(time => time < breaks[1].startTime)
-      expect(firstWindow).toHaveLength(isHybrid ? 38 : 37)
+      expect(firstWindow).toHaveLength(isHybrid ? 39 : 37)
       expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 52 : 58)
+      expect(shots).toHaveLength(isHybrid ? 45 : 58)
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(

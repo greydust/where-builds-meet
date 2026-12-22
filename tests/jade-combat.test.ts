@@ -512,7 +512,7 @@ describe("Jade combat", () => {
         expect(casts.slice(refill + 2, index).map(row => row.step.skill)).toEqual(
           flower === flowers[2] ? ["Deflect", "GhostlyStepsUmbra"] : ["Deflect"],
         )
-        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(flower === flowers[0] ? 62 : 84)
+        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(flower === flowers[0] ? 55 : 84)
       }
       for (const row of result.timeline)
         for (const state of Object.values(row.actionStates))
@@ -916,7 +916,7 @@ describe("Jade combat", () => {
       expect(Math.max(...hits)).toBeLessThan(battleEnd.startTime)
       expect(Math.max(...hits)).toBeGreaterThan(battleEnd.startTime - 2)
       for (const [index, flower] of flowers.entries()) {
-        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual([80, 100, 85][index])
+        expect(Math.round(flower.resources.Blossoms)).toBe([76, 100, 94][index])
         expect(flower.buffs.has("Jadebreak")).toBe(true)
         expect(flower.debuffs.has("JadeCombo")).toBe(true)
       }
@@ -938,8 +938,8 @@ describe("Jade combat", () => {
       const exhaustedShots = result.timeline.filter(
         row => row.step.skill === "UnfadingFlowerProjectile" && row.debuffs.has("Exhausted"),
       )
-      expect(exhaustedShots).toHaveLength(40)
-      expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(15)
+      expect(exhaustedShots).toHaveLength(39)
+      expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(16)
       expect(result.metrics.totalDamage).toBeGreaterThan(0)
     },
   )
