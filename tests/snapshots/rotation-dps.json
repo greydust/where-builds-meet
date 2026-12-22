@@ -2495,6 +2495,180 @@
       "totalHealing": 0,
       "duration": 60
     },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-full-min/18": {
+      "fixture": {
+        "build": "wind-full-min",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 89229.50470896563,
+      "totalDamage": 5353770.282537938,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-full-min/19": {
+      "fixture": {
+        "build": "wind-full-min",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 93524.43869415228,
+      "totalDamage": 5611466.321649138,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-fully-relayed-max/18": {
+      "fixture": {
+        "build": "wind-fully-relayed-max",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 84315.08864729072,
+      "totalDamage": 5058905.318837443,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-fully-relayed-max/19": {
+      "fixture": {
+        "build": "wind-fully-relayed-max",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 89468.72755791043,
+      "totalDamage": 5368123.653474626,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-fully-relayed-min/18": {
+      "fixture": {
+        "build": "wind-fully-relayed-min",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 86323.20674797907,
+      "totalDamage": 5179392.404878745,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
+    "bamboocutWind/wind-dummy-1-min-no-dodge/wind-fully-relayed-min/19": {
+      "fixture": {
+        "build": "wind-fully-relayed-min",
+        "rotation": "wind-dummy-1-min-no-dodge",
+        "martialArts": ["infernalTwinblades", "mortalRopeDart"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 90758.67964348874,
+      "totalDamage": 5445520.778609325,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60.00000000000001
+    },
     "bellstrikeBolt/bolt-dummy-1-min/bolt-full-hawkwing/18": {
       "fixture": {
         "build": "bolt-full-hawkwing",
