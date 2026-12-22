@@ -113,8 +113,9 @@ export function loadCustomRotationEntries(): RotationEntry[] {
 }
 
 export function initialRotationId(entries: RotationEntry[], preferredId: string, weapons: [WeaponId, WeaponId]) {
+  const restoredId = preferredId === "draught-dummy-1-min-10ms" ? "draught-dummy-1-min" : preferredId
   return (
-    entries.find(entry => entry.id === preferredId && rotationAvailableForWeapons(entry, weapons))?.id ??
+    entries.find(entry => entry.id === restoredId && rotationAvailableForWeapons(entry, weapons))?.id ??
     entries.find(entry => rotationAvailableForWeapons(entry, weapons))?.id ??
     defaultRotationId
   )

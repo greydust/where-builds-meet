@@ -114,7 +114,7 @@ describe("Wind dummy preset", () => {
     for (const row of fullCasts.filter(row => row.step.skill === "BladeboundThreadCancel")) {
       const next = fullCasts[fullCasts.indexOf(row) + 1]
       expect(next.step.skill).toBe("Deflect")
-      expect(next.startTime).toBeCloseTo(row.startTime + row.effectiveCastTime)
+      expect(next.startTime).toBeCloseTo(row.startTime + row.effectiveCastTime + rotation.ping / 1000)
     }
     for (const row of fullCasts.filter(row => ["InfernalLight2", "InfernalLight3"].includes(row.step.skill ?? ""))) {
       const previous = fullCasts[fullCasts.indexOf(row) - 1]

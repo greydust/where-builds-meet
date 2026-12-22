@@ -885,7 +885,7 @@ describe("skill interrupts", () => {
     expect(soaring.effectiveCastTime).toBe(0)
     expect(soaring.actions.some(action => action.type === "damage")).toBe(false)
     expect(deflect.step.skill).toBe("Deflect")
-    expect(deflect.startTime).toBe(soaring.startTime)
+    expect(deflect.startTime).toBeCloseTo(soaring.startTime + 0.04)
   })
 
   it("uses Reveldrift's non-combat marker to open the Realmplay recast", () => {

@@ -7,7 +7,8 @@
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "PiercingDartCharge" },
     { "type": "skill", "skill": "FluteOfTheTides", "interruptAt": "FluteOfTheTidesCancel" },
-    { "type": "skill", "skill": "Defense", "duration": 0.31 },
+    { "type": "skill", "skill": "Deflect" },
+    { "type": "event", "event": "Delay", "duration": 0.01 },
     { "type": "skill", "skill": "PiercingDart", "interruptAt": 1.268 },
     { "type": "skill", "skill": "RopeDartBackwardDodge" },
     { "type": "skill", "skill": "RopeDartBackwardDodge" },
@@ -46,7 +47,7 @@
   "groupSize": 1,
   "automaticQiDamage": false,
   "infiniteVitality": false,
-  "start": { "step": 6, "action": 12 },
+  "start": { "step": 7, "action": 12 },
   "eventTimeReference": "battleStart",
   "martialArts": ["everspring", "unfettered"]
 }

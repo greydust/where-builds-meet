@@ -30,11 +30,11 @@ const skillRows = (rows: ReturnType<typeof buildRotationTimeline>, skill: string
   rows.filter(row => row.step.type === "skill" && row.step.skill === skill)
 
 describe("held Defense", () => {
-  it("anchors a Deflect after the entered hold and charges ping only for Defense", () => {
+  it("anchors a Deflect after the entered hold and charges ping for both Defense and Deflect", () => {
     const data = input([cast(0.05), { type: "skill", skill: "Deflect" }])
     expect(baseRotationAnchorTime({ ...data.rotation, start: { step: 1 } })).toBeCloseTo(0.05)
     data.rotation.ping = 40
-    expect(skillRows(buildRotationTimeline(data), "Deflect")[0].startTime).toBeCloseTo(0.09)
+    expect(skillRows(buildRotationTimeline(data), "Deflect")[0].startTime).toBeCloseTo(0.13)
   })
 
   it.each([0, 0.08, 0.6])("keeps a %s second hold before Dodge regardless of priority", duration => {

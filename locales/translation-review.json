@@ -11082,7 +11082,7 @@
         "data.divinecraft.WaterFire.description",
         "data.divinecraft.WaterPoison.description",
         "data.rotation.bamboocutDraught.draughtDummy1Min.name",
-        "data.rotation.bamboocutDraught.draughtDummy1Min10ms.name",
+        "data.rotation.bamboocutDraught.draughtDummy1Min.name",
         "data.rotation.bamboocutDraught.draughtDummy1MinBp.name",
         "data.rotation.bamboocutDust.dustDummy1Min.name",
         "data.rotation.bamboocutDust.dustDummy1Min100pc.name",
@@ -13953,7 +13953,7 @@
         },
         {
           "locale": "ru",
-          "key": "data.rotation.bamboocutDraught.draughtDummy1Min10ms.name",
+          "key": "data.rotation.bamboocutDraught.draughtDummy1Min.name",
           "severity": "minor",
           "source": "Dummy 1 Min 10ms",
           "previous": "Деревянный манекен 1 мин 10ms",

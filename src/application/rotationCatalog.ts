@@ -394,6 +394,7 @@ export const defaultRotationEntries = Object.entries(rotationPresetModules)
 export const defaultRotation = defaultRotationEntries[0]?.rotation ?? { name: "Default Rotation", steps: [] }
 export const defaultRotationId = defaultRotationEntries[0]?.id ?? "default-rotation"
 export const formerDefaultRotationIds = new Set([
+  "draught-dummy-1-min-10ms",
   "dummy-1-min",
   "mixed-dummy-1-min-double-stab",
   "mixed-dummy-infinite-vitality-1-min",

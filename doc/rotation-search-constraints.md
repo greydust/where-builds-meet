@@ -8,7 +8,8 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 - For Deluge, only heal before combat to apply an opening buff or to unlock Endless Cloud with Cloudburst Healing. Never use pre-fight healing to generate Dew, recover Vitality, or stack Yi River. Incidental stacks from an allowed cast are fine.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
 - Target a Sword Trial dummy with automatic Qi damage. Set target auto attacks to the explicit On or Off value for each rotation. An unspecified setting means Off. When On, use Dodge and let incoming attacks trigger Perfect Dodge. Never insert Perfect Dodge directly. When Off, exclude Perfect Dodge, successful Deflect and any other effect that requires an incoming attack. Ordinary Deflect cancels are allowed.
-- Never use Defense to cancel into a charged attack. Holding Defense can block the charge input. Use ordinary Deflect where legal or let the previous skill recover. Defense is fine before a non-charged skill. Ignore Qi events when identifying the next input.
+- Prefer ordinary Deflect followed by Delay to fill any remaining time. Use Defense only when required, such as when Deflect would take too long or the rotation needs a successful block. Defense and Deflect both charge input ping. Subtract the current weapon’s Deflect duration from the Defense hold and omit a zero-length Delay.
+- Never use Defense to cancel into a charged attack. Holding Defense can block the charge input. Use ordinary Deflect where legal or let the previous skill recover. Ignore Qi events when identifying the next input.
 - Exclude encounter mechanisms such as Summon Lightning from all dummy rotations, including pre-fight setup.
 - Verify intended hits against simulated movement. For all three Strength Pure rotations, approach after the opener and confirm the first Snowbreak Spring connects before counting its damage or soldiers.
 - Minimize pre-fight time. Schedule setup skills as late as their cooldowns, buff windows and follow-ups allow. Fit Legion Summon into existing waits where possible. If Drunken Poet must be used twice, let the first Intoxicated buff expire before the second drink. Recheck both Dragon's Breath timings, automatic Qi crossings and the final hit after shortening setup.
@@ -47,10 +48,10 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Kite     | Dummy 1 Min IV BP        | Infinite | On           | Fully Relayed Max BP. Exclude Dragon Head.                                                                                                    |
 | Kite     | Dummy 1 Min IV BP DH     | Infinite | On           | Fully Relayed Max BP. Use Dragon Head.                                                                                                        |
 | Kite     | Dummy 1 Min IV           | Infinite | On           | Fully Relayed Max                                                                                                                             |
-| Draught  | Dummy 1 Min              | Finite   | —            | Fully Relayed Min                                                                                                                             |
+| Draught  | Dummy 1 Min              | Finite   | On           | Fully Relayed Min                                                                                                                             |
 | Draught  | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP                                                                                                                          |
 
-Both Might variants allow all legal Defense cancels. See [Might encounter alignment](skill-data.md#might-encounter-alignment) for the minimum hold exceptions. For Bursting Nine, use seven hits per volley at 1 m and fewer farther away. Verify the count at the actual distance.
+Both Might variants require Defense for the paired incoming hits that build Cadence. See [Might encounter alignment](skill-data.md#might-encounter-alignment) for the minimum hold exceptions. For Bursting Nine, use seven hits per volley at 1 m and fewer farther away. Verify the count at the actual distance.
 
 Keep automatic Qi enabled for search exports. Before saving a preset under `data/rotation/`, follow the fixed Qi calibration procedure in [AGENTS.md](../AGENTS.md).
 

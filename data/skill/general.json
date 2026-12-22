@@ -72,7 +72,6 @@
   },
   "Deflect": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
-    "ignorePing": true,
     "name": "Deflect",
     "castTime": {
       "function": "switch",
@@ -98,7 +97,6 @@
   },
   "DeflectSuccessful": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
-    "ignorePing": true,
     "name": "Deflect (Successful)",
     "castTime": {
       "function": "switch",

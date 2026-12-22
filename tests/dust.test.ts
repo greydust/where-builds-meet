@@ -1002,7 +1002,7 @@ describe("Dust mechanics", () => {
       expect(stages.at(-1)!.actions.filter(action => action.type === "damage")).toHaveLength(2)
     }
   })
-  it.each([...Object.keys(mystic), "Deflect", "DeflectSuccessful"])("keeps %s independent of ping", skill => {
+  it.each(Object.keys(mystic))("keeps %s independent of ping", skill => {
     const simulate = (ping: number) => {
       const input = bundle()
       input.timeline.rotation.ping = ping

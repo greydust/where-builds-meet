@@ -133,7 +133,7 @@ it("keeps earlier casts and automatic attacks from hitting before the selected o
 }, 120000)
 
 it.each([
-  "draught-dummy-1-min-10ms",
+  "draught-dummy-1-min",
   "draught-dummy-1-min-bp",
   "dust-dummy-1-min",
   "dust-dummy-1-min-100pc",
@@ -313,7 +313,7 @@ it.each([
   const flute = casts.find(row => row.step.skill === "FluteOfTheTidesCancel")!
   const next = casts[casts.indexOf(flute) + 1]
   expect(flute.distance).toBeCloseTo(from, 2)
-  expect(next.step.skill).toBe(id === "mixed-dummy-1-min" ? "Defense" : "Deflect")
+  expect(next.step.skill).toBe("Deflect")
   const goal = id === "mixed-dummy-1-min" ? 2.8 : 1.5
   expect(next.distance).toBe(goal)
   expect(next.inheritedMoveTo).toBeUndefined()

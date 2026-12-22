@@ -167,19 +167,18 @@ Quick drinking's Falcon projectile is requested at the raw action's 0.3s
 timeline marker. Three contacts land at 0.550s, 0.683s, and 0.816s from the
 drink start, each with 0.487872 Physical and Attribute coefficients and zero flat bonus.
 
-At 40 ms, the ordinary Draught preset uses 14 Dragonquench casts in each Deepdaze window. BP uses 15 in the first window and 14 in each subsequent window. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
+At 40 ms, both Draught presets use 14 Dragonquench casts in each of the four Deepdaze windows. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
 
 Reveldrift's second hit at 0.401941710 s does not permit a same-priority Deepdaze Special. The ordinary opener uses Deflect after that hit. The BP opener uses the explicit 0.63 s Realmplay follow-up.
 
-The ordinary preset opens at 6 m with Hero's Blood after Flute and Defense.
-BP starts at 8 m. Peakfall travels about 0.66 m before the strict
+Both presets start at 8 m. Peakfall travels about 0.66 m before the strict
 6 m decision at 0.2 s. The far branch advances another 3.3 m and finishes
 the uncorrected tail at 3.09 m separation. Peakfall misses and the first
 Hero's Blood overlap at about 0.468 s starts the clock. Jadeflush uses the sampled root motion until
 0.45 s, then corrects toward the target. Its first strike therefore uses
 the uncorrected displacement even when the second strike tracks.
 Fixed Qi events reproduce the BT19 Fully Relayed Min and Min BP runs,
-including the thresholds after recovery. The first fixed breaks occur at 25.182 s and 25.425 s respectively. Only the ordinary preset breaks again at 58.497 s. BP reaches 29.99% at 53.046 s and ends before another break.
+including the thresholds after recovery. The first breaks occur at 25.342 s and 25.369 s respectively. Both reach 29.99% again at 53.901 s. Ordinary exhausts the dummy again at 59.870 s.
 Draught is available in the standard path selector.
 
 The four Fully Relayed builds derive from Dust's corresponding Min/Max gear at
@@ -262,15 +261,17 @@ Both Mixed openers start at 18 m and close to 2.8 m during Flute.
 The battle timer starts on Fleeting Trace hit six for Pure EW, hit seven for BP IV, hit eight for both Mixed presets and hit nine for finite BP. Earlier hits of the same cast
 retain their normal contact checks.
 
-All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV holds Defense for 0.32 s after Flute and drinks immediately before the opening Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 48.13 s between the third Flute and fourth Dragon’s Breath. The last slam lands at 59.546 s. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect, waits 0.07 s, then drinks before the next Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 48.13 s between the third Flute and fourth Dragon’s Breath. The last slam lands at 59.546 s. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
 
 Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.75 s and 38.42 s and before Serene Breeze. Use three Stabs. Wait 0.10 s after Heng Tab at 5.39 s and 0.04 s after Serene Breeze at 8.80 s to keep Grave Frost and Snowbreak Spring available. Cast Dragon’s Breath at 4.71, 13.27, 22.06, 39.38 and 48.45 s for 80 Combustion ticks. Bursting Nine spends 30 of 34 Vitality at 54.52 s. The 25th Snowbreak Spring lands at 59.502 s and brings the soldier total to 99 hits. The sixth Morale Chant lands at 59.662 s.
 
-Finite BP switches to Mo before the first drink at 3.85 s, Dragon’s Breath at 11.73 s, Serene Breeze at 13.83 s and Ghostly Step at 21.27 s. After Ghostly Step, use Heng Tab and wait 0.4 s before Stab to extend Fearful Blade coverage into the next Mo Q and Heng Tab. Use ordinary Deflect to cancel the first drink and the first Dragon’s Breath. Use the 41.5 s Deflect to cancel the second drink, then cast Fleeting Trace, Snowbreak Spring and Deflect. Wait 0.05 s before Grave Frost, slide and Stab to align the late hits with Fearful Blade. Dodge at 47.4 s. Cast Dragon’s Breath at 48.65 s and cancel with Defense into Heng Tab. The 25th Snowbreak Spring lands at 59.529 s, bringing the soldier total to 99 hits.
+Finite BP cancels Stabs one and two after the first hit. Use Mo Q at 6.797 and 29.167 s to maintain Iron Guard. Dodge at 5.462, 23.4 and 47.4 s. Deflect the 35.5 s attack and fit the second drink, Deflect and a 0.17 s wait into Snowbreak Spring’s cooldown. Drink at 3.394 and 35.739 s. This leaves room for both hits of the last Stab. Dragon’s Breath starts at 11.69 and 48.695 s.
 
-On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Ghostly Step covers the first four Dodges. Drink at 28.45 s before Heng Tab and the 29.5 s Dodge. Cast Dragon’s Breath at 5.87, 21.08, 38.41 and 50.59 s. Mo Q at 9.87 and 34.44 s keeps Iron Guard active through the second Flute at 44.60 s. Hold Defense for 0.16 s after Flute, then use Heng Tab, Stab and Deflect before the 47.4 s Dodge. Use ordinary Deflect at impact (0.565 s) on Snowbreak Springs 1–5, 9, 10, 12–14, 23 and 24 to shorten recovery while retaining the full soldier volleys. The first Dodge starts at 5.474 s and the third at 23.456 s. The 25th Snowbreak Spring lands at 59.529 s with three soldier hits before Battle End. At 1 m, Pure EW uses two seven-hit Bursting Nine volleys and both BP routes use one.
+On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Cancel only the first Stab at 0.228 s. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
 
-Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Finite BP moves to 8.35 m, starts Snowbreak Spring at 5.49 m and connects at 2.33 m. BP IV moves to 8 m, starts Snowbreak Spring at 5.14 m and connects at 2.25 m including the dummy’s 0.5 m radius.
+Both BP routes spend one seven-hit Bursting Nine volley at 1 m after the 53.5 s Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.532 s on finite BP and 59.535 s on BP IV. Three final soldier hits bring each total to 99. Pure EW uses two seven-hit volleys.
+
+Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Both BP routes move to 8.35 m, start Snowbreak Spring at 5.49 m and connect at 2.33 m including the dummy’s 0.5 m radius.
 The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
 The animated hitbox approximates Global 20801206 graph 1 C1 from the
 female clip 176668 right-hand cylinder projected onto the forward axis
@@ -652,7 +653,7 @@ Legion Summon stops any previous walk. The player
 reports a stationary cast, action 20402102 has no `SetSkillMoveable` node
 in either Global variant, and its animation 20402103 has no root travel.
 The 1.167s MOVEPOST marker is an interrupt gate. The player confirmed that
-Flute of the Tides allows walking. Both Mixed dummy presets open at 18 m. After two General's Bane slides, they walk from 4.41 m to 2.8 m during the first Flute. Finite Mixed cancels with Deflect and Mixed IV uses Defense.
+Flute of the Tides allows walking. Both Mixed dummy presets open at 18 m. After two General's Bane slides, they walk from 4.41 m to 2.8 m during the first Flute. Both cancel with Deflect.
 Mixed Mhysa starts at 5 m and reaches 1.5 m during its 0.8s Flute.
 The v4 cast movement export denies walking by default for both variants
 of action 23727001. Deflect and Successful Deflect stop inherited walking
@@ -691,8 +692,7 @@ cast completion. Effect actions may use `time: "expire"`; refresh invalidates
 old expiry actions, and consumption does not count as natural expiration.
 
 Cast time excludes ping. `ignorePing: true` suppresses latency for that skill.
-All Mystic skills, including their composite components, and both castable
-Deflect variants ignore ping.
+All Mystic skills, including their composite components, ignore ping. Defense, Dodge, Perfect Dodge, Deflect and Successful Deflect each charge input ping once. Successful Deflect can absorb that latency into the wait before an incoming attack.
 
 #### Rotation combo eligibility
 
@@ -3206,7 +3206,7 @@ retreats and advances again under animation control.
 
 With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
 Fire-Poison, both routes land four Ripples at 100 Noble Will each.
-Target auto attacks are off. Ordinary Defense cancels Flute recovery.
+Target auto attacks are off. Use Deflect for the Jadebreaker opener and Defense for the shorter Flute cancels.
 The fixed Qi events reproduce automatic damage at 40 ms. Recalibrate
 both schedules whenever the routes change.
 
@@ -3218,7 +3218,7 @@ once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
 that reset immediately with Ripple.
 
 For Jadebreaker, move to 7.44 m during Flute of the Tides and cancel with
-0.93s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings
+Deflect followed by a 0.63s delay. Boundless Bloom's first hit starts combat. Use Crane Wings
 and End of Gale, then wait 0.06s before Crane's Cry to align Yi River
 stacks with Ripple one. Cancel the recovery with ordinary Deflect.
 Approach for 0.18s after Ripple one. Start the first heavy combo at
@@ -3736,8 +3736,7 @@ the cast. Neither preset inserts Perfect Dodge directly.
 Regular Wind uses Dodge against six Sword Trial dummy attacks from 5.5s
 through 35.5s at six-second intervals, then again at 53.5s. Three Soul casts
 supplement these responses. Breaking Point activates on the opening Soul,
-the attacks at 17.5s and 35.5s, and the closing Soul. Cancel FA4 on its first
-hit at 0.345s to dodge the 23.5s attack. Use the FA1 combo
+the attacks at 17.5s and 35.5s, and the closing Soul. Take the FA4 combo window at 0.260s to dodge the 23.5s attack. After the final Soul, cancel A1 directly into Flamelash at 0.339s. Use FA1, FA2 and FA3 Rodent before dodging at 53.5s. Use the FA1 combo
 window before the 29.5s attack and resume at FA2. During the third Flamelash,
 cancel FA1 into the fifth Dragon's Breath on its first hit at 0.104s.
 After the sixth breath, 0.2s of Defense lets the last Soul clear Breaking

@@ -1,470 +1,6 @@
 {
   "schemaVersion": 2,
   "cases": {
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-max-bp/18": {
-      "fixture": {
-        "build": "draught-full-max-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 98315.87451409768,
-      "totalDamage": 5898952.470845861,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-max-bp/19": {
-      "fixture": {
-        "build": "draught-full-max-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 103347.5379033101,
-      "totalDamage": 6200852.274198607,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-max/18": {
-      "fixture": {
-        "build": "draught-full-max",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 95946.14792147181,
-      "totalDamage": 5756768.875288309,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-max/19": {
-      "fixture": {
-        "build": "draught-full-max",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 101283.78034036302,
-      "totalDamage": 6077026.820421781,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-min-bp/18": {
-      "fixture": {
-        "build": "draught-full-min-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 101491.29017609902,
-      "totalDamage": 6089477.410565942,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-min-bp/19": {
-      "fixture": {
-        "build": "draught-full-min-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 105958.7217409982,
-      "totalDamage": 6357523.304459892,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-min/18": {
-      "fixture": {
-        "build": "draught-full-min",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 100087.57561837138,
-      "totalDamage": 6005254.537102283,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-full-min/19": {
-      "fixture": {
-        "build": "draught-full-min",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 104823.63744140347,
-      "totalDamage": 6289418.246484208,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-max-bp/18": {
-      "fixture": {
-        "build": "draught-fully-relayed-max-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 95121.87296972034,
-      "totalDamage": 5707312.3781832205,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-max-bp/19": {
-      "fixture": {
-        "build": "draught-fully-relayed-max-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 100156.1638403586,
-      "totalDamage": 6009369.830421516,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-max/18": {
-      "fixture": {
-        "build": "draught-fully-relayed-max",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 93147.1898786235,
-      "totalDamage": 5588831.39271741,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-max/19": {
-      "fixture": {
-        "build": "draught-fully-relayed-max",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 98803.94803342097,
-      "totalDamage": 5928236.8820052575,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-min-bp/18": {
-      "fixture": {
-        "build": "draught-fully-relayed-min-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 96977.0428204492,
-      "totalDamage": 5818622.569226952,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-min-bp/19": {
-      "fixture": {
-        "build": "draught-fully-relayed-min-bp",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 102387.50442757177,
-      "totalDamage": 6143250.265654306,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-min/18": {
-      "fixture": {
-        "build": "draught-fully-relayed-min",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "18",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 96663.29172928774,
-      "totalDamage": 5799797.503757264,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
-    "bamboocutDraught/draught-dummy-1-min-10ms/draught-fully-relayed-min/19": {
-      "fixture": {
-        "build": "draught-fully-relayed-min",
-        "rotation": "draught-dummy-1-min-10ms",
-        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 101475.14450208866,
-      "totalDamage": 6088508.67012532,
-      "hps": 0,
-      "totalHealing": 0,
-      "duration": 60
-    },
     "bamboocutDraught/draught-dummy-1-min-bp/draught-full-max-bp/18": {
       "fixture": {
         "build": "draught-full-max-bp",
@@ -925,6 +461,470 @@
       },
       "dps": 100603.85212471044,
       "totalDamage": 6036231.127482627,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-max-bp/18": {
+      "fixture": {
+        "build": "draught-full-max-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 98315.87451409768,
+      "totalDamage": 5898952.470845861,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-max-bp/19": {
+      "fixture": {
+        "build": "draught-full-max-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 103347.5379033101,
+      "totalDamage": 6200852.274198607,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-max/18": {
+      "fixture": {
+        "build": "draught-full-max",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 95946.14792147181,
+      "totalDamage": 5756768.875288309,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-max/19": {
+      "fixture": {
+        "build": "draught-full-max",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 101283.78034036302,
+      "totalDamage": 6077026.820421781,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-min-bp/18": {
+      "fixture": {
+        "build": "draught-full-min-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 101491.29017609902,
+      "totalDamage": 6089477.410565942,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-min-bp/19": {
+      "fixture": {
+        "build": "draught-full-min-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 105958.7217409982,
+      "totalDamage": 6357523.304459892,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-min/18": {
+      "fixture": {
+        "build": "draught-full-min",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 100087.57561837138,
+      "totalDamage": 6005254.537102283,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-full-min/19": {
+      "fixture": {
+        "build": "draught-full-min",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 104823.63744140347,
+      "totalDamage": 6289418.246484208,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-max-bp/18": {
+      "fixture": {
+        "build": "draught-fully-relayed-max-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 95121.87296972034,
+      "totalDamage": 5707312.3781832205,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-max-bp/19": {
+      "fixture": {
+        "build": "draught-fully-relayed-max-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 100156.1638403586,
+      "totalDamage": 6009369.830421516,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-max/18": {
+      "fixture": {
+        "build": "draught-fully-relayed-max",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 93147.1898786235,
+      "totalDamage": 5588831.39271741,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-max/19": {
+      "fixture": {
+        "build": "draught-fully-relayed-max",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 98803.94803342097,
+      "totalDamage": 5928236.8820052575,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-min-bp/18": {
+      "fixture": {
+        "build": "draught-fully-relayed-min-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 96977.0428204492,
+      "totalDamage": 5818622.569226952,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-min-bp/19": {
+      "fixture": {
+        "build": "draught-fully-relayed-min-bp",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 102387.50442757177,
+      "totalDamage": 6143250.265654306,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-min/18": {
+      "fixture": {
+        "build": "draught-fully-relayed-min",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "18",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 96663.29172928774,
+      "totalDamage": 5799797.503757264,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDraught/draught-dummy-1-min/draught-fully-relayed-min/19": {
+      "fixture": {
+        "build": "draught-fully-relayed-min",
+        "rotation": "draught-dummy-1-min",
+        "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 101475.14450208866,
+      "totalDamage": 6088508.67012532,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60

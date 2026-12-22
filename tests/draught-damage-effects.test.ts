@@ -1,6 +1,6 @@
 import riven from "@gamedata/martial-art/riven-twinblades.json"
 import skystrike from "@gamedata/martial-art/skystrike-gauntlets.json"
-import rotation from "@gamedata/rotation/bamboocut-draught/draught-dummy-1-min-10ms.json"
+import rotation from "@gamedata/rotation/bamboocut-draught/draught-dummy-1-min.json"
 import { describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
