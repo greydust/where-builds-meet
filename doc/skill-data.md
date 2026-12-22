@@ -267,9 +267,9 @@ Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Swi
 
 Finite BP lands both hits of the first Stab and cancels the second after one hit. Use Mo Q at 6.496 and 29.172 s to maintain Iron Guard. Wait 0.655 s before the second Mo Q to align Deflect with the 29.5 s attack. Dodge at 23.4 and 47.4 s. Drink at 3.965 and 35.744 s. Dragon’s Breath starts at 11.69 and 48.695 s. Bursting Nine requires 20 Vitality and starts with 20.063 available.
 
-On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Go from Ghostly Step into Dragon’s Breath at 5.46 s and use the first Dodge at 11.4 s. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
+On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.46 s and the first Dodge at 11.477 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze, Heng Tab, one Drunken Poet strike and Deflect before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
 
-Both BP routes spend one seven-hit Bursting Nine volley at 1 m after the 53.5 s Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.532 s on finite BP and 59.535 s on BP IV. Three final soldier hits bring each total to 99. Pure EW uses two seven-hit volleys.
+BP IV uses a third Mo Q and switches back to Heng before the 53.5 s Deflect. Both BP routes spend one seven-hit Bursting Nine volley at 1 m after the 53.5 s Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.532 s on finite BP and 59.507 s on BP IV. Three final soldier hits bring each total to 99. Pure EW uses two seven-hit volleys.
 
 Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Both BP routes move to 8.35 m, start Snowbreak Spring at 5.49 m and connect at 2.33 m including the dummy’s 0.5 m radius.
 The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
@@ -2869,24 +2869,18 @@ the center because a second consecutive Special from 4.763 m missed before
 Crisscross in play. At 6.769 m the third hit would otherwise clip the dummy.
 Crisscross uses cylinder contact and still lands at 1.3 m.
 
-Both one-minute Infinite Vitality presets retreat to 4.8 m during the
-opening Flute. This preserves the first charged sword contact and its
+During the opening Flute, retreat toward 6 m with Dragon Head or 4.8 m without it. This preserves the first charged sword contact and its
 battle-start anchor at the action-specific speed. The 40 BB preset remains
 the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
-At 40 ms both routes continue the opening retreat to 8.9 m over 1.65s
-after Flute and Deflect.
+After Flute and Deflect, continue to 8.9 m over 1.29 s with Dragon Head or 1.65 s without it.
 
 At 40 ms, use a full Sword Special to retreat before the second charge.
-The Dragon Head variant adds 0.075 s of retreat and uses Ghostly Step
-before the second Sweep All. Dragon Head – Tide lands during Flute and
-Exhausted. The default route adds 0.23 s of retreat and places Ghostly
-Step immediately after the first seven-hit Inner Track Slash.
+Both routes use Ghostly Step immediately after the first seven-hit Inner Track Slash. Retreat for another 0.043 s with Dragon Head or 0.23 s without it before the second charge. Dragon Head - Tide lands during Flute and Exhausted.
 
-Both routes cancel the second Inner Track Slash after five hits with
-Deflect, then use Flute and Deflect. Use Serene Breeze and a Sword Special → Crisscross → Deflect sequence in place of the last charge. This adds one Blood Burst to each route while preserving enough Endurance for a full four-hit Special. With Dragon Head the sequence precedes the last Sweep All. Without Dragon Head it follows that Sweep.
+Cancel the second Inner Track Slash with Deflect after five hits, then use Flute and Deflect. Cast a third Flute with Deflect after the last Sober Sorrow on the Dragon Head route. Follow that Flute with two Sword Special → Crisscross → Deflect sequences before the final Inner Track Slash. On the default route, use Serene Breeze and one Sword Special → Crisscross → Deflect sequence after the last Sweep All. Both routes finish with a full four-hit Special.
 
 | Preset ID            | Blood Bursts |  Ping | Dragon Head |
 | -------------------- | -----------: | ----: | ----------- |

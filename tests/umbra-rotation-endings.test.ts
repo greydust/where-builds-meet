@@ -118,13 +118,9 @@ describe("Umbra preset endings", () => {
         firstSlash.startTime + firstSlash.effectiveCastTime - 1e-8,
       )
       const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
-      expect(flutes).toHaveLength(2)
+      expect(flutes).toHaveLength(dragonHead ? 3 : 2)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
-      expect(ghostly).toBe(
-        dragonHead
-          ? casts.findIndex((row, index) => index > casts.indexOf(firstSlash) && row.step.skill === "SweepAllFull") - 1
-          : casts.indexOf(firstSlash) + 1,
-      )
+      expect(ghostly).toBe(casts.indexOf(firstSlash) + 1)
 
       const dragons = casts.filter(row => row.step.skill === "DragonHeadTide")
       expect(dragons).toHaveLength(dragonHead ? 1 : 0)
