@@ -89,7 +89,7 @@ async function pickSkillOrEvent(trigger: HTMLElement, value: string) {
   await act(async () => option.click())
 }
 
-it.each(["Hellfire", "Blossoms"] as const)(
+it.each(["Hellfire", "Blossoms", "Dew"] as const)(
   "adds a timed %s event, edits signed amounts, and saves it",
   async resource => {
     await act(async () => root.render(<App />))

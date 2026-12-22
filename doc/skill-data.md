@@ -1482,7 +1482,7 @@ for probability storage, correlation, and cutoff behavior.
 
 ## Deluge Dew and Mending Loom
 
-Dew starts at zero and caps at 100, as confirmed by the user. Its base natural
+Dew defaults to zero and caps at 100. The Add Dew rotation event applies a signed change to the current balance. Deluge presets attach a gain of 100 before the opening cast to start combat at the cap. Its base natural
 regeneration is 1/s in combat and 2/s out of combat, before regeneration bonuses.
 `system.json.resourceRegenerationOutOfCombat` supplies the prepull rate; the
 existing natural-resource integrator applies modifiers and splits at combat
@@ -1564,13 +1564,16 @@ The confirmed two-component formula is documented in
 in that repository. Natural regeneration rates are user-confirmed from both
 Normal/Grey configurations.
 
-The WTS Solo/Team presets open with Fan H1 / H2 / H3 [Cancel] / Deflect before
-Serene Breeze. Serene remains the battle-start anchor, so the refill and its
-out-of-combat recovery are prepull. The first Endless Cloud is funded without
-an automatic Dew wait. Calibrate all four Deluge presets on BT19 Fully
-Relayed Max IB with Simmering Fish Slices, Fire and no script. The team
-break follows the fifth Smolder Explosion of that Drunken Poet, after
-direct damage and before the concurrent Solid Foundation strike.
+Regular Fire and Smolder use Floating Grace for its opening damage buff.
+Smolder casts Cloudburst Healing in combat. The two World to Sword presets
+use Cloudburst Healing before combat to unlock Endless Cloud. Solo also
+uses Morning Drizzle for its healing ticks. The Add Dew event fills the
+remaining balance immediately before the opening attack.
+
+Calibrate all four Deluge presets on BT19 Fully Relayed Max IB with
+Simmering Fish Slices, Fire-Poison and Purewrath at 40 ms. Check Vitality
+before each Drunken Poet hit. The fifth hit refunds Vitality only after
+paying its cost.
 
 ## Resources and rotation records
 

@@ -537,6 +537,7 @@ data.dot.mystic.Combustion.shortName,Com,燃,燃,爆炎,폭연,Com,Com,Verbrennu
 data.dot.mystic.Smolder.name,Smolder,暗灼,暗灼,暗灼,암작,Arder,Couver,Schwelbrand,Brasa,Thiêu đốt âm,,เผาไหม้ในความมืด,Тлеть
 data.dot.mystic.Smolder.shortName,Smo,暗灼,暗灼,暗灼,암작,Smo,Smo,Schwelbrand,Brasa,Smo,,เผาไหม้ในความมืด,Smo
 data.event.Blossoms.name,Event: Add Blossoms,事件: 增加 繁花,事件: 增加 繁花,イベント: 繁華を追加,이벤트: 추가 번화,Evento: Añadir flores,Événement : Ajouter des fleurs,Ereignis: Blüten hinzufügen,Evento: Adicionar Flores,Sự kiện: Thêm Hoa rực rỡ,,เหตุการณ์: เพิ่มดอกไม้บาน,Событие: Добавить Цветение
+data.event.Dew.name,Event: Add Dew,事件: 增加露水,事件: 增加露水,イベント: 露を追加,이벤트: 이슬 추가,Evento: Añadir rocío,Événement : Ajouter de la rosée,Ereignis: Tau hinzufügen,Evento: Adicionar Orvalho,Sự kiện: Thêm Sương sớm,,เหตุการณ์: เพิ่มน้ำค้าง,Событие: Добавить росу
 data.event.Hellfire.name,Event: Add Hellfire,事件: 增加業火,事件: 增加业火,イベント: 業火を追加,이벤트: 추가 업화,Evento: Añadir fuego infernal,Événement : Ajouter du feu infernal,Ereignis: Karmische Flamme hinzufügen,Evento: Adicionar Chama Kármica,Sự kiện: Thêm Nghiệp hỏa,,เหตุการณ์: เพิ่มไฟกรรม,Событие: Добавить Адское пламя
 data.event.UseMedicine.name,Event: Use Medicine,事件: 使用藥品,事件: 使用药品,イベント: 薬を使用,이벤트: 약품 사용,Evento: Usar medicina,Événement : Utiliser un médicament,Ereignis: Medizin verwenden,Evento: Usar medicamento,Sự kiện: Sử dụng thuốc,,เหตุการณ์: ใช้ยา,Событие: Использовать лекарство
 data.food.None.name,None,無,无,無し,없음,Ninguno,Aucun,Keine,Nenhum,Không có,,ไม่มี,Нет
@@ -2189,6 +2190,7 @@ ui.app.deleteStep,Delete step,刪除步驟,删除步骤,手順を削除,단계 �
 ui.app.description,Description,說明,说明,説明,설명,Descripción,Description,Beschreibung,Descrição,Mô tả,,คำอธิบาย,Описание
 ui.app.dev,Dev,開發模式,开发模式,開発者モード,개발자 모드,Desarrollo,Développement,Entwicklermodus,Desenvolvedor,Phát triển,,โหมดผู้พัฒนา,Режим разработки
 ui.app.devMode,Dev mode,開發模式,开发模式,開発者モード,개발자 모드,Desarrollo,Développement,Entwicklermodus,Desenvolvedor,Phát triển,,โหมดผู้พัฒนา,Режим разработки
+ui.app.dewChange,Dew change (+ adds / - subtracts),露水變化（+ 增加 / - 減少）,露水变化（+ 增加 / - 减少）,露の増減（+で増加 / -で減少）,이슬 변화량 (+ 증가 / - 감소),Cambio de rocío (+ suma / - resta),Variation de la rosée (+ ajoute / - retire),Änderung der Taumenge (+ hinzufügen / - abziehen),Alteração de Orvalho (+ adiciona / - subtrai),Thay đổi Sương sớm (+ thêm / - bớt),,เปลี่ยนปริมาณน้ำค้าง (+ เพิ่ม / - ลด),Изменение количества росы (+ добавить / - вычесть)
 ui.app.direct,direct,直接,直接,直接,추가,directos,directs,direkt,direto,trực tiếp,,โดยตรง,напрямую
 ui.app.discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,Discord,,Discord,Discord
 ui.app.displaySizing,Display sizing,顯示大小,显示大小,表示サイズ,화면 크기 조절,Tamaño de visualización,Taille d’affichage,Anzeigegröße,Tamanho da exibição,Kích thước hiển thị,,ขนาดการแสดงผล,Масштаб интерфейса

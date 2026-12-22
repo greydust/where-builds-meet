@@ -1,6 +1,8 @@
 # Localization catalog coverage
 
-The catalog contains 2,350 messages. Guo Xin and Moongazing Maiden use Global
+The catalog contains 2,356 messages. The Add Dew event and its signed amount field reuse the existing Dew glossary and resource event wording. Both labels received AI translation and independent AI review in all eleven non-English locales.
+
+Guo Xin and Moongazing Maiden use Global
 snapshot `78177b4d`, base references `10972797341551249197` and
 `10809444708563565319`, respectively. All eleven published translations
 received independent AI review. The Maiden uses the encounter actor's recount

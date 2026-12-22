@@ -6,11 +6,13 @@ import system from "@gamedata/system.json"
 import { describe, expect, it } from "vitest"
 
 import { innerWayConditionsFor, innerWayEffectRulesFor } from "@/application/characterComposition"
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { emptyAttunementStats } from "@/calculations/attunementStats"
 import { calculateRotationBaseline, type RotationSimulationBundle } from "@/calculations/rotationCalculator"
 import type { EditableObject, InnerWayEffectRule, TimelineRow } from "@/calculations/rotationTimeline"
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { emptyStats } from "@/data/statDefinitions"
+import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
@@ -65,6 +67,21 @@ function casting(rows: TimelineRow[], skill: string) {
 }
 
 describe("Deluge Dew", () => {
+  it("preserves attached and timed Dew changes through transfer and keeps the balance finite", () => {
+    const input = bundle(["Wait", "Wait"])
+    const rotation = input.timeline.rotation
+    rotation.steps.unshift({ type: "event", event: "Dew", before: { action: "start" }, amount: 100 })
+    rotation.steps.push({ type: "event", event: "Dew", startTime: 1, amount: -15 })
+    rotation.start = { step: 1 }
+    rotation.eventTimeReference = "battleStart"
+    const exported = exportRotationEntries([{ id: "dew", martialArts: ["panaceaFan"], rotation }])
+    input.timeline.rotation = mergeImportedRotationEntries([], JSON.parse(exported)).entries[0].rotation
+    input.timeline.initialResources = { Dew: 20 }
+    input.timeline.eventDefinitions = rotationEventDefinitions
+    input.startAnchor = { rowId: "rotation-1" }
+    const { timeline } = calculateRotationBaseline(input)
+    expect(timeline.filter(row => row.step.skill === "Wait").map(row => row.resources.Dew)).toEqual([100, 85])
+  })
   it.each([false, true])(
     "integrates separate prepull/combat natural rates through the shared modifiers (bonus=%s)",
     bonus => {

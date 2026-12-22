@@ -238,7 +238,7 @@ type RotationEventStep =
   | { event: "SelfHP"; startTime: number; currentHPRatio: number; currentHP?: number }
   | { event: "TakeDamage"; startTime: number; damage: number; automatic?: "targetAttack" }
   | { event: "UseMedicine"; startTime: number }
-  | { event: "Hellfire" | "Blossoms"; startTime: number; amount: number }
+  | { event: "Hellfire" | "Blossoms" | "Dew"; startTime: number; amount: number }
   // Accepted only at persistence/import boundaries and migrated to startTime.
   | { event: "TakeDamage"; before: AttachedEventTarget; damage: number; startTime?: number }
   | { event: "HP"; before: AttachedEventTarget; targetHPRatio: number; startTime?: number }
@@ -262,7 +262,7 @@ type RotationEventStep =
   | { event: "Controlled" | "BattleEnd" | "ShieldBroken"; startTime: number; duration?: number }
   | { event: "Exhausted"; startTime: number; duration?: number }
   | { event: "Move"; startTime: number; distance: number }
-  | { event: "Hellfire" | "Blossoms"; before: AttachedEventTarget; amount: number; startTime?: number }
+  | { event: "Hellfire" | "Blossoms" | "Dew"; before: AttachedEventTarget; amount: number; startTime?: number }
 export type RotationStep =
   | {
       type: "skill"
@@ -1904,7 +1904,7 @@ export function buildRotationTimeline(
           ? { damage: step.damage }
           : {},
         step.type === "event" &&
-          (step.event === "Hellfire" || step.event === "Blossoms") &&
+          (step.event === "Hellfire" || step.event === "Blossoms" || step.event === "Dew") &&
           action.type === "addResource"
           ? { type: step.amount < 0 ? "consumeResource" : "addResource", amount: Math.abs(step.amount) }
           : {},

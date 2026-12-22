@@ -119,7 +119,7 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
 
   if (
     step.type === "event" &&
-    (step.event === "Hellfire" || step.event === "Blossoms") &&
+    (step.event === "Hellfire" || step.event === "Blossoms" || step.event === "Dew") &&
     typeof step.amount === "number" &&
     Number.isFinite(step.amount) &&
     (before || startTime !== undefined)

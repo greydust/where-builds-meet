@@ -748,11 +748,14 @@ export function RotationEditorTab({
       let steps = current.steps.map((step, stepIndex) => {
         if (stepIndex !== index) return step
         switch (value) {
+          case "__event:Dew":
           case "__event:Blossoms":
           case "__event:Hellfire":
             return {
               type: "event",
-              event: value === "__event:Blossoms" ? "Blossoms" : "Hellfire",
+              event: (
+                { "__event:Dew": "Dew", "__event:Blossoms": "Blossoms", "__event:Hellfire": "Hellfire" } as const
+              )[value],
               startTime: previousSkill ? previousSkill.startTime - anchorTime : 0,
               amount: 0,
             }
@@ -924,6 +927,7 @@ export function RotationEditorTab({
     const step = rotation.steps[stepIndex]
     if (Number.isFinite(value) && step?.type === "event") {
       switch (step.event) {
+        case "Dew":
         case "Blossoms":
         case "Hellfire":
           updateStep(stepIndex, { amount: value })
@@ -1545,7 +1549,9 @@ export function RotationEditorTab({
     settings.weapons.includes("vernalUmbrella") ||
     rotation.steps.some(step => step.type === "event" && step.event === "Blossoms")
   const displayedResources = [
-    ...(pathId === "silkbindDeluge" ? [{ resource: "Dew", label: t("system.resource.dew") }] : []),
+    ...(pathId === "silkbindDeluge" || rotation.steps.some(step => step.type === "event" && step.event === "Dew")
+      ? [{ resource: "Dew", label: t("system.resource.dew") }]
+      : []),
     ...(pathId === "bamboocutDraught" ||
     settings.weapons.includes("skystrikeGauntlets") ||
     settings.weapons.includes("rivenTwinblades")
@@ -3471,7 +3477,9 @@ export function RotationEditorTab({
                                   displayedResource === "SpearMomentum" && fengRuiActive ? fengRuiLabel : undefined
                                 }
                               >
-                                {isManualEvent && step.event === "Blossoms" && displayedResource === "Blossoms" ? (
+                                {isManualEvent &&
+                                (step.event === "Blossoms" || step.event === "Dew") &&
+                                displayedResource === step.event ? (
                                   rowReadOnly ? (
                                     <span>
                                       {step.amount > 0 ? "+" : ""}
@@ -3480,8 +3488,10 @@ export function RotationEditorTab({
                                   ) : (
                                     <input
                                       className="rotation-event-time"
-                                      aria-label={t("ui.app.blossomsChange")}
-                                      title={t("ui.app.blossomsChange")}
+                                      aria-label={
+                                        step.event === "Dew" ? t("ui.app.dewChange") : t("ui.app.blossomsChange")
+                                      }
+                                      title={step.event === "Dew" ? t("ui.app.dewChange") : t("ui.app.blossomsChange")}
                                       type="number"
                                       step="0.01"
                                       value={eventHPDrafts[row.id] ?? String(step.amount)}

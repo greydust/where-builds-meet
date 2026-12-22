@@ -431,7 +431,7 @@ uses each branch's own Affinity rate for the next Focus transition. Simulation
 runs use only their concrete active or inactive state. This avoids feeding an
 average Direct Affinity value back into the Focus distribution.
 
-Seasonal Edge uses deterministic proc times and random branch contents. A
+Seasonal Edge uses deterministic proc times and random branch contents. Its cooldown indicator appears only once a qualifying cast finishes and disappears at cooldown expiry. A
 Conversion skill finishing outside its shared cooldown creates a 10- or
 12-second window according to Inner Way tier. Multi-buff tiers draw without
 replacement: each later draw renormalizes the weights of the remaining buffs,

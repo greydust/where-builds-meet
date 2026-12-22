@@ -62,14 +62,21 @@ describe("Deluge Qi timing", () => {
       })
     }
     const anchor = timeline.find(row => row.rotationIndex === (rotation.start?.step ?? 0))!
+    expect(anchor.resources.Dew).toBe(100)
     const startTime =
       anchor.startTime + (rotation.start?.action === undefined ? 0 : Number(anchor.actions[rotation.start.action].time))
     const ordered = timeline
       .filter(row => row.kind === "rotation" && row.step.type === "skill" && !row.skipped)
       .sort((a, b) => (a.rotationIndex ?? 0) - (b.rotationIndex ?? 0))
+    const breeze = ordered.find(row => row.step.skill === "SereneBreeze")!
+    const procTime = breeze.startTime + breeze.effectiveCastTime
+    for (const row of ordered.filter(row => row.startTime < procTime - 1e-8)) {
+      expect(row.buffs.has("SeasonalEdgeCooldown")).toBe(false)
+    }
+    const nextCast = ordered[ordered.indexOf(breeze) + 1]
+    expect(nextCast.buffs.get("SeasonalEdgeCooldown")?.expiresAt).toBeCloseTo(procTime + 30)
     if (preset === wts || preset === wtsTeam) {
       const firstCloud = ordered.find(row => row.step.skill?.startsWith("EndlessCloud"))!
-      assert(anchor.resources.Dew >= 20, "The prepull refill must generate Dew before combat.")
       assert(
         firstCloud.resources.Dew >= firstCloud.resourceConsumption!.Dew,
         "The first Endless Cloud must be fully funded.",

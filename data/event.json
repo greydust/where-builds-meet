@@ -15,6 +15,12 @@
     ],
     "tags": ["Event"]
   },
+  "Dew": {
+    "name": "Event: Add Dew",
+    "castTime": 0,
+    "action": [{ "type": "addResource", "value": "Dew", "time": 0 }],
+    "tags": ["Event"]
+  },
   "Blossoms": {
     "name": "Event: Add Blossoms",
     "castTime": 0,
