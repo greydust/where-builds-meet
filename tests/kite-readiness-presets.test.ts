@@ -1,5 +1,5 @@
 import bp from "@gamedata/rotation/bamboocut-kite/dummy-1-min-iv-bp.json"
-import finite from "@gamedata/rotation/bamboocut-kite/dummy-1-min.json"
+import finite from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
@@ -41,7 +41,7 @@ describe("Kite preset release readiness", () => {
       const casts = result.timeline.filter(
         row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"),
       )
-      expect(casts).toHaveLength(fixture.rotation === "dummy-1-min" ? 4 : 3)
+      expect(casts).toHaveLength(fixture.rotation === "kite-dummy-1-min" ? 4 : 3)
       for (const [index, row] of casts.entries()) {
         const hit = row.actions.find(action => action.phyCoef === 11.7527)
         expect(hit).toBeDefined()
