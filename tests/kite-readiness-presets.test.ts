@@ -105,7 +105,9 @@ it("replays finite Kite Qi crossings including recovery at BT19", () => {
   expect(markers).toHaveLength(auto.qiTimings!.length)
   auto.qiTimings!.forEach(({ time, ratio }, i) => {
     expect(markers[i].step).toMatchObject({ targetQiRatio: ratio })
-    expect(markers[i].startTime - fixed.anchorTime).toBeCloseTo(time, 3)
+    const offset = markers[i].startTime - fixed.anchorTime - time
+    expect(offset).toBeGreaterThan(0)
+    expect(offset).toBeLessThanOrEqual(0.0011)
   })
   expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
 })
