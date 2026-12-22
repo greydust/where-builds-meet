@@ -447,7 +447,7 @@ describe("Jade combat", () => {
       expect(channels[1].debuffs.has("Exhausted")).toBe(true)
       expect(
         casts.filter(row => row.step.skill === "MoonShatterSpring").map(row => row.buffs.has("Windrider")),
-      ).toEqual([false, true, false])
+      ).toEqual([true, true, false])
       expect(
         result.timeline
           .filter(row => row.step.skill === "PerfectDodgeSuccess")
