@@ -1,4 +1,5 @@
 import bp from "@gamedata/rotation/bamboocut-kite/dummy-1-min-iv-bp.json"
+import finiteBP from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min-bp.json"
 import finite from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
 
@@ -41,7 +42,7 @@ describe("Kite preset release readiness", () => {
       const casts = result.timeline.filter(
         row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"),
       )
-      expect(casts).toHaveLength(fixture.rotation === "kite-dummy-1-min" ? 4 : 3)
+      expect(casts).toHaveLength(["kite-dummy-1-min", "kite-dummy-1-min-bp"].includes(fixture.rotation) ? 4 : 3)
       for (const [index, row] of casts.entries()) {
         const hit = row.actions.find(action => action.phyCoef === 11.7527)
         expect(hit).toBeDefined()
@@ -97,10 +98,13 @@ it("Kite BP uses ordinary Dodge to align with the first dummy attack", () => {
   expect(attacks.every(row => row.actions.find(action => action.type === "takeDamage")?.damage === 0)).toBe(true)
 })
 
-it("replays finite Kite Qi crossings including recovery at BT19", () => {
-  const rotation = finite as RotationRecord
-  const fixed = calculateKite(rotation, "kite-fully-relayed-min", true)
-  const auto = calculateKite({ ...rotation, automaticQiDamage: true }, "kite-fully-relayed-min", true)
+it.each([
+  { preset: finite, build: "kite-fully-relayed-min" },
+  { preset: finiteBP, build: "kite-fully-relayed-min-bp" },
+])("replays finite Kite Qi crossings including recovery at BT19 with $build", ({ preset, build }) => {
+  const rotation = preset as RotationRecord
+  const fixed = calculateKite(rotation, build, true)
+  const auto = calculateKite({ ...rotation, automaticQiDamage: true }, build, true)
   const markers = fixed.timeline.filter(row => row.step.event === "Qi")
   expect(markers).toHaveLength(auto.qiTimings!.length)
   auto.qiTimings!.forEach(({ time, ratio }, i) => {
