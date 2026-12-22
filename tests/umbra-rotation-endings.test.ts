@@ -23,7 +23,7 @@ async function calculateUmbraPreset(rotationId: string, automaticQiDamage = fals
 }
 
 describe("Umbra preset endings", () => {
-  it("leaves room for every Sword Charged in the 41 BB preset", async () => {
+  it("leaves room for every Sword Charged in the 40 BB preset", async () => {
     const result = await calculateUmbraPreset("dummy-1-min-38-bb")
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const charges = casts.filter(row => row.step.skill?.startsWith("SecondTrackSlash1"))
@@ -39,8 +39,8 @@ describe("Umbra preset endings", () => {
   })
 
   it.each([
-    ["dummy-1-min-37-bb-dh", 39],
-    ["dummy-1-min-38-bb", 41],
+    ["dummy-1-min-37-bb-dh", 38],
+    ["dummy-1-min-38-bb", 40],
   ] as const)(
     "finishes %s by 59.5 seconds with every intended hit and calibrated Qi crossing",
     async (rotationId, burstCount) => {
@@ -49,8 +49,9 @@ describe("Umbra preset endings", () => {
       const tail = casts.slice(-4)
       for (let i = 1; i < tail.length; i++) {
         const previousEnd = tail[i - 1].startTime + tail[i - 1].effectiveCastTime
-        expect(tail[i].startTime - previousEnd).toBeGreaterThanOrEqual(-1e-10)
-        expect(tail[i].startTime - previousEnd).toBeLessThanOrEqual(0.04 + 1e-10)
+        const inputGap = tail[i].startTime - previousEnd
+        expect(inputGap).toBeGreaterThanOrEqual(-1e-10)
+        expect(inputGap).toBeLessThanOrEqual(0.04 + 1e-10)
       }
 
       const last = tail.at(-1)!

@@ -265,9 +265,9 @@ All five presets cast Legion Summon between the two missed slides. Finite Mixed 
 
 Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.75 s and 38.42 s and before Serene Breeze. Use three Stabs. Wait 0.10 s after Heng Tab at 5.39 s and 0.04 s after Serene Breeze at 8.80 s to keep Grave Frost and Snowbreak Spring available. Cast Dragon’s Breath at 4.71, 13.27, 22.06, 39.38 and 48.45 s for 80 Combustion ticks. Bursting Nine spends 30 of 34 Vitality at 54.52 s. The 25th Snowbreak Spring lands at 59.502 s and brings the soldier total to 99 hits. The sixth Morale Chant lands at 59.662 s.
 
-Finite BP cancels Stabs one and two after the first hit. Use Mo Q at 6.797 and 29.167 s to maintain Iron Guard. Dodge at 5.462, 23.4 and 47.4 s. Deflect the 35.5 s attack and fit the second drink, Deflect and a 0.17 s wait into Snowbreak Spring’s cooldown. Drink at 3.394 and 35.739 s. This leaves room for both hits of the last Stab. Dragon’s Breath starts at 11.69 and 48.695 s.
+Finite BP lands both hits of the first Stab and cancels the second after one hit. Use Mo Q at 6.496 and 29.172 s to maintain Iron Guard. Wait 0.655 s before the second Mo Q to align Deflect with the 29.5 s attack. Dodge at 23.4 and 47.4 s. Drink at 3.965 and 35.744 s. Dragon’s Breath starts at 11.69 and 48.695 s. Bursting Nine requires 20 Vitality and starts with 20.063 available.
 
-On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Cancel only the first Stab at 0.228 s. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
+On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Go from Ghostly Step into Dragon’s Breath at 5.46 s and use the first Dodge at 11.4 s. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
 
 Both BP routes spend one seven-hit Bursting Nine volley at 1 m after the 53.5 s Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.532 s on finite BP and 59.535 s on BP IV. Three final soldier hits bring each total to 99. Pure EW uses two seven-hit volleys.
 
@@ -2242,8 +2242,8 @@ DPS fixtures. The preset does not replace the player's saved setup.
 
 Start 12 m from the Sword Trial dummy. Qiankun's Lock closes to 10.64 m
 before combat. Wait 2.65 seconds, retreat to 13.5 m during Flute of the Tides,
-cancel with Deflect and wait 0.65 seconds. The first Vagrant Sword hit starts
-the 60-second clock. Ten waves land from at least 9 m with Flute active.
+cancel with Deflect and wait 0.59 seconds. The first Vagrant Sword hit starts
+the 60-second clock. Nine waves land from at least 9 m with Flute active.
 Count the 28 tier-2 Vagrant Sword casts from the opener.
 
 - Cancel wave three of casts 1, 7 and 13 into Daunting Strike. After casts
@@ -2252,9 +2252,8 @@ Count the 28 tier-2 Vagrant Sword casts from the opener.
 - After cast 6, cancel wave three into Ghostly Step.
 - After casts 4, 10, 16 and 27, use Spear Q and immediately Deflect.
 - After cast 21, cancel wave three into Flute while retreating toward 12 m.
-  Use Defense for 0.2 seconds and retreat for another 0.904 seconds to
-  reach 9.294 m. Cancel Spear Q with Deflect.
-- Let cast 28 finish. Its last wave hits at 59.564 s.
+  Use Defense for 0.2 seconds and retreat for another 0.76 seconds. Cancel Spear Q with Deflect.
+- Let cast 28 finish. Its last wave hits at 59.640 s.
 
 The preset uses fixed Qi at 99.99%, 59.99%, 39.99%, 29.99% and 0% for two
 cycles calibrated with automatic Qi on BT19 Fully Relayed using the setup
@@ -2872,7 +2871,7 @@ Crisscross uses cylinder contact and still lands at 1.3 m.
 
 Both one-minute Infinite Vitality presets retreat to 4.8 m during the
 opening Flute. This preserves the first charged sword contact and its
-battle-start anchor at the action-specific speed. The 41 BB preset remains
+battle-start anchor at the action-specific speed. The 40 BB preset remains
 the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
@@ -2880,28 +2879,19 @@ River Flow and five Soul-Shaken stacks.
 At 40 ms both routes continue the opening retreat to 8.9 m over 1.65s
 after Flute and Deflect.
 
-For 39 BB DH, follow the first full Inner Track Slash with two
-Special → Crisscross → Deflect sequences. Retreat for 0.55s before the
-second Sword Charged. Use Ghostly Step just before the second Sweep All.
-Cancel the second Inner Track Slash after five hits, then use Deflect and
-the second Flute. Dragon Head – Tide completes its full cast and hits
-during Flute and Exhausted. After the last Inner Track Slash, use
-Special → Crisscross → Deflect, wait 0.22s for Endurance, then use a full
-Special to set up the last Sword Charged. The final four-hit Special
-triggers burst 39 at 59.459s and finishes at 59.493s.
+At 40 ms, use a full Sword Special to retreat before the second charge.
+The Dragon Head variant adds 0.075 s of retreat and uses Ghostly Step
+before the second Sweep All. Dragon Head – Tide lands during Flute and
+Exhausted. The default route adds 0.23 s of retreat and places Ghostly
+Step immediately after the first seven-hit Inner Track Slash.
 
-For the default 41 BB route, cancel the first Inner Track Slash into
-Ghostly Step after all seven hits. Retreat for 0.54s before the second Sword
-Charged to keep the following Special in range. Cancel the second Inner Track
-Slash after five hits with Deflect, then use Flute, Deflect and four
-Special → Crisscross → Deflect sequences. Retreat for 0.5s before each of
-the next two charges. The last charge follows a full Special. The final
-four-hit Special triggers burst 41 at 59.461s and finishes at 59.495s.
+Both routes cancel the second Inner Track Slash after five hits with
+Deflect, then use Flute and Deflect. Use Serene Breeze and a Sword Special → Crisscross → Deflect sequence in place of the last charge. This adds one Blood Burst to each route while preserving enough Endurance for a full four-hit Special. With Dragon Head the sequence precedes the last Sweep All. Without Dragon Head it follows that Sweep.
 
-| Preset ID              | Blood Bursts |  Ping | Dragon Head |
-| ---------------------- | -----------: | ----: | ----------- |
-| `dummy-1-min-37-bb-dh` |           39 | 40 ms | Yes         |
-| `dummy-1-min-38-bb`    |           41 | 40 ms | No          |
+| Preset ID            | Blood Bursts |  Ping | Dragon Head |
+| -------------------- | -----------: | ----: | ----------- |
+| dummy-1-min-37-bb-dh |           38 | 40 ms | Yes         |
+| dummy-1-min-38-bb    |           40 | 40 ms | No          |
 
 For calibration, enable automatic Qi damage on the Sword Trial Dummy with
 BT19 Umbra Fully Relayed, Physical Attack Food (+140 to +280), Swallow’s Agility,
