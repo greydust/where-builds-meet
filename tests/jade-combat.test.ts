@@ -333,9 +333,9 @@ describe("Jade combat", () => {
       ).toBe(true)
       expect(result.timeline.some(row => row.step.skill === "BreakingPointT6Dodge")).toBe(true)
       const punches = result.timeline.filter(
-        row => ["DrunkenPoet", "DrunkenPoet1Hit"].includes(row.step.skill ?? "") && row.startTime > dodge.startTime,
+        row => row.step.skill?.startsWith("DrunkenPoet") && row.startTime > dodge.startTime,
       )
-      expect(punches.map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([5, 1])
+      expect(punches.map(row => row.actions.filter(action => action.type === "damage").length)).toEqual([5, 2])
       for (const row of punches) {
         expect(row.debuffs.has("Exhausted")).toBe(true)
         for (const [index, action] of row.actions.entries()) {
