@@ -2982,10 +2982,14 @@ When those constraints force a later start, its end can also be later.
 Without a next attack before Battle End, it follows normal ordered timing.
 The existing automatic Delay mechanism represents both cooldown and attack waits
 as read-only timeline output, removed at storage/import boundaries. Deluge presets
-use this alignment for Successful Deflect. The two WTS presets retain a 0.4-second
-authored delay before the opening World to Sword to coordinate its healing arrivals
-with Qi Blade's launch cooldown. Their Qi events remain attached to actions near
-the reviewed encounter times.
+use ordinary Deflect with explicit delays for the 40 ms dummy schedule.
+When a cancel requires an immediate follow-up, the delay precedes the
+interrupted skill. Only attacks inside the cast window grant a response.
+Solo opens with Serene Breeze and Team with a grounded Jump Heavy.
+Both use Cloudburst Healing to unlock Endless Cloud before the first
+World to Sword. Jump Heavy cancels wait for grounded slot restoration.
+All four presets use fixed Qi events calibrated with finite resources
+and verify a response to each of the ten incoming attacks.
 
 Composite release readiness holds a silent charge open while the live event loop
 processes regeneration and pending events. It then finalizes the displayed charge

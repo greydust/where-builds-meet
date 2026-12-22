@@ -1399,22 +1399,10 @@ second direct hit and its endpoint together add two applications, giving
 adds one 1.5 s extension. The 528 ms interval approximates observed tick
 spacing. The exact live server expiry boundary remains unmeasured.
 
-The Deluge Smolder preset casts Floating Grace before combat and after
-the third Dragon's Breath. Jump Heavies with Deflect put the third breath
-past the original Intoxicated expiry so Dragon's Breath grants a fresh
-buff. The following Drunken Poet therefore skips its drink and
-avoids an extra 10 Vitality cost (7 after Turnaround's refund).
-After the third breath, the preset deflects out of
-Floating Grace at its 1s heal. The next three five-hit Poets fit inside
-that buff. A single Poet hit at 44.651s leads into two Jump Heavies,
-Cloudburst Healing and a third Jump Heavy before the 47.5s deflect.
-Serene Breeze precedes the fourth breath. The fourth hit of the first
-Poet combo under the second Floating Grace triggers the explosion that
-breaks Qi. A Divinecraft Fire tick crosses full Qi again after recovery.
-After the 53.5s
-deflect, two Jump Heavies and Fourfold Inquiry delay the last five-hit
-Poet long enough to pay for its fifth hit. The next Poet stops after
-one hit, and the 59.5s deflect funds the final strike at 59.994s at 40 ms ping.
+Deluge Smolder lets Intoxicated expire before the third Dragon's Breath.
+Check Qi crossings against the individual strike and explosion events
+when retiming the combo. The last single Poet hit follows the final Deflect.
+
 Strategy Enhancement (export level 5, entry 305) refunds 4 Vitality on the
 fifth Poet hit. The refund resolves at impact, separately from the shared
 damage-event payout and Turnaround's cast-time refund.
