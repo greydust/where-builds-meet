@@ -99,7 +99,9 @@ describe("Umbra preset endings", () => {
           (action, index) =>
             action.type === "damage" && (result.actionBreakdowns[`${cast.id}:${index}`]?.total ?? 0) > 0,
         ).length
-      expect(slashes.map(landedHits)).toEqual(dragonHead ? [7, 5, 7] : [7, 5, 7, 7])
+      expect(slashes.map(landedHits)).toEqual(dragonHead ? [7, 5, 7] : [7, 2, 7, 7])
+      const volleys = casts.filter(cast => cast.step.skill === "BurstingNine2Shots7Hits")
+      expect(volleys.map(landedHits)).toEqual(dragonHead ? [] : [14])
       const expectedHits: Record<string, number> = {
         SecondTrackSlash1: 4,
         SecondTrackSlash1Cancel: 4,
@@ -118,7 +120,7 @@ describe("Umbra preset endings", () => {
         firstSlash.startTime + firstSlash.effectiveCastTime - 1e-8,
       )
       const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
-      expect(flutes).toHaveLength(dragonHead ? 3 : 2)
+      expect(flutes).toHaveLength(3)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
       expect(ghostly).toBe(casts.indexOf(firstSlash) + 1)
 

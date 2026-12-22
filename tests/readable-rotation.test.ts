@@ -90,27 +90,44 @@ describe("readableRotationText", () => {
     }
   })
 
-  it("shows hit counts and named timings in the Umbra preset", () => {
+  function readableUmbra(rotation: RotationRecord) {
     const bundle = buildPresetRotationBundle(
       {
         ...dpsSnapshotEnvironment,
         pathId: "bellstrikeUmbra",
         breakthrough: "19",
         martialArts: ["strategicSword", "heavenquakerSpear"],
-        rotation: umbraRotation as RotationRecord,
+        rotation,
         skillOverrides: {},
         previewId: null,
       },
       "umbra-fully-relayed",
     )!
     const result = calculateRotationBaseline(bundle)
-    const readable = readableRotationText(result.timeline, bundle.startAnchor, result.anchorTime)
-    expect(readable).toMatch(/^Poet \(Instant Drink, -4s\) > Deflect \(-4s\) > Flute \(Startup, -3\.5s\)/)
+    return readableRotationText(result.timeline, bundle.startAnchor, result.anchorTime)
+  }
+
+  it("shows hit counts and named timings in the Umbra preset", () => {
+    const readable = readableUmbra(umbraRotation as RotationRecord)
+    expect(readable).toMatch(/^Poet \(Instant Drink, -4s\) > Deflect \(-4s\) > Flute \(Startup, -4s\)/)
     expect(readable).toContain("Sword Charged (4 hits, start at hit 1)")
     expect(readable).toContain("Spear Q (5 hits)")
     expect(readable).toContain("Special (Crisscross), Crisscross - Inner Balance Strike III (1 hit)")
-    expect(readable).toContain("Charged (Crisscross), Crisscross - Second Track Slash (1 hit)")
     expect(readable).not.toContain("interrupt at 0.224s")
+  })
+
+  it("names the charged Crisscross timing and its one-hit follow-up", () => {
+    const readable = readableUmbra({
+      ...(umbraRotation as RotationRecord),
+      start: { step: 0, action: 1 },
+      steps: [
+        { type: "skill", skill: "InnerBalanceStrikeIII1" },
+        { type: "skill", skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" },
+        { type: "skill", skill: "CrisscrossSecondTrackSlash2", interruptAt: "CrisscrossSecondTrackSlash1" },
+        { type: "skill", skill: "Deflect" },
+      ],
+    })
+    expect(readable).toContain("Charged (Crisscross), Crisscross - Second Track Slash (1 hit)")
   })
 
   it("distinguishes two hits from the 35-blossom timing in a Jade rotation", () => {

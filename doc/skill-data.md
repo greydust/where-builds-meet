@@ -2875,12 +2875,12 @@ the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
-After Flute and Deflect, continue to 8.9 m over 1.29 s with Dragon Head or 1.65 s without it.
+After Flute and Deflect, continue to 8.9 m over 1.29 s with Dragon Head or 1.825 s without it.
 
 At 40 ms, use a full Sword Special to retreat before the second charge.
-Both routes use Ghostly Step immediately after the first seven-hit Inner Track Slash. Retreat for another 0.043 s with Dragon Head or 0.23 s without it before the second charge. Dragon Head - Tide lands during Flute and Exhausted.
+Both routes use Ghostly Step immediately after the first seven-hit Inner Track Slash. Retreat for another 0.043 s with Dragon Head or 0.084 s without it before the second charge. Dragon Head - Tide lands during Flute and Exhausted.
 
-Cancel the second Inner Track Slash with Deflect after five hits, then use Flute and Deflect. Cast a third Flute with Deflect after the last Sober Sorrow on the Dragon Head route. Follow that Flute with two Sword Special → Crisscross → Deflect sequences before the final Inner Track Slash. On the default route, use Serene Breeze and one Sword Special → Crisscross → Deflect sequence after the last Sweep All. Both routes finish with a full four-hit Special.
+Cancel the second Inner Track Slash with Deflect after five hits with Dragon Head or two hits without it, then use Flute and Deflect. Cast a third Flute with Deflect after the last Sober Sorrow on the Dragon Head route. Follow that Flute with two Sword Special → Crisscross → Deflect sequences before the final Inner Track Slash. On the default route, use two Sword Special → Crisscross → Deflect sequences on each side of the third Inner Track Slash. Land both seven-hit Bursting Nine volleys before the fourth Sweep All. Use two Sword Special → Crisscross → Deflect sequences after the last Sober Sorrow before casting the third Flute and Deflect. Both routes finish with a full four-hit Special.
 
 | Preset ID            | Blood Bursts |  Ping | Dragon Head |
 | -------------------- | -----------: | ----: | ----------- |

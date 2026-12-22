@@ -789,7 +789,7 @@ describe("Umbra draft behavior", () => {
           )
         : [],
     )
-    expect(specialRefunds).toHaveLength(29)
+    expect(specialRefunds).toHaveLength(31)
     expect(bursts.every(row => (result.actionBreakdowns[`${row.id}:0`]?.total ?? 0) > 0)).toBe(true)
   })
 
