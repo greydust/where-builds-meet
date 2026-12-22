@@ -1,4 +1,5 @@
 import bp from "@gamedata/rotation/bamboocut-kite/dummy-1-min-iv-bp.json"
+import finite from "@gamedata/rotation/bamboocut-kite/dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
@@ -8,16 +9,16 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
-function calculateKite(rotation: RotationRecord, build: string) {
+function calculateKite(rotation: RotationRecord, build: string, calibrated = false) {
   const bundle = buildPresetRotationBundle(
     {
       pathId: "bamboocutKite",
       martialArts: ["heavenwill", "skygrasp"],
       rotation,
-      breakthrough: "17",
+      breakthrough: calibrated ? "19" : "17",
       food: "SimmeringFishSlices",
-      divinecraft: "Fire",
-      script: "None",
+      divinecraft: calibrated ? "FirePoison" : "Fire",
+      script: calibrated ? "Wraithstrike" : "None",
       globalDebuffs: { ...defaultGlobalDebuffs },
       skillOverrides: {},
       previewId: null,
@@ -40,7 +41,7 @@ describe("Kite preset release readiness", () => {
       const casts = result.timeline.filter(
         row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"),
       )
-      expect(casts).toHaveLength(3)
+      expect(casts).toHaveLength(fixture.rotation === "dummy-1-min" ? 4 : 3)
       for (const [index, row] of casts.entries()) {
         const hit = row.actions.find(action => action.phyCoef === 11.7527)
         expect(hit).toBeDefined()
@@ -94,4 +95,17 @@ it("Kite BP uses ordinary Dodge to align with the first dummy attack", () => {
   )
   expect(attacks).toHaveLength(2)
   expect(attacks.every(row => row.actions.find(action => action.type === "takeDamage")?.damage === 0)).toBe(true)
+})
+
+it("replays finite Kite Qi crossings including recovery at BT19", () => {
+  const rotation = finite as RotationRecord
+  const fixed = calculateKite(rotation, "kite-fully-relayed-min", true)
+  const auto = calculateKite({ ...rotation, automaticQiDamage: true }, "kite-fully-relayed-min", true)
+  const markers = fixed.timeline.filter(row => row.step.event === "Qi")
+  expect(markers).toHaveLength(auto.qiTimings!.length)
+  auto.qiTimings!.forEach(({ time, ratio }, i) => {
+    expect(markers[i].step).toMatchObject({ targetQiRatio: ratio })
+    expect(markers[i].startTime - fixed.anchorTime).toBeCloseTo(time, 3)
+  })
+  expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
 })

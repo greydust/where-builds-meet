@@ -12,6 +12,7 @@ const dataRoot = new URL("../../data/", import.meta.url)
 export const splendorSetup = { enduranceFood: "SwallowsAgility", divinecraft: "FirePoison", script: "Voidrot" }
 const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<SetupSelections>> = {
   "silkbindJade/jade-three-rounds": { build: "jade-fully-relayed-max-bp" },
+  "bamboocutKite/dummy-1-min": { build: "kite-fully-relayed-min" },
   "bamboocutKite/dummy-1-min-infinite-vitality": { build: "kite-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min-ew": { build: "pure-fully-relayed-min-ew" },
