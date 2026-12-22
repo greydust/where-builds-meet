@@ -560,10 +560,13 @@ WDM snapshot a88da978 supplies the following attachment tracks and limits.
   the animation clock. Check the upright target axis and summed radii.
   The Falcon also sweeps between samples. These are geometric timings for
   a ready projectile. Loading, render frames and server settlement can vary.
-- Jump Heavy uses the earliest permitted 0.5 m entry height and the slow
-  initial fall because presets record neither jump input nor vertical speed.
-  The loop opens at 0.65916 s. Model landing at 0.70873 s, with one possible
-  registration across both phases. Preserve the saved 1.025 s interrupt key.
+- For grounded Jump Heavy, count 0.2 s before heavy activation to cover
+  both rig thresholds (0.1824 and 0.1932 s). Shift Fan motion and hitbox
+  samples accordingly. Close contact starts at 0.85916 s. Grounded Deflect
+  returns after landing (estimated 0.914–0.923 s) and a slot callback.
+  Allow one estimated 60 Hz frame, rounded to 0.94 s from jump. Native
+  ordering is unconfirmed. An explicit false interrupt flag suppresses the
+  airborne contact cancel. Migrate the old 1.025 s key to grounded recovery.
 
 The Sword Trial scene enables collision between the active player and boss
 controllers. Their 0.5 m radii give 1 m support on level ground. Use
@@ -1587,8 +1590,38 @@ Apply direct Mystic costs once; triggered follow-ups must not pay them again.
 Vitality and Endurance both seed from their own maximum stat at full, in the
 preset bundle and the rotation editor. Endurance is therefore always present as
 a resource, so `endurancePercentage` and `enduranceLost` resolve for every
-character. No authored skill currently spends Endurance, so `enduranceLost`
-reads 0 and low-Endurance conditions are inactive until costs exist.
+character. Grounded Panacea Fan Jump Heavy (20301020) and Hidden Sword
+Jump Strike require 35 base Endurance. Pay 10 for the jump and 25 at
+heavy activation 0.2 s later. Both deductions restart regeneration delay.
+Landing and Deflect preserve both payments.
+Damage stays at action index zero for saved battle anchors.
+
+#### Soulshade Hidden Sword
+
+Global a88da97870e9fdf9 maps deployment buff 1058041 to slot 100403.
+Use the active Echoes of a Thousand Plants effect at cast start for both
+manual and Endless Cloud deployments. Combo requirements govern selection.
+Action requirements also prevent damage from invalid imported steps.
+These attacks are separate from World to Sword's automatic Qi Blades.
+
+Global Lite a88da978 AL.skill.umbrella and the slot input consumer give
+four light stages (20601201–04) and three tap heavies (20601206, 08, 09).
+Scale level-100 starter values by the numerical ratios for each hit.
+Light weights are 0.125, 0.125 + 0.150, 0.150 + 0.075 + 0.075, 0.300.
+The last two hits of stage three share a calcpoint. Heavy weights are
+0.200, 0.150 + 0.150, 0.200 + 0.300. Use Grey POST for recovery.
+Tap heavy includes the 0.2 s selection gate before the 0.400109 s contact.
+
+With Fan equipped, the earliest thrust holds for 0.3 s at 14 Endurance/s
+after 0.2 s startup. The 0.01 s branch transition costs nothing. Model
+male contact at 0.66506 s (female estimate 0.671992 s). Both thresholds
+use the same thrust without a 30-point inherited payment.
+
+The grounded airborne-light and Jump Strike entries assume the same
+jump lead and landing estimate as Fan. Their first colliders open 0.2021
+and 0.4229 s after activation. Only Jump Strike pays the heavy cost.
+POST occurs 0.26 and 0.36 s after landing respectively. Static ranges
+and the shared landing model are estimates.
 
 Endurance also regenerates at 10/s and can be spent. Regeneration and
 consumption are separate rates held over cast-relative windows, and a direct

@@ -81,7 +81,11 @@ export function skillInterruptKey(point: SkillInterruptPoint): number | string {
 const interruptEventTypes = new Set(["damage", "heal", "apply", "trigger", "extend", "addResource", "setResource"])
 
 export function isInterruptEvent(action: EditableObject, skill: SkillRecord) {
-  return !action.afterCast && (skill.interruptAtActionTimes || interruptEventTypes.has(String(action.type)))
+  return (
+    action.interrupt !== false &&
+    !action.afterCast &&
+    (skill.interruptAtActionTimes || interruptEventTypes.has(String(action.type)))
+  )
 }
 
 export function skillInterruptPoint(
@@ -272,6 +276,7 @@ function collectLegacySkillCasts(skills: Record<string, SkillRecord>) {
 
 // Numeric interrupt keys saved before Global timing and contact corrections.
 const retimedInterrupts: Record<string, Record<number, number | string>> = {
+  JumpHeavy: { 1.025: 0.94 },
   EchoesOfAThousandPlants: { 0.625: "EchoesOfAThousandPlantsCancel" },
   PhalanxbaneQ: { 0.311: "segment:0:0" },
   PhalanxbaneHeavyCharged1: { 0.3875: 0.48175799, 0.4875: 0.60844938 },

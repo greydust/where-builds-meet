@@ -48,7 +48,12 @@
     },
     "castlink": { "skills": ["CastlinkSelect"] },
     "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true },
-    "greedBane": { "skills": ["GreedBanePursuit", "GreedBaneSoul"], "consecutive": true }
+    "greedBane": { "skills": ["GreedBanePursuit", "GreedBaneSoul"], "consecutive": true },
+    "hiddenSwordLight": {
+      "skills": ["HiddenSwordLight2", "HiddenSwordLight3", "HiddenSwordLight4"],
+      "consecutive": true
+    },
+    "hiddenSwordHeavy": { "skills": ["HiddenSwordHeavy2", "HiddenSwordHeavy3"], "consecutive": true }
   },
   "grants": {
     "SnowpartingQ": [
@@ -444,7 +449,20 @@
     "CalamitysGreed": [
       { "group": "greedBane", "from": 0.3, "until": 0.9, "skills": ["GreedBanePursuit"] },
       { "group": "greedBane", "from": 0.9, "until": 1.38, "skills": ["GreedBaneSoul"] }
-    ]
+    ],
+    "HiddenSwordLight": [
+      { "group": "hiddenSwordLight", "from": 0.27, "skills": ["HiddenSwordLight2"], "until": 0.7415 }
+    ],
+    "HiddenSwordLight2": [
+      { "group": "hiddenSwordLight", "from": 0.1683, "skills": ["HiddenSwordLight3"], "until": 1.05 }
+    ],
+    "HiddenSwordLight3": [
+      { "group": "hiddenSwordLight", "from": 0.1167, "skills": ["HiddenSwordLight4"], "until": 0.9825 }
+    ],
+    "HiddenSwordHeavy": [
+      { "group": "hiddenSwordHeavy", "from": 0.4917, "skills": ["HiddenSwordHeavy2"], "until": 0.8667 }
+    ],
+    "HiddenSwordHeavy2": [{ "group": "hiddenSwordHeavy", "from": 0.65, "skills": ["HiddenSwordHeavy3"], "until": 1.1 }]
   },
   "requirements": {
     "InfernalLight1": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
@@ -472,6 +490,19 @@
     "Dragonquench3": [{ "target": "self", "value": "InebriateDeepdaze" }],
     "Dragonquench4": [{ "target": "self", "value": "InebriateDeepdaze" }],
     "CrisscrossInnerBalanceStrikeIII": [{ "target": "self", "value": "SwordHorizonT0" }],
-    "CrisscrossSecondTrackSlash2": [{ "target": "self", "value": "SwordHorizonT0" }]
+    "CrisscrossSecondTrackSlash2": [{ "target": "self", "value": "SwordHorizonT0" }],
+    "HiddenSwordLight": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordHeavy": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordAirborneLight": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordJumpStrike": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordCharged": [
+      { "target": "self", "value": "EchoesOfAThousandPlants" },
+      { "target": "equippedMartialArt", "value": "panaceaFan" }
+    ],
+    "HiddenSwordLight2": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordLight3": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordLight4": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordHeavy2": [{ "target": "self", "value": "EchoesOfAThousandPlants" }],
+    "HiddenSwordHeavy3": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
   }
 }

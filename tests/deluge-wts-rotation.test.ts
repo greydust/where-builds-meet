@@ -1,3 +1,4 @@
+import system from "@gamedata/system.json"
 import { assert, describe, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
@@ -49,6 +50,10 @@ describe("deluge-wts-rotation", () => {
       // This fixture isolates the authored sequence/cooldowns without a build setup.
       // Finite production Dew is covered by dew-resource.test.ts and the DPS guard.
       infiniteResources: ["Dew"],
+      initialResources: { Endurance: 120 },
+      resourceMaximums: { Endurance: 120 },
+      resourceRegeneration: system.resourceRegeneration,
+      resourceSpendRegenDelay: system.resourceSpendRegenDelay,
       weapons: ["panaceaFan", "soulshadeUmbrella"],
     }
     const timeline = buildRotationTimeline(timelineInput)
@@ -137,8 +142,8 @@ describe("deluge-wts-rotation", () => {
     )
     const timelineBundle = {
       ...timelineInput,
-      initialResources: { Vitality: 100 },
-      resourceMaximums: { Vitality: 100 },
+      initialResources: { ...timelineInput.initialResources, Vitality: 100 },
+      resourceMaximums: { ...timelineInput.resourceMaximums, Vitality: 100 },
       maxHP: 100000,
     }
     const simulate = (bundle: TimelineBuildInput) =>

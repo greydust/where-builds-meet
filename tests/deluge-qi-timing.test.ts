@@ -12,6 +12,104 @@ import { type RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { rotationInterrupts } from "@/skillInterrupts"
 
+const build = (rotation: RotationRecord) =>
+  buildPresetRotationBundle(
+    {
+      pathId: "silkbindDeluge",
+      martialArts: ["panaceaFan", "soulshadeUmbrella"],
+      rotation,
+      breakthrough: "19",
+      food: "SimmeringFishSlices",
+      divinecraft: "FirePoison",
+      script: "Purewrath",
+      globalDebuffs: { ...defaultGlobalDebuffs },
+      skillOverrides: {},
+      previewId: null,
+    },
+    paths.silkbindDeluge.defaultBuild,
+  )
+
+describe("Soulshade Hidden Sword", () => {
+  const simulate = (...ids: string[]) => {
+    const rotation = migrateRotation({
+      ...regularFire,
+      ping: 40,
+      start: { step: 0, action: 0 },
+      steps: ids.map(skill => ({ type: "skill", skill })),
+    } as RotationRecord)
+    return calculateRotationBaseline(build(rotation)!)
+  }
+  it.each([
+    "HiddenSwordLight",
+    "HiddenSwordHeavy",
+    "HiddenSwordAirborneLight",
+    "HiddenSwordJumpStrike",
+    "HiddenSwordCharged",
+  ])("%s requires deployment and lands after it", skill => {
+    const unavailable = simulate(skill)
+    expect(unavailable.timeline.find(row => row.step.skill === skill)?.invalidCombo).toBe(true)
+    expect(unavailable.metrics.totalDamage).toBe(0)
+    const deployed = simulate("EchoesOfAThousandPlants", skill)
+    expect(deployed.timeline.find(row => row.step.skill === skill)?.invalidCombo).toBeFalsy()
+    expect(deployed.metrics.totalDamage).toBeGreaterThan(simulate("EchoesOfAThousandPlants").metrics.totalDamage)
+  })
+  it.each([
+    ["HiddenSwordLight", 4, 7],
+    ["HiddenSwordHeavy", 3, 5],
+  ] as const)("resolves the %s chain only in order", (root, length, hits) => {
+    const chain = Array.from({ length }, (_, i) => (i ? root + (i + 1) : root))
+    const deployed = "EchoesOfAThousandPlants"
+    expect(simulate(deployed, chain[1]).timeline.find(row => row.step.skill === chain[1])?.invalidCombo).toBe(true)
+    const rotation = migrateRotation({
+      ...regularFire,
+      start: { step: 0, action: 0 },
+      steps: [deployed, ...chain].map((skill, i) => ({
+        type: "skill",
+        skill,
+        interruptAt: root === "HiddenSwordHeavy" ? [undefined, 0.600109, 0.7369][i] : undefined,
+      })),
+    } as RotationRecord)
+    const bundle = build(rotation)!
+    const result = calculateRotationBaseline(bundle)
+    expect(
+      rotationInterrupts(rotation.steps, bundle.timeline.skills, "panaceaFan", result.timeline).invalidSteps.size,
+    ).toBe(0)
+    const rows = result.timeline.filter(row => chain.includes(row.step.skill ?? ""))
+    expect(rows.every(row => !row.invalidCombo && !row.skipped)).toBe(true)
+    expect(rows.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(hits)
+  })
+  it("migrates a contact cancel to grounded recovery and preserves both payments", () => {
+    const rotation = migrateRotation({
+      ...regularFire,
+      start: { step: 0, action: 0 },
+      steps: [
+        { type: "skill", skill: "JumpHeavy", interruptAt: 1.025 },
+        { type: "skill", skill: "Deflect" },
+      ],
+    } as RotationRecord)
+    const result = calculateRotationBaseline(build(rotation)!)
+    const jump = result.timeline.find(row => row.step.skill === "JumpHeavy")!
+    expect(
+      jump.actions.filter(action => action.type === "consumeResource").map(action => [action.time, action.amount]),
+    ).toEqual([
+      [0, 10],
+      [0.2, 25],
+    ])
+    expect(jump.actions[0].time).toBeCloseTo(0.85916, 5)
+    expect(jump.effectiveCastTime).toBeCloseTo(0.94, 5)
+  })
+  it("pays for a deployed Jump Strike once", () => {
+    const deployed = simulate("EchoesOfAThousandPlants", "HiddenSwordJumpStrike")
+    expect(deployed.timeline[0].timelineResourceSummary?.Endurance.consumed).toBeCloseTo(35, 8)
+  })
+  it("charges only for the hold and releases after startup and hold", () => {
+    const { timeline } = simulate("EchoesOfAThousandPlants", "HiddenSwordCharged")
+    const thrust = timeline.find(row => row.step.skill === "HiddenSwordCharged")!
+    expect(timeline[0].timelineResourceSummary?.Endurance.consumed).toBeCloseTo(4.2, 8)
+    expect(thrust.actions.find(a => a.type === "damage")?.time).toBeCloseTo(0.66506, 5)
+  })
+})
+
 describe("Deluge Qi timing", () => {
   it.each([
     { name: "Regular Fire", rotation: regularFire },
@@ -20,22 +118,6 @@ describe("Deluge Qi timing", () => {
     { name: "World to Sword Team", rotation: wtsTeam },
   ])("$name funds the opener, avoids incoming attacks and breaks Qi at default ping", ({ rotation: preset }) => {
     const rotation = migrateRotation({ ...preset, ping: 40 } as RotationRecord)
-    const build = (rotation: RotationRecord) =>
-      buildPresetRotationBundle(
-        {
-          pathId: "silkbindDeluge",
-          martialArts: ["panaceaFan", "soulshadeUmbrella"],
-          rotation,
-          breakthrough: "19",
-          food: "SimmeringFishSlices",
-          divinecraft: "FirePoison",
-          script: "Purewrath",
-          globalDebuffs: { ...defaultGlobalDebuffs },
-          skillOverrides: {},
-          previewId: null,
-        },
-        paths.silkbindDeluge.defaultBuild,
-      )
     const bundle = build(rotation)
     expect(bundle).toBeDefined()
     const calibration = structuredClone(rotation)
@@ -53,6 +135,11 @@ describe("Deluge Qi timing", () => {
     // A strike and its triggered explosion can fall on opposite sides of the break.
     expect(metrics.totalDamage).toBe(calculateRotationBaseline(build(calibration)!).metrics.totalDamage)
     for (const row of timeline) {
+      if (row.step.skill === "JumpHeavy") {
+        assert(row.resources.Endurance >= 35 && row.baseResourceConsumption?.Endurance === 35, row.id)
+      }
+      if (row.resourceConsumption?.Endurance)
+        assert(row.resources.Endurance >= row.resourceConsumption.Endurance, row.id)
       row.actions.forEach((action, index) => {
         if (action.type !== "consumeResource" || action.value !== "Vitality" || !row.actionStates[index]) return
         assert(

@@ -169,9 +169,9 @@ it("retains the launched Falcon and its reward independently of the melee hit", 
 
 it("checks Jump Heavy through the landing and clips the late contact at cancellation", () => {
   const hit = (distance: number, end = 1.3125) => plan("JumpHeavy", distance, end).actions[0]
-  expect(hit(1).time).toBeCloseTo(0.65916, 5)
-  expect(hit(6).time).toBeCloseTo(0.727, 3)
-  expect(hit(6, 0.71).type).toBe("inactive")
+  expect(hit(1).time).toBeCloseTo(0.85916, 5)
+  expect(hit(6).time).toBeCloseTo(0.927, 3)
+  expect(hit(6, 0.91).type).toBe("inactive")
   expect(hit(8).type).toBe("inactive")
 })
 
