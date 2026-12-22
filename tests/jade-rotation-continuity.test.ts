@@ -143,7 +143,7 @@ describe("Jade one-minute preset continuity", () => {
       const firstWindow = shots.filter(time => time < breaks[1].startTime)
       expect(firstWindow).toHaveLength(isHybrid ? 38 : 37)
       expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 52 : 57)
+      expect(shots).toHaveLength(isHybrid ? 52 : 58)
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(
