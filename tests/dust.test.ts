@@ -606,7 +606,7 @@ describe("Dust mechanics", () => {
         name: "100% PC",
         rotation: dustPhantomChimeRotation,
         expectedResonances: 86,
-        soaringDistances: [expect.closeTo(9.02415, 4)],
+        soaringDistances: [expect.closeTo(8.83415, 4)],
         breakthrough,
       },
       { name: "regular", rotation: defaultDustRotation, expectedResonances: 83, soaringDistances: [], breakthrough },

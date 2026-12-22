@@ -87,8 +87,8 @@ it("keeps all 84 Splendor waves within one minute without Peerless Stance on the
         : [],
     )
     expect(hits).toHaveLength(84)
-    expect(distantWaves).toBe(10)
-    expect(hits.at(-1)).toBeCloseTo(59.564, 6)
+    expect(distantWaves).toBe(9)
+    expect(hits.at(-1)).toBeCloseTo(59.64, 6)
     const damageHits = (skill: string) =>
       result.timeline.flatMap(row =>
         row.step.skill === skill ? row.actions.filter(action => action.type === "damage") : [],

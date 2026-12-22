@@ -335,11 +335,11 @@
     { "type": "skill", "skill": "SnowpartingConversion" },
     { "type": "skill", "skill": "SnowpartingHeavyVC" },
     { "type": "event", "event": "BattleEnd", "startTime": 300 },
-    { "type": "event", "event": "Qi", "startTime": 0.020662140700478053, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 82.6485628019122, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 123.9728442028683, "targetQiRatio": 0.3999 },
-    { "type": "event", "event": "Qi", "startTime": 144.63498490334635, "targetQiRatio": 0.2999 },
-    { "type": "event", "event": "Qi", "startTime": 220.64206914548097, "targetQiRatio": 0.9999 }
+    { "type": "event", "event": "Qi", "startTime": 0.02067382707738015, "targetQiRatio": 0.9999 },
+    { "type": "event", "event": "Qi", "startTime": 82.69530830952061, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 124.04296246428089, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 144.71678954166103, "targetQiRatio": 0.2999 },
+    { "type": "event", "event": "Qi", "startTime": 220.7589446008789, "targetQiRatio": 0.9999 }
   ],
   "ping": 20,
   "targetType": "SwordTrialDummy",

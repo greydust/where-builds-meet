@@ -239,12 +239,12 @@
     { "type": "skill", "skill": "PhalanxbaneHeavyCharged3", "moveTo": 7.99 },
     { "type": "skill", "skill": "PhalanxbaneQ" },
     { "type": "event", "event": "BattleEnd", "startTime": 300 },
-    { "type": "event", "event": "Qi", "startTime": 0.01962168089792039, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 78.48672359168155, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 117.73008538752232, "targetQiRatio": 0.3999 },
-    { "type": "event", "event": "Qi", "startTime": 137.3517662854427, "targetQiRatio": 0.2999 },
-    { "type": "event", "event": "Qi", "startTime": 210.2364306601018, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 288.70353257088544, "targetQiRatio": 0.5999 }
+    { "type": "event", "event": "Qi", "startTime": 0.01964168089792039, "targetQiRatio": 0.9999 },
+    { "type": "event", "event": "Qi", "startTime": 78.56672359168157, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 117.85008538752233, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 137.4917662854427, "targetQiRatio": 0.2999 },
+    { "type": "event", "event": "Qi", "startTime": 210.43645066010183, "targetQiRatio": 0.9999 },
+    { "type": "event", "event": "Qi", "startTime": 288.9835325708855, "targetQiRatio": 0.5999 }
   ],
   "ping": 20,
   "targetType": "SwordTrialDummy",

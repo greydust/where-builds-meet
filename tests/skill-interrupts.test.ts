@@ -423,7 +423,8 @@ describe("skill interrupts", () => {
         )!
         rows = calculateRotationBaseline(bundle).timeline
       }
-      expect([...rotationInterrupts(steps, allSkillDefinitions, entry.martialArts[0], rows).invalidSteps]).toEqual([])
+      const invalid = rotationInterrupts(steps, allSkillDefinitions, entry.martialArts[0], rows).invalidSteps
+      expect.soft([...invalid], entry.id).toEqual([])
     }
   })
 
