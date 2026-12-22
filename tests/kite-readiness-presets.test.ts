@@ -1,4 +1,3 @@
-import bp from "@gamedata/rotation/bamboocut-kite/dummy-1-min-iv-bp.json"
 import finiteBP from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min-bp.json"
 import finite from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
@@ -79,7 +78,7 @@ describe("Kite preset release readiness", () => {
 })
 
 it("Kite BP uses ordinary Dodge to align with the first dummy attack", () => {
-  const result = calculateKite({ ...bp, ping: 40 } as RotationRecord, "kite-fully-relayed-min-bp")
+  const result = calculateKite({ ...finiteBP, ping: 40 } as RotationRecord, "kite-fully-relayed-min-bp")
   const dodge = result.timeline.find(
     row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill === "Dodge",
   )!

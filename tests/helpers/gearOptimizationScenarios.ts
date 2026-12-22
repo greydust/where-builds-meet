@@ -1,4 +1,4 @@
-import kiteRotation from "@gamedata/rotation/bamboocut-kite/dummy-1-min-infinite-vitality.json"
+import kiteRotation from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
 import splendorRotation from "@gamedata/rotation/bellstrike-splendor/dummy-1-min-81-waves.json"
 import umbraRotation from "@gamedata/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import strengthRotation from "@gamedata/rotation/stonesplit-strength/mixed-dummy-1-min.json"
@@ -40,7 +40,7 @@ export const realGearSearchScenarios: Array<{
     rotation: umbraRotation as RotationRecord,
   },
   {
-    name: "Kite: full infinite-Vitality rotation",
+    name: "Kite: full finite-Vitality rotation",
     pathId: "bamboocutKite",
     preset: "kite-fully-relayed-min",
     rotation: kiteRotation as RotationRecord,

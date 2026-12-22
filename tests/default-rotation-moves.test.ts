@@ -144,8 +144,6 @@ it.each([
   "jade-hybrid",
   "jade-grounded",
   "jade-three-rounds",
-  "dummy-1-min-infinite-vitality",
-  "dummy-1-min-iv-bp",
   "dummy-1-min-iv-bp-dh",
   "dummy-1-min-regular-fire",
   "dummy-1-min-smolder",
@@ -163,11 +161,7 @@ it.each([
   if (pathId === "silkbindDeluge") Object.assign(fixture, { divinecraft: "FirePoison", script: "Purewrath" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
   if (pathId === "bamboocutKite")
-    Object.assign(fixture, {
-      build: id === "dummy-1-min-infinite-vitality" ? "kite-fully-relayed-max" : "kite-fully-relayed-max-bp",
-      divinecraft: "FirePoison",
-      script: "Wraithstrike",
-    })
+    Object.assign(fixture, { build: "kite-fully-relayed-max-bp", divinecraft: "FirePoison", script: "Wraithstrike" })
   const simulate = (automaticQiDamage: boolean) =>
     calculateRotationBaseline(
       buildPresetRotationBundle(

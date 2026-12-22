@@ -215,7 +215,7 @@
     "buildGroup": "bamboocut-kite",
     "defaultBuild": "kite-fully-relayed-min-bp",
     "graduated": ["kite-full-min-bp"],
-    "defaultRotation": "dummy-1-min-iv-bp",
+    "defaultRotation": "kite-dummy-1-min-bp",
     "lockedWeapons": ["heavenwill", "skygrasp"],
     "arsenal": "Bamboocut",
     "curatedInnerWays": [

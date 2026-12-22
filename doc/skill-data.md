@@ -3642,21 +3642,21 @@ Snaring Lash and its Cancel variant share the `SnaringLash` cooldown group.
 Ordinary light/heavy attacks and Wicked Defiance have zero exported cooldown;
 Vile Condemned End retains its existing resettable 18-second effect marker.
 
-Calibrate IV with Fully Relayed Max and both BP variants with Fully Relayed Max BP.
-Use BT19, Simmering Fish Slices, Fire-Poison, Wraithstrike, 40 ms ping,
-Distance Evaluation and dummy attacks for all three.
-Record timed Qi crossings 0.15 ms after the triggering damage.
-Use 1 ms for the first post-recovery DOT crossing. For IV, attach 0% Qi
-directly after Drunken Poet’s third hit so that the simultaneous Smolder
-explosion benefits from exhaustion.
-IV breaks at 26.859 s and BP at 26.335 s. Both reach 29.99% again.
-DH breaks at 30.165 s and reaches 39.99% again.
+Calibrate Dummy 1 Min with Fully Relayed Min and dummy attacks off.
+Use Fully Relayed Min BP for Dummy 1 Min BP and Fully Relayed Max BP for
+Dummy 1 Min IV BP DH. Enable dummy attacks for both BP rotations.
+All three use BT19, Simmering Fish Slices, Fire-Poison, Wraithstrike,
+40 ms ping and Distance Evaluation.
 
-All three routes spend four Heaven's Will on each of three Ends. The second
-lands during exhaustion and the third after recovery. DH starts Dragon
-Head before exhaustion and cancels into the second End at contact (31.201 s).
-Ghostly Steps Umbra starts 6.571 s before battle so it can be cast again
-before dodging the 53.5 s attack. Use ordinary Dodge for every response.
+For each finite rotation, verify four enhanced Ends and both post-recovery
+crossings (99.99% and 59.99%). Place the first post-recovery Qi event 1 ms
+after the triggering DOT tick.
+
+For IV BP DH, verify three enhanced Ends and a second Qi ramp through
+39.99%. Start Dragon Head before exhaustion and cancel it into the second
+End at contact during exhaustion. Save the third End for after recovery.
+Time the opening Ghostly Steps Umbra so it is ready again before the
+53.5 s attack.
 
 ### Kite combo stage indicators
 
@@ -3835,8 +3835,9 @@ acceptance and overlap with existing timing are not modeled; adding it may
 double-count recovery. At the user's request, retain the current Gauntlet
 timing while Kite's rotation checks continue to pass.
 
-Both Kite BP presets use ordinary Dodge for their two explicit defensive steps;
-Soaring Spin handles the other three selected attacks. Mixed Strength omits the
+For Kite BP, use ordinary Dodge at the 5.5 s, 23.5 s and 53.5 s attacks.
+For IV BP DH, use ordinary Dodge for all five selected attacks.
+Mixed Strength omits the
 redundant Perfect Dodge Cancel before Soaring Spin, which handles the 11.5s
 attack itself.
 
