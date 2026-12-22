@@ -49,6 +49,37 @@ function timeline(
   })
 }
 describe("Wings preset combat", () => {
+  function atDistance(distance: number, skill: string, setup: string[] = []) {
+    const rows = timeline({
+      name: "Contact",
+      distanceEvaluation: true,
+      ping: 0,
+      targetType: "SwordTrialDummy",
+      start: { step: 1 },
+      steps: [
+        { type: "event", event: "Move", before: { action: "start" }, distance },
+        ...[...setup, skill, "Defense"].map(skill => ({ type: "skill", skill })),
+      ],
+    })
+    return rows.find(row => row.step.skill === skill)!
+  }
+  it("resolves ribbon contact across separate near and far intervals before the gap closes", () => {
+    const hit = (distance: number) => atDistance(distance, "RibbonHeavyComboVC").actions[0]
+    expect(hit(7.37).time).toBeCloseTo(0.55843, 4)
+    expect(hit(5.95).time).toBeCloseTo(0.57132, 4)
+    expect(hit(8.8).type).toBe("damage")
+    expect(hit(9.49).type).toBe("inactive")
+    expect(hit(10.13).type).toBe("inactive")
+  })
+  it("limits Serene Breeze to the caster sphere and uses the forward fallback for Crane's Cry", () => {
+    expect(atDistance(2.9, "SereneBreeze").actions[0].type).toBe("damage")
+    expect(atDistance(9, "SereneBreeze").actions[0].type).toBe("inactive")
+    expect(atDistance(9.46, "CranesCry").actionStates[1].combatOrder).toBeDefined()
+    const miss = atDistance(12, "CranesCry")
+    expect(miss.actionStates[1].combatOrder).toBeUndefined()
+    expect(miss.actionStates[2].combatOrder).toBeUndefined()
+    expect(atDistance(12, "CranesCry", ["CraneWings"]).actionStates[1].combatOrder).toBeDefined()
+  })
   it.each([
     ["T3", 6.5],
     ["T6", 10.5],
@@ -170,7 +201,7 @@ describe("Wings preset combat", () => {
     })
     const combo = rows.find(row => row.step.skill === "RibbonLightChargedVC")!
     const vcHit = combo.actions.find(action => action.type === "damage" && Number(action.time) > 0)!
-    expect(Number(vcHit.time)).toBeCloseTo(0.2 + 1.833 + 0.5471428571428572)
+    expect(Number(vcHit.time)).toBeCloseTo(0.2 + 1.833 + 0.5971428571428572)
     expect(rows.find(row => row.step.skill === "CraneWings")!.startTime - combo.startTime).toBeCloseTo(
       0.2 + 1.833 + 1.1785714285714286,
     )
@@ -274,7 +305,7 @@ describe("Wings preset combat", () => {
     const hit = Object.entries(light.actionStates).find(
       ([index, state]) => light.actions[Number(index)].type === "damage" && state.combatOrder !== undefined,
     )!
-    expect(Number(light.actions[Number(hit[0])].time)).toBeCloseTo(0.5471428571428572)
+    expect(Number(light.actions[Number(hit[0])].time)).toBeCloseTo(0.5971428571428572)
     expect(hit[1].resources.NobleWill).toBe(0)
   })
   it("does not refresh Cloudshear when Radiant Drum expires into Tailwind", () => {
@@ -298,13 +329,17 @@ describe("Wings preset combat", () => {
     expect(observed.buffs.has("Tailwind")).toBe(true)
     expect(observed.buffs.has("Cloudshear")).toBe(false)
   })
-  it.each([jadebreaker, dawnsun])("refreshes Cloudshear on each enhanced Fan Q in $name", rotation => {
+  it.each([jadebreaker, dawnsun])("refreshes Cloudshear on each Fan Q in $name", rotation => {
     const rows = timeline(rotation)
-    const fans = rows.filter(row => row.kind === "rotation" && row.step.skill === "BoundlessBloom")
+    const fans = rows.filter(
+      row => row.kind === "rotation" && (row.step.skill === "BoundlessBloom" || row.step.skill === "VerdantGust"),
+    )
     expect(fans.length).toBeGreaterThan(0)
     for (const fan of fans) {
-      const next = rows.find(row => row.kind === "rotation" && row.step.skill && row.startTime > fan.startTime)!
-      expect(next.buffs.get("Cloudshear")!.expiresAt).toBeCloseTo(fan.startTime + 15)
+      const next = rows.find(row => row.kind === "rotation" && row.step.skill && row.startTime > fan.startTime)
+      // A finishing Bloom has no following skill. Its last hit occurs after the refresh.
+      const observed = next ?? fan.actionStates[fan.actions.findLastIndex(action => action.type === "damage")]
+      expect(observed.buffs.get("Cloudshear")!.expiresAt).toBeCloseTo(fan.startTime + 15)
     }
   })
   it("caps repeated Cloudshear applications at one stack and expires 15 seconds after refresh", () => {
@@ -338,23 +373,33 @@ describe("Wings preset combat", () => {
     expect(observations[1].buffs.has("Cloudshear")).toBe(false)
   })
   it.each([jadebreaker, dawnsun])(
-    "starts combat on Bursting Nine and carries refreshed Driftbreeze into Drum Special",
+    "starts combat on the first opening hit and carries refreshed Driftbreeze into Drum Special",
     rotation => {
       const rows = timeline(rotation)
-      const fan = rows.find(row => row.kind === "rotation" && row.step.skill === "BoundlessBloom")!
+      const fan = rows.find(
+        row => row.kind === "rotation" && (row.step.skill === "BoundlessBloom" || row.step.skill === "VerdantGust"),
+      )!
       const perception = rows.find(row => row.kind === "rotation" && row.step.skill === "EndOfGale")!
       const special = rows.find(row => row.kind === "rotation" && row.step.skill?.startsWith("Ripple"))!
-      const volley = rows.find(row => row.step.skill === "BurstingNine2Shots7Hits")!
-      const firstHit = volley.actions.find(action => action.type === "damage")!
+      const openingCast = rows.find(
+        row =>
+          row.kind === "rotation" &&
+          row.step.skill !== "NorthwindSweep" &&
+          row.actions.some(action => action.type === "damage"),
+      )!
+      const firstHit = openingCast.actions.find(action => action.type === "damage")!
       expect(fan.startTime).toBeLessThan(perception.startTime)
       expect(perception.buffs.has("Tailwind")).toBe(true)
-      expect(rows[0].battleStartTime).toBe(volley.startTime + Number(firstHit.time))
-      expect(volley.distance).toBe(1.5)
-      expect(special.distance).toBeCloseTo(perception.distance + 1.5, 8)
+      expect(rows[0].battleStartTime).toBe(openingCast.startTime + Number(firstHit.time))
+      expect(openingCast.startTime).toBeLessThanOrEqual(fan.startTime)
+      const afterGale = rows.find(
+        row => row.kind === "rotation" && row.step.skill && row.startTime > perception.startTime,
+      )!
+      expect(afterGale.distance).toBeCloseTo(perception.distance + 1.5, 8)
       expect(special.buffs.get("FlowingWind")!.expiresAt).toBeCloseTo(
         perception.startTime + Number(perception.actions.find(action => action.type === "damage")!.time) + 20,
       )
-      expect(rows.filter(row => row.kind === "rotation" && row.step.skill === "NorthwindSweep")).toHaveLength(1)
+      expect(fan.buffs.has("FlowingWind")).toBe(fan.step.skill === "BoundlessBloom")
     },
   )
   it("adds the second enhanced Jadebreaker beat only at Harmony T6", () => {

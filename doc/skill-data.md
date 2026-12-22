@@ -459,6 +459,21 @@ the two characters are assumed. The calculator does not load animation assets.
   `hitbox` alongside that band's path. `missHitbox` on a continuation
   replaces its usual contact when the opening sweep misses. `hitboxAt` samples separation once for an attack
   fixed in the world while the player continues to move.
+- An animated hitbox with `sampledIntervals` uses rows of
+  `[seconds, low1, high1, low2, high2, ...]`. Test each interval separately
+  at that instant and take the first overlap. Global Lite fa420855 Drum
+  Heavy 1 (107150, ribbons 877/872) uses the female track at 1.2×.
+  The aligned 18-sphere reconstruction subtracts root travel and the
+  0.5 m reference dummy padding before runtime movement and radius apply.
+  The first 46 samples are about 1 ms apart, then about 5 ms. Other
+  target shapes are approximate. The male track peaks at 8.50 m versus
+  8.84 m for female. Heavy 2 assumes caster-relative cylinders 266825/6.
+- Serene Breeze uses a 2.5 m sphere (Drum collider 230247). Crane's Cry
+  freezes selection at 0.507619 s and dispatches at 0.567619 s. Against
+  one stationary level target the near branch below 8 m and the 3.6 m
+  sphere centered 6 m forward cover through 9.6 m before padding.
+  `markedRange` extends selection for an active target effect at sample
+  time (caster-owned Tangled Gauze 200211 within 16 m).
 - An action with `targetSamples` collects all successful range and
   requirement checks at the listed seconds from cast start. Keep a separate
   selection per action and settle once at its damage or trigger time.
@@ -3157,31 +3172,69 @@ passives 2002431/2002432 check wave tags 21001105011/21001105012. The finisher's
 second wave still requires Harmony Song T6 and Radiant Drum. The damage
 increase feeds automatic Qi through the settled HP damage.
 
-Both one-minute Wings presets use fixed Qi events against the non-attacking
-Sword Trial dummy with infinite Vitality. The first arrow of Bursting Nine starts
-the clock. From 9 m Northwind Sweep advances to about 5.3 m. Its three
-checks use the position at 0.264 s and miss. Flute closes to 1.5 m
-before Bursting Nine retreats. Below 2.5 m Northwind uses the
+Both one-minute Wings presets use fixed Qi events against the
+Sword Trial dummy with finite Vitality. Northwind Sweep advances from 10 m to about
+6.3 m on Jadebreaker and from 8.6 m to about 4.9 m on Dawnsun. Its three checks use the position at 0.264 s and
+miss.
+Below 2.5 m Northwind uses the
 backward clip to reach 3 m. From 5 m it uses uncorrected forward travel.
 End of Gale approaches and then teleports 1.5 m behind its saved start
 at 0.7 s. The return marker faces the target. Ribbon Heavy advances,
-retreats and advances again under animation control. Dawnsun's later
-Flute closes to 1.5 m so both hits of Leaping Toad connect. Soaring Spin
-puts the last Dawnsun Ripple about 1.51 m from the dummy.
+retreats and advances again under animation control.
 
 With Fully Relayed Min at BT19, Simmering Fish Slices, Wraithstrike and
-Fire-Poison, each route casts Ripple four times at 100 Noble Will. Harmony Song
-T4 resets the cooldown and refills Noble Will when Crane's Cry hits during
-Exhausted. The fixed events reproduce the 40ms automatic Qi simulation for this setup.
-Jadebreaker breaks at 29.392s and crosses 60% again at 59.154s after recovery.
-Dawnsun breaks at 45.762s. Recalculate both schedules when changing the routes.
+Fire-Poison, both routes land four Ripples at 100 Noble Will each.
+Target auto attacks are off. Ordinary Defense cancels Flute recovery.
+The fixed Qi events reproduce automatic damage at 40 ms. Recalibrate
+both schedules whenever the routes change.
 
-- Jadebreaker waits 0.15s after the opening Flute cancel and Deflect, uses
-  Serene Breeze after the first Ripple and casts Flute three times. The second
-  Bursting Nine follows the second Ripple, before the reset.
-- Dawnsun resets after the third Ripple. Bursting Nine follows Crane's Cry,
-  then Boundless Bloom and Soaring Spin lead into the final Ripple. Only its
-  opening wave lands before the cutoff in the BT19 setup.
+Cast Ripple on cooldown to maintain buff coverage. At 40 ms ping the
+normal interval is 20.04s. For a normal recharge, two heavy combos through
+Rhythm of Accord, Crane's Cry and End of Gale restore 100 Noble Will
+(20 + 20 + 30 + 30). Harmony Song T4 refills Noble Will and resets Ripple
+once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
+that reset immediately with Ripple.
+
+For Jadebreaker, move to 7.44 m during Flute of the Tides and cancel with
+0.93s of Defense. Boundless Bloom's first hit starts combat. Use Crane Wings
+and End of Gale, then wait 0.06s before Crane's Cry to align Yi River
+stacks with Ripple one. Cancel the recovery with ordinary Deflect.
+Approach for 0.18s after Ripple one. Start the first heavy combo at
+7.46 m and separate it from the second with ordinary Deflect. Follow Crane
+Wings with Verdant Gust, a third heavy combo and Crane's Cry. Cancel with
+ordinary Deflect, retreat for 0.40s and use End of Gale. Retreat
+during Flute, cancel with Defense and retreat for another 0.138s to start Ripple two
+at 9.06 m for the top Flute bonus. Its enhanced wave breaks the dummy at
+29.884s. Retreat for 0.44s and use Crane Wings. Walk toward 9.46 m for
+0.12s so Tangled Gauze lands before Crane's Cry. Cast Ripple immediately,
+then use Boundless Bloom and approach for 0.704s. End of Gale returns
+you to 6.95 m. Separate two heavy combos with Deflect. All five heavy combos
+land all four hits. Use the Crane combo and cancel Crane's Cry with
+ordinary Deflect. Spend the last 50 Vitality on Flute and cast Ripple
+four. At 40 ms the first Boundless Bloom hit at 59.397s triggers the
+sixth Morale Chant strike. The second hit lands at 59.897s.
+
+Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
+Cancel the first hit with Defense. Follow Boundless Bloom with two
+Drunken Poet strikes to close the distance. Cast Serene Breeze at
+1 m and follow with End of Gale so the next
+Dragon's Breath hits just after Combustion expires.
+Cast it immediately after Ripple one and cancel its second hit into
+two Drunken Poet strikes. Use Crane Wings and Crane's Cry while Radiant
+Drum is active. Cancel Crane's Cry with ordinary Deflect, then use Verdant
+Gust and End of Gale. Separate the next two heavy combos with three
+Drunken Poet strikes. The dummy breaks at 44.629s, just before Ripple three.
+After Ripple two, use a heavy combo and the Crane combo. Cancel Crane's
+Cry with ordinary Deflect. Cast Serene Breeze at 1 m and wait 0.065s
+before Boundless Bloom so Combustion lasts into the final Poet chain.
+Cancel Dragon's Breath after
+one hit with Defense. Use four Drunken Poet strikes and End of Gale so
+Ink Rhyme covers the last Ripple hit. End both cycles with a heavy combo
+into Ripple. After Ripple three, use two Drunken Poet strikes, Crane
+Wings and two more Poet strikes. Crane Wings allows the second pair
+to restart at strike one. All 15 strikes trigger Combustion explosions.
+Use Crane's Cry and cast Ripple
+immediately after the reset.
 
 Charged light
 羅袖動香 followed by VC remains selectable. Charged light uses numerical skill `2100100101`: five
@@ -3194,7 +3247,7 @@ Individual hit clocks remain zero because they are unresolved. It carries both `
 
 `RibbonLightChargedVC` and `RibbonHeavyComboVC` are selectable composite skills
 using the shared `subAction` mechanism. The heavy composite uses
-`RibbonHeavy3PreVC`; ordinary `RibbonHeavy3` keeps its original timing for stored
+`RibbonHeavy3PreVC`; ordinary `RibbonHeavy3` keeps its longer cast for stored
 references. Heavy stages and charged light carry `SubAction` and are hidden from
 rotation selection. The composite wrappers ignore ping; each component retains
 its own input latency, preserving the original separate-input timing. Both

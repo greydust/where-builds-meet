@@ -105,6 +105,15 @@ export function contactBounds(action: EditableObject, targetRadius: number): [nu
   return [hitbox[0] - radius, hitbox[1] + radius]
 }
 
+// The number of separate intervals can change between animation samples.
+function sampledContact(move: Movement, samples: number[][], radius: number) {
+  for (const sample of samples) {
+    const distance = distanceAt(move, sample[0])
+    for (let i = 1; i < sample.length; i += 2)
+      if (distance >= sample[i] - radius && distance <= sample[i + 1] + radius) return sample[0]
+  }
+}
+
 /** Intersect each linear section of actor and weapon travel. Never sweep across a teleport or turn. */
 function firstContact(move: Movement, samples: number[][], radius = 0) {
   for (let i = 1; i < samples.length; i++) {
@@ -134,7 +143,8 @@ function firstContact(move: Movement, samples: number[][], radius = 0) {
 
 export function stationaryContact(action: EditableObject, distance: number, targetRadius: number) {
   const move = { times: [0], distances: [distance] }
-  return firstContact(move, action.hitbox as number[][], action.targetCenterOnly ? 0 : targetRadius) !== undefined
+  const contact = action.sampledIntervals ? sampledContact : firstContact
+  return contact(move, action.hitbox as number[][], action.targetCenterOnly ? 0 : targetRadius) !== undefined
 }
 
 function fixedContact(move: Movement, window: number[], action: EditableObject, radius: number) {
@@ -414,7 +424,10 @@ export function planSkillMovement(
   for (const hit of actions) {
     if (hit === opening || !Array.isArray(hit.hitbox) || !Array.isArray(hit.hitbox[0])) continue
     const marker = Number(hit.time)
-    const contact = firstContact(move, hit.hitbox, hit.targetCenterOnly ? 0 : targetRadius)
+    const radius = hit.targetCenterOnly ? 0 : targetRadius
+    const contact = hit.sampledIntervals
+      ? sampledContact(move, hit.hitbox, radius)
+      : firstContact(move, hit.hitbox, radius)
     if (
       opening?.sweep === "overlap" &&
       duration === marker &&
