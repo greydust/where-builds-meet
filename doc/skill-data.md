@@ -101,6 +101,15 @@ adds to the existing general damage bonus category; it has no target-type condit
 
 ## Datamine interpretation
 
+### Serene Breeze cooldown
+
+Use 30 seconds across weapon swaps at max tier. In the Global 2026-12-21
+datamine, `jianghu_skills[32].all_fight_skill` lists ten weapon actions.
+Their `skill_cd` is 40 seconds and `bind_cd_skill_ids` links them.
+Tiers 5 and 6 use passive 200130, which reduces each cooldown by 10 seconds
+and replaces the earlier 5-second reduction from 200129. The generic
+`fight_skill` record 20000104 has a separate 20-second value.
+
 ### Draught one-minute preset
 
 The initial Draught combat definitions use the Normal level-100 coefficients

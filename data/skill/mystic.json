@@ -1428,7 +1428,7 @@
       },
       "fallback": 0.475
     },
-    "cooldown": 20,
+    "cooldown": 30,
     "action": [
       {
         "type": "damage",

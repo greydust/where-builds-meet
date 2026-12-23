@@ -29,6 +29,22 @@ const build = (rotation: RotationRecord) =>
     paths.silkbindDeluge.defaultBuild,
   )
 
+it("shares Serene Breeze's max-tier cooldown across a weapon swap", () => {
+  const rotation = migrateRotation({
+    ...regularFire,
+    start: { step: 0, action: 0 },
+    steps: [
+      { type: "skill", skill: "SereneBreeze" },
+      { type: "event", event: "Delay", duration: 22 },
+      { type: "event", event: "MartialArt", martialArt: "soulshadeUmbrella", before: { action: "start" } },
+      { type: "skill", skill: "SereneBreeze" },
+    ],
+  } as RotationRecord)
+  const casts = calculateRotationBaseline(build(rotation)!).timeline.filter(row => row.step.skill === "SereneBreeze")
+  expect(casts).toHaveLength(2)
+  expect(casts[1].startTime - casts[0].startTime).toBeCloseTo(30, 6)
+})
+
 describe("Soulshade Hidden Sword", () => {
   const simulate = (...ids: string[]) => {
     const rotation = migrateRotation({
