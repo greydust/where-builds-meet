@@ -129,8 +129,8 @@ describe("segment-value", () => {
       assert(cast, "The Intoxicated probe must schedule one rotation row.")
       const hits = cast.actions.filter(action => action.type === "damage")
       assert(
-        Math.abs(cast.effectiveCastTime - 1.6975969436363636) < 1e-9,
-        id + " must resolve the Intoxicated route's cast duration.",
+        Math.abs(cast.effectiveCastTime - 2.28) < 1e-9,
+        id + " must wait for Intoxicated recovery when no interrupt follows hit two.",
       )
       assert(
         Math.abs(actionNumber(hits[0] ?? {}, "time") - 0.6064791536363635) < 1e-9,

@@ -158,6 +158,36 @@ describe("skill interrupts", () => {
     expect(run({ type: "skill", skill: skill + "1" })[0].effectiveCastTime).toBe(rows[0].effectiveCastTime)
   })
 
+  it.each(["DragonsBreath", "DragonsBreathSmolder"])(
+    "uses the active %s recovery gate for second-hit follow-ups",
+    skill => {
+      const run = (intoxicated: boolean, next: string) => {
+        const steps: RotationRecord["steps"] = [
+          { type: "skill", skill, interruptAt: skill + "2" },
+          { type: "skill", skill: next },
+        ]
+        const rows = timeline({ name: skill, ping: 0, infiniteVitality: true, steps }, allSkillDefinitions, {
+          initialBuffs: intoxicated ? [{ name: "Intoxicated", stack: 1 }] : [],
+          collectInterruptTimes: true,
+        })
+        const invalid = rotationInterrupts(steps, allSkillDefinitions, "willowbendFan", rows).invalidSteps
+        return { invalid, duration: rows[0].effectiveCastTime, nextStart: rows[1].startTime }
+      }
+      for (const next of ["DrunkenPoet", "WorldToSword", "EndOfGale"]) {
+        const regular = run(false, next)
+        expect(regular.invalid.size).toBe(0)
+        expect(regular.duration).toBeCloseTo(2.72768958, 8)
+        const buffed = run(true, next)
+        expect(buffed.invalid).toEqual(new Set([0]))
+        expect(buffed.duration).toBeCloseTo(2.28, 8)
+        expect(buffed.nextStart).toBeCloseTo(2.28, 8)
+      }
+      const cancel = run(true, "Deflect")
+      expect(cancel.invalid.size).toBe(0)
+      expect(cancel.duration).toBeCloseTo(1.6975969436, 8)
+    },
+  )
+
   it("holds Blue Charged through both hits and lowers priority before recovery", () => {
     const source = allSkillDefinitions.BoltBlueCharged
     const deflect = (time: number) =>

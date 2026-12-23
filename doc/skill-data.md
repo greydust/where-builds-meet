@@ -889,8 +889,11 @@ The December 6 export confirms the same Normal recovery gates for Dragon's
 Breath and Smolder using their regular and alternate animations. Without
 Intoxicated, the gate is 2.500s and Full cast waits for hit two at 2.72768958s.
 With Intoxicated, hit two moves to 1.6975969436s and Full cast uses the later
-2.280s gate. Saved two-hit cancels still finish on hit two. The gate is internal
-to validation for these casts. Soaring Spin offers **0s · dodge** at the start
+2.280s gate. The December 21 Global export confirms these gates on timelines
+56 and 57. During Intoxicated, ending at hit two requires a higher-priority
+interrupt such as Deflect. Drunken Poet, World to Sword and End of Gale have
+the same entry priority as Dragon's Breath and must wait for recovery.
+Soaring Spin offers **0s · dodge** at the start
 of its response window. An immediate interrupt spends Vitality and can dodge
 an attack only at that instant. Hit 1 is at 0.794697005s, and the modeled
 interrupt gate is at 1.181818182s. Existing one-hit steps and their shortcut

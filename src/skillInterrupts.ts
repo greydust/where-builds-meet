@@ -39,7 +39,7 @@ export type SkillInterruptPoint = {
   legacyActionIndexes?: number[]
   /** Component recovery measured on the same clock as time. */
   recoveryTime?: number
-  /** Component to finish when an authored startup cut lacks a legal interrupt. */
+  /** Cast to finish when the selected cut lacks a legal interrupt. */
   recoverySkill?: string
   /** Additional follow-ups admitted at this timing. */
   allow?: string[]
@@ -138,6 +138,7 @@ export function skillInterruptPoints(
     const metadata = interrupt as Omit<SkillInterruptPoint, "time"> | undefined
     if (type === "interrupt" || metadata) {
       const point = { ...metadata, time }
+      if (skillId && point.recoverySkill === skillId) point.actionIndex = actionIndex
       if (point.route) point.route = { ...point.route, fields: { castTime: time, ...point.route.fields } }
       actionPoints.set(time, point)
     } else if (includeAutomatic && isInterruptEvent(action, skill) && time > 0 && time < end) {
@@ -444,7 +445,7 @@ export function withInterruptRecovery(
     return rotation
   const steps = rotation.steps.map(step => migrateSkillTiming(step, skills))
   if (!steps.some(step => step.type === "skill" && step.interruptAt !== undefined)) return rotation
-  const { before, invalidSteps } = rotationInterrupts(steps, skills, weapon)
+  const { before, invalidSteps } = rotationInterrupts(steps, skills, weapon, undefined, true)
   let resolved: RotationStep[] | undefined
   for (const index of invalidSteps) {
     const step = steps[index]
@@ -476,6 +477,7 @@ export function rotationInterrupts(
   skills: Record<string, SkillRecord>,
   startingWeapon?: WeaponId,
   timeline?: readonly TimelineRow[],
+  preparingRecovery = false,
 ) {
   const invalidSteps = new Set<number>()
   const before = new Map<number, PendingInterrupt>()
@@ -529,8 +531,22 @@ export function rotationInterrupts(
       resolveActionTime(point.route?.fields?.defaultInterruptTime ?? skill.defaultInterruptTime ?? skill.castTime)
     const restored =
       resolved?.step.type === "skill" && resolved.step.skill === step.skill && resolved.step.interruptAt === undefined
-    const cutoff = restored ? point.time : (resolved?.effectiveCastTime ?? point.time)
-    if (!point.only && point.recoveryTime === undefined && point.segment === undefined && cutoff + 1e-9 >= recovery)
+    // A buff can move the last hit ahead of recovery. Without a legal cancel,
+    // schedule the full cast and validate the selected hit on the live clock.
+    const fullRecovery = point.recoverySkill === step.skill
+    const marker =
+      restored && fullRecovery && point.actionIndex !== undefined
+        ? resolved.actions[point.actionIndex]?.time
+        : undefined
+    const cutoff = restored ? Number(marker ?? point.time) : (resolved?.effectiveCastTime ?? point.time)
+    const needsLiveGate = preparingRecovery && fullRecovery
+    if (
+      !needsLiveGate &&
+      !point.only &&
+      point.recoveryTime === undefined &&
+      point.segment === undefined &&
+      cutoff + 1e-9 >= recovery
+    )
       continue
     pending = {
       index,

@@ -915,8 +915,8 @@
         "time": 2.7276895800000003,
         "attrCoef": 1.36112935,
         "interrupt": {
-          "allow": ["DrunkenPoet"],
           "description": { "kind": "hit", "count": 2 },
+          "recoverySkill": "DragonsBreath",
           "route": { "legacySkillId": "DragonsBreath2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
         }
       },
@@ -1053,8 +1053,8 @@
         "time": 2.7276895800000003,
         "attrCoef": 1.284130518867,
         "interrupt": {
-          "allow": ["DrunkenPoet", "WorldToSword", "EndOfGale"],
           "description": { "kind": "hit", "count": 2 },
+          "recoverySkill": "DragonsBreathSmolder",
           "route": { "legacySkillId": "DragonsBreathSmolder2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
         }
       },
