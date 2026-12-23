@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react"
 
 import { getLocale } from "@/i18n"
 
+import { packBytes } from "./packBytes"
 import { createChallenge, discardVerifier, isHandle, pendingAccess, rememberedMode, rememberUntil } from "./redirect"
 
 function origin(value: unknown) {
@@ -229,27 +230,6 @@ export function resume() {
   }
   void refresh().catch(() => {})
 }
-async function bytes(res: Response, size: number) {
-  check(res.ok && res.body && size >= 28 && size <= 4 * 1024 * 1024)
-  const buffer = new Uint8Array(size)
-  const reader = res.body.getReader()
-  let n = 0
-  try {
-    while (true) {
-      // Each read depends on the previous byte count and the stream end marker.
-      // eslint-disable-next-line no-await-in-loop
-      const { value, done } = await reader.read()
-      if (done) break
-      check(n + value.length <= size)
-      buffer.set(value, n)
-      n += value.length
-    }
-    check(n === size)
-    return buffer
-  } finally {
-    await reader.cancel()
-  }
-}
 async function download({ release, cdn }: View, pack: string, signal: AbortSignal) {
   check(typeof pack === "string" && id.test(pack))
   async function attempt() {
@@ -266,18 +246,21 @@ async function download({ release, cdn }: View, pack: string, signal: AbortSigna
         g.decoded <= 16 * 1024 * 1024,
     )
     const url = signed(g.url, cdn, "/" + release + "/" + g.digest + ".bin")
-    const response = await fetch(url, {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
-      credentials: "omit",
-      redirect: "error",
-      referrerPolicy: "no-referrer",
-      cache: "no-store",
+    const data = await packBytes(pack, g.size, g.digest, async () => {
+      signal.throwIfAborted()
+      const response = await fetch(url, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+        credentials: "omit",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+      })
+      if (response.status === 403 && Number(new URL(url).searchParams.get("Expires")) * 1000 <= Date.now() + 1000)
+        return undefined
+      return response
     })
-    if (response.status === 403 && Number(new URL(url).searchParams.get("Expires")) * 1000 <= Date.now() + 1000)
-      return undefined
-    const data = await bytes(response, g.size)
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data))
-    check(Array.from(hash, x => x.toString(16).padStart(2, "0")).join("") === g.digest)
+    if (!data) return undefined
+    signal.throwIfAborted()
     return { data, key: g.key, decoded: g.decoded, pack, release }
   }
   const result = (await attempt()) ?? (await attempt())
@@ -297,8 +280,10 @@ export async function openExtension(
     active.throwIfAborted()
     const batch = new AbortController()
     const loading = AbortSignal.any([active, batch.signal])
+    let viewerLoaded = false
     try {
       const module = await import(/* @vite-ignore */ view.url)
+      viewerLoaded = true
       active.throwIfAborted()
       return await mount(module, async (id, decode) => {
         loading.throwIfAborted()
@@ -324,6 +309,13 @@ export async function openExtension(
       })
     } catch (error) {
       batch.abort()
+      active.throwIfAborted()
+      if (!viewerLoaded && state.view === view) {
+        // A browser may remember a failed module import by URL. Obtain a
+        // fresh signature on the next open without closing the retry dialog.
+        publish({ ...state, view: { ...view, until: 0 } })
+        console.warn("Preview viewer failed to load. Retry will request a new signed URL.")
+      }
       cache.clear()
       if (!retry && ((error instanceof HttpFailure && error.status === 409) || Date.now() >= view.until))
         return attempt(true)
