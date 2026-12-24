@@ -1715,9 +1715,6 @@ function compareQueuedEvents(
 
 export const isSequentialStep = (step: RotationStep) => step.type === "skill" || step.event === "Delay"
 
-// Simulation margin in metres for inclusive, instantaneous physical contact.
-const instantContactMargin = 0.17
-
 export function buildRotationTimeline(
   input: TimelineBuildInput,
   procRoll?: (key: string) => number,
@@ -5460,10 +5457,7 @@ export function buildRotationTimeline(
         inRange = stationaryContact(action, offset, targetRadius)
       } else {
         const [low, high] = contactBounds(action, targetRadius)
-        const margin = battleStarted && !action.sweep && !action.targetCenterOnly ? instantContactMargin : 0
-        inRange = action.strictHitbox
-          ? low < offset && offset < high
-          : low - margin <= offset && offset <= high + margin
+        inRange = action.strictHitbox ? low < offset && offset < high : low <= offset && offset <= high
       }
       const mark = action.markedRange as { effect: string; distance: number } | undefined
       if (mark && debuffs.has(mark.effect) && Math.abs(offset) <= mark.distance) inRange = true
