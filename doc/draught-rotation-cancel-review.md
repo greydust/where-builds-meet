@@ -1,5 +1,13 @@
 # Draught heavy ping and dummy retiming
 
+## 40 ms presets with Deflect input latency
+
+Both presets start at 8 m. Peakfall misses before Hero’s Blood opens combat. Ordinary uses Reveldrift Cancel, Deflect and a 60 ms delay before Nightwick. Successful Deflect catches the 5.5 s attack and funds the second Flute. Wait 350 ms before the second Peakfall to keep the second heavy sequence inside Deepdaze. BP uses Realmplay and a 45 ms delay instead, catching the first attack during Nightwick’s follow-up. The ordinary file is now `draught-dummy-1-min.json`. Saved selections using the former 10ms suffix resolve to this preset.
+
+In both routes use 4–4–2–Special–4 in all four windows. Cancel both final Whaledrafts at 315 ms with Deflect. After the fourth chain, use Reveldrift Cancel and Deflect so Deepdaze expires before ordinary Hero’s Blood. The 80 heavy hits and 44 enhanced Special hits retain the damage bonus. Keep 215 ms after the second Flute’s Deflect. Ghostly Step covers the attacks at 23.5, 29.5, 35.5, 41.5 and 47.5 s. All three Drunkslay payouts retain Wildstride and Strayhunt. The last lands at 59.869 s, leaving 131 ms before Battle End.
+
+At BT19 with Fire-Poison and Wraithstrike, the first exhaustion begins at 25.342 s for Fully Relayed Min and 25.369 s for Fully Relayed Min BP. Both reach 29.99% again at 53.901 s. Ordinary exhausts the dummy again at 59.870 s. The timing reviews below predate Deflect input latency.
+
 ## 40 ms dummy presets (18 December 2026)
 
 At BT19 with Fire-Poison and Wraithstrike, both 40 ms presets score 60 seconds against an attacking dummy. Both start at full HP, so neither can use medicine before the fight. Both cancel the opening Flute with 200 ms of Defense. Setup takes 1.568 s for ordinary and 2.220 s for BP. Both land all 44 enhanced Special contacts. Ghostly Step – Umbra catches five attacks from 23.5 through 47.5 s. The second Flute spends 50 of 51.13 Vitality.

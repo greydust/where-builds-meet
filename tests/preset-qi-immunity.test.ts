@@ -29,10 +29,9 @@ it("allows only DOT-triggered preset Qi loss during the four seconds after Exhau
               action.type === "damage" &&
               (source.kind === "dot" || tags?.includes("DOT")) &&
               source.actionStates[index]?.combatOrder !== undefined &&
-              (pathId === "bellstrikeUmbra" || pathId === "bellstrikeBolt"
-                ? row.startTime > source.startTime + Number(action.time) &&
-                  row.startTime - source.startTime - Number(action.time) < 0.0012
-                : Math.abs(row.startTime - source.startTime - Number(action.time) - 0.001) < 1e-8)
+              // Timed markers follow their triggering hit by a small positive offset.
+              row.startTime > source.startTime + Number(action.time) &&
+              row.startTime - source.startTime - Number(action.time) < 0.0012
             )
           }),
         )

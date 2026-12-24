@@ -151,5 +151,422 @@
     "damageGroup": { "id": "MendingLoom", "name": "Mending Loom" },
     "action": [{ "type": "heal", "maxHPRatio": 0.1, "time": 0, "phyCoef": 0.01, "silkbindCoef": 0.01 }],
     "tags": ["Heal", "Triggered", "InnerWay", "MendingLoom"]
+  },
+  "HiddenSwordLight": {
+    "name": "Hidden Sword Light",
+    "castTime": 0.5477,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.26903,
+        "attrCoef": 0.26903,
+        "phyBonus": 74.5,
+        "attrBonus": 40.625,
+        "time": 0.3548,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": { "allow": ["HiddenSwordLight2"] }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Light"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601201, "priority": 1 },
+    "cooldown": 0.6
+  },
+  "HiddenSwordHeavy": {
+    "name": "Hidden Sword Heavy",
+    "castTime": 0.95,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.479274,
+        "attrCoef": 0.479274,
+        "phyBonus": 132.6,
+        "attrBonus": 72.2,
+        "time": 0.600109,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": { "allow": ["HiddenSwordHeavy2"] }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Heavy"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601206, "priority": 1 },
+    "cooldown": 0.9,
+    "cooldownGroup": "HiddenSwordHeavy"
+  },
+  "HiddenSwordAirborneLight": {
+    "name": "Hidden Sword Airborne Light",
+    "castTime": 1.183,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.78747,
+        "attrCoef": 0.78747,
+        "phyBonus": 219,
+        "attrBonus": 119,
+        "time": 0.4021,
+        "hitbox": [0, 3.1],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": false
+      },
+      { "type": "consumeResource", "value": "Endurance", "amount": 10, "required": true, "time": 0 },
+      { "type": "interrupt", "time": 0.94 }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Light"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": {
+      "sourceSkillId": 20601212,
+      "priority": 4,
+      "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
+    },
+    "cooldown": 0.5,
+    "minimumResources": { "Endurance": 10 }
+  },
+  "HiddenSwordJumpStrike": {
+    "name": "Hidden Sword Jump Strike",
+    "castTime": 1.283,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.01,
+        "attrCoef": 2.01,
+        "phyBonus": 557,
+        "attrBonus": 303,
+        "time": 0.6229,
+        "hitbox": [0, 3],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": false
+      },
+      { "type": "consumeResource", "value": "Endurance", "amount": 10, "required": true, "time": 0 },
+      { "type": "consumeResource", "value": "Endurance", "amount": 25, "required": true, "time": 0.2 },
+      { "type": "interrupt", "time": 0.94 }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Heavy", "JumpHeavy"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": {
+      "sourceSkillId": 20601213,
+      "priority": 6,
+      "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
+    },
+    "cooldown": 0.8,
+    "minimumResources": { "Endurance": 35 }
+  },
+  "HiddenSwordCharged": {
+    "name": "Hidden Sword Charged Thrust",
+    "castTime": 0,
+    "action": [],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Heavy", "Charged"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601217, "priority": 2 },
+    "cooldown": 0.9,
+    "cooldownGroup": "HiddenSwordHeavy",
+    "minimumResources": { "Endurance": 4.2 },
+    "subAction": [
+      { "value": "HiddenSwordChargedStartup" },
+      { "value": "HiddenSwordChargedHold" },
+      { "value": "HiddenSwordChargedRelease" }
+    ]
+  },
+  "HiddenSwordChargedStartup": {
+    "name": "Hidden Sword Pre-charge",
+    "castTime": 0.2,
+    "action": [],
+    "modifier": [],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "Umbrella",
+      "SoulshadeUmbrella",
+      "HiddenSword",
+      "Heavy",
+      "Charged",
+      "SubAction"
+    ],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "sourcePhase": "startup",
+    "ignorePing": true
+  },
+  "HiddenSwordChargedHold": {
+    "name": "Hidden Sword Charging",
+    "castTime": 0.3,
+    "action": [],
+    "modifier": [],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "Umbrella",
+      "SoulshadeUmbrella",
+      "HiddenSword",
+      "Heavy",
+      "Charged",
+      "SubAction"
+    ],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "sourcePhase": "hold",
+    "ignorePing": true,
+    "endurance": { "regeneration": 0, "consumption": 14 }
+  },
+  "HiddenSwordChargedRelease": {
+    "name": "Hidden Sword Charged Thrust",
+    "castTime": 0.71,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 1.18768,
+        "attrCoef": 1.18768,
+        "phyBonus": 329,
+        "attrBonus": 179,
+        "time": 0.16506,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "EchoesOfAThousandPlants" },
+            { "target": "equippedMartialArt", "value": "panaceaFan" }
+          ]
+        }
+      }
+    ],
+    "modifier": [],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "Umbrella",
+      "SoulshadeUmbrella",
+      "HiddenSword",
+      "Heavy",
+      "Charged",
+      "SubAction"
+    ],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "sourcePhase": "release",
+    "ignorePing": true
+  },
+  "HiddenSwordLight2": {
+    "name": "Hidden Sword Light 2",
+    "castTime": 0.7508,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.26903,
+        "attrCoef": 0.26903,
+        "phyBonus": 74.5,
+        "attrBonus": 40.625,
+        "time": 0.2117,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.322836,
+        "attrCoef": 0.322836,
+        "phyBonus": 89.4,
+        "attrBonus": 48.75,
+        "time": 0.5527,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": { "allow": ["HiddenSwordLight3"] }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Light"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601202, "priority": 1 }
+  },
+  "HiddenSwordLight3": {
+    "name": "Hidden Sword Light 3",
+    "castTime": 0.75,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.322836,
+        "attrCoef": 0.322836,
+        "phyBonus": 89.4,
+        "attrBonus": 48.75,
+        "time": 0.1476,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.161418,
+        "attrCoef": 0.161418,
+        "phyBonus": 44.7,
+        "attrBonus": 24.375,
+        "time": 0.3568,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.161418,
+        "attrCoef": 0.161418,
+        "phyBonus": 44.7,
+        "attrBonus": 24.375,
+        "time": 0.6111,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": { "allow": ["HiddenSwordLight4"] }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Light"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601203, "priority": 1 }
+  },
+  "HiddenSwordLight4": {
+    "name": "Hidden Sword Light 4",
+    "castTime": 0.66,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.645672,
+        "attrCoef": 0.645672,
+        "phyBonus": 178.8,
+        "attrBonus": 97.5,
+        "time": 0.2321,
+        "hitbox": [0, 3.8],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Light"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601204, "priority": 1 }
+  },
+  "HiddenSwordHeavy2": {
+    "name": "Hidden Sword Heavy 2",
+    "castTime": 1.2,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.3594555,
+        "attrCoef": 0.3594555,
+        "phyBonus": 99.45,
+        "attrBonus": 54.15,
+        "time": 0.1659,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.3594555,
+        "attrCoef": 0.3594555,
+        "phyBonus": 99.45,
+        "attrBonus": 54.15,
+        "time": 0.7369,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        },
+        "interrupt": { "allow": ["HiddenSwordHeavy3"] }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Heavy"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601208, "priority": 1 }
+  },
+  "HiddenSwordHeavy3": {
+    "name": "Hidden Sword Heavy 3",
+    "castTime": 1.42,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.479274,
+        "attrCoef": 0.479274,
+        "phyBonus": 132.6,
+        "attrBonus": 72.2,
+        "time": 0.227,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.718911,
+        "attrCoef": 0.718911,
+        "phyBonus": 198.9,
+        "attrBonus": 108.3,
+        "time": 0.8012,
+        "hitbox": [0, 10],
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "self", "value": "EchoesOfAThousandPlants" }]
+        }
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Umbrella", "SoulshadeUmbrella", "HiddenSword", "Heavy"],
+    "martialArt": "soulshadeUmbrella",
+    "weapon": "Umbrella",
+    "movement": null,
+    "interruptPriority": { "sourceSkillId": 20601209, "priority": 1 }
   }
 }

@@ -11,22 +11,21 @@ it("preserves WTS proc counts and downstream timing after the Floating Grace int
       (entry.id.includes("/dummy-1-min-wts/") || entry.id.includes("/dummy-1-min-wts-team/")) &&
       entry.fixture.build === "deluge-fully-relayed-max-hw",
   )
-  expect(cases).toHaveLength(4)
+  expect(cases).toHaveLength(2)
   for (const { pathId, rotation, fixture } of cases) {
     const bundle = buildPresetRotationBundle(
       { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },
       fixture.build,
     )!
     const control = structuredClone(bundle)
-    // Reconstruct the previous schedule with the same coefficients and setup.
+    // Isolate the interrupt change. Moving the heal and buff to 0.975 s
+    // also changes which hits receive Floating Grace in optimized rotations.
     control.timeline.rotation.steps = control.timeline.rotation.steps.filter(
       (step, index, steps) =>
         !(step.type === "event" && step.event === "Delay" && steps[index - 1]?.skill === "FloatingGrace"),
     )
     const grace = control.timeline.skills.FloatingGrace
     grace.castTime = 1.15
-    for (const action of grace.action ?? [])
-      if (action && typeof action === "object" && "time" in action && action.time === 1) action.time = 0.975
     const before = calculateRotationBaseline(control)
     const after = calculateRotationBaseline(bundle)
     const hitCounts = (result: typeof after) =>

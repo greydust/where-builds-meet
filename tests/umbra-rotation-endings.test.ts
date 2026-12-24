@@ -23,7 +23,7 @@ async function calculateUmbraPreset(rotationId: string, automaticQiDamage = fals
 }
 
 describe("Umbra preset endings", () => {
-  it("leaves room for every Sword Charged in the 41 BB preset", async () => {
+  it("leaves room for every Sword Charged in the 40 BB preset", async () => {
     const result = await calculateUmbraPreset("dummy-1-min-38-bb")
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
     const charges = casts.filter(row => row.step.skill?.startsWith("SecondTrackSlash1"))
@@ -39,8 +39,8 @@ describe("Umbra preset endings", () => {
   })
 
   it.each([
-    ["dummy-1-min-37-bb-dh", 39],
-    ["dummy-1-min-38-bb", 41],
+    ["dummy-1-min-37-bb-dh", 38],
+    ["dummy-1-min-38-bb", 40],
   ] as const)(
     "finishes %s by 59.5 seconds with every intended hit and calibrated Qi crossing",
     async (rotationId, burstCount) => {
@@ -49,8 +49,9 @@ describe("Umbra preset endings", () => {
       const tail = casts.slice(-4)
       for (let i = 1; i < tail.length; i++) {
         const previousEnd = tail[i - 1].startTime + tail[i - 1].effectiveCastTime
-        expect(tail[i].startTime - previousEnd).toBeGreaterThanOrEqual(-1e-10)
-        expect(tail[i].startTime - previousEnd).toBeLessThanOrEqual(0.04 + 1e-10)
+        const inputGap = tail[i].startTime - previousEnd
+        expect(inputGap).toBeGreaterThanOrEqual(-1e-10)
+        expect(inputGap).toBeLessThanOrEqual(0.04 + 1e-10)
       }
 
       const last = tail.at(-1)!
@@ -98,7 +99,9 @@ describe("Umbra preset endings", () => {
           (action, index) =>
             action.type === "damage" && (result.actionBreakdowns[`${cast.id}:${index}`]?.total ?? 0) > 0,
         ).length
-      expect(slashes.map(landedHits)).toEqual(dragonHead ? [7, 5, 7] : [7, 5, 7, 7])
+      expect(slashes.map(landedHits)).toEqual(dragonHead ? [7, 5, 7] : [7, 2, 7, 7])
+      const volleys = casts.filter(cast => cast.step.skill === "BurstingNine2Shots7Hits")
+      expect(volleys.map(landedHits)).toEqual(dragonHead ? [] : [14])
       const expectedHits: Record<string, number> = {
         SecondTrackSlash1: 4,
         SecondTrackSlash1Cancel: 4,
@@ -117,13 +120,9 @@ describe("Umbra preset endings", () => {
         firstSlash.startTime + firstSlash.effectiveCastTime - 1e-8,
       )
       const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
-      expect(flutes).toHaveLength(2)
+      expect(flutes).toHaveLength(3)
       for (const index of flutes) expect(casts[index + 1].step.skill).toBe("Deflect")
-      expect(ghostly).toBe(
-        dragonHead
-          ? casts.findIndex((row, index) => index > casts.indexOf(firstSlash) && row.step.skill === "SweepAllFull") - 1
-          : casts.indexOf(firstSlash) + 1,
-      )
+      expect(ghostly).toBe(casts.indexOf(firstSlash) + 1)
 
       const dragons = casts.filter(row => row.step.skill === "DragonHeadTide")
       expect(dragons).toHaveLength(dragonHead ? 1 : 0)

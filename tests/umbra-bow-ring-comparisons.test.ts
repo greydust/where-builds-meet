@@ -7,7 +7,7 @@ import { calculateStatsWithEffects, requirementIsUnconditional } from "@/calcula
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it.each(["18", "19"])("matches equipped Umbra bow/ring results at breakthrough %s", async breakthrough => {
+it.each(["19", "20"])("matches equipped Umbra bow/ring results at breakthrough %s", async breakthrough => {
   const entry = (await loadDpsSnapshotFixtures(breakthrough)).find(row => row.pathId === "bellstrikeUmbra")!
   const bundle = buildPresetRotationBundle(
     { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },

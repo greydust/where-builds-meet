@@ -1,7 +1,7 @@
 import eonpour from "@gamedata/innerway/eonpour.json"
 import skystrike from "@gamedata/martial-art/skystrike-gauntlets.json"
-import fastRotation from "@gamedata/rotation/bamboocut-draught/draught-dummy-1-min-10ms.json"
 import bpRotation from "@gamedata/rotation/bamboocut-draught/draught-dummy-1-min-bp.json"
+import ordinaryRotation from "@gamedata/rotation/bamboocut-draught/draught-dummy-1-min.json"
 import { describe, expect, it } from "vitest"
 
 import { defaultBuildIdForPath } from "@/application/gameData/paths"
@@ -274,13 +274,13 @@ describe("Draught timing", () => {
   })
 
   it.each([
-    { preset: fastRotation, build: "draught-fully-relayed-min", procsAt: [] },
+    { preset: ordinaryRotation, build: "draught-fully-relayed-min", procsAt: [] },
     { preset: bpRotation, build: "draught-fully-relayed-min-bp", procsAt: [5.5, 23.5, 41.5] },
   ])("lands all four accelerated chains and payouts in $preset.name", ({ preset, build, procsAt }) => {
     const bundle = buildPresetRotationBundle(
       {
         ...dpsSnapshotEnvironment,
-        breakthrough: "18",
+        breakthrough: "19",
         pathId: "bamboocutDraught",
         martialArts: ["skystrikeGauntlets", "rivenTwinblades"],
         rotation: preset as RotationRecord,
@@ -295,7 +295,7 @@ describe("Draught timing", () => {
     const ordinary = result.timeline.filter(row => row.step.skill === "HeroesBlood")
     const opener = ordinary[0]
     expect(opener.buffs.has("YiRiver")).toBe(false)
-    expect(opener.distance).toBeCloseTo(preset === fastRotation ? 6 : 3.087691, 5)
+    expect(opener.distance).toBeCloseTo(3.087691, 5)
     expect(opener.startTime + Number(opener.actions[0].time)).toBeCloseTo(start, 8)
     expect(opener.actionStates[0].distance).toBeCloseTo(1.5, 5)
     expect(result.actionBreakdowns[opener.id + ":0"]?.total).toBeGreaterThan(0)
@@ -318,11 +318,9 @@ describe("Draught timing", () => {
       expect(drink.buffs.has("Carouse")).toBe(true)
     }
     const heavies = result.timeline.filter(row => row.kind === "rotation" && row.step.skill?.startsWith("Dragonquench"))
-    const chains = [preset === fastRotation ? 14 : 15, 14, 14, 14]
+    const chains = [14, 14, 14, 14]
     expect(heavies.every(row => row.buffs.has("InebriateDeepdaze"))).toBe(true)
-    expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(
-      preset === fastRotation ? 80 : 81,
-    )
+    expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(80)
     expect(procs.map(row => row.startTime - start)).toEqual(procsAt.map(time => expect.closeTo(time, 9)))
     const enhanced = result.timeline.filter(row => row.step.skill === "HeroesBloodInebriate")
     expect(enhanced).toHaveLength(4)
@@ -348,6 +346,6 @@ describe("Draught timing", () => {
     }
     const payouts = result.baseline.filter(entry => entry.replay)
     expect(payouts).toHaveLength(3)
-    expect(payouts.at(-1)!.timelineTime! - start).toBeCloseTo(59.65420084556432, 8)
+    expect(payouts.at(-1)!.timelineTime! - start).toBeCloseTo(59.8692008455643, 8)
   })
 })

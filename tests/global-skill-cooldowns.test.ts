@@ -24,7 +24,7 @@ const skills = asSkillRecords({
 
 it.each([
   ["WorldToSword", "WorldToSword", 40],
-  ["SereneBreeze", "SereneBreeze", 20],
+  ["SereneBreeze", "SereneBreeze", 30],
   ["GhostlyStepsUmbra", "GhostlySteps", 60],
   ["GhostlySteps", "GhostlyStepsUmbra", 60],
   ["LeapingToad", "LeapingToadFull", 8],

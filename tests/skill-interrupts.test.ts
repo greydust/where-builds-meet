@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
-import { allSkillDefinitions } from "@/application/gameData/skills"
+import { allSkillDefinitions, effectDefinitions } from "@/application/gameData/skills"
 import { buildPresetRotationBundle } from "@/application/graduation"
 import { defaultRotationEntries, migrateRotation } from "@/application/rotationCatalog"
 import { rotationSkillAliases, rotationSkillAliasValue } from "@/application/rotationSkillAliases"
@@ -157,6 +157,36 @@ describe("skill interrupts", () => {
     expect(rows[0].effectiveCastTime).toBeCloseTo(2.28, 8)
     expect(run({ type: "skill", skill: skill + "1" })[0].effectiveCastTime).toBe(rows[0].effectiveCastTime)
   })
+
+  it.each(["DragonsBreath", "DragonsBreathSmolder"])(
+    "uses the active %s recovery gate for second-hit follow-ups",
+    skill => {
+      const run = (intoxicated: boolean, next: string) => {
+        const steps: RotationRecord["steps"] = [
+          { type: "skill", skill, interruptAt: skill + "2" },
+          { type: "skill", skill: next },
+        ]
+        const rows = timeline({ name: skill, ping: 0, infiniteVitality: true, steps }, allSkillDefinitions, {
+          initialBuffs: intoxicated ? [{ name: "Intoxicated", stack: 1 }] : [],
+          collectInterruptTimes: true,
+        })
+        const invalid = rotationInterrupts(steps, allSkillDefinitions, "willowbendFan", rows).invalidSteps
+        return { invalid, duration: rows[0].effectiveCastTime, nextStart: rows[1].startTime }
+      }
+      for (const next of ["DrunkenPoet", "WorldToSword", "EndOfGale"]) {
+        const regular = run(false, next)
+        expect(regular.invalid.size).toBe(0)
+        expect(regular.duration).toBeCloseTo(2.72768958, 8)
+        const buffed = run(true, next)
+        expect(buffed.invalid).toEqual(new Set([0]))
+        expect(buffed.duration).toBeCloseTo(2.28, 8)
+        expect(buffed.nextStart).toBeCloseTo(2.28, 8)
+      }
+      const cancel = run(true, "Deflect")
+      expect(cancel.invalid.size).toBe(0)
+      expect(cancel.duration).toBeCloseTo(1.6975969436, 8)
+    },
+  )
 
   it("holds Blue Charged through both hits and lowers priority before recovery", () => {
     const source = allSkillDefinitions.BoltBlueCharged
@@ -423,11 +453,76 @@ describe("skill interrupts", () => {
         )!
         rows = calculateRotationBaseline(bundle).timeline
       }
-      expect([...rotationInterrupts(steps, allSkillDefinitions, entry.martialArts[0], rows).invalidSteps]).toEqual([])
+      const invalid = rotationInterrupts(steps, allSkillDefinitions, entry.martialArts[0], rows).invalidSteps
+      expect.soft([...invalid], entry.id).toEqual([])
     }
   })
 
-  it("allows Defense at Stonebreaker Cleave's hit with its native priority", () => {
+  it("lets guard cut Instant Drink after Intoxicated, but not the fifth strike in MOVEPRE", () => {
+    const guard = { type: "skill", skill: "Defense" } as const
+    const poet = { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoetDrinkCancel" } as const
+    const steps = [poet, guard]
+    const rows = timeline({ name: "Drink", ping: 0, steps }, allSkillDefinitions, { effectDefinitions })
+    expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps.size).toBe(0)
+    expect(rows.find(row => row.step.skill === "Defense")?.startTime).toBe(0)
+    expect(rows[0].actions).toContainEqual(expect.objectContaining({ type: "apply", value: "Intoxicated" }))
+    expect(
+      rotationInterrupts([{ ...poet, interruptAt: "DrunkenPoet5HitsCancel" }, guard], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+  })
+
+  it.each(["Dummy", "Boss", "Player"] as const)(
+    "uses %s guard windows for the picker and Drink recovery",
+    targetType => {
+      const drink = { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoetDrinkCancel" } as const
+      const breath = { type: "skill", skill: "DragonsBreath", interruptAt: "DragonsBreath1" } as const
+      const guard = { type: "skill", skill: "Defense" } as const
+      const player = targetType === "Player"
+      const full = timeline(
+        { name: "Full Breath", targetType, steps: [{ type: "skill", skill: breath.skill }, guard], ping: 0 },
+        allSkillDefinitions,
+        { effectDefinitions },
+      )
+      for (const [cut, expectedStart] of [
+        [drink, player ? 0.626 : 0],
+        [breath, player ? full[0].effectiveCastTime : 1.27292535],
+      ] as const) {
+        const steps = [cut, guard]
+        const rows = timeline({ name: "Guard", targetType, steps, ping: 0 }, allSkillDefinitions, { effectDefinitions })
+        const checks = rotationInterrupts(steps, allSkillDefinitions, undefined, rows, targetType)
+        expect(checks.invalidSteps.has(0)).toBe(player)
+        const pending = rotationInterrupts([cut], allSkillDefinitions, undefined, undefined, targetType).trailing
+        expect(canFollowInterrupt(pending, "Defense", allSkillDefinitions.Defense)).toBe(!player)
+        expect(canFollowInterrupt(pending, "Deflect", allSkillDefinitions.Deflect)).toBe(true)
+        const guardStart = rows.find(row => row.step.skill === "Defense")?.startTime
+        expect(guardStart).toBeCloseTo(expectedStart)
+      }
+      const allows = (time: number) =>
+        canFollowInterrupt(
+          { source: allSkillDefinitions.DragonsBreath, point: { time }, waited: 0, targetCategory: targetType },
+          "Defense",
+          allSkillDefinitions.Defense,
+        )
+      expect(allows(1.576)).toBe(false)
+      expect(allows(2.5)).toBe(true)
+    },
+  )
+
+  it("checks guard state on the local clock independently of priority", () => {
+    const guard = { ...allSkillDefinitions.Defense, interruptPriority: { priority: 9999 } }
+    const accepts = (skill: string, time: number, segment?: number) =>
+      canFollowInterrupt({ source: allSkillDefinitions[skill], point: { time, segment }, waited: 0 }, "Defense", guard)
+    expect(accepts("DrunkenPoet", 0.504, 0)).toBe(true)
+    expect(accepts("DrunkenPoet", 0.505, 0)).toBe(false)
+    expect(accepts("DrunkenPoet", 0.626, 0)).toBe(true)
+    expect(accepts("DrunkenPoet", 0.5382, 1)).toBe(true)
+    expect(accepts("Flamelash", 0)).toBe(false)
+    expect(accepts("Flamelash", 0.682)).toBe(true)
+    expect(accepts("WickedDefiance", 0.01)).toBe(false)
+    expect(accepts("DragonsBreathSmolder", 1.27292535)).toBe(true)
+  })
+
+  it("allows Defense during Stonebreaker Cleave's PRE state", () => {
     const defend = { type: "skill", skill: "Defense" } as const
     const strike = { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt: 0.48 } as const
     for (const interruptAt of ["StonebreakerCleave1", "StonebreakerCleave"]) {
@@ -661,6 +756,68 @@ describe("skill interrupts", () => {
     expect(check("Dodge").size).toBe(0)
   })
 
+  it.each([
+    "InfernalLight1",
+    "InfernalLight2",
+    "InfernalLight3",
+    "InfernalFlamelashLight1",
+    "InfernalFlamelashLight2",
+    "InfernalFlamelashLight3",
+    "InfernalFlamelashLight4",
+  ])("migrates %s combo cues without permitting a weapon switch", skill => {
+    const alias = skill + "Combo"
+    const cut = migrateSkillTiming({ type: "skill", skill: alias }, allSkillDefinitions)
+    expect(cut).toEqual(migrateSkillTiming({ type: "skill", skill, interruptAt: alias }, allSkillDefinitions))
+    expect(cut).toMatchObject({ skill, interruptAt: expect.any(Number) })
+    const check = (next: string) =>
+      rotationInterrupts([cut, { type: "skill", skill: next }], allSkillDefinitions).invalidSteps
+    expect(check("Dodge").size).toBe(0)
+    expect(check("BladeboundThread")).toEqual(new Set([0]))
+    expect(check("RodentRampage")).toEqual(new Set([0]))
+    expect(check("CalamitysGreed")).toEqual(new Set([0]))
+  })
+  it("distinguishes the fifth Poet hit from recovery with and without Drink", () => {
+    const full = { type: "skill", skill: "DrunkenPoet" } as const
+    const cut = { ...full, interruptAt: "DrunkenPoet5HitsCancel" }
+    const fan = { type: "skill", skill: "EmeraldBarrier" } as const
+    for (const sober of [true, false]) {
+      const setup = { effectDefinitions, initialBuffs: sober ? [] : [{ name: "Intoxicated", stack: 1, appliedAt: 0 }] }
+      const run = (step: typeof full) =>
+        timeline({ name: "Recovery", ping: 0, steps: [step, fan] }, allSkillDefinitions, setup)
+      const a = run(full),
+        b = run(cut)
+      expect(a[0].effectiveCastTime - b[0].effectiveCastTime).toBeCloseTo(1.75 - 0.5382, 8)
+      expect(rotationInterrupts([cut, fan], allSkillDefinitions, "vernalUmbrella", b).invalidSteps).toEqual(
+        new Set([0]),
+      )
+      expect(rotationInterrupts([full, fan], allSkillDefinitions, "vernalUmbrella", a).invalidSteps.size).toBe(0)
+    }
+    expect(
+      rotationInterrupts([cut, { type: "skill", skill: "Deflect" }], allSkillDefinitions, "vernalUmbrella").invalidSteps
+        .size,
+    ).toBe(0)
+    expect(
+      rotationInterrupts([{ ...full, interruptAt: "DrunkenPoet4Hits" }, fan], allSkillDefinitions, "vernalUmbrella")
+        .invalidSteps.size,
+    ).toBe(0)
+  })
+
+  it("keeps the battle start and attached event on the same retained FA1 actions after migration", () => {
+    const saved: RotationRecord = {
+      name: "FA1",
+      start: { step: 1, action: 1 },
+      steps: [
+        { type: "event", event: "Qi", after: { action: 2 }, targetQiRatio: 0.5 },
+        { type: "skill", skill: "InfernalFlamelashLight1Combo" },
+        { type: "skill", skill: "Dodge" },
+      ],
+    }
+    const migrated = migrateRotation(saved)
+    expect(migrated.start).toEqual({ step: 1, action: 2 })
+    expect(migrated.steps[0]).toMatchObject({ after: { action: 4 } })
+    expect(migrateRotation(migrated)).toEqual(migrated)
+  })
+
   it("requires a legal cancel between Flute and Ghostly Step", () => {
     const flute = { type: "skill", skill: "FluteOfTheTides", interruptAt: 0.8 } as const
     const ghostly = { type: "skill", skill: "GhostlyStepsUmbra" } as const
@@ -823,7 +980,7 @@ describe("skill interrupts", () => {
     expect(soaring.effectiveCastTime).toBe(0)
     expect(soaring.actions.some(action => action.type === "damage")).toBe(false)
     expect(deflect.step.skill).toBe("Deflect")
-    expect(deflect.startTime).toBe(soaring.startTime)
+    expect(deflect.startTime).toBeCloseTo(soaring.startTime + 0.04)
   })
 
   it("uses Reveldrift's non-combat marker to open the Realmplay recast", () => {
@@ -1050,14 +1207,16 @@ describe("skill interrupts", () => {
           name: "Forced Rodent",
           ping: 0,
           steps: [
+            { type: "event", event: "Qi", before: { trigger: 0, action: 0 }, targetQiRatio: 0.5 },
             { type: "skill", skill, interruptAt: `${skill}Rodent`, hitModifier },
             { type: "event", event: "BattleEnd", startTime: 2 },
           ],
         },
         allSkillDefinitions,
-        { initialBuffs: [{ name: "RodentRampage", stack: 1, appliedAt: 0 }] },
+        { effectDefinitions, initialBuffs: [{ name: "RodentRampage", stack: 1, appliedAt: 0 }] },
       )
       const rodent = rows.find(row => row.step.skill === "Rodent")
+      expect(rodent?.actionStates[0]?.targetQiRatio).toBe(0.5)
       expect(rodent?.actions.find(action => action.type === "damage")?.hitModifier).toBe(hitModifier)
     }
   })

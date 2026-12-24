@@ -41,11 +41,11 @@ Resistance, 16.5% level Precision, and 150 of each base attribute. Breakthrough
 18 uses 500 enemy defense, zero base resistance, 85% Judgement Resistance,
 17.8% level Precision, and 164 of each base attribute. Enemy level remains 96
 for both profiles; it is not imported from the Solo Level datamine.
-Breakthroughs 18 and 19 use the progression-specific enemy defense from the
+Breakthrough 19 uses the progression-specific enemy defense from the
 October 26, 2026 export (500, previously 446). This update does not import
 enemy HP or change enemy level or Judgement Resistance.
-Breakthrough 17 selects martial-art talent rank 13 and breakthrough 18 selects
-rank 14 through `martialArtTalentRank`.
+Breakthrough 17 selects martial-art talent rank 13 and breakthrough 19 selects
+rank 15 through `martialArtTalentRank`.
 Breakthrough 19 selects Solo Level 19 and martial-art rank 15, with 19.2%
 level Precision and 178 of each base attribute. The default target displays
 level 100. The Sword Trial training dummy uses selection 14 (entity value
@@ -431,7 +431,7 @@ uses each branch's own Affinity rate for the next Focus transition. Simulation
 runs use only their concrete active or inactive state. This avoids feeding an
 average Direct Affinity value back into the Focus distribution.
 
-Seasonal Edge uses deterministic proc times and random branch contents. A
+Seasonal Edge uses deterministic proc times and random branch contents. Its cooldown indicator appears only once a qualifying cast finishes and disappears at cooldown expiry. A
 Conversion skill finishing outside its shared cooldown creates a 10- or
 12-second window according to Inner Way tier. Multi-buff tiers draw without
 replacement: each later draw renormalizes the weights of the remaining buffs,
@@ -913,12 +913,9 @@ respectively. Each lower bound is inclusive; the next bound is exclusive.
 The 20% band ends at 20m, where the bonus becomes 0%. Distance starts at 1m
 and follows skill travel, speed-limited walking and manual Move events.
 An action with a hitbox contributes a hit and its on-hit effects only if its
-range overlaps the target. The dummy's 0.5 m radius affects physical contact.
-An action with `targetCenterOnly` ignores that radius. Once combat starts,
-the simulation extends each edge of an inclusive instantaneous physical
-hitbox by 0.17 m. Strict checks, center-only checks and sweeps receive no
-margin. Exact tangency fails for sampled physical sweeps and strict circles.
-Damage bonuses always use center-to-center distance. A swept attack
+range overlaps the target. The dummy's 0.5 m radius affects physical contact. Exact tangency fails for sampled physical sweeps and strict circles.
+An action with `targetCenterOnly` requires the center itself to fall in the
+range. Damage bonuses always use center-to-center distance. A swept attack
 can switch to a contact animation before damage resolves. A cancel before
 contact suppresses both the hit and its dependent effects. A teleport
 changes the sampled position instantly without sweeping the intervening area.

@@ -620,7 +620,9 @@ requested the baseline also supplies the encounter level, target maxima,
 and cumulative damage at each scored hit. The total uses the same Mystic
 Vitality adjustment as DPS. Individual skills use the Breakdown tab's
 unscaled damage, component ownership, and category grouping. Seeking reads
-the last sample at or before the cursor. Selection changes
+the last sample at or before the cursor. When combat order breaks a
+timestamp tie within the timeline tolerance, each cumulative sample
+uses the latest hit time included in that sample. Selection changes
 dispose the old mount. No build, UID, Drive credentials or rotation rows go
 to the service. Logout, expiry and character changes clear access.
 
@@ -881,8 +883,11 @@ cast duration as a numeric label and places both controls in the Modifiers
 column. Damage routes offer Force Affinity, Force Critical, and Force Miss.
 Healing-only routes offer Force Critical and Force Miss. When loading a rotation,
 legacy timing IDs migrate to the owning
-skill and its selected point. The timeline resolves each migrated route to
-the historical cast schedule so attached events keep their action indexes.
+skill and its selected point. A legacy ID on a timing point uses the base
+skill's action schedule and filters actions at the cutoff. Only routes that
+specify a separate cast definition reconstruct the historical schedule.
+Interrupt validation compares the cutoff with ordinary recovery, using
+component-local times for conditional components such as Drunken Poet.
 Duration-controlled skill steps use the same authored input for
 editor display, anchor timing, sequential scheduling, and any named tracked
 effect; an omitted bounded input uses its configured maximum, and required
@@ -1539,16 +1544,16 @@ source use the same conversion rules.
 `levelBonusStats` under the breakthrough number. Changing breakthrough therefore
 updates enemy inputs and replaces the level-derived Precision and five base
 attributes through the same shared effect pipeline. Breakthrough 19 is selected
-on every page load. The selector offers Breakthroughs 18–25 for the current page
+on every page load. The selector offers Breakthroughs 19–25 for the current page
 session. Breakthrough is omitted from browser storage and character profiles.
 Each breakthrough declares its own `soloLevel` for Inner Way stat tables.
 `innerWayDefinitionForSoloLevel` resolves those tables to numeric raw-stat
-effects before character-sheet and worker calculation. Breakthroughs 17 and 18
-select Solo Levels 17 and 18. The live rotation rule memo depends on Solo Level,
+effects before character-sheet and worker calculation. Breakthroughs 17 and 19
+select Solo Levels 17 and 19. The live rotation rule memo depends on Solo Level,
 so switching breakthrough replaces the Inner Way bonuses and invalidates the
 normal calculation inputs. These levels are independent of martial-art rank.
 Each breakthrough also declares `martialArtTalentRank`: breakthrough 17 uses
-rank 13 and breakthrough 18 uses rank 14. The shared `martialArtEffectsForRank` selector reads the
+rank 13 and breakthrough 19 uses rank 15. The shared `martialArtEffectsForRank` selector reads the
 two-dimensional `talent[rank]` array for each distinct equipped martial art and
 passes its effects into the existing setup pipeline. Ranks 0–12 are empty;
 ranks 13 and 14 contain complete datamined talent selections and supported effects. Empty or absent ranks grant no
@@ -2592,8 +2597,8 @@ tier 100. Its progression and rank values come from the normal layer-zero Solo
 Level and martial-art exports, with cumulative character talents from the grey
 Solo Level 19 progression. The existing level-96 enemy convention is retained.
 Equipment-derived set and bow/ring bonuses retain their tier-100 values;
-Enhancement and character talent totals advance independently. The selector offers Solo Levels 18–25 and defaults to 18.
-The BT17 profile supports historical calculations.
+Enhancement and character talent totals advance independently. The selector offers Solo Levels 19–25 and defaults to 19.
+The BT17 profile supports historical calculations. Retired BT18 selections resolve to BT19.
 
 Solo Levels 20/21 select equipment 105 and martial-art ranks 16/17;
 22/23 select equipment 110 and ranks 18/19; 24/25 select equipment 115 and
@@ -2723,7 +2728,7 @@ from data.
   Stonesplit-only.
 - DMG Bonus Category 2 is specified but not implemented.
 - Release deployment runs deterministic DPS snapshot checks for every build paired with every
-  non-empty rotation in its path at breakthroughs 18 and 19, including WIP paths. Ordinary builds run preset, localization, behavioral-test, type, and
+  non-empty rotation in its path at breakthrough 19, including WIP paths. Ordinary builds run preset, localization, behavioral-test, type, and
   production-bundle verification without the accepted-snapshot comparison.
   Any difference beyond 4 ULPs in DPS, total damage, or duration, in either direction, requires review
   before release; see [DPS snapshots](dps-snapshots.md). Focused probes cover individual mechanics.
@@ -2977,10 +2982,14 @@ When those constraints force a later start, its end can also be later.
 Without a next attack before Battle End, it follows normal ordered timing.
 The existing automatic Delay mechanism represents both cooldown and attack waits
 as read-only timeline output, removed at storage/import boundaries. Deluge presets
-use this alignment for Successful Deflect. The two WTS presets retain a 0.4-second
-authored delay before the opening World to Sword to coordinate its healing arrivals
-with Qi Blade's launch cooldown. Their Qi events remain attached to actions near
-the reviewed encounter times.
+use ordinary Deflect with explicit delays for the 40 ms dummy schedule.
+When a cancel requires an immediate follow-up, the delay precedes the
+interrupted skill. Only attacks inside the cast window grant a response.
+Solo opens with Serene Breeze and Team with a grounded Jump Heavy.
+Both use Cloudburst Healing to unlock Endless Cloud before the first
+World to Sword. Jump Heavy cancels wait for grounded slot restoration.
+All four presets use fixed Qi events calibrated with finite resources
+and verify a response to each of the ten incoming attacks.
 
 Composite release readiness holds a silent charge open while the live event loop
 processes regeneration and pending events. It then finalizes the displayed charge

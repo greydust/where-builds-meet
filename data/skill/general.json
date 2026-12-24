@@ -1,6 +1,7 @@
 {
   "UseMedicine": {
     "name": "Use Medicine",
+    "requiresMissingHP": true,
     "castTime": 1.623,
     "defaultInterruptTime": 1.371,
     "cooldown": 1,
@@ -72,7 +73,6 @@
   },
   "Deflect": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
-    "ignorePing": true,
     "name": "Deflect",
     "castTime": {
       "function": "switch",
@@ -92,21 +92,12 @@
     },
     "action": [],
     "modifier": [],
-    "attackResponse": {
-      "duration": {
-        "function": "switch",
-        "param1": "currentWeapon",
-        "param2": { "HengBlade": 0.25, "MoBlade": 0.3 },
-        "fallback": 0
-      },
-      "onSuccess": "DeflectSuccess"
-    },
+    "attackResponse": { "onSuccess": "DeflectSuccess" },
     "tags": ["Deflect"],
     "movement": null
   },
   "DeflectSuccessful": {
     "interruptPriority": { "sourceSkillId": 23727001, "priority": 7, "canCancelDefense": true },
-    "ignorePing": true,
     "name": "Deflect (Successful)",
     "castTime": {
       "function": "switch",

@@ -1,5 +1,6 @@
 {
   "SoulSweep": {
+    "defenseWindows": [{ "from": 0, "until": 0.40909090909090906, "pveOnly": true }],
     "interruptPriority": { "sourceSkillId": 20702001, "priority": 2 },
     "name": "Soul Sweep",
     "shortName": "RD Q",
@@ -134,6 +135,7 @@
     "attackResponse": { "endMargin": 0.1, "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" }
   },
   "PiercingDart": {
+    "defenseWindows": [{ "from": 0, "until": 0.55, "pveOnly": true }, { "from": 0.55 }],
     "sourcePhase": "release",
     "interruptPriority": { "sourceSkillId": 20702101, "priority": 1 },
     "name": "Piercing Dart",

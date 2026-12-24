@@ -66,7 +66,7 @@
     "buildGroup": "stonesplit-might",
     "defaultBuild": "might-fully-relayed-max",
     "graduated": ["might-full-max"],
-    "defaultRotation": "dummy-1-min",
+    "defaultRotation": "dummy-1-min-iv",
     "lockedWeapons": ["thundercry", "stormbreaker"],
     "arsenal": "Stonesplit",
     "curatedInnerWays": [
@@ -215,7 +215,7 @@
     "buildGroup": "bamboocut-kite",
     "defaultBuild": "kite-fully-relayed-min-bp",
     "graduated": ["kite-full-min-bp"],
-    "defaultRotation": "dummy-1-min-iv-bp",
+    "defaultRotation": "kite-dummy-1-min-bp",
     "lockedWeapons": ["heavenwill", "skygrasp"],
     "arsenal": "Bamboocut",
     "curatedInnerWays": [
@@ -237,7 +237,7 @@
     "buildGroup": "bamboocut-draught",
     "defaultBuild": "draught-fully-relayed-min",
     "graduated": ["draught-full-min", "draught-full-max", "draught-full-min-bp", "draught-full-max-bp"],
-    "defaultRotation": "draught-dummy-1-min-10ms",
+    "defaultRotation": "draught-dummy-1-min",
     "lockedWeapons": ["skystrikeGauntlets", "rivenTwinblades"],
     "arsenal": "Bamboocut",
     "curatedInnerWays": [

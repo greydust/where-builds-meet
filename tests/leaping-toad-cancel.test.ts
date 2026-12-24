@@ -8,7 +8,7 @@ import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
-it("starts Deflect at the Toad lunge hit without losing damage or venom", () => {
+it("starts Deflect one ping after the Toad lunge hit without losing damage or venom", () => {
   const timeline = buildRotationTimeline({
     rotation: {
       name: "Toad cancel",
@@ -33,7 +33,7 @@ it("starts Deflect at the Toad lunge hit without losing damage or venom", () => 
   const deflect = timeline.find(row => row.step.skill === "Deflect")!
   const hits = toad.actions.filter(action => action.type === "damage")
   expect(hits).toHaveLength(2)
-  expect(deflect.startTime - toad.startTime).toBeCloseTo(1.15, 12)
-  expect(deflect.startTime).toBeCloseTo(toad.startTime + Number(hits[1].time), 12)
+  expect(toad.effectiveCastTime).toBeCloseTo(1.15, 12)
+  expect(deflect.startTime).toBeCloseTo(toad.startTime + Number(hits[1].time) + 0.04, 12)
   expect(deflect.debuffs.has("ToadVenom")).toBe(true)
 })

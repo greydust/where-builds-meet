@@ -13,7 +13,7 @@ import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 describe("graduation", () => {
   it("uses a full-roll Deluge graduate that outperforms the matching relayed build", async () => {
-    const levels = await Promise.all(["18", "19"].map(breakthrough => loadDpsSnapshotFixtures(breakthrough)))
+    const levels = await Promise.all(["19", "20"].map(breakthrough => loadDpsSnapshotFixtures(breakthrough)))
     for (const fixtures of levels) {
       const fixture = fixtures.find(entry => entry.id === "silkbindDeluge/dummy-1-min-wts")
       assert(fixture)

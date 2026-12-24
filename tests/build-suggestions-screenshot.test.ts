@@ -62,7 +62,7 @@ function screenshotBuild() {
   }
   const settings = {
     weapons: ["snowparting", "phalanxbane"] as ["snowparting", "phalanxbane"],
-    breakthrough: "18",
+    breakthrough: "19",
     ping: 40,
   }
   const input: GearSearchInput = {

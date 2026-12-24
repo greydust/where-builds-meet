@@ -88,7 +88,7 @@ it.each(["19", "25"])(
     expect(finalSkill.step.skill).toBe("SoaringSpin1")
     expect(finalContacts).toHaveLength(1)
     expect(finalContacts[0]).toBeGreaterThan(59.4)
-    expect(finalContacts[0]).toBeLessThan(59.6)
+    expect(finalContacts[0]).toBeCloseTo(59.81862853570072, 8)
     const charging = ordered.filter(
       row => row.skill?.tags?.includes("BoltVC") && !row.resourceConsumption?.SpearMomentum,
     )

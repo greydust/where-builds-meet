@@ -196,7 +196,15 @@ describe("Restoring Blossom", () => {
     const actual = calculateRotationBaseline(input)
     expect(actual.duration).toBeCloseTo(60, 0)
     expect(actual.metrics.hps).toBeGreaterThan(baseline.metrics.hps)
-    expect(actual.metrics.totalDamage).toBeGreaterThanOrEqual(baseline.metrics.totalDamage)
+    // Faster collection can move a blade ahead of Floating Grace and reduce its damage.
+    const bladeTimes = (result: typeof baseline) =>
+      result.timeline.filter(row => row.step.skill === "QiBlade").map(row => row.startTime - result.anchorTime)
+    const original = bladeTimes(baseline)
+    const accelerated = bladeTimes(actual)
+    expect(original).toHaveLength(40)
+    expect(accelerated).toHaveLength(original.length)
+    accelerated.forEach((time, index) => expect(time).toBeLessThanOrEqual(original[index] + 1e-9))
+    expect(accelerated.some((time, index) => time < original[index] - 1e-9)).toBe(true)
     expect(
       Object.values(actual.actionBreakdowns).some(
         value => (value.expectedBuffStacks?.RestoringBlossomConcentration ?? 0) > 5.9,

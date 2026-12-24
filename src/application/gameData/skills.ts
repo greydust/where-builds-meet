@@ -239,6 +239,7 @@ export const rotationEventOptionIds = [
   "__event:TakeDamage",
   "__event:Hellfire",
   "__event:Blossoms",
+  "__event:Dew",
   "__event:HP",
   "__event:Qi",
   "__event:Buff",

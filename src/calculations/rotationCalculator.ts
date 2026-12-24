@@ -2985,7 +2985,9 @@ export function calculateRotationBaseline(
     let mystic = 0
     for (const { entry, breakdown } of resolvedSequence) {
       if (!entry.id || !breakdown.total || entry.timelineTime === undefined) continue
-      const time = entry.timelineTime
+      // Combat order breaks ties within the timeline tolerance. A cumulative
+      // sample cannot be available before the preceding hit it includes.
+      const time = Math.max(entry.timelineTime, totals.at(-1)?.time ?? anchorTime)
       raw += breakdown.total
       if (entry.context.skillTags.includes("Mystic")) mystic += breakdown.total
       totals.push({ time, damage: raw - mystic * (1 - mysticVitalityDamageScale) })

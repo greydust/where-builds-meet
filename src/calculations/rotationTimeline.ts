@@ -125,6 +125,7 @@ export type SkillRecord = {
   [key: string]: unknown
   /** Starting balance for an ordered cast. Only consumeResource actions spend it. */
   minimumResources?: ResourceState
+  requiresMissingHP?: boolean
   /** null records that this action has no forced travel. Walking has separate evidence. */
   movement?: SkillMovement | null
   /** Which phase of the source game action this timed component executes. */
@@ -163,13 +164,17 @@ export type SkillRecord = {
    */
   hideFromRotationEditor?: boolean
   editableCastTime?: EditableCastTimeOptions | boolean
-  castTime?: number | SwitchValue
+  castTime?: number | SwitchValue | { function: "segment"; param1: "distance"; param2: number[]; param3: number[] }
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
-  defaultInterruptTime?: number | SwitchValue
+  defaultInterruptTime?: SkillRecord["castTime"]
+  /** Guard entry in unscaled action seconds. False is an explicit game prohibition. */
+  defenseWindows?: false | { segment?: number; from: number; until?: number; pveOnly?: boolean }[]
   interruptPriority?: {
     canCancelDefense?: boolean
     sourceSkillId?: number
     priority: number
+    /** Separate command that must interrupt the preceding skill before this attack can start. */
+    entryCommand?: { sourceSkillId: number; priority: number }
     /** A different action selected at cast entry retains its priority after consuming the buff. */
     whenBuffed?: { buff: string; sourceSkillId: number; priority: number }
     /** First matching outgoing priority on [from, until) in unscaled action seconds. */
@@ -204,6 +209,7 @@ export type SkillRecord = {
   endurance?: { regeneration?: number; consumption?: number }
   cooldown?: number
   cooldownGroup?: string
+  branchGroup?: string
   cooldownUses?: number
   cooldownRecovery?: "window" | "independent" | "sequential"
   cooldownReductionCarries?: boolean
@@ -238,7 +244,7 @@ type RotationEventStep =
   | { event: "SelfHP"; startTime: number; currentHPRatio: number; currentHP?: number }
   | { event: "TakeDamage"; startTime: number; damage: number; automatic?: "targetAttack" }
   | { event: "UseMedicine"; startTime: number }
-  | { event: "Hellfire" | "Blossoms"; startTime: number; amount: number }
+  | { event: "Hellfire" | "Blossoms" | "Dew"; startTime: number; amount: number }
   // Accepted only at persistence/import boundaries and migrated to startTime.
   | { event: "TakeDamage"; before: AttachedEventTarget; damage: number; startTime?: number }
   | { event: "HP"; before: AttachedEventTarget; targetHPRatio: number; startTime?: number }
@@ -262,7 +268,7 @@ type RotationEventStep =
   | { event: "Controlled" | "BattleEnd" | "ShieldBroken"; startTime: number; duration?: number }
   | { event: "Exhausted"; startTime: number; duration?: number }
   | { event: "Move"; startTime: number; distance: number }
-  | { event: "Hellfire" | "Blossoms"; before: AttachedEventTarget; amount: number; startTime?: number }
+  | { event: "Hellfire" | "Blossoms" | "Dew"; before: AttachedEventTarget; amount: number; startTime?: number }
 export type RotationStep =
   | {
       type: "skill"
@@ -948,15 +954,13 @@ export type RequirementState = {
 }
 
 export function resolveActionTime(value: unknown, state: RequirementState = {}, fallback = 0): number {
-  const resolved = typeof value === "number" ? value : resolveSwitchValue(value, state)
+  if (typeof value === "number") return Number.isFinite(value) ? value : fallback
+  const resolved = resolveSwitchValue(value, state) ?? resolveSegmentValue(value, { distance: state.distance ?? 1 })
   return typeof resolved === "number" && Number.isFinite(resolved) ? resolved : fallback
 }
 
 function resolveSkillCastTime(skill: SkillRecord | undefined, state: RequirementState = {}): number {
-  const castTime = skill?.castTime
-  if (typeof castTime === "number" && Number.isFinite(castTime)) return castTime
-  const resolved = resolveSwitchValue(castTime, state)
-  return typeof resolved === "number" && Number.isFinite(resolved) ? resolved : 0
+  return resolveActionTime(skill?.castTime, state)
 }
 
 export function fullCastEnd(defaultTime: number, actions: readonly EditableObject[]) {
@@ -1177,13 +1181,17 @@ export function interruptRouteEventTime(
     const time = (skill?.action?.[action] as EditableObject | undefined)?.time
     return typeof time === "number" && Number.isFinite(time) && time >= 0 ? time : undefined
   }
-  if (segment === undefined) return numericEventTime(definition)
+  if (segment === undefined) {
+    const time = numericEventTime(definition)
+    return time === undefined ? undefined : { time, recoveryTime: undefined }
+  }
   const { segments } = expandSkill(skillId, skills, false, definition)
   const target = segment + 1
   const time = numericEventTime(segments[target]?.skill)
   if (time === undefined) return undefined
   const start = fromSegment === undefined ? 0 : fromSegment + 1
-  return segments.slice(start, target).reduce((elapsed, component) => elapsed + component.baseCastTime, 0) + time
+  const offset = segments.slice(start, target).reduce((elapsed, component) => elapsed + component.baseCastTime, 0)
+  return { time: offset + time, recoveryTime: offset + segments[target].baseCastTime }
 }
 
 /** Project an authored reference's action slots onto the parent cast's segment indexes. */
@@ -1203,7 +1211,12 @@ export function subActionInterruptPoints(
       const time = actions[action]?.time
       if (typeof time !== "number" || !Number.isFinite(time) || time < 0) continue
       authoredTimes.add(time)
-      const point = { ...metadata, time, segment: index - 1 }
+      const point = {
+        ...metadata,
+        time,
+        segment: index - 1,
+        recoveryTime: resolveActionTime(segment.skill.defaultInterruptTime, {}, segment.baseCastTime),
+      }
       if (point.key) {
         const shared = alternatives.get(point.key)
         if (shared) {
@@ -1702,9 +1715,6 @@ function compareQueuedEvents(
 
 export const isSequentialStep = (step: RotationStep) => step.type === "skill" || step.event === "Delay"
 
-// Simulation margin in metres for inclusive, instantaneous physical contact.
-const instantContactMargin = 0.17
-
 export function buildRotationTimeline(
   input: TimelineBuildInput,
   procRoll?: (key: string) => number,
@@ -1895,7 +1905,7 @@ export function buildRotationTimeline(
           ? { damage: step.damage }
           : {},
         step.type === "event" &&
-          (step.event === "Hellfire" || step.event === "Blossoms") &&
+          (step.event === "Hellfire" || step.event === "Blossoms" || step.event === "Dew") &&
           action.type === "addResource"
           ? { type: step.amount < 0 ? "consumeResource" : "addResource", amount: Math.abs(step.amount) }
           : {},
@@ -3792,7 +3802,7 @@ export function buildRotationTimeline(
   }
   const syncDirectAttachments = (row: TimelineRow) => {
     ;(directAttachments.get(row.id) ?? []).forEach(attachment => {
-      if (attachment.target.action !== "start" && row.actions[attachment.target.action]?.interrupted) {
+      if (attachment.target.action !== "start" && (row.skipped || row.actions[attachment.target.action]?.interrupted)) {
         attachment.eventRow.skipped = true
         events.remove(queued => queued.row === attachment.eventRow)
         return
@@ -4677,6 +4687,7 @@ export function buildRotationTimeline(
           const missed =
             step.type === "skill" && (step.hitModifier === "miss" || (grantsOnHit(id) && landedComboHit !== event.row))
           if (missed && step.interruptAt === undefined) grantComboEvent(id, event.time, "miss")
+          combos.finish(id, event.row.actionSkillIds)
           grantComboEvent(id, event.time, "end", missed)
         }
       }
@@ -5189,6 +5200,17 @@ export function buildRotationTimeline(
         continue
     }
     if (event.kind === "start") {
+      const row = event.row
+      if (row.kind === "rotation" && row.step.type === "skill" && row.skill?.requiresMissingHP && currentHP >= maxHP) {
+        row.skipped = true
+        row.effectiveCastTime = 0
+        row.actions = []
+        events.remove(queued => queued.row === row)
+        syncDirectAttachments(row)
+        resolvedRows.add(row)
+        scheduleNextOrdered(row)
+        continue
+      }
       const skillId = event.row.step.type === "skill" ? (event.row.step.skill ?? "") : ""
       const skillModifiers = event.row.step.type === "skill" ? modifiersFor(event.row.skill, event.time) : []
       // A composite casts each phase as its own segment, so only standalone
@@ -5435,10 +5457,7 @@ export function buildRotationTimeline(
         inRange = stationaryContact(action, offset, targetRadius)
       } else {
         const [low, high] = contactBounds(action, targetRadius)
-        const margin = battleStarted && !action.sweep && !action.targetCenterOnly ? instantContactMargin : 0
-        inRange = action.strictHitbox
-          ? low < offset && offset < high
-          : low - margin <= offset && offset <= high + margin
+        inRange = action.strictHitbox ? low < offset && offset < high : low <= offset && offset <= high
       }
       const mark = action.markedRange as { effect: string; distance: number } | undefined
       if (mark && debuffs.has(mark.effect) && Math.abs(offset) <= mark.distance) inRange = true
@@ -5710,8 +5729,18 @@ export function buildRotationTimeline(
             actionIndex: index,
           })
       })
-      if (sourceRowId && attachedTriggerOrdinal !== undefined) {
-        ;(triggeredAttachments.get(sourceRowId) ?? [])
+      // A former direct trigger can now fire from a stack threshold. Keep its saved anchors.
+      let attachmentSource = sourceRowId
+      if (
+        attachedTriggerOrdinal === undefined &&
+        triggeredAttachments.has(event.row.id) &&
+        skillInterruptPoint(event.row.step, event.row.skill, skills)?.legacyTriggerSkillId === skillId
+      ) {
+        attachmentSource = event.row.id
+        attachedTriggerOrdinal = 0
+      }
+      if (attachmentSource && attachedTriggerOrdinal !== undefined) {
+        ;(triggeredAttachments.get(attachmentSource) ?? [])
           .filter(attachment => attachment.target.trigger === attachedTriggerOrdinal)
           .forEach(attachment => {
             directAttachments.set(row.id, [...(directAttachments.get(row.id) ?? []), attachment])
@@ -5771,6 +5800,12 @@ export function buildRotationTimeline(
         undefined,
         undefined,
         threshold.triggerTags,
+        undefined,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        event.row.step.type === "skill" ? event.row.step.hitModifier : undefined,
       )
       return true
     }

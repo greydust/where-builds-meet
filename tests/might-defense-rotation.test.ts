@@ -1,6 +1,6 @@
 import paths from "@gamedata/path.json"
-import practical from "@gamedata/rotation/stonesplit-might/dummy-1-min-practical.json"
-import iv from "@gamedata/rotation/stonesplit-might/dummy-1-min.json"
+import iv from "@gamedata/rotation/stonesplit-might/dummy-1-min-iv.json"
+import practical from "@gamedata/rotation/stonesplit-might/dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"

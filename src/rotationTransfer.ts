@@ -18,7 +18,7 @@ import {
 } from "./rotationEditing"
 import { validateUnknown } from "./schemas/json"
 import { rotationExportInputSchema, rotationInputSchema, rotationStepInputSchema } from "./schemas/rotation"
-import { migrateSkillTiming, resolveSkillCastRoutes } from "./skillInterrupts"
+import { migrateSkillTimings, resolveSkillCastRoutes } from "./skillInterrupts"
 import { normalizeStoredWeaponIds, weaponIds, type WeaponId } from "./types"
 
 export const rotationExportFormat = "where-builds-meet-rotations"
@@ -119,7 +119,7 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
 
   if (
     step.type === "event" &&
-    (step.event === "Hellfire" || step.event === "Blossoms") &&
+    (step.event === "Hellfire" || step.event === "Blossoms" || step.event === "Dew") &&
     typeof step.amount === "number" &&
     Number.isFinite(step.amount) &&
     (before || startTime !== undefined)
@@ -380,7 +380,7 @@ function parseRotation(value: unknown): RotationRecord | undefined {
       }),
     ),
   )
-  return { ...rotation, steps: rotation.steps.map(step => migrateSkillTiming(step, allSkillDefinitions)) }
+  return migrateSkillTimings(rotation, allSkillDefinitions)
 }
 
 function importedId(originalId: string, usedIds: Set<string>) {

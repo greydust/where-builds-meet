@@ -20,6 +20,7 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
         { type: "skill", skill: "Item", interruptAt: 1.371 },
         { type: "skill", skill: "Unknown", moveTo: 20 },
         { type: "skill", skill: "Observe" },
+        { type: "event", event: "TakeDamage", startTime: 0.05, damage: 1 },
       ],
     },
     skills: {
@@ -27,6 +28,7 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
       Unknown: { castTime: 1, interruptPriority: { sourceSkillId: -1, priority: 2 } },
       Observe: { castTime: 0.1 },
     },
+    maxHP: 1000,
     eventDefinitions: rotationEventDefinitions,
     dots: {},
     effectDefinitions: {},
@@ -34,8 +36,8 @@ it("inherits a walk through a renamed Medicine cast and stops at an unknown acti
     innerWayRules: [],
     setupEffects: [],
     weapons: [],
-  }).filter(row => row.kind === "rotation")
-  const [, medicine, unknown, after] = rows
+  }).filter(row => row.kind === "rotation" && row.step.type === "skill")
+  const [medicine, unknown, after] = rows
   expect(medicine.inheritedMoveTo).toBe(20)
   expect(medicine.actionStates[0].distance).toBeCloseTo(1 + 4.75 * (0.1 + 0.797), 8)
   expect(unknown.distance).toBeCloseTo(1 + 4.75 * (0.1 + 1.371), 8)
@@ -133,7 +135,7 @@ it("keeps earlier casts and automatic attacks from hitting before the selected o
 }, 120000)
 
 it.each([
-  "draught-dummy-1-min-10ms",
+  "draught-dummy-1-min",
   "draught-dummy-1-min-bp",
   "dust-dummy-1-min",
   "dust-dummy-1-min-100pc",
@@ -144,8 +146,6 @@ it.each([
   "jade-hybrid",
   "jade-grounded",
   "jade-three-rounds",
-  "dummy-1-min-infinite-vitality",
-  "dummy-1-min-iv-bp",
   "dummy-1-min-iv-bp-dh",
   "dummy-1-min-regular-fire",
   "dummy-1-min-smolder",
@@ -157,16 +157,13 @@ it.each([
   )!
   if (["silkbindJade", "bamboocutWind", "bamboocutDraught"].includes(pathId))
     Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
+  if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
   if (pathId === "bamboocutDust")
     Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
+  if (pathId === "silkbindDeluge") Object.assign(fixture, { divinecraft: "WaterFire", script: "Purewrath" })
   if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
   if (pathId === "bamboocutKite")
-    Object.assign(fixture, {
-      build: "kite-fully-relayed-min-bp",
-      breakthrough: "17",
-      food: "None",
-      divinecraft: "None",
-    })
+    Object.assign(fixture, { build: "kite-fully-relayed-max-bp", divinecraft: "FirePoison", script: "Wraithstrike" })
   const simulate = (automaticQiDamage: boolean) =>
     calculateRotationBaseline(
       buildPresetRotationBundle(
@@ -187,7 +184,8 @@ it.each([
           row.actionStates[i].debuffs.has("Exhausted"),
       ),
   )
-  expect(exhaustedShots.length).toBeGreaterThanOrEqual(pathId === "silkbindJade" ? 25 : 0)
+  const minimumJadeShots = id === "jade-flying" ? 14 : 25
+  expect(exhaustedShots.length).toBeGreaterThanOrEqual(pathId === "silkbindJade" ? minimumJadeShots : 0)
   const markers = fixed.timeline.filter(row => row.step.event === "Qi")
   const crossings = auto.qiTimings!.filter(marker => marker.time < auto.duration)
   expect(markers).toHaveLength(crossings.length)
@@ -267,12 +265,12 @@ it.each([
   ["SwordTrialDummy", 1.7, true],
   ["HerosRealmDummy", 1.76, true],
   ["HerosRealmDummy", 1.78, true],
-  ["SwordTrialDummy", 1.79, true],
-  ["SwordTrialDummy", 1.954, true],
-  ["SwordTrialDummy", 1.955, false],
+  ["SwordTrialDummy", 1.79, false],
+  ["SwordTrialDummy", 1.784, true],
+  ["SwordTrialDummy", 1.785, false],
   ["HerosRealmDummy", 1.5, true],
-  ["Boss", 1.454, true],
-  ["Boss", 1.455, false],
+  ["Boss", 1.284, true],
+  ["Boss", 1.285, false],
   ["Boss", 1.5, false],
 ] as const)(
   "checks Leaping Toad's first hit against %s at %s m independently of the lunge",
@@ -311,7 +309,7 @@ it.each([
   const flute = casts.find(row => row.step.skill === "FluteOfTheTidesCancel")!
   const next = casts[casts.indexOf(flute) + 1]
   expect(flute.distance).toBeCloseTo(from, 2)
-  expect(next.step.skill).toBe(id === "mixed-dummy-1-min" ? "Defense" : "Deflect")
+  expect(next.step.skill).toBe("Deflect")
   const goal = id === "mixed-dummy-1-min" ? 2.8 : 1.5
   expect(next.distance).toBe(goal)
   expect(next.inheritedMoveTo).toBeUndefined()

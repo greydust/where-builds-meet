@@ -157,7 +157,7 @@ describe("attack response windows", () => {
       const rows = buildRotationTimeline(input([cast(skill), cast("Follow"), end(3)]))
       const defense = rowsFor(rows, skill)[0]
       const successSkill = skill === "DeflectSuccessful" ? "DeflectSuccess" : "PerfectDodgeSuccess"
-      expect(defense.startTime).toBeCloseTo(skill === "DeflectSuccessful" ? 0 : 0.04)
+      expect(defense.startTime).toBeCloseTo(0.04)
       expect(defense.actions).toHaveLength(0)
       expect(rowsFor(rows, successSkill)[0].startTime).toBeCloseTo(defense.startTime)
       expect(rowsFor(rows, "Follow")[0].resources.Vitality).toBe(3)

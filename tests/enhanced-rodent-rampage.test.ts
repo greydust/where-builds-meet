@@ -123,7 +123,7 @@ for (const sampled of [false, true]) {
       const replaced = build(input([...opener, cast("RodentRampage"), cast("RodentRampage"), delay(11)]))
       expect(rodentTimes(replaced)).toHaveLength(1) // Preserved cadence launches no second Rodent before replacement.
       const light = build(input([cast("RodentRampage"), ...opener, cast("InfernalLight1Rodent")])).find(
-        row => row.step.skill === "InfernalLight1Rodent",
+        row => row.step.skill === "InfernalLight1",
       )!
       expect(
         Array.from(light.buffs.values())
@@ -169,10 +169,12 @@ for (const sampled of [false, true]) {
         { source: "EchoesOfOblivion", tier: 3, effect: {}, trigger: echoes.effect.EchoesOfOblivionT3.trigger[0] },
       ]
       // Use damage-free out-of-range FA5 actions so Hellfire only measures Rodent income.
-      data.skills.InfernalFlamelashLight5Cancel = {
-        ...asSkillRecords(infernal).InfernalFlamelashLight5Cancel,
-        action: skillActions(asSkillRecords(infernal).InfernalFlamelashLight5Cancel).filter(
-          action => action.type === "trigger",
+      data.skills.InfernalFlamelashLight5 = {
+        ...data.skills.InfernalFlamelashLight5,
+        action: skillActions(data.skills.InfernalFlamelashLight5).map(action =>
+          action.type === "addResource" || action.type === "damage"
+            ? Object.assign({}, action, { type: "inactive" })
+            : action,
         ),
       }
       const rows = build(data)

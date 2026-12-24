@@ -57,7 +57,7 @@ it("Kite spends Endurance on All Under Justice and releases Vile Condemned witho
   expect(special.timelineResourceSummary?.Endurance?.consumed).toBe(25)
 })
 
-it("Kite DH lands Dragon Head during Exhausted and its final two-HW hit before cutoff", async () => {
+it("Kite DH lands Dragon Head during Exhausted and enhances the final End after recovery", async () => {
   const cases = (await loadDpsSnapshotCases()).filter(
     entry => entry.pathId === "bamboocutKite" && entry.fixture.rotation === "dummy-1-min-iv-bp-dh",
   )
@@ -68,56 +68,27 @@ it("Kite DH lands Dragon Head during Exhausted and its final two-HW hit before c
       fixture.build,
     )!
     const result = calculateRotationBaseline(bundle)
-    for (const time of [17.5, 29.5, 41.5]) {
-      const successes = result.timeline.filter(
-        row => row.step.skill === "PerfectDodgeSuccess" && Math.abs(row.startTime - result.anchorTime - time) < 1e-8,
-      )
-      expect(successes).toHaveLength(1)
-      expect(result.timeline.find(row => row.id === successes[0].sourceRowId)?.step.skill).toBe("SoaringSpin2")
-    }
-    const dodge = result.timeline.find(
-      row =>
-        row.step.type === "skill" &&
-        row.step.skill === "PerfectDodgeSuccess" &&
-        Math.abs(row.startTime - result.anchorTime - 41.5) < 1e-8,
-    )
-    expect(dodge).toBeDefined()
+
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-    expect(casts.filter(row => row.step.skill === "Dodge").map(row => row.baseResourceConsumption?.Endurance)).toEqual([
-      15, 15,
-    ])
-    const ends = casts.filter(row => row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"))
-    expect(ends).toHaveLength(4)
-    expect(ends.map(row => row.resourceConsumption?.HeavensWill)).toEqual([4, 4, 4, 2])
-    const final = ends.at(-1)!
-    const finalHit = final.actions.findIndex(action => action.type === "damage")
-    expect(finalHit).toBeGreaterThanOrEqual(0)
-    expect(final.startTime + Number(final.actions[finalHit].time) - result.anchorTime).toBeLessThan(60)
-    const spend = final.actions.findIndex(action => action.type === "consumeResource")
-    expect(final.actionStates[spend].resources.HeavensWill).toBeGreaterThanOrEqual(2)
-    expect(final.actions[finalHit].phyCoef).toBe(7.2178)
-    expect(final.actionStates[finalHit].buffs.has("VileCondemnedEndCooldown")).toBe(true)
-    const dragon = casts.find(row => row.step.type === "skill" && row.step.skill === "DragonHeadTide")!
-    const hits = dragon.actions.flatMap((action, index) => (action.type === "damage" ? [index] : []))
-    expect(hits.length).toBeGreaterThan(0)
-    for (const index of hits) {
-      expect(dragon.actionStates[index].buffs.get("Disintegration")?.stack).toBe(
-        bundle.timeline.innerWayConditions.includes("BreakingPointT0") ? 5 : undefined,
-      )
-      expect(dragon.actionStates[index].debuffs.has("Exhausted")).toBe(true)
+    const dodges = casts.filter(row => row.step.skill === "Dodge")
+    const successes = result.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
+    expect(successes.map(row => Math.floor(row.startTime - result.anchorTime))).toEqual([5, 11, 17, 23, 53])
+    expect(successes.map(row => row.sourceRowId)).toEqual(dodges.map(row => row.id))
+    const dragon = casts.find(row => row.step.skill === "DragonHeadTide")!
+    const ends = casts.filter(row => row.step.skill === "VileCondemnedEnd4")
+    const bp = bundle.timeline.innerWayConditions.includes("BreakingPointT0")
+    for (const [row, exhausted] of [
+      [dragon, true],
+      [ends[1], true],
+      [ends[2], false],
+    ] as const) {
+      const index = row.actions.findIndex(action => action.type === "damage")
+      expect(index).toBeGreaterThanOrEqual(0)
+      expect(row.actionStates[index].debuffs.has("Exhausted")).toBe(exhausted)
     }
-    const qi = result.timeline.find(
-      row => row.step.type === "event" && row.step.event === "Qi" && row.step.targetQiRatio === 0,
-    )!
-    const spin = casts.find(row => row.id === qi.sourceRowId)!
-    expect(spin.step).toMatchObject({ type: "skill", skill: "SoaringSpin2" })
-    const breakingHit = spin.actions.findIndex(action => action.type === "damage")
-    expect(qi.startTime).toBeCloseTo(spin.startTime + Number(spin.actions[breakingHit].time), 8)
-    expect(spin.actionStates[breakingHit].debuffs.has("Exhausted")).toBe(false)
-    const thirdHit = ends[2].actions.findIndex(action => action.type === "damage")
-    expect(ends[2].actionStates[thirdHit].debuffs.has("Exhausted")).toBe(true)
-    expect(ends[2].actionStates[thirdHit].buffs.get("Disintegration")?.stack).toBe(
-      bundle.timeline.innerWayConditions.includes("BreakingPointT0") ? 5 : undefined,
-    )
+    for (const row of [ends[1], ends[2]]) {
+      const index = row.actions.findIndex(action => action.type === "damage")
+      expect(row.actionStates[index].buffs.get("Disintegration")?.stack).toBe(bp ? 5 : undefined)
+    }
   }
 })

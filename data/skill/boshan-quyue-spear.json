@@ -92,6 +92,7 @@
     }
   },
   "BoltBlueQFollowup": {
+    "defenseWindows": [{ "from": 0, "until": 0.3, "pveOnly": true }, { "from": 0.933 }],
     "interruptPriority": { "sourceSkillId": 20205102, "priority": 2 },
     "hideFromRotationEditor": true,
     "name": "Overlord's Gambit",

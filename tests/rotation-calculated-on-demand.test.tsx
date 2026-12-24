@@ -153,6 +153,49 @@ function listedRotations() {
   }))
 }
 
+it("locks conflicting branches and their cancel shortcuts across the editor until the last cast changes", async () => {
+  localStorage.setItem(
+    "wwm-rotation-list-session-v1",
+    JSON.stringify([
+      {
+        id: "branch-test",
+        rotation: {
+          name: "Branch test",
+          steps: [
+            { type: "skill", skill: "Deflect" },
+            { type: "skill", skill: "DragonsBreathSmolder2" },
+            { type: "skill", skill: "Deflect" },
+          ],
+        },
+      },
+    ]),
+  )
+  localStorage.setItem("wwm-active-rotation-by-path-v1", JSON.stringify({ stonesplitStrength: "branch-test" }))
+  await act(async () => root.render(<App />))
+  await settle()
+  await openRotationEditorTab(container, () => click("Rotation Editor"))
+  await settle()
+  const toggle = async (index: number) => {
+    const picker = container.querySelector<HTMLButtonElement>(
+      `button.rotation-skill-select[data-rotation-step-index="${index}"]`,
+    )!
+    await act(async () => picker.click())
+  }
+  const option = (id: string) => document.querySelector<HTMLButtonElement>(`[role="option"][data-value="${id}"]`)!
+  await toggle(0)
+  expect(option("DragonsBreath").disabled).toBe(true)
+  expect(option("__alias:DragonsBreath1").disabled).toBe(true)
+  expect(option("__alias:DragonsBreathSmolder1").disabled).toBe(false)
+  await toggle(0)
+  await toggle(1)
+  expect(option("DragonsBreath").disabled).toBe(false)
+  await act(async () => option("DragonsBreath").click())
+  await settle()
+  await toggle(2)
+  expect(option("DragonsBreathSmolder").disabled).toBe(true)
+  expect(option("DragonsBreath").disabled).toBe(false)
+})
+
 it("marks an ineligible interrupt and orders legal follow-ups before disabled skills", async () => {
   localStorage.setItem(
     "wwm-rotation-list-session-v1",

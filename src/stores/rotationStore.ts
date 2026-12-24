@@ -94,7 +94,12 @@ export type RotationStore = {
   settleCategory: (category: RotationCalculationCategory) => void
 }
 
-const persist = (ids: PathSelectionIds) => setPersistentItem(activeRotationByPathStorageKey, JSON.stringify(ids))
+// The v1 storage and cloud format already uses dummy-1-min for Might IV.
+// Keep finite selections unambiguous across reloads and older cloud backups.
+const persist = (ids: PathSelectionIds) => {
+  const stored = ids.stonesplitMight === "dummy-1-min" ? { ...ids, stonesplitMight: "dummy-1-min-practical" } : ids
+  setPersistentItem(activeRotationByPathStorageKey, JSON.stringify(stored))
+}
 
 function previewState(state: RotationStore, previewId: string | null) {
   return {
@@ -165,5 +170,13 @@ const loadActiveRotationIds = (pathId: PathId) => {
   const ids = loadPathSelectionIds(activeRotationByPathStorageKey, activeRotationStorageKey, pathId)
   if (ids.bellstrikeSplendor === "dummy-1-min-84-waves-25ms") ids.bellstrikeSplendor = "dummy-1-min-81-waves"
   if (ids.bellstrikeUmbra === "dummy-1-min-42-bb-20ms") ids.bellstrikeUmbra = "dummy-1-min-38-bb"
+  switch (ids.stonesplitMight) {
+    case "dummy-1-min":
+      ids.stonesplitMight = "dummy-1-min-iv"
+      break
+    case "dummy-1-min-practical":
+      ids.stonesplitMight = "dummy-1-min"
+      break
+  }
   return ids
 }

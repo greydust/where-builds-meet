@@ -38,10 +38,10 @@
     }
   },
   "SoaringSpin2": {
+    "defenseWindows": [{ "from": 0, "until": 2.5636363636363635, "pveOnly": true }, { "from": 2.5636363636363635 }],
     "interruptRoutes": [
       {
         "event": { "action": 3 },
-        "completesCast": true,
         "atEnd": [4],
         "description": { "kind": "interrupt" },
         "route": {
@@ -59,7 +59,8 @@
               "time": 1.1818181818181817,
               "requirement": [{ "target": "self", "value": "FuryHarvestT6" }]
             }
-          ]
+          ],
+          "fields": { "defaultInterruptTime": 1.1818181818181817 }
         }
       }
     ],
@@ -740,7 +741,7 @@
   "DrunkenPoet5": {
     "name": "Drunken Poet 5th Hit",
     "shortName": "Poet",
-    "castTime": 0.5382,
+    "castTime": 1.75,
     "action": [
       { "type": "consumeResource", "value": "Vitality", "amount": 6, "time": 0 },
       {
@@ -849,6 +850,8 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DragonsBreath": {
+    "defenseWindows": [{ "from": 0, "until": 1.576, "pveOnly": true }, { "from": 2.5 }],
+    "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath",
     "shortName": "Breath",
@@ -874,7 +877,7 @@
         "attrCoef": 1.36112935,
         "interrupt": {
           "atEnd": [9],
-          "allow": ["Avalanche", "Defense"],
+          "allow": ["Avalanche"],
           "description": { "kind": "hit", "count": 1 },
           "route": {
             "legacySkillId": "DragonsBreath1",
@@ -915,8 +918,8 @@
         "time": 2.7276895800000003,
         "attrCoef": 1.36112935,
         "interrupt": {
-          "allow": ["DrunkenPoet"],
           "description": { "kind": "hit", "count": 2 },
+          "recoverySkill": "DragonsBreath",
           "route": { "legacySkillId": "DragonsBreath2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
         }
       },
@@ -988,6 +991,8 @@
     }
   },
   "DragonsBreathSmolder": {
+    "defenseWindows": [{ "from": 0, "until": 1.576, "pveOnly": true }, { "from": 2.5 }],
+    "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder",
     "shortName": "Smolder",
@@ -1053,8 +1058,8 @@
         "time": 2.7276895800000003,
         "attrCoef": 1.284130518867,
         "interrupt": {
-          "allow": ["DrunkenPoet", "WorldToSword", "EndOfGale"],
           "description": { "kind": "hit", "count": 2 },
+          "recoverySkill": "DragonsBreathSmolder",
           "route": { "legacySkillId": "DragonsBreathSmolder2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
         }
       },
@@ -1227,6 +1232,7 @@
     "ignorePing": true
   },
   "GhostlySteps": {
+    "branchGroup": "GhostlySteps",
     "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step",
     "collectBoostDamage": "MysteryDMGBoost",
@@ -1259,6 +1265,7 @@
     "movement": null
   },
   "GhostlyStepsUmbra": {
+    "branchGroup": "GhostlySteps",
     "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step - Umbra",
     "collectBoostDamage": "MysteryDMGBoost",
@@ -1428,7 +1435,7 @@
       },
       "fallback": 0.475
     },
-    "cooldown": 20,
+    "cooldown": 30,
     "action": [
       {
         "type": "damage",
@@ -1506,6 +1513,7 @@
     "movement": null
   },
   "BurstingNine": {
+    "defenseWindows": [{ "from": 0, "until": 1.4, "pveOnly": true }, { "from": 1.4 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine",
@@ -1603,7 +1611,6 @@
         "requirement": [{ "target": "self", "value": "FuryHarvestT6" }],
         "interrupt": {
           "description": { "kind": "hit", "count": 7 },
-          "completesCast": true,
           "route": { "legacySkillId": "BurstingNine7Hits", "actions": [0, 1, 2, 3, 4, 4, 4, 4, 4, 11] }
         }
       }
@@ -1615,7 +1622,6 @@
       {
         "event": { "action": 20 },
         "description": { "kind": "hit", "count": 18 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "BurstingNine2Shots",
           "actions": [
@@ -1723,7 +1729,6 @@
       {
         "event": { "action": 16 },
         "description": { "kind": "hit", "count": 14 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "BurstingNine2Shots7Hits",
           "actions": [
@@ -2014,6 +2019,7 @@
     "ignorePing": true
   },
   "YakshaRush": {
+    "defenseWindows": [{ "from": 0, "until": 1.8883333333333334, "pveOnly": true }, { "from": 1.8883333333333334 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 2300061, "priority": 8 },
     "name": "Yaksha Rush",
@@ -2112,6 +2118,19 @@
     }
   },
   "DrunkenPoet": {
+    "defenseWindows": [
+      { "segment": 0, "from": 0, "until": 0.505, "pveOnly": true },
+      { "segment": 0, "from": 0.626 },
+      { "segment": 1, "from": 0, "until": 0.58, "pveOnly": true },
+      { "segment": 1, "from": 0.58 },
+      { "segment": 2, "from": 0, "until": 0.436, "pveOnly": true },
+      { "segment": 2, "from": 0.436 },
+      { "segment": 3, "from": 0, "until": 0.55, "pveOnly": true },
+      { "segment": 3, "from": 0.55 },
+      { "segment": 4, "from": 0, "until": 0.6, "pveOnly": true },
+      { "segment": 4, "from": 0.6 },
+      { "segment": 5, "from": 1.75 }
+    ],
     "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet",
@@ -2152,11 +2171,7 @@
               ]
             }
           },
-          {
-            "action": 3,
-            "completesCast": true,
-            "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" }
-          }
+          { "action": 3, "description": { "kind": "skillShortName", "skillId": "DrunkenPoetDrink" } }
         ]
       },
       {
@@ -2167,7 +2182,18 @@
       { "value": "DrunkenPoet2", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet3", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
       { "value": "DrunkenPoet4", "requirement": [{ "target": "self", "value": "Intoxicated" }] },
-      { "value": "DrunkenPoet5", "requirement": [{ "target": "self", "value": "Intoxicated" }] }
+      {
+        "value": "DrunkenPoet5",
+        "requirement": [{ "target": "self", "value": "Intoxicated" }],
+        "interrupts": [
+          {
+            "action": 3,
+            "key": "DrunkenPoet5HitsCancel",
+            "legacySkillId": "DrunkenPoet5HitsCancel",
+            "description": { "kind": "hit", "count": 5 }
+          }
+        ]
+      }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "Mystic", "SingleTargetMystic", "DrunkenPoet"],
@@ -2176,7 +2202,6 @@
       {
         "event": { "segment": 1, "action": 6, "fromSegment": 1 },
         "description": { "kind": "recovery" },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet1Hit",
           "fields": {
@@ -2193,7 +2218,6 @@
       {
         "event": { "segment": 2, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 2 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet2Hits",
           "fields": {
@@ -2211,7 +2235,6 @@
       {
         "event": { "segment": 3, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 3 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet3Hits",
           "fields": {
@@ -2230,7 +2253,6 @@
       {
         "event": { "segment": 4, "action": 6, "fromSegment": 1 },
         "description": { "kind": "hit", "count": 4 },
-        "completesCast": true,
         "route": {
           "legacySkillId": "DrunkenPoet4Hits",
           "fields": {
@@ -2246,12 +2268,6 @@
             ]
           }
         }
-      },
-      {
-        "event": { "segment": 5, "action": 3, "fromSegment": 1 },
-        "description": { "kind": "hit", "count": 5 },
-        "completesCast": true,
-        "route": { "legacySkillId": "DrunkenPoet5HitsCancel" }
       }
     ],
     "cooldown": 0.1

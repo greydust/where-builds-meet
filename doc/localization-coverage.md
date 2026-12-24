@@ -1,10 +1,16 @@
 # Localization catalog coverage
 
-The catalog contains 2,336 messages. Guo Xin and Moongazing Maiden use Global
+The catalog contains 2,356 messages. The Add Dew event and its signed amount field reuse the existing Dew glossary and resource event wording. Both labels received AI translation and independent AI review in all eleven non-English locales.
+
+Guo Xin and Moongazing Maiden use Global
 snapshot `78177b4d`, base references `10972797341551249197` and
 `10809444708563565319`, respectively. All eleven published translations
 received independent AI review. The Maiden uses the encounter actor's recount
 name, including the Vietnamese spelling Viện.
+
+The rotation editor's skill branch warning
+has AI translations in all eleven published non-English locales. The translations
+passed structural checks and have not had independent language review.
 
 All 36 gear affix labels use the Global
 Lite export `2026-12-11-a88da978` in English and all eleven published translations.
@@ -18,6 +24,13 @@ All eleven published non-English translations received independent AI review.
 
 The rotation editor's Move to and Stand Still options have AI translations
 and independent AI review in all eleven published non-English locales.
+
+The original ten site-authored sign-in messages have AI translations and independent
+AI review in all eleven published non-English locales. Review clarified that
+sign-out ends local access, kept the editor's translated name and checked the
+draft warning. The private module's eleven messages moved to its internal
+catalog. The browser retention label and updated sign-out explanation are
+AI translations pending independent review. None have received human language review.
 
 The UID confirmation, instructions, and neutral verification failure message
 have AI translations and independent AI review in all eleven published

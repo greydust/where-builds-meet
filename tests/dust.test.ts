@@ -601,12 +601,12 @@ describe("Dust mechanics", () => {
     }
   })
   it.each(
-    ["18", "19"].flatMap(breakthrough => [
+    ["19", "20"].flatMap(breakthrough => [
       {
         name: "100% PC",
         rotation: dustPhantomChimeRotation,
         expectedResonances: 86,
-        soaringDistances: [expect.closeTo(9.02415, 4)],
+        soaringDistances: [expect.closeTo(8.83415, 4)],
         breakthrough,
       },
       { name: "regular", rotation: defaultDustRotation, expectedResonances: 83, soaringDistances: [], breakthrough },
@@ -1002,7 +1002,7 @@ describe("Dust mechanics", () => {
       expect(stages.at(-1)!.actions.filter(action => action.type === "damage")).toHaveLength(2)
     }
   })
-  it.each([...Object.keys(mystic), "Deflect", "DeflectSuccessful"])("keeps %s independent of ping", skill => {
+  it.each(Object.keys(mystic))("keeps %s independent of ping", skill => {
     const simulate = (ping: number) => {
       const input = bundle()
       input.timeline.rotation.ping = ping

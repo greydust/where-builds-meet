@@ -8,7 +8,7 @@ import { loadDpsSnapshotCases, selectDpsSnapshotUpdates } from "./helpers/dps-sn
 import { compareDpsSnapshots } from "./helpers/dps-snapshot-guard.mjs"
 
 describe("rotation DPS snapshot fixtures", () => {
-  it("discovers every build paired with every non-empty rotation at both breakthroughs", async () => {
+  it("discovers every build paired with every non-empty rotation at breakthrough 19", async () => {
     const cases = await loadDpsSnapshotCases()
     const snapshots = JSON.parse(await readFile("tests/snapshots/rotation-dps.json", "utf8"))
     const paths = JSON.parse(await readFile("data/path.json", "utf8"))
@@ -37,7 +37,7 @@ describe("rotation DPS snapshot fixtures", () => {
       assert(pathId !== undefined, "Rotation has no path: " + file)
       const rotationId = pathId + "/" + file.replaceAll("\\", "/").split("/").at(-1)!.slice(0, -5)
       for (const { build } of builds.filter(entry => entry.group === group))
-        expected.push(rotationId + "/" + build.id + "/18", rotationId + "/" + build.id + "/19")
+        expected.push(rotationId + "/" + build.id + "/19")
     }
     expect(cases.map(c => c.id).sort()).toEqual(expected.sort())
     await Promise.all(

@@ -12,7 +12,7 @@ const dataRoot = new URL("../../data/", import.meta.url)
 export const splendorSetup = { enduranceFood: "SwallowsAgility", divinecraft: "FirePoison", script: "Voidrot" }
 const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<SetupSelections>> = {
   "silkbindJade/jade-three-rounds": { build: "jade-fully-relayed-max-bp" },
-  "bamboocutKite/dummy-1-min-infinite-vitality": { build: "kite-fully-relayed-min" },
+  "bamboocutKite/kite-dummy-1-min": { build: "kite-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min-ew": { build: "pure-fully-relayed-min-ew" },
   "stonesplitStrength/pure-dummy-1-min-infinite-vitality": { build: "pure-fully-relayed-min" },
@@ -77,10 +77,10 @@ export async function loadDpsSnapshotFixtures(breakthrough = dpsSnapshotEnvironm
   return cases
 }
 
-/** Accepted regression cases cover every build/rotation pair at baseline Solo Levels 18 and 19. */
+/** Accepted regression cases cover every build/rotation pair at Solo Level 19. */
 export async function loadDpsSnapshotCases() {
-  const levels = await Promise.all(["18", "19"].map(breakthrough => loadDpsSnapshotFixtures(breakthrough)))
-  const groups = [...new Set(levels.flat().map(entry => entry.buildGroup))]
+  const cases = await loadDpsSnapshotFixtures("19")
+  const groups = [...new Set(cases.map(entry => entry.buildGroup))]
   const buildsByGroup = new Map(
     await Promise.all(
       groups.map(async group => {
@@ -100,17 +100,15 @@ export async function loadDpsSnapshotCases() {
       }),
     ),
   )
-  return levels.flatMap(cases =>
-    cases.flatMap(entry =>
-      buildsByGroup
-        .get(entry.buildGroup)!
-        .map(build =>
-          Object.assign({}, entry, {
-            id: entry.id + "/" + build.id + "/" + entry.fixture.breakthrough,
-            fixture: { ...entry.fixture, build: build.id, martialArts: build.martialArts },
-          }),
-        ),
-    ),
+  return cases.flatMap(entry =>
+    buildsByGroup
+      .get(entry.buildGroup)!
+      .map(build =>
+        Object.assign({}, entry, {
+          id: entry.id + "/" + build.id + "/" + entry.fixture.breakthrough,
+          fixture: { ...entry.fixture, build: build.id, martialArts: build.martialArts },
+        }),
+      ),
   )
 }
 export function selectDpsSnapshotUpdates(raw: string, caseIds: string[]): string[] {

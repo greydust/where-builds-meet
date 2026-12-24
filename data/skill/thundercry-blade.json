@@ -1,5 +1,6 @@
 {
   "Avalanche": {
+    "defenseWindows": [{ "from": 0, "until": 0.43, "pveOnly": true }, { "from": 2.314 }],
     "interruptAtActionTimes": true,
     "interruptRoutes": [
       {
@@ -105,6 +106,7 @@
     }
   },
   "StonebreakerCleaveFull": {
+    "defenseWindows": [{ "from": 0, "until": 1.0454545454545452, "pveOnly": true }, { "from": 1.0909090909090908 }],
     "interruptPriority": { "sourceSkillId": 20401114, "priority": 2, "canCancelDefense": true },
     "name": "Stonebreaker Cleave",
     "shortName": "VC",
@@ -118,7 +120,7 @@
         "time": 0.5,
         "attrCoef": 1.7562,
         "interrupt": {
-          "allow": ["ThunderShock", "ThunderShock1", "Defense"],
+          "allow": ["ThunderShock", "ThunderShock1"],
           "description": { "kind": "hit", "count": 1 },
           "route": { "legacySkillId": "StonebreakerCleave1", "actions": [0] }
         }
@@ -129,7 +131,6 @@
         "value": "StonebreakerQuake",
         "time": 0.788,
         "interrupt": {
-          "allow": ["Defense"],
           "description": { "kind": "hit", "count": 2 },
           "route": { "legacySkillId": "StonebreakerCleave" }
         }

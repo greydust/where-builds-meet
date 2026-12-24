@@ -183,6 +183,7 @@ export function seasonalEdgeStateAt(
 function seasonalEdgeCooldownAt(time: number, sourceRowId: string, windows: SeasonalEdgeWindow[]) {
   return windows.find(
     window =>
+      compareTimelineTime(time, window.startsAt) >= 0 &&
       compareTimelineTime(time, window.cooldownExpiresAt) < 0 &&
       (compareTimelineTime(time, window.startsAt) > 0 || sourceRowId !== window.sourceRowId),
   )

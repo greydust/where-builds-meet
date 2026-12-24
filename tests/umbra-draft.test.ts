@@ -781,7 +781,7 @@ describe("Umbra draft behavior", () => {
     const firstCrisscross = authoredCasts.findIndex(row => row.step.skill === "CrisscrossInnerBalanceStrikeIII")
     const firstSpecial = authoredCasts.slice(firstCrisscross - 1, firstCrisscross + 1)
     expect(bursts.filter(row => firstSpecial.some(cast => cast.id === row.sourceRowId))).toHaveLength(2)
-    expect(bursts).toHaveLength(41)
+    expect(bursts).toHaveLength(40)
     const specialRefunds = result.timeline.flatMap(row =>
       row.step.skill === "StrategicSwordSpecialBloodBurst"
         ? row.actions.filter(
@@ -789,7 +789,7 @@ describe("Umbra draft behavior", () => {
           )
         : [],
     )
-    expect(specialRefunds).toHaveLength(29)
+    expect(specialRefunds).toHaveLength(31)
     expect(bursts.every(row => (result.actionBreakdowns[`${row.id}:0`]?.total ?? 0) > 0)).toBe(true)
   })
 

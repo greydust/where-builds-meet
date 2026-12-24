@@ -33,15 +33,32 @@ const damage = (rows: ReturnType<typeof buildRotationTimeline>) =>
   rows.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage))
 
 describe("Successful Deflect attack alignment", () => {
+  it("rewards ordinary Deflect once only when an attack lands during the cast", () => {
+    const rows = buildRotationTimeline(
+      input([cast("Lead"), cast("Deflect"), cast("Deflect"), attack(1.1), attack(1.2), attack(2), end(3)]),
+    )
+    const deflects = rows.filter(row => row.step.skill === "Deflect")
+    expect(deflects).toHaveLength(2)
+    expect(deflects[0].startTime).toBeCloseTo(1.04, 8)
+    expect(deflects[1].startTime).toBeCloseTo(1.38, 8)
+    expect(damage(rows)).toEqual([0, 0, 200])
+    const responses = rows.filter(row => row.step.skill === "DeflectSuccess")
+    expect(responses).toHaveLength(1)
+    expect(responses[0].startTime).toBeCloseTo(1.1)
+    expect(responses[0].actions).toContainEqual(
+      expect.objectContaining({ type: "addResource", value: "Vitality", amount: 3 }),
+    )
+  })
+
   it.each(["HengBlade", "MoBlade", "Spear", "Umbrella", "RopeDart", "Gauntlet", "Sword", "Fan", "DualBlades"])(
-    "uses the measured %s duration for both Deflect variants without input latency",
+    "uses the measured %s duration for both Deflect variants plus input latency",
     weapon => {
       for (const skill of ["Deflect", "DeflectSuccessful"]) {
         const data = input([cast(skill), cast("Lead")])
         data.weapons = ["snowparting"]
         data.martialArtState = { snowparting: { weapon } } as TimelineBuildInput["martialArtState"]
         const rows = buildRotationTimeline(data)
-        expect(rows.find(row => row.step.skill === "Lead")!.startTime).toBe(weapon === "HengBlade" ? 0.25 : 0.3)
+        expect(rows.find(row => row.step.skill === "Lead")!.startTime).toBeCloseTo(weapon === "HengBlade" ? 0.29 : 0.34)
       }
     },
   )
@@ -65,8 +82,8 @@ describe("Successful Deflect attack alignment", () => {
     expect(damage(rows)).toEqual([0, 0])
     const waits = rows.filter(row => row.step.type === "event" && row.step.event === "Delay")
     expect(waits).toHaveLength(2)
-    expect(waits[0].effectiveCastTime).toBeCloseTo(3.8)
-    expect(waits[1].effectiveCastTime).toBeCloseTo(2.7)
+    expect(waits[0].effectiveCastTime).toBeCloseTo(3.76)
+    expect(waits[1].effectiveCastTime).toBeCloseTo(2.66)
     expect(data.rotation.steps.some(step => step.type === "event" && step.event === "Delay")).toBe(false)
   })
   it("uses the earlier of manual and paired dummy attacks, on the battle-relative clock", () => {
@@ -87,8 +104,8 @@ describe("Successful Deflect attack alignment", () => {
     const data = input([cast("Lead"), cast("DeflectSuccessful"), attack(5), end(6)])
     data.skills.Lead.castTime = 4.9
     const rows = buildRotationTimeline(data)
-    expect(successful(rows)[0].startTime).toBeCloseTo(4.9)
-    expect(successful(rows)[0].startTime + successful(rows)[0].effectiveCastTime).toBeCloseTo(5.2)
+    expect(successful(rows)[0].startTime).toBeCloseTo(4.94)
+    expect(successful(rows)[0].startTime + successful(rows)[0].effectiveCastTime).toBeCloseTo(5.24)
     expect(damage(rows)).toEqual([0])
   })
   it.each([[], [attack(0.5)], [attack(8), end(6)], [attack(6), end(6)]].map(events => ({ events })))(
@@ -96,14 +113,14 @@ describe("Successful Deflect attack alignment", () => {
     ({ events }) => {
       const data = input([cast("Lead"), cast("DeflectSuccessful"), ...(events as RotationStep[])])
       const rows = buildRotationTimeline(data)
-      expect(successful(rows)[0].startTime).toBeCloseTo(1)
+      expect(successful(rows)[0].startTime).toBeCloseTo(1.04)
     },
   )
-  it("leaves ordinary Deflect unaligned and makes both variants ignore ping", () => {
+  it("charges ordinary Deflect ping and absorbs Successful Deflect ping into the attack wait", () => {
     const rows = buildRotationTimeline(
       input([cast("Lead"), cast("Deflect"), cast("DeflectSuccessful"), attack(5), end(6)]),
     )
-    expect(rows.find(row => row.rotationIndex === 1)?.startTime).toBeCloseTo(1)
+    expect(rows.find(row => row.rotationIndex === 1)?.startTime).toBeCloseTo(1.04)
     expect(successful(rows)[0].startTime).toBeCloseTo(4.8)
   })
   it("uses the current weapon and cast modifiers when determining the lead time", () => {

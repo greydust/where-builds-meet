@@ -256,13 +256,16 @@ describe("ping settings and persistence", () => {
   })
 })
 
-it.each(["Deflect", "DeflectSuccessful"])("%s ignores ping without an incoming attack", skill => {
-  const data = input(general, [step(skill), step(skill)])
-  const rows = buildRotationTimeline(data)
-  const zeroPingRows = buildRotationTimeline({ ...data, rotation: { ...data.rotation, ping: 0 } })
-  const defenses = rows.filter(row => row.kind === "rotation")
-  const zeroPingDefenses = zeroPingRows.filter(row => row.kind === "rotation")
-  expect(defenses.map(row => row.startTime)).toEqual(zeroPingDefenses.map(row => row.startTime))
-  expect(defenses[0].startTime).toBe(0)
-  expect(defenses[1].startTime).toBeCloseTo(defenses[0].effectiveCastTime)
-})
+it.each(["Deflect", "DeflectSuccessful", "Defense", "Dodge", "PerfectDodge"])(
+  "%s charges ping once per input without an incoming attack",
+  skill => {
+    const data = input(general, [step(skill), step(skill)])
+    const rows = buildRotationTimeline(data)
+    const zeroPingRows = buildRotationTimeline({ ...data, rotation: { ...data.rotation, ping: 0 } })
+    const defenses = rows.filter(row => row.kind === "rotation")
+    const zeroPingDefenses = zeroPingRows.filter(row => row.kind === "rotation")
+    expect(defenses).toHaveLength(2)
+    for (const [index, row] of defenses.entries())
+      expect(row.startTime - zeroPingDefenses[index].startTime).toBeCloseTo((index + 1) * 0.04)
+  },
+)
