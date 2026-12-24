@@ -1724,9 +1724,10 @@ the affix is not available on their tier-96 gear.
 Hybrid starts at 2.7 m. Each of its five Spring Sorrow casts leads directly
 into Spring Away. Forsaken Fame starts the clock after Flute and Defense.
 
-Flying starts at 2.5 m and moves to 2.65 m during Flute so that Emerald
-Barrier misses before Forsaken Fame starts the clock. Two Spring Sorrow
-casts supply the first Flower. Each Flower precedes a full flight.
+Flying starts at 2.65 m. Emerald Barrier misses before Flute and Deflect.
+Forsaken Fame starts the clock. Two Spring Sorrow casts supply the first
+Flower. Only the second Moon Shatter Spring has Windrider. Each Flower
+precedes a full flight.
 
 Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
 Divinecraft and Wraithstrike Script. Use Fully Relayed Max TB for Flying and Hybrid
@@ -3866,9 +3867,9 @@ Grounded and Hybrid reach a second break just before Battle End.
 
 | Preset              | UF casts | Breaks (s)     | UF shots during exhaustion | Total UF shots |
 | ------------------- | -------: | -------------- | -------------------------: | -------------: |
-| Grounded            |        7 | 24.300, 54.463 |                         60 |            152 |
+| Grounded            |        7 | 24.057, 54.648 |                         58 |            151 |
 | Hybrid              |        5 | 24.315, 56.333 |                         52 |            121 |
-| Flying              |        3 | 24.975         |                         19 |             65 |
+| Flying              |        3 | 25.219         |                         21 |             66 |
 | Three Rounds (30 s) |        3 | 19.573         |                         40 |             79 |
 
 Flying holds Spring Away for 10 seconds three times, firing 60 projectiles
@@ -3963,16 +3964,17 @@ at 0.7442s. The existing two-hit variant still ends at 0.53s and grants 32.
 
 Grounded starts at 3 m so Fan Q misses naturally and grants Jadebreak
 and Windrider. The caster walks toward 3.75 m for 0.57 s. The Forsaken Fame
-hit starts the clock. Deflect connects the cancel to Umbrella Q. Heavy,
-the 35-Blossom Colorful Phoenix cancel and another Umbrella Q fill the
-first Flower to 100 Blossoms.
+hit starts the clock. World to Sword connects the cancel to Umbrella Q.
+Heavy, the 35-Blossom Colorful Phoenix cancel and another Umbrella Q fill
+the first Flower to 100 Blossoms.
 
 The seven Flowers open with approximately 100, 56, 61, 100, 100, 100 and
-60 Blossoms. The fourth Flower lands 38 shots during the first exhaustion
-window. The seventh lands 22 during the second. Fixed Qi markers follow
-each automatic crossing by 0.15 ms so the triggering hit keeps its original
-damage. The final Moon Shatter Spring hit lands at 59.513 s and the last
-Flower projectile at 59.963 s.
+60 Blossoms. The fourth Flower lands 37 shots during the first exhaustion
+window. The seventh lands 21 during the second. A 50 ms delay after
+the fourth Flower's Deflect keeps the second break clear of a simultaneous
+Solid Foundation Strike. Fixed Qi markers follow each automatic crossing
+by 0.15 ms. The final Moon Shatter Spring hit lands at 59.739 s and the
+last Flower projectile at 59.998 s.
 
 Forsaken Fame [Cancel] ends at its 1.19-second damage hit, retaining Lingering
 Bone and the 10-Endurance grant at that same timestamp. It saves 0.44 seconds
