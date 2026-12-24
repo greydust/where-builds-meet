@@ -3665,6 +3665,35 @@ separate review.
 
 ### Kite skill cooldowns and DH finisher
 
+Heavenwill Declared uses cast-start distance for its hit times and recovery.
+The timing resolver accepts the same numeric `segment` thresholds as other
+dynamic values. Without a resolved distance the editor uses the initial 1 m
+branch, retaining the existing close-range interrupt choices.
+
+Global Normal `AL.skill.shoujia` 20901101 selects timeline 117 below 7.5 m
+(hits at 0.403 and 0.471 s, move-post at 0.625 s) and timeline 116 otherwise
+(0.909 and 0.985 s, move-post at 12/11 s, graph 27). Graph 13 admits tracking
+strictly below 20 m on entry. For clip 398359 the destination is 1 m short
+of the target through the 949 ms animation marker at 1.1× playback.
+At 20 m or farther the raw male track continues without reacquiring the
+target, travelling about 14.6 m by recovery. The aligned contact model uses
+a conservative forward reach of 1.85 m for the moving hand and 3 m for
+the second sphere (colliders 453794 and 453795), plus the target radius.
+These are stationary-target estimates from Global data and the Android
+controller, pending live PC verification.
+
+The simulator casts from the authored position. For game auto-approach,
+model the walk explicitly before Q1. Beyond 18 m the client requests a
+move to 17.99 m before retrying against a Sword Trial dummy. An immediate
+23.2 m cast misses both hits and leaves about 8.6 m for the next input.
+
+All Under Justice (20901108, Global clip 257208) checks each strike against
+the separation reached on its own damage frame. The aligned forward intervals
+are 0.8–3 m for C1–C3 and 1.2–4 m for C4, from the Scene Root cylinders.
+The simulator adds target radius and the in-combat contact margin separately.
+The final strike can connect after the opening strikes miss. A cast from
+13.42 m misses all four strikes even after the forward movement.
+
 December 11 Global Normal supplies level-100 Celestial Mandate row
 `20901102100`. Its four opening hits each use a weight of 0.15 and its final
 hit uses 0.4. Snaring Lash and Righteous Reign share the 0.3333 Falcon Pursuit

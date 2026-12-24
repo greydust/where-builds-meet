@@ -164,9 +164,9 @@ export type SkillRecord = {
    */
   hideFromRotationEditor?: boolean
   editableCastTime?: EditableCastTimeOptions | boolean
-  castTime?: number | SwitchValue
+  castTime?: number | SwitchValue | { function: "segment"; param1: "distance"; param2: number[]; param3: number[] }
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
-  defaultInterruptTime?: number | SwitchValue
+  defaultInterruptTime?: SkillRecord["castTime"]
   /** Guard entry in unscaled action seconds. False is an explicit game prohibition. */
   defenseWindows?: false | { segment?: number; from: number; until?: number; pveOnly?: boolean }[]
   interruptPriority?: {
@@ -954,15 +954,13 @@ export type RequirementState = {
 }
 
 export function resolveActionTime(value: unknown, state: RequirementState = {}, fallback = 0): number {
-  const resolved = typeof value === "number" ? value : resolveSwitchValue(value, state)
+  if (typeof value === "number") return Number.isFinite(value) ? value : fallback
+  const resolved = resolveSwitchValue(value, state) ?? resolveSegmentValue(value, { distance: state.distance ?? 1 })
   return typeof resolved === "number" && Number.isFinite(resolved) ? resolved : fallback
 }
 
 function resolveSkillCastTime(skill: SkillRecord | undefined, state: RequirementState = {}): number {
-  const castTime = skill?.castTime
-  if (typeof castTime === "number" && Number.isFinite(castTime)) return castTime
-  const resolved = resolveSwitchValue(castTime, state)
-  return typeof resolved === "number" && Number.isFinite(resolved) ? resolved : 0
+  return resolveActionTime(skill?.castTime, state)
 }
 
 export function fullCastEnd(defaultTime: number, actions: readonly EditableObject[]) {

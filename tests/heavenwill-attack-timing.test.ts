@@ -11,7 +11,7 @@ const a4 = "RighteousReign4thHit",
   a5 = "RighteousReign5thHit"
 function build(steps: RotationStep[], ping = 40, setupEffects: TimelineBuildInput["setupEffects"] = []) {
   const input: TimelineBuildInput = {
-    rotation: { name: "Gauntlet timing", ping, steps },
+    rotation: { name: "Gauntlet timing", ping, steps, distanceEvaluation: true },
     skills: { ...skills, Observe: { castTime: 0, action: [] } },
     eventDefinitions: {},
     effectDefinitions: buffs,
@@ -29,6 +29,43 @@ const hits = (row: ReturnType<typeof build>[number]) =>
   row.actions.filter(action => action.type === "damage").map(action => Number(action.time))
 
 describe("Heavenwill attack timings", () => {
+  it.each([
+    [3.42, 4],
+    [5.5, 1],
+    [13.42, 0],
+  ])("checks All Under Justice contact during its approach from %s m", (distance, count) => {
+    const rows = build([
+      { type: "event", event: "Delay", duration: 4, moveTo: distance },
+      cast("AllUnderJustice"),
+      cast("Observe"),
+    ])
+    const attack = find(rows, "AllUnderJustice")[0]
+    expect(attack.distance).toBeCloseTo(distance, 5)
+    expect(hits(attack)).toHaveLength(count)
+    const closeHits = hits(find(build([cast("AllUnderJustice")]), "AllUnderJustice")[0])
+    expect(hits(attack)).toEqual(closeHits.slice(closeHits.length - count))
+    expect(find(rows, "Observe")[0].distance).toBeLessThan(distance)
+  })
+
+  it.each([
+    [7.499, [0.403, 0.471], 0.625, 1],
+    [7.5, [0.909, 0.985], 12 / 11, 1],
+    [18, [0.909, 0.985], 12 / 11, 1],
+    [19.999, [0.909, 0.985], 12 / 11, 1],
+    [20, [], 12 / 11, 5.400709],
+    [23.2, [], 12 / 11, 8.600709],
+  ] as const)("resolves Declared contact and follow-up distance from %s m", (distance, times, duration, remaining) => {
+    const rows = build([
+      { type: "event", event: "Delay", duration: 6, moveTo: distance },
+      cast("HeavenwillDeclared"),
+      cast("Observe"),
+    ])
+    const declared = find(rows, "HeavenwillDeclared")[0]
+    expect(declared.distance).toBeCloseTo(distance, 5)
+    expect(hits(declared)).toEqual(times)
+    expect(declared.effectiveCastTime).toBeCloseTo(duration, 6)
+    expect(find(rows, "Observe")[0].distance).toBeCloseTo(remaining, 5)
+  })
   it.each([
     ["AllUnderJustice", 1.0181818181818183, [0.33435657, 0.45717511616161616, 0.6099680034343434, 0.9137265388888889]],
     ["CelestialMandate", 1.4, [0.45, 0.6, 0.683, 0.833, 1.2]],
