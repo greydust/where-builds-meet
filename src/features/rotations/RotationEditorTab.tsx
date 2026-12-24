@@ -84,6 +84,7 @@ import {
   automaticQiProfile,
   bossDefinitionFor,
   resolveTargetMaxHP,
+  resolveTargetCategory,
   TARGET_CATEGORIES,
   targetProfiles,
   targetAutoAttackEnabled,
@@ -278,8 +279,11 @@ function rotationUsesEndurance(timeline: readonly TimelineRow[]): boolean {
 }
 
 function useRotationInterruptChecks(...args: Parameters<typeof rotationInterrupts>) {
-  const [steps, skills, weapon, timeline] = args
-  return useMemo(() => rotationInterrupts(steps, skills, weapon, timeline), [steps, skills, weapon, timeline])
+  const [steps, skills, weapon, timeline, category] = args
+  return useMemo(
+    () => rotationInterrupts(steps, skills, weapon, timeline, category),
+    [steps, skills, weapon, timeline, category],
+  )
 }
 
 function useRotationComboChecks(timeline: readonly TimelineRow[] | undefined) {
@@ -1469,6 +1473,7 @@ export function RotationEditorTab({
     calculationDefinitions.skills,
     settings.weapons[0],
     resolvedEditorTimeline,
+    resolveTargetCategory(rotation),
   )
   const invalidInterrupt = interrupts.invalidSteps.size > 0
   const {

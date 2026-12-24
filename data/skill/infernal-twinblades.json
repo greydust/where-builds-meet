@@ -1,5 +1,6 @@
 {
   "Flamelash": {
+    "defenseWindows": [{ "from": 0.6818181818181818 }],
     "interruptPriority": {
       "sourceSkillId": 20502003,
       "priority": 2,
@@ -97,6 +98,7 @@
     ]
   },
   "GreedBanePursuit": {
+    "defenseWindows": [{ "from": 0, "until": 0.249, "pveOnly": true }, { "from": 0.7 }],
     "interruptPriority": { "sourceSkillId": 20502004, "priority": 2 },
     "name": "Greed Bane - Pursuit",
     "castTime": 0.7,
@@ -153,6 +155,7 @@
     }
   },
   "AddledMind": {
+    "defenseWindows": [{ "from": 0, "until": 0.344, "pveOnly": true }, { "from": 0.744 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20502001, "priority": 2 },
     "name": "Addled Mind",

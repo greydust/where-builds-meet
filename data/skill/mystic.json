@@ -38,6 +38,7 @@
     }
   },
   "SoaringSpin2": {
+    "defenseWindows": [{ "from": 0, "until": 2.5636363636363635, "pveOnly": true }, { "from": 2.5636363636363635 }],
     "interruptRoutes": [
       {
         "event": { "action": 3 },
@@ -849,6 +850,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DragonsBreath": {
+    "defenseWindows": [{ "from": 0, "until": 1.576, "pveOnly": true }, { "from": 2.5 }],
     "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath",
@@ -875,7 +877,7 @@
         "attrCoef": 1.36112935,
         "interrupt": {
           "atEnd": [9],
-          "allow": ["Avalanche", "Defense"],
+          "allow": ["Avalanche"],
           "description": { "kind": "hit", "count": 1 },
           "route": {
             "legacySkillId": "DragonsBreath1",
@@ -989,6 +991,7 @@
     }
   },
   "DragonsBreathSmolder": {
+    "defenseWindows": [{ "from": 0, "until": 1.576, "pveOnly": true }, { "from": 2.5 }],
     "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder",
@@ -1510,6 +1513,7 @@
     "movement": null
   },
   "BurstingNine": {
+    "defenseWindows": [{ "from": 0, "until": 1.4, "pveOnly": true }, { "from": 1.4 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 2300081, "priority": 2 },
     "name": "Bursting Nine",
@@ -2015,6 +2019,7 @@
     "ignorePing": true
   },
   "YakshaRush": {
+    "defenseWindows": [{ "from": 0, "until": 1.8883333333333334, "pveOnly": true }, { "from": 1.8883333333333334 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 2300061, "priority": 8 },
     "name": "Yaksha Rush",
@@ -2113,6 +2118,19 @@
     }
   },
   "DrunkenPoet": {
+    "defenseWindows": [
+      { "segment": 0, "from": 0, "until": 0.505, "pveOnly": true },
+      { "segment": 0, "from": 0.626 },
+      { "segment": 1, "from": 0, "until": 0.58, "pveOnly": true },
+      { "segment": 1, "from": 0.58 },
+      { "segment": 2, "from": 0, "until": 0.436, "pveOnly": true },
+      { "segment": 2, "from": 0.436 },
+      { "segment": 3, "from": 0, "until": 0.55, "pveOnly": true },
+      { "segment": 3, "from": 0.55 },
+      { "segment": 4, "from": 0, "until": 0.6, "pveOnly": true },
+      { "segment": 4, "from": 0.6 },
+      { "segment": 5, "from": 1.75 }
+    ],
     "interruptPriority": { "sourceSkillId": 2300045, "priority": 2 },
     "ignorePing": true,
     "name": "Drunken Poet",

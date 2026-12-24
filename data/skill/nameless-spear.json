@@ -1,5 +1,6 @@
 {
   "QiankunsLock": {
+    "defenseWindows": [{ "from": 0, "until": 0.225, "pveOnly": true }, { "from": 0.7 }],
     "interruptPriority": { "sourceSkillId": 20102101, "priority": 2 },
     "name": "Qiankun's Lock",
     "shortName": "Spear Q",

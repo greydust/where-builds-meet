@@ -1,5 +1,6 @@
 import { martialArtDefinitions } from "@/application/gameData/martialArts"
 import { martialArtBySkillId, skillDataNamespaceById } from "@/application/gameData/skills"
+import { resolveTargetCategory, type TargetCategory } from "@/calculations/combatDefaults"
 import {
   fullCastEnd,
   interruptRouteEventTime,
@@ -162,6 +163,7 @@ export function skillInterruptPoints(
 
 type InterruptWeapon = { martialArt?: WeaponId; family?: WeaponFamily }
 export type InterruptContext = {
+  targetCategory?: TargetCategory
   sourceBuffs?: TimelineRow["buffs"]
   followUpBuffs?: TimelineRow["buffs"]
   followUpTime?: number
@@ -210,13 +212,29 @@ export function canFollowInterrupt(
   if (!context) return !followUp?.requiresInterrupt
   const { point, source, waited, weapon } = context
   if (!followUp || !canUseInterruptWeapon(weapon, followUpId, followUp)) return false
+  const guard = followUpId === "Defense"
+  if (guard && source.defenseWindows === false) return false
   if (waited > 0) {
     const duration = point.afterWait?.[followUpId]
     return duration !== undefined && Math.abs(waited - duration) < 1e-9
   }
   if (point.only) return point.only.includes(followUpId)
-  if (point.allow?.includes(followUpId)) return true
+  const pve = context.targetCategory !== "Player"
+  if (point.allow?.includes(followUpId) && (!guard || pve)) return true
   if (followUp.requiresInterrupt || followUp.tags?.some(tag => point.denyTags?.includes(tag))) return false
+  if (guard) {
+    const windows = source.defenseWindows
+    return (
+      !!windows &&
+      windows.some(
+        ({ segment, from, until, pveOnly }) =>
+          (!pveOnly || pve) &&
+          segment === point.segment &&
+          from <= point.time &&
+          (until === undefined || point.time < until),
+      )
+    )
+  }
   const window = source.interruptPriority?.windows?.find(
     ({ from, until, segment, martialArt, shiftEndWithRecovery }) => {
       if (martialArt !== undefined && martialArt !== (weapon?.martialArt ?? source.martialArt)) return false
@@ -445,7 +463,14 @@ export function withInterruptRecovery(
     return rotation
   const steps = rotation.steps.map(step => migrateSkillTiming(step, skills))
   if (!steps.some(step => step.type === "skill" && step.interruptAt !== undefined)) return rotation
-  const { before, invalidSteps } = rotationInterrupts(steps, skills, weapon, undefined, true)
+  const { before, invalidSteps } = rotationInterrupts(
+    steps,
+    skills,
+    weapon,
+    undefined,
+    resolveTargetCategory(rotation),
+    true,
+  )
   let resolved: RotationStep[] | undefined
   for (const index of invalidSteps) {
     const step = steps[index]
@@ -461,7 +486,9 @@ export function withInterruptRecovery(
     if (next.type !== "skill" || !next.skill || !invalidSteps.has(pending.index)) continue
     const source = steps[pending.index]
     if (pending.point.recoverySkill) continue
-    if (!staged(next) && !staged(source)) continue
+    // A saved PvE cut can lose guard eligibility when the target changes.
+    const playerGuard = next.skill === "Defense" && pending.targetCategory === "Player"
+    if (!playerGuard && !staged(next) && !staged(source)) continue
     if (source.type !== "skill" || !pending.source.interruptPriority || !skills[next.skill]?.interruptPriority) continue
     // Recovery-relative windows need the live modifier state to judge the cutoff.
     if (pending.source.interruptPriority.windows?.some(window => window.shiftEndWithRecovery)) continue
@@ -477,6 +504,7 @@ export function rotationInterrupts(
   skills: Record<string, SkillRecord>,
   startingWeapon?: WeaponId,
   timeline?: readonly TimelineRow[],
+  targetCategory?: TargetCategory,
   preparingRecovery = false,
 ) {
   const invalidSteps = new Set<number>()
@@ -498,6 +526,7 @@ export function rotationInterrupts(
         if (Object.values(pending.point.afterWait ?? {}).some(duration => duration + 1e-9 >= waited))
           pending = {
             index: pending.index,
+            targetCategory,
             source: pending.source,
             point: pending.point,
             weapon: pending.weapon,
@@ -550,6 +579,7 @@ export function rotationInterrupts(
       continue
     pending = {
       index,
+      targetCategory,
       source: skill,
       point,
       weapon: activeWeapon,

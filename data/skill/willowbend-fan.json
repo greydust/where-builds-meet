@@ -195,6 +195,7 @@
     }
   },
   "EndOfGale": {
+    "defenseWindows": false,
     "interruptPriority": {
       "sourceSkillId": 20303206,
       "priority": 2,

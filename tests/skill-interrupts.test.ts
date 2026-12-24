@@ -458,7 +458,71 @@ describe("skill interrupts", () => {
     }
   })
 
-  it("allows Defense at Stonebreaker Cleave's hit with its native priority", () => {
+  it("lets guard cut Instant Drink after Intoxicated, but not the fifth strike in MOVEPRE", () => {
+    const guard = { type: "skill", skill: "Defense" } as const
+    const poet = { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoetDrinkCancel" } as const
+    const steps = [poet, guard]
+    const rows = timeline({ name: "Drink", ping: 0, steps }, allSkillDefinitions, { effectDefinitions })
+    expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps.size).toBe(0)
+    expect(rows.find(row => row.step.skill === "Defense")?.startTime).toBe(0)
+    expect(rows[0].actions).toContainEqual(expect.objectContaining({ type: "apply", value: "Intoxicated" }))
+    expect(
+      rotationInterrupts([{ ...poet, interruptAt: "DrunkenPoet5HitsCancel" }, guard], allSkillDefinitions).invalidSteps,
+    ).toEqual(new Set([0]))
+  })
+
+  it.each(["Dummy", "Boss", "Player"] as const)(
+    "uses %s guard windows for the picker and Drink recovery",
+    targetType => {
+      const drink = { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoetDrinkCancel" } as const
+      const breath = { type: "skill", skill: "DragonsBreath", interruptAt: "DragonsBreath1" } as const
+      const guard = { type: "skill", skill: "Defense" } as const
+      const player = targetType === "Player"
+      const full = timeline(
+        { name: "Full Breath", targetType, steps: [{ type: "skill", skill: breath.skill }, guard], ping: 0 },
+        allSkillDefinitions,
+        { effectDefinitions },
+      )
+      for (const [cut, expectedStart] of [
+        [drink, player ? 0.626 : 0],
+        [breath, player ? full[0].effectiveCastTime : 1.27292535],
+      ] as const) {
+        const steps = [cut, guard]
+        const rows = timeline({ name: "Guard", targetType, steps, ping: 0 }, allSkillDefinitions, { effectDefinitions })
+        const checks = rotationInterrupts(steps, allSkillDefinitions, undefined, rows, targetType)
+        expect(checks.invalidSteps.has(0)).toBe(player)
+        const pending = rotationInterrupts([cut], allSkillDefinitions, undefined, undefined, targetType).trailing
+        expect(canFollowInterrupt(pending, "Defense", allSkillDefinitions.Defense)).toBe(!player)
+        expect(canFollowInterrupt(pending, "Deflect", allSkillDefinitions.Deflect)).toBe(true)
+        const guardStart = rows.find(row => row.step.skill === "Defense")?.startTime
+        expect(guardStart).toBeCloseTo(expectedStart)
+      }
+      const allows = (time: number) =>
+        canFollowInterrupt(
+          { source: allSkillDefinitions.DragonsBreath, point: { time }, waited: 0, targetCategory: targetType },
+          "Defense",
+          allSkillDefinitions.Defense,
+        )
+      expect(allows(1.576)).toBe(false)
+      expect(allows(2.5)).toBe(true)
+    },
+  )
+
+  it("checks guard state on the local clock independently of priority", () => {
+    const guard = { ...allSkillDefinitions.Defense, interruptPriority: { priority: 9999 } }
+    const accepts = (skill: string, time: number, segment?: number) =>
+      canFollowInterrupt({ source: allSkillDefinitions[skill], point: { time, segment }, waited: 0 }, "Defense", guard)
+    expect(accepts("DrunkenPoet", 0.504, 0)).toBe(true)
+    expect(accepts("DrunkenPoet", 0.505, 0)).toBe(false)
+    expect(accepts("DrunkenPoet", 0.626, 0)).toBe(true)
+    expect(accepts("DrunkenPoet", 0.5382, 1)).toBe(true)
+    expect(accepts("Flamelash", 0)).toBe(false)
+    expect(accepts("Flamelash", 0.682)).toBe(true)
+    expect(accepts("WickedDefiance", 0.01)).toBe(false)
+    expect(accepts("DragonsBreathSmolder", 1.27292535)).toBe(true)
+  })
+
+  it("allows Defense during Stonebreaker Cleave's PRE state", () => {
     const defend = { type: "skill", skill: "Defense" } as const
     const strike = { type: "skill", skill: "InnerBalanceStrikeIII1", interruptAt: 0.48 } as const
     for (const interruptAt of ["StonebreakerCleave1", "StonebreakerCleave"]) {

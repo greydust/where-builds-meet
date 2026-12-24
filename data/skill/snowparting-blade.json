@@ -75,6 +75,7 @@
     }
   },
   "SnowpartingHeavyVC": {
+    "defenseWindows": false,
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20801206, "priority": 2 },
     "name": "Snowbreak Spring",

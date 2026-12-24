@@ -144,6 +144,7 @@
     }
   },
   "SnaringLash": {
+    "defenseWindows": [{ "from": 0, "until": 0.97, "pveOnly": true }, { "from": 0.97 }],
     "interruptPriority": { "sourceSkillId": 20703101, "priority": 2 },
     "name": "Snaring Lash",
     "shortName": "RD Q",

@@ -325,6 +325,7 @@
     }
   },
   "WickedDefiance": {
+    "defenseWindows": false,
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20901201, "priority": 2 },
     "name": "Wicked Defiance",

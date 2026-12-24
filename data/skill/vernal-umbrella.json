@@ -510,6 +510,7 @@
     }
   },
   "ColorfulPhoenix": {
+    "defenseWindows": [{ "from": 0.064, "until": 1.2, "pveOnly": true }, { "from": 1.2 }],
     "interruptPriority": { "sourceSkillId": 20601101, "priority": 1 },
     "name": "Colorful Phoenix",
     "shortName": "Colorful Phoenix",

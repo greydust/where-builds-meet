@@ -3791,8 +3791,28 @@ Defense normally holds for at least 0.2s. With `editableCastTime.defense`, the n
 sequential skill's `interruptPriority.canCancelDefense` allows any entered hold
 down to zero regardless of ordinary priority. Copy the flag from the Global
 export's `priorities` or `additionalCombat` definitions for the incoming action.
-Timed events do not interrupt this pairing. A Delay does. Defense retains
-priority 1 when entering from another skill. Stonebreaker Cleave
+Timed events do not interrupt this pairing. A Delay does.
+
+Entering ordinary ground Defense uses the separate Global `skill_to_defence`
+transition. The priority of 20301011 does not govern guard entry. In PvE,
+PRE, MOVEPOST and POST allow guard. MOVEPRE blocks it. The PvP branch
+also excludes PRE. Mark PRE windows with `pveOnly: true` for Dummy and Boss
+targets. Player targets use only untagged windows. Split a continuous
+PRE-to-POST window at the transition so Player can guard from POST.
+Set `defenseWindows: false`
+for a carrier with `forbit_break_by_defence = 1`, even in PRE.
+Otherwise record verified intervals as `[from, until)` on the unscaled
+action clock, with the zero-based segment for composite casts. Use the
+Global a88da978 Normal AL.skill NodeGraph SkillState nodes and their
+Timeline graph keys for the executing animation. Do not combine alternate
+clips. Missing windows confer no permission. Explicit point allowances
+for Defense such as Flute startup cover individual PvE routes. Guard eligibility
+does not itself retain delayed hits or change recovery.
+
+Instant Drink models guard immediately after the opening Intoxicated
+application. Drink enters MOVEPRE at 0.505s and POST at 0.626s. The first
+four Poet strikes have no MOVEPRE interval. Strike five starts in MOVEPRE
+and cannot be guarded at contact. Stonebreaker Cleave
 admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
 1.090909091s Normal recovery boundary.
 

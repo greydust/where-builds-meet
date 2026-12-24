@@ -167,6 +167,8 @@ export type SkillRecord = {
   castTime?: number | SwitchValue
   /** Ordinary recovery gate when it differs from the cast duration. Defaults to castTime. */
   defaultInterruptTime?: number | SwitchValue
+  /** Guard entry in unscaled action seconds. False is an explicit game prohibition. */
+  defenseWindows?: false | { segment?: number; from: number; until?: number; pveOnly?: boolean }[]
   interruptPriority?: {
     canCancelDefense?: boolean
     sourceSkillId?: number

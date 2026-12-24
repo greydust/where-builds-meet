@@ -1,5 +1,6 @@
 {
   "MorningDrizzle": {
+    "defenseWindows": [{ "from": 0 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20301102, "priority": 2 },
     "name": "Morning Drizzle",
