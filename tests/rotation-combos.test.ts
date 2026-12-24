@@ -290,6 +290,40 @@ describe("rotation combo eligibility", () => {
     ).toBe(true)
   })
 
+  it("requires the first Cleave to follow Avalanche directly", () => {
+    const avalanche = castStep("Avalanche")
+    const cleave = castStep("StonebreakerCleaveFull")
+    expect(casts(input([avalanche, cleave]))[1].invalidCombo).toBeUndefined()
+    for (const skill of ["Deflect", "Defense"]) {
+      const rows = casts(input([avalanche, castStep(skill, { duration: 0.2 }), cleave]))
+      expect(rows[2].unavailableComboSkills).toContain("StonebreakerCleaveFull")
+      expect(rows[2].invalidCombo).toBe(true)
+    }
+  })
+
+  it("preserves Mountain Shaker uses through other skills without extending their expiry", () => {
+    const cleave = castStep("StonebreakerCleaveFull")
+    const setup = { initialDebuffs: [{ name: "Exhausted", stack: 1 }] }
+    const steps = [
+      castStep("Avalanche"),
+      cleave,
+      castStep("Defense", { duration: 0.2 }),
+      cleave,
+      castStep("FluteOfTheTides"),
+    ]
+    const rows = casts(input([...steps, cleave, cleave], setup))
+    expect(rows.map(row => row.invalidCombo)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      true,
+    ])
+    expect(casts(input([...steps, delayStep(4), cleave], setup)).at(-1)?.invalidCombo).toBe(true)
+  })
+
   it("grants two Mountain Shaker follow-ups against a weakened target", () => {
     const avalanche = castStep("Avalanche")
     const cleave = castStep("StonebreakerCleaveFull")

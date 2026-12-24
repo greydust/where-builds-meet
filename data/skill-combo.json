@@ -276,7 +276,7 @@
         ]
       }
     ],
-    "Avalanche": [{ "group": "stonebreaker", "from": 2.15, "until": 4.45 }],
+    "Avalanche": [{ "group": "stonebreaker", "from": 2.15, "until": 4.45, "consecutive": true }],
     "StonebreakerCleaveFull": [
       {
         "group": "stonebreaker",

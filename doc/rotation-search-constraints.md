@@ -22,10 +22,10 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 
 | Path     | Rotation name            | Vitality | Auto attacks | Build or rotation requirements                                                                                                                |
 | -------- | ------------------------ | -------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Splendor | Dummy 1 Min XX Waves     | Finite   | —            | Include the wave count.                                                                                                                       |
-| Umbra    | XX BB DH                 | Infinite | —            | Use Dragon Head.                                                                                                                              |
-| Umbra    | XX BB                    | Infinite | —            | Exclude Dragon Head.                                                                                                                          |
-| Bolt     | Dummy 1 Min              | Finite   | —            | Default build                                                                                                                                 |
+| Splendor | Dummy 1 Min XX Waves     | Finite   | Off          | Include the wave count.                                                                                                                       |
+| Umbra    | XX BB DH                 | Infinite | Off          | Use Dragon Head.                                                                                                                              |
+| Umbra    | XX BB                    | Infinite | Off          | Exclude Dragon Head.                                                                                                                          |
+| Bolt     | Dummy 1 Min              | Finite   | Off          | Default build                                                                                                                                 |
 | Might    | Dummy 1 Min IV           | Infinite | On           | Use Dodge and let dummy attacks trigger Perfect Dodge.                                                                                        |
 | Might    | Dummy 1 Min              | Finite   | On           | No Perfect Dodge.                                                                                                                             |
 | Strength | Mixed Dummy 1 Min IV     | Infinite | Off          | Mixed Fully Relayed Min                                                                                                                       |
@@ -46,12 +46,12 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Wind     | Dummy 1 Min IV           | Infinite | On           | No Medicine. Use ordinary Dodge against dummy attacks. Greed Bane - Soul may also trigger Perfect Dodge.                                      |
 | Wind     | Dummy 1 Min IV No Dodge  | Infinite | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Wind     | Dummy 1 Min No Dodge     | Finite   | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
-| Dust     | Dummy 1 Min              | Finite   | —            | Default build                                                                                                                                 |
-| Dust     | Dummy 1 Min 100% PC      | Finite   | —            | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
-| Kite     | Dummy 1 Min IV BP        | Infinite | On           | Fully Relayed Max BP. Exclude Dragon Head.                                                                                                    |
+| Dust     | Dummy 1 Min              | Finite   | Off          | Default build                                                                                                                                 |
+| Dust     | Dummy 1 Min 100% PC      | Finite   | Off          | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
+| Kite     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP.                                                                                                                         |
 | Kite     | Dummy 1 Min IV BP DH     | Infinite | On           | Fully Relayed Max BP. Use Dragon Head.                                                                                                        |
-| Kite     | Dummy 1 Min IV           | Infinite | On           | Fully Relayed Max                                                                                                                             |
-| Draught  | Dummy 1 Min              | Finite   | On           | Fully Relayed Min                                                                                                                             |
+| Kite     | Dummy 1 Min              | Finite   | Off          | Fully Relayed Min.                                                                                                                            |
+| Draught  | Dummy 1 Min              | Finite   | Off          | Fully Relayed Min                                                                                                                             |
 | Draught  | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP                                                                                                                          |
 
 Both Might variants require Defense for the paired incoming hits that build Cadence. See [Might encounter alignment](skill-data.md#might-encounter-alignment) for the minimum hold exceptions. For Bursting Nine, use seven hits per volley at 1 m and fewer farther away. Verify the count at the actual distance.

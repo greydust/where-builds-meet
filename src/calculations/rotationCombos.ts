@@ -11,6 +11,7 @@ type ComboGroup = {
 
 type ComboGrant = {
   group: string
+  consecutive?: boolean
   skills?: string[]
   from: number | "end" | "hit" | "miss"
   opens?: number
@@ -24,7 +25,14 @@ type ComboGrant = {
   resetsCooldown?: boolean
 }
 
-type ComboWindow = { skills: string[]; opensAt: number; expiresAt: number; sourceEnd: () => number; uses: number }
+type ComboWindow = {
+  skills: string[]
+  opensAt: number
+  expiresAt: number
+  sourceEnd: () => number
+  uses: number
+  consecutive?: boolean
+}
 
 const groups: Record<string, ComboGroup> = comboData.groups
 const upgradesOnBuff = new Map(Object.entries(comboData.upgradesOnBuff))
@@ -105,7 +113,7 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
       blockedRepeat = undefined
       for (const [groupId, window] of windows) {
         const group = groups[groupId]
-        if (!group.consecutive) continue
+        if (!window.consecutive) continue
         const duration = group.preserveThrough?.[id]
         if (duration !== undefined && isOpen(window, time)) window.expiresAt = window.sourceEnd() + duration
         else windows.delete(groupId)
@@ -139,6 +147,7 @@ export function createRotationCombos(skills: Record<string, SkillRecord>) {
         if (rule.cooldown) nextGrant.set(rule, grantAt + rule.cooldown)
         if (rule.resetsCooldown) blockedUntil.delete(rule.group)
         windows.set(rule.group, {
+          consecutive: rule.consecutive ?? groups[rule.group].consecutive,
           skills: rule.skills ?? groups[rule.group].skills,
           opensAt,
           expiresAt,

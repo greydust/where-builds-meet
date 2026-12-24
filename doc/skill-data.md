@@ -727,6 +727,11 @@ consumption. A grant can clear that delay, grant multiple uses, or carry a
 separate cooldown on reapplication. Ordinary successive attack groups
 clear on the next input, with explicit preservation rules such as the three
 seconds from an interrupted attack's end for Infernal Twinblades Dodge.
+An individual grant can override its group's `consecutive` flag. Avalanche
+requires Stonebreaker Cleave as the next ordered skill. Deflect or Defense
+breaks that link. Mountain Shaker (buff 200169) grants two additional Cleaves
+for eight seconds on a qualifying hit against an Exhausted target. Other
+skills, including Flute of the Tide, leave those uses and their expiry intact.
 
 For General's Bane, `from: "hit"` selects at the resolved damage action
 (at the earliest 0.526s for Q and 0.611s for Q2 before modifiers). Slide contact before the
