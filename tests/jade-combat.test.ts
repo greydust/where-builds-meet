@@ -503,7 +503,7 @@ describe("Jade combat", () => {
         expect(result.actionBreakdowns[`${peak.id}:1`]).toBeDefined()
       }
       let previousFlower = -1
-      for (const flower of flowers) {
+      for (const [flowerIndex, flower] of flowers.entries()) {
         const index = casts.indexOf(flower)
         const refill = casts.slice(0, index).findLastIndex(row => row.step.skill === "SpringSorrow")
         expect(refill).toBeGreaterThan(previousFlower)
@@ -512,7 +512,7 @@ describe("Jade combat", () => {
         expect(casts.slice(refill + 2, index).map(row => row.step.skill)).toEqual(
           flower === flowers[2] ? ["Deflect", "GhostlyStepsUmbra"] : ["Deflect"],
         )
-        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual(flower === flowers[0] ? 55 : 84)
+        expect(flower.resources.Blossoms).toBeGreaterThanOrEqual([62, 98, 81, 100, 100][flowerIndex])
       }
       for (const row of result.timeline)
         for (const state of Object.values(row.actionStates))
@@ -916,7 +916,7 @@ describe("Jade combat", () => {
       expect(Math.max(...hits)).toBeLessThan(battleEnd.startTime)
       expect(Math.max(...hits)).toBeGreaterThan(battleEnd.startTime - 2)
       for (const [index, flower] of flowers.entries()) {
-        expect(Math.round(flower.resources.Blossoms)).toBe([76, 100, 94][index])
+        expect(Math.round(flower.resources.Blossoms)).toBe([71, 100, 98][index])
         expect(flower.buffs.has("Jadebreak")).toBe(true)
         expect(flower.debuffs.has("JadeCombo")).toBe(true)
       }
@@ -938,8 +938,8 @@ describe("Jade combat", () => {
       const exhaustedShots = result.timeline.filter(
         row => row.step.skill === "UnfadingFlowerProjectile" && row.debuffs.has("Exhausted"),
       )
-      expect(exhaustedShots).toHaveLength(39)
-      expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(16)
+      expect(exhaustedShots).toHaveLength(36)
+      expect(result.timeline.filter(row => row.step.skill === "SmolderExplosion")).toHaveLength(13)
       expect(result.metrics.totalDamage).toBeGreaterThan(0)
     },
   )

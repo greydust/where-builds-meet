@@ -1715,14 +1715,16 @@ attack. A real overlapping incoming hit invokes the existing Perfect Dodge
 success path, including Breaking Point's cooldown-gated T6 proc.
 
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
-displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP
-and breaks at 19.573 s. Forsaken Fame anchors battle time. After the last
+displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP Mystic
+and breaks at 20.714 s. Forsaken Fame anchors battle time. After the last
 Soaring Spin, Drunken Poet completes five hits before Deflect and a fresh
-one-hit cast. The last Flower projectile lands at 29.976 s.
+two-hit cast. Both Bursting Nine volleys land by 29.976 s.
+Deflect cancels both Dragon’s Breath casts after two hits.
 BP builds use relayed All Mystic damage rolls on tier-100 helmet and chestpiece;
 the affix is not available on their tier-96 gear.
-Hybrid starts at 2.7 m. Each of its five Spring Sorrow casts leads directly
-into Spring Away. Forsaken Fame starts the clock after Flute and Defense.
+Hybrid starts at 2.7 m. After the third Light Charged, Deflect and wait 70 ms
+before Ghostly Step. Each of its five Spring Sorrow casts leads directly
+into Spring Away. Forsaken Fame starts the clock after Flute and Deflect.
 
 Flying starts at 2.65 m. Emerald Barrier misses before Flute and Deflect.
 Forsaken Fame starts the clock. Two Spring Sorrow casts supply the first
@@ -1731,10 +1733,9 @@ precedes a full flight.
 
 Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
 Divinecraft and Wraithstrike Script. Use Fully Relayed Max TB for Flying and Hybrid
-and Fully Relayed Max BP for Grounded and Three Rounds. Dust uses its default BT19
-build and snapshot selections. Timed Qi markers follow each crossing by 0.15 ms
-or 1 ms for the first crossing after recovery. Hybrid uses 0.001 ms at both
-29.99% crossings so Star Reacher sees the new Qi state. These fixtures determine the
+and Fully Relayed Max BP for Grounded. Three Rounds uses Fully Relayed Max BP Mystic. Dust uses its default BT19
+build and snapshot selections. Jade markers follow each crossing by 0.15 ms, with two exceptions.
+Hybrid’s 29.99% crossings use 0.01 ms to reproduce automatic hit ordering. These fixtures determine the
 fixed schedule without replacing the player's gear or consumables.
 
 The rotation editor displays Blossoms followed by Endurance for Jade. Cast and
@@ -2118,8 +2119,8 @@ Grounded preset uses ten five-hit Windrider pursuits. Each Flower
 activation retains its immediate Deflect. The final pursuit lands all
 five hits during the second exhaustion window.
 
-Hybrid lands six enhanced Pursuits. Flower three breaks Qi at 24.315 s
-before its first projectile. All five Flowers start with Jadebreak
+Hybrid lands six enhanced Pursuits. The first break occurs during Flower three at 24.057 s.
+All five Flowers start with Jadebreak
 and cancel into Deflect.
 
 Peak's Springless Silence uses the October 30 13:23 export's resolved action 20302101. The full variant uses its 1.1133333333333333s interruption boundary;
@@ -3868,9 +3869,9 @@ Grounded and Hybrid reach a second break just before Battle End.
 | Preset              | UF casts | Breaks (s)     | UF shots during exhaustion | Total UF shots |
 | ------------------- | -------: | -------------- | -------------------------: | -------------: |
 | Grounded            |        7 | 24.057, 54.648 |                         58 |            151 |
-| Hybrid              |        5 | 24.315, 56.333 |                         52 |            121 |
+| Hybrid              |        5 | 24.057, 56.393 |                         51 |            120 |
 | Flying              |        3 | 25.219         |                         21 |             66 |
-| Three Rounds (30 s) |        3 | 19.573         |                         40 |             79 |
+| Three Rounds (30 s) |        3 | 20.714         |                         36 |             75 |
 
 Flying holds Spring Away for 10 seconds three times, firing 60 projectiles
 per channel. The second flight starts during exhaustion. Grounded uses
