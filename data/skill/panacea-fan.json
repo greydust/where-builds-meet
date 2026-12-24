@@ -473,7 +473,11 @@
     }
   },
   "JumpHeavy": {
-    "interruptPriority": { "sourceSkillId": 20301020, "priority": 6 },
+    "interruptPriority": {
+      "sourceSkillId": 20301020,
+      "priority": 6,
+      "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
+    },
     "name": "Jump Heavy",
     "minimumResources": { "Endurance": 35 },
     "castTime": 1.283,

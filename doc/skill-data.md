@@ -1602,6 +1602,15 @@ heavy activation 0.2 s later. Both deductions restart regeneration delay.
 Landing and Deflect preserve both payments.
 Damage stays at action index zero for saved battle anchors.
 
+Global PC a88da978 binds grounded Jump (20101021, priority 2) to slot 11
+in both Fan and deployed Hidden Sword layouts. For all three grounded
+jump attacks, `interruptPriority.entryCommand` governs entry. Keep the
+attack's own priority for outgoing interrupts and its ID for movement.
+Poet strike five has priority 2 and no MOVEPOST before POST. Jump must
+wait until 3.916 s on the Intoxicated clock (4.542 s with Drink).
+An early queued input cannot skip this recovery. The deployed slot
+replacement for Hidden Sword Jump Strike remains unconfirmed.
+
 #### Soulshade Hidden Sword
 
 Global a88da97870e9fdf9 maps deployment buff 1058041 to slot 100403.

@@ -233,7 +233,11 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601212, "priority": 4 },
+    "interruptPriority": {
+      "sourceSkillId": 20601212,
+      "priority": 4,
+      "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
+    },
     "cooldown": 0.5,
     "minimumResources": { "Endurance": 10 }
   },
@@ -264,7 +268,11 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601213, "priority": 6 },
+    "interruptPriority": {
+      "sourceSkillId": 20601213,
+      "priority": 6,
+      "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
+    },
     "cooldown": 0.8,
     "minimumResources": { "Endurance": 35 }
   },

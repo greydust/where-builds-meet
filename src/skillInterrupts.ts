@@ -244,7 +244,9 @@ export function canFollowInterrupt(
     },
   )
   const priority = window?.priority ?? castPriority(source, context.sourceBuffs)
-  const nextPriority = castPriority(followUp, context.followUpBuffs, context.followUpTime)
+  const nextPriority =
+    followUp.interruptPriority?.entryCommand?.priority ??
+    castPriority(followUp, context.followUpBuffs, context.followUpTime)
   return priority !== undefined && nextPriority !== undefined && nextPriority > priority
 }
 
@@ -488,7 +490,8 @@ export function withInterruptRecovery(
     if (pending.point.recoverySkill) continue
     // A saved PvE cut can lose guard eligibility when the target changes.
     const playerGuard = next.skill === "Defense" && pending.targetCategory === "Player"
-    if (!playerGuard && !staged(next) && !staged(source)) continue
+    if (!playerGuard && !skills[next.skill]?.interruptPriority?.entryCommand && !staged(next) && !staged(source))
+      continue
     if (source.type !== "skill" || !pending.source.interruptPriority || !skills[next.skill]?.interruptPriority) continue
     // Recovery-relative windows need the live modifier state to judge the cutoff.
     if (pending.source.interruptPriority.windows?.some(window => window.shiftEndWithRecovery)) continue

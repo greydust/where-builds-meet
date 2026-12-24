@@ -94,6 +94,28 @@ describe("Soulshade Hidden Sword", () => {
     expect(rows.every(row => !row.invalidCombo && !row.skipped)).toBe(true)
     expect(rows.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(hits)
   })
+  it.each(["JumpHeavy", "HiddenSwordAirborneLight", "HiddenSwordJumpStrike"])(
+    "waits for Poet recovery before starting %s even with a saved fifth-hit cancel",
+    skill => {
+      const rotation = migrateRotation({
+        ...regularFire,
+        start: { step: 0, action: 0 },
+        steps: [
+          { type: "skill", skill: "EchoesOfAThousandPlants" },
+          { type: "skill", skill: "DrunkenPoet", interruptAt: "DrunkenPoet5HitsCancel" },
+          { type: "skill", skill },
+        ],
+      } as RotationRecord)
+      const bundle = build(rotation)!
+      const { timeline } = calculateRotationBaseline(bundle)
+      expect(
+        rotationInterrupts(rotation.steps, bundle.timeline.skills, "panaceaFan", timeline).invalidSteps.has(1),
+      ).toBe(true)
+      const poet = timeline.find(row => row.step.skill === "DrunkenPoet")!
+      const jump = timeline.find(row => row.step.skill === skill)!
+      expect(jump.startTime - poet.startTime).toBeCloseTo(4.542 + 0.04, 5)
+    },
+  )
   it("migrates a contact cancel to grounded recovery and preserves both payments", () => {
     const rotation = migrateRotation({
       ...regularFire,
