@@ -11,7 +11,6 @@ import { loadBuildState } from "@/gear"
 
 it.each([
   ["17", 0.38],
-  ["18", 0.38],
   ["19", 0.39],
 ] as const)("loads Bolt's Fully Relayed preset with near-cap Affinity at Solo %s", (breakthrough, minimumAffinity) => {
   const state = loadBuildState()
@@ -55,7 +54,6 @@ it.each([
 
 it.each([
   ["17", 77.8],
-  ["18", 90.6],
   ["19", 90.6],
 ])("resolves HanMang's 2pc maximum attack at breakthrough %s and retains it at 4pc", (breakthrough, maximum) => {
   const settings = settingsForPath({ ...defaultSettings, breakthrough }, "bellstrikeBolt")

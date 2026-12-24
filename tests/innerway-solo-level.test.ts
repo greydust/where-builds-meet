@@ -113,7 +113,7 @@ describe("innerway-solo-level", () => {
         },
         path.defaultBuild,
       )
-    const bundles = ["17", "18"].map(build)
+    const bundles = ["17", "19"].map(build)
     const t2Rules = (bundle: RotationSimulationBundle) =>
       bundle.timeline.innerWayRules.filter(rule => rule.tier === 2 && "rawStat" in rule.effect)
     const [lowerBreakthrough, higherBreakthrough] = bundles

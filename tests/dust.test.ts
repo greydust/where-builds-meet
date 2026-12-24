@@ -601,7 +601,7 @@ describe("Dust mechanics", () => {
     }
   })
   it.each(
-    ["18", "19"].flatMap(breakthrough => [
+    ["19", "20"].flatMap(breakthrough => [
       {
         name: "100% PC",
         rotation: dustPhantomChimeRotation,

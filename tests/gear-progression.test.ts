@@ -132,13 +132,13 @@ describe("gear progression", () => {
 
   it("shares selected-tier gear between the sheet and graduation and restores tier 96", () => {
     const before = sheet("17")
-    const after = sheet("18")
+    const after = sheet("19")
     expect(after.gearStatEffect.rawStat!.minPhys).toBeGreaterThan(before.gearStatEffect.rawStat!.minPhys as number)
     const bundle = buildPresetRotationBundle(
       {
         pathId,
         martialArts: weapons,
-        breakthrough: "18",
+        breakthrough: "19",
         rotation: { name: "Probe", steps: [] },
         ...setupSelections,
         globalDebuffs: defaultGlobalDebuffs,
@@ -153,7 +153,7 @@ describe("gear progression", () => {
   })
 
   it("selects comparison rolls independently of enemy level", () => {
-    const settings = settingsFor("18")
+    const settings = settingsFor("19")
     const context: MeasurementContext = {
       environment: {
         pathId,

@@ -8,7 +8,7 @@ import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 describe("Wings rotation finishers", () => {
-  it.each(["17", "18"].flatMap(breakthrough => [jadebreaker, dawnsun].map(rotation => ({ breakthrough, rotation }))))(
+  it.each(["17", "19"].flatMap(breakthrough => [jadebreaker, dawnsun].map(rotation => ({ breakthrough, rotation }))))(
     "cuts off the finishing sequence at one minute for $rotation.name at breakthrough $breakthrough",
     ({ breakthrough, rotation }) => {
       const current = rotation as RotationRecord

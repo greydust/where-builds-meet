@@ -1544,16 +1544,16 @@ source use the same conversion rules.
 `levelBonusStats` under the breakthrough number. Changing breakthrough therefore
 updates enemy inputs and replaces the level-derived Precision and five base
 attributes through the same shared effect pipeline. Breakthrough 19 is selected
-on every page load. The selector offers Breakthroughs 18–25 for the current page
+on every page load. The selector offers Breakthroughs 19–25 for the current page
 session. Breakthrough is omitted from browser storage and character profiles.
 Each breakthrough declares its own `soloLevel` for Inner Way stat tables.
 `innerWayDefinitionForSoloLevel` resolves those tables to numeric raw-stat
-effects before character-sheet and worker calculation. Breakthroughs 17 and 18
-select Solo Levels 17 and 18. The live rotation rule memo depends on Solo Level,
+effects before character-sheet and worker calculation. Breakthroughs 17 and 19
+select Solo Levels 17 and 19. The live rotation rule memo depends on Solo Level,
 so switching breakthrough replaces the Inner Way bonuses and invalidates the
 normal calculation inputs. These levels are independent of martial-art rank.
 Each breakthrough also declares `martialArtTalentRank`: breakthrough 17 uses
-rank 13 and breakthrough 18 uses rank 14. The shared `martialArtEffectsForRank` selector reads the
+rank 13 and breakthrough 19 uses rank 15. The shared `martialArtEffectsForRank` selector reads the
 two-dimensional `talent[rank]` array for each distinct equipped martial art and
 passes its effects into the existing setup pipeline. Ranks 0–12 are empty;
 ranks 13 and 14 contain complete datamined talent selections and supported effects. Empty or absent ranks grant no
@@ -2597,8 +2597,8 @@ tier 100. Its progression and rank values come from the normal layer-zero Solo
 Level and martial-art exports, with cumulative character talents from the grey
 Solo Level 19 progression. The existing level-96 enemy convention is retained.
 Equipment-derived set and bow/ring bonuses retain their tier-100 values;
-Enhancement and character talent totals advance independently. The selector offers Solo Levels 18–25 and defaults to 18.
-The BT17 profile supports historical calculations.
+Enhancement and character talent totals advance independently. The selector offers Solo Levels 19–25 and defaults to 19.
+The BT17 profile supports historical calculations. Retired BT18 selections resolve to BT19.
 
 Solo Levels 20/21 select equipment 105 and martial-art ranks 16/17;
 22/23 select equipment 110 and ranks 18/19; 24/25 select equipment 115 and
@@ -2728,7 +2728,7 @@ from data.
   Stonesplit-only.
 - DMG Bonus Category 2 is specified but not implemented.
 - Release deployment runs deterministic DPS snapshot checks for every build paired with every
-  non-empty rotation in its path at breakthroughs 18 and 19, including WIP paths. Ordinary builds run preset, localization, behavioral-test, type, and
+  non-empty rotation in its path at breakthrough 19, including WIP paths. Ordinary builds run preset, localization, behavioral-test, type, and
   production-bundle verification without the accepted-snapshot comparison.
   Any difference beyond 4 ULPs in DPS, total damage, or duration, in either direction, requires review
   before release; see [DPS snapshots](dps-snapshots.md). Focused probes cover individual mechanics.

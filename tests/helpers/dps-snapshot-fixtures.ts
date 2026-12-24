@@ -77,10 +77,10 @@ export async function loadDpsSnapshotFixtures(breakthrough = dpsSnapshotEnvironm
   return cases
 }
 
-/** Accepted regression cases cover every build/rotation pair at baseline Solo Levels 18 and 19. */
+/** Accepted regression cases cover every build/rotation pair at Solo Level 19. */
 export async function loadDpsSnapshotCases() {
-  const levels = await Promise.all(["18", "19"].map(breakthrough => loadDpsSnapshotFixtures(breakthrough)))
-  const groups = [...new Set(levels.flat().map(entry => entry.buildGroup))]
+  const cases = await loadDpsSnapshotFixtures("19")
+  const groups = [...new Set(cases.map(entry => entry.buildGroup))]
   const buildsByGroup = new Map(
     await Promise.all(
       groups.map(async group => {
@@ -100,17 +100,15 @@ export async function loadDpsSnapshotCases() {
       }),
     ),
   )
-  return levels.flatMap(cases =>
-    cases.flatMap(entry =>
-      buildsByGroup
-        .get(entry.buildGroup)!
-        .map(build =>
-          Object.assign({}, entry, {
-            id: entry.id + "/" + build.id + "/" + entry.fixture.breakthrough,
-            fixture: { ...entry.fixture, build: build.id, martialArts: build.martialArts },
-          }),
-        ),
-    ),
+  return cases.flatMap(entry =>
+    buildsByGroup
+      .get(entry.buildGroup)!
+      .map(build =>
+        Object.assign({}, entry, {
+          id: entry.id + "/" + build.id + "/" + entry.fixture.breakthrough,
+          fixture: { ...entry.fixture, build: build.id, martialArts: build.martialArts },
+        }),
+      ),
   )
 }
 export function selectDpsSnapshotUpdates(raw: string, caseIds: string[]): string[] {

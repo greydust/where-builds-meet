@@ -49,7 +49,6 @@ async function foodSubject(
 
 describe("food selection and Endurance", () => {
   it.each([
-    ["18", 140, 280],
     ["19", 140, 280],
     ["20", 160, 320],
     ["21", 160, 320],

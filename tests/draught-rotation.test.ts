@@ -280,7 +280,7 @@ describe("Draught timing", () => {
     const bundle = buildPresetRotationBundle(
       {
         ...dpsSnapshotEnvironment,
-        breakthrough: "18",
+        breakthrough: "19",
         pathId: "bamboocutDraught",
         martialArts: ["skystrikeGauntlets", "rivenTwinblades"],
         rotation: preset as RotationRecord,

@@ -11,7 +11,7 @@ it("preserves WTS proc counts and downstream timing after the Floating Grace int
       (entry.id.includes("/dummy-1-min-wts/") || entry.id.includes("/dummy-1-min-wts-team/")) &&
       entry.fixture.build === "deluge-fully-relayed-max-hw",
   )
-  expect(cases).toHaveLength(4)
+  expect(cases).toHaveLength(2)
   for (const { pathId, rotation, fixture } of cases) {
     const bundle = buildPresetRotationBundle(
       { pathId, ...fixture, rotation: { ...rotation, ping: fixture.ping }, skillOverrides: {}, previewId: null },

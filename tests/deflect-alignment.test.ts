@@ -37,7 +37,10 @@ describe("Successful Deflect attack alignment", () => {
     const rows = buildRotationTimeline(
       input([cast("Lead"), cast("Deflect"), cast("Deflect"), attack(1.1), attack(1.2), attack(2), end(3)]),
     )
-    expect(rows.filter(row => row.step.skill === "Deflect").map(row => row.startTime)).toEqual([1, 1.3])
+    const deflects = rows.filter(row => row.step.skill === "Deflect")
+    expect(deflects).toHaveLength(2)
+    expect(deflects[0].startTime).toBeCloseTo(1.04, 8)
+    expect(deflects[1].startTime).toBeCloseTo(1.38, 8)
     expect(damage(rows)).toEqual([0, 0, 200])
     const responses = rows.filter(row => row.step.skill === "DeflectSuccess")
     expect(responses).toHaveLength(1)

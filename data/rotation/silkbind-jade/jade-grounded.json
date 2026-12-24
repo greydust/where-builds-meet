@@ -72,8 +72,8 @@
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "UnfadingFlower", "interruptAt": "UnfadingFlowerCancel" },
     { "type": "skill", "skill": "Deflect" },
-    { "type": "event", "event": "Delay", "duration": 0.07, "moveTo": 1 },
     { "type": "skill", "skill": "SoaringSpin2", "interruptAt": "SoaringSpin1" },
+    { "type": "event", "event": "Delay", "duration": 0.092, "moveTo": 1 },
     { "type": "skill", "skill": "EmeraldBarrier" },
     { "type": "skill", "skill": "MoonShatterSpring" },
     { "type": "skill", "skill": "SpringSorrow", "interruptAt": "segment:0:0" },
@@ -91,7 +91,7 @@
     { "type": "event", "event": "Qi", "startTime": 24.05715, "targetQiRatio": 0 },
     { "type": "event", "event": "Qi", "startTime": 34.28715, "targetQiRatio": 0.9999 },
     { "type": "event", "event": "Qi", "startTime": 44.81270782179484, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 48.73253472156173, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 48.754534721561726, "targetQiRatio": 0.3999 },
     { "type": "event", "event": "Qi", "startTime": 50.000656539743545, "targetQiRatio": 0.2999 },
     { "type": "event", "event": "Qi", "startTime": 54.64860525769225, "targetQiRatio": 0 },
     { "type": "event", "event": "BattleEnd", "startTime": 60 }

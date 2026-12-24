@@ -281,7 +281,7 @@ All five presets cast Legion Summon between the two missed slides. Finite Mixed 
 
 Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.75 s and 38.42 s and before Serene Breeze. Use three Stabs. Wait 0.10 s after Heng Tab at 5.39 s and 0.04 s after Serene Breeze at 8.80 s to keep Grave Frost and Snowbreak Spring available. Cast Dragon’s Breath at 4.71, 13.27, 22.06, 39.38 and 48.45 s for 80 Combustion ticks. Bursting Nine spends 30 of 34 Vitality at 54.52 s. The 25th Snowbreak Spring lands at 59.502 s and brings the soldier total to 99 hits. The sixth Morale Chant lands at 59.662 s.
 
-Finite BP lands both hits of each Stab. Use the second Stab before the first Mo Q at 7.625 s, then wait 40 ms after Heng Tab. Wait 0.22 s after Snowbreak Spring and use the second Mo Q at 28.737 s. Deflect, then Dodge with Mo before Heng Tab. Dodge at 23.4, 29.4, 35.415 and 47.495 s. Deflect after Snowbreak Spring before the third Dodge, then switch to Mo for Serene Breeze and Heng Tab. Drink at 3.965 and 39.675 s. After the second drink, Deflect and use Heng Tab, then wait 0.165 s before Snowbreak Spring. Dragon’s Breath starts at 11.669 and 48.790 s. Wait 0.184 s before the final Mo Q to align Deflect with the 53.5 s attack. Bursting Nine requires 20 Vitality.
+Finite BP lands both hits of each Stab. Use the second Stab before the first Mo Q at 7.625 s, then wait 40 ms after Heng Tab. Wait 0.22 s after Snowbreak Spring and use the second Mo Q at 28.737 s. Deflect, then Dodge with Mo before Heng Tab. Dodge at 23.4, 29.4, 35.415 and 47.495 s. Deflect after Snowbreak Spring before the third Dodge, then wait 0.475 s before Heng Tab so Serene Breeze is available for the finish. Drink at 3.965 and 39.675 s. After the second drink, Deflect and use Heng Tab, then wait 0.165 s before Snowbreak Spring. Dragon’s Breath starts at 11.669 and 48.790 s. Wait 0.184 s before the final Mo Q to align Deflect with the 53.5 s attack. Bursting Nine requires 20 Vitality.
 
 On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.46 s and the first Dodge at 11.477 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze, Heng Tab, one Drunken Poet strike and Deflect before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
 
@@ -2136,7 +2136,7 @@ The route is selected once: Windrider expiring during an enhanced cast must not
 append the ordinary route. Internal dispatch and attack components ignore
 additional ping; the ordered pursuit pays input latency once. The current
 Grounded preset uses ten five-hit Windrider pursuits. Each Flower
-activation retains its immediate Deflect. The final pursuit lands all
+activation retains its immediate Deflect. Walk toward 1 m for 92 ms after Soaring Spin to land Emerald Barrier before the next pursuit. The final pursuit lands all
 five hits during the second exhaustion window.
 
 Hybrid lands six enhanced Pursuits. The first break occurs during Flower three at 24.057 s.
@@ -3256,20 +3256,20 @@ Rhythm of Accord, Crane's Cry and End of Gale restore 100 Noble Will
 once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
 that reset immediately with Ripple.
 
-For Jadebreaker, move to 7.44 m during Flute of the Tides and cancel with
+For Jadebreaker, move to 7.24 m during Flute of the Tides and cancel with
 Deflect followed by a 0.63s delay. Boundless Bloom's first hit starts combat. Use Crane Wings
 and End of Gale, then wait 0.06s before Crane's Cry to align Yi River
 stacks with Ripple one. Cancel the recovery with ordinary Deflect.
 Approach for 0.18s after Ripple one. Start the first heavy combo at
-7.46 m and separate it from the second with ordinary Deflect. Follow Crane
+7.26 m and separate it from the second with ordinary Deflect. Follow Crane
 Wings with Verdant Gust, a third heavy combo and Crane's Cry. Cancel with
-ordinary Deflect, retreat for 0.40s and use End of Gale. Retreat
+ordinary Deflect, retreat for 0.32s and use End of Gale. Retreat
 during Flute, cancel with Defense and retreat for another 0.138s to start Ripple two
-at 9.06 m for the top Flute bonus. Its enhanced wave breaks the dummy at
-29.884s. Retreat for 0.44s and use Crane Wings. Walk toward 9.46 m for
+at 8.68 m. Its enhanced wave breaks the dummy at
+29.924s. Retreat for 0.44s and use Crane Wings. Walk toward 9.26 m for
 0.12s so Tangled Gauze lands before Crane's Cry. Cast Ripple immediately,
-then use Boundless Bloom and approach for 0.704s. End of Gale returns
-you to 6.95 m. Separate two heavy combos with Deflect. All five heavy combos
+then use Boundless Bloom and approach for 0.624s. End of Gale returns
+you to 7.13 m. Separate two heavy combos with Deflect. All five heavy combos
 land all four hits. Use the Crane combo and cancel Crane's Cry with
 ordinary Deflect. Spend the last 50 Vitality on Flute and cast Ripple
 four. At 40 ms the first Boundless Bloom hit at 59.397s triggers the
@@ -3280,8 +3280,8 @@ Cancel the first hit with Defense. Follow Boundless Bloom with two
 Drunken Poet strikes to close the distance. Cast Serene Breeze at
 1 m and follow with End of Gale so the next
 Dragon's Breath hits just after Combustion expires.
-Cast it immediately after Ripple one and cancel its second hit into
-two Drunken Poet strikes. Use Crane Wings and Crane's Cry while Radiant
+Cast it immediately after Ripple one and cancel its first hit with Defense before
+three Drunken Poet strikes. Use Crane Wings and Crane's Cry while Radiant
 Drum is active. Cancel Crane's Cry with ordinary Deflect, then use Verdant
 Gust and End of Gale. Separate the next two heavy combos with three
 Drunken Poet strikes. The dummy breaks at 44.629s, just before Ripple three.
@@ -3292,7 +3292,7 @@ Cancel Dragon's Breath after
 one hit with Defense. Use four Drunken Poet strikes and End of Gale so
 Ink Rhyme covers the last Ripple hit. End both cycles with a heavy combo
 into Ripple. After Ripple three, use two Drunken Poet strikes, Crane
-Wings and two more Poet strikes. Crane Wings allows the second pair
+Wings and one more Poet strike. Crane Wings allows the final strike
 to restart at strike one. All 15 strikes trigger Combustion explosions.
 Use Crane's Cry and cast Ripple
 immediately after the reset.
@@ -3870,12 +3870,7 @@ trigger in time for a sixth on the final Avalanche.
 
 Calibrate with BT19 Might Fully Relayed Max, Simmering Fish Slices,
 Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
-39.99%, 29.99% and 0% in each cycle. Attach direct hits and the triggered
-Quake using `after`. Place periodic damage crossings 1 ms after the tick,
-including Divinecraft Fire after recovery. Attach the first break to Quake
-so Mountain Shaker activates before Cleave ends. IV breaks at 20.112230s
-and 54.054115s (first Avalanche hit). Practical breaks at 20.949230s and
-54.502460s (first Avalanche hit).
+39.99%, 29.99% and 0% in each cycle. Attach the IV first break to the Cleave Quake at 20.069594s so Mountain Shaker activates before Cleave ends. Other timed events follow their hits by 1 ms, including Divinecraft Fire after recovery. IV breaks again at 54.021115s. Practical breaks at 21.495230s and 55.167460s. Follow Avalanche directly with Cleave and save the Practical bonus pair for the first qualifying Cleave after the break.
 
 ### Golden Body precombat shield
 

@@ -41,11 +41,11 @@ Resistance, 16.5% level Precision, and 150 of each base attribute. Breakthrough
 18 uses 500 enemy defense, zero base resistance, 85% Judgement Resistance,
 17.8% level Precision, and 164 of each base attribute. Enemy level remains 96
 for both profiles; it is not imported from the Solo Level datamine.
-Breakthroughs 18 and 19 use the progression-specific enemy defense from the
+Breakthrough 19 uses the progression-specific enemy defense from the
 October 26, 2026 export (500, previously 446). This update does not import
 enemy HP or change enemy level or Judgement Resistance.
-Breakthrough 17 selects martial-art talent rank 13 and breakthrough 18 selects
-rank 14 through `martialArtTalentRank`.
+Breakthrough 17 selects martial-art talent rank 13 and breakthrough 19 selects
+rank 15 through `martialArtTalentRank`.
 Breakthrough 19 selects Solo Level 19 and martial-art rank 15, with 19.2%
 level Precision and 178 of each base attribute. The default target displays
 level 100. The Sword Trial training dummy uses selection 14 (entity value

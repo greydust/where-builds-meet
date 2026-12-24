@@ -233,7 +233,7 @@ describe("Jade combat", () => {
   })
   it("funds Grounded refills and lands the finishing pursuit during exhaustion", async () => {
     const fixtures = (await loadDpsSnapshotCases()).filter(entry => entry.id.startsWith("silkbindJade/jade-grounded/"))
-    expect(fixtures).toHaveLength(18)
+    expect(fixtures).toHaveLength(9)
     for (const fixture of fixtures) {
       const result = calculateRotationBaseline(
         buildPresetRotationBundle(
@@ -304,7 +304,7 @@ describe("Jade combat", () => {
           .find(build => build.id === entry.fixture.build)
           ?.setup?.innerWays.some(way => way.innerWay === "BreakingPoint"),
     )
-    expect(fixtures).toHaveLength(12)
+    expect(fixtures).toHaveLength(6)
     for (const fixture of fixtures) {
       const result = calculateRotationBaseline(
         buildPresetRotationBundle(
@@ -400,7 +400,7 @@ describe("Jade combat", () => {
   })
   it("uses Flying's opener, Flower timing, Endurance recovery and legal buff refreshes across builds", async () => {
     const fixtures = (await loadDpsSnapshotCases()).filter(entry => entry.id.startsWith("silkbindJade/jade-flying/"))
-    expect(fixtures).toHaveLength(18)
+    expect(fixtures).toHaveLength(9)
     for (const fixture of fixtures) {
       const result = calculateRotationBaseline(
         buildPresetRotationBundle(
@@ -468,7 +468,7 @@ describe("Jade combat", () => {
   })
   it("keeps Hybrid refills, buff coverage and cancel follow-ups legal across supported builds", async () => {
     const fixtures = (await loadDpsSnapshotCases()).filter(entry => entry.id.startsWith("silkbindJade/jade-hybrid/"))
-    expect(fixtures).toHaveLength(18)
+    expect(fixtures).toHaveLength(9)
     for (const fixture of fixtures) {
       const result = calculateRotationBaseline(
         buildPresetRotationBundle(
@@ -847,7 +847,7 @@ describe("Jade combat", () => {
     expect(rows.find(row => row.step.skill === "Observe")!.buffs.has("StarReacherBone")).toBe(marked)
     expect(rows.find(row => row.step.skill === "Observe")!.debuffs.has("LingeringBone")).toBe(false)
   })
-  it.each(["18", "19"])(
+  it.each(["19", "20"])(
     "maintains the Jade cycle and buffs for thirty seconds at breakthrough %s",
     async breakthrough => {
       const fixture = (await loadDpsSnapshotFixtures(breakthrough)).find(

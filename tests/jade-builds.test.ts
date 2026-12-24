@@ -39,7 +39,7 @@ describe("Jade starter builds", () => {
       for (const affix of affixes) expect(affix.value).toBe(maxGearRoll(affix.key, "affix", false, tier))
     }
   })
-  it.each(["17", "18", "19"])("keeps every family near its rate caps at breakthrough %s", breakthrough => {
+  it.each(["17", "19"])("keeps every family near its rate caps at breakthrough %s", breakthrough => {
     const builds = defaultBuildPresets.filter(build => build.id.startsWith("jade-"))
     expect(builds).toHaveLength(9)
     for (const preset of builds) {
@@ -80,7 +80,7 @@ describe("Jade starter builds", () => {
       const gear = calculateEquippedGearEffects(inventory, ["vernalUmbrella", "inkwellFan"])
       const result = calculateGlobalStatState(
         {},
-        { weapons: ["vernalUmbrella", "inkwellFan"], breakthrough: tier === 96 ? "17" : "18", ping: 40 },
+        { weapons: ["vernalUmbrella", "inkwellFan"], breakthrough: tier === 96 ? "17" : "19", ping: 40 },
         { rawStat: gear.stats },
         preset.setup!,
         { food: "SimmeringFishSlices", script: "None", divinecraft: "Fire" },

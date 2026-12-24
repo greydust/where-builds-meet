@@ -37,7 +37,7 @@ it("moves on the single-wave release and clips travel when canceled at the proje
 
 it("keeps all 84 Splendor waves within one minute without Peerless Stance on the dummy", async () => {
   const cases = (await loadDpsSnapshotCases()).filter(entry => entry.pathId === "bellstrikeSplendor")
-  expect(cases).toHaveLength(4)
+  expect(cases).toHaveLength(2)
   for (const entry of cases) {
     const bundle = buildPresetRotationBundle(
       { pathId: entry.pathId, ...entry.fixture, rotation: entry.rotation, skillOverrides: {}, previewId: null },

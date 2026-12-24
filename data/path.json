@@ -66,7 +66,7 @@
     "buildGroup": "stonesplit-might",
     "defaultBuild": "might-fully-relayed-max",
     "graduated": ["might-full-max"],
-    "defaultRotation": "dummy-1-min",
+    "defaultRotation": "dummy-1-min-iv",
     "lockedWeapons": ["thundercry", "stormbreaker"],
     "arsenal": "Stonesplit",
     "curatedInnerWays": [

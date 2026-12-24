@@ -34,7 +34,7 @@ function appliedEffect(row: TimelineRow, names: string[]): TrackedEffect {
   return effect!
 }
 
-describe.each(["17", "18", "19"])("Wind no-dodge preset at breakthrough %s", breakthrough => {
+describe.each(["17", "19"])("Wind no-dodge preset at breakthrough %s", breakthrough => {
   it("triggers Perfect Dodge only through Soul while the dummy is idle", () => {
     const result = simulate(breakthrough)
     const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")

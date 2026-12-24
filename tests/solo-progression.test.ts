@@ -61,13 +61,12 @@ describe("Enhancement and Arsenal progression", () => {
       calculateStatsWithEffects(emptyStats, [arsenalEffectFor(selection, settings(breakthrough))], 0).rawStats
     const before = calculate("17")
     expect(before).toMatchObject({ [`min${channel}`]: 131, [`max${channel}`]: 263, maxHp: 27300 })
-    expect(calculate("18")).toMatchObject({ [`min${channel}`]: 148, [`max${channel}`]: 297, maxHp: 31700 })
-    expect(calculate("19")).toEqual(calculate("18"))
+    expect(calculate("19")).toMatchObject({ [`min${channel}`]: 148, [`max${channel}`]: 297, maxHp: 31700 })
     expect(calculate("25")).toMatchObject({ [`min${channel}`]: 211, [`max${channel}`]: 423, maxHp: 54500 })
     expect(calculate("17")).toEqual(before)
   })
 
-  it.each(["17", "18", "19", "20", "21", "22", "23", "24", "25"])(
+  it.each(["17", "19", "20", "21", "22", "23", "24", "25"])(
     "passes resolved progression into the production worker bundle at breakthrough %s",
     breakthrough => {
       const bundle = buildPresetRotationBundle(

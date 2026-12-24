@@ -14,16 +14,16 @@ import { emptyStats } from "@/data/statDefinitions"
 
 describe("breakthrough", () => {
   it("matches the empty Strength attack baseline with breakthrough rewards applied once", () => {
-    const settings = { ...defaultSettings, breakthrough: "18" }
+    const settings = { ...defaultSettings, breakthrough: "19" }
     const effects = [
-      ...systemStatEffectsForProgression(18, 18),
+      ...systemStatEffectsForProgression(19, 19),
       breakthroughProfile(settings).levelBonusStats,
       ...selectedMartialArtEffects(settings),
     ]
     const result = calculateStatsWithEffects(emptyStats, effects, 0).stats
-    expect(result.minPhys).toBeCloseTo(947.408, 8)
-    expect(result.maxPhys).toBeCloseTo(1665.22, 8)
-    expect(Math.round(result.minPhys)).toBe(947)
+    expect(result.minPhys).toBeCloseTo(1019.52, 8)
+    expect(result.maxPhys).toBeCloseTo(1787.1, 8)
+    expect(Math.round(result.minPhys)).toBe(1020)
   })
 
   it("replaces profile bonuses and applies shared attribute conversions", async () => {
@@ -94,7 +94,7 @@ describe("Solo Level character talents", () => {
 
   it("rejects missing talent totals and resolves removed breakthrough selections to the default", () => {
     expect(() => systemStatEffectsForProgression(16, 17)).toThrow(RangeError)
-    expect(breakthroughProfile({ ...defaultSettings, breakthrough: "16" })).toBe(breakthroughProfile(defaultSettings))
+    expect(breakthroughProfile({ ...defaultSettings, breakthrough: "18" })).toBe(breakthroughProfile(defaultSettings))
   })
 })
 

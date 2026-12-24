@@ -455,9 +455,10 @@ comparison-algorithm tests.
 
 `tests/helpers/dps-snapshot-fixtures.ts` discovers rotation JSON files from each
 path's existing rotation directory and every build JSON in the same build group.
-Every non-empty rotation is paired with every build in that group, at breakthroughs
-18 and 19, including builds with different weapon configurations. The production
+Every non-empty rotation is paired with every build in that group, at breakthrough
+19, including builds with different weapon configurations. The production
 bundle uses the build's configured weapons and the rotation's recorded actions.
+Might uses `dummy-1-min` for finite Vitality and `dummy-1-min-iv` for infinite Vitality. The v1 storage format retains the former finite ID to distinguish it from older IV selections.
 Cases use stable `<pathId>/<rotationId>/<buildId>/<breakthrough>` keys, so changing
 a path's default build does not change the snapshot catalog or calculation inputs.
 Empty planner rotations are excluded. The coverage test independently enumerates
@@ -471,8 +472,8 @@ default-build cases and Deluge-only additional build cases. The shared behaviora
 fixture loader still selects defaults and explicit rotation overrides; only the
 release case loader expands to all builds.
 
-Current snapshot calculations use breakthroughs 18 and 19, each rotation's saved ping (40 ms
-by default; 30 ms for Might), Simmering Fish Slices,
+Current snapshot calculations use breakthrough 19, each rotation's saved ping (40 ms
+by default), Simmering Fish Slices,
 Fire Divinecraft, no Script, and no global or skill overrides. The rotation
 supplies its actions and encounter flags; the build supplies its weapons, gear,
 Inner Ways, and sets. Fixtures are passed to `src/application/graduation.ts`'s
@@ -481,7 +482,7 @@ calculation pipeline. No browser preferences or duplicate damage formulas enter
 the check.
 
 The shared rotation-fixture loader retains its breakthrough-17 default for
-existing behavioral tests. `loadDpsSnapshotCases` explicitly selects 18 and 19
+existing behavioral tests. `loadDpsSnapshotCases` explicitly selects 19
 for the release guard and its coverage checks; that default cannot select the
 snapshot environment.
 

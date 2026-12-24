@@ -15,7 +15,7 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
       entry.fixture.rotation === rotationId &&
       entry.fixture.build.startsWith("mixed-"),
   )
-  expect(cases).toHaveLength(8)
+  expect(cases).toHaveLength(4)
   for (const entry of cases) {
     const bundle = buildPresetRotationBundle(
       {

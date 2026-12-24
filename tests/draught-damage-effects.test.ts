@@ -19,7 +19,7 @@ function bundle() {
   return buildPresetRotationBundle(
     {
       ...dpsSnapshotEnvironment,
-      breakthrough: "18",
+      breakthrough: "19",
       script: "Wraithstrike",
       pathId: "bamboocutDraught",
       martialArts: ["skystrikeGauntlets", "rivenTwinblades"],

@@ -16,36 +16,6 @@
     "soloLevel": 17,
     "gearTier": 96
   },
-  "18": {
-    "name": "18",
-    "martialArtTalentRank": 14,
-    "level": 96,
-    "defense": 500,
-    "physicalResistance": 0,
-    "bellstrikeResistance": 0,
-    "stonesplitResistance": 0,
-    "silkbindResistance": 0,
-    "bamboocutResistance": 0,
-    "judgementResistance": 0.85,
-    "levelBonusStats": {
-      "rawStat": {
-        "precision": 0.178,
-        "agility": 164,
-        "power": 164,
-        "momentum": 164,
-        "body": 164,
-        "defense": 164,
-        "minPhys": 14,
-        "maxPhys": 28,
-        "maxHp": 3500,
-        "physicalDefense": 7
-      }
-    },
-    "soloLevel": 18,
-    "gearTier": 100,
-    "specificSkillDamageDivisor": 1,
-    "correctablePenetrationDivisor": 1
-  },
   "19": {
     "name": "19",
     "martialArtTalentRank": 15,
