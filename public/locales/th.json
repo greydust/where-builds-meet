@@ -1925,6 +1925,7 @@
   "ui.app.interval": "ช่วงเวลา",
   "ui.app.invalidCombo": "ใช้คอมโบไม่ได้ · ตรวจสอบเงื่อนไขและจังหวะ",
   "ui.app.invalidInterrupt": "ลำดับสกิลไม่ถูกต้อง · ไม่มีสกิลถัดไปที่ขัดจังหวะได้ในเวลาที่เลือก",
+  "ui.app.invalidSkillBranch": "ใช้สกิลแต่ละสกิลได้เพียงหนึ่งรูปแบบต่อหนึ่งลำดับสกิล",
   "ui.app.judgementResistance": "ความต้านทานการตัดสิน:",
   "ui.app.language": "ภาษา",
   "ui.app.layout": "รูปแบบการจัดวาง",

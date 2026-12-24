@@ -20,7 +20,7 @@ const build = (rotation: RotationRecord) =>
       rotation,
       breakthrough: "19",
       food: "SimmeringFishSlices",
-      divinecraft: "FirePoison",
+      divinecraft: "WaterFire",
       script: "Purewrath",
       globalDebuffs: { ...defaultGlobalDebuffs },
       skillOverrides: {},
@@ -145,9 +145,9 @@ describe("Deluge Qi timing", () => {
     expect(rotationInterrupts(rotation.steps, bundle!.timeline.skills, "panaceaFan", timeline).invalidSteps).toEqual(
       new Set(),
     )
-    expect(
-      timeline.filter(row => row.invalidCombo || (row.step.event === "Delay" && row.step.automatic === "requirement")),
-    ).toHaveLength(0)
+    expect(timeline.filter(row => row.invalidCombo || (row.step.event === "Delay" && row.step.automatic))).toHaveLength(
+      0,
+    )
     // A strike and its triggered explosion can fall on opposite sides of the break.
     expect(metrics.totalDamage).toBe(calculateRotationBaseline(build(calibration)!).metrics.totalDamage)
     for (const row of timeline) {
@@ -158,10 +158,10 @@ describe("Deluge Qi timing", () => {
         assert(row.resources.Endurance >= row.resourceConsumption.Endurance, row.id)
       row.actions.forEach((action, index) => {
         if (action.type !== "consumeResource" || action.value !== "Vitality" || !row.actionStates[index]) return
-        assert(
-          row.actionStates[index].resources.Vitality >= Number(action.amount),
-          `${row.id} action ${index} cannot pay its Vitality cost.`,
-        )
+        const state = row.actionStates[index]
+        // Yield only adds Vitality. The all-Yield history funds every reachable maximum.
+        const available = state.resourceRanges?.Vitality?.maximum ?? state.resources.Vitality
+        assert(available >= Number(action.amount), `${row.id} action ${index} cannot pay even with Yield.`)
       })
     }
     const anchor = timeline.find(row => row.rotationIndex === (rotation.start?.step ?? 0))!

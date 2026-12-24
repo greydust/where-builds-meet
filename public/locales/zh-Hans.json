@@ -1925,6 +1925,7 @@
   "ui.app.interval": "间隔",
   "ui.app.invalidCombo": "连招无法使用 · 请确认前置条件与时机",
   "ui.app.invalidInterrupt": "循环无效 · 所选时机没有能打断当前技能的后续技能",
+  "ui.app.invalidSkillBranch": "每套循环中，每个技能只能使用一种分支。",
   "ui.app.judgementResistance": "裁决抗性：",
   "ui.app.language": "语言",
   "ui.app.layout": "布局",

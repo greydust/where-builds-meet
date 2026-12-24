@@ -1925,6 +1925,7 @@
   "ui.app.interval": "Interval",
   "ui.app.invalidCombo": "Combo unavailable · Check the prerequisite and timing",
   "ui.app.invalidInterrupt": "Invalid rotation · No valid follow-up at the selected interrupt timing",
+  "ui.app.invalidSkillBranch": "Use only one branch of each skill per rotation.",
   "ui.app.judgementResistance": "Judgement Resistance:",
   "ui.app.language": "Language",
   "ui.app.layout": "Layout",

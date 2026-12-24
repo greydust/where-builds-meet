@@ -1925,6 +1925,7 @@
   "ui.app.interval": "Intervalo",
   "ui.app.invalidCombo": "Combo indisponível · Confira o pré-requisito e a janela de ativação",
   "ui.app.invalidInterrupt": "Rotação inválida · Nenhuma habilidade seguinte pode interromper a atual no momento escolhido",
+  "ui.app.invalidSkillBranch": "Use apenas uma variante de cada habilidade por rotação.",
   "ui.app.judgementResistance": "Resistência a Julgamento:",
   "ui.app.language": "Idioma",
   "ui.app.layout": "Layout",

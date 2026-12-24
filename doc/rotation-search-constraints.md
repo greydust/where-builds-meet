@@ -3,10 +3,12 @@
 Use these settings to draft and compare rotations. A row overrides the shared settings only where specified.
 
 - Always enable Distance Evaluation (`distanceEvaluation: true`) when drafting, improving, calibrating, or comparing rotations. Keep it enabled in every saved preset.
-- Use BT19, the path's default build, Fire-Poison Divinecraft and 40 ms ping.
+- Use BT19, the path's default build and 40 ms ping. Use Water-Fire Divinecraft for all Deluge rotations and Fire-Poison for other paths.
 - Deluge rotations may use the Add Dew event to start combat with 100 Dew. Keep Dew finite during combat.
 - For Deluge, only heal before combat to apply an opening buff or to unlock Endless Cloud with Cloudburst Healing. Never use pre-fight healing to generate Dew, recover Vitality, or stack Yi River. Incidental stacks from an allowed cast are fine.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
+- Do not spend Vitality before battle and recover it to build Purewrath stacks. Keep setup short and optimize damage through in-combat actions.
+- Use one branch per skill for the entire rotation, including setup. For example, choose regular Dragon's Breath or Smolder and keep that choice for every cast.
 - Target a Sword Trial dummy with automatic Qi damage. Set target auto attacks to the explicit On or Off value for each rotation. An unspecified setting means Off. When On, use Dodge and let incoming attacks trigger Perfect Dodge. Never insert Perfect Dodge directly. When Off, exclude Perfect Dodge, successful Deflect and any other effect that requires an incoming attack. Ordinary Deflect cancels are allowed.
 - Prefer ordinary Deflect followed by Delay to fill any remaining time. Use Defense only when required, such as when Deflect would take too long or the rotation needs a successful block. Defense and Deflect both charge input ping. Subtract the current weapon’s Deflect duration from the Defense hold and omit a zero-length Delay.
 - Never use Defense to cancel into a charged attack. Holding Defense can block the charge input. Use ordinary Deflect where legal or let the previous skill recover. Ignore Qi events when identifying the next input.
@@ -15,6 +17,7 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 - Minimize pre-fight time. Schedule setup skills as late as their cooldowns, buff windows and follow-ups allow. Fit Legion Summon into existing waits where possible. If Drunken Poet must be used twice, let the first Intoxicated buff expire before the second drink. Recheck both Dragon's Breath timings, automatic Qi crossings and the final hit after shortening setup.
 - Aim for the last intended hit around 59.5 seconds. Keep Battle End at 60 seconds and score the entire fight. Grounded Jade's 30-second variant uses a 30-second fight.
 - IV means infinite Vitality. For finite rotations, check that each cast can pay its cost when it occurs, even if the final balance is positive.
+- Deluge uses Seasonal Edge T6. A fixed rotation may spend chance-based Yield Vitality if a possible sequence of Yield rolls funds every cast at the time of use. Check the simulated maximum available Vitality before each spend, respecting the cap and proc timing. Score all rolls with their normal probabilities and the simulator's proportional Mystic damage penalty for each ending deficit. Never force Yield for scoring.
 - Replace XX with the simulated count. BB means Blood Burst, DH means Dragon Head, WTS means World to Sword and PC means Phantom Chime.
 
 | Path     | Rotation name            | Vitality | Auto attacks | Build or rotation requirements                                                                                                                |

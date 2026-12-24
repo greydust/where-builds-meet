@@ -8,6 +8,10 @@ snapshot `78177b4d`, base references `10972797341551249197` and
 received independent AI review. The Maiden uses the encounter actor's recount
 name, including the Vietnamese spelling Viện.
 
+The rotation editor's skill branch warning
+has AI translations in all eleven published non-English locales. The translations
+passed structural checks and have not had independent language review.
+
 All 36 gear affix labels use the Global
 Lite export `2026-12-11-a88da978` in English and all eleven published translations.
 Each `stat.*` label uses the matching `equip_affix_config.affix_des` reference

@@ -16,7 +16,7 @@ it("replays Smolder's automatic Qi crossings through recovery at 40 ms", async (
           rotation,
           breakthrough: "19",
           food: "SimmeringFishSlices",
-          divinecraft: "FirePoison",
+          divinecraft: "WaterFire",
           script: "Purewrath",
           skillOverrides: {},
           previewId: null,
@@ -72,6 +72,7 @@ it("lets Intoxicated expire before Deluge Smolder's third Dragon's Breath withou
   const poetHits = result.metrics.breakdown.skills
     .filter(skill => /^DrunkenPoet[1-5]$/.test(skill.id))
     .reduce((hits, skill) => hits + skill.hits, 0)
-  expect(summary.consumed).toBe(20 * breaths.length + 6 * poetHits)
+  const soaringSpins = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "SoaringSpin2")
+  expect(summary.consumed).toBe(20 * breaths.length + 15 * soaringSpins.length + 6 * poetHits)
   expect(result.duration).toBeCloseTo(60, 12)
 })

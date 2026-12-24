@@ -2,6 +2,13 @@
 
 A skill with `hideFromRotationEditor: true` is omitted from the rotation skill picker. Existing rotation steps still resolve the skill by ID.
 
+Give mutually exclusive skill variants the same `branchGroup`. The rotation
+editor allows only one skill ID per group across the entire rotation, including
+preparation. Full casts and cancel shortcuts share the same underlying ID.
+Replacing or deleting the last cast frees the choice. The editor flags later
+conflicting casts in existing rotations and preserves their steps for repair.
+Cooldown groups are independent of branch selection.
+
 Solo Level 20–25 tables and martial-art ranks 16–21 are documented in
 [progression provenance](solo-progression.md). Higher-level Inner Way
 bonuses select one same-level source curve; alternate CN layers are not
@@ -3994,8 +4001,8 @@ Draught's exhausted-target proc, as confirmed by the user. The existing generic
 Dummy selection is preserved. `DraughtExhaustedTrigger` represents source tag
 1125 on Peakfall and Castlink contacts; it is independent of Inebriate-enhanced
 eligibility. Successful Deflect responses grant 5 Binge through a separate
-one-second talent-trigger cooldown without a Carouse condition. Plain authored
-Deflect casts have no success reward. Quick Drink's unmarked-gain semantics and
+one-second talent-trigger cooldown without a Carouse condition. Ordinary Deflect
+can trigger this reward on an incoming hit. Quick Drink's unmarked-gain semantics and
 Drunkslay's Eonpour-refresh lifecycle remain provisional.
 
 ## Bellstrike Bolt preview

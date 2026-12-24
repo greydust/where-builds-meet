@@ -849,6 +849,7 @@
     "skillBreakdownCategory": "Drunken Poet"
   },
   "DragonsBreath": {
+    "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath",
     "shortName": "Breath",
@@ -988,6 +989,7 @@
     }
   },
   "DragonsBreathSmolder": {
+    "branchGroup": "DragonsBreath",
     "interruptPriority": { "sourceSkillId": 2300032, "priority": 2 },
     "name": "Dragon's Breath - Smolder",
     "shortName": "Smolder",
@@ -1227,6 +1229,7 @@
     "ignorePing": true
   },
   "GhostlySteps": {
+    "branchGroup": "GhostlySteps",
     "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step",
     "collectBoostDamage": "MysteryDMGBoost",
@@ -1259,6 +1262,7 @@
     "movement": null
   },
   "GhostlyStepsUmbra": {
+    "branchGroup": "GhostlySteps",
     "interruptPriority": { "sourceSkillId": 2300065, "priority": 2 },
     "name": "Ghostly Step - Umbra",
     "collectBoostDamage": "MysteryDMGBoost",

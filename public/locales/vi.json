@@ -1925,6 +1925,7 @@
   "ui.app.interval": "Khoảng cách thời gian",
   "ui.app.invalidCombo": "Không thể nối chiêu · Kiểm tra điều kiện và thời điểm sử dụng",
   "ui.app.invalidInterrupt": "Chuỗi chiêu không hợp lệ · Không có kỹ năng nối tiếp nào có thể ngắt chiêu tại thời điểm đã chọn",
+  "ui.app.invalidSkillBranch": "Chỉ dùng một nhánh của mỗi kỹ năng trong một chuỗi chiêu.",
   "ui.app.judgementResistance": "Kháng phán định:",
   "ui.app.language": "Ngôn ngữ",
   "ui.app.layout": "Bố cục",

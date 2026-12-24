@@ -205,6 +205,7 @@ export type SkillRecord = {
   endurance?: { regeneration?: number; consumption?: number }
   cooldown?: number
   cooldownGroup?: string
+  branchGroup?: string
   cooldownUses?: number
   cooldownRecovery?: "window" | "independent" | "sequential"
   cooldownReductionCarries?: boolean

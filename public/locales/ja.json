@@ -1925,6 +1925,7 @@
   "ui.app.interval": "間隔",
   "ui.app.invalidCombo": "コンボをつなげられません · 発動条件とタイミングを確認してください",
   "ui.app.invalidInterrupt": "スキル回しが無効です · 選択したタイミングで中断できる後続スキルがありません",
+  "ui.app.invalidSkillBranch": "1つのローテーションで使用できるのは各スキルにつき1つの分岐だけです。",
   "ui.app.judgementResistance": "判定耐性:",
   "ui.app.language": "言語",
   "ui.app.layout": "レイアウト",
