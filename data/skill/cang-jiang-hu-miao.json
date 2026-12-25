@@ -21,7 +21,8 @@
             ]
           }
         ]
-      }
+      },
+      { "type": "addResource", "value": "FuJing", "time": 0, "amount": 1 }
     ],
     "hideFromRotationEditor": true
   },
@@ -39,6 +40,7 @@
   },
   "AscentLinLiu": {
     "name": "臨流撫刃",
+    "shortName": "Heng Q",
     "castTime": 0.8667,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "MartialArt"],
@@ -70,6 +72,7 @@
   },
   "AscentMoJian": {
     "name": "莫鑑流沫",
+    "shortName": "Heng Special",
     "castTime": 1.308,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Special"],
@@ -140,6 +143,7 @@
   },
   "AscentQingZhou": {
     "name": "輕舟渡浦",
+    "shortName": "Heng LC",
     "castTime": 1.6154,
     "weapon": "HengBlade",
     "tags": [
@@ -160,6 +164,19 @@
         "requirement": [
           { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
           { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastQingZhou" }] }
         ]
       },
       {
@@ -298,6 +315,7 @@
   },
   "AscentChiBo": {
     "name": "馳波投梭",
+    "shortName": "Heng VC",
     "castTime": 1.308,
     "weapon": "HengBlade",
     "tags": [
@@ -412,6 +430,7 @@
   },
   "AscentYuDang": {
     "name": "雨當誅雲",
+    "shortName": "Heng HC",
     "castTime": 1.625,
     "weapon": "HengBlade",
     "tags": [
@@ -433,6 +452,19 @@
         "requirement": [
           { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
           { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastYuDang" }] }
         ]
       },
       {
@@ -613,6 +645,7 @@
   },
   "AscentCangMing": {
     "name": "滄溟兩生",
+    "shortName": "Heng HC Alt",
     "castTime": 3.833,
     "weapon": "HengBlade",
     "tags": [
@@ -634,6 +667,19 @@
         "requirement": [
           { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
           { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastCangMing" }] }
         ]
       },
       {
@@ -691,7 +737,8 @@
         "phyBonus": 3022.0,
         "attrCoef": 10.929,
         "attrBonus": 1647.0,
-        "hitbox": [0, 6.7]
+        "hitbox": [0, 6.7],
+        "requirement": [{ "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }]
       },
       {
         "type": "consume",
@@ -707,7 +754,8 @@
               { "operator": "not", "operand": [{ "target": "self", "value": "DaZeShengYunT6" }] },
               { "operator": "not", "operand": [{ "target": "self", "value": "FuZe", "stack": 4 }] }
             ]
-          }
+          },
+          { "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }
         ],
         "requiresHit": true,
         "hitbox": [0, 6.7]
@@ -721,10 +769,20 @@
         "requirement": [
           { "target": "self", "value": "ShangQingXiao" },
           { "target": "self", "value": "DaZeShengYunT6" },
-          { "target": "self", "value": "FuZe", "stack": 4 }
+          { "target": "self", "value": "FuZe", "stack": 4 },
+          { "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }
         ],
         "requiresHit": true,
         "hitbox": [0, 6.7]
+      },
+      {
+        "type": "consumeResource",
+        "value": "FuJing",
+        "time": 2.5,
+        "amount": 3,
+        "requiresHit": true,
+        "hitbox": [0, 6.7],
+        "requirement": [{ "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }]
       }
     ],
     "martialArt": "cangJiangHuMiao",
@@ -738,6 +796,7 @@
   },
   "AscentTanLi": {
     "name": "探驪捉影",
+    "shortName": "Heng VC 2",
     "castTime": 3.167,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "VariedCombo", "AscentDerived"],
@@ -790,6 +849,7 @@
   },
   "AscentBladeLight1": {
     "name": "橫刀·輕擊1",
+    "shortName": "Heng Light 1",
     "castTime": 0.5,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
@@ -809,6 +869,7 @@
   },
   "AscentBladeLight2": {
     "name": "橫刀·輕擊2",
+    "shortName": "Heng Light 2",
     "castTime": 0.65,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
@@ -828,6 +889,7 @@
   },
   "AscentBladeLight3": {
     "name": "橫刀·輕擊3",
+    "shortName": "Heng Light 3",
     "castTime": 0.95,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
@@ -865,6 +927,7 @@
   },
   "AscentBladeLight4": {
     "name": "橫刀·輕擊4",
+    "shortName": "Heng Light 4",
     "castTime": 1.1,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
@@ -893,6 +956,7 @@
   },
   "AscentBladeHeavy1": {
     "name": "橫刀·重擊1",
+    "shortName": "Heng Heavy 1",
     "castTime": 0.57,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
@@ -912,6 +976,7 @@
   },
   "AscentBladeHeavy2": {
     "name": "橫刀·重擊2",
+    "shortName": "Heng Heavy 2",
     "castTime": 1.0872,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
@@ -940,6 +1005,7 @@
   },
   "AscentBladeHeavy3": {
     "name": "橫刀·重擊3",
+    "shortName": "Heng Heavy 3",
     "castTime": 0.9432,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
@@ -959,6 +1025,7 @@
   },
   "AscentBladeHeavy4": {
     "name": "橫刀·重擊4",
+    "shortName": "Heng Heavy 4",
     "castTime": 1,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
@@ -978,6 +1045,7 @@
   },
   "AscentBladeTab": {
     "name": "橫刀·易武",
+    "shortName": "Heng Tab",
     "castTime": 0.66,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "DualWeapon", "Tab"],

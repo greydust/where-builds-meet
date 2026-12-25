@@ -8,10 +8,7 @@
       "SnowpartingBlade",
       "PhalanxbaneBlade",
       "HeavenwillGauntlets",
-      "SkygraspRopeDart",
-      "StonesplitAscent",
-      "CangJiangHuMiao",
-      "JiuQuLongJian"
+      "SkygraspRopeDart"
     ],
     "options": {
       "0": { "name": "0", "effect": { "stat": {} } },
@@ -111,10 +108,7 @@
       "SoulshadeUmbrella",
       "SilkbindJade",
       "VernalUmbrella",
-      "InkwellFan",
-      "StonesplitAscent",
-      "CangJiangHuMiao",
-      "JiuQuLongJian"
+      "InkwellFan"
     ],
     "options": {
       "0": { "name": "0", "effect": { "stat": {} } },
@@ -1486,6 +1480,103 @@
           },
           { "hpDMGBonus": 0.1 },
           { "requirement": [{ "target": "skillTag", "value": "VariedCombo" }], "effect": { "affinityDmgBonus": 0.05 } }
+        ]
+      }
+    }
+  },
+  "LiuHuo": {
+    "name": "流火",
+    "altersTimeline": true,
+    "tags": ["StonesplitAscent", "CangJiangHuMiao", "JiuQuLongJian"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "maxPhys": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  77.8,
+                  90.6,
+                  90.6,
+                  105.6,
+                  105.6,
+                  121.4,
+                  121.4,
+                  139.6,
+                  139.6
+                ]
+              }
+            },
+            "condition": "LiuHuo4P"
+          },
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "Charged" },
+                  { "target": "skillTag", "value": "AscentDerived" }
+                ]
+              }
+            ],
+            "effect": { "hpDMGBonus": 0.05 }
+          }
         ]
       }
     }

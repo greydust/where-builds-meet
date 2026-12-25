@@ -1,9 +1,39 @@
 {
-  "ShangQingXiao": { "name": "上青霄", "duration": 7.5, "maxStack": 1, "refresh": true, "showCoverage": true },
-  "LongYou": { "name": "龍遊", "duration": 15, "maxStack": 1, "refresh": true },
+  "ShangQingXiao": {
+    "name": "上青霄",
+    "description": "Empowers Ascent Charged Skills and removes their Endurance cost.",
+    "duration": 7.5,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "action": [
+      {
+        "type": "setResource",
+        "value": "DragonMight",
+        "fromResource": "StoredDragonMight",
+        "time": "expire",
+        "requirement": [{ "target": "self", "value": "CangLongWeiDanT4" }]
+      },
+      {
+        "type": "setResource",
+        "value": "StoredDragonMight",
+        "amount": 0,
+        "time": "expire",
+        "requirement": [{ "target": "self", "value": "CangLongWeiDanT4" }]
+      }
+    ]
+  },
+  "LongYou": {
+    "name": "龍遊",
+    "description": "Increases the 乘雲 damage bonus from 15% to 30%.",
+    "duration": 20,
+    "maxStack": 1,
+    "refresh": true
+  },
   "ChengYun": {
     "name": "乘雲",
-    "duration": 10,
+    "description": "During 上青霄, increases the base damage of 連山出雲 and 流火墜野 by 15%, or 30% with 龍遊.",
+    "duration": 20,
     "maxStack": 1,
     "refresh": true,
     "effect": [
@@ -27,6 +57,7 @@
   },
   "FuZe": {
     "name": "覆澤",
+    "description": "Each stack increases the base damage of enhanced 雨當誅雲 and 滄溟兩生 by 40%. A hit consumes all stacks. At T6, using 4 stacks leaves 1.",
     "duration": 600,
     "maxStack": 4,
     "refresh": true,
@@ -71,6 +102,7 @@
   },
   "WuZheng": {
     "name": "無爭無尤",
+    "description": "Reduces direct damage taken by 2% per stack, up to 10 stacks.",
     "duration": 5,
     "maxStack": 10,
     "refresh": true,
@@ -89,6 +121,7 @@
   },
   "PoChongJi": {
     "name": "破重羈",
+    "description": "Each stack grants 3 Physical and Stonesplit Penetration, rising to 4 at T4 and 6 during 上青霄 at T6.",
     "duration": 8,
     "maxStack": 3,
     "refresh": true,
@@ -176,14 +209,57 @@
       ]
     ]
   },
-  "AscentPrevious": { "name": "蓄力技", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
-  "LastQingZhou": { "name": "輕舟渡浦·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
-  "LastYuDang": { "name": "雨當誅雲·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
-  "LastCangMing": { "name": "滄溟兩生·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
-  "LastLianShan": { "name": "連山出雲·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
-  "LastZheLong": { "name": "蟄龍存身·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "AscentPrevious": {
+    "name": "蓄力技",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
+  "LastQingZhou": {
+    "name": "輕舟渡浦·記錄",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
+  "LastYuDang": {
+    "name": "雨當誅雲·記錄",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
+  "LastCangMing": {
+    "name": "滄溟兩生·記錄",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
+  "LastLianShan": {
+    "name": "連山出雲·記錄",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
+  "LastZheLong": {
+    "name": "蟄龍存身·記錄",
+    "description": "Tracks the previous Charged Skill for 破重羈.",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
+  },
   "WuZhengBase": {
     "name": "無爭無尤",
+    "description": "Reduces direct damage taken by 2% per stack, up to 5 stacks.",
     "duration": 5,
     "maxStack": 5,
     "refresh": true,
@@ -194,5 +270,45 @@
       [{ "effect": { "directDamageReduction": 0.08 } }],
       [{ "effect": { "directDamageReduction": 0.1 } }]
     ]
+  },
+  "LiuHuo": {
+    "name": "流火",
+    "description": "Using a different Charged Skill within 10s in combat increases all attack values by 3% for 8s. Stacks up to 2 times.",
+    "showCoverage": true,
+    "duration": 8,
+    "maxStack": 2,
+    "refresh": true,
+    "stackEffects": [
+      [
+        {
+          "effect": {
+            "physicalAttackBonus": 0.03,
+            "bellstrikeAttackBonus": 0.03,
+            "stonesplitAttackBonus": 0.03,
+            "silkbindAttackBonus": 0.03,
+            "bamboocutAttackBonus": 0.03
+          }
+        }
+      ],
+      [
+        {
+          "effect": {
+            "physicalAttackBonus": 0.06,
+            "bellstrikeAttackBonus": 0.06,
+            "stonesplitAttackBonus": 0.06,
+            "silkbindAttackBonus": 0.06,
+            "bamboocutAttackBonus": 0.06
+          }
+        }
+      ]
+    ]
+  },
+  "AscentParried": {
+    "name": "彈反",
+    "description": "Parries the incoming attack and automatically follows up with 逐星退月.",
+    "duration": 2.299,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true
   }
 }

@@ -706,8 +706,11 @@ can still move closer.
 
 Normal action `time` is seconds from cast start. Keep action arrays in
 nondecreasing time order; array order resolves ties. Actions may occur after
-cast completion. Effect actions may use `time: "expire"`; refresh invalidates
-old expiry actions, and consumption does not count as natural expiration.
+cast completion. Effect actions may use `time: "expire"`. Refresh invalidates
+the prior schedule. Extending an effect moves its expiry actions to the
+new end without repeating application actions. Consuming it cancels the
+pending expiry. For example, extended Radiant Drum grants Tailwind once
+at its new end, and extended 上青霄 defers the Dragon Might refund.
 
 Cast time excludes ping. `ignorePing: true` suppresses latency for that skill.
 All Mystic skills, including their composite components, ignore ping. Defense, Dodge, Perfect Dodge, Deflect and Successful Deflect each charge input ping once. Successful Deflect can absorb that latency into the wait before an incoming attack.
@@ -1729,6 +1732,11 @@ The 30-second IV preset uses
 the attacking dummy and Max BP for its benchmark fixture. The latest event-clock
 export gives Colorful Phoenix and Emerald Barrier a 0.4-second dodge window,
 and Soaring Spin a 0.5-second window (skill level 41+). Their
+`attackResponse.successCastTime` replaces the total cast length on success
+for responses branching at a fixed animation time. It takes precedence over
+`successRecovery`, which measures the remaining time from the incoming hit.
+For example, 兼山定勢 uses 0.466 s plus 1.833 s for the counter.
+
 `attackResponse.duration` caps the response window from cast start and clips it
 at an earlier cast end. These offensive casts do not automatically wait for an
 attack. A real overlapping incoming hit invokes the existing Perfect Dodge
@@ -4362,8 +4370,36 @@ Malice map to Poison-Fire and Poison-Water. Fire uses the plain Fire Oil icon.
 ## Stonesplit Ascent (CN fd03a960)
 
 Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21101,
-Panlong Staff). The Preview path opens without Dev mode and uses a blank Ascent build
-and rotation until the combat presets are available. Select a close target for drafting.
+Panlong Staff). The Preview path opens without Dev mode and defaults to a fully relayed
+Max build with Morale Chant. Both dummy presets use that build, open at 3.3 m
+and enable auto attacks. Max builds use 流火, Min builds use
+Etherwrath, and both use Formbend. All four armor pieces take 九衢蒼江·蓄力技增傷 at
+the tier maximum. The normal layer of wwm-attunements.json gives 488
+for charged damage, 489–490 for staff Martial Art and Special damage,
+and 491–492 for the equivalent Heng Blade skills. The combined name
+suggests 488 covers both arts despite listing only 21101 in wuxue.
+This preview applies it to Ascent hits tagged Charged.
+
+The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
+one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
+through 102801504 without starting a new window. The first finisher breaks
+Qi. During exhaustion, the fourth window's 流火墜野 extends 上青霄 by four
+seconds, so the fifth parry funds a second finisher. Both hits use four
+覆澤 stacks and Flute at 6.5 m. The last hit crosses three Qi thresholds
+at once. The fixed schedule records all three at the same timestamp.
+
+20802207 graphs 1 and 3 spend three charges on cast and return them on
+a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
+require all three charges. Edited routes must still respect body skill
+selection and alternate enhanced 連山出雲 and 蟄龍存身 under 801 T0.
+
+The CN item-set export (site/public-site/data/cn-item-sets.json, 流火)
+gives maximum physical attack at two pieces. Four pieces retain this bonus
+and add 5% HP damage to charged skills and their derived attacks. In combat,
+casting a different charged skill within 10 seconds grants 3% to all attack
+types for 8 seconds, stacking twice. The set shares the previous-charge
+markers with 破重羈 and works without that Inner Way. Derived attacks get
+the damage bonus without changing the tracked charge.
 
 The source is the sibling export/ascent-cn. Decode JSON with integer-preserving
 parsing (Python json) and resolve decimal strings against locale keys. Use only
@@ -4394,17 +4430,40 @@ graphs enable movement. No exact cancellation or walk windows are claimed.
 
 DragonMight models resource 176, starting empty. A full 100 points enables
 上青霄 on the next charge. The paired route uses 7.5 seconds (21101001 graph
-23, branch 20802). The explicit successful parry follow-up 逐星退月 assumes
-the multiplayer talent branch and adds 0.5 seconds. 兼山定勢 models the
-ordinary non-parry route at 15 seconds. Select follow-ups and optional body
+23, branch 20802). For the staff talent (AscentParry1 or AscentParry2), use
+the multiplayer dungeon branch for dummies and bosses. This is the preview
+mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
+cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
+Both presets parry at 5.5, 17.5, 29.5, 41.5 and 53.5 s and dodge at
+23.5 s. Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
+runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise
+node 86 delays AttackDetect 85 by 0.150 s for a 0.216 s window. The
+attackResponseLead modifier advances the opening and preserves the end.
+Successful 彈反 prevents damage and triggers 逐星退月 at 0.466 s instead
+of seven ordinary hits. The ordinary reward is 50 Dragon Might. The
+dungeon talent fills the gauge 0.1 s after contact and enters 上青霄
+0.05 s after the second hit, for eight seconds with the paired weapons.
+On a missed parry use 亂雲渡野 for the ordinary follow-up.
+
+At 801 T4, store up to 50 of the previous gauge on dungeon parry
+(21101101 graphs 23 and 31). Normal 亂雲渡野 and 逐星退月 store only the
+excess over 100 from their 50-point gain (21101102 graphs 11–13).
+On natural expiry, passive 20900362 runs wuxue_panlonggun_lwfh to replace
+Dragon Might with the stored value and clear storage. The setResource
+action copies fromResource after subtracting an optional threshold,
+clamped to the destination maximum. An extend action moves only
+the expiry actions to the new end. The original application benefits do not repeat.
+
+Changing ping or earlier casts can miss those windows. Select optional body
 skills manually. The model does not enforce loadout replacements, conditional
-reuse, 伏鯨 or 斡維 availability, or the optional two-second duration increase.
-赫日行空 models the full spin and throw without solo counters. 潛鱗, 負岳,
-the multiplayer nine-second cooldown, automatic parry routing and the full
-801 overflow refund are unresolved.
+reuse or 斡維 availability, or the optional two-second duration increase.
+赫日行空 models the full spin and throw without solo counters. 潛鱗 and
+負岳 are not simulated.
+Heavy holds in 20802006 and 21101006 drain 1.5 per 0.1 s in the loop. The
+extra 10 after 0.46 s is PvP-only. Preview charge costs are estimates.
 
 The four Inner Way files preserve the base and rank descriptions in Chinese.
-801 models 乘雲, a 15-second approximation for 龍遊 and the exhaustion
+801 models 乘雲 and 龍遊 with 20-second durations and the exhaustion
 extension. 802 models 覆澤, 迷津 extension and charge bonuses. Consumption
 uses the last hit of an uninterrupted cast. 803 tracks alternating Ascent
 charges and the enhanced-state penetration increase, excluding other paths'

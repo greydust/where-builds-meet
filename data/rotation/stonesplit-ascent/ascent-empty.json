@@ -1,8 +1,0 @@
-{
-  "distanceEvaluation": true,
-  "name": "Empty Rotation",
-  "martialArts": ["cangJiangHuMiao", "jiuQuLongJian"],
-  "eventTimeReference": "battleStart",
-  "steps": [],
-  "ping": 40
-}

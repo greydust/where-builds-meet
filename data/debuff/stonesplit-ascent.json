@@ -1,6 +1,7 @@
 {
   "MiJin": {
     "name": "迷津",
+    "description": "Increases HP damage taken by 3%, plus 6% from Ascent martial arts. Without Vulnerable, HP and Qi damage taken increase by another 3%.",
     "duration": 30,
     "maxStack": 1,
     "refresh": true,

@@ -150,6 +150,29 @@ it("automatically exhausts and refills the Sword Trial Dummy, then protects it f
   expect(states[1].targetHPRatio).toBeLessThan(1)
 })
 
+it.each([false, true])("moves only expiry hits across extensions and respects early consumption (%s)", consume => {
+  const bundle = qiBundle()
+  bundle.timeline.effectDefinitions.Pulse = {
+    duration: 4,
+    action: [
+      { type: "trigger", value: "Tick", time: 0 },
+      { type: "trigger", value: "Tick", time: "expire" },
+    ],
+  }
+  bundle.timeline.skills.Tick = { castTime: 0, tags: ["DOT"], action: [{ type: "damage", time: 0, phyBonus: 1000 }] }
+  const skill = bundle.timeline.skills.Test
+  skill.action = [
+    ...skill.action!,
+    { type: "apply", target: "self", value: "Pulse", time: 0 },
+    { type: "extend", target: "self", value: "Pulse", duration: 2, time: 2 },
+    { type: "extend", target: "self", value: "Pulse", duration: 3, time: 5 },
+    ...(consume ? [{ type: "consume", target: "self", value: "Pulse", stack: "all", time: 7 }] : []),
+  ]
+  const result = calculateRotationBaseline(bundle)
+  const ticks = result.timeline.filter(row => row.step.skill === "Tick")
+  expect(ticks.map(row => row.startTime)).toEqual(consume ? [0] : [0, 9])
+})
+
 it("refills Qi before an indirect hit triggered by another effect expiring at the same time", () => {
   const bundle = qiBundle()
   bundle.timeline.effectDefinitions.Pulse = {

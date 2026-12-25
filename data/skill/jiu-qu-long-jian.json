@@ -1,10 +1,17 @@
 {
   "AscentJianShan": {
     "name": "兼山定勢",
+    "shortName": "Staff Q",
     "castTime": 1.905,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
     "action": [
+      {
+        "type": "trigger",
+        "time": 0.466,
+        "value": "AscentZhuXing",
+        "requirement": [{ "target": "self", "value": "AscentParried" }]
+      },
       {
         "type": "damage",
         "time": 0.75,
@@ -12,7 +19,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -21,7 +29,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -30,7 +39,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -39,7 +49,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -48,7 +59,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -57,7 +69,8 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       },
       {
         "type": "damage",
@@ -66,15 +79,38 @@
         "phyBonus": 84.966,
         "attrCoef": 0.30682008,
         "attrBonus": 46.2672,
-        "hitbox": [0, 10.0]
+        "hitbox": [0, 10.0],
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
       }
     ],
     "martialArt": "jiuQuLongJian",
     "cooldown": 15,
-    "movement": null
+    "movement": null,
+    "attackResponse": {
+      "starts": [0.15],
+      "duration": 0.216,
+      "successCastTime": 2.299,
+      "onSuccess": "AscentParrySuccess"
+    },
+    "modifier": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ],
+        "effect": { "cooldown": 9, "attackResponseLead": 0.15 }
+      }
+    ]
   },
   "AscentLuanYun": {
     "name": "亂雲渡野",
+    "shortName": "Staff Q2",
     "castTime": 1.6,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
@@ -87,6 +123,19 @@
         "attrCoef": 0.1250595,
         "attrBonus": 18.855,
         "hitbox": [0, 10.0]
+      },
+      {
+        "type": "setResource",
+        "value": "StoredDragonMight",
+        "time": 0.2,
+        "requiresHit": true,
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ],
+        "hitbox": [0, 10.0],
+        "fromResource": "DragonMight",
+        "threshold": 50
       },
       {
         "type": "addResource",
@@ -181,16 +230,37 @@
   },
   "AscentZhuXing": {
     "name": "逐星退月",
+    "shortName": "Staff Parry",
     "castTime": 1.833,
     "weapon": "PanlongStaff",
-    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt", "Triggered"],
     "action": [
-      { "type": "addResource", "value": "DragonMight", "amount": 50, "time": 0 },
+      {
+        "type": "setResource",
+        "value": "StoredDragonMight",
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }
+        ],
+        "fromResource": "DragonMight",
+        "threshold": 50
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 50,
+        "time": 0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }]
+      },
       {
         "type": "trigger",
         "value": "AscentGuard5",
         "time": 0,
-        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT0" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "AscentParried" }] }
+        ]
       },
       {
         "type": "damage",
@@ -213,7 +283,7 @@
       {
         "type": "trigger",
         "value": "AscentEnter",
-        "time": 1.2,
+        "time": 1.25,
         "requirement": [
           {
             "operator": "or",
@@ -221,7 +291,8 @@
               { "target": "self", "value": "AscentParry1" },
               { "target": "self", "value": "AscentParry2" }
             ]
-          }
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
         ],
         "requiresHit": true,
         "hitbox": [0, 10.0]
@@ -231,9 +302,19 @@
         "target": "self",
         "value": "ShangQingXiao",
         "duration": 0.5,
-        "time": 1.201,
+        "time": 1.251,
         "requiresHit": true,
-        "hitbox": [0, 10]
+        "hitbox": [0, 10],
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ]
       }
     ],
     "martialArt": "jiuQuLongJian",
@@ -247,6 +328,7 @@
   },
   "AscentQianShan": {
     "name": "千山火發",
+    "shortName": "Staff Special",
     "castTime": 2.0714,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
@@ -322,6 +404,7 @@
   },
   "AscentYaoLing": {
     "name": "曜靈經天",
+    "shortName": "Staff Special 2",
     "castTime": 0.933,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
@@ -350,6 +433,7 @@
   },
   "AscentLianShan": {
     "name": "連山出雲",
+    "shortName": "Staff LC",
     "castTime": 1.2308,
     "weapon": "PanlongStaff",
     "tags": [
@@ -371,6 +455,19 @@
         "requirement": [
           { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
           { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastLianShan" }] }
         ]
       },
       {
@@ -529,6 +626,7 @@
   },
   "AscentLiuHuo": {
     "name": "流火墜野",
+    "shortName": "Staff VC",
     "castTime": 1.143,
     "weapon": "PanlongStaff",
     "tags": [
@@ -626,6 +724,7 @@
   },
   "AscentZheLong": {
     "name": "蟄龍存身",
+    "shortName": "Staff HC",
     "castTime": 1.857,
     "weapon": "PanlongStaff",
     "tags": [
@@ -646,6 +745,19 @@
         "requirement": [
           { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
           { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastZheLong" }] }
         ]
       },
       {
@@ -835,6 +947,7 @@
   },
   "AscentWoXuan": {
     "name": "斡旋六合",
+    "shortName": "Staff VC 2",
     "castTime": 2.083,
     "weapon": "PanlongStaff",
     "tags": [
@@ -924,6 +1037,7 @@
   },
   "AscentStaffLight1": {
     "name": "盤龍棍·輕擊1",
+    "shortName": "Staff Light 1",
     "castTime": 0.62,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
@@ -943,6 +1057,7 @@
   },
   "AscentStaffLight2": {
     "name": "盤龍棍·輕擊2",
+    "shortName": "Staff Light 2",
     "castTime": 0.56,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
@@ -962,6 +1077,7 @@
   },
   "AscentStaffLight3": {
     "name": "盤龍棍·輕擊3",
+    "shortName": "Staff Light 3",
     "castTime": 1.51,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
@@ -981,6 +1097,7 @@
   },
   "AscentStaffLight4": {
     "name": "盤龍棍·輕擊4",
+    "shortName": "Staff Light 4",
     "castTime": 1.4,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
@@ -1000,6 +1117,7 @@
   },
   "AscentStaffHeavy1": {
     "name": "盤龍棍·重擊1",
+    "shortName": "Staff Heavy 1",
     "castTime": 0.83,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
@@ -1019,6 +1137,7 @@
   },
   "AscentStaffHeavy2": {
     "name": "盤龍棍·重擊2",
+    "shortName": "Staff Heavy 2",
     "castTime": 1.1285,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
@@ -1038,6 +1157,7 @@
   },
   "AscentStaffHeavy3": {
     "name": "盤龍棍·重擊3",
+    "shortName": "Staff Heavy 3",
     "castTime": 0.9093,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
@@ -1057,6 +1177,7 @@
   },
   "AscentStaffHeavy4": {
     "name": "盤龍棍·重擊4",
+    "shortName": "Staff Heavy 4",
     "castTime": 1.243,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
@@ -1076,6 +1197,7 @@
   },
   "AscentStaffTab": {
     "name": "盤龍棍·易武技",
+    "shortName": "Staff Tab",
     "castTime": 1,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "DualWeapon", "Tab"],
@@ -1106,6 +1228,7 @@
   },
   "AscentHeRi": {
     "name": "赫日行空",
+    "shortName": "Staff Spin",
     "castTime": 5.2,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
@@ -1250,5 +1373,135 @@
     "martialArt": "jiuQuLongJian",
     "cooldown": 15,
     "movement": null
+  },
+  "AscentParrySuccess": {
+    "name": "彈反",
+    "castTime": 0,
+    "ignorePing": true,
+    "hideFromRotationEditor": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      { "type": "apply", "time": 0, "stack": 1, "target": "self", "value": "AscentParried" },
+      {
+        "type": "consume",
+        "target": "self",
+        "time": 0,
+        "value": "ShangQingXiao",
+        "stack": "all",
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "setResource",
+        "value": "StoredDragonMight",
+        "fromResource": "DragonMight",
+        "time": 0.1,
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ]
+      },
+      {
+        "type": "setResource",
+        "time": 0,
+        "value": "StoredDragonMight",
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ],
+        "fromResource": "DragonMight",
+        "threshold": 50
+      },
+      {
+        "type": "addResource",
+        "time": 0,
+        "value": "DragonMight",
+        "amount": 50,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "setResource",
+        "time": 0.1,
+        "value": "DragonMight",
+        "amount": 100,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "AscentGuard5",
+        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
+      }
+    ]
   }
 }

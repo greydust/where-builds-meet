@@ -74,6 +74,11 @@ export type AttunementStats = {
   snowpartingChargedBoost: number
   snowpartingVariedComboBoost: number
   snowpartingMartialBoost: number
+  ascentChargedBoost: number
+  jiuQuLongJianMartialBoost: number
+  jiuQuLongJianSpecialBoost: number
+  cangJiangHuMiaoMartialBoost: number
+  cangJiangHuMiaoSpecialBoost: number
   thundercryChargedBoost: number
   thundercryShieldBoost: number
   thundercrySpecialBoost: number

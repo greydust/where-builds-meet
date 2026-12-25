@@ -46,7 +46,7 @@
     "physicalDefense": { "name": "Physical Defense", "pickable": false },
     "ribbonAndDrumDmgBoost": { "name": "Waist Drum Martial Art DMG Boost", "percentage": true, "aggregation": "max" },
     "allMysticDmgBoost": { "name": "All Mystic Skill DMG Boost", "percentage": true },
-    "panlongStaffDmgBoost": { "name": "盤龍棍傷害加成", "percentage": true, "aggregation": "max" }
+    "panlongStaffDmgBoost": { "name": "Art of Panlong Staff DMG Boost", "percentage": true, "aggregation": "max" }
   },
   "universalAdditionalAffixes": {
     "91": ["body", "defense", "maxHp", "physicalDefense"],

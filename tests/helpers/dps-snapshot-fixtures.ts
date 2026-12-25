@@ -11,6 +11,8 @@ const dataRoot = new URL("../../data/", import.meta.url)
 // Rotations without an override use their path's default build and the shared setup.
 export const splendorSetup = { enduranceFood: "SwallowsAgility", divinecraft: "FirePoison", script: "Voidrot" }
 const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<SetupSelections>> = {
+  "stonesplitAscent/ascent-dummy-1-min": { divinecraft: "FirePoison", script: "Wraithstrike" },
+  "stonesplitAscent/ascent-dummy-1-min-iv": { divinecraft: "FirePoison", script: "Wraithstrike" },
   "silkbindJade/jade-three-rounds": { build: "jade-fully-relayed-max-bp" },
   "bamboocutKite/kite-dummy-1-min": { build: "kite-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
