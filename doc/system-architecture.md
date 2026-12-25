@@ -2021,23 +2021,34 @@ a bounded in-memory baseline cache keyed by the bundle's fingerprint. A
 comparison job reads that exact entry and posts only the completed metrics.
 
 The Simulation tab receives an immutable baseline-only snapshot for the active
-rotation. Starting a simulation creates a separate `simulationWorker.ts`
-instance. The first worker prepares the baseline and uses the same live-event
-decision as the sampler for every rotation, including custom rotations.
-Reusable timelines stay on that worker. For live timelines it divides the
-requested runs evenly across at most four workers, allowing ten runs per
-worker and reserving one reported logical core for the page. There is always
-at least one worker. Helpers receive the original bundle and the first worker's
-calibrated Qi schedule, so they skip baseline preparation. They return unsorted
-runs through message ports to the first worker, which merges them in batch
-order and sorts by DPS once for the best, P99, P95, P90, P75 and median results.
-The client aggregates progress increments. Cancel or failure terminates the entire task;
+rotation. Gear Planner measures current and planned gear against the same
+rotation using the shared build stat pipeline. Manual stat overrides are solved
+against current gear and the resulting base offsets are carried into the plan.
+Attunement overrides likewise carry the change in gear contribution. This keeps
+the observed sheet as the baseline while allowing upgrades to affect the plan.
+The planner simulates the same two bundles it uses for displayed DPS. Each side
+receives the selected run count and the same random seed (with deterministic
+per-helper derived seeds when live timelines fan out across workers), and the
+planner reports each batch's arithmetic mean DPS. Starting a simulation creates
+a separate `simulationWorker.ts` instance. The first worker prepares the
+baseline and uses the same live-event decision as the sampler for every
+rotation, including custom rotations. Reusable timelines stay on that worker.
+For live timelines it divides the requested runs evenly across at most four
+workers, allowing ten runs per worker and reserving one reported logical core
+for the page. There is always at least one worker. Helpers receive the original
+bundle and the first worker's calibrated Qi schedule, so they skip baseline
+preparation. They return unsorted runs through message ports to the first
+worker, which merges them in batch order and sorts by DPS once for the best,
+P99, P95, P90, P75 and median results. The client aggregates progress
+increments. Cancel or failure terminates the entire task;
 it cannot disturb the persistent deterministic worker or its queue. Simulation
 results are UI-local and are not published as `RotationMetrics` or persisted.
 Like the Rotation Editor, the Simulation subtree remains mounted while another
 tab is visible, so an in-progress worker and its completed-result history
-survive tab switches. New results are prepended and individual records can be
-deleted without affecting the worker or other records. Each result retains the
+survive tab switches. Gear Planner likewise stays mounted and displays the
+latest comparison for its matching pair of bundle keys. In the Simulation tab,
+new results are prepended and individual records can be deleted without
+affecting the worker or other records. Each record retains the
 calculation-context and rotation key, rotation and build names, run count, and
 duration captured when that run started. Records matching the current
 fingerprint are marked Current; other records remain visible and are marked

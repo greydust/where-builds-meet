@@ -6,7 +6,6 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,9 +32,7 @@ import {
   defaultBuildSetup,
   duplicateBuildState,
   duplicateGearItem,
-  limitGearName,
   armorSetDefinitions,
-  attunementData,
   cachedAttunementOptions,
   availableSetEntriesForTags,
   affixOptionsForGearDefinition,
@@ -64,7 +61,6 @@ import {
   type GearItem,
   type GearLevel,
   type GearSlot,
-  legalAdditionalAffixes,
 } from "@/gear"
 import { dataText, gameText, getLocale, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
@@ -83,6 +79,8 @@ import { Dialog } from "@/ui/Dialog"
 import { Panel, PanelHeading } from "@/ui/Panel"
 import { Tooltip } from "@/ui/Tooltip"
 
+import { BuildOverviewLayout } from "./BuildOverviewLayout"
+import { GearAffixSummaryList } from "./GearAffixSummaryList"
 import { AvailableGearCard, EquippedGearCard } from "./GearCard"
 import { GearDelta } from "./GearDelta"
 import {
@@ -91,8 +89,7 @@ import {
   createGearId,
   itemToDraft,
   newDraft,
-  normalizeDraftValue,
-  savedValueToDraft,
+  prepareGearItem,
   type GearDraft,
 } from "./GearEditor"
 import { GearOptimizationDialog } from "./GearOptimizationDialog"
@@ -1355,18 +1352,7 @@ function BuildSetupPanel({
             <span>{t("ui.buildTab.affixTotal", { number: affixSummary.total })}</span>
           </div>
         </PanelHeading>
-        {affixSummary.affixes.length > 0 ? (
-          <ol className="build-affix-summary-list">
-            {affixSummary.affixes.map(({ key, count }) => (
-              <li key={key}>
-                <span>{gameText(gearData.affixes[key]?.name ?? key)}</span>
-                <strong>×{count}</strong>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="build-affix-summary-empty">{t("ui.buildTab.noAffixes")}</p>
-        )}
+        <GearAffixSummaryList summary={affixSummary} />
       </Panel>
     </div>
   )
@@ -1416,22 +1402,6 @@ function BuildOverview({
     [inventory, weapons, locked],
   )
   const affixSummary = useMemo(() => summarizeGearAffixes(gearSlots.map(slot => equippedItems[slot])), [equippedItems])
-  const overviewRef = useRef<HTMLDivElement>(null)
-  const [stacked, setStacked] = useState(false)
-  useLayoutEffect(() => {
-    const overview = overviewRef.current
-    if (!overview) return
-
-    // Let the CSS breakpoint drive the DOM order as well as the grid tracks.
-    const readStacked = () =>
-      setStacked(getComputedStyle(overview).getPropertyValue("--build-overview-stacked").trim() === "1")
-    readStacked()
-    if (typeof ResizeObserver !== "function") return
-    const observer = new ResizeObserver(readStacked)
-    observer.observe(overview)
-    return () => observer.disconnect()
-  }, [])
-
   const gearPanel = (
     <div className="build-management-grid" key="gear">
       <Panel className="build-equipped-panel">
@@ -1478,11 +1448,10 @@ function BuildOverview({
     />
   )
   return (
-    <div className="build-overview-container">
-      <div className="build-overview-grid" ref={overviewRef}>
-        {stacked ? [setupPanel, gearPanel] : [gearPanel, setupPanel]}
-      </div>
-    </div>
+    <BuildOverviewLayout>
+      {gearPanel}
+      {setupPanel}
+    </BuildOverviewLayout>
   )
 }
 
@@ -1617,68 +1586,22 @@ function BuildManagement({
   }
 
   function save() {
-    const definition = editorDefinition
-    if (!definition) return
-    const existingItem = inventory.items.find(item => item.id === editingItemId)
-    const baseAffix = normalizeDraftValue(draft.baseAffix, gearData.affixes)
-    const additionalAffixDrafts = draft.additionalAffixes.filter(affix => affix.key || affix.value.trim())
-    const additionalAffixes = additionalAffixDrafts.map(affix => normalizeDraftValue(affix, gearData.affixes))
-    const hasAttunementDraft = Boolean(draft.attunement.key || draft.attunement.value.trim())
-    const attunement = hasAttunementDraft ? normalizeDraftValue(draft.attunement, attunementData) : undefined
-    if (!baseAffix) {
-      setError(t("ui.buildTab.baseAffixValueError"))
-      return
-    }
-    if (!baseAffixOptions.includes(baseAffix.key)) {
-      setError(t("ui.buildTab.baseAffixAvailabilityError"))
-      return
-    }
-    if (additionalAffixes.some(affix => !affix) || (hasAttunementDraft && !attunement)) {
-      setError(t("ui.buildTab.optionalAttributeError"))
-      return
-    }
-    const existingAttunement = existingItem?.attunement
-    const unchangedAttunement =
-      existingAttunement?.key === draft.attunement.key &&
-      savedValueToDraft(existingAttunement, attunementData).value === draft.attunement.value
-    if (attunement && !unchangedAttunement && !attunementOptions.includes(attunement.key)) {
-      setError(t("ui.buildTab.attunementAvailabilityError"))
-      return
-    }
-    const normalizedAdditional = additionalAffixes.filter((affix): affix is { key: string; value: number } =>
-      Boolean(affix),
-    )
-    if (normalizedAdditional.some(affix => !additionalAffixOptions.includes(affix.key))) {
-      setError(t("ui.buildTab.additionalAffixAvailabilityError"))
-      return
-    }
-    const keys = normalizedAdditional.map(affix => affix.key)
-    if (!legalAdditionalAffixes(keys)) {
-      setError(
-        new Set(keys).size !== keys.length
-          ? t("ui.buildTab.duplicateAffixError")
-          : t("ui.buildTab.additionalAffixAvailabilityError"),
-      )
-      return
-    }
-    const existingName = existingItem?.name ?? ""
-    const enteredName = editingItemId === null ? "" : gearName
-    const name = enteredName === existingName ? existingName : limitGearName(enteredName)
-    const item: GearItem = {
-      id: editingItemId ?? createGearId(),
-      ...(name ? { name } : {}),
-      ...(definition.weapon ? {} : { slot: selectedSlot }),
+    if (!editorDefinition) return
+    const result = prepareGearItem({
+      draft,
       definitionId: editorDefinitionId,
-      level: draft.level,
-      rarity: draft.rarity,
-      ...(draft.relayed ? { relayed: true } : {}),
-      ...(draft.turnedAffixIndex !== undefined && draft.additionalAffixes[draft.turnedAffixIndex]?.key
-        ? { turnedAffixIndex: additionalAffixDrafts.indexOf(draft.additionalAffixes[draft.turnedAffixIndex]) }
-        : {}),
-      baseAffix,
-      additionalAffixes: normalizedAdditional,
-      ...(attunement ? { attunement: unchangedAttunement ? existingAttunement : attunement } : {}),
+      slot: selectedSlot,
+      name: editingItemId === null ? "" : gearName,
+      existingItem: inventory.items.find(item => item.id === editingItemId),
+      baseAffixOptions,
+      additionalAffixOptions,
+      attunementOptions,
+    })
+    if ("error" in result) {
+      setError(result.error)
+      return
     }
+    const { item } = result
     onInventoryChange(current => ({
       ...current,
       items: editingItemId

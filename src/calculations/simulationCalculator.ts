@@ -29,6 +29,7 @@ export type SimulationRunResult = {
 export type SimulationSummary = {
   runCount: number
   duration: number
+  averageDps: number
   runs: SimulationRunResult[]
   results: {
     best: SimulationRunResult
@@ -60,6 +61,17 @@ const emptyRun = (): SimulationRunResult => ({
 export function selectSimulationPercentile(runs: SimulationRunResult[], percentile: number) {
   if (runs.length === 0) return emptyRun()
   return runs[Math.round((1 - percentile) * (runs.length - 1))]
+}
+
+/** Mulberry32 gives both gear snapshots the same reproducible stream of samples. */
+export function seededSimulationRandom(seed: number) {
+  let state = seed
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let value = Math.imul(state ^ (state >>> 15), state | 1)
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61)
+    return ((value ^ (value >>> 14)) >>> 0) / 0x100000000
+  }
 }
 
 /**
@@ -203,6 +215,7 @@ export function summarizeSimulation(runs: SimulationRunResult[], duration: numbe
   return {
     runCount: runs.length,
     duration,
+    averageDps: runs.length > 0 ? runs.reduce((sum, run) => sum + run.dps, 0) / runs.length : 0,
     runs,
     results: {
       best: runs[0] ?? emptyRun(),

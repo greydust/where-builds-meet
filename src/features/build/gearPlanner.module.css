@@ -1,0 +1,828 @@
+@layer components {
+  .workspace button:has(> svg:not(:only-child)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2xs);
+    min-block-size: var(--button-block-size);
+  }
+
+  .workspace button > svg {
+    display: block;
+    flex: 0 0 auto;
+  }
+
+  .planActions {
+    align-items: center;
+  }
+
+  .overview {
+    display: grid;
+    gap: var(--space-sm);
+    min-inline-size: 0;
+  }
+
+  /* Sidebar: one unified vertical scroll container holding Builds and Plans on desktop. */
+  .sidebar {
+    gap: 0;
+  }
+
+  .sidebarScroll {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .sidebarSection {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebarScroll [data-sidebar-entries] {
+    flex: 0 0 auto;
+    overflow-y: visible;
+  }
+
+  .sidebarSection + .sidebarSection {
+    border-block-start: 1px solid var(--border);
+  }
+
+  .sidebar .sidebarMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-3xs);
+  }
+
+  .sidebarAttunementBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-pill);
+    background: var(--attunement-diff-soft);
+    color: var(--attunement-diff);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .armedRemoveButton {
+    background: var(--error-soft);
+    color: var(--error);
+  }
+
+  /* Plan Header (uses website's native .build-detail-heading layout) */
+  .detailTitleStack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3xs);
+  }
+
+  .detailTitleStack > * {
+    flex: 0 0 auto;
+  }
+
+  .renameForm {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .sandboxSubtitle {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  /* Right / Stacked Summary Panels */
+  .setupStack {
+    display: grid;
+    gap: var(--space-sm);
+    min-inline-size: 0;
+    align-content: start;
+  }
+
+  @container build-overview (inline-size < 85.75rem) {
+    .setupStack {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    .fullSpanPanel {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container build-overview (inline-size < 42rem) {
+    .setupStack {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .summaryGroup,
+  .gearRows,
+  .gearGroup {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-sm);
+  }
+
+  .summaryGroup {
+    align-content: start;
+  }
+
+  .summaryGroup > [data-panel-heading] {
+    margin-block-end: 0;
+  }
+
+  .summaryChipGroup {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+  }
+
+  .slotSummaryChip {
+    border-color: var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .attunementSummaryChip {
+    border-color: var(--attunement-diff-border);
+    background: var(--attunement-diff-soft);
+    color: var(--attunement-diff);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summaryCards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .metricTile {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    padding: var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+  }
+
+  .metricTile h3 {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .metricTileActive {
+    border-color: var(--border-strong);
+    background: var(--surface-alt);
+  }
+
+  .dpsReading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dpsReading > strong {
+    color: var(--primary);
+    font-size: 1.25rem;
+  }
+
+  .hpsReading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deltaPill {
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .emptyMetricNote {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .inlineArrow {
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+    color: var(--text-muted);
+  }
+
+  /* Upgrade Priority Panel */
+  .priorityList {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .priorityItem {
+    border-block-end: 1px solid var(--border-muted);
+  }
+
+  .priorityItem:last-child {
+    border-block-end: 0;
+  }
+
+  .priorityRowButton {
+    display: flex;
+    inline-size: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-2xs);
+    border: 0;
+    border-radius: var(--radius-2xs);
+    background: transparent;
+    color: var(--text);
+    font-size: 0.875rem;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .priorityRowButton:hover {
+    background: var(--surface-alt);
+  }
+
+  .priorityRowButton:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -1px;
+  }
+
+  .prioritySlotGroup {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .priorityRank {
+    min-inline-size: 1.5rem;
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .priorityAttuneTag {
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-pill);
+    background: var(--attunement-diff-soft);
+    color: var(--attunement-diff);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* Attunement Changes Panel (compact hairline rows; Cyan/Teal reserved strictly for swapped attunements) */
+  .attunementChangeList {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .attunementSwapRow {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-block: var(--space-3xs);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-sm);
+    background: var(--attunement-diff-soft);
+  }
+
+  .attunementValueRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-sm);
+    padding-block: var(--space-2xs);
+    border-block-end: 1px solid var(--border-muted);
+    font-size: 0.875rem;
+  }
+
+  .attunementValueRow:last-child {
+    border-block-end: 0;
+  }
+
+  .attunementValueLabel {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0;
+  }
+
+  .attunementValueLabel strong {
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .attunementValueLabel small {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .mutedDelta {
+    color: var(--text-muted);
+  }
+
+  .attunementChangeHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+  }
+
+  .attunementBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--attunement-diff);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .attunementChangeValues {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .attunementFrom {
+    color: var(--text-muted);
+  }
+
+  .attunementTo {
+    color: var(--attunement-diff);
+    font-weight: 700;
+  }
+
+  /* Effective Stat Changes Panel */
+  .statDiffList {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container build-overview (inline-size < 85.75rem) {
+    .statDiffListMultiCol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--space-xl);
+    }
+
+    .statDiffListMultiCol .statDiffRow:last-child,
+    .statDiffListMultiCol .statDiffRow:nth-last-child(2):nth-child(odd) {
+      border-block-end: 0;
+    }
+  }
+
+  @container build-overview (inline-size < 42rem) {
+    .statDiffListMultiCol {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .statDiffRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-sm);
+    padding-block: var(--space-2xs);
+    border-block-end: 1px solid var(--border-muted);
+    font-size: 0.875rem;
+  }
+
+  .statDiffRow:last-child {
+    border-block-end: 0;
+  }
+
+  .statDiffLabel {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--text-muted);
+  }
+
+  .overcapBadge {
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--error-border);
+    border-radius: var(--radius-pill);
+    background: var(--error-soft);
+    color: var(--error);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .statDiffValues {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .statDiffValues small {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  /* 8-Slot Side-by-Side Comparison Grid */
+  .gearRows {
+    container: planner-rows / inline-size;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: var(--space-sm) var(--space-lg);
+    align-items: stretch;
+  }
+
+  .gearGroup {
+    align-content: start;
+  }
+
+  @container planner-rows (inline-size >= 61.5rem) {
+    .gearGroup {
+      grid-template-rows: subgrid;
+      grid-row: span 4;
+      align-content: stretch;
+    }
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--space-xl) minmax(0, 1fr);
+    grid-template-areas: "current arrow plan";
+    align-items: stretch;
+  }
+
+  .currentCard {
+    grid-area: current;
+    min-block-size: 13.25rem;
+  }
+
+  .plannedCard {
+    grid-area: plan;
+    min-block-size: 13.25rem;
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .plannedCardEmpty {
+    border-style: dashed;
+    border-color: var(--border-muted);
+    background: var(--surface-sunken);
+  }
+
+  .plannedCardActive {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+
+  .plannedCardAttunement {
+    border-color: var(--attunement-diff-border);
+    background: var(--surface);
+  }
+
+  .plannedCardCompleted {
+    border-color: var(--border-muted);
+    background: var(--surface-sunken);
+  }
+
+  .plannedCard [data-gear-card-status] > span {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .plannedCardAttunement [data-gear-card-status] > .attunementStatusLabel {
+    color: var(--attunement-diff);
+    font-weight: 750;
+  }
+
+  .plannedCardCompleted [data-gear-card-status] > .completedStatusLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--success);
+  }
+
+  .slotImpactBadge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .plannedCard .neutralStatusLabel {
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .currentCard [data-gear-card-actions],
+  .plannedCard [data-gear-card-actions] {
+    padding-block-start: var(--space-xs);
+    gap: var(--space-2xs);
+  }
+
+  .completeButton {
+    flex: 1 1 auto;
+  }
+
+  .completeButtonDone {
+    border-color: var(--border);
+    background: var(--surface-alt);
+    color: var(--success);
+  }
+
+  .plannedCardEmpty [data-gear-card-actions] {
+    justify-content: center;
+  }
+
+  .arrowBadge {
+    grid-area: arrow;
+    place-self: center;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-pill);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+  }
+
+  .arrowBadgeActive {
+    border-color: var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  .arrowBadgeAttunement {
+    border-color: var(--attunement-diff-border);
+    background: var(--attunement-diff-soft);
+    color: var(--attunement-diff);
+  }
+
+  .arrowBadgeCompleted {
+    border-color: var(--border);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  /* Side-by-Side Total Affixes Section */
+  .affixSection {
+    margin-block-start: var(--space-xs);
+  }
+
+  .affixCards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-sm);
+    min-inline-size: 0;
+  }
+
+  .affixCards h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .affixHeading {
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .affixPlanPanel {
+    border-color: var(--border-strong);
+  }
+
+  /* Plan Slot Editor Modal & Live Preview (inherits .gear-editor-modal desktop & mobile padding/sizing) */
+  .overview .editor {
+    inline-size: min(68.75rem, calc(100dvw - var(--space-lg) * 2));
+  }
+
+  .editorQuickBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+  }
+
+  .editorInventoryField {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .editorPreview {
+    align-content: start;
+  }
+
+  .editorPreviewHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .editorDpsPreview {
+    display: grid;
+    gap: var(--space-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorDpsPreview > strong {
+    font-size: 1.125rem;
+    color: var(--primary);
+  }
+
+  .editorMatchNote {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .editorAttunementPreviewDiff {
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-sm);
+    background: var(--attunement-diff-soft);
+  }
+
+  .editorAffixDiffList {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editorAffixDiffList li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorAffixBadge {
+    flex: 0 0 auto;
+    padding: 0 var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background: var(--surface-header);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .editorAffixRemoved del {
+    color: var(--text-muted);
+  }
+
+  .editorAffixRemoved .editorAffixBadge {
+    border-color: var(--error-border);
+    background: var(--error-soft);
+    color: var(--error);
+  }
+
+  /* Save-as-Build Dialog (inherits Dialog desktop & mobile padding) */
+  .saveBuildDialog {
+    inline-size: min(28rem, calc(100dvw - var(--space-lg) * 2));
+  }
+
+  .dialogDescription {
+    margin: var(--space-xs) 0 var(--space-md);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .saveBuildForm {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .emptyPlanActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .loadPreviewBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    font-size: 0.875rem;
+  }
+
+  .loadPreviewEmpty {
+    color: var(--text-muted);
+  }
+
+  .dialogCheckbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 48em) {
+    .currentCard,
+    .plannedCard {
+      min-block-size: 0;
+      padding: var(--space-xs);
+    }
+
+    .renameForm input,
+    .saveBuildForm input,
+    .saveBuildForm select,
+    .editorInventoryField select {
+      font-size: 1rem;
+    }
+  }
+
+  @container planner-rows (inline-size < 28rem) {
+    .pair {
+      grid-template:
+        "current" auto
+        "arrow" auto
+        "plan" auto / minmax(0, 1fr);
+      row-gap: var(--space-xs);
+    }
+
+    .arrowBadge {
+      rotate: 90deg;
+    }
+  }
+}
