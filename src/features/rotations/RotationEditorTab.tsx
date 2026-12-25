@@ -1575,16 +1575,21 @@ export function RotationEditorTab({
       ? [{ resource: "Binge", label: t("system.resource.binge") }]
       : []),
     ...(showBlossoms ? [{ resource: "Blossoms", label: t("system.resource.blossoms") }] : []),
-    ...(pathId === "stonesplitAscent" ? [{ resource: "DragonMight", label: t("system.resource.dragonMight") }] : []),
+    ...(pathId === "stonesplitAscent"
+      ? [
+          { resource: "FuJing", label: t("system.resource.fuJing") },
+          { resource: "DragonMight", label: t("system.resource.dragonMight") },
+        ]
+      : []),
     ...(pathId === "bellstrikeBolt" ? [{ resource: "SpearMomentum", label: t("system.resource.spearMomentum") }] : []),
-    ...(showBlossoms || rotationUsesEndurance(timeline)
+    ...(pathId !== "stonesplitAscent" && (showBlossoms || rotationUsesEndurance(timeline))
       ? [{ resource: "Endurance", label: t("system.resource.endurance") }]
       : []),
   ]
   function previewResources() {
     return [
       { resource: "Vitality", label: t("system.resource.vitality") },
-      { resource: "Endurance", label: t("system.resource.endurance") },
+      ...(pathId === "stonesplitAscent" ? [] : [{ resource: "Endurance", label: t("system.resource.endurance") }]),
       ...displayedResources.filter(item => item.resource !== "Endurance"),
       ...(showHellfireColumn ? [{ resource: "Hellfire", label: t("system.resource.hellfire") }] : []),
       ...(showZenithColumn ? [{ resource: "SwordsZenith", label: t("system.resource.swordsZenith") }] : []),
