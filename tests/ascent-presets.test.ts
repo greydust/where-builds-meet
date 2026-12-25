@@ -54,7 +54,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     })
     const finishers = fixed.timeline.filter(row => row.step.skill === "AscentCangMing")
     expect(finishers).toHaveLength(2)
-    for (const finish of finishers) {
+    const finisherHits = finishers.map(finish => {
       expect(finish.resources.FuJing).toBe(3)
       expect(finish.resourceConsumption?.FuJing).toBe(3)
       const hit = finish.actions.findIndex(
@@ -65,7 +65,9 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       expect(state.buffs.has("ShangQingXiao")).toBe(true)
       expect(state.buffs.get("FuZe")?.stack).toBe(4)
       expect(state.buffs.has("Flute")).toBe(true)
-    }
+      return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
+    })
+    expect(finisherHits[1]).toBeCloseTo(59.5, 1)
     const extensions = fixed.timeline.filter(row => row.step.skill === "AscentExtendSky")
     expect(extensions).toHaveLength(1)
     expect(extensions[0].startTime).toBeGreaterThan(finishers[0].startTime)
