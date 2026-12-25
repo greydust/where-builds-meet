@@ -476,13 +476,6 @@
     text-align: start;
   }
 
-  .path-selector-trigger[data-path-id="stonesplitAscent"] {
-    background-image:
-      linear-gradient(to right, var(--surface-alt), transparent), url("../assets/path-icons/ascent-banner.png");
-    background-size: cover;
-    background-position: center;
-  }
-
   .path-selector-trigger:hover {
     border-color: var(--path-accent);
   }
