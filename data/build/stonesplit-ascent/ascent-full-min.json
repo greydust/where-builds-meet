@@ -52,7 +52,7 @@
           { "key": "minPhys", "value": 77.8 },
           { "key": "agility", "value": 49.4 },
           { "key": "allMartialArts", "value": 0.032 },
-          { "key": "maxStonesplit", "value": 44.2 }
+          { "key": "crit", "value": 0.09 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -158,7 +158,7 @@
           { "key": "minPhys", "value": 90.6 },
           { "key": "agility", "value": 57.4 },
           { "key": "allMartialArts", "value": 0.036 },
-          { "key": "maxStonesplit", "value": 51.4 }
+          { "key": "crit", "value": 0.104 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
@@ -264,7 +264,7 @@
           { "key": "minPhys", "value": 105.6 },
           { "key": "agility", "value": 66.8 },
           { "key": "allMartialArts", "value": 0.042 },
-          { "key": "maxStonesplit", "value": 59.8 }
+          { "key": "crit", "value": 0.122 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -370,7 +370,7 @@
           { "key": "minPhys", "value": 121.4 },
           { "key": "agility", "value": 76.8 },
           { "key": "allMartialArts", "value": 0.049 },
-          { "key": "maxStonesplit", "value": 68.8 }
+          { "key": "crit", "value": 0.14 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -476,7 +476,7 @@
           { "key": "minPhys", "value": 139.6 },
           { "key": "agility", "value": 88.4 },
           { "key": "allMartialArts", "value": 0.056 },
-          { "key": "maxStonesplit", "value": 79.2 }
+          { "key": "crit", "value": 0.162 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
