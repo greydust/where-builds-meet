@@ -39,7 +39,9 @@ it("keeps the shared empty rotation usable and expands older universal weapon li
   const weapons = typedPathDefinitions.bellstrikeBolt.lockedWeapons!
   const empty = defaultRotationEntries.find(entry => entry.id === "empty")!
   expect(rotationAvailableForWeapons(empty, weapons)).toBe(true)
-  const previousUniversal = weaponIds.filter(id => !weapons.includes(id))
+  const previousUniversal = weaponIds.filter(
+    id => !weapons.includes(id) && !typedPathDefinitions.stonesplitAscent.lockedWeapons!.includes(id),
+  )
   expect(normalizeStoredWeaponIds(previousUniversal)).toEqual([...weaponIds])
   expect(normalizeStoredWeaponIds(["namelessSword", "namelessSpear"])).toEqual(["namelessSword", "namelessSpear"])
 })

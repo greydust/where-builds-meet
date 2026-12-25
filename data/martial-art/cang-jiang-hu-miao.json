@@ -1,0 +1,865 @@
+{
+  "name": "蒼江忽渺",
+  "weapon": "HengBlade",
+  "tag": "CangJiangHuMiao",
+  "talent": [
+    [{ "effect": [{ "condition": "AscentMist1" }] }],
+    [
+      { "effect": [{ "condition": "AscentMist1" }] },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.004256 } } } }
+        ]
+      }
+    ],
+    [
+      { "effect": [{ "condition": "AscentMist1" }] },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0076 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      { "effect": [{ "condition": "AscentMist1" }] },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0152 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 19, "maxStonesplit": 38 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.02 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      { "effect": [{ "condition": "AscentMist1" }] },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0228 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 26, "maxStonesplit": 52 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.028 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0304 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.04 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 34, "maxStonesplit": 68 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.038 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.038 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.08 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.08 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 43, "maxStonesplit": 86 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.048 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0456 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.08 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.08 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 50, "maxStonesplit": 100 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.056 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0456 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 50, "maxStonesplit": 100 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.056 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0456 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 50, "maxStonesplit": 100 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.056 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0532 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 59, "maxStonesplit": 118 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.066 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0608 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 69, "maxStonesplit": 138 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.076 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0684 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 80, "maxStonesplit": 160 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.09 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.08512 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 98, "maxStonesplit": 196 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.11 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0912 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 106, "maxStonesplit": 212 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.118 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.0725 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.0988 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 114, "maxStonesplit": 228 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.126 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.15 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.11096 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 123, "maxStonesplit": 246 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.138 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.225 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.12312 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 133, "maxStonesplit": 266 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.148 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.3 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.131328 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 143, "maxStonesplit": 286 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.4 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.140448 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 153, "maxStonesplit": 306 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.5 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.149568 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 164, "maxStonesplit": 328 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.6 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.160512 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 176, "maxStonesplit": 352 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.725 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.172064 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 189, "maxStonesplit": 378 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.184832 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 202, "maxStonesplit": 404 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
+    ]
+  ]
+}

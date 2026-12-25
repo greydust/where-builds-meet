@@ -511,6 +511,8 @@ export function buildEntryAvailableForPath(
 
 const weaponDefinitionIds: Record<WeaponId, string> = {
   boshanQuyueSpear: "spear",
+  cangJiangHuMiao: "hengBlade",
+  jiuQuLongJian: "panlongStaff",
   jueyuXuanfengSpear: "spear",
   museflowWaistDrum: "ribbonAndDrum",
   willowbendFan: "fan",

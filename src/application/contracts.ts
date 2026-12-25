@@ -13,6 +13,7 @@ export type PathId =
   | "bellstrikeUmbra"
   | "bellstrikeBolt"
   | "stonesplitStrength"
+  | "stonesplitAscent"
   | "stonesplitMight"
   | "silkbindJade"
   | "silkbindDeluge"

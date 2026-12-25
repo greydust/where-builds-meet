@@ -53,7 +53,23 @@
       "skills": ["HiddenSwordLight2", "HiddenSwordLight3", "HiddenSwordLight4"],
       "consecutive": true
     },
-    "hiddenSwordHeavy": { "skills": ["HiddenSwordHeavy2", "HiddenSwordHeavy3"], "consecutive": true }
+    "hiddenSwordHeavy": { "skills": ["HiddenSwordHeavy2", "HiddenSwordHeavy3"], "consecutive": true },
+    "AscentStaffLight": {
+      "skills": ["AscentStaffLight2", "AscentStaffLight3", "AscentStaffLight4"],
+      "consecutive": true
+    },
+    "AscentStaffHeavy": {
+      "skills": ["AscentStaffHeavy2", "AscentStaffHeavy3", "AscentStaffHeavy4"],
+      "consecutive": true
+    },
+    "AscentBladeLight": {
+      "skills": ["AscentBladeLight2", "AscentBladeLight3", "AscentBladeLight4"],
+      "consecutive": true
+    },
+    "AscentBladeHeavy": {
+      "skills": ["AscentBladeHeavy2", "AscentBladeHeavy3", "AscentBladeHeavy4"],
+      "consecutive": true
+    }
   },
   "grants": {
     "SnowpartingQ": [
@@ -153,7 +169,7 @@
       { "group": "snowbreakSpring", "from": 1.3772727272727272, "opens": 1.6045454545454545, "duration": 3 },
       {
         "group": "snowbreakSpring",
-        "from": 1.3772727272727273,
+        "from": 1.3772727272727272,
         "opens": 1.6045454545454545,
         "duration": 3,
         "resetsCooldown": true,
@@ -462,7 +478,19 @@
     "HiddenSwordHeavy": [
       { "group": "hiddenSwordHeavy", "from": 0.4917, "skills": ["HiddenSwordHeavy2"], "until": 0.8667 }
     ],
-    "HiddenSwordHeavy2": [{ "group": "hiddenSwordHeavy", "from": 0.65, "skills": ["HiddenSwordHeavy3"], "until": 1.1 }]
+    "HiddenSwordHeavy2": [{ "group": "hiddenSwordHeavy", "from": 0.65, "skills": ["HiddenSwordHeavy3"], "until": 1.1 }],
+    "AscentStaffLight1": [{ "group": "AscentStaffLight", "skills": ["AscentStaffLight2"], "from": 0, "until": 1.12 }],
+    "AscentStaffLight2": [{ "group": "AscentStaffLight", "skills": ["AscentStaffLight3"], "from": 0, "until": 1.06 }],
+    "AscentStaffLight3": [{ "group": "AscentStaffLight", "skills": ["AscentStaffLight4"], "from": 0, "until": 2.01 }],
+    "AscentStaffHeavy1": [{ "group": "AscentStaffHeavy", "skills": ["AscentStaffHeavy2"], "from": 0, "until": 1.33 }],
+    "AscentStaffHeavy2": [{ "group": "AscentStaffHeavy", "skills": ["AscentStaffHeavy3"], "from": 0, "until": 1.6285 }],
+    "AscentStaffHeavy3": [{ "group": "AscentStaffHeavy", "skills": ["AscentStaffHeavy4"], "from": 0, "until": 1.4093 }],
+    "AscentBladeLight1": [{ "group": "AscentBladeLight", "skills": ["AscentBladeLight2"], "from": 0, "until": 1.0 }],
+    "AscentBladeLight2": [{ "group": "AscentBladeLight", "skills": ["AscentBladeLight3"], "from": 0, "until": 1.15 }],
+    "AscentBladeLight3": [{ "group": "AscentBladeLight", "skills": ["AscentBladeLight4"], "from": 0, "until": 1.45 }],
+    "AscentBladeHeavy1": [{ "group": "AscentBladeHeavy", "skills": ["AscentBladeHeavy2"], "from": 0, "until": 1.07 }],
+    "AscentBladeHeavy2": [{ "group": "AscentBladeHeavy", "skills": ["AscentBladeHeavy3"], "from": 0, "until": 1.5872 }],
+    "AscentBladeHeavy3": [{ "group": "AscentBladeHeavy", "skills": ["AscentBladeHeavy4"], "from": 0, "until": 1.4432 }]
   },
   "requirements": {
     "InfernalLight1": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],

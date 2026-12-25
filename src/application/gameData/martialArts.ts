@@ -1,9 +1,11 @@
 import boshanQuyueSpearMartialArt from "@gamedata/martial-art/boshan-quyue-spear.json"
+import cangJiangHuMiaoMartialArt from "@gamedata/martial-art/cang-jiang-hu-miao.json"
 import everspringMartialArt from "@gamedata/martial-art/everspring-umbrella.json"
 import heavenquakerSpearMartialArt from "@gamedata/martial-art/heavenquaker-spear.json"
 import heavenwillMartialArt from "@gamedata/martial-art/heavenwill-gauntlets.json"
 import infernalTwinbladesMartialArt from "@gamedata/martial-art/infernal-twinblades.json"
 import inkwellFanMartialArt from "@gamedata/martial-art/inkwell-fan.json"
+import jiuQuLongJianMartialArt from "@gamedata/martial-art/jiu-qu-long-jian.json"
 import jueyuXuanfengSpearMartialArt from "@gamedata/martial-art/jueyu-xuanfeng-spear.json"
 import mortalRopeDartMartialArt from "@gamedata/martial-art/mortal-rope-dart.json"
 import museflowWaistDrumMartialArt from "@gamedata/martial-art/museflow-waist-drum.json"
@@ -38,6 +40,8 @@ export type MartialArtDefinition = {
 export const martialArtDefinitions: Record<WeaponId, MartialArtDefinition> = {
   jueyuXuanfengSpear: jueyuXuanfengSpearMartialArt as MartialArtDefinition,
   boshanQuyueSpear: boshanQuyueSpearMartialArt as MartialArtDefinition,
+  cangJiangHuMiao: cangJiangHuMiaoMartialArt as MartialArtDefinition,
+  jiuQuLongJian: jiuQuLongJianMartialArt as MartialArtDefinition,
   museflowWaistDrum: museflowWaistDrumMartialArt as MartialArtDefinition,
   willowbendFan: willowbendFanMartialArt as MartialArtDefinition,
   snowparting: snowpartingMartialArt as MartialArtDefinition,
@@ -63,6 +67,7 @@ export const martialArtDefinitions: Record<WeaponId, MartialArtDefinition> = {
 }
 export const weaponFamilyNames: Record<WeaponFamily, string> = {
   HengBlade: "Heng Blade",
+  PanlongStaff: "盤龍棍",
   MoBlade: "Mo Blade",
   Spear: "Spear",
   Umbrella: "Umbrella",
@@ -79,6 +84,7 @@ export const isWeaponId = (value: unknown): value is WeaponId =>
 
 export const artStatByWeaponFamily: Record<WeaponFamily, keyof CharacterStats> = {
   HengBlade: "hengBladeDmgBoost",
+  PanlongStaff: "panlongStaffDmgBoost",
   MoBlade: "moBladeDmgBoost",
   Spear: "spearDmgBoost",
   Umbrella: "umbrellaDmgBoost",

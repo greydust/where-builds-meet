@@ -11,6 +11,7 @@ import mysticBuffs from "@gamedata/buff/mystic.json"
 import silkbindDelugeBuffs from "@gamedata/buff/silkbind-deluge.json"
 import jadeBuffs from "@gamedata/buff/silkbind-jade.json"
 import wingBuffs from "@gamedata/buff/silkbind-wings.json"
+import ascentBuffs from "@gamedata/buff/stonesplit-ascent.json"
 import stonesplitMightBuffs from "@gamedata/buff/stonesplit-might.json"
 import stonesplitStrengthBuffs from "@gamedata/buff/stonesplit-strength.json"
 import bamboocutDraughtDebuffs from "@gamedata/debuff/bamboocut-draught.json"
@@ -26,6 +27,7 @@ import mechanismDebuffs from "@gamedata/debuff/mechanism.json"
 import mysticDebuffs from "@gamedata/debuff/mystic.json"
 import jadeDebuffs from "@gamedata/debuff/silkbind-jade.json"
 import wingDebuffs from "@gamedata/debuff/silkbind-wings.json"
+import ascentDebuffs from "@gamedata/debuff/stonesplit-ascent.json"
 import stonesplitMightDebuffs from "@gamedata/debuff/stonesplit-might.json"
 import stonesplitStrengthDebuffs from "@gamedata/debuff/stonesplit-strength.json"
 import umbraDots from "@gamedata/dot/bellstrike-umbra.json"
@@ -33,12 +35,14 @@ import divinecraftDots from "@gamedata/dot/divinecraft.json"
 import innerWayDots from "@gamedata/dot/innerway.json"
 import mysticDots from "@gamedata/dot/mystic.json"
 import boshanQuyueSpearSkills from "@gamedata/skill/boshan-quyue-spear.json"
+import cangJiangHuMiaoSkills from "@gamedata/skill/cang-jiang-hu-miao.json"
 import everspringSkills from "@gamedata/skill/everspring-umbrella.json"
 import generalSkills from "@gamedata/skill/general.json"
 import heavenquakerSkills from "@gamedata/skill/heavenquaker-spear.json"
 import heavenwillSkills from "@gamedata/skill/heavenwill-gauntlets.json"
 import infernalSkills from "@gamedata/skill/infernal-twinblades.json"
 import inkwellSkills from "@gamedata/skill/inkwell-fan.json"
+import jiuQuLongJianSkills from "@gamedata/skill/jiu-qu-long-jian.json"
 import jueyuXuanfengSpearSkills from "@gamedata/skill/jueyu-xuanfeng-spear.json"
 import mechanismSkills from "@gamedata/skill/mechanism.json"
 import mortalSkills from "@gamedata/skill/mortal-rope-dart.json"
@@ -67,6 +71,8 @@ import type { WeaponId } from "@/types"
 export const defaultSkillMaps: Record<SkillCategory, SkillMap> = {
   JueyuXuanfengSpear: jueyuXuanfengSpearSkills as SkillMap,
   BoshanQuyueSpear: boshanQuyueSpearSkills as SkillMap,
+  CangJiangHuMiao: cangJiangHuMiaoSkills as SkillMap,
+  JiuQuLongJian: jiuQuLongJianSkills as SkillMap,
   Skystrike: skystrikeSkills as SkillMap,
   Riven: rivenSkills as SkillMap,
   VernalUmbrella: vernalSkills as SkillMap,
@@ -103,6 +109,7 @@ export const buffDefinitions = {
   ...generalBuffs,
   ...stonesplitStrengthBuffs,
   ...stonesplitMightBuffs,
+  ...ascentBuffs,
   ...bamboocutWindBuffs,
   ...bamboocutDraughtBuffs,
   ...bamboocutKiteBuffs,
@@ -118,6 +125,7 @@ export const debuffDefinitions = {
   ...mysticDebuffs,
   ...stonesplitStrengthDebuffs,
   ...stonesplitMightDebuffs,
+  ...ascentDebuffs,
   ...bellstrikeSplendorDebuffs,
   ...bellstrikeUmbraDebuffs,
   ...bamboocutDustDebuffs,
@@ -146,6 +154,8 @@ export const defaultEditorMaps: Record<EditorCategory, SkillMap> = {
 export const skillCategoryByWeapon: Partial<Record<WeaponId, SkillCategory>> = {
   jueyuXuanfengSpear: "JueyuXuanfengSpear",
   boshanQuyueSpear: "BoshanQuyueSpear",
+  cangJiangHuMiao: "CangJiangHuMiao",
+  jiuQuLongJian: "JiuQuLongJian",
   skystrikeGauntlets: "Skystrike",
   rivenTwinblades: "Riven",
   vernalUmbrella: "VernalUmbrella",
@@ -173,6 +183,8 @@ export const allSkillDefinitions = Object.assign({}, ...Object.values(defaultSki
 export const skillDataNamespaceByCategory: Record<SkillCategory, string> = {
   JueyuXuanfengSpear: "jueyuXuanfengSpear",
   BoshanQuyueSpear: "boshanQuyueSpear",
+  CangJiangHuMiao: "cangJiangHuMiao",
+  JiuQuLongJian: "jiuQuLongJian",
   Skystrike: "skystrikeGauntlets",
   Riven: "rivenTwinblades",
   VernalUmbrella: "vernalUmbrella",
@@ -210,6 +222,8 @@ export const allSkillIds = (Object.keys(defaultSkillMaps) as SkillCategory[]).fl
 export const editorSkillIds = Array.from(new Set(allSkillIds))
 export const martialArtBySkillId = new Map<string, WeaponId>([
   ...Object.keys(boshanQuyueSpearSkills).map(id => [id, "boshanQuyueSpear"] as const),
+  ...Object.keys(cangJiangHuMiaoSkills).map(id => [id, "cangJiangHuMiao"] as const),
+  ...Object.keys(jiuQuLongJianSkills).map(id => [id, "jiuQuLongJian"] as const),
   ...Object.keys(jueyuXuanfengSpearSkills).map(id => [id, "jueyuXuanfengSpear"] as const),
   ...Object.keys(skystrikeSkills).map(id => [id, "skystrikeGauntlets"] as const),
   ...Object.keys(rivenSkills).map(id => [id, "rivenTwinblades"] as const),
@@ -304,6 +318,7 @@ export const manualDebuffDefinitions = {
   ...mysticDebuffs,
   ...stonesplitStrengthDebuffs,
   ...stonesplitMightDebuffs,
+  ...ascentDebuffs,
   ...bellstrikeSplendorDebuffs,
   ...bellstrikeUmbraDebuffs,
   ...bamboocutDustDebuffs,

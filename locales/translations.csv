@@ -308,6 +308,19 @@ data.buff.silkbindWings.WingsSupportBlue.name,Silkbind - Wings (Blue),牽絲·�
 data.buff.silkbindWings.WingsSupportDuration.name,Wings Support Duration,翊 支援 持續時間,翊 支援 持续时间,翔の支援持続時間,익 지원 지속 시간,Duración del apoyo de Alas,Durée du soutien d’Ailes,Flügel-Unterstützungsdauer,Duração do suporte de Asas,Thời lượng hỗ trợ Dực,,ระยะเวลาสนับสนุนอี้,Длительность поддержки Крыльев
 data.buff.silkbindWings.WingsSupportFull.name,Silkbind - Wings (Full),牽絲·翊 (完整),牵丝·翊 (完整),糸操・翔 (全段),견사(익) (전체),Seda - Alas (Completo),Lien de soie - Ailes (complet),Seidenbind – Flügel (Vollständig),Seda Entrelaçada - Asas (Completo),Kéo tơ - Dực (Đầy đủ),,สายใย - อี้ (เต็ม),Шёлковые путы — Крылья (Полный)
 data.buff.silkbindWings.WingsSupportYellow.name,Silkbind - Wings (Yellow),牽絲·翊 (黃色),牵丝·翊 (黄色),糸操・翔 (黄),견사(익) (노란색),Seda - Alas (Amarillo),Lien de soie - Ailes (jaune),Seidenbind – Flügel (Gelb),Seda Entrelaçada - Asas (Amarelo),Kéo tơ - Dực (Vàng),,สายใย - อี้ (สีเหลือง),Шёлковые путы — Крылья (Жёлтый)
+data.buff.stonesplitAscent.AscentPrevious.name,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,蓄力技,,蓄力技,蓄力技
+data.buff.stonesplitAscent.ChengYun.name,乘雲,乘雲,乘云,乘雲,乘雲,乘雲,乘雲,乘雲,乘雲,乘雲,,乘雲,乘雲
+data.buff.stonesplitAscent.FuZe.name,覆澤,覆澤,覆泽,覆澤,覆澤,覆澤,覆澤,覆澤,覆澤,覆澤,,覆澤,覆澤
+data.buff.stonesplitAscent.LastCangMing.name,滄溟兩生·記錄,滄溟兩生·記錄,沧溟两生·记录,滄溟兩生·記錄,滄溟兩生·記錄,滄溟兩生·記錄,滄溟兩生·記錄,滄溟兩生·記錄,滄溟兩生·記錄,滄溟兩生·記錄,,滄溟兩生·記錄,滄溟兩生·記錄
+data.buff.stonesplitAscent.LastLianShan.name,連山出雲·記錄,連山出雲·記錄,连山出云·记录,連山出雲·記錄,連山出雲·記錄,連山出雲·記錄,連山出雲·記錄,連山出雲·記錄,連山出雲·記錄,連山出雲·記錄,,連山出雲·記錄,連山出雲·記錄
+data.buff.stonesplitAscent.LastQingZhou.name,輕舟渡浦·記錄,輕舟渡浦·記錄,轻舟渡浦·记录,輕舟渡浦·記錄,輕舟渡浦·記錄,輕舟渡浦·記錄,輕舟渡浦·記錄,輕舟渡浦·記錄,輕舟渡浦·記錄,輕舟渡浦·記錄,,輕舟渡浦·記錄,輕舟渡浦·記錄
+data.buff.stonesplitAscent.LastYuDang.name,雨當誅雲·記錄,雨當誅雲·記錄,雨当诛云·记录,雨當誅雲·記錄,雨當誅雲·記錄,雨當誅雲·記錄,雨當誅雲·記錄,雨當誅雲·記錄,雨當誅雲·記錄,雨當誅雲·記錄,,雨當誅雲·記錄,雨當誅雲·記錄
+data.buff.stonesplitAscent.LastZheLong.name,蟄龍存身·記錄,蟄龍存身·記錄,蛰龙存身·记录,蟄龍存身·記錄,蟄龍存身·記錄,蟄龍存身·記錄,蟄龍存身·記錄,蟄龍存身·記錄,蟄龍存身·記錄,蟄龍存身·記錄,,蟄龍存身·記錄,蟄龍存身·記錄
+data.buff.stonesplitAscent.LongYou.name,龍遊,龍遊,龙游,龍遊,龍遊,龍遊,龍遊,龍遊,龍遊,龍遊,,龍遊,龍遊
+data.buff.stonesplitAscent.PoChongJi.name,破重羈,破重羈,破重羁,破重羈,破重羈,破重羈,破重羈,破重羈,破重羈,破重羈,,破重羈,破重羈
+data.buff.stonesplitAscent.ShangQingXiao.name,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,,上青霄,上青霄
+data.buff.stonesplitAscent.WuZheng.name,無爭無尤,無爭無尤,无争无尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,,無爭無尤,無爭無尤
+data.buff.stonesplitAscent.WuZhengBase.name,無爭無尤,無爭無尤,无争无尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,,無爭無尤,無爭無尤
 data.buff.stonesplitMight.Breakthrough.description,Increases Charged Skill damage by 42%.,蓄力技傷害提高 42%。,蓄力技伤害提高 42%。,溜め技のダメージが42%増加します。,차지 스킬 피해가 42% 증가한다.,Aumenta el daño de habilidades cargadas un 42%.,Augmente les dégâts des compétences chargées de 42%.,Erhöht den Schaden aufgeladener Fertigkeiten um 42 %.,Aumenta o dano de Habilidades Carregadas em 42%.,Tăng 42% sát thương kỹ năng tích lực.,,เพิ่มความเสียหายทักษะชาร์จ 42%,Увеличивает урон заряженных навыков на 42%.
 data.buff.stonesplitMight.Breakthrough.name,Breakthrough,破陣,破阵,破陣,파진,Avance,Percée,Durchbruch,Avanço,Phá trận,,ทำลายแนวรบ,Прорыв
 data.buff.stonesplitMight.Breakthrough.shortName,Breakthrough,破,破阵,破陣,파진,Avance,Percée,Durchbruch,Avanço,Phá trận,,ทำลายแนวรบ,Прорыв
@@ -399,6 +412,7 @@ data.build.silkbindWings.wingsFullyRelayedMin.name,Fully Relayed Min Build,全�
 data.build.silkbindWings.wingsFullyRelayedMinAttribute.name,Fully Relayed Min Attribute Build,全承音小屬配裝,全承音小属配装,全継承・最小属性ビルド,전체 승음 최소 속성 빌드,Configuración de atributo mínimo — totalmente transferida,Configuration entièrement transmise d’attribut min.,Vollständig übertragen – minimaler Attributangriff,Configuração com equipamento totalmente transmitido — ataque de atributo mínimo,Bộ trang bị truyền thừa toàn bộ thuộc tính tối thiểu,,ชุดถ่ายทอดเต็มที่ค่าธาตุต่ำสุด,"Сборка: полностью переданное снаряжение, минимум атаки атрибута"
 data.build.silkbindWings.wingsGraduate.name,Full Min Build,小外畢業配裝,小外毕业配装,最小外功完成ビルド,졸업최소외공빌드,Configuración de mínimos completos,Configuration complète min.,Vollständiger Build – minimaler physischer Angriff,Configuração completa — ataque mínimo,Bộ trang bị đầy đủ tối thiểu,,ชุดสมบูรณ์ค่าต่ำสุด,"Сборка: полное снаряжение, минимум атаки"
 data.build.silkbindWings.wingsMax.name,Fully Relayed Max Build,全承音大外配裝,全承音大外配装,全継承・最大外功ビルド,승음최대외공빌드,Configuración de máximos — totalmente transferida,Configuration entièrement transmise max.,Vollständig übertragen – maximaler physischer Angriff,Configuração com equipamento totalmente transmitido — ataque máximo,Bộ trang bị truyền thừa toàn bộ tối đa,,ชุดถ่ายทอดเต็มที่ค่าสูงสุด,"Сборка: полностью переданное снаряжение, максимум атаки"
+data.build.stonesplitAscent.ascentEmpty.name,Empty Build,空白配裝,空白配装,空のビルド,비어있는 빌드,Configuración vacía,Configuration vide,Leerer Build,Configuração Vazia,Bộ trang bị trống,,ชุดจัดตัวละครว่าง,Пустая сборка
 data.build.stonesplitMight.mightFullMax.name,Full Max Build,大外畢業配裝,大外毕业配装,最大外功完成ビルド,졸업최대외공빌드,Configuración de máximos completos,Configuration complète max.,Vollständiger Build – maximaler physischer Angriff,Configuração completa — ataque máximo,Bộ trang bị đầy đủ tối đa,,ชุดสมบูรณ์ค่าสูงสุด,"Сборка: полное снаряжение, максимум атаки"
 data.build.stonesplitMight.mightFullyRelayedMax.name,Fully Relayed Max Build,全承音大外配裝,全承音大外配装,全継承・最大外功ビルド,승음최대외공빌드,Configuración de máximos — totalmente transferida,Configuration entièrement transmise max.,Vollständig übertragen – maximaler physischer Angriff,Configuração com equipamento totalmente transmitido — ataque máximo,Bộ trang bị truyền thừa toàn bộ tối đa,,ชุดถ่ายทอดเต็มที่ค่าสูงสุด,"Сборка: полностью переданное снаряжение, максимум атаки"
 data.build.stonesplitStrength.mixedFullMin.name,Mixed Full Min Build,小外雙切畢業配裝,小外双切毕业配装,混合 最小外功完成ビルド,혼합 졸업최소외공빌드,Configuración de mínimos completos (mixta),Configuration mixte complète min.,Gemischter vollständiger Build – minimaler physischer Angriff,"Configuração completa — ataque mínimo, mista",Bộ trang bị đầy đủ tối thiểu - hỗn hợp,,ผสม ชุดสมบูรณ์ค่าต่ำสุด,"Смешанная сборка: полное снаряжение, минимум атаки"
@@ -498,6 +512,7 @@ data.debuff.silkbindWings.TangledGauze.description,Roots the target and prevents
 data.debuff.silkbindWings.TangledGauze.name,Tangled Gauze,羅纏,罗缠,羅纏,결박,Gasa Enredada,Gaze enchevêtrée,Verwickelte Gaze,Gaze Emaranhada,Lụa rối,,ผ้าแพรพันรัด,Спутанная вуаль
 data.debuff.silkbindWings.WarriorMark.description,"Envigorated Warrior T6: for 5s, attacks from this target do not disable the damage/healing bonus. Incoming attacks are attributed to the simulator’s selected target.",生龍活虎 T6：持續5秒，來自此目標的攻擊不會使傷害與治療增益失效。目前模擬中的來襲攻擊皆歸屬於所選目標。,生龙活虎 T6：持续5秒，来自此目标的攻击不会使伤害与治疗增益失效。当前模拟中的来袭攻击皆归属于所选目标。,征軍帰郷T6: 5秒間、この対象から攻撃を受けてもダメージ・治療量ボーナスが無効になりません。被攻撃の攻撃元は、シミュレーターで選択した対象として扱われます。,생명의 귀환 6단계: 5초 동안 이 대상의 공격은 피해 및 치유 보너스를 비활성화하지 않습니다. 받는 공격은 시뮬레이터에서 선택한 대상의 공격으로 취급됩니다.,"Guerrero Vigorizado T6: durante 5s, los ataques de este objetivo no desactivan la bonificación de daño/curación. Los ataques recibidos se atribuyen al objetivo seleccionado en el simulador.","Guerrier Revigoré T6 : pendant 5s, les attaques de cette cible ne désactivent pas le bonus de dégâts et de soins. Les attaques reçues sont attribuées à la cible sélectionnée dans le simulateur.",Belebter Krieger T6: Angriffe dieses Ziels deaktivieren für 5 s nicht den Schadens- und Heilungsbonus. Eingehende Angriffe werden dem im Simulator ausgewählten Ziel zugerechnet.,"Guerreiro Revigorado T6: durante 5s, os ataques deste alvo não desativam o bônus de dano e cura. Os ataques recebidos são atribuídos ao alvo selecionado no simulador.","Chiến binh hăng hái T6: trong 5s, đòn đánh từ mục tiêu này không vô hiệu hóa thưởng sát thương/trị liệu. Đòn đánh nhận vào được quy cho mục tiêu đã chọn trong trình mô phỏng.",,นักรบกลับบ้าน T6: เป็นเวลา 5 วินาที การโจมตีจากเป้าหมายนี้ไม่ทำให้โบนัสความเสียหายและการรักษาหยุดทำงาน การโจมตีที่ได้รับจะถือว่ามาจากเป้าหมายที่เลือกในตัวจำลอง,T6 «Воодушевленный Воин»: в течение 5с атаки этой цели не отключают бонус урона и лечения. Входящие атаки приписываются выбранной в симуляторе цели.
 data.debuff.silkbindWings.WarriorMark.name,Farewell,別離,别离,別れ,이별,Despedida,Séparation,Abschied,Despedida,Biệt ly,,ลาจาก,Прощание
+data.debuff.stonesplitAscent.MiJin.name,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,,迷津,迷津
 data.debuff.stonesplitMight.Vulnerable.description,"Increases HP damage taken by 8%, with an additional 10% for Might. Does not increase Qi damage.",受到的氣血及真氣傷害提高 8%；對威勢再額外提高 8%。,受到的气血伤害提高8%，来自威流派的气血伤害再额外提高10%。不会提高受到的真气伤害。,HPへの被ダメージが8%増加し、威ではさらに10%増加します。気へのダメージは増加しません。,"받는 기혈과 진기 피해가 8% 증가하며, 공격자가 탄식의 검기나 풍뢰의 징표를 사용 중일 경우 추가로 8% 증가한다.","Aumenta el daño a PV recibido un 8%, con un 10% adicional para Poderío. No aumenta el daño de Qi.","Augmente les dégâts aux PV subis de 8%, plus 10% supplémentaires pour Puissance. N’augmente pas les dégâts au Qi.","Erhöht erlittenen LP-Schaden um 8 %, für Macht um weitere 10 %. Erhöht keinen Qi-Schaden.","Aumenta o dano à Vida recebido em 8%, com mais 10% para Poder. Não aumenta o dano ao Qi.","Tăng 8% sát thương lên máu nhận vào, cộng thêm 10% cho Uy. Không tăng sát thương chân khí.",,เพิ่มความเสียหายต่อพลังชีวิตที่ได้รับ 8% และเพิ่มอีก 10% สำหรับสายพลัง ไม่เพิ่มความเสียหายต่อลมปราณ,"Увеличивает получаемый урон здоровью на 8%, а для Мощи — ещё на 10%. Не увеличивает урон Ци."
 data.debuff.stonesplitMight.Vulnerable.name,Vulnerable,易傷,易伤,被ダメ増加,취약,Vulnerable,Vulnérable,Verwundbar,Vulnerável,Dễ tổn thương,,เปราะบาง,Уязвимость
 data.debuff.stonesplitMight.Vulnerable.shortName,Vul,傷,伤,被ダメ増加,취약,Vul,Vul,Verwundbar,Vulnerável,Vul,,เปราะบาง,Vul
@@ -933,6 +948,8 @@ Giả định duy trì 100% thời gian. Cộng 8% sát thương Khí huyết nh
 Предполагается 100% времени действия. Добавляет 8% получаемого урона здоровью и ещё 10% для Мощи; бонуса урона Ци нет."
 data.innerway.insightfulStrike.effect.InsightfulStrikeT0.trigger.0.resource.name,Focus,專注,集中,集中,집중,Concentración,Concentration,Fokus,Foco,Tập trung,,การมุ่งเน้น,Фокус
 data.martialArt.boshanQuyueSpear.name,Peakwane Spear,撥山取月槍,拨山取月枪,撥山取月槍,撥山取月槍,撥山取月槍,撥山取月槍,撥山取月槍,撥山取月槍,撥山取月槍,,撥山取月槍,撥山取月槍
+data.martialArt.cangJiangHuMiao.name,蒼江忽渺,蒼江忽渺,苍江忽渺,蒼江忽渺,蒼江忽渺,蒼江忽渺,蒼江忽渺,蒼江忽渺,蒼江忽渺,蒼江忽渺,,蒼江忽渺,蒼江忽渺
+data.martialArt.jiuQuLongJian.name,九衢龍見,九衢龍見,九衢龙见,九衢龍見,九衢龍見,九衢龍見,九衢龍見,九衢龍見,九衢龍見,九衢龍見,,九衢龍見,九衢龍見
 data.martialArt.jueyuXuanfengSpear.name,Trialedge Spear,決獄懸鋒槍,决狱悬锋枪,決獄懸鋒槍,決獄懸鋒槍,決獄懸鋒槍,決獄懸鋒槍,決獄懸鋒槍,決獄懸鋒槍,決獄懸鋒槍,,決獄懸鋒槍,決獄懸鋒槍
 data.martialArt.museflowWaistDrum.name,Museflow Waist Drum,文動霓裳,文动霓裳,文霓の鼓,선녀의 춤,Tambor de Cintura Flujo de la Musa,Tambour de Ceinture Museflow,Museflow-Hüfttrommel,Tambor de Cintura Museflow,Văn Động Nghê Thường,,กลองเอวเพลงร่าย,Поясной Барабан Муз
 data.martialArt.rivenTwinblades.name,Riven Twinblades,斷水雙訣,断水双诀,断水双訣,단수쌍결,Espadas Gemelas Agrietadas,Lames Jumelles Déchirantes,Zerrissene Doppelklingen,Lâminas Duplas Partidas,Song tuyệt chém nước,,ดาบคู่แยกนภา,Расколотые парные клинки
@@ -1023,6 +1040,7 @@ data.path.bamboocutKite.name,Kite,鳶,鸢,凧,파죽 연,Cometa,Cerf-volant,Drac
 data.path.bellstrikeBolt.name,Bolt,霆,霆,霹雳,벼락,Rayo,Éclair,Blitz,Raio,Sấm sét,,ผีลี่,Молния
 data.path.mixed.name,Mixed,混搭,混搭,混合,혼합,Mixta,Mixte,Gemischt,Misto,Hỗn hợp,,ผสม,Смешанный
 data.path.silkbindWings.name,Wings,翊,翊,翔,익,Alas,Ailes,Flügel,Asas,Dực,,อี้,Крылья
+data.path.stonesplitAscent.name,Ascent,霄,霄,霄,霄,霄,霄,霄,霄,霄,,霄,霄
 data.path.stonesplitMight.name,Might,威,威,威,열석 위,Poderío,Puissance,Macht,Poder,Uy,,พลัง,Мощь
 data.path.stonesplitStrength.name,Strength,鈞,钧,鈞,열석 균,Fuerza,Force,Stärke,Força,Quân,,จุน,Сила
 data.rotation.bamboocutDraught.draughtDummy1Min.name,Dummy 1 Min,木樁1分鐘,木桩1分钟,訓練人形・1分,훈련용 목각 1분,Muñeco de entrenamiento 1 min,Pieu en Bois 1 Min.,Holzpfahl – 1 Min.,Estaca de Madeira 1 min,Cọc gỗ 1 phút,,หุ่นไม้ 1 นาที,Деревянный манекен — 1 мин
@@ -1050,6 +1068,7 @@ data.rotation.silkbindJade.jadeHybrid.name,Hybrid Dummy 1 Min,半飛天木樁1�
 data.rotation.silkbindJade.jadeThreeRounds.name,Grounded Dummy 30 Sec IV,走地木樁30秒・無限精元,走地木桩30秒・无限精元,地上訓練人形 30秒 精気無制限,"사수여, 고이 잠드소서! 허수아비 30 초 무한 원기",Muñeco de entrenamiento 30 s Vitalidad infinita (terrestre),Pieu en Bois au sol 30 sec Vitalité infinie,Holzpfahl am Boden 30 Sek. Unendliche Vitalität,"Estaca de Madeira: 30 s — no solo, Vitalidade infinita",Cọc gỗ 30 giây Tinh nguyên vô hạn - dưới đất,,ภาคพื้น หุ่นไม้ 30 วินาที พลังวิญญาณไม่จำกัด,"Деревянный манекен — 30 сек, на земле, Бесконечная живучесть"
 data.rotation.silkbindWings.wingsDummy1MinDawnsun.name,Dummy 1 Min Dawnsun,木樁一分鐘・昭陽,木桩一分钟・昭阳,訓練人形・1分 昭陽,훈련용 목각 1분 소양,Muñeco de entrenamiento 1 min Sol Naciente,Pieu en Bois 1 Min. Soleil levant,Holzpfahl – 1 Min. Zhaoyang,Estaca de Madeira 1 min Sol da Aurora,Cọc gỗ 1 phút Nắng sớm,,หุ่นไม้ 1 นาที ตะวันรุ่ง,"Деревянный манекен — 1 мин, Рассвет"
 data.rotation.silkbindWings.wingsDummy1MinJadebreaker.name,Dummy 1 Min Jadebreaker,木樁一分鐘・撼玉,木桩一分钟・撼玉,訓練人形・1分 震玉,훈련용 목각 1분 쇄옥,Muñeco de entrenamiento 1 min Rompejade,Pieu en Bois 1 Min. Brise-jade,Holzpfahl – 1 Min. Jadebrecher,Estaca de Madeira 1 min Quebra-Jade,Cọc gỗ 1 phút Phá ngọc,,หุ่นไม้ 1 นาที ทลายหยก,"Деревянный манекен — 1 мин, Крушитель нефрита"
+data.rotation.stonesplitAscent.ascentEmpty.name,Empty Rotation,空白循環,空白循环,空のスキル回し,빈 딜 사이클,Rotación vacía,Rotation vide,Leere Rotation,Rotação Vazia,Chuỗi chiêu trống,,ชุดลำดับทักษะว่าง,Пустая ротация
 data.rotation.stonesplitMight.dummy1Min.name,Dummy 1 Min,木樁1分鐘,木桩1分钟,訓練人形・1分,훈련용 목각 1분,Muñeco de entrenamiento 1 min,Pieu en Bois 1 Min.,Holzpfahl – 1 Min.,Estaca de Madeira 1 min,Cọc gỗ 1 phút,,หุ่นไม้ 1 นาที,Деревянный манекен — 1 мин
 data.rotation.stonesplitMight.dummy1MinIv.name,Dummy 1 Min IV,木樁1分鐘 · 無限精元,木桩1分钟 · 无限精元,訓練人形・1分 · 精気無制限,허수아비 1 분 · 무한 원기,Muñeco de entrenamiento 1 min · Vitalidad infinita,Pieu en Bois 1 min · Vitalité infinie,Holzpfahl – 1 Min. · Unendliche Vitalität,Estaca de Madeira 1 min · Vitalidade infinita,Cọc gỗ 1 phút · Tinh nguyên vô hạn,,หุ่นไม้ 1 นาที · พลังวิญญาณไม่จำกัด,Деревянный манекен — 1 мин · Бесконечная живучесть
 data.rotation.stonesplitStrength.mhysa5Min.name,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV,,Mixed Mhysa Dummy 5 Mins IV,Mixed Mhysa Dummy 5 Mins IV
@@ -1265,6 +1284,29 @@ data.skill.boshanQuyueSpear.BoltMoonTide.damageGroup.name,Moonlit Expanse,月湧
 data.skill.boshanQuyueSpear.BoltMoonTide.name,Tidesurge,潮湧,潮涌,潮湧,潮湧,潮湧,潮湧,潮湧,潮湧,潮湧,,潮湧,潮湧
 data.skill.boshanQuyueSpear.BoltQuanWeiExtend.name,Spring Might Extension,泉威延長,泉威延长,泉威延長,泉威延長,泉威延長,泉威延長,泉威延長,泉威延長,泉威延長,,泉威延長,泉威延長
 data.skill.boshanQuyueSpear.BoltZaige.name,Poised Thrust,載戈,载戈,載戈,載戈,載戈,載戈,載戈,載戈,載戈,,載戈,載戈
+data.skill.cangJiangHuMiao.AscentBladeHeavy1.name,橫刀·重擊1,橫刀·重擊1,横刀·重击1,橫刀·重擊1,橫刀·重擊1,橫刀·重擊1,橫刀·重擊1,橫刀·重擊1,橫刀·重擊1,橫刀·重擊1,,橫刀·重擊1,橫刀·重擊1
+data.skill.cangJiangHuMiao.AscentBladeHeavy2.name,橫刀·重擊2,橫刀·重擊2,横刀·重击2,橫刀·重擊2,橫刀·重擊2,橫刀·重擊2,橫刀·重擊2,橫刀·重擊2,橫刀·重擊2,橫刀·重擊2,,橫刀·重擊2,橫刀·重擊2
+data.skill.cangJiangHuMiao.AscentBladeHeavy3.name,橫刀·重擊3,橫刀·重擊3,横刀·重击3,橫刀·重擊3,橫刀·重擊3,橫刀·重擊3,橫刀·重擊3,橫刀·重擊3,橫刀·重擊3,橫刀·重擊3,,橫刀·重擊3,橫刀·重擊3
+data.skill.cangJiangHuMiao.AscentBladeHeavy4.name,橫刀·重擊4,橫刀·重擊4,横刀·重击4,橫刀·重擊4,橫刀·重擊4,橫刀·重擊4,橫刀·重擊4,橫刀·重擊4,橫刀·重擊4,橫刀·重擊4,,橫刀·重擊4,橫刀·重擊4
+data.skill.cangJiangHuMiao.AscentBladeLight1.name,橫刀·輕擊1,橫刀·輕擊1,横刀·轻击1,橫刀·輕擊1,橫刀·輕擊1,橫刀·輕擊1,橫刀·輕擊1,橫刀·輕擊1,橫刀·輕擊1,橫刀·輕擊1,,橫刀·輕擊1,橫刀·輕擊1
+data.skill.cangJiangHuMiao.AscentBladeLight2.name,橫刀·輕擊2,橫刀·輕擊2,横刀·轻击2,橫刀·輕擊2,橫刀·輕擊2,橫刀·輕擊2,橫刀·輕擊2,橫刀·輕擊2,橫刀·輕擊2,橫刀·輕擊2,,橫刀·輕擊2,橫刀·輕擊2
+data.skill.cangJiangHuMiao.AscentBladeLight3.name,橫刀·輕擊3,橫刀·輕擊3,横刀·轻击3,橫刀·輕擊3,橫刀·輕擊3,橫刀·輕擊3,橫刀·輕擊3,橫刀·輕擊3,橫刀·輕擊3,橫刀·輕擊3,,橫刀·輕擊3,橫刀·輕擊3
+data.skill.cangJiangHuMiao.AscentBladeLight4.name,橫刀·輕擊4,橫刀·輕擊4,横刀·轻击4,橫刀·輕擊4,橫刀·輕擊4,橫刀·輕擊4,橫刀·輕擊4,橫刀·輕擊4,橫刀·輕擊4,橫刀·輕擊4,,橫刀·輕擊4,橫刀·輕擊4
+data.skill.cangJiangHuMiao.AscentBladeTab.name,橫刀·易武,橫刀·易武,横刀·易武,橫刀·易武,橫刀·易武,橫刀·易武,橫刀·易武,橫刀·易武,橫刀·易武,橫刀·易武,,橫刀·易武,橫刀·易武
+data.skill.cangJiangHuMiao.AscentCangMing.name,滄溟兩生,滄溟兩生,沧溟两生,滄溟兩生,滄溟兩生,滄溟兩生,滄溟兩生,滄溟兩生,滄溟兩生,滄溟兩生,,滄溟兩生,滄溟兩生
+data.skill.cangJiangHuMiao.AscentChiBo.name,馳波投梭,馳波投梭,驰波投梭,馳波投梭,馳波投梭,馳波投梭,馳波投梭,馳波投梭,馳波投梭,馳波投梭,,馳波投梭,馳波投梭
+data.skill.cangJiangHuMiao.AscentEnter.name,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,,上青霄,上青霄
+data.skill.cangJiangHuMiao.AscentEntryGains.name,覆澤,覆澤,覆泽,覆澤,覆澤,覆澤,覆澤,覆澤,覆澤,覆澤,,覆澤,覆澤
+data.skill.cangJiangHuMiao.AscentExtendMist.name,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,迷津,,迷津,迷津
+data.skill.cangJiangHuMiao.AscentExtendSky.name,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,上青霄,,上青霄,上青霄
+data.skill.cangJiangHuMiao.AscentGuard1.name,無爭無尤,無爭無尤,无争无尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,,無爭無尤,無爭無尤
+data.skill.cangJiangHuMiao.AscentGuard2.name,無爭無尤,無爭無尤,无争无尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,,無爭無尤,無爭無尤
+data.skill.cangJiangHuMiao.AscentGuard5.name,無爭無尤,無爭無尤,无争无尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,無爭無尤,,無爭無尤,無爭無尤
+data.skill.cangJiangHuMiao.AscentLinLiu.name,臨流撫刃,臨流撫刃,临流抚刃,臨流撫刃,臨流撫刃,臨流撫刃,臨流撫刃,臨流撫刃,臨流撫刃,臨流撫刃,,臨流撫刃,臨流撫刃
+data.skill.cangJiangHuMiao.AscentMoJian.name,莫鑑流沫,莫鑑流沫,莫鉴流沫,莫鑑流沫,莫鑑流沫,莫鑑流沫,莫鑑流沫,莫鑑流沫,莫鑑流沫,莫鑑流沫,,莫鑑流沫,莫鑑流沫
+data.skill.cangJiangHuMiao.AscentQingZhou.name,輕舟渡浦,輕舟渡浦,轻舟渡浦,輕舟渡浦,輕舟渡浦,輕舟渡浦,輕舟渡浦,輕舟渡浦,輕舟渡浦,輕舟渡浦,,輕舟渡浦,輕舟渡浦
+data.skill.cangJiangHuMiao.AscentTanLi.name,探驪捉影,探驪捉影,探骊捉影,探驪捉影,探驪捉影,探驪捉影,探驪捉影,探驪捉影,探驪捉影,探驪捉影,,探驪捉影,探驪捉影
+data.skill.cangJiangHuMiao.AscentYuDang.name,雨當誅雲,雨當誅雲,雨当诛云,雨當誅雲,雨當誅雲,雨當誅雲,雨當誅雲,雨當誅雲,雨當誅雲,雨當誅雲,,雨當誅雲,雨當誅雲
 data.skill.everspringUmbrella.BubblesPhantomUmbrellaSummon.name,Summon Phantom Umbrella (Dreamwrought Bubbles),召喚幻影傘 (玲瓏泡影),召唤幻影伞 (玲珑泡影),幻影傘召喚 (玲瓏の泡沫),소환 환영 우산 (찬란한 환영),Invocar Sombrilla Fantasma (Burbujas de Ensueño),Invoquer Parapluie Fantôme (Bulles oniriques),Phantomschirm beschwören (Traumgeformte Blasen),Invocar Guarda-chuva Fantasma (Bolhas de Sonho),Triệu hồi Ô ảo ảnh (Bọt nước lung linh),,เรียกร่มมายา (ฟองสบู่ล้ำค่าที่เลือนลาง),Призыв Фантомного зонта (Пузыри Грез)
 data.skill.everspringUmbrella.BubblesResonance.name,Resonance (Dreamwrought Bubbles),共鳴 (玲瓏泡影),共鸣 (玲珑泡影),共鳴 (玲瓏の泡沫),공명 (찬란한 환영),Resonancia (Burbujas de Ensueño),Résonance (Bulles oniriques),Resonanz (Traumgeformte Blasen),Ressonância (Bolhas de Sonho),Cộng hưởng (Bọt nước lung linh),,เสียงสะท้อน (ฟองสบู่ล้ำค่าที่เลือนลาง),Резонанс (Пузыри Грез)
 data.skill.everspringUmbrella.BubblesResonance.skillBreakdownCategory,Resonance,共鳴,共鸣,共鳴,공명,Resonancia,Résonance,Resonanz,Ressonância,Cộng hưởng,,เสียงสะท้อน,Резонанс
@@ -1434,6 +1476,25 @@ data.skill.inkwellFan.PeaksSpringlessSilence.shortName,Fan Special,扇特,扇特
 data.skill.inkwellFan.PeaksSpringlessSilence.skillBreakdownCategory,Peak's Springless Silence,春盡山空,春尽山空,春尽山空,봄의 침묵,Silencio de la Cima sin Primavera,Silence sans printemps du sommet,Frühlingslose Gipfelstille,Silêncio do Pico sem Primavera,Xuân Tàn Núi Trống,,ฤดูใบไม้ผลิสิ้นสุดภูเขาว่างเปล่า,Безмолвие Пика без Родников
 data.skill.inkwellFan.StarReacherAirborneGrant.name,Star Reacher,縱地摘星,纵地摘星,摘星の術,천공참,Alcanzador de Estrellas,Attrape-Étoiles,Sternengreifer,Alcançador de Estrelas,Hái sao,,ก้าวข้ามฟ้าคว้าดาว,Достигающий звёзд
 data.skill.inkwellFan.StarReacherGrant.name,Star Reacher,縱地摘星,纵地摘星,摘星の術,천공참,Alcanzador de Estrellas,Attrape-Étoiles,Sternengreifer,Alcançador de Estrelas,Hái sao,,ก้าวข้ามฟ้าคว้าดาว,Достигающий звёзд
+data.skill.jiuQuLongJian.AscentHeRi.name,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,赫日行空,,赫日行空,赫日行空
+data.skill.jiuQuLongJian.AscentJianShan.name,兼山定勢,兼山定勢,兼山定势,兼山定勢,兼山定勢,兼山定勢,兼山定勢,兼山定勢,兼山定勢,兼山定勢,,兼山定勢,兼山定勢
+data.skill.jiuQuLongJian.AscentLianShan.name,連山出雲,連山出雲,连山出云,連山出雲,連山出雲,連山出雲,連山出雲,連山出雲,連山出雲,連山出雲,,連山出雲,連山出雲
+data.skill.jiuQuLongJian.AscentLiuHuo.name,流火墜野,流火墜野,流火坠野,流火墜野,流火墜野,流火墜野,流火墜野,流火墜野,流火墜野,流火墜野,,流火墜野,流火墜野
+data.skill.jiuQuLongJian.AscentLuanYun.name,亂雲渡野,亂雲渡野,乱云渡野,亂雲渡野,亂雲渡野,亂雲渡野,亂雲渡野,亂雲渡野,亂雲渡野,亂雲渡野,,亂雲渡野,亂雲渡野
+data.skill.jiuQuLongJian.AscentQianShan.name,千山火發,千山火發,千山火发,千山火發,千山火發,千山火發,千山火發,千山火發,千山火發,千山火發,,千山火發,千山火發
+data.skill.jiuQuLongJian.AscentStaffHeavy1.name,盤龍棍·重擊1,盤龍棍·重擊1,盘龙棍·重击1,盤龍棍·重擊1,盤龍棍·重擊1,盤龍棍·重擊1,盤龍棍·重擊1,盤龍棍·重擊1,盤龍棍·重擊1,盤龍棍·重擊1,,盤龍棍·重擊1,盤龍棍·重擊1
+data.skill.jiuQuLongJian.AscentStaffHeavy2.name,盤龍棍·重擊2,盤龍棍·重擊2,盘龙棍·重击2,盤龍棍·重擊2,盤龍棍·重擊2,盤龍棍·重擊2,盤龍棍·重擊2,盤龍棍·重擊2,盤龍棍·重擊2,盤龍棍·重擊2,,盤龍棍·重擊2,盤龍棍·重擊2
+data.skill.jiuQuLongJian.AscentStaffHeavy3.name,盤龍棍·重擊3,盤龍棍·重擊3,盘龙棍·重击3,盤龍棍·重擊3,盤龍棍·重擊3,盤龍棍·重擊3,盤龍棍·重擊3,盤龍棍·重擊3,盤龍棍·重擊3,盤龍棍·重擊3,,盤龍棍·重擊3,盤龍棍·重擊3
+data.skill.jiuQuLongJian.AscentStaffHeavy4.name,盤龍棍·重擊4,盤龍棍·重擊4,盘龙棍·重击4,盤龍棍·重擊4,盤龍棍·重擊4,盤龍棍·重擊4,盤龍棍·重擊4,盤龍棍·重擊4,盤龍棍·重擊4,盤龍棍·重擊4,,盤龍棍·重擊4,盤龍棍·重擊4
+data.skill.jiuQuLongJian.AscentStaffLight1.name,盤龍棍·輕擊1,盤龍棍·輕擊1,盘龙棍·轻击1,盤龍棍·輕擊1,盤龍棍·輕擊1,盤龍棍·輕擊1,盤龍棍·輕擊1,盤龍棍·輕擊1,盤龍棍·輕擊1,盤龍棍·輕擊1,,盤龍棍·輕擊1,盤龍棍·輕擊1
+data.skill.jiuQuLongJian.AscentStaffLight2.name,盤龍棍·輕擊2,盤龍棍·輕擊2,盘龙棍·轻击2,盤龍棍·輕擊2,盤龍棍·輕擊2,盤龍棍·輕擊2,盤龍棍·輕擊2,盤龍棍·輕擊2,盤龍棍·輕擊2,盤龍棍·輕擊2,,盤龍棍·輕擊2,盤龍棍·輕擊2
+data.skill.jiuQuLongJian.AscentStaffLight3.name,盤龍棍·輕擊3,盤龍棍·輕擊3,盘龙棍·轻击3,盤龍棍·輕擊3,盤龍棍·輕擊3,盤龍棍·輕擊3,盤龍棍·輕擊3,盤龍棍·輕擊3,盤龍棍·輕擊3,盤龍棍·輕擊3,,盤龍棍·輕擊3,盤龍棍·輕擊3
+data.skill.jiuQuLongJian.AscentStaffLight4.name,盤龍棍·輕擊4,盤龍棍·輕擊4,盘龙棍·轻击4,盤龍棍·輕擊4,盤龍棍·輕擊4,盤龍棍·輕擊4,盤龍棍·輕擊4,盤龍棍·輕擊4,盤龍棍·輕擊4,盤龍棍·輕擊4,,盤龍棍·輕擊4,盤龍棍·輕擊4
+data.skill.jiuQuLongJian.AscentStaffTab.name,盤龍棍·易武技,盤龍棍·易武技,盘龙棍·易武技,盤龍棍·易武技,盤龍棍·易武技,盤龍棍·易武技,盤龍棍·易武技,盤龍棍·易武技,盤龍棍·易武技,盤龍棍·易武技,,盤龍棍·易武技,盤龍棍·易武技
+data.skill.jiuQuLongJian.AscentWoXuan.name,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,斡旋六合,,斡旋六合,斡旋六合
+data.skill.jiuQuLongJian.AscentYaoLing.name,曜靈經天,曜靈經天,曜灵经天,曜靈經天,曜靈經天,曜靈經天,曜靈經天,曜靈經天,曜靈經天,曜靈經天,,曜靈經天,曜靈經天
+data.skill.jiuQuLongJian.AscentZheLong.name,蟄龍存身,蟄龍存身,蛰龙存身,蟄龍存身,蟄龍存身,蟄龍存身,蟄龍存身,蟄龍存身,蟄龍存身,蟄龍存身,,蟄龍存身,蟄龍存身
+data.skill.jiuQuLongJian.AscentZhuXing.name,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,逐星退月,,逐星退月,逐星退月
 data.skill.jueyuXuanfengSpear.BoltRedCharged.name,Starswept Autumn,星馳秋野,星驰秋野,星馳秋野,星馳秋野,星馳秋野,星馳秋野,星馳秋野,星馳秋野,星馳秋野,,星馳秋野,星馳秋野
 data.skill.jueyuXuanfengSpear.BoltRedCharged.shortName,Red Charged,紅蓄力,红蓄力,赤 溜め,빨강 차지,Rojo: Ataque cargado,Rouge : Attaque chargée,Rot: Aufgeladener Angriff,Vermelho: Ataque Carregado,Đỏ: Tích lực,,แดง ท่าชาร์จ,Красное: заряженная атака
 data.skill.jueyuXuanfengSpear.BoltRedHeavy1.name,Trialedge Heavy 1,決獄重擊1,决狱重击1,決獄重擊1,決獄重擊1,決獄重擊1,決獄重擊1,決獄重擊1,決獄重擊1,決獄重擊1,,決獄重擊1,決獄重擊1
@@ -1864,6 +1925,7 @@ stat.minStonesplit,Min Stonesplit Attack,最小裂石攻擊,最小裂石攻击,�
 stat.minVoidAttack,Min Formless Attack,最小無相攻擊,最小无相攻击,最小無相攻撃力,최소 무상 공격,Ataque Sin Forma Mínimo,Attaque Informe Minimale,Minimaler Formlos-Angriff,Ataque Sem Forma Mínimo,Tấn công vô hình tối thiểu,,การโจมตีไร้รูปร่างขั้นต่ำ,Минимальная Атака Безформенного
 stat.moBladeDmgBoost,Mo Blade DMG Boost,陌刀武學增傷,陌刀武学增伤,斬馬刀武術ダメージ増加,맥도 무술 피해 증가,Aumento de Daño de Espada Mo,Bonus de dégâts de Lame Mo,Mo-Klinge-Schadenssteigerung,Aumento de Dano de Lâmina Mo,Võ học đao Mạc tăng sát thương,,ดาบใหญ่ศิลปะการต่อสู้เพิ่มความเสียหาย,Увеличение урона клинка Мо
 stat.momentum,Momentum,勢,势,会,기세,Impulso,Élan,Schwung,Impulso,Thế,,พลังท่า,Импульс
+stat.panlongStaffDmgBoost,盤龍棍傷害加成,盤龍棍傷害加成,盘龙棍伤害加成,盤龍棍傷害加成,盤龍棍傷害加成,盤龍棍傷害加成,盤龍棍傷害加成,盤龍棍傷害加成,盤龍棍傷害加成,盤龍棍傷害加成,,盤龍棍傷害加成,盤龍棍傷害加成
 stat.physDmgBonus,Phys DMG Bonus,外功傷害加成,外功伤害加成,外功ダメージ増加,외공 공격 증가,Bonificación de daño físico,Bonus de dégâts physiques,Physischer Schadensbonus,Bônus de Dano Físico,Thưởng sát thương ngoại công,,โบนัสความเสียหายพลังภายนอก,Бонус физического урона
 stat.physicalDefense,Physical Defense,外功防禦,外功防御,外功防御力強化,외공 방어력,Defensa Física,Défense physique,Physische Verteidigung,Defesa Física,Phòng thủ ngoại công,,ป้องกันกายภาพ,Физическая защита
 stat.physicalDmgReduction,Physical DMG Reduction,外功傷害減免,外功伤害减免,外功ダメージ軽減,외공 피해 감면,Reducción de Daño Físico,Réduction des dégâts physiques,Physische Schadensreduzierung,Redução de Dano Físico,Giảm sát thương ngoại công,,การลดความเสียหายพลังภายนอก,Снижение физического урона
@@ -1978,7 +2040,10 @@ system.innerWay.bitterSeasons,Bitter Seasons,所恨年年,所恨年年,怨念連
 system.innerWay.bladesWill,Blade's Will,寸草心,寸草心,寸草心,풀잎의 마음,Voluntad de la Hoja,Volonté de la lame,Wille der Klinge,Vontade da Lâmina,Ý chí lưỡi đao,,ปณิธานแห่งคมดาบ,Воля клинка
 system.innerWay.blossomBarrage,Blossom Barrage,花上月令,花上月令,花上月令,월광의 계율,Barrera de Flores,Barrage de Fleurs,Blütenhagel,Barragem de Flores,Mưa hoa,,บทกวีแห่งดอกไม้และจันทรา,Цветочный барраж
 system.innerWay.breakingPoint,Breaking Point,斷石之構,断石之构,断石心法,파괴의 서막,Punto de Ruptura,Point de Rupture,Brechpunkt,Ponto de Ruptura,Điểm phá vỡ,,โครงสร้างหินแตก,Предел прочности
+system.innerWay.buShiXianLe,不施銜勒,不施銜勒,不施衔勒,不施銜勒,不施銜勒,不施銜勒,不施銜勒,不施銜勒,不施銜勒,不施銜勒,,不施銜勒,不施銜勒
+system.innerWay.cangLongWeiDan,蒼龍未旦,蒼龍未旦,苍龙未旦,蒼龍未旦,蒼龍未旦,蒼龍未旦,蒼龍未旦,蒼龍未旦,蒼龍未旦,蒼龍未旦,,蒼龍未旦,蒼龍未旦
 system.innerWay.celestialVigor,Celestial Vigor,天行健,天行健,天行不息,천행의 순환,Vigor Celestial,Vigueur céleste,Himmlische Kraft,Vigor Celestial,Sinh lực trời,,การเคลื่อนไหวแห่งฟ้า,Небесная бодрость
+system.innerWay.daZeShengYun,大澤生雲,大澤生雲,大泽生云,大澤生雲,大澤生雲,大澤生雲,大澤生雲,大澤生雲,大澤生雲,大澤生雲,,大澤生雲,大澤生雲
 system.innerWay.divineRoulette,Divine Roulette,長生無相,长生无相,長生無相,무상의 불멸,Ruleta Divina,Roulette Divine,Göttliches Roulette,Roleta Divina,Vòng quay thần thánh,,อมตะไร้รูป,Божественная Рулетка
 system.innerWay.echoesOfOblivion,Echoes of Oblivion,忘川絕響,忘川绝响,忘川絶響,망각의 울림,Ecos del Olvido,Échos de l'Oubli,Echos des Vergessens,Ecos do Esquecimento,Tiếng vọng lãng quên,,บทเพลงแห่งแม่น้ำลืมเลือน,Эхо забвения
 system.innerWay.empiricalEdge,Empirical Edge,三窮致知,三穷致知,三窮悟知,만물의 통찰,Filo Empírico,Tranchant empirique,Empirische Schneide,Gume Empírico,Cách vật trí tri,,สามวิถีสู่ปัญญา,Эмпирическое преимущество
@@ -2004,6 +2069,7 @@ system.innerWay.mingFeiTongPan,Lucid Judicature,明非通判,明非通判,明察
 system.innerWay.mistwing,Mistwing,燕別雲岫,燕别云岫,燕別雲岫,운무를 벗어난 제비,Ala de Niebla,Aile de brume,Nebelflügel,Asa de Névoa,Yến Biệt Vân Tụ,,ปีกหมอก,Туманное крыло
 system.innerWay.moraleChant,Morale Chant,易水歌,易水歌,易水の歌,결의의 노래,Canto de Moral,Chant du Moral,Moralgesang,Canto de Moral,Khúc ca cổ vũ,,เพลงแห่งอี๋สุ่ย,Боевой Напев
 system.innerWay.mountainsMight,Mountain's Might,千山法,千山法,千山法,천산의 의지,Poder del Monte,Puissance de la Montagne,Macht des Berges,Poder da Montanha,Uy lực núi,,พลังภูผา,Мощь Горы
+system.innerWay.niTuYeWei,泥塗曳尾,泥塗曳尾,泥涂曳尾,泥塗曳尾,泥塗曳尾,泥塗曳尾,泥塗曳尾,泥塗曳尾,泥塗曳尾,泥塗曳尾,,泥塗曳尾,泥塗曳尾
 system.innerWay.phantomRally,Phantom Rally,千營一呼,千营一呼,千軍の咆哮,천군의 함성,Reunión Fantasma,Ralliement fantôme,Phantomaufgebot,Reunião Fantasma,Tập hợp ảo ảnh,,เรียกกองทัพพันนาย,Фантомный сбор
 system.innerWay.restoringBlossom,Restoring Blossom,杏花不見,杏花不见,散花不滅,만개한 복사꽃,Flor Restauradora,Fleur Restauratrice,Heilende Blüte,Florescer Restaurador,Hoa hồi phục,,ดอกแอปริคอทที่มองไม่เห็น,Восстанавливающий цветок
 system.innerWay.riptideReflex,Riptide Reflex,滄浪劍訣,沧浪剑诀,蒼浪剣訣,파도의 검기,Reflejo de Marea,Reflexe du Courant,Gezeitenreflex,Reflexo da Maré,Phản xạ sóng cuộn,,กระบวนท่าดาบชางล่าง,Рефлекс отлива
@@ -2063,6 +2129,7 @@ system.path.wind,Wind,風,风,風,풍,Viento,Vent,Wind,Vento,Gió,,ลม,Вет
 system.resource.binge,Binge,狂飲值,狂饮值,狂飲値,주흥 수치,Puntos de Ebriedad,Points d'ivresse,Rauschpunkte,Pontos de Bebedeira,Giá trị uống cuồng,,ค่าเมา,Очки опьянения
 system.resource.blossoms,Blossoms,繁花,繁花,繁華,번화,Flores,Fleurs,Blüten,Flores,Hoa rực rỡ,,ดอกไม้บาน,Цветение
 system.resource.dew,Dew,露水,露水,露,이슬,Rocío,Rosée,Tau,Orvalho,Sương sớm,,น้ำค้าง,Роса
+system.resource.dragonMight,龍威,龍威,龙威,龍威,龍威,龍威,龍威,龍威,龍威,龍威,,龍威,龍威
 system.resource.endurance,Endurance,耐力,耐力,気力,인내력,Resistencia,Endurance,Ausdauer,Resistência,Thể lực,,ความอึด,Выносливость
 system.resource.heavensWill,Heaven's Will,天志,天志,天志,천지,Voluntad Celestial,Volonté céleste,Himmelswille,Vontade do Céu,Chí trời,,เจตจำนงแห่งสวรรค์,Воля Небес
 system.resource.hellfire,Hellfire,業火,业火,業火,업화,Fuego infernal,Flamme Karmique,Karmische Flamme,Chama Kármica,Nghiệp hỏa,,ไฟกรรม,Адское пламя
@@ -2080,6 +2147,7 @@ system.weapon.fan,Fan,扇,扇,扇,부채,Fan,Fan,Fan,Fan,Quạt,,พัด,Ве�
 system.weapon.gauntlet,Gauntlet,手甲,手甲,手甲,권갑,Guantelete,Gantelets,Panzerhandschuhe,Manoplas,Găng tay,,สนับมือ,Рукавицы
 system.weapon.hengBlade,Heng Blade,橫刀,横刀,横刀,횡도,Espada Heng,Lame Heng,Heng-Klinge,Lâmina Heng,Đao Hoành,,ดาบเหิง,Клинок Хэн
 system.weapon.moBlade,Mo Blade,陌刀,陌刀,斬馬刀,맥도,Sable Mo,Lame Mo,Mo-Klinge,Lâmina Mo,Đao Mạc,,ดาบโม่,Клинок Мо
+system.weapon.panlongStaff,盤龍棍,盤龍棍,盘龙棍,盤龍棍,盤龍棍,盤龍棍,盤龍棍,盤龍棍,盤龍棍,盤龍棍,,盤龍棍,盤龍棍
 system.weapon.ropeDart,Rope Dart,繩鏢,绳镖,縄鏢,승표,Dardo con Cuerda,Dard-Corde,Seildolch,Dardo de Corda,Phi tiêu dây,,เชือกมีด,Веревочный дротик
 system.weapon.spear,Spear,槍,枪,槍,창,Lanza,Lance,Speer,Lança,Thương,,หอก,Копье
 system.weapon.sword,Sword,劍,剑,剣,검,Espada,Épée,Schwert,Espada,Kiếm,,กระบี่,Меч

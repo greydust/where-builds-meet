@@ -251,6 +251,19 @@
     ],
     "experimentalInnerWays": []
   },
+  "stonesplitAscent": {
+    "name": "Ascent",
+    "tag": "StonesplitAscent",
+    "status": "preview",
+    "buildGroup": "stonesplit-ascent",
+    "defaultBuild": "ascent-empty",
+    "graduated": ["ascent-empty"],
+    "defaultRotation": "ascent-empty",
+    "lockedWeapons": ["cangJiangHuMiao", "jiuQuLongJian"],
+    "arsenal": "Stonesplit",
+    "curatedInnerWays": ["CangLongWeiDan", "DaZeShengYun", "BuShiXianLe", "NiTuYeWei", "BreakingPoint", "MoraleChant"],
+    "experimentalInnerWays": []
+  },
   "mixed": {
     "name": "Mixed",
     "status": "devOnly",

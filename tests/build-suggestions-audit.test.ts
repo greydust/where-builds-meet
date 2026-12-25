@@ -141,6 +141,7 @@ it("preserves needed copies when replaying damaged legal Default presets across 
   for (const tier of [91, 96, 100, 105, 110, 115] as GearLevel[]) {
     for (const preset of defaultBuildPresets.filter(preset => !preset.test && preset.gearByTier[String(tier)])) {
       const goal = buildPresetInventory(preset, tier).items
+      if (!goal.length) continue // A blank preview workspace has no affix to damage and repair.
       if (!goal.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))) continue
       const normalize = suggestionAffixKey(preset.martialArts)
       const target = suggestionAffixCounts(goal, normalize)

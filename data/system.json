@@ -10,7 +10,8 @@
     "Blossoms": 0,
     "Dew": 0,
     "Binge": 60,
-    "SpearMomentum": 2
+    "SpearMomentum": 2,
+    "DragonMight": 0
   },
   "resourceMaximums": {
     "HeavensWill": 4,
@@ -20,7 +21,8 @@
     "Blossoms": 100,
     "Dew": 100,
     "Binge": 200,
-    "SpearMomentum": 6
+    "SpearMomentum": 6,
+    "DragonMight": 100
   },
   "resourceRegeneration": { "Endurance": 10, "Blossoms": 0.3, "Dew": 1 },
   "resourceSpendRegenDelay": { "Endurance": 1.2 },

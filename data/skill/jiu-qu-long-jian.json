@@ -1,0 +1,1254 @@
+{
+  "AscentJianShan": {
+    "name": "兼山定勢",
+    "castTime": 1.905,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.75,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.9,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.02,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.165,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.3,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.45,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.6,
+        "phyCoef": 0.30682008,
+        "phyBonus": 84.966,
+        "attrCoef": 0.30682008,
+        "attrBonus": 46.2672,
+        "hitbox": [0, 10.0]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "cooldown": 15,
+    "movement": null
+  },
+  "AscentLuanYun": {
+    "name": "亂雲渡野",
+    "castTime": 1.6,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.2,
+        "phyCoef": 0.1250595,
+        "phyBonus": 34.605,
+        "attrCoef": 0.1250595,
+        "attrBonus": 18.855,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 50,
+        "time": 0.2,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.28,
+        "phyCoef": 0.1250595,
+        "phyBonus": 34.605,
+        "attrCoef": 0.1250595,
+        "attrBonus": 18.855,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.45,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.6,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.75,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.9,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.05,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.2,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.35,
+        "phyCoef": 0.361283,
+        "phyBonus": 99.97,
+        "attrCoef": 0.361283,
+        "attrBonus": 54.47,
+        "hitbox": [0, 10.0]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.6 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentZhuXing": {
+    "name": "逐星退月",
+    "castTime": 1.833,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
+    "action": [
+      { "type": "addResource", "value": "DragonMight", "amount": 50, "time": 0 },
+      {
+        "type": "trigger",
+        "value": "AscentGuard5",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
+      },
+      {
+        "type": "damage",
+        "time": 0.167,
+        "phyCoef": 0.7764,
+        "phyBonus": 214.8,
+        "attrCoef": 0.7764,
+        "attrBonus": 117.0,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "damage",
+        "time": 1.2,
+        "phyCoef": 3.1056,
+        "phyBonus": 859.2,
+        "attrCoef": 3.1056,
+        "attrBonus": 468.0,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 1.2,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          }
+        ],
+        "requiresHit": true,
+        "hitbox": [0, 10.0]
+      },
+      {
+        "type": "extend",
+        "target": "self",
+        "value": "ShangQingXiao",
+        "duration": 0.5,
+        "time": 1.201,
+        "requiresHit": true,
+        "hitbox": [0, 10]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.6 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentQianShan": {
+    "name": "千山火發",
+    "castTime": 2.0714,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 25, "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.3214,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.4286,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.75,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.8571,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.1786,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.2857,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.6,
+        "phyCoef": 0.33636,
+        "phyBonus": 93.1,
+        "attrCoef": 0.33636,
+        "attrBonus": 50.7,
+        "hitbox": [0, 9.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "cooldown": 8,
+    "movement": null
+  },
+  "AscentYaoLing": {
+    "name": "曜靈經天",
+    "castTime": 0.933,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.667,
+        "phyCoef": 1.00908,
+        "phyBonus": 279.3,
+        "attrCoef": 1.00908,
+        "attrBonus": 152.1,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 20,
+        "time": 0.667,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 9.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentLianShan": {
+    "name": "連山出雲",
+    "castTime": 1.2308,
+    "weapon": "PanlongStaff",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "PanlongStaff",
+      "JiuQuLongJian",
+      "Ascent",
+      "Light",
+      "Charged",
+      "AscentCloud",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 0,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastLianShan" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "target": "self", "value": "BuShiXianLeT4" }
+        ],
+        "duration": 12
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastLianShan" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }
+        ],
+        "duration": 8
+      },
+      { "type": "consume", "target": "self", "value": "LastQingZhou", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastYuDang", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastZheLong", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "LastLianShan", "stack": 1, "time": 0 },
+      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "consumeResource",
+        "value": "Endurance",
+        "amount": 15,
+        "time": 0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }]
+      },
+      {
+        "type": "damage",
+        "time": 0.2,
+        "phyCoef": 0.379734,
+        "phyBonus": 105.2,
+        "attrCoef": 0.379734,
+        "attrBonus": 57.2,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.2,
+        "phyCoef": 0.4936542,
+        "phyBonus": 136.76,
+        "attrCoef": 0.4936542,
+        "attrBonus": 74.36,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.38,
+        "phyCoef": 0.379734,
+        "phyBonus": 105.2,
+        "attrCoef": 0.379734,
+        "attrBonus": 57.2,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.38,
+        "phyCoef": 0.4936542,
+        "phyBonus": 136.76,
+        "attrCoef": 0.4936542,
+        "attrBonus": 74.36,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.56,
+        "phyCoef": 0.379734,
+        "phyBonus": 105.2,
+        "attrCoef": 0.379734,
+        "attrBonus": 57.2,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.56,
+        "phyCoef": 0.4936542,
+        "phyBonus": 136.76,
+        "attrCoef": 0.4936542,
+        "attrBonus": 74.36,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.731,
+        "phyCoef": 0.759468,
+        "phyBonus": 210.4,
+        "attrCoef": 0.759468,
+        "attrBonus": 114.4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.731,
+        "phyCoef": 0.9873084,
+        "phyBonus": 273.52,
+        "attrCoef": 0.9873084,
+        "attrBonus": 148.72,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 5,
+        "time": 0.731,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.4 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentLiuHuo": {
+    "name": "流火墜野",
+    "castTime": 1.143,
+    "weapon": "PanlongStaff",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "PanlongStaff",
+      "JiuQuLongJian",
+      "Ascent",
+      "VariedCombo",
+      "AscentDerived",
+      "AscentCloud",
+      "AscentExtend",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.3,
+        "phyCoef": 0.530856,
+        "phyBonus": 147.0,
+        "attrCoef": 0.530856,
+        "attrBonus": 80.1,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.3,
+        "phyCoef": 0.6370272,
+        "phyBonus": 176.4,
+        "attrCoef": 0.6370272,
+        "attrBonus": 96.12,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.55,
+        "phyCoef": 0.530856,
+        "phyBonus": 147.0,
+        "attrCoef": 0.530856,
+        "attrBonus": 80.1,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.55,
+        "phyCoef": 0.6370272,
+        "phyBonus": 176.4,
+        "attrCoef": 0.6370272,
+        "attrBonus": 96.12,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.786,
+        "phyCoef": 0.707808,
+        "phyBonus": 196.0,
+        "attrCoef": 0.707808,
+        "attrBonus": 106.8,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.786,
+        "phyCoef": 0.9201504,
+        "phyBonus": 254.8,
+        "attrCoef": 0.9201504,
+        "attrBonus": 138.84,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 10,
+        "time": 0.786,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      { "type": "consume", "target": "self", "value": "ChengYun", "stack": "all", "time": 0.786 }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.6 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentZheLong": {
+    "name": "蟄龍存身",
+    "castTime": 1.857,
+    "weapon": "PanlongStaff",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "PanlongStaff",
+      "JiuQuLongJian",
+      "Ascent",
+      "Heavy",
+      "Charged",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 0,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastZheLong" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "target": "self", "value": "BuShiXianLeT4" }
+        ],
+        "duration": 12
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastZheLong" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }
+        ],
+        "duration": 8
+      },
+      { "type": "consume", "target": "self", "value": "LastQingZhou", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastYuDang", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastLianShan", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "LastZheLong", "stack": 1, "time": 0 },
+      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "consumeResource",
+        "value": "Endurance",
+        "amount": 10,
+        "time": 0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }]
+      },
+      {
+        "type": "damage",
+        "time": 0.388,
+        "phyCoef": 0.629421,
+        "phyBonus": 174.3,
+        "attrCoef": 0.629421,
+        "attrBonus": 95.1,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 0.388,
+        "phyCoef": 0.8182473,
+        "phyBonus": 226.59,
+        "attrCoef": 0.8182473,
+        "attrBonus": 123.63,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 0.75,
+        "phyCoef": 0.209807,
+        "phyBonus": 58.1,
+        "attrCoef": 0.209807,
+        "attrBonus": 31.7,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 0.75,
+        "phyCoef": 0.2727491,
+        "phyBonus": 75.53,
+        "attrCoef": 0.2727491,
+        "attrBonus": 41.21,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 0.9,
+        "phyCoef": 0.209807,
+        "phyBonus": 58.1,
+        "attrCoef": 0.209807,
+        "attrBonus": 31.7,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 0.9,
+        "phyCoef": 0.2727491,
+        "phyBonus": 75.53,
+        "attrCoef": 0.2727491,
+        "attrBonus": 41.21,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 1.05,
+        "phyCoef": 0.209807,
+        "phyBonus": 58.1,
+        "attrCoef": 0.209807,
+        "attrBonus": 31.7,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 1.05,
+        "phyCoef": 0.2727491,
+        "phyBonus": 75.53,
+        "attrCoef": 0.2727491,
+        "attrBonus": 41.21,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 1.234,
+        "phyCoef": 0.839228,
+        "phyBonus": 232.4,
+        "attrCoef": 0.839228,
+        "attrBonus": 126.8,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "damage",
+        "time": 1.234,
+        "phyCoef": 1.0909964,
+        "phyBonus": 302.12,
+        "attrCoef": 1.0909964,
+        "attrBonus": 164.84,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 10,
+        "time": 1.234,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 5.9]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "ChengYun",
+        "stack": 1,
+        "time": 1.234,
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT0" },
+          { "target": "self", "value": "ShangQingXiao" }
+        ]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.4 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentWoXuan": {
+    "name": "斡旋六合",
+    "castTime": 2.083,
+    "weapon": "PanlongStaff",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "PanlongStaff",
+      "JiuQuLongJian",
+      "Ascent",
+      "VariedCombo",
+      "AscentDerived",
+      "AscentExtend",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.25,
+        "phyCoef": 0.494472,
+        "phyBonus": 136.8,
+        "attrCoef": 0.494472,
+        "attrBonus": 74.5,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.42,
+        "phyCoef": 0.494472,
+        "phyBonus": 136.8,
+        "attrCoef": 0.494472,
+        "attrBonus": 74.5,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.583,
+        "phyCoef": 0.494472,
+        "phyBonus": 136.8,
+        "attrCoef": 0.494472,
+        "attrBonus": 74.5,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.833,
+        "phyCoef": 0.741708,
+        "phyBonus": 205.2,
+        "attrCoef": 0.741708,
+        "attrBonus": 111.75,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1,
+        "phyCoef": 0.741708,
+        "phyBonus": 205.2,
+        "attrCoef": 0.741708,
+        "attrBonus": 111.75,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.25,
+        "phyCoef": 0.741708,
+        "phyBonus": 205.2,
+        "attrCoef": 0.741708,
+        "attrBonus": 111.75,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.583,
+        "phyCoef": 1.23618,
+        "phyBonus": 342.0,
+        "attrCoef": 1.23618,
+        "attrBonus": 186.25,
+        "hitbox": [0, 6.7]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.8 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentStaffLight1": {
+    "name": "盤龍棍·輕擊1",
+    "castTime": 0.62,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.31,
+        "phyCoef": 0.49166,
+        "phyBonus": 137.0,
+        "attrCoef": 0.49166,
+        "attrBonus": 74.0,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffLight2": {
+    "name": "盤龍棍·輕擊2",
+    "castTime": 0.56,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.28,
+        "phyCoef": 0.36725,
+        "phyBonus": 103.0,
+        "attrCoef": 0.36725,
+        "attrBonus": 56.0,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffLight3": {
+    "name": "盤龍棍·輕擊3",
+    "castTime": 1.51,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.755,
+        "phyCoef": 0.90379,
+        "phyBonus": 251.0,
+        "attrCoef": 0.90379,
+        "attrBonus": 137.0,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffLight4": {
+    "name": "盤龍棍·輕擊4",
+    "castTime": 1.4,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.7,
+        "phyCoef": 1.1604,
+        "phyBonus": 322.0,
+        "attrCoef": 1.1604,
+        "attrBonus": 175.0,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffHeavy1": {
+    "name": "盤龍棍·重擊1",
+    "castTime": 0.83,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.415,
+        "phyCoef": 0.46056,
+        "phyBonus": 128.0,
+        "attrCoef": 0.46056,
+        "attrBonus": 70.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffHeavy2": {
+    "name": "盤龍棍·重擊2",
+    "castTime": 1.1285,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.5643,
+        "phyCoef": 0.6083,
+        "phyBonus": 169.0,
+        "attrCoef": 0.6083,
+        "attrBonus": 92.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffHeavy3": {
+    "name": "盤龍棍·重擊3",
+    "castTime": 0.9093,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.4546,
+        "phyCoef": 0.6744,
+        "phyBonus": 188.0,
+        "attrCoef": 0.6744,
+        "attrBonus": 102.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffHeavy4": {
+    "name": "盤龍棍·重擊4",
+    "castTime": 1.243,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.6215,
+        "phyCoef": 1.0632,
+        "phyBonus": 295.0,
+        "attrCoef": 1.0632,
+        "attrBonus": 161.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "movement": null
+  },
+  "AscentStaffTab": {
+    "name": "盤龍棍·易武技",
+    "castTime": 1,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "DualWeapon", "Tab"],
+    "action": [
+      { "type": "switchMartialArt", "martialArt": "jiuQuLongJian", "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.3,
+        "phyCoef": 0.331968,
+        "phyBonus": 92.4,
+        "attrCoef": 0.331968,
+        "attrBonus": 50.0,
+        "hitbox": [0, 4.0]
+      },
+      {
+        "type": "damage",
+        "time": 0.65,
+        "phyCoef": 0.497952,
+        "phyBonus": 138.6,
+        "attrCoef": 0.497952,
+        "attrBonus": 75.0,
+        "hitbox": [0, 4.0]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "cooldown": 3,
+    "movement": null
+  },
+  "AscentHeRi": {
+    "name": "赫日行空",
+    "castTime": 5.2,
+    "weapon": "PanlongStaff",
+    "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 25, "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.2,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.6,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.0,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.4,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 1.8,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 2.2,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 2.6,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 3.0,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 3.4,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 3.8,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 4.247,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 4.313,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 4.38,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 4.447,
+        "phyCoef": 0.8418,
+        "phyBonus": 232.8,
+        "attrCoef": 0.8418,
+        "attrBonus": 126.9,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 4.447,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      }
+    ],
+    "martialArt": "jiuQuLongJian",
+    "cooldown": 15,
+    "movement": null
+  }
+}

@@ -393,6 +393,8 @@ export function weaponArtBonus(stats: CharacterStats, skillTags: string[]) {
     switch (tag) {
       case "MoBlade":
         return stats.moBladeDmgBoost
+      case "PanlongStaff":
+        return stats.panlongStaffDmgBoost
       case "HengBlade":
         return stats.hengBladeDmgBoost
       case "Spear":

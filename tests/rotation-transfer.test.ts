@@ -17,6 +17,8 @@ describe("rotation-transfer", () => {
           "willowbendFan",
           "jueyuXuanfengSpear",
           "boshanQuyueSpear",
+          "cangJiangHuMiao",
+          "jiuQuLongJian",
         ].includes(weapon),
     )
     expect(

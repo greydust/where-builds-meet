@@ -4358,3 +4358,56 @@ Script and Divinecraft selector icons are copied from the named PNGs in
 Scorching Flame and Cinder Ash map to Fire-Water and Fire-Poison; Deep Pool
 and Vast Ocean map to Water-Fire and Water-Poison; Viper's Fire and Condensed
 Malice map to Poison-Fire and Poison-Water. Fire uses the plain Fire Oil icon.
+
+## Stonesplit Ascent (CN fd03a960)
+
+Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21101,
+Panlong Staff). The Preview path opens without Dev mode and uses a blank Ascent build
+and rotation until the combat presets are available. Select a close target for drafting.
+
+The source is the sibling export/ascent-cn. Decode JSON with integer-preserving
+parsing (Python json) and resolve decimal strings against locale keys. Use only
+ordinary layer 0 for this model. Keep layer 1 and __grey variants separate.
+records.json supplies kongfu_up_rank, passive_skills and xinfa 801–804.
+combat.json supplies resource costs, skill text, calcpoint and level 100
+skill_numerical_config. All 156 unique linked hit IDs resolve in base calcpoint.
+This includes alternate branches and non-damage markers. A contact multiplies
+the four numerical channels by jm_numerial_ratio. Use the referenced numerical
+skill even when it differs from the action. For example, 21101106 uses 21101105.
+The non-player bracket comes from text_msg. The model uses the shared Stonesplit
+gear scale, matching Solo Level tables for T2, and established talent slopes
+for power and maximum Stonesplit. These are inferred where the export gives
+the threshold without a coefficient. The staff uses Heng Blade gear progression
+as a template with its own art bonus.
+
+Match combat-actions.json nodes to timings.json tracks by action, graph and
+timeline. The staff light chain in text_msg 4420101 and the AL rows goes
+21101001, 02, 03, 05. No direct row or graph reference supports inserting 21101004. 21101096 is get-up and lacks its own AL row. Neither contributes
+damage here. Timeline 62 supplies the first six 千山火發 attacks. Its seventh
+contact is estimated. Timeline 23 gives 臨流撫刃 at 0.6 seconds. Bone collisions
+lack sampled geometry. Remaining contacts, charge holds, cast ends, projectile
+flight, chain windows and uninterrupted multi-hit counts are estimates from
+state markers, collision nodes and descriptions. For 馳波投梭 each of the two
+contacts includes its delayed attack at +0.066 s. Range uses skill_damage_max_range.
+Movement stays stationary without translation data, including actions whose
+graphs enable movement. No exact cancellation or walk windows are claimed.
+
+DragonMight models resource 176, starting empty. A full 100 points enables
+上青霄 on the next charge. The paired route uses 7.5 seconds (21101001 graph
+23, branch 20802). The explicit successful parry follow-up 逐星退月 assumes
+the multiplayer talent branch and adds 0.5 seconds. 兼山定勢 models the
+ordinary non-parry route at 15 seconds. Select follow-ups and optional body
+skills manually. The model does not enforce loadout replacements, conditional
+reuse, 伏鯨 or 斡維 availability, or the optional two-second duration increase.
+赫日行空 models the full spin and throw without solo counters. 潛鱗, 負岳,
+the multiplayer nine-second cooldown, automatic parry routing and the full
+801 overflow refund are unresolved.
+
+The four Inner Way files preserve the base and rank descriptions in Chinese.
+801 models 乘雲, a 15-second approximation for 龍遊 and the exhaustion
+extension. 802 models 覆澤, 迷津 extension and charge bonuses. Consumption
+uses the last hit of an uninterrupted cast. 803 tracks alternating Ascent
+charges and the enhanced-state penetration increase, excluding other paths'
+special states. 804 models successful defense, deflection and explicit staff
+parry stacks and mitigation. Its ten-stack counterattack is absent. Treat
+preview DPS as provisional.

@@ -105,6 +105,7 @@ export const defenseStats: StatDefinition[] = [
     showUnitInInput: true,
   },
   { key: "critDmgBonus", label: "Crit DMG Bonus", unit: "%", showUnitInLabel: false, showUnitInInput: true },
+  { key: "panlongStaffDmgBoost", label: "盤龍棍傷害加成", unit: "%", showUnitInLabel: false, showUnitInInput: true },
   { key: "affinityDmgBonus", label: "Affinity DMG Bonus", unit: "%", showUnitInLabel: false, showUnitInInput: true },
   {
     key: "allMysticDmgBoost",

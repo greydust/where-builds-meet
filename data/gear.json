@@ -45,7 +45,8 @@
     "maxHp": { "name": "Max HP", "pickable": false },
     "physicalDefense": { "name": "Physical Defense", "pickable": false },
     "ribbonAndDrumDmgBoost": { "name": "Waist Drum Martial Art DMG Boost", "percentage": true, "aggregation": "max" },
-    "allMysticDmgBoost": { "name": "All Mystic Skill DMG Boost", "percentage": true }
+    "allMysticDmgBoost": { "name": "All Mystic Skill DMG Boost", "percentage": true },
+    "panlongStaffDmgBoost": { "name": "盤龍棍傷害加成", "percentage": true, "aggregation": "max" }
   },
   "universalAdditionalAffixes": {
     "91": ["body", "defense", "maxHp", "physicalDefense"],
@@ -3502,6 +3503,236 @@
           "crit",
           "affinity",
           "ribbonAndDrumDmgBoost"
+        ],
+        "105Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "110Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "115Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ]
+      },
+      "attunements": ["Weapon"]
+    },
+    "panlongStaff": {
+      "name": "盤龍棍",
+      "slots": ["leftWeapon", "rightWeapon"],
+      "weapon": "jiuQuLongJian",
+      "baseStats": {
+        "91": { "Gold": { "minPhys": 53, "maxPhys": 124 }, "Purple": { "minPhys": 48, "maxPhys": 112 } },
+        "96": { "Gold": { "minPhys": 65, "maxPhys": 151 }, "Purple": { "minPhys": 59, "maxPhys": 136 } },
+        "100": { "Gold": { "minPhys": 75, "maxPhys": 175 }, "Purple": { "minPhys": 68, "maxPhys": 158 } },
+        "105": { "Purple": { "minPhys": 79, "maxPhys": 183 }, "Gold": { "minPhys": 87, "maxPhys": 203 } },
+        "110": { "Purple": { "minPhys": 90, "maxPhys": 209 }, "Gold": { "minPhys": 100, "maxPhys": 232 } },
+        "115": { "Purple": { "minPhys": 103, "maxPhys": 239 }, "Gold": { "minPhys": 114, "maxPhys": 265 } }
+      },
+      "baseAffixes": {
+        "91": ["minPhys", "maxPhys", "agility", "momentum", "minStonesplit", "maxStonesplit"],
+        "91ImportOnly": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "96": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
+        "100": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
+        "96Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "100Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "105": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
+        "110": ["minPhys", "maxPhys", "minVoidAttack", "maxVoidAttack", "agility", "momentum"],
+        "115": ["minPhys", "maxPhys", "maxVoidAttack", "agility", "momentum"],
+        "105Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "110Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "115Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ]
+      },
+      "additionalAffixes": {
+        "91": [
+          "minPhys",
+          "maxPhys",
+          "agility",
+          "momentum",
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut",
+          "power",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
+        ],
+        "96": [
+          "minPhys",
+          "maxPhys",
+          "minVoidAttack",
+          "maxVoidAttack",
+          "minStonesplit",
+          "maxStonesplit",
+          "agility",
+          "momentum",
+          "power",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
+        ],
+        "100": [
+          "power",
+          "agility",
+          "momentum",
+          "minPhys",
+          "maxPhys",
+          "minVoidAttack",
+          "maxVoidAttack",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
+        ],
+        "96Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "100Relayed": [
+          "minBellstrike",
+          "maxBellstrike",
+          "minStonesplit",
+          "maxStonesplit",
+          "minSilkbind",
+          "maxSilkbind",
+          "minBamboocut",
+          "maxBamboocut"
+        ],
+        "105": [
+          "body",
+          "power",
+          "defense",
+          "agility",
+          "momentum",
+          "maxHp",
+          "minPhys",
+          "maxPhys",
+          "physicalDefense",
+          "minVoidAttack",
+          "maxVoidAttack",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
+        ],
+        "110": [
+          "body",
+          "power",
+          "defense",
+          "agility",
+          "momentum",
+          "maxHp",
+          "minPhys",
+          "maxPhys",
+          "physicalDefense",
+          "minVoidAttack",
+          "maxVoidAttack",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
+        ],
+        "115": [
+          "body",
+          "power",
+          "defense",
+          "agility",
+          "momentum",
+          "maxHp",
+          "minPhys",
+          "maxPhys",
+          "physicalDefense",
+          "minVoidAttack",
+          "maxVoidAttack",
+          "precision",
+          "crit",
+          "affinity",
+          "panlongStaffDmgBoost"
         ],
         "105Relayed": [
           "minBellstrike",

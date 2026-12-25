@@ -1,0 +1,106 @@
+{
+  "name": "蒼龍未旦",
+  "sourceEdition": "CN",
+  "sourceId": 801,
+  "sourceTiers": [
+    [
+      {
+        "text": "<连山出云·上青霄|781|#C|21101|211010011>与<蛰龙存身·上青霄|781|#C|21101|21101206>在#Y上青霄#E状态中不再仅能释放一次，使用过任意其他#Y上青霄强化技#E后即可再次释放；同时#Y上青霄#E状态下每次释放<蛰龙存身·上青霄|781|#C|21101|21101206>可获得#Y乘云#E效果：下一次<连山出云·上青霄|781|#C|21101|211010011>及其派生技造成的伤害提升15%。"
+      }
+    ],
+    [{ "text": "<逐星退月|781|#C|21101|21101101>获得的#Y负岳#E效果持续时间由8秒提升至#Y16秒#E。", "bullet": true }],
+    [{ "text": "<最大外功攻击|780|#C|15>提升，效果随单人模式等级提升。", "bullet": true }],
+    [
+      {
+        "text": "任意#Y裂石·霄#E流派武学技释放后获得#Y龙游#E效果：该次#Y上青霄#E状态下期间获得的#Y乘云#E效果会被强化为#Y乘云·行雨#E：使下一次<连山出云·上青霄|781|#C|21101|211010011>及其派生技造成的伤害提升#Y30%#E。",
+        "bullet": true
+      }
+    ],
+    [
+      {
+        "text": "通过<乱云渡野|781|#C|21101|21101101>或<逐星退月|781|#C|21101|21101101>获取龙威后，若龙威超过了100点，则溢出的部分可在#Y上青霄#E状态结束后返还，最多返还#Y50#E点。",
+        "bullet": true
+      }
+    ],
+    [{ "text": "<直接会心率|780|#C|149>提升4.6%。", "bullet": true }],
+    [
+      {
+        "text": "#Y上青霄#E状态下<流火坠野|781|#C|21101|21101201>或<斡旋六合|781|#C|21101|21101212>命中气竭状态下单位时，可延长#Y4秒上青霄#E状态，并触发进入此状态时的相关增益（包括#Y健壮·伏鲸#E效果、#Y精干·斡维#E效果以及心法#Y大泽生云·覆泽#E效果），该效果每#Y30#E秒最多触发一次。",
+        "bullet": true
+      }
+    ]
+  ],
+  "altersTimeline": true,
+  "effect": {
+    "CangLongWeiDanT0": {},
+    "CangLongWeiDanT1": {},
+    "CangLongWeiDanT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                14.9,
+                20.3,
+                26.7,
+                33.8,
+                39.6,
+                39.6,
+                39.6,
+                47,
+                54.8,
+                63.9,
+                70.9,
+                74.4,
+                77.9,
+                84,
+                90.6,
+                97.8,
+                105.5,
+                113.1,
+                121.3,
+                130.1,
+                139.5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CangLongWeiDanT3": {
+      "trigger": [
+        {
+          "event": "skillStart",
+          "requirement": [
+            { "target": "skillTag", "value": "Ascent" },
+            { "target": "skillTag", "value": "MartialArt" }
+          ],
+          "action": [
+            { "type": "apply", "target": "self", "value": "LongYou", "stack": 1, "time": 0, "requirement": [] }
+          ]
+        }
+      ]
+    },
+    "CangLongWeiDanT4": {},
+    "CangLongWeiDanT5": { "effect": [{ "rawStat": { "directCrit": 0.046 } }] },
+    "CangLongWeiDanT6": {
+      "trigger": [
+        {
+          "event": "damage",
+          "requirement": [
+            { "target": "self", "value": "ShangQingXiao" },
+            { "target": "skillTag", "value": "AscentExtend" },
+            { "target": "target", "value": "Exhausted" }
+          ],
+          "cooldown": 30,
+          "action": [{ "type": "trigger", "value": "AscentExtendSky", "time": 0, "requirement": [] }]
+        }
+      ]
+    }
+  }
+}

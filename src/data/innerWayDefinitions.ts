@@ -5,7 +5,10 @@ import bitterSeasons from "@gamedata/innerway/bitter-seasons.json"
 import bladesWill from "@gamedata/innerway/blades-will.json"
 import blossomBarrage from "@gamedata/innerway/blossom-barrage.json"
 import breakingPoint from "@gamedata/innerway/breaking-point.json"
+import buShiXianLe from "@gamedata/innerway/bu-shi-xian-le.json"
+import cangLongWeiDan from "@gamedata/innerway/cang-long-wei-dan.json"
 import celestialVigor from "@gamedata/innerway/celestial-vigor.json"
+import daZeShengYun from "@gamedata/innerway/da-ze-sheng-yun.json"
 import divineRoulette from "@gamedata/innerway/divine-roulette.json"
 import echoesOfOblivion from "@gamedata/innerway/echoes-of-oblivion.json"
 import empiricalEdge from "@gamedata/innerway/empirical-edge.json"
@@ -31,6 +34,7 @@ import mingFeiTongPan from "@gamedata/innerway/ming-fei-tong-pan.json"
 import mistwing from "@gamedata/innerway/mistwing.json"
 import moraleChant from "@gamedata/innerway/morale-chant.json"
 import mountainsMight from "@gamedata/innerway/mountains-might.json"
+import niTuYeWei from "@gamedata/innerway/ni-tu-ye-wei.json"
 import phantomRally from "@gamedata/innerway/phantom-rally.json"
 import restoringBlossom from "@gamedata/innerway/restoring-blossom.json"
 import riptideReflex from "@gamedata/innerway/riptide-reflex.json"
@@ -87,6 +91,10 @@ export type InnerWayDefinition = {
 
 export const innerWayDefinitions = {
   YueYongFangYuan: yueYongFangYuan,
+  CangLongWeiDan: cangLongWeiDan,
+  DaZeShengYun: daZeShengYun,
+  BuShiXianLe: buShiXianLe,
+  NiTuYeWei: niTuYeWei,
   ShenDuanQingFeng: shenDuanQingFeng,
   FuLiangYiYe: fuLiangYiYe,
   MingFeiTongPan: mingFeiTongPan,

@@ -330,6 +330,12 @@
         "reapply": true,
         "time": 0,
         "requirement": [{ "target": "targetType", "value": "Boss" }]
+      },
+      {
+        "type": "trigger",
+        "value": "AscentGuard2",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
       }
     ],
     "tags": ["Triggered", "Deflect"]
@@ -378,6 +384,12 @@
         "reapply": true,
         "time": 0,
         "requirement": [{ "target": "self", "value": "ExquisiteSceneryT0" }]
+      },
+      {
+        "type": "trigger",
+        "value": "AscentGuard1",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
       }
     ],
     "tags": ["General", "Triggered"]

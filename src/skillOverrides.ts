@@ -9,6 +9,8 @@ export type SkillMap = Record<string, SkillRecord>
 export type SkillCategory =
   | "JueyuXuanfengSpear"
   | "BoshanQuyueSpear"
+  | "CangJiangHuMiao"
+  | "JiuQuLongJian"
   | "Skystrike"
   | "Riven"
   | "VernalUmbrella"

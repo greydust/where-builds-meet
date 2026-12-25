@@ -1,0 +1,198 @@
+{
+  "ShangQingXiao": { "name": "上青霄", "duration": 7.5, "maxStack": 1, "refresh": true, "showCoverage": true },
+  "LongYou": { "name": "龍遊", "duration": 15, "maxStack": 1, "refresh": true },
+  "ChengYun": {
+    "name": "乘雲",
+    "duration": 10,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "AscentCloud" },
+          { "target": "self", "value": "ShangQingXiao" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LongYou" }] }
+        ],
+        "effect": { "baseDMGBonus": 0.15 }
+      },
+      {
+        "requirement": [
+          { "target": "skillTag", "value": "AscentCloud" },
+          { "target": "self", "value": "ShangQingXiao" },
+          { "target": "self", "value": "LongYou" }
+        ],
+        "effect": { "baseDMGBonus": 0.3 }
+      }
+    ]
+  },
+  "FuZe": {
+    "name": "覆澤",
+    "duration": 600,
+    "maxStack": 4,
+    "refresh": true,
+    "stackEffects": [
+      [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "AscentRain" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "baseDMGBonus": 0.4 }
+        }
+      ],
+      [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "AscentRain" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "baseDMGBonus": 0.8 }
+        }
+      ],
+      [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "AscentRain" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "baseDMGBonus": 1.2 }
+        }
+      ],
+      [
+        {
+          "requirement": [
+            { "target": "skillTag", "value": "AscentRain" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "baseDMGBonus": 1.6 }
+        }
+      ]
+    ]
+  },
+  "WuZheng": {
+    "name": "無爭無尤",
+    "duration": 5,
+    "maxStack": 10,
+    "refresh": true,
+    "stackEffects": [
+      [{ "effect": { "directDamageReduction": 0.02 } }],
+      [{ "effect": { "directDamageReduction": 0.04 } }],
+      [{ "effect": { "directDamageReduction": 0.06 } }],
+      [{ "effect": { "directDamageReduction": 0.08 } }],
+      [{ "effect": { "directDamageReduction": 0.1 } }],
+      [{ "effect": { "directDamageReduction": 0.12 } }],
+      [{ "effect": { "directDamageReduction": 0.14 } }],
+      [{ "effect": { "directDamageReduction": 0.16 } }],
+      [{ "effect": { "directDamageReduction": 0.18 } }],
+      [{ "effect": { "directDamageReduction": 0.2 } }]
+    ]
+  },
+  "PoChongJi": {
+    "name": "破重羈",
+    "duration": 8,
+    "maxStack": 3,
+    "refresh": true,
+    "stackEffects": [
+      [
+        {
+          "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }],
+          "effect": { "physicalPenetration": 3, "stonesplitPenetration": 3 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT4" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT6" }] }
+          ],
+          "effect": { "physicalPenetration": 4, "stonesplitPenetration": 4 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+          ],
+          "effect": { "physicalPenetration": 4, "stonesplitPenetration": 4 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "physicalPenetration": 6, "stonesplitPenetration": 6 }
+        }
+      ],
+      [
+        {
+          "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }],
+          "effect": { "physicalPenetration": 6, "stonesplitPenetration": 6 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT4" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT6" }] }
+          ],
+          "effect": { "physicalPenetration": 8, "stonesplitPenetration": 8 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+          ],
+          "effect": { "physicalPenetration": 8, "stonesplitPenetration": 8 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "physicalPenetration": 12, "stonesplitPenetration": 12 }
+        }
+      ],
+      [
+        {
+          "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }],
+          "effect": { "physicalPenetration": 9, "stonesplitPenetration": 9 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT4" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT6" }] }
+          ],
+          "effect": { "physicalPenetration": 12, "stonesplitPenetration": 12 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+          ],
+          "effect": { "physicalPenetration": 12, "stonesplitPenetration": 12 }
+        },
+        {
+          "requirement": [
+            { "target": "self", "value": "BuShiXianLeT6" },
+            { "target": "self", "value": "ShangQingXiao" }
+          ],
+          "effect": { "physicalPenetration": 18, "stonesplitPenetration": 18 }
+        }
+      ]
+    ]
+  },
+  "AscentPrevious": { "name": "蓄力技", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "LastQingZhou": { "name": "輕舟渡浦·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "LastYuDang": { "name": "雨當誅雲·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "LastCangMing": { "name": "滄溟兩生·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "LastLianShan": { "name": "連山出雲·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "LastZheLong": { "name": "蟄龍存身·記錄", "duration": 10, "maxStack": 1, "refresh": true, "hidden": true },
+  "WuZhengBase": {
+    "name": "無爭無尤",
+    "duration": 5,
+    "maxStack": 5,
+    "refresh": true,
+    "stackEffects": [
+      [{ "effect": { "directDamageReduction": 0.02 } }],
+      [{ "effect": { "directDamageReduction": 0.04 } }],
+      [{ "effect": { "directDamageReduction": 0.06 } }],
+      [{ "effect": { "directDamageReduction": 0.08 } }],
+      [{ "effect": { "directDamageReduction": 0.1 } }]
+    ]
+  }
+}

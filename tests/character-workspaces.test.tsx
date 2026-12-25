@@ -51,6 +51,7 @@ let container: HTMLDivElement
 let root: Root
 
 const path = "stonesplitStrength"
+const pairedPaths = Object.values(typedPathDefinitions).filter(definition => definition.lockedWeapons)
 const weapons = typedPathDefinitions[path].lockedWeapons!
 const sample = buildPresetInventory(defaultBuildPresets[0]).items.find(item => item.slot === "helmet")!
 const rotation = {
@@ -578,8 +579,8 @@ it("exports every legacy build, gear item and rotation before migrating path inv
   }
   for (const [key, value] of Object.entries(legacy)) setPersistentItem(key, value)
   const drive = parseCloudData({ format: "where-builds-meet-cloud", version: 1, data: legacy })
-  expect(drive.roster.characters).toHaveLength(13)
-  expect(Object.keys(drive.roster.pathCharacters)).toHaveLength(12)
+  expect(drive.roster.characters).toHaveLength(pairedPaths.length + 1)
+  expect(Object.keys(drive.roster.pathCharacters)).toHaveLength(pairedPaths.length)
   expect(drive.roster.pathCharacters).not.toHaveProperty("mixed")
 
   const { createObjectURL, download } = captureDownloads()
@@ -651,7 +652,7 @@ it("migrates sharing and preset selections without asking to back up empty colle
   await act(async () => renderWithMigrationGate())
 
   expect(container.querySelector('dialog[aria-label="Update saved data"][open]')).toBeNull()
-  expect(selector().options).toHaveLength(12)
+  expect(selector().options).toHaveLength(pairedPaths.length)
   expect(useLoadoutStore.getState().setupSelections.script).toBe("Insight")
   for (const { id } of readCloudSnapshot().data.roster.characters) {
     expect(localStorage.getItem(characterStorageKey(scriptStorageKey, id))).toBe("Insight")
@@ -680,6 +681,17 @@ it.each([
   await act(async () => renderWithMigrationGate())
   expect(container.querySelector('dialog[aria-label="Update saved data"][open]')).not.toBeNull()
   expect(localStorage.getItem(characterRosterStorageKey)).toBeNull()
+})
+
+it("opens the Ascent preview with its locked weapon pair without Dev mode", async () => {
+  await act(async () => renderWithMigrationGate())
+  await clickButton("Settings")
+  expect(pathOption("stonesplitAscent")?.textContent).toContain("Preview")
+  await selectCombatPath("stonesplitAscent")
+  expect(pathSelector().dataset.pathId).toBe("stonesplitAscent")
+  expect(pathSelector().querySelector("img")?.getAttribute("src")).toBeTruthy()
+  const selected = [...container.querySelectorAll<HTMLOptionElement>("select:disabled option:checked")]
+  expect(selected.map(option => option.value)).toEqual(expect.arrayContaining(["cangJiangHuMiao", "jiuQuLongJian"]))
 })
 
 it("shows Mixed and Skill Editor only in Dev mode and removes the old sharing controls", async () => {

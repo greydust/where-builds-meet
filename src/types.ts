@@ -61,6 +61,7 @@ export type CharacterStats = {
   vsPlayerDmg: number
   moBladeDmgBoost: number
   hengBladeDmgBoost: number
+  panlongStaffDmgBoost: number
   umbrellaDmgBoost: number
   ropeDartDmgBoost: number
   gauntletDmgBoost: number
@@ -91,6 +92,8 @@ export type EnemyProfile = {
 }
 
 export const weaponIds = [
+  "cangJiangHuMiao",
+  "jiuQuLongJian",
   "boshanQuyueSpear",
   "jueyuXuanfengSpear",
   "snowparting",
@@ -117,9 +120,11 @@ export const weaponIds = [
   "willowbendFan",
 ] as const
 export type WeaponId = (typeof weaponIds)[number]
+const preAscentWeaponIds = weaponIds.filter(id => id !== "cangJiangHuMiao" && id !== "jiuQuLongJian")
 const legacyUniversalWeaponIdSets: readonly (readonly WeaponId[])[] = [
-  weaponIds.filter(id => id !== "jueyuXuanfengSpear" && id !== "boshanQuyueSpear"),
-  weaponIds.filter(
+  preAscentWeaponIds,
+  preAscentWeaponIds.filter(id => id !== "jueyuXuanfengSpear" && id !== "boshanQuyueSpear"),
+  preAscentWeaponIds.filter(
     id =>
       id !== "museflowWaistDrum" && id !== "willowbendFan" && id !== "jueyuXuanfengSpear" && id !== "boshanQuyueSpear",
   ),
@@ -161,6 +166,7 @@ export function normalizeStoredWeaponIds(value: unknown): WeaponId[] {
 }
 export type WeaponFamily =
   | "HengBlade"
+  | "PanlongStaff"
   | "MoBlade"
   | "Spear"
   | "Umbrella"

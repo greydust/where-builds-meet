@@ -1,0 +1,98 @@
+{
+  "name": "大澤生雲",
+  "sourceEdition": "CN",
+  "sourceId": 802,
+  "sourceTiers": [
+    [
+      {
+        "text": "每次进入#Y上青霄#E状态即可获得1层#Y覆泽#E效果：每层使<雨当诛云·上青霄|781|#C|20802|20802206>与<沧溟两生|781|#C|20802|20802207>造成的基础伤害提升40%，最多2层，命中任意目标后消耗全部层数。"
+      }
+    ],
+    [{ "text": "#Y覆泽#E最多叠加#Y4层#E。", "bullet": true }],
+    [{ "text": "<会心率|780|#C|21>提升，效果随单人模式等级提升。", "bullet": true }],
+    [
+      {
+        "text": "#Y覆泽#E效果下对拥有#Y迷津#E效果的目标造成任意#Y蓄力技#E伤害时，延长其#Y迷津#E10秒，触发间隔5秒，#Y迷津#E最多因此延长至#Y30秒#E。",
+        "bullet": true
+      }
+    ],
+    [{ "text": "#Y覆泽#E效果下自身造成的#Y蓄力技#E会心伤害提升#Y8%#E。", "bullet": true }],
+    [{ "text": "<会心伤害加成|780|#C|155>提升4.0%。", "bullet": true }],
+    [
+      {
+        "text": "<临流抚刃|781|#C|20802|20802101>在无#Y覆泽#E效果时释放可获得1层#Y覆泽#E；<雨当诛云·上青霄|781|#C|20802|20802206>与<沧溟两生|781|#C|20802|20802207>在消耗满层#Y覆泽#E效果释放后可保留#Y1层#E。",
+        "bullet": true
+      }
+    ]
+  ],
+  "altersTimeline": true,
+  "effect": {
+    "DaZeShengYunT0": {},
+    "DaZeShengYunT1": {},
+    "DaZeShengYunT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "crit": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                0.017,
+                0.023,
+                0.031,
+                0.039,
+                0.046,
+                0.046,
+                0.046,
+                0.054,
+                0.063,
+                0.074,
+                0.082,
+                0.086,
+                0.09,
+                0.097,
+                0.104,
+                0.113,
+                0.121,
+                0.13,
+                0.14,
+                0.15,
+                0.161
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "DaZeShengYunT3": {
+      "trigger": [
+        {
+          "event": "damage",
+          "requirement": [
+            { "target": "self", "value": "FuZe" },
+            { "target": "skillTag", "value": "Charged" },
+            { "target": "target", "value": "MiJin" }
+          ],
+          "cooldown": 5,
+          "action": [{ "type": "trigger", "value": "AscentExtendMist", "time": 0, "requirement": [] }]
+        }
+      ]
+    },
+    "DaZeShengYunT4": {
+      "effect": [
+        {
+          "requirement": [
+            { "target": "self", "value": "FuZe" },
+            { "target": "skillTag", "value": "Charged" }
+          ],
+          "stat": { "critDmgBonus": 0.08 }
+        }
+      ]
+    },
+    "DaZeShengYunT5": { "effect": [{ "rawStat": { "critDmgBonus": 0.04 } }] },
+    "DaZeShengYunT6": {}
+  }
+}

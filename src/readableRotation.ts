@@ -9,6 +9,8 @@ const formatHits = (count: number) => `${count} ${count === 1 ? "hit" : "hits"}`
 
 const weaponLabels: Record<WeaponId, string> = {
   boshanQuyueSpear: "Blue",
+  cangJiangHuMiao: "蒼江忽渺",
+  jiuQuLongJian: "九衢龍見",
   jueyuXuanfengSpear: "Red",
   snowparting: "Heng",
   phalanxbane: "Mo",
