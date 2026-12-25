@@ -4455,10 +4455,10 @@ to fit an ordinary 連山出雲 before the first parry. Both routes land
 連山出雲 after the third parry (3.3 m on finite Vitality, 4 m on IV), switch directly to Heng Blade
 and use the light charge. Walk out to 6 m for Flute before the second
 dodge grants Mystery DMG Boost. After 滄溟兩生, walk back inside 4 m
-and switch directly to staff for another 連山出雲. Cast the last Flute
-before the fifth parry, staying at 3.96 m on finite Vitality or 4 m on IV
-for all four hits of 連山出雲.
-Walk to 7.04 m for the higher Flute bonus on 滄溟兩生 at about 59.93 s.
+and switch directly to staff for another 連山出雲. Use 輕舟渡浦 after
+the third dodge, then 蟄龍存身 and 連山出雲 before the fifth parry.
+Switch to Heng Blade and walk to 7.04 m during the final Flute.
+Cancel with Deflect and start 滄溟兩生 at 57 s so it hits at 59.5 s.
 
 Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise
