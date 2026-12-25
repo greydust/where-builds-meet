@@ -4373,7 +4373,12 @@ Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21
 Panlong Staff). The Preview path opens without Dev mode and defaults to a fully relayed
 Max build with Morale Chant. Both dummy presets use that build, open at 3.3 m
 and enable auto attacks. Max builds use 流火, Min builds use
-Etherwrath, and both use Formbend. All four armor pieces take 九衢蒼江·蓄力技增傷 at
+Etherwrath, and all four builds leave the armor set empty.
+All builds use Art of Panlong Staff DMG Boost alongside the Heng Blade
+bonus. Max builds move the staff's Critical roll to the chestpiece in
+place of Min Physical Attack. Min builds use Max Stonesplit Attack
+instead of Power on the six non-weapon pieces.
+All four armor pieces take 九衢蒼江·蓄力技增傷 at
 the tier maximum. The normal layer of wwm-attunements.json gives 488
 for charged damage, 489–490 for staff Martial Art and Special damage,
 and 491–492 for the equivalent Heng Blade skills. The combined name
@@ -4384,13 +4389,13 @@ The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
 one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
 through 102801504 without starting a new window. The last 連山出雲 before
 the second parry is an ordinary charge after the first window expires.
-On finite Vitality, the first 滄溟兩生 breaks Qi at 38.34 s. On IV, Qi
-breaks at 36.30 s and the first 滄溟兩生 lands during exhaustion.
+Qi breaks at 35.526 s on finite Vitality and 35.82 s on IV. Both first
+滄溟兩生 hits land during exhaustion at 38.34 s.
 
-In the fourth window, 流火墜野 hits the exhausted dummy at 45.323 s.
-The T6 extension restores enhanced skill uses, so the next 連山出雲 at
-46.206 s is available again. The fifth parry funds a second finisher. Both hits use four
-覆澤 stacks and Flute, first at 3.3 m and then at 6.5 m. The last hit crosses three Qi thresholds
+In the fourth window, 流火墜野 hits the exhausted dummy around 45.33 s.
+The T6 extension restores enhanced skill uses, so the next 連山出雲 around
+46.21 s is available again. The fifth parry funds a second finisher. Both hits use four
+覆澤 stacks and Flute, first at 6 m and then at 7.04 m. The last hit crosses three Qi thresholds
 at once. The fixed schedule records all three at the same timestamp.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
@@ -4441,12 +4446,19 @@ the multiplayer dungeon branch for dummies and bosses. This is the preview
 mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
 cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
 Both presets parry at 5.5, 17.5, 29.5, 41.5 and 53.5 s. After Ghostly
-Steps – Umbra, use regular Dodge at 23.4 and 35.4 s, 100 ms before each
-incoming attack. Finite Vitality skips the opening Flute to pay for Umbra
-and two later Flutes. Stay at 3.3 m through the third parry to land
-連山出雲, switch to Heng Blade and use the light charge. The second dodge
-puts Mystery DMG Boost on the first 滄溟兩生. Move to 6.5 m with the last
-Flute for the second finisher.
+Steps – Umbra, use regular Dodge at 23.4, 35.4 and about 47.48 s.
+IV stays on staff for the first dodge to keep the 流火墜野 follow-up.
+All other dodges use Heng Blade to trigger the Umbra counter.
+Finite Vitality skips the opening Flute to pay for Umbra
+and two later Flutes. It opens with a direct switch to staff after 輕舟渡浦
+to fit an ordinary 連山出雲 before the first parry. Both routes land
+連山出雲 after the third parry (3.3 m on finite Vitality, 4 m on IV), switch directly to Heng Blade
+and use the light charge. Walk out to 6 m for Flute before the second
+dodge grants Mystery DMG Boost. After 滄溟兩生, walk back inside 4 m
+and switch directly to staff for another 連山出雲. Cast the last Flute
+before the fifth parry, staying at 3.96 m on finite Vitality or 4 m on IV
+for all four hits of 連山出雲.
+Walk to 7.04 m for the higher Flute bonus on 滄溟兩生 at about 59.93 s.
 
 Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise

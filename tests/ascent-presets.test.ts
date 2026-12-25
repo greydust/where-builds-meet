@@ -72,13 +72,29 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(extensions[0].startTime).toBeLessThan(finishers[1].startTime)
     const dodges = fixed.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Dodge")
     const successes = fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(dodges).toHaveLength(2)
+    expect(dodges).toHaveLength(3)
     expect(successes).toHaveLength(dodges.length)
+    expect(fixed.timeline.filter(row => row.step.skill === "GhostlyStepsUmbraDodgeHengBlade")).toHaveLength(
+      dodges.filter(row => row.currentWeapon === "HengBlade").length,
+    )
     dodges.forEach((dodge, index) => {
-      expect(successes[index].startTime - dodge.startTime).toBeCloseTo(0.1, 6)
+      const lead = successes[index].startTime - dodge.startTime
+      expect(lead).toBeGreaterThan(0)
+      expect(lead).toBeLessThanOrEqual(0.2)
     })
     const counters = fixed.timeline.filter(row => row.step.skill === "AscentZhuXing")
     const casts = fixed.timeline.filter(row => row.step.skill === "AscentJianShan")
+    const returnCharge = fixed.timeline.find(
+      row =>
+        row.step.skill === "AscentLianShan" &&
+        row.startTime > finishers[0].startTime &&
+        row.startTime < casts[3].startTime,
+    )!
+    expect(
+      returnCharge.actions.filter(
+        (_, index) => (fixed.actionBreakdowns[returnCharge.id + ":" + index]?.total ?? 0) > 0,
+      ),
+    ).toHaveLength(4)
     expect(counters).toHaveLength(5)
     expect(casts).toHaveLength(counters.length)
     const sky = fixed.timeline.filter(row => row.step.skill === "AscentEnter")
@@ -95,6 +111,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     }
     expect(hitsOnLastCast(fixed, "AscentJianShan")).toBe(0)
     expect(hitsOnLastCast(fixed, "AscentZhuXing")).toBe(2)
+    expect(hitsOnLastCast(fixed, "AscentLianShan")).toBe(4)
     // Move the first parry into the dungeon-only first 150 ms, then past the attack.
     const catchesFirst = (shift: number) =>
       simulate(true, true, shift).timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime < 10)

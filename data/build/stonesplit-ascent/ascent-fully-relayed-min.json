@@ -12,7 +12,7 @@
       { "innerWay": "MoraleChant", "tier": "T6" }
     ],
     "weaponSets": { "Etherwrath": 4 },
-    "armorSets": { "Formbend": 4 },
+    "armorSets": {},
     "bowRingSet": "Precision",
     "arsenal": "Stonesplit"
   },
@@ -39,7 +39,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
-          { "key": "crit", "value": 0.0846 },
+          { "key": "panlongStaffDmgBoost", "value": 0.05828 },
           { "key": "precision", "value": 0.0752 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
@@ -53,7 +53,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "allMartialArts", "value": 0.03008 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -66,7 +66,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "allMartialArts", "value": 0.03008 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -79,7 +79,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "precision", "value": 0.0752 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.06 }
       },
@@ -92,7 +92,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "precision", "value": 0.0752 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.06 }
       },
@@ -105,7 +105,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "vsBossDmg", "value": 0.03008 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.06 }
       },
@@ -118,7 +118,7 @@
           { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "agility", "value": 46.43599999999999 },
           { "key": "vsBossDmg", "value": 0.03008 },
-          { "key": "power", "value": 46.43599999999999 }
+          { "key": "maxStonesplit", "value": 41.548 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.06 }
       }
@@ -145,7 +145,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
-          { "key": "crit", "value": 0.09775999999999999 },
+          { "key": "panlongStaffDmgBoost", "value": 0.06956 },
           { "key": "precision", "value": 0.08836 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
@@ -159,7 +159,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "allMartialArts", "value": 0.033839999999999995 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
@@ -172,7 +172,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "allMartialArts", "value": 0.033839999999999995 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
@@ -185,7 +185,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "precision", "value": 0.08836 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.07 }
       },
@@ -198,7 +198,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "precision", "value": 0.08836 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.07 }
       },
@@ -211,7 +211,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "vsBossDmg", "value": 0.035719999999999995 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.07 }
       },
@@ -224,7 +224,7 @@
           { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
           { "key": "vsBossDmg", "value": 0.035719999999999995 },
-          { "key": "power", "value": 53.955999999999996 }
+          { "key": "maxStonesplit", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.07 }
       }
@@ -251,7 +251,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
-          { "key": "crit", "value": 0.11467999999999999 },
+          { "key": "panlongStaffDmgBoost", "value": 0.08084 },
           { "key": "precision", "value": 0.10152 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
@@ -265,7 +265,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "allMartialArts", "value": 0.03948 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -278,7 +278,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "allMartialArts", "value": 0.03948 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -291,7 +291,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "precision", "value": 0.10152 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
       },
@@ -304,7 +304,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "precision", "value": 0.10152 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
       },
@@ -317,7 +317,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "vsBossDmg", "value": 0.041359999999999994 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
       },
@@ -330,7 +330,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "vsBossDmg", "value": 0.041359999999999994 },
-          { "key": "power", "value": 62.791999999999994 }
+          { "key": "maxStonesplit", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
       }
@@ -357,7 +357,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
-          { "key": "crit", "value": 0.1316 },
+          { "key": "panlongStaffDmgBoost", "value": 0.09212 },
           { "key": "precision", "value": 0.11656 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
@@ -371,7 +371,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "allMartialArts", "value": 0.04606 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -384,7 +384,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "allMartialArts", "value": 0.04606 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -397,7 +397,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "precision", "value": 0.11656 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.092 }
       },
@@ -410,7 +410,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "precision", "value": 0.11656 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.092 }
       },
@@ -423,7 +423,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "vsBossDmg", "value": 0.047939999999999997 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.092 }
       },
@@ -436,7 +436,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "vsBossDmg", "value": 0.047939999999999997 },
-          { "key": "power", "value": 72.192 }
+          { "key": "maxStonesplit", "value": 64.672 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.092 }
       }
@@ -463,7 +463,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
-          { "key": "crit", "value": 0.15228 },
+          { "key": "panlongStaffDmgBoost", "value": 0.10622 },
           { "key": "precision", "value": 0.13535999999999998 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
@@ -477,7 +477,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "allMartialArts", "value": 0.05264 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
@@ -490,7 +490,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "allMartialArts", "value": 0.05264 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
@@ -503,7 +503,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "precision", "value": 0.13535999999999998 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.106 }
       },
@@ -516,7 +516,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "precision", "value": 0.13535999999999998 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.106 }
       },
@@ -529,7 +529,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "vsBossDmg", "value": 0.055459999999999995 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.106 }
       },
@@ -542,7 +542,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "vsBossDmg", "value": 0.055459999999999995 },
-          { "key": "power", "value": 83.096 }
+          { "key": "maxStonesplit", "value": 74.448 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.106 }
       }
