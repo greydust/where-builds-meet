@@ -644,6 +644,7 @@
     "movement": null
   },
   "AscentCangMing": {
+    "branchGroup": "AscentPhysique",
     "name": "滄溟兩生",
     "shortName": "Heng HC Alt",
     "castTime": 3.833,
@@ -795,6 +796,7 @@
     "movement": null
   },
   "AscentTanLi": {
+    "branchGroup": "AscentPhysique",
     "name": "探驪捉影",
     "shortName": "Heng VC 2",
     "castTime": 3.167,

@@ -946,6 +946,7 @@
     "movement": null
   },
   "AscentWoXuan": {
+    "branchGroup": "AscentPhysique",
     "name": "斡旋六合",
     "shortName": "Staff VC 2",
     "castTime": 2.083,
@@ -1227,6 +1228,7 @@
     "movement": null
   },
   "AscentHeRi": {
+    "branchGroup": "AscentPhysique",
     "name": "赫日行空",
     "shortName": "Staff Spin",
     "castTime": 5.2,

@@ -70,7 +70,13 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(extensions).toHaveLength(1)
     expect(extensions[0].startTime).toBeGreaterThan(finishers[0].startTime)
     expect(extensions[0].startTime).toBeLessThan(finishers[1].startTime)
-    expect(fixed.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(true)
+    const dodges = fixed.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Dodge")
+    const successes = fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
+    expect(dodges).toHaveLength(2)
+    expect(successes).toHaveLength(dodges.length)
+    dodges.forEach((dodge, index) => {
+      expect(successes[index].startTime - dodge.startTime).toBeCloseTo(0.1, 6)
+    })
     const counters = fixed.timeline.filter(row => row.step.skill === "AscentZhuXing")
     const casts = fixed.timeline.filter(row => row.step.skill === "AscentJianShan")
     expect(counters).toHaveLength(5)
@@ -95,6 +101,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(catchesFirst(0.2)).toBe(true)
     expect(catchesFirst(0.4)).toBe(false)
     const passive = simulate(false, false)
+    expect(passive.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(false)
     expect(passive.timeline.some(row => row.step.skill === "AscentZhuXing")).toBe(false)
     expect(hitsOnLastCast(passive, "AscentJianShan")).toBe(7)
     for (const row of fixed.timeline) {

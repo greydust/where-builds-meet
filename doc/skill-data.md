@@ -4382,16 +4382,22 @@ This preview applies it to Ascent hits tagged Charged.
 
 The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
 one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
-through 102801504 without starting a new window. The first finisher breaks
-Qi. During exhaustion, the fourth window's 流火墜野 extends 上青霄 by four
-seconds, so the fifth parry funds a second finisher. Both hits use four
-覆澤 stacks and Flute at 6.5 m. The last hit crosses three Qi thresholds
+through 102801504 without starting a new window. The last 連山出雲 before
+the second parry is an ordinary charge after the first window expires.
+On finite Vitality, the first 滄溟兩生 breaks Qi at 38.34 s. On IV, Qi
+breaks at 36.30 s and the first 滄溟兩生 lands during exhaustion.
+
+In the fourth window, 流火墜野 hits the exhausted dummy at 45.323 s.
+The T6 extension restores enhanced skill uses, so the next 連山出雲 at
+46.206 s is available again. The fifth parry funds a second finisher. Both hits use four
+覆澤 stacks and Flute, first at 3.3 m and then at 6.5 m. The last hit crosses three Qi thresholds
 at once. The fixed schedule records all three at the same timestamp.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
-require all three charges. Edited routes must still respect body skill
-selection and alternate enhanced 連山出雲 and 蟄龍存身 under 801 T0.
+require all three charges. Edited routes must still alternate enhanced
+連山出雲 and 蟄龍存身 under 801 T0
+between resets.
 
 The CN item-set export (site/public-site/data/cn-item-sets.json, 流火)
 gives maximum physical attack at two pieces. Four pieces retain this bonus
@@ -4434,8 +4440,15 @@ DragonMight models resource 176, starting empty. A full 100 points enables
 the multiplayer dungeon branch for dummies and bosses. This is the preview
 mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
 cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
-Both presets parry at 5.5, 17.5, 29.5, 41.5 and 53.5 s and dodge at
-23.5 s. Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
+Both presets parry at 5.5, 17.5, 29.5, 41.5 and 53.5 s. After Ghostly
+Steps – Umbra, use regular Dodge at 23.4 and 35.4 s, 100 ms before each
+incoming attack. Finite Vitality skips the opening Flute to pay for Umbra
+and two later Flutes. Stay at 3.3 m through the third parry to land
+連山出雲, switch to Heng Blade and use the light charge. The second dodge
+puts Mystery DMG Boost on the first 滄溟兩生. Move to 6.5 m with the last
+Flute for the second finisher.
+
+Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise
 node 86 delays AttackDetect 85 by 0.150 s for a 0.216 s window. The
 attackResponseLead modifier advances the opening and preserves the end.
@@ -4454,8 +4467,11 @@ action copies fromResource after subtracting an optional threshold,
 clamped to the destination maximum. An extend action moves only
 the expiry actions to the new end. The original application benefits do not repeat.
 
-Changing ping or earlier casts can miss those windows. Select optional body
-skills manually. The model does not enforce loadout replacements, conditional
+Changing ping or earlier casts can miss those windows. The editor uses one
+`AscentPhysique` branch group across both weapons. Casting 探驪捉影,
+滄溟兩生, 斡旋六合, or 赫日行空 locks the other three until the last
+cast of the selected skill is removed or replaced. The model does not
+enforce loadout replacements, conditional
 reuse or 斡維 availability, or the optional two-second duration increase.
 赫日行空 models the full spin and throw without solo counters. 潛鱗 and
 負岳 are not simulated.

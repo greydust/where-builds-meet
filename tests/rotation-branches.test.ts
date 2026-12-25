@@ -8,7 +8,17 @@ import type { RotationStep } from "@/calculations/rotationTimeline"
 
 const cast = (skill: string): RotationStep => ({ type: "skill", skill })
 
+const physiqueSkills = ["AscentTanLi", "AscentCangMing", "AscentWoXuan", "AscentHeRi"]
+
+it("flags mixed Ascent Physique casts across weapons while allowing independent branches", () => {
+  const steps = [cast("AscentTanLi"), cast("DragonsBreath"), cast("AscentHeRi"), cast("AscentWoXuan")]
+  expect([...rotationBranchChecks(steps, allSkillDefinitions).invalid]).toEqual([2, 3])
+})
+
 it.each([
+  ...physiqueSkills.flatMap(selected =>
+    physiqueSkills.filter(other => other !== selected).map(other => [selected, other]),
+  ),
   ["DragonsBreath", "DragonsBreathSmolder"],
   ["DragonsBreathSmolder", "DragonsBreath"],
   ["GhostlySteps", "GhostlyStepsUmbra"],
