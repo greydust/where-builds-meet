@@ -11,10 +11,7 @@
       "SnowpartingBlade",
       "PhalanxbaneBlade",
       "ThundercryBlade",
-      "StormbreakerSpear",
-      "StonesplitAscent",
-      "CangJiangHuMiao",
-      "JiuQuLongJian"
+      "StormbreakerSpear"
     ],
     "options": {
       "0": { "name": "0", "effect": {} },

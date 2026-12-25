@@ -12,7 +12,7 @@
       { "innerWay": "MoraleChant", "tier": "T6" }
     ],
     "weaponSets": { "LiuHuo": 4 },
-    "armorSets": { "Formbend": 4 },
+    "armorSets": {},
     "bowRingSet": "Precision",
     "arsenal": "Stonesplit"
   },
@@ -39,7 +39,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 73.13199999999999 },
           { "key": "power", "value": 46.43599999999999 },
-          { "key": "crit", "value": 0.0846 },
+          { "key": "panlongStaffDmgBoost", "value": 0.05828 },
           { "key": "precision", "value": 0.0752 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
@@ -91,7 +91,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 73.13199999999999 },
           { "key": "power", "value": 46.43599999999999 },
-          { "key": "minPhys", "value": 73.13199999999999 },
+          { "key": "crit", "value": 0.0846 },
           { "key": "precision", "value": 0.0752 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.06 }
@@ -145,7 +145,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "power", "value": 53.955999999999996 },
-          { "key": "crit", "value": 0.09775999999999999 },
+          { "key": "panlongStaffDmgBoost", "value": 0.06956 },
           { "key": "precision", "value": 0.08836 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
@@ -197,7 +197,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "power", "value": 53.955999999999996 },
-          { "key": "minPhys", "value": 85.16399999999999 },
+          { "key": "crit", "value": 0.09775999999999999 },
           { "key": "precision", "value": 0.08836 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.07 }
@@ -251,7 +251,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 99.264 },
           { "key": "power", "value": 62.791999999999994 },
-          { "key": "crit", "value": 0.11467999999999999 },
+          { "key": "panlongStaffDmgBoost", "value": 0.08084 },
           { "key": "momentum", "value": 62.791999999999994 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
@@ -303,7 +303,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 99.264 },
           { "key": "power", "value": 62.791999999999994 },
-          { "key": "minPhys", "value": 99.264 },
+          { "key": "crit", "value": 0.11467999999999999 },
           { "key": "precision", "value": 0.10152 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
@@ -357,7 +357,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 114.116 },
           { "key": "power", "value": 72.192 },
-          { "key": "crit", "value": 0.1316 },
+          { "key": "panlongStaffDmgBoost", "value": 0.09212 },
           { "key": "agility", "value": 72.192 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
@@ -409,7 +409,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 114.116 },
           { "key": "power", "value": 72.192 },
-          { "key": "minPhys", "value": 114.116 },
+          { "key": "crit", "value": 0.1316 },
           { "key": "precision", "value": 0.11656 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.092 }
@@ -463,7 +463,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 131.224 },
           { "key": "power", "value": 83.096 },
-          { "key": "crit", "value": 0.15228 },
+          { "key": "panlongStaffDmgBoost", "value": 0.10622 },
           { "key": "momentum", "value": 83.096 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
@@ -515,7 +515,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 131.224 },
           { "key": "power", "value": 83.096 },
-          { "key": "minPhys", "value": 131.224 },
+          { "key": "crit", "value": 0.15228 },
           { "key": "precision", "value": 0.13535999999999998 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.106 }
