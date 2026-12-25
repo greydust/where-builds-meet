@@ -62,7 +62,9 @@ describe("Wings integration", () => {
         id !== "museflowWaistDrum" &&
         id !== "willowbendFan" &&
         id !== "jueyuXuanfengSpear" &&
-        id !== "boshanQuyueSpear",
+        id !== "boshanQuyueSpear" &&
+        id !== "jiuQuLongJian" &&
+        id !== "cangJiangHuMiao",
     )
     expect(normalizeStoredWeaponIds(oldUniversal)).toEqual([...weaponIds])
     expect(normalizeStoredWeaponIds(["panaceaFan", "soulshadeUmbrella"])).toEqual(["panaceaFan", "soulshadeUmbrella"])

@@ -78,6 +78,8 @@ describe("skill-override-calculation", () => {
     const defaults: Record<SkillCategory, SkillMap> = {
       JueyuXuanfengSpear: {},
       BoshanQuyueSpear: {},
+      CangJiangHuMiao: {},
+      JiuQuLongJian: {},
       Skystrike: {},
       Riven: {},
       VernalUmbrella: {},

@@ -1575,6 +1575,7 @@ export function RotationEditorTab({
       ? [{ resource: "Binge", label: t("system.resource.binge") }]
       : []),
     ...(showBlossoms ? [{ resource: "Blossoms", label: t("system.resource.blossoms") }] : []),
+    ...(pathId === "stonesplitAscent" ? [{ resource: "DragonMight", label: t("system.resource.dragonMight") }] : []),
     ...(pathId === "bellstrikeBolt" ? [{ resource: "SpearMomentum", label: t("system.resource.spearMomentum") }] : []),
     ...(showBlossoms || rotationUsesEndurance(timeline)
       ? [{ resource: "Endurance", label: t("system.resource.endurance") }]

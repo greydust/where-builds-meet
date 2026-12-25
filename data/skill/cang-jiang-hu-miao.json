@@ -1,0 +1,1266 @@
+{
+  "AscentEntryGains": {
+    "name": "覆澤",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "FuZe",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "DaZeShengYunT0" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "DaZeShengYunT1" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "FuZe", "stack": 2 }] }
+            ]
+          }
+        ]
+      },
+      { "type": "addResource", "value": "FuJing", "time": 0, "amount": 1 }
+    ],
+    "hideFromRotationEditor": true
+  },
+  "AscentEnter": {
+    "name": "上青霄",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      { "type": "setResource", "value": "DragonMight", "amount": 0 },
+      { "type": "apply", "target": "self", "value": "ShangQingXiao", "stack": 1, "time": 0 },
+      { "type": "trigger", "value": "AscentEntryGains", "time": 0 }
+    ],
+    "hideFromRotationEditor": true
+  },
+  "AscentLinLiu": {
+    "name": "臨流撫刃",
+    "shortName": "Heng Q",
+    "castTime": 0.8667,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "MartialArt"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "FuZe",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "DaZeShengYunT6" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "FuZe" }] }
+        ]
+      },
+      {
+        "type": "damage",
+        "time": 0.6,
+        "phyCoef": 1.614,
+        "phyBonus": 447.0,
+        "attrCoef": 1.614,
+        "attrBonus": 244.0,
+        "hitbox": [0, 10.0]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "cooldown": 12,
+    "movement": null
+  },
+  "AscentMoJian": {
+    "name": "莫鑑流沫",
+    "shortName": "Heng Special",
+    "castTime": 1.308,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Special"],
+    "action": [
+      { "type": "consumeResource", "value": "Endurance", "amount": 25, "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.508,
+        "phyCoef": 0.20838,
+        "phyBonus": 57.7,
+        "attrCoef": 0.20838,
+        "attrBonus": 31.4,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "MiJin",
+        "stack": 1,
+        "time": 0.508,
+        "requirement": [{ "target": "self", "value": "AscentMist1" }],
+        "duration": 15,
+        "requiresHit": true,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "MiJin",
+        "stack": 1,
+        "time": 0.508,
+        "requirement": [{ "target": "self", "value": "AscentMist2" }],
+        "duration": 30,
+        "requiresHit": true,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.574,
+        "phyCoef": 0.20838,
+        "phyBonus": 57.7,
+        "attrCoef": 0.20838,
+        "attrBonus": 31.4,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.749,
+        "phyCoef": 0.83352,
+        "phyBonus": 230.8,
+        "attrCoef": 0.83352,
+        "attrBonus": 125.6,
+        "hitbox": [0, 9.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.815,
+        "phyCoef": 0.83352,
+        "phyBonus": 230.8,
+        "attrCoef": 0.83352,
+        "attrBonus": 125.6,
+        "hitbox": [0, 9.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "cooldown": 15,
+    "movement": null
+  },
+  "AscentQingZhou": {
+    "name": "輕舟渡浦",
+    "shortName": "Heng LC",
+    "castTime": 1.6154,
+    "weapon": "HengBlade",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "HengBlade",
+      "CangJiangHuMiao",
+      "Ascent",
+      "Light",
+      "Charged",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 0,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastQingZhou" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastQingZhou" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "target": "self", "value": "BuShiXianLeT4" }
+        ],
+        "duration": 12
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastQingZhou" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }
+        ],
+        "duration": 8
+      },
+      { "type": "consume", "target": "self", "value": "LastYuDang", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastLianShan", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastZheLong", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "LastQingZhou", "stack": 1, "time": 0 },
+      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "consumeResource",
+        "value": "Endurance",
+        "amount": 15,
+        "time": 0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }]
+      },
+      {
+        "type": "damage",
+        "time": 0.35,
+        "phyCoef": 0.649248,
+        "phyBonus": 179.7,
+        "attrCoef": 0.649248,
+        "attrBonus": 97.8,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.35,
+        "phyCoef": 0.8440224,
+        "phyBonus": 233.61,
+        "attrCoef": 0.8440224,
+        "attrBonus": 127.14,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.58,
+        "phyCoef": 0.649248,
+        "phyBonus": 179.7,
+        "attrCoef": 0.649248,
+        "attrBonus": 97.8,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.58,
+        "phyCoef": 0.8440224,
+        "phyBonus": 233.61,
+        "attrCoef": 0.8440224,
+        "attrBonus": 127.14,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.846,
+        "phyCoef": 0.865664,
+        "phyBonus": 239.6,
+        "attrCoef": 0.865664,
+        "attrBonus": 130.4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.846,
+        "phyCoef": 1.1253632,
+        "phyBonus": 311.48,
+        "attrCoef": 1.1253632,
+        "attrBonus": 169.52,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 10,
+        "time": 0.846,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.4 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentChiBo": {
+    "name": "馳波投梭",
+    "shortName": "Heng VC",
+    "castTime": 1.308,
+    "weapon": "HengBlade",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "HengBlade",
+      "CangJiangHuMiao",
+      "Ascent",
+      "VariedCombo",
+      "AscentDerived",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.607,
+        "phyCoef": 0.4778875,
+        "phyBonus": 132.25,
+        "attrCoef": 0.4778875,
+        "attrBonus": 72.0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.673,
+        "phyCoef": 0.4778875,
+        "phyBonus": 132.25,
+        "attrCoef": 0.4778875,
+        "attrBonus": 72.0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.607,
+        "phyCoef": 0.62125375,
+        "phyBonus": 171.925,
+        "attrCoef": 0.62125375,
+        "attrBonus": 93.6,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.673,
+        "phyCoef": 0.62125375,
+        "phyBonus": 171.925,
+        "attrCoef": 0.62125375,
+        "attrBonus": 93.6,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 20,
+        "time": 0.607,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.038,
+        "phyCoef": 0.4778875,
+        "phyBonus": 132.25,
+        "attrCoef": 0.4778875,
+        "attrBonus": 72.0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.104,
+        "phyCoef": 0.4778875,
+        "phyBonus": 132.25,
+        "attrCoef": 0.4778875,
+        "attrBonus": 72.0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.038,
+        "phyCoef": 0.62125375,
+        "phyBonus": 171.925,
+        "attrCoef": 0.62125375,
+        "attrBonus": 93.6,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.104,
+        "phyCoef": 0.62125375,
+        "phyBonus": 171.925,
+        "attrCoef": 0.62125375,
+        "attrBonus": 93.6,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.6 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentYuDang": {
+    "name": "雨當誅雲",
+    "shortName": "Heng HC",
+    "castTime": 1.625,
+    "weapon": "HengBlade",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "HengBlade",
+      "CangJiangHuMiao",
+      "Ascent",
+      "Heavy",
+      "Charged",
+      "AscentRain",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 0,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastYuDang" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastYuDang" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "target": "self", "value": "BuShiXianLeT4" }
+        ],
+        "duration": 12
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastYuDang" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }
+        ],
+        "duration": 8
+      },
+      { "type": "consume", "target": "self", "value": "LastQingZhou", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastLianShan", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastZheLong", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "LastYuDang", "stack": 1, "time": 0 },
+      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "consumeResource",
+        "value": "Endurance",
+        "amount": 10,
+        "time": 0,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }]
+      },
+      {
+        "type": "damage",
+        "time": 0.388,
+        "phyCoef": 0.39912,
+        "phyBonus": 110.6,
+        "attrCoef": 0.39912,
+        "attrBonus": 60.2,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.388,
+        "phyCoef": 0.518856,
+        "phyBonus": 143.78,
+        "attrCoef": 0.518856,
+        "attrBonus": 78.26,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.86,
+        "phyCoef": 0.79824,
+        "phyBonus": 221.2,
+        "attrCoef": 0.79824,
+        "attrBonus": 120.4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.86,
+        "phyCoef": 1.037712,
+        "phyBonus": 287.56,
+        "attrCoef": 1.037712,
+        "attrBonus": 156.52,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 10,
+        "time": 0.86,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.032,
+        "phyCoef": 0.79824,
+        "phyBonus": 221.2,
+        "attrCoef": 0.79824,
+        "attrBonus": 120.4,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.032,
+        "phyCoef": 1.037712,
+        "phyBonus": 287.56,
+        "attrCoef": 1.037712,
+        "attrBonus": 156.52,
+        "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "addResource",
+        "value": "DragonMight",
+        "amount": 10,
+        "time": 1.032,
+        "requiresHit": true,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }],
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "FuZe",
+        "stack": "all",
+        "time": 1.032,
+        "requirement": [
+          { "target": "self", "value": "ShangQingXiao" },
+          {
+            "operator": "or",
+            "operand": [
+              { "operator": "not", "operand": [{ "target": "self", "value": "DaZeShengYunT6" }] },
+              { "operator": "not", "operand": [{ "target": "self", "value": "FuZe", "stack": 4 }] }
+            ]
+          }
+        ],
+        "requiresHit": true,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "FuZe",
+        "stack": 3,
+        "time": 1.032,
+        "requirement": [
+          { "target": "self", "value": "ShangQingXiao" },
+          { "target": "self", "value": "DaZeShengYunT6" },
+          { "target": "self", "value": "FuZe", "stack": 4 }
+        ],
+        "requiresHit": true,
+        "hitbox": [0, 6.7]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.4 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentCangMing": {
+    "branchGroup": "AscentPhysique",
+    "name": "滄溟兩生",
+    "shortName": "Heng HC Alt",
+    "castTime": 3.833,
+    "weapon": "HengBlade",
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "HengBlade",
+      "CangJiangHuMiao",
+      "Ascent",
+      "Heavy",
+      "Charged",
+      "AscentRain",
+      "AscentEnhanced"
+    ],
+    "action": [
+      {
+        "type": "trigger",
+        "value": "AscentEnter",
+        "time": 0,
+        "requirement": [
+          { "target": "resource", "value": "DragonMight", "comparison": ">=", "amount": 100 },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ShangQingXiao" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LiuHuo",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "battleStarted" },
+          { "target": "self", "value": "LiuHuo4P" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastCangMing" }] }
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastCangMing" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "target": "self", "value": "BuShiXianLeT4" }
+        ],
+        "duration": 12
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "PoChongJi",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "BuShiXianLeT0" },
+          { "target": "self", "value": "AscentPrevious" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "LastCangMing" }] },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "BuShiXianLeT3" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "PoChongJi", "stack": 2 }] }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "self", "value": "BuShiXianLeT4" }] }
+        ],
+        "duration": 8
+      },
+      { "type": "consume", "target": "self", "value": "LastQingZhou", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastYuDang", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastLianShan", "stack": "all", "time": 0 },
+      { "type": "consume", "target": "self", "value": "LastZheLong", "stack": "all", "time": 0 },
+      { "type": "apply", "target": "self", "value": "LastCangMing", "stack": 1, "time": 0 },
+      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "damage",
+        "time": 2.5,
+        "phyCoef": 10.929,
+        "phyBonus": 3022.0,
+        "attrCoef": 10.929,
+        "attrBonus": 1647.0,
+        "hitbox": [0, 6.7],
+        "requirement": [{ "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "FuZe",
+        "stack": "all",
+        "time": 2.5,
+        "requirement": [
+          { "target": "self", "value": "ShangQingXiao" },
+          {
+            "operator": "or",
+            "operand": [
+              { "operator": "not", "operand": [{ "target": "self", "value": "DaZeShengYunT6" }] },
+              { "operator": "not", "operand": [{ "target": "self", "value": "FuZe", "stack": 4 }] }
+            ]
+          },
+          { "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }
+        ],
+        "requiresHit": true,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "FuZe",
+        "stack": 3,
+        "time": 2.5,
+        "requirement": [
+          { "target": "self", "value": "ShangQingXiao" },
+          { "target": "self", "value": "DaZeShengYunT6" },
+          { "target": "self", "value": "FuZe", "stack": 4 },
+          { "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }
+        ],
+        "requiresHit": true,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "consumeResource",
+        "value": "FuJing",
+        "time": 2.5,
+        "amount": 3,
+        "requiresHit": true,
+        "hitbox": [0, 6.7],
+        "requirement": [{ "target": "resource", "value": "FuJing", "comparison": ">=", "amount": 3 }]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.8 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentTanLi": {
+    "branchGroup": "AscentPhysique",
+    "name": "探驪捉影",
+    "shortName": "Heng VC 2",
+    "castTime": 3.167,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "VariedCombo", "AscentDerived"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.3,
+        "phyCoef": 0.8736,
+        "phyBonus": 241.6,
+        "attrCoef": 0.8736,
+        "attrBonus": 131.8,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 0.85,
+        "phyCoef": 0.8736,
+        "phyBonus": 241.6,
+        "attrCoef": 0.8736,
+        "attrBonus": 131.8,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 1.58,
+        "phyCoef": 0.8736,
+        "phyBonus": 241.6,
+        "attrCoef": 0.8736,
+        "attrBonus": 131.8,
+        "hitbox": [0, 6.7]
+      },
+      {
+        "type": "damage",
+        "time": 2.417,
+        "phyCoef": 1.7472,
+        "phyBonus": 483.2,
+        "attrCoef": 1.7472,
+        "attrBonus": 263.6,
+        "hitbox": [0, 6.7]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "modifier": [
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+        "effect": { "targetCorrectionBonus": 0.6 }
+      }
+    ],
+    "movement": null
+  },
+  "AscentBladeLight1": {
+    "name": "橫刀·輕擊1",
+    "shortName": "Heng Light 1",
+    "castTime": 0.5,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.25,
+        "phyCoef": 0.3656835,
+        "phyBonus": 101.25,
+        "attrCoef": 0.3656835,
+        "attrBonus": 55.2,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeLight2": {
+    "name": "橫刀·輕擊2",
+    "shortName": "Heng Light 2",
+    "castTime": 0.65,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.325,
+        "phyCoef": 0.3656835,
+        "phyBonus": 101.25,
+        "attrCoef": 0.3656835,
+        "attrBonus": 55.2,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeLight3": {
+    "name": "橫刀·輕擊3",
+    "shortName": "Heng Light 3",
+    "castTime": 0.95,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.2375,
+        "phyCoef": 0.243789,
+        "phyBonus": 67.5,
+        "attrCoef": 0.243789,
+        "attrBonus": 36.8,
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.475,
+        "phyCoef": 0.243789,
+        "phyBonus": 67.5,
+        "attrCoef": 0.243789,
+        "attrBonus": 36.8,
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.7125,
+        "phyCoef": 0.3656835,
+        "phyBonus": 101.25,
+        "attrCoef": 0.3656835,
+        "attrBonus": 55.2,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeLight4": {
+    "name": "橫刀·輕擊4",
+    "shortName": "Heng Light 4",
+    "castTime": 1.1,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Light"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.3667,
+        "phyCoef": 0.2925468,
+        "phyBonus": 81.0,
+        "attrCoef": 0.2925468,
+        "attrBonus": 44.16,
+        "hitbox": [0, 3.5]
+      },
+      {
+        "type": "damage",
+        "time": 0.7333,
+        "phyCoef": 0.5607147,
+        "phyBonus": 155.25,
+        "attrCoef": 0.5607147,
+        "attrBonus": 84.64,
+        "hitbox": [0, 3.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeHeavy1": {
+    "name": "橫刀·重擊1",
+    "shortName": "Heng Heavy 1",
+    "castTime": 0.57,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.285,
+        "phyCoef": 0.404708,
+        "phyBonus": 112.0,
+        "attrCoef": 0.404708,
+        "attrBonus": 61.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeHeavy2": {
+    "name": "橫刀·重擊2",
+    "shortName": "Heng Heavy 2",
+    "castTime": 1.0872,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.3624,
+        "phyCoef": 0.202354,
+        "phyBonus": 56.0,
+        "attrCoef": 0.202354,
+        "attrBonus": 30.5,
+        "hitbox": [0, 3.4]
+      },
+      {
+        "type": "damage",
+        "time": 0.7248,
+        "phyCoef": 0.303531,
+        "phyBonus": 84.0,
+        "attrCoef": 0.303531,
+        "attrBonus": 45.75,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeHeavy3": {
+    "name": "橫刀·重擊3",
+    "shortName": "Heng Heavy 3",
+    "castTime": 0.9432,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.4716,
+        "phyCoef": 0.404708,
+        "phyBonus": 112.0,
+        "attrCoef": 0.404708,
+        "attrBonus": 61.0,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeHeavy4": {
+    "name": "橫刀·重擊4",
+    "shortName": "Heng Heavy 4",
+    "castTime": 1,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Heavy"],
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.5,
+        "phyCoef": 0.708239,
+        "phyBonus": 196.0,
+        "attrCoef": 0.708239,
+        "attrBonus": 106.75,
+        "hitbox": [0, 3.4]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "movement": null
+  },
+  "AscentBladeTab": {
+    "name": "橫刀·易武",
+    "shortName": "Heng Tab",
+    "castTime": 0.66,
+    "weapon": "HengBlade",
+    "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "DualWeapon", "Tab"],
+    "action": [
+      { "type": "switchMartialArt", "martialArt": "cangJiangHuMiao", "time": 0 },
+      {
+        "type": "damage",
+        "time": 0.4,
+        "phyCoef": 0.64861,
+        "phyBonus": 180.0,
+        "attrCoef": 0.64861,
+        "attrBonus": 98.0,
+        "hitbox": [0, 6.5]
+      }
+    ],
+    "martialArt": "cangJiangHuMiao",
+    "cooldown": 3,
+    "movement": null
+  },
+  "AscentExtendSky": {
+    "name": "上青霄",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      { "type": "extend", "target": "self", "value": "ShangQingXiao", "duration": 4 },
+      { "type": "trigger", "value": "AscentEntryGains", "time": 0 }
+    ],
+    "hideFromRotationEditor": true
+  },
+  "AscentExtendMist": {
+    "name": "迷津",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [{ "type": "extend", "target": "target", "value": "MiJin", "duration": 10, "maxRemaining": 30 }],
+    "hideFromRotationEditor": true
+  },
+  "AscentGuard1": {
+    "name": "無爭無尤",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 1,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      }
+    ],
+    "cooldown": 1,
+    "cooldownGroup": "AscentGuard",
+    "hideFromRotationEditor": true
+  },
+  "AscentGuard2": {
+    "name": "無爭無尤",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 2,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 2,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 2,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 2,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      }
+    ],
+    "cooldown": 1,
+    "cooldownGroup": "AscentGuard",
+    "hideFromRotationEditor": true
+  },
+  "AscentGuard5": {
+    "name": "無爭無尤",
+    "castTime": 0,
+    "ignorePing": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 5,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZheng",
+        "stack": 5,
+        "time": 0,
+        "requirement": [
+          { "target": "self", "value": "NiTuYeWeiT3" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 5,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "target": "self", "value": "NiTuYeWeiT6" }
+        ],
+        "duration": 8
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WuZhengBase",
+        "stack": 5,
+        "time": 0,
+        "requirement": [
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT3" }] },
+          { "operator": "not", "operand": [{ "target": "self", "value": "NiTuYeWeiT6" }] }
+        ],
+        "duration": 5
+      }
+    ],
+    "cooldown": 1,
+    "cooldownGroup": "AscentGuard",
+    "hideFromRotationEditor": true
+  }
+}

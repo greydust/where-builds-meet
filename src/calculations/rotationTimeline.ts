@@ -153,6 +153,8 @@ export type SkillRecord = {
     durationFrom?: string
     /** Replace the still-active cast's recovery with this delay after success. */
     successRecovery?: number | SwitchValue
+    /** Fixed cast length when a successful response branches at an authored animation time. */
+    successCastTime?: number
     onSuccess: string
     perAttack?: boolean
     /** Resolve success at cast start only when no incoming attack is selected. */
@@ -2641,6 +2643,7 @@ export function buildRotationTimeline(
       typeof action.value !== "string" ||
       !(
         (typeof action.amount === "number" && Number.isFinite(action.amount) && action.amount >= 0) ||
+        (action.type === "setResource" && typeof action.fromResource === "string") ||
         (action.type === "consumeResource" && action.amount === "all")
       )
     )
@@ -2676,6 +2679,10 @@ export function buildRotationTimeline(
     switch (action.type) {
       case "setResource":
         next = amount
+        if (typeof action.fromResource === "string") {
+          const threshold = typeof action.threshold === "number" ? action.threshold : 0
+          next = Math.max(0, (resources[action.fromResource] ?? 0) - threshold)
+        }
         break
       case "addResource":
         next = current + amount
@@ -5327,12 +5334,17 @@ export function buildRotationTimeline(
         const duration = response.durationFrom
           ? responseDuration(event.row.skill, event.time)
           : event.row.effectiveCastTime
+        // A talent may open detection earlier without delaying the outcome frame.
+        const lead = skillModifiers.reduce(
+          (total, effect) => total + (typeof effect.attackResponseLead === "number" ? effect.attackResponseLead : 0),
+          0,
+        )
         for (const offset of response.starts ?? [0]) {
-          const startTime = event.time + offset
+          const startTime = event.time + Math.max(0, offset - lead)
           const window = {
             row: event.row,
             startTime,
-            endTime: startTime + (response.starts ? limit : Math.min(limit, duration)),
+            endTime: event.time + offset + (response.starts ? limit : Math.min(limit, duration)),
             succeeded: false,
           }
           responseWindows.push(window)
@@ -6490,11 +6502,13 @@ export function buildRotationTimeline(
       continue
     }
     if (event.kind === "attackResponse") {
-      const recoveryValue = event.row.skill!.attackResponse!.successRecovery
+      const { successCastTime, successRecovery: recoveryValue } = event.row.skill!.attackResponse!
       const recovery =
         typeof recoveryValue === "number" ? recoveryValue : resolveSwitchValue(recoveryValue, requirementState())
-      if (typeof recovery === "number" && Number.isFinite(recovery) && nextOrderedEvent?.row === event.row) {
-        event.row.effectiveCastTime = event.time + recovery - event.row.startTime
+      const castTime =
+        successCastTime ?? (typeof recovery === "number" ? event.time + recovery - event.row.startTime : undefined)
+      if (typeof castTime === "number" && Number.isFinite(castTime) && nextOrderedEvent?.row === event.row) {
+        event.row.effectiveCastTime = castTime
         updateNextOrdered(event.row)
       }
       runEffectTriggers("attackResponse")
@@ -6896,6 +6910,29 @@ export function buildRotationTimeline(
       if (shouldApply && appliedEffect && action.saveStartDistance) appliedEffect.distance = event.row.distance
       if (action.target === "target") setDebuffs(next)
       else setBuffs(next)
+      // Moving the expiry invalidates its old schedule. Requeue only expiration
+      // actions, never the effects that fired when the buff was first applied.
+      if (
+        action.type === "extend" &&
+        appliedEffect?.expiresAt !== undefined &&
+        appliedEffect.expiresAt !== existing?.expiresAt &&
+        definition.action
+      ) {
+        const expiration = definition.action.filter(
+          entry => entry && typeof entry === "object" && (entry as EditableObject).time === "expire",
+        )
+        if (expiration.length)
+          enqueueEffectActions(
+            action.value,
+            { ...definition, action: expiration },
+            event.time,
+            collection.sourceRowId,
+            event.sortOrder,
+            event.row.order + (event.actionIndex ?? 0),
+            periodicTarget,
+            appliedEffect.expiresAt,
+          )
+      }
       if (shouldApply && appliedEffect && periodicTarget === "self") combos?.applyBuff(action.value, event.time)
       if (shouldApply && definition.periodic && appliedEffect) {
         const key = periodicEffectKey(periodicTarget, action.value, playerRecipientIndex)

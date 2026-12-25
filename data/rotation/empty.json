@@ -25,7 +25,9 @@
     "jueyuXuanfengSpear",
     "boshanQuyueSpear",
     "museflowWaistDrum",
-    "willowbendFan"
+    "willowbendFan",
+    "cangJiangHuMiao",
+    "jiuQuLongJian"
   ],
   "test": true,
   "eventTimeReference": "battleStart",

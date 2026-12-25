@@ -74,6 +74,11 @@ export type AttunementStats = {
   snowpartingChargedBoost: number
   snowpartingVariedComboBoost: number
   snowpartingMartialBoost: number
+  ascentChargedBoost: number
+  jiuQuLongJianMartialBoost: number
+  jiuQuLongJianSpecialBoost: number
+  cangJiangHuMiaoMartialBoost: number
+  cangJiangHuMiaoSpecialBoost: number
   thundercryChargedBoost: number
   thundercryShieldBoost: number
   thundercrySpecialBoost: number
@@ -393,6 +398,8 @@ export function weaponArtBonus(stats: CharacterStats, skillTags: string[]) {
     switch (tag) {
       case "MoBlade":
         return stats.moBladeDmgBoost
+      case "PanlongStaff":
+        return stats.panlongStaffDmgBoost
       case "HengBlade":
         return stats.hengBladeDmgBoost
       case "Spear":

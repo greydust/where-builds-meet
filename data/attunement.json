@@ -49,6 +49,36 @@
     "tags": ["Armor", "StonesplitStrength", "SnowpartingBlade"],
     "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["SnowpartingBlade", "MartialArt"] }
   },
+  "ascentChargedBoost": {
+    "name": "九衢蒼江 - Charged Skill DMG Boost",
+    "percentage": true,
+    "tags": ["Armor", "StonesplitAscent", "JiuQuLongJian", "CangJiangHuMiao"],
+    "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["Ascent", "Charged"] }
+  },
+  "jiuQuLongJianMartialBoost": {
+    "name": "九衢龍見 - Martial Art Skill DMG Boost",
+    "percentage": true,
+    "tags": ["Armor", "StonesplitAscent", "JiuQuLongJian"],
+    "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["JiuQuLongJian", "MartialArt"] }
+  },
+  "jiuQuLongJianSpecialBoost": {
+    "name": "九衢龍見 - Special Skill DMG Boost",
+    "percentage": true,
+    "tags": ["Armor", "StonesplitAscent", "JiuQuLongJian"],
+    "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["JiuQuLongJian", "Special"] }
+  },
+  "cangJiangHuMiaoMartialBoost": {
+    "name": "蒼江忽渺 - Martial Art Skill DMG Boost",
+    "percentage": true,
+    "tags": ["Armor", "StonesplitAscent", "CangJiangHuMiao"],
+    "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["CangJiangHuMiao", "MartialArt"] }
+  },
+  "cangJiangHuMiaoSpecialBoost": {
+    "name": "蒼江忽渺 - Special Skill DMG Boost",
+    "percentage": true,
+    "tags": ["Armor", "StonesplitAscent", "CangJiangHuMiao"],
+    "effect": { "stat": { "attunementDMGBonus": 1 }, "tags": ["CangJiangHuMiao", "Special"] }
+  },
   "thundercryChargedBoost": {
     "name": "Thundercry Blade - Charged Skill DMG Boost",
     "percentage": true,

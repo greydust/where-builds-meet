@@ -1,0 +1,188 @@
+{
+  "name": "泥塗曳尾",
+  "sourceEdition": "CN",
+  "sourceId": 804,
+  "sourceTiers": [
+    [
+      {
+        "text": "<弹反|781|#C|21101|21101101>/卸势/防御成功后，可分别获得#Y5#E/2/1层#Y无争无尤#E效果：受到的直接类型伤害降低#Y2%#E。#Y无争无尤#E最多可叠加#Y5#E层，最多持续#Y5#E秒，每#Y1#E秒最多获取1次。\n可触发弹反的武学技能包括：<九衢龙见·兼山定势|781|#C|21101|21101101>和<九衢龙见·赫日行空|781|#C|21101|21101107>。"
+      }
+    ],
+    [{ "text": "处于#Y无争无尤#E效果时，自身造成的裂石伤害提升#Y12%#E。", "bullet": true }],
+    [{ "text": "<无相攻击|780|#C|209>提升，效果随单人模式等级提升。", "bullet": true }],
+    [{ "text": "#Y无争无尤#E最多叠加#Y10#E层。", "bullet": true }],
+    [{ "text": "自身气血值不高于#Y40%#E时，#Y无争无尤#E伤害降低效果提升至#Y4%#E。", "bullet": true }],
+    [{ "text": "<无相穿透|780|#C|190>提升6点。", "bullet": true }],
+    [
+      {
+        "text": "#Y无争无尤#E持续时间提升至#Y8#E秒。#Y无争无尤#E叠加至#Y10#E层时若受到直接伤害，会对周围最多#Y3#E名敌人施加#Y默龙见#E反击：造成范围伤害，此次伤害结算时自身<气血最大值|780|#C|13>以#Y0.5%#E的比例转化为<最大裂石攻击|780|#C|151>。#Y默龙见#E每#Y5秒#E最多触发#Y1#E次。",
+        "bullet": true
+      }
+    ]
+  ],
+  "altersTimeline": true,
+  "effect": {
+    "NiTuYeWeiT0": {},
+    "NiTuYeWeiT1": {
+      "effect": [
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "self", "value": "WuZheng" },
+                { "target": "self", "value": "WuZhengBase" }
+              ]
+            }
+          ],
+          "stat": { "stonesplitDmgBonus": 0.12 }
+        }
+      ]
+    },
+    "NiTuYeWeiT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "minVoidAttack": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                2.5,
+                3.5,
+                4.5,
+                5.7,
+                6.7,
+                6.7,
+                6.7,
+                8,
+                9.3,
+                10.9,
+                12.1,
+                12.7,
+                13.3,
+                14.3,
+                15.4,
+                16.7,
+                17.9,
+                19.3,
+                20.7,
+                22.1,
+                23.7
+              ]
+            },
+            "maxVoidAttack": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                5.1,
+                6.9,
+                9.1,
+                11.5,
+                13.5,
+                13.5,
+                13.5,
+                16,
+                18.7,
+                21.7,
+                24.1,
+                25.3,
+                26.5,
+                28.5,
+                30.8,
+                33.3,
+                35.9,
+                38.5,
+                41.3,
+                44.3,
+                47.5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "NiTuYeWeiT3": {},
+    "NiTuYeWeiT4": {
+      "effect": [
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 1 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 2 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 3 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 4 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 5 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 6 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 7 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 8 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 9 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        },
+        {
+          "requirement": [
+            { "target": "selfHPPercentage", "comparison": "<=", "amount": 40 },
+            { "target": "self", "value": "WuZheng", "stack": 10 }
+          ],
+          "effect": { "directDamageReduction": 0.02 }
+        }
+      ]
+    },
+    "NiTuYeWeiT5": { "effect": [{ "rawStat": { "formlessPenetration": 6 } }] },
+    "NiTuYeWeiT6": {}
+  }
+}

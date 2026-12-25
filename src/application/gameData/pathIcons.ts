@@ -1,4 +1,5 @@
 import type { PathId } from "@/application/contracts"
+import ascentIcon from "@/assets/path-icons/ascent.png?w=56&h=56&format=webp"
 import boltIcon from "@/assets/path-icons/bolt.png?w=56&h=56&format=webp"
 import delugeIcon from "@/assets/path-icons/deluge.png?w=56&h=56&format=webp"
 import draughtIcon from "@/assets/path-icons/draught.png?w=56&h=56&format=webp"
@@ -23,6 +24,7 @@ import wingsIcon from "@/assets/path-icons/wings.png?w=56&h=56&format=webp"
  */
 export const pathIcons: Record<PathId, string | null> = {
   mixed: null,
+  stonesplitAscent: ascentIcon,
   bellstrikeSplendor: splendorIcon,
   bellstrikeUmbra: umbraIcon,
   bellstrikeBolt: boltIcon,

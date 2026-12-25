@@ -1,0 +1,120 @@
+{
+  "name": "不施銜勒",
+  "sourceEdition": "CN",
+  "sourceId": 803,
+  "sourceTiers": [
+    [
+      {
+        "text": "处于战斗状态时，#Y10#E秒内每释放与上次不同的#Y蓄力技#E，自身获得最多持续#Y8#E秒可叠加#Y2#E层的#Y破重羁#E效果：造成伤害结算时的#Y外攻穿透#E和#Y裂石穿透#E提升#Y3#E点。"
+      }
+    ],
+    [{ "text": "#Y蓄力技#E及#Y蓄力派生技#E造成伤害结算时的#Y外攻穿透#E和#Y裂石穿透#E提升#Y4#E点。", "bullet": true }],
+    [{ "text": "<外功攻击|780|#C|15>提升，效果随单人模式等级提升。", "bullet": true }],
+    [{ "text": "#Y破重羁#E最多叠加#Y3层#E。", "bullet": true }],
+    [
+      {
+        "text": "#Y破重羁#E效果获得强化，造成伤害结算时的#Y外攻穿透#E和#Y裂石穿透#E提升至#Y4#E点，#Y破重羁#E持续时间提升至#Y12#E秒。",
+        "bullet": true
+      }
+    ],
+    [{ "text": "<外功伤害加成|780|#C|160>提升2.5%。", "bullet": true }],
+    [
+      {
+        "text": "处于#Y武学特殊强化状态#E时，#Y破重羁#E的穿透提升效果提升至#Y6#E点。\n\n可生效的武学特殊强化状态包括：<破竹樽·酩酊|781|#C|20902|20902006>、<泥犁三垢·嗔焰|781|#C|20501|20502003>、<醉梦游春·葬花|781|#C|20603|20603202911>、<鸣金霆·锋锐|781|#C|20204|20204202>、<裂石霄·上青霄|781|#C|21101|211010011>。",
+        "bullet": true
+      }
+    ]
+  ],
+  "altersTimeline": true,
+  "effect": {
+    "BuShiXianLeT0": {},
+    "BuShiXianLeT1": {
+      "effect": [
+        {
+          "requirement": [
+            {
+              "operator": "or",
+              "operand": [
+                { "target": "skillTag", "value": "Charged" },
+                { "target": "skillTag", "value": "AscentDerived" }
+              ]
+            }
+          ],
+          "stat": { "physicalPenetration": 4, "stonesplitPenetration": 4 }
+        }
+      ]
+    },
+    "BuShiXianLeT2": {
+      "effect": [
+        {
+          "rawStat": {
+            "minPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                4.5,
+                6.1,
+                8,
+                10.1,
+                11.9,
+                11.9,
+                11.9,
+                14.1,
+                16.5,
+                19.1,
+                21.3,
+                22.3,
+                23.3,
+                25.2,
+                27.2,
+                29.3,
+                31.7,
+                33.9,
+                36.4,
+                39,
+                41.9
+              ]
+            },
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                8.9,
+                12.1,
+                16,
+                20.3,
+                23.7,
+                23.7,
+                23.7,
+                28.3,
+                32.9,
+                38.3,
+                42.5,
+                44.7,
+                46.7,
+                50.4,
+                54.4,
+                58.7,
+                63.3,
+                67.9,
+                72.8,
+                78,
+                83.7
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "BuShiXianLeT3": {},
+    "BuShiXianLeT4": {},
+    "BuShiXianLeT5": { "effect": [{ "rawStat": { "physDmgBonus": 0.025 } }] },
+    "BuShiXianLeT6": {}
+  }
+}

@@ -51,6 +51,8 @@ export function mainAttributeForWeapons(weapons: WeaponId[]) {
   for (const weapon of weapons) {
     switch (weapon) {
       case "snowparting":
+      case "cangJiangHuMiao":
+      case "jiuQuLongJian":
       case "phalanxbane":
       case "thundercry":
       case "stormbreaker":

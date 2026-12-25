@@ -1,5 +1,7 @@
 # Localization translation review
 
+Ascent (CN fd03a960) adds 66 labels. Ascent is the supplied English path name. Chinese uses 霄. The other names use Traditional Chinese defaults, with Simplified Chinese from source names and script conversion for simulator labels. Published locales without known names retain the Traditional labels, including 霄. These retained labels are not new translations. Independent AI review covered the initial Chinese names. Additional internal triggers and 赫日行空 were self-reviewed. No human approval is implied.
+
 The Waveborn and Clearfall update adds 88 translated catalog cells across the
 11 published non-English locales. The Global export supplies the English names
 and mechanics. Each locale received a separate AI review of its four messages,

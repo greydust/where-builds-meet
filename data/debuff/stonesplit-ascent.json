@@ -1,0 +1,29 @@
+{
+  "MiJin": {
+    "name": "迷津",
+    "description": "Increases HP damage taken by 3%, plus 6% from Ascent martial arts. Without Vulnerable, HP and Qi damage taken increase by another 3%.",
+    "duration": 30,
+    "maxStack": 1,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [
+      { "hpDMGBonus": 0.03, "qiDMGBonus": 0 },
+      {
+        "requirement": [{ "operator": "not", "operand": [{ "target": "target", "value": "Vulnerable" }] }],
+        "effect": { "hpDMGBonus": 0.03, "qiDMGBonus": 0.03 }
+      },
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "martialArt", "value": "CangJiangHuMiao" },
+              { "target": "martialArt", "value": "JiuQuLongJian" }
+            ]
+          }
+        ],
+        "effect": { "hpDMGBonus": 0.06, "qiDMGBonus": 0 }
+      }
+    ]
+  }
+}
