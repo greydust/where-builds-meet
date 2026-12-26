@@ -741,6 +741,7 @@
   "data.rotation.silkbindWings.wingsDummy1MinJadebreaker.name": "Деревянный манекен — 1 мин, Крушитель нефрита",
   "data.rotation.stonesplitAscent.ascentDummy1Min.name": "Деревянный манекен — 1 мин",
   "data.rotation.stonesplitAscent.ascentDummy1MinIv.name": "Деревянный манекен — 1 мин · Бесконечная живучесть",
+  "data.rotation.stonesplitAscent.ascentDummy1MinNonTank.name": "Деревянный манекен — 1 мин · Без танкования",
   "data.rotation.stonesplitMight.dummy1Min.name": "Деревянный манекен — 1 мин",
   "data.rotation.stonesplitMight.dummy1MinIv.name": "Деревянный манекен — 1 мин · Бесконечная живучесть",
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",

@@ -4413,7 +4413,7 @@ Malice map to Poison-Fire and Poison-Water. Fire uses the plain Fire Oil icon.
 
 Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21101,
 Panlong Staff). The Preview path opens without Dev mode and defaults to a fully relayed
-Max build with Morale Chant. Both dummy presets use that build, open at 3.3 m
+Max build with Morale Chant. All three dummy presets use that build. The two tank routes open at 2.9 m
 and enable auto attacks. Max builds use 流火, Min builds use
 Etherwrath, and all four builds leave the armor set empty.
 All builds use Art of Panlong Staff DMG Boost alongside the Heng Blade
@@ -4429,16 +4429,24 @@ This preview applies it to Ascent hits tagged Charged.
 
 The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
 one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
-through 102801504 without starting a new window. The last 連山出雲 before
-the second parry is an ordinary charge after the first window expires.
-Qi breaks at 35.526 s on finite Vitality and 35.82 s on IV. Both first
-滄溟兩生 hits land during exhaustion at 38.34 s.
+through 102801504 without starting a new window. The opening charge and six
+counters give seven entries. Four counters use dummy attacks and two use
+automatic Drifting Lanterns self-hits at 14.55 and 44.60 s within 3 m.
+流火墜野 extends the window during each exhaustion at 22.58 and 52.94 s.
 
-In the fourth window, 流火墜野 hits the exhausted dummy around 45.33 s.
-The T6 extension restores enhanced skill uses, so the next 連山出雲 around
-46.21 s is available again. The fifth parry funds a second finisher. Both hits use four
-覆澤 stacks and Flute, first at 6 m and then at 7.04 m. The last hit crosses three Qi thresholds
-at once. The fixed schedule records all three at the same timestamp.
+All three routes apply 迷津 with 莫鑑流沫 before the first lantern parry and extend it through charged hits. Both tank routes land 滄溟兩生 at 20.01, 42.56 and 59.48 s with four 覆澤
+stacks each. Flute covers the first and third. Qi breaks at 20.0127 and
+47.9960 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
+on the second finisher therefore reads pre-crossing Qi in the saved route,
+where automatic Qi updates before that proc.
+
+Dummy 1 Min non-tank starts at 2.9 m with finite Vitality and dummy attacks off.
+Use 兼山定勢 into 亂雲渡野 to complete the opening gauge. Parry the first automatic
+arrow from each Drifting Lanterns cast at 11.286 and 41.286 s. The second
+parry stores 30 龍威 earned from 雨當誅雲 and 輕舟渡浦. On expiry, combine the
+refund with 50 from 亂雲渡野 and 20 from 雨當誅雲 to re-enter 上青霄.
+Five entries and one 流火墜野 extension fund two 滄溟兩生 hits with four 覆澤
+stacks each. Both break Qi, at 30.691 and 59.535 s.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
@@ -4479,28 +4487,31 @@ flight, chain windows and uninterrupted multi-hit counts are estimates from
 state markers, collision nodes and descriptions. For 馳波投梭 each of the two
 contacts includes its delayed attack at +0.066 s. Range uses skill_damage_max_range.
 Movement stays stationary without translation data, including actions whose
-graphs enable movement. No exact cancellation or walk windows are claimed.
+graphs enable movement. For Ascent casts with interruptPriority, CN base skills
+skill_breakdown_priority and skill_interrupt_highpriority [1, 2, 3] allow the
+shared higher-priority rule at modeled action times. Deflect can follow a
+charged hit or a resource gain. This does not establish Defense windows,
+walking windows or whether an interrupted chain retains its follow-up in game.
 
-DragonMight models resource 176, starting empty. A full 100 points enables
+DragonMight models resource 176. Simulations start at 50 龍威 and zero 伏鯨,
+using the 50% reset value from CN combat_resource_config row 346. The raw
+default is zero. Whether dummy entry always triggers a reset is unconfirmed.
+A full 100 points enables
 上青霄 on the next charge. The paired route uses 7.5 seconds (21101001 graph
 23, branch 20802). For the staff talent (AscentParry1 or AscentParry2), use
 the multiplayer dungeon branch for dummies and bosses. This is the preview
 mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
 cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
-Both presets parry at 5.5, 17.5, 29.5, 41.5 and 53.5 s. After Ghostly
-Steps – Umbra, use regular Dodge at 23.4, 35.4 and about 47.48 s.
-IV stays on staff for the first dodge to keep the 流火墜野 follow-up.
-All other dodges use Heng Blade to trigger the Umbra counter.
-Finite Vitality skips the opening Flute to pay for Umbra
-and two later Flutes. It opens with a direct switch to staff after 輕舟渡浦
-to fit an ordinary 連山出雲 before the first parry. Both routes land
-連山出雲 after the third parry (3.3 m on finite Vitality, 4 m on IV), switch directly to Heng Blade
-and use the light charge. Walk out to 6 m for Flute before the second
-dodge grants Mystery DMG Boost. After 滄溟兩生, walk back inside 4 m
-and switch directly to staff for another 連山出雲. Use 輕舟渡浦 after
-the third dodge, then 蟄龍存身 and 連山出雲 before the fifth parry.
+Both tank presets parry dummy attacks at 5.5, 23.5, 35.5 and 53.5 s.
+Cast Drifting Lanterns after the first and fourth counters and stay
+within 3 m for the first automatic arrow of each cast. These self-hits
+supply the other two parries in simulation. In-game behavior is unconfirmed.
+Cancel 蟄龍存身 with Ghostly Steps – Umbra around 28.07 s. Use ordinary Dodge on Heng Blade against
+both the 29.5 and 47.5 s attacks to trigger the two Umbra counters.
+After the second dodge, return to staff and cancel 蟄龍存身, 連山出雲 and
+連山出雲 with Deflect. Follow the next full 連山出雲 with 流火墜野 during exhaustion.
 Switch to Heng Blade and walk to 7.04 m during the final Flute.
-Cancel with Deflect and start 滄溟兩生 at 57 s so it hits at 59.5 s.
+Cancel with Deflect and start 滄溟兩生 at 56.98 s so it hits after the second exhaustion ends.
 
 Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise

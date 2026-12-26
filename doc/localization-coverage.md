@@ -1,6 +1,8 @@
 # Localization catalog coverage
 
-The catalog contains 2,356 messages. The Add Dew event and its signed amount field reuse the existing Dew glossary and resource event wording. Both labels received AI translation and independent AI review in all eleven non-English locales.
+The catalog contains 2,524 messages. The Ascent non-tank preset reuses the existing one-minute dummy labels. The qualifiers received AI translation and independent AI review across eleven published non-English locales, without human review.
+
+The Add Dew event and its signed amount field reuse the existing Dew glossary and resource event wording. Both labels received AI translation and independent AI review in all eleven non-English locales.
 
 Guo Xin and Moongazing Maiden use Global
 snapshot `78177b4d`, base references `10972797341551249197` and

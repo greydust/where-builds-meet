@@ -2,6 +2,7 @@
   "AscentJianShan": {
     "name": "兼山定勢",
     "shortName": "Staff Q",
+    "interruptPriority": { "sourceSkillId": 21101101, "priority": 2 },
     "castTime": 1.905,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
@@ -111,6 +112,7 @@
   "AscentLuanYun": {
     "name": "亂雲渡野",
     "shortName": "Staff Q2",
+    "interruptPriority": { "sourceSkillId": 21101102, "priority": 2 },
     "castTime": 1.6,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "MartialArt"],
@@ -329,6 +331,7 @@
   "AscentQianShan": {
     "name": "千山火發",
     "shortName": "Staff Special",
+    "interruptPriority": { "sourceSkillId": 21101105, "priority": 2 },
     "castTime": 2.0714,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
@@ -405,6 +408,7 @@
   "AscentYaoLing": {
     "name": "曜靈經天",
     "shortName": "Staff Special 2",
+    "interruptPriority": { "sourceSkillId": 21101106, "priority": 2 },
     "castTime": 0.933,
     "weapon": "PanlongStaff",
     "tags": ["DirectDamage", "MartialArts", "PanlongStaff", "JiuQuLongJian", "Ascent", "Special"],
@@ -434,6 +438,7 @@
   "AscentLianShan": {
     "name": "連山出雲",
     "shortName": "Staff LC",
+    "interruptPriority": { "sourceSkillId": 211010011, "priority": 1 },
     "castTime": 1.2308,
     "weapon": "PanlongStaff",
     "tags": [
@@ -627,6 +632,7 @@
   "AscentLiuHuo": {
     "name": "流火墜野",
     "shortName": "Staff VC",
+    "interruptPriority": { "sourceSkillId": 21101201, "priority": 1 },
     "castTime": 1.143,
     "weapon": "PanlongStaff",
     "tags": [
@@ -725,6 +731,7 @@
   "AscentZheLong": {
     "name": "蟄龍存身",
     "shortName": "Staff HC",
+    "interruptPriority": { "sourceSkillId": 21101206, "priority": 1 },
     "castTime": 1.857,
     "weapon": "PanlongStaff",
     "tags": [
