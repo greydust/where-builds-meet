@@ -1,3 +1,5 @@
+import type { ComparisonKeys } from "@/application/comparison"
+
 import type { EditorTimelineResult } from "./editorTimeline"
 import type {
   RotationSimulationBaseline,
@@ -20,8 +22,9 @@ import type { TimelineRow } from "./rotationTimeline"
  */
 export type ThroughputReading = { dps: number; hps: number; totalDamage: number }
 
-export type TransportMode = "editorTimeline" | "baseline" | "comparisons" | "throughput"
+export type TransportMode = "editorTimeline" | "baseline" | "comparisons" | "throughput" | "comparisonKeys"
 export type TransportResult =
+  | { comparisonKeys: ComparisonKeys }
   | EditorTimelineResult
   | ThroughputReading
   | RotationSimulationBaseline
@@ -76,6 +79,7 @@ type WorkerResultMessage = {
   evictedBaselineKey?: string
   metrics?: RotationMetrics
   editorTimeline?: EditorTimelineResult
+  comparisonKeys?: ComparisonKeys
   throughput?: ThroughputReading
   timeline?: TimelineRow[]
   anchorTime?: number
@@ -163,6 +167,7 @@ function pickSlot(request: QueuedRequest) {
 function translateResult(request: QueuedRequest, message: WorkerResultMessage): TransportResult {
   if (message.error) throw new Error(message.error)
   if (message.editorTimeline) return message.editorTimeline
+  if (message.comparisonKeys) return { comparisonKeys: message.comparisonKeys }
   if (message.throughput) return message.throughput
   if (!message.metrics) throw new Error("Rotation calculation worker returned no result")
   if (request.mode !== "baseline") return { metrics: message.metrics }

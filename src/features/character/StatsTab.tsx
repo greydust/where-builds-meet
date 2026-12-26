@@ -26,7 +26,6 @@ import {
   typedDivinecraftDefinitions,
   typedFoodDefinitions,
   typedScriptDefinitions,
-  typedWeaponSetDefinitions,
   type GearSetDefinition,
 } from "@/application/gameData/setup"
 import { scriptImages, divinecraftImages } from "@/application/gameData/setupImages"
@@ -45,7 +44,7 @@ import {
   type CharacterProfile,
 } from "@/characterProfiles"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
-import { attunementData, selectSetTier, type BuildSetup, type BuildSetupOverrides } from "@/gear"
+import { attunementData, type BuildSetup, type BuildSetupOverrides } from "@/gear"
 import { floatingGraceOptions, globalDebuffRowsFor, type GlobalDebuffState } from "@/globalDebuffs"
 import { dataText, gameText, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
@@ -56,6 +55,7 @@ import { ButtonGroup, ButtonGroupOption } from "@/ui/ButtonGroup"
 import { Panel, PanelHeading } from "@/ui/Panel"
 
 import { CalculatedStatField } from "./CalculatedStatField"
+import { GearSetPicker } from "./GearSetPicker"
 import { GlobalBuffOption } from "./GlobalBuffOption"
 import { InnerWayOptions } from "./InnerWayOptions"
 import { StatPair } from "./StatPair"
@@ -321,7 +321,7 @@ export function StatsTab({
         ] as const,
     )
   const armorAttunementStart = attunementFields.findIndex(([key]) => attunementData[key]?.tags.includes("Armor"))
-  const availableWeaponSets = availableSetEntriesForSettings(typedWeaponSetDefinitions, settings, pathId)
+  const availableWeaponSets = availableSetEntriesForSettings(preview.weaponSetDefinitions, settings, pathId)
   const availableArmorSets = availableSetEntriesForSettings(typedArmorSetDefinitions, settings, pathId)
   const setupStatus = (group: string, value: string, active: boolean) => {
     if (active) return <span className="setup-active-label">{t("ui.app.active")}</span>
@@ -375,32 +375,25 @@ export function StatsTab({
           </button>
         )}
       </PanelHeading>
-      <div className="gear-set-list">
-        {entries.map(([setName, definition]) => {
-          const selectedTier = buildSetup[key][setName] ?? 0
+      <GearSetPicker
+        pathId={pathId}
+        label={title}
+        definitions={definitions}
+        curated={entries}
+        selected={buildSetup[key]}
+        onChange={value => onBuildSetupChange(key, value)}
+        comparison={id => {
+          const row = rotationMetrics?.setupComparisons[`${key}:${id}`]?.find(option => option.label === "4")
           return (
-            <div className="setup-field" key={setName}>
-              <span>{gameText(definition.name)}</span>
-              <div className="setup-option-control">
-                <ButtonGroup cellWidth="5rem">
-                  {[0, 2, 4].map(tier => (
-                    <ButtonGroupOption
-                      key={tier}
-                      label={t(`system.setPieces.${tier}`)}
-                      selected={selectedTier === tier}
-                      onClick={() =>
-                        onBuildSetupChange(key, selectSetTier(buildSetup[key], setName, tier as 0 | 2 | 4, definitions))
-                      }
-                    >
-                      {setupStatus(`${key}:${setName}`, String(tier), selectedTier === tier)}
-                    </ButtonGroupOption>
-                  ))}
-                </ButtonGroup>
-              </div>
-            </div>
+            row && (
+              <span className={throughputDeltaClass(row.increase, "damage")}>
+                {deltaPrefix(row.increase)}
+                {formatNumber(row.increase)}%
+              </span>
+            )
           )
-        })}
-      </div>
+        }}
+      />
     </Panel>
   )
   const globalDebuffOption = (key: (typeof globalDebuffRows)[number]["key"], value: boolean, label: string) => {
@@ -1107,9 +1100,8 @@ export function StatsTab({
               ))}
             </div>
           </Panel>
-          {setPanel(t("ui.app.weaponSet"), "weaponSets", typedWeaponSetDefinitions, availableWeaponSets)}
-          {availableArmorSets.length > 0 &&
-            setPanel(t("ui.app.armorSet"), "armorSets", typedArmorSetDefinitions, availableArmorSets)}
+          {setPanel(t("ui.app.weaponSet"), "weaponSets", preview.weaponSetDefinitions, availableWeaponSets)}
+          {setPanel(t("ui.app.armorSet"), "armorSets", typedArmorSetDefinitions, availableArmorSets)}
           <Panel className="setup-placeholder-panel">
             <PanelHeading>
               <div>

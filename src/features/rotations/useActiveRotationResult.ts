@@ -7,7 +7,7 @@ import type { PreviewId } from "@/application/gameData/previews"
 import { buildGraduationBundleSet, selectHighestGraduationResult } from "@/application/graduation"
 import { resolveBaseline, resolveComparisonMetrics } from "@/application/resolveRotationMetrics"
 import { rotationAvailableForWeapons, rotationRecordForEntry } from "@/application/rotationCatalog"
-import { rotationBundleFingerprint } from "@/calculations/calculationFingerprint"
+import { calculationFingerprint, rotationBundleFingerprint } from "@/calculations/calculationFingerprint"
 import { resolvePing } from "@/calculations/combatDefaults"
 import type { MeasurementContext } from "@/calculations/rotationCalculationBundle"
 import { buildRotationCalculationBundle, measurementSubject } from "@/calculations/rotationCalculationBundle"
@@ -104,6 +104,7 @@ export function useActiveRotationResult(input: ActiveRotationInput) {
     [build, gearItems, measurement, rotation],
   )
 
+  const previousSets = useRef<string | undefined>(undefined)
   const revisionRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
@@ -111,60 +112,67 @@ export function useActiveRotationResult(input: ActiveRotationInput) {
     let cancelled = false
     const current = () => !cancelled
     const startedCategories = new Set<RotationCalculationCategory>()
-    // One subject for both bundles, so the comparisons resolve against the baseline the store
-    // already holds rather than a second assembly of the same rotation.
-    const bundle = buildRotationCalculationBundle(subject)
-    const cacheKey = rotationBundleFingerprint(bundle)
-    const bundleKey = `${active.entry.id}:${cacheKey}`
-
-    const graduation = buildGraduationBundleSet({
-      rotationEventLimit: measurement.environment.rotationEventLimit,
-      pathId,
-      martialArts: [...measurement.environment.settings.weapons],
-      rotation: {
-        ...subject.rotation,
-        ping: resolvePing(subject.rotation.ping, measurement.environment.settings.ping),
-      },
-      breakthrough: measurement.environment.settings.breakthrough,
-      globalDebuffs: measurement.environment.globalDebuffs,
-      food: measurement.environment.setupSelections.food,
-      enduranceFood: measurement.environment.setupSelections.enduranceFood,
-      script: measurement.environment.setupSelections.script,
-      divinecraft: measurement.environment.setupSelections.divinecraft,
-      graduatedBuildIds: typedPathDefinitions[pathId].graduated,
-      skillOverrides: measurement.environment.skillOverrides,
-      previewId: measurement.environment.previewId,
-    })
-
-    // Compare calculation inputs, rather than effect runs: changing tab visibility or
-    // recreating an equivalent input object must not interrupt useful shared work.
-    const comparisonBundle = buildRotationComparisonBundle(subject)
-    const revision = JSON.stringify([bundleKey, rotationBundleFingerprint(comparisonBundle), graduation?.fingerprint])
-    if (revisionRef.current !== undefined && revisionRef.current !== revision) useDpsStore.getState().supersede()
-    revisionRef.current = revision
-
-    const publish = (metrics: ActiveRotationResult["metrics"], dps?: number) => {
-      if (!current()) return
-      useRotationStore
-        .getState()
-        .publish({
-          pathId,
-          rotationId: active.entry.id,
-          rotationName: active.name,
-          rotationIsDefault: active.entry.isDefault === true,
-          rotation: subject.rotation,
-          bundle,
-          bundleKey,
-          metrics,
-          draft: draftRotation !== undefined,
-          graduation: graduation ? { fingerprint: graduation.fingerprint, dps } : undefined,
-        })
-    }
-
-    void (async () => {
-      const store = useRotationStore.getState()
+    const { weaponSets, armorSets } = subject.build.buildSetup
+    const sets = JSON.stringify([weaponSets, armorSets])
+    const setsChanged = previousSets.current !== undefined && previousSets.current !== sets
+    previousSets.current = sets
+    const store = useRotationStore.getState()
+    store.startCategory("baseline")
+    const run = async () => {
       try {
-        store.startCategory("baseline")
+        // One subject for both bundles, so the comparisons resolve against the baseline the store
+        // already holds rather than a second assembly of the same rotation.
+        const bundle = buildRotationCalculationBundle(subject)
+        const cacheKey = rotationBundleFingerprint(bundle)
+        const bundleKey = `${active.entry.id}:${cacheKey}`
+
+        const graduation = buildGraduationBundleSet({
+          rotationEventLimit: measurement.environment.rotationEventLimit,
+          pathId,
+          martialArts: [...measurement.environment.settings.weapons],
+          rotation: {
+            ...subject.rotation,
+            ping: resolvePing(subject.rotation.ping, measurement.environment.settings.ping),
+          },
+          breakthrough: measurement.environment.settings.breakthrough,
+          globalDebuffs: measurement.environment.globalDebuffs,
+          food: measurement.environment.setupSelections.food,
+          enduranceFood: measurement.environment.setupSelections.enduranceFood,
+          script: measurement.environment.setupSelections.script,
+          divinecraft: measurement.environment.setupSelections.divinecraft,
+          graduatedBuildIds: typedPathDefinitions[pathId].graduated,
+          skillOverrides: measurement.environment.skillOverrides,
+          previewId: measurement.environment.previewId,
+        })
+
+        // Compare calculation inputs, rather than effect runs: changing tab visibility or
+        // recreating an equivalent input object must not interrupt useful shared work.
+        // The baseline key covers the rotation (without its display name). Identify
+        // the comparison inputs before expanding their repeated timeline definitions.
+        const { rotation: _rotation, ...comparisonInputs } = subject
+        const comparisonKey = calculationFingerprint([cacheKey, comparisonInputs])
+        const revision = JSON.stringify([bundleKey, comparisonKey, graduation?.fingerprint])
+        if (revisionRef.current !== undefined && revisionRef.current !== revision) useDpsStore.getState().supersede()
+        revisionRef.current = revision
+
+        const publish = (metrics: ActiveRotationResult["metrics"], dps?: number) => {
+          if (!current()) return
+          useRotationStore
+            .getState()
+            .publish({
+              pathId,
+              rotationId: active.entry.id,
+              rotationName: active.name,
+              rotationIsDefault: active.entry.isDefault === true,
+              rotation: subject.rotation,
+              bundle,
+              bundleKey,
+              metrics,
+              draft: draftRotation !== undefined,
+              graduation: graduation ? { fingerprint: graduation.fingerprint, dps } : undefined,
+            })
+        }
+
         const resolved = await resolveBaseline(bundle)
         if (!current()) return
         store.settleCategory("baseline")
@@ -181,31 +189,39 @@ export function useActiveRotationResult(input: ActiveRotationInput) {
 
         // Only Main consumes variants. Other tabs still receive the full baseline: timeline,
         // action breakdowns, totals and the immutable bundle needed by Simulation.
-        const comparisons = comparisonsActive
-          ? resolveComparisonMetrics({
-              bundle: comparisonBundle,
-              baselineKey: cacheKey,
-              baseline: () => resolved.baseline,
-              onCategoryStarted: category => {
-                if (!current()) return
-                startedCategories.add(category)
-                useRotationStore.getState().startCategory(category)
-              },
-              onCategoryProgress: (category, progress) => {
-                if (current()) useRotationStore.getState().progressCategory(category, progress)
-              },
-              onCategoryResolved: (merged, category) => {
-                if (!current()) return
-                const latest = useRotationStore.getState().result
-                publish(
-                  merged,
-                  latest?.bundleKey === bundleKey ? latest.graduation?.dps : cachedGraduationDps(graduation),
-                )
-                startedCategories.delete(category)
-                useRotationStore.getState().settleCategory(category)
-              },
-            })
-          : Promise.resolve()
+        const compare = async () => {
+          if (!comparisonsActive) return
+          const comparisonBundle = buildRotationComparisonBundle(subject)
+          const { comparisonKeys } = await useDpsStore
+            .getState()
+            .ensure({ kind: "comparisonKeys", cacheKey: comparisonKey, build: () => comparisonBundle, priority: 350 })
+          if (!current()) return
+          return resolveComparisonMetrics({
+            bundle: comparisonBundle,
+            keys: comparisonKeys,
+            baselineKey: cacheKey,
+            baseline: () => resolved.baseline,
+            onCategoryStarted: category => {
+              if (!current()) return
+              startedCategories.add(category)
+              useRotationStore.getState().startCategory(category)
+            },
+            onCategoryProgress: (category, progress) => {
+              if (current()) useRotationStore.getState().progressCategory(category, progress)
+            },
+            onCategoryResolved: (merged, category) => {
+              if (!current()) return
+              const latest = useRotationStore.getState().result
+              publish(
+                merged,
+                latest?.bundleKey === bundleKey ? latest.graduation?.dps : cachedGraduationDps(graduation),
+              )
+              startedCategories.delete(category)
+              useRotationStore.getState().settleCategory(category)
+            },
+          })
+        }
+        const comparisons = compare()
         const graduationResult =
           graduation && cachedGraduationDps(graduation) === undefined
             ? Promise.all(
@@ -240,10 +256,17 @@ export function useActiveRotationResult(input: ActiveRotationInput) {
           for (const category of startedCategories) store.settleCategory(category)
         }
       }
-    })()
+    }
+    // Let the picker paint before preparing and fingerprinting the comparison sweep.
+    // A second click in a split selection replaces the pending calculation.
+    let timer: number | undefined
+    if (setsChanged) timer = window.setTimeout(() => void run(), 100)
+    else void run()
     return () => {
       cancelled = true
-      for (const category of startedCategories) useRotationStore.getState().settleCategory(category)
+      window.clearTimeout(timer)
+      store.settleCategory("baseline")
+      for (const category of startedCategories) store.settleCategory(category)
     }
   }, [active, subject, pathId, measurement, draftRotation, comparisonsActive])
 }

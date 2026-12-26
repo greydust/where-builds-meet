@@ -6,6 +6,7 @@ import {
   baselineMetricsWithPreviousComparisons,
   combineComparisonVariantMetrics,
   comparisonCategoryOrder,
+  comparisonKeysFor,
   comparisonVariantRequests,
   mergeComparisonCategory,
 } from "@/application/comparison"
@@ -19,7 +20,7 @@ import type {
 import type { RotationMetrics } from "@/calculations/rotationMetrics"
 import { emptyRotationBreakdown } from "@/calculations/rotationMetrics"
 
-import { dpsResolves, resetDpsMock } from "./helpers/dpsStoreMock"
+import { dpsDispatches, dpsResolves, resetDpsMock } from "./helpers/dpsStoreMock"
 
 /**
  * A comparison resolves as many dispatches as a category has variants, and combining them sorts
@@ -181,6 +182,16 @@ describe("comparison resolution", () => {
     expect(Object.keys(metrics.setupComparisons).sort()).toEqual(["armorSets:one", "weaponSets:one"])
     expect(metrics.setupComparisons["weaponSets:one"].map(row => row.label)).toEqual(["Set A", "Set B"])
     expect(metrics.statPriority).toHaveLength(statVariants.length)
+  })
+
+  it("reuses the same cached variants with worker-prepared keys, including split set comparisons", async () => {
+    registerWorker()
+    const expected = await resolveSequentially()
+    const count = dpsDispatches("comparisons").length
+    const keys = comparisonKeysFor(structuredClone(bundle))
+    const actual = await resolveComparisonMetrics({ ...resolution, keys })
+    expect(actual).toEqual(expected)
+    expect(dpsDispatches("comparisons")).toHaveLength(count)
   })
 
   it("reports a category as settled once its last variant lands", async () => {

@@ -1,10 +1,11 @@
 import { IconCheck, IconChevronDown } from "@tabler/icons-react"
-import { useId, useRef, type ToggleEvent } from "react"
 
 import type { PathId } from "@/application/contracts"
 import { pathIcons } from "@/application/gameData/pathIcons"
 import { pathIsSelectable, pathStatusLabel, typedPathDefinitions } from "@/application/gameData/paths"
 import { gameText, t } from "@/i18n"
+
+import { usePickerPopover } from "./usePickerPopover"
 
 const pathCategories = ["bellstrike", "stonesplit", "silkbind", "bamboocut"] as const
 type PathCategory = (typeof pathCategories)[number]
@@ -28,28 +29,7 @@ export function CombatPathPicker({
   devMode: boolean
   onSelect: (pathId: PathId) => void
 }) {
-  const menuId = useId()
-  const trigger = useRef<HTMLButtonElement>(null)
-
-  function positionMenu(event: ToggleEvent<HTMLDivElement>) {
-    if (event.newState !== "open" || !trigger.current) return
-    const menu = event.currentTarget
-    const anchor = trigger.current.getBoundingClientRect()
-    const viewportHeight = document.documentElement.clientHeight
-    const viewportWidth = document.documentElement.clientWidth
-    const edge = 8
-    const gap = 4
-    const width = Math.min(Math.max(anchor.width, 240), viewportWidth - edge * 2)
-    const below = viewportHeight - anchor.bottom - edge - gap
-    const above = anchor.top - edge - gap
-    const openAbove = below < 320 && above > below
-    menu.style.left = `${Math.max(edge, Math.min(anchor.left, viewportWidth - width - edge))}px`
-    menu.style.width = `${width}px`
-    menu.style.top = openAbove ? "auto" : `${anchor.bottom + gap}px`
-    menu.style.bottom = openAbove ? `${viewportHeight - anchor.top + gap}px` : "auto"
-    menu.style.setProperty("--path-menu-space", `${Math.max(0, openAbove ? above : below)}px`)
-  }
-
+  const { trigger, menuId, positionMenu } = usePickerPopover()
   const icon = pathIcons[value]
   return (
     <div className="path-selector">

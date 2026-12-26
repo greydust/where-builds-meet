@@ -307,10 +307,10 @@ export function setEffectsFor(
   selected: SetSelections,
   definitions: Record<string, GearSetDefinition>,
   settings: CalculatorSettings,
-  pathId = loadSelectedPath(),
+  _pathId?: PathId,
 ) {
   return Object.entries(selected)
-    .filter(([setName]) => definitions[setName] && setAvailableForSettings(definitions[setName], settings, pathId))
+    .filter(([setName, tier]) => definitions[setName] && tier > 0)
     .flatMap(([setName, tier]) => {
       const effect = definitions[setName]?.options[String(tier)]?.effect
       return (Array.isArray(effect) ? effect : [effect ?? {}]).map(value =>

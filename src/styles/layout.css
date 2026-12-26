@@ -500,10 +500,11 @@
     object-fit: contain;
   }
 
-  .path-menu {
+  .path-menu,
+  .gear-set-list {
     position: fixed;
     inset: auto;
-    max-block-size: min(36rem, var(--path-menu-space, 75dvh));
+    max-block-size: min(36rem, var(--picker-menu-space, 75dvh));
     margin: 0;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);

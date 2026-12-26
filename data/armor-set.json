@@ -93,6 +93,7 @@
     }
   },
   "Moonflare": {
+    "passiveOnly": true,
     "name": "Moonflare",
     "altersTimeline": true,
     "tags": ["SilkbindDeluge", "PanaceaFan", "SoulshadeUmbrella"],
@@ -175,6 +176,7 @@
     }
   },
   "Calmwaters": {
+    "passiveOnly": true,
     "name": "Calmwaters",
     "altersTimeline": false,
     "tags": [],
@@ -257,6 +259,7 @@
     }
   },
   "Eaglerise": {
+    "passiveOnly": true,
     "name": "Eaglerise",
     "altersTimeline": false,
     "tags": [],
@@ -339,6 +342,7 @@
     }
   },
   "RippleStep": {
+    "passiveOnly": true,
     "name": "Ripple Step",
     "altersTimeline": true,
     "tags": [],
@@ -421,6 +425,7 @@
     }
   },
   "FlawlessGuardian": {
+    "passiveOnly": true,
     "name": "Flawless Guardian",
     "altersTimeline": false,
     "tags": [],
@@ -503,6 +508,7 @@
     }
   },
   "BeyondtheChill": {
+    "passiveOnly": true,
     "name": "Beyond the Chill",
     "altersTimeline": true,
     "tags": [],
@@ -585,6 +591,7 @@
     }
   },
   "Whirlsnow": {
+    "passiveOnly": true,
     "name": "Whirlsnow",
     "altersTimeline": false,
     "tags": [],
@@ -667,6 +674,7 @@
     }
   },
   "Jadeclasp": {
+    "passiveOnly": true,
     "name": "Jadeclasp",
     "altersTimeline": true,
     "tags": [],
@@ -749,6 +757,7 @@
     }
   },
   "Ebonward": {
+    "passiveOnly": true,
     "name": "Ebonward",
     "altersTimeline": false,
     "tags": [],
@@ -831,6 +840,7 @@
     }
   },
   "Honorbound": {
+    "passiveOnly": true,
     "name": "Honorbound",
     "altersTimeline": false,
     "tags": [],
@@ -913,6 +923,7 @@
     }
   },
   "Brimflow": {
+    "passiveOnly": true,
     "name": "Brimflow",
     "altersTimeline": false,
     "tags": [],

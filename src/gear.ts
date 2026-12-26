@@ -295,6 +295,8 @@ export function clampGearRoll(
   return typeof maximum === "number" ? Math.min(value, maximum) : value
 }
 export type SetDefinition = {
+  passiveOnly?: boolean
+  experimentalPaths?: string[]
   name: string
   altersTimeline: boolean
   tags: string[]
@@ -358,21 +360,28 @@ export function availableSetEntriesForTags<T extends SetDefinition>(
   )
 }
 
-export function selectSetTier(
+export function setGearPieces(
   current: SetSelections,
-  setName: string,
-  tier: GearSetTier,
-  definitions: Record<string, SetDefinition>,
-) {
-  let remaining = 4 - tier
-  return Object.fromEntries(
-    Object.keys(definitions).map(name => {
-      if (name === setName) return [name, tier]
-      const kept = Math.min(current[name] ?? 0, remaining) as GearSetTier
-      remaining -= kept
-      return [name, kept]
-    }),
-  )
+  id: string,
+  pieces: GearSetTier,
+  displayOrder: readonly string[],
+): SetSelections {
+  const next = { ...current, [id]: pieces }
+  switch (pieces) {
+    case 4:
+      for (const other of displayOrder) if (other !== id) next[other] = 0
+      break
+    case 2: {
+      // Keep the lower equipped row when the new pair displaces one of two pairs.
+      const others = displayOrder.filter(other => other !== id && current[other])
+      if (others.length === 2) next[others[0]] = 0
+      if (others.length) next[others[others.length - 1]] = 2
+      break
+    }
+    case 0:
+      break
+  }
+  return next
 }
 
 export function setSelectionChangesTimeline(

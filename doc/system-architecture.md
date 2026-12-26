@@ -2497,6 +2497,10 @@ receives a deterministic fingerprint. The editor keeps a
 bounded in-memory baseline cache keyed by that fingerprint. Each comparison is
 split into a single variant request and cached under the pair of the baseline
 fingerprint and a fingerprint of that variant's category, group, and input.
+The calculation worker prepares these fingerprints in dispatch order. The store
+holds four key lists, identified by the baseline key and the remaining calculation
+subject inputs. This avoids hashing repeated timeline definitions on the UI thread.
+Only Character requests these lists, after publishing the baseline.
 Rotation combat content includes its full ordered steps, events, attachments,
 timings, and start anchor; the display-only rotation name is excluded so a
 rename does not invalidate damage results.
@@ -2617,13 +2621,21 @@ percentage conversion, and weapon-slot mapping.
 ### Weapon and armor sets
 
 Add weapon-set definitions to `data/gear-set.json` and armor-set definitions to
-`data/armor-set.json`, with a display `name`, path and martial-art eligibility
+`data/armor-set.json`, with a display `name`, path and martial-art curation
 `tags`, required boolean `altersTimeline`, and tier `options`. Set
 `altersTimeline` to true when changing that set can affect timing, triggers,
-conditions, stacks, cooldowns, DOTs, or any other event-state behavior. Main,
-Build, and the setup-effect pipeline share the
-same definition-driven filter and four-piece selection limit within each set
-family. An option may expose a string `condition`; the timeline adds selected
+conditions, stacks, cooldowns, DOTs, or any other event-state behavior.
+Matching tags put a set in Curated. List experimental path IDs in `experimentalPaths`. Other sets appear
+in Others unless marked `passiveOnly: true` for an unimplemented four-piece
+bonus. Tags never suppress equipped effects. Character compares only curated
+four-piece replacements against the current setup, including when split.
+Character and Build share a picker per family. Set edits update the sheet immediately.
+Active rotation recalculation waits 100 ms after a set change before preparing
+and fingerprinting bundles so rapid selections replace pending work. Only the piece buttons change a set. A four-piece choice replaces the whole
+family. Adding a pair to a full set splits it. Adding a third pair displaces
+the topmost selected row in dropdown order. Removing a pair leaves the other
+pair unchanged.
+An option may expose a string `condition`; the timeline adds selected
 setup conditions to the same requirement context used by Inner Ways.
 
 ### Character system stats

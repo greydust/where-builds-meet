@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectSetTier, setSelectionChangesTimeline, type SetDefinition } from "../src/gear"
+import { setGearPieces, setSelectionChangesTimeline, type SetDefinition } from "@/gear"
 
 const definitions = {
   Timed: {
@@ -20,14 +20,14 @@ const definitions = {
 describe("set timeline selection", () => {
   it("rebuilds when selecting a static set displaces a timeline-changing set", () => {
     const current = { Timed: 4, Plain: 0 } as const
-    const replacement = selectSetTier(current, "Plain", 4, definitions)
+    const replacement = setGearPieces(current, "Plain", 4, Object.keys(definitions))
     expect(replacement).toEqual({ Timed: 0, Plain: 4 })
     expect(setSelectionChangesTimeline(current, replacement, definitions)).toBe(true)
   })
 
   it("reuses the timeline when only a static set tier changes", () => {
     const current = { Timed: 0, Plain: 2 } as const
-    const replacement = selectSetTier(current, "Plain", 4, definitions)
+    const replacement = { Plain: 4 } as const
     expect(setSelectionChangesTimeline(current, replacement, definitions)).toBe(false)
   })
 
