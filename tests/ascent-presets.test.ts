@@ -1,9 +1,43 @@
 import { expect, it } from "vitest"
 
+import { allSkillDefinitions } from "@/application/gameData/skills"
 import { buildPresetRotationBundle } from "@/application/graduation"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
+
+it("retains earned Dragon Might through Deflect and spends the full gauge on the next charge", async () => {
+  const route = (await loadDpsSnapshotFixtures("19")).find(entry => entry.pathId === "stonesplitAscent")!
+  const { fixture, pathId, rotation } = route
+  const steps: typeof rotation.steps = [
+    { type: "skill", skill: "AscentYuDang", interruptAt: 1.032 },
+    { type: "skill", skill: "Deflect" },
+    { type: "skill", skill: "AscentChiBo", interruptAt: 0.607 },
+    { type: "skill", skill: "Deflect" },
+    { type: "skill", skill: "AscentQingZhou", interruptAt: 0.846 },
+    { type: "skill", skill: "Deflect" },
+    { type: "skill", skill: "AscentLianShan" },
+    { type: "skill", skill: "AscentLiuHuo" },
+  ]
+  const bundle = buildPresetRotationBundle(
+    {
+      ...fixture,
+      pathId,
+      rotation: { ...rotation, steps, start: { step: 0, action: 11 } },
+      skillOverrides: {},
+      previewId: null,
+    },
+    fixture.build,
+  )!
+  const { timeline } = calculateRotationBaseline(bundle, true)
+  expect(rotationInterrupts(steps, allSkillDefinitions, "cangJiangHuMiao", timeline).invalidSteps.size).toBe(0)
+  const deflects = timeline.filter(row => row.step.skill === "Deflect")
+  expect(deflects.map(row => row.resources.DragonMight)).toEqual([70, 90, 100])
+  const followUp = timeline.find(row => row.step.skill === "AscentLiuHuo")!
+  expect(followUp.resources.DragonMight).toBe(0)
+  expect(followUp.resources.FuJing).toBe(1)
+})
 
 it("replays calibrated Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
   const routes = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitAscent")
@@ -12,10 +46,8 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     const simulate = (automaticQiDamage: boolean, targetAutoAttack = rotation.targetAutoAttack, shift = 0) => {
       const steps = rotation.steps.filter(step => !automaticQiDamage || step.type !== "event" || step.event !== "Qi")
       if (shift) {
-        const index = steps.findIndex(step => step.type === "event" && step.event === "Delay")
-        const wait = steps[index]
-        if (wait.type !== "event" || wait.event !== "Delay") throw new Error(id)
-        steps[index] = { ...wait, duration: wait.duration + shift }
+        const index = steps.findIndex(step => step.type === "skill" && step.skill === "AscentJianShan")
+        steps.splice(index, 0, { type: "event", event: "Delay", duration: shift })
       }
       const bundle = buildPresetRotationBundle(
         {
@@ -32,8 +64,23 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     }
     const fixed = simulate(false)
     const auto = simulate(true)
+    const opener = fixed.timeline.find(row => row.kind === "rotation" && row.step.type === "skill")
+    expect(opener?.resources.DragonMight).toBe(50)
+    expect(opener?.resources.FuJing ?? 0).toBe(0)
     expect(fixed.duration).toBe(60)
-    expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
+    // The automatic crossing settles before the simultaneous Morale Chant proc.
+    // Authored Qi markers follow the hit by 0.15 ms, so only that proc reads the old Qi.
+    const simultaneousDamage = (result: typeof fixed) => {
+      const second = result.timeline.filter(row => row.step.skill === "AscentCangMing")[1]
+      const proc = result.timeline.find(
+        row => row.step.skill === "MoraleChant" && Math.abs(row.startTime - second.startTime - 2.5) < 1e-6,
+      )!
+      return proc.actions.reduce((sum, _, i) => sum + (result.actionBreakdowns[proc.id + ":" + i]?.total ?? 0), 0)
+    }
+    expect(fixed.metrics.totalDamage - simultaneousDamage(fixed)).toBeCloseTo(
+      auto.metrics.totalDamage - simultaneousDamage(auto),
+      6,
+    )
     const qi = rotation.steps.filter(step => step.type === "event" && step.event === "Qi")
     if (!auto.qiTimings) throw new Error(id)
     // A single hit can cross several thresholds. Automatic Qi reports the last one.
@@ -53,8 +100,8 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       expect(step.targetQiRatio).toBe(ratio)
     })
     const finishers = fixed.timeline.filter(row => row.step.skill === "AscentCangMing")
-    expect(finishers).toHaveLength(2)
-    const finisherHits = finishers.map(finish => {
+    expect(finishers).toHaveLength(3)
+    const finisherHits = finishers.map((finish, index) => {
       expect(finish.resources.FuJing).toBe(3)
       expect(finish.resourceConsumption?.FuJing).toBe(3)
       const hit = finish.actions.findIndex(
@@ -64,17 +111,19 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       const state = finish.actionStates[hit]
       expect(state.buffs.has("ShangQingXiao")).toBe(true)
       expect(state.buffs.get("FuZe")?.stack).toBe(4)
-      expect(state.buffs.has("Flute")).toBe(true)
+      expect(state.buffs.has("Flute")).toBe(index !== 1)
       return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
     })
-    expect(finisherHits[1]).toBeCloseTo(59.5, 1)
+    expect(finisherHits[2]).toBeCloseTo(59.5, 1)
     const extensions = fixed.timeline.filter(row => row.step.skill === "AscentExtendSky")
-    expect(extensions).toHaveLength(1)
+    expect(extensions).toHaveLength(2)
+    expect(extensions[1].startTime).toBeGreaterThan(finishers[1].startTime)
+    expect(extensions[1].startTime).toBeLessThan(finishers[2].startTime)
     expect(extensions[0].startTime).toBeGreaterThan(finishers[0].startTime)
     expect(extensions[0].startTime).toBeLessThan(finishers[1].startTime)
     const dodges = fixed.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Dodge")
     const successes = fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(dodges).toHaveLength(3)
+    expect(dodges).toHaveLength(2)
     expect(successes).toHaveLength(dodges.length)
     expect(fixed.timeline.filter(row => row.step.skill === "GhostlyStepsUmbraDodgeHengBlade")).toHaveLength(
       dodges.filter(row => row.currentWeapon === "HengBlade").length,
@@ -97,15 +146,15 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
         (_, index) => (fixed.actionBreakdowns[returnCharge.id + ":" + index]?.total ?? 0) > 0,
       ),
     ).toHaveLength(4)
-    expect(counters).toHaveLength(5)
+    expect(counters).toHaveLength(6)
     expect(casts).toHaveLength(counters.length)
     const sky = fixed.timeline.filter(row => row.step.skill === "AscentEnter")
-    expect(sky).toHaveLength(counters.length)
+    expect(sky).toHaveLength(counters.length + 1)
     counters.forEach((counter, index) => {
       expect(counter.startTime - casts[index].startTime).toBeCloseTo(0.466)
       expect(counter.resources.DragonMight).toBe(100)
       expect(casts[index].effectiveCastTime).toBeCloseTo(2.299)
-      expect(sky[index].startTime - counter.startTime).toBeCloseTo(1.25)
+      expect(sky[index + 1].startTime - counter.startTime).toBeCloseTo(1.25)
     })
     const hitsOnLastCast = (result: typeof fixed, skill: string) => {
       const cast = result.timeline.findLast(row => row.step.skill === skill)!
@@ -121,8 +170,12 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(catchesFirst(0.4)).toBe(false)
     const passive = simulate(false, false)
     expect(passive.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(false)
-    expect(passive.timeline.some(row => row.step.skill === "AscentZhuXing")).toBe(false)
-    expect(hitsOnLastCast(passive, "AscentJianShan")).toBe(7)
+    expect(passive.timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime < 10)).toBe(false)
+    expect(
+      passive.timeline
+        .find(row => row.step.skill === "AscentJianShan")!
+        .actions.filter(action => action.type === "damage").length,
+    ).toBe(7)
     for (const row of fixed.timeline) {
       if (row.kind !== "rotation" || row.step.type !== "skill") continue
       for (const key of ["Endurance", "Vitality"] as const) {

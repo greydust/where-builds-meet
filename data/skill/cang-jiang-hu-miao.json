@@ -41,6 +41,7 @@
   "AscentLinLiu": {
     "name": "臨流撫刃",
     "shortName": "Heng Q",
+    "interruptPriority": { "sourceSkillId": 20802101, "priority": 2 },
     "castTime": 0.8667,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "MartialArt"],
@@ -73,6 +74,7 @@
   "AscentMoJian": {
     "name": "莫鑑流沫",
     "shortName": "Heng Special",
+    "interruptPriority": { "sourceSkillId": 20802105, "priority": 2 },
     "castTime": 1.308,
     "weapon": "HengBlade",
     "tags": ["DirectDamage", "MartialArts", "HengBlade", "CangJiangHuMiao", "Ascent", "Special"],
@@ -144,6 +146,7 @@
   "AscentQingZhou": {
     "name": "輕舟渡浦",
     "shortName": "Heng LC",
+    "interruptPriority": { "sourceSkillId": 208020011, "priority": 1 },
     "castTime": 1.6154,
     "weapon": "HengBlade",
     "tags": [
@@ -316,6 +319,7 @@
   "AscentChiBo": {
     "name": "馳波投梭",
     "shortName": "Heng VC",
+    "interruptPriority": { "sourceSkillId": 20802201, "priority": 1 },
     "castTime": 1.308,
     "weapon": "HengBlade",
     "tags": [
@@ -431,6 +435,7 @@
   "AscentYuDang": {
     "name": "雨當誅雲",
     "shortName": "Heng HC",
+    "interruptPriority": { "sourceSkillId": 20802206, "priority": 1 },
     "castTime": 1.625,
     "weapon": "HengBlade",
     "tags": [
@@ -647,6 +652,7 @@
     "branchGroup": "AscentPhysique",
     "name": "滄溟兩生",
     "shortName": "Heng HC Alt",
+    "interruptPriority": { "sourceSkillId": 20802207, "priority": 1 },
     "castTime": 3.833,
     "weapon": "HengBlade",
     "tags": [
