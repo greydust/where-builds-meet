@@ -255,6 +255,15 @@ zero-damage Take Damage event still dispatches defensive responses and the
 Take Damage lifecycle; a positive attack reduced to zero by avoidance is not
 treated as damage taken.
 
+A damage action with `selfHit` resolves a separate hit against the caster
+within its radius. The simulator uses the shared damage formula with the
+caster's physical defense and resistance, the player target category, and
+zero attribute and judgement resistances where no player values are available.
+This is an approximation of self mitigation. Enemy defense and debuffs do
+not determine the loss. The result enters Take Damage once at impact, so
+avoidance and direct damage reduction apply before HP loss. The self hit
+does not contribute outgoing damage, Qi damage or leech.
+
 Formless Penetration from raw character stats adds to matching attunement
 penetration on the equipped primary attribute only. Its displayed Attunement
 Stats total includes the character bonus, while the attunement calculation

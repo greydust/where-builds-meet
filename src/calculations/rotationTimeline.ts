@@ -54,6 +54,8 @@ import {
   contactBounds,
   stationaryContact,
   distanceAt,
+  flightSeconds,
+  type AcceleratedFlight,
   planSkillMovement,
   skillWalkWindow,
   type Movement,
@@ -150,6 +152,8 @@ export type SkillRecord = {
     /** Independent window starts in seconds relative to the cast start. */
     starts?: number[]
     endMargin?: number
+    /** Include pending self hits when choosing the next incoming attack. */
+    alignSelfHits?: boolean
     durationFrom?: string
     /** Replace the still-active cast's recovery with this delay after success. */
     successRecovery?: number | SwitchValue
@@ -560,6 +564,10 @@ class OrderedQueue<T> {
     this.dirty = true
   }
 
+  forEach(callback: (value: T) => void) {
+    this.entries.forEach(entry => callback(entry.value))
+  }
+
   /** Update retained queue entries without searching the rest of the queue. */
   update(values: readonly T[], callback: (value: T) => void) {
     values.forEach(callback)
@@ -909,6 +917,7 @@ export type TimelineActionResolverFactory = (
   | {
       healing?: ResolvedHealingState
       damage?: number
+      selfDamage?: number
       selfRecovery?: number
       outcomeRates?: Record<string, number>
       outcome?: string
@@ -1691,6 +1700,17 @@ function resolveCastModifierEffect(effect: EditableObject, buffs: EffectState, d
       return [field, stack * dynamicValue.param2]
     }),
   )
+}
+
+export function selfHitAtDistance(action: EditableObject, distance: number) {
+  const hit = action.selfHit as EditableObject | undefined
+  return hit && distance <= Number(hit.radius) ? hit : undefined
+}
+
+function triggeredFlightTiming(action: EditableObject, distance: number) {
+  if (!action.flight) return
+  const flight = flightSeconds(action.flight as AcceleratedFlight, distance)
+  return flight === undefined ? { type: "inactive" } : { time: Number(action.time) + flight }
 }
 
 function authoredHitOverride(action: EditableObject, hitModifier: RotationHitModifier | undefined) {
@@ -3854,7 +3874,7 @@ export function buildRotationTimeline(
     const authored = input.rotation.steps[row.rotationIndex ?? -1]
     return authored?.type === "skill" ? migrateSkillTiming(authored, input.skills).skill : resolved
   }
-  const comboRequirements = (time: number) => {
+  const requirementsAt = (time: number) => {
     const activeBuffs = prune(buffs, time)
     const activeDebuffs = prune(debuffs, time)
     const state = { ...requirementState(), currentTime: time }
@@ -3869,7 +3889,7 @@ export function buildRotationTimeline(
       time,
       () => time,
       offset => offset,
-      comboRequirements(time),
+      requirementsAt(time),
       missed,
       phase,
     )
@@ -4233,6 +4253,46 @@ export function buildRotationTimeline(
     while (!includeReserved && attackReserved(attackTime)) attackTime += pattern.interval
     return attackTime
   }
+  // While waiting for a response, only ongoing movement and scheduled moves
+  // can change the distance. A later ordered cast has not started yet.
+  const projectedDistance = (at: number) => {
+    for (let i = timed.length - 1; i >= timedCursor; i--) {
+      const { step, time } = timed[i]
+      if (step.event === "Move" && compareTimelineTime(time, at) <= 0) return Math.max(0, step.distance)
+    }
+    if (walking) return distanceAt(walking, Math.min(at, walking.until))
+    return movement ? Math.abs(distanceAt(movement, at)) : distance
+  }
+  const nextSelfHitAt = (time: number, next: number) => {
+    const consider = (action: EditableObject, impact: number) => {
+      if (impact >= next || compareTimelineTime(impact, time) < 0 || attackReserved(impact)) return
+      if (selfHitAtDistance(action, projectedDistance(impact))) next = impact
+    }
+    events.forEach(event => {
+      if (event.kind !== "action" || event.time >= next || event.row.skipped) return
+      const action = event.row.actions[event.actionIndex!]
+      if (!action || action.interrupted) return
+      // Committed shots already carry their resolved flight time. Reserving
+      // the remaining summons on a recast cannot cancel these impacts.
+      if (action.type === "damage" && action.selfHit) {
+        consider(action, event.time)
+        return
+      }
+      if (action.type !== "trigger" || typeof action.value !== "string") return
+      const skill = skills[action.value]
+      if (
+        !skill?.action ||
+        (skill.inheritHitModifier && event.row.step.type === "skill" && event.row.step.hitModifier === "miss")
+      )
+        return
+      for (const shot of skill.action as EditableObject[]) {
+        if (!shot.selfHit || !requirementsAt(event.time)(action.requirement)) continue
+        const timing = triggeredFlightTiming(shot, projectedDistance(event.time) - targetRadius)
+        if (timing?.type !== "inactive") consider(shot, event.time + (timing?.time ?? Number(shot.time)))
+      }
+    })
+    return next
+  }
   const nextAttackAt = (time: number, pendingRow?: TimelineRow, includeReserved = false) => {
     let next =
       timed.find(
@@ -4242,6 +4302,7 @@ export function buildRotationTimeline(
           (includeReserved || !attackReserved(entry.time)),
       )?.time ?? Infinity
     for (const pattern of attackPatterns) next = Math.min(next, nextTargetAttackAt(time, pattern, includeReserved))
+    if (pendingRow?.skill?.attackResponse?.alignSelfHits) next = nextSelfHitAt(time, next)
     return compareTimelineTime(next, battleEndTime(pendingRow)) < 0 ? next : undefined
   }
 
@@ -5178,7 +5239,7 @@ export function buildRotationTimeline(
         selectedId !== comboId(event.row) &&
         !event.row.invalidCombo
       ) {
-        const passes = comboRequirements(event.time)
+        const passes = requirementsAt(event.time)
         if (combos.available(selectedId, event.time, passes)) {
           combos.use(selectedId, event.time, false)
           combos.grant(
@@ -5265,7 +5326,7 @@ export function buildRotationTimeline(
       const comboSkill = combos && comboId(event.row)
       const orderedInput = event.row.kind === "rotation" && event.row.step.type === "skill"
       if (combos && orderedInput) {
-        const passes = comboRequirements(event.time)
+        const passes = requirementsAt(event.time)
         if (input.collectInterruptTimes) {
           const unavailable = combos.unavailable(event.time, passes)
           if (unavailable.length) event.row.unavailableComboSkills = unavailable
@@ -5306,7 +5367,7 @@ export function buildRotationTimeline(
           event.time,
           () => event.row.startTime + event.row.effectiveCastTime,
           castTimingAdjuster(skillModifiers),
-          comboRequirements(event.time),
+          requirementsAt(event.time),
           event.row.step.type === "skill" && event.row.step.hitModifier === "miss",
         )
       if (event.row.queuedFrom) {
@@ -5703,6 +5764,7 @@ export function buildRotationTimeline(
               ? { damageScale: Number(item.damageScale ?? 1) * probability, hitProbability: probability }
               : {},
             authoredHitOverride(item, hitModifier),
+            triggeredFlightTiming(item, distance - targetRadius),
           ),
         ),
         buffs,
@@ -5719,7 +5781,7 @@ export function buildRotationTimeline(
       rows.push(row)
       if (responseContext) responseContexts.set(row, responseContext)
       events.push({ time: triggeredStartTime, sortOrder: [...derivedSortOrder, 0], kind: "start", row })
-      actions.forEach((item, index) => {
+      row.actions.forEach((item, index) => {
         events.push({
           time: triggeredStartTime + (typeof item.time === "number" ? item.time : 0),
           sortOrder: [...derivedSortOrder, 1, index],
@@ -6637,6 +6699,19 @@ export function buildRotationTimeline(
       continue
     }
     if (action.type === "damage") {
+      // Timing-only editor runs have no damage resolver. Keep the contact
+      // for defensive responses without inventing an HP loss.
+      const selfDamage = !resolveAction && selfHitAtDistance(action, distance) ? 0 : resolvedAction?.selfDamage
+      if (selfDamage !== undefined) {
+        const actionIndex = event.row.actions.push({ type: "takeDamage", time: action.time, damage: selfDamage }) - 1
+        events.push({
+          kind: "action",
+          time: event.time,
+          row: event.row,
+          actionIndex,
+          sortOrder: [...event.sortOrder, 0],
+        })
+      }
       if ((resolvedAction?.selfRecovery ?? 0) > 0) setCurrentHP(currentHP + resolvedAction!.selfRecovery!)
       if ((resolvedAction?.damage ?? 0) > 0) {
         for (const rule of damageListeners) {

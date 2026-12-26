@@ -715,6 +715,41 @@ at its new end, and extended 上青霄 defers the Dragon Might refund.
 Cast time excludes ping. `ignorePing: true` suppresses latency for that skill.
 All Mystic skills, including their composite components, ignore ping. Defense, Dodge, Perfect Dodge, Deflect and Successful Deflect each charge input ping once. Successful Deflect can absorb that latency into the wait before an incoming attack.
 
+#### Drifting Lanterns
+
+Global manifest `27bf9ab8`, skill 2300200, normal level 81 (index 80) gives
+5.9417358 physical and attribute scaling and 980.386407 flat physical damage.
+The T6 PvE route uses calcpoints 230020007/8/9 at 40%, 28% and 40% of that
+baseline respectively. Both tier bonuses are already included. T4 reduces
+the initial cooldown to 30 seconds. No verified Vitality cost is available.
+
+The five Sky Lanterns stacks track uncommitted shots. Each automatic check
+consumes one and schedules an independent attack after 0.4 s for the first
+shot or 0.8 s for later shots. Recast 2300201 requires Lantern Archery
+from 3.486957 to 12.386957 s. It reserves the remaining stacks immediately.
+The eligibility check decides ownership even during the short gap before
+the client writes the lantern state. A successful dodge 0.05–0.35 s into
+the backstep adds one arrow and grants 15% damage reduction for 2 s.
+The movement path uses the Global male clip samples. See the two
+`driftingLanterns` routes in `wwm-skill-timings.json`.
+
+On triggered damage, `flight` adds travel to the authored offset. The
+simulator samples player-to-target distance at commitment as a proxy for
+projectile distance, subtracts the target radius, then advances speed
+before displacement at 60 Hz. Manual blasts include the 0.954 s launch
+and 0.1 s callback delay. On flight expiry only the manual blast detonates.
+This single-target approximation omits steering, moving lantern positions, control
+immunity and cleanup of surviving lanterns. It never adds a second explosion
+after a successful detonation.
+
+Automatic arrows also carry a `selfHit` from Global calcpoint 230020002.
+Its physical and attribute coefficients and flat physical bonus are 2% of the
+level 81 baseline, without the non-player doubling. The distance branch checks
+3 m horizontally and ±3 m vertically. The simulator uses current distance to
+the target at impact, includes 3 m, and assumes equal elevation. Only the
+automatic contact schedules incoming damage. A committed arrow retains that
+check after a recast. Manual blasts and the perfect-dodge arrow have none.
+
 #### Rotation combo eligibility
 
 `data/skill-combo.json` defines the follow-ups admitted by a source cast.

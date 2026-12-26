@@ -1,4 +1,268 @@
 {
+  "DriftingLanterns": {
+    "name": "Drifting Lanterns",
+    "interruptPriority": {
+      "sourceSkillId": 2300200,
+      "priority": 2,
+      "windows": [{ "priority": 99, "from": 0, "until": 1.217391 }]
+    },
+    "castTime": 2.465217,
+    "defaultInterruptTime": 1.737391,
+    "cooldown": 30,
+    "action": [
+      { "type": "apply", "target": "self", "value": "SkyLanterns", "stack": 5, "reapply": true, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "LanternArchery",
+        "stack": 1,
+        "reapply": true,
+        "time": 3.486957,
+        "afterCast": true
+      },
+      {
+        "type": "trigger",
+        "time": 6.386957,
+        "value": "LanternFirstShot",
+        "requirement": [{ "target": "self", "value": "SkyLanterns", "stack": 1 }],
+        "afterCast": true
+      },
+      { "type": "consume", "target": "self", "value": "SkyLanterns", "stack": 1, "time": 6.386957, "afterCast": true },
+      {
+        "type": "trigger",
+        "time": 7.886957,
+        "value": "LanternVolley",
+        "requirement": [{ "target": "self", "value": "SkyLanterns", "stack": 1 }],
+        "afterCast": true
+      },
+      { "type": "consume", "target": "self", "value": "SkyLanterns", "stack": 1, "time": 7.886957, "afterCast": true },
+      {
+        "type": "trigger",
+        "time": 9.386957,
+        "value": "LanternVolley",
+        "requirement": [{ "target": "self", "value": "SkyLanterns", "stack": 1 }],
+        "afterCast": true
+      },
+      { "type": "consume", "target": "self", "value": "SkyLanterns", "stack": 1, "time": 9.386957, "afterCast": true },
+      {
+        "type": "trigger",
+        "time": 10.870957,
+        "value": "LanternVolley",
+        "requirement": [{ "target": "self", "value": "SkyLanterns", "stack": 1 }],
+        "afterCast": true
+      },
+      { "type": "consume", "target": "self", "value": "SkyLanterns", "stack": 1, "time": 10.870957, "afterCast": true },
+      {
+        "type": "trigger",
+        "time": 12.386957,
+        "value": "LanternVolley",
+        "requirement": [{ "target": "self", "value": "SkyLanterns", "stack": 1 }],
+        "afterCast": true
+      },
+      { "type": "consume", "target": "self", "value": "SkyLanterns", "stack": 1, "time": 12.386957, "afterCast": true },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Turnaround",
+        "stack": 1,
+        "reapply": true,
+        "time": 1.737391,
+        "requirement": [{ "target": "self", "value": "FuryHarvestT6", "stack": 1 }]
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns"],
+    "ignorePing": true,
+    "movement": null
+  },
+  "DriftingLanternsDetonate": {
+    "name": "Drifting Lanterns (Detonate)",
+    "interruptPriority": {
+      "sourceSkillId": 2300201,
+      "priority": 2,
+      "windows": [{ "priority": 99, "from": 0, "until": 1.05 }]
+    },
+    "castTime": 2.353,
+    "defaultInterruptTime": 1.85,
+    "cooldown": 0.1,
+    "action": [
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "LanternBlast",
+        "requirement": [
+          { "target": "self", "value": "SkyLanterns", "stack": 1 },
+          { "target": "self", "value": "LanternArchery" }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "LanternBlast",
+        "requirement": [
+          { "target": "self", "value": "SkyLanterns", "stack": 2 },
+          { "target": "self", "value": "LanternArchery" }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "LanternBlast",
+        "requirement": [
+          { "target": "self", "value": "SkyLanterns", "stack": 3 },
+          { "target": "self", "value": "LanternArchery" }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "LanternBlast",
+        "requirement": [
+          { "target": "self", "value": "SkyLanterns", "stack": 4 },
+          { "target": "self", "value": "LanternArchery" }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "LanternBlast",
+        "requirement": [
+          { "target": "self", "value": "SkyLanterns", "stack": 5 },
+          { "target": "self", "value": "LanternArchery" }
+        ]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "SkyLanterns",
+        "stack": "all",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "LanternArchery" }]
+      },
+      { "type": "consume", "target": "self", "value": "LanternArchery", "stack": "all", "time": 0 },
+      {
+        "type": "trigger",
+        "time": 0.954,
+        "value": "LanternCounter",
+        "requirement": [{ "target": "self", "value": "LanternDodge", "stack": 1 }]
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns"],
+    "ignorePing": true,
+    "movement": {
+      "path": [
+        [0, 0],
+        [0.05, 0],
+        [0.35, -1.019626],
+        [0.954, -1.793809],
+        [1.31, -1.846853],
+        [1.45, -1.808937],
+        [1.85, -1.450495],
+        [2.353, -1.351663]
+      ]
+    },
+    "attackResponse": { "starts": [0.05], "duration": 0.3, "onSuccess": "LanternDodgeSuccess" }
+  },
+  "LanternFirstShot": {
+    "name": "Drifting Lanterns",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.4,
+        "afterCast": true,
+        "phyCoef": 2.37669432,
+        "attrCoef": 2.37669432,
+        "phyBonus": 392.1545628,
+        "attrBonus": 0,
+        "flight": { "speed": 6, "acceleration": 35, "maxSpeed": 25, "duration": 3 },
+        "selfHit": { "radius": 3, "phyCoef": 0.118834716, "attrCoef": 0.118834716, "phyBonus": 19.60772814 }
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns", "Triggered", "DirectDamage"],
+    "ignorePing": true,
+    "inheritHitModifier": true,
+    "skillBreakdownCategory": "Drifting Lanterns"
+  },
+  "LanternVolley": {
+    "name": "Drifting Lanterns",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0.8,
+        "afterCast": true,
+        "phyCoef": 2.37669432,
+        "attrCoef": 2.37669432,
+        "phyBonus": 392.1545628,
+        "attrBonus": 0,
+        "flight": { "speed": 6, "acceleration": 35, "maxSpeed": 25, "duration": 3 },
+        "selfHit": { "radius": 3, "phyCoef": 0.118834716, "attrCoef": 0.118834716, "phyBonus": 19.60772814 }
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns", "Triggered", "DirectDamage"],
+    "ignorePing": true,
+    "inheritHitModifier": true,
+    "skillBreakdownCategory": "Drifting Lanterns"
+  },
+  "LanternBlast": {
+    "name": "Drifting Lanterns",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "time": 1.054,
+        "afterCast": true,
+        "phyCoef": 1.663686024,
+        "attrCoef": 1.663686024,
+        "phyBonus": 274.50819396,
+        "attrBonus": 0,
+        "flight": { "speed": 20, "acceleration": 20, "maxSpeed": 50, "duration": 5, "detonateOnExpiry": true }
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns", "Triggered", "DirectDamage"],
+    "ignorePing": true,
+    "inheritHitModifier": true,
+    "skillBreakdownCategory": "Drifting Lanterns"
+  },
+  "LanternCounter": {
+    "name": "Drifting Lanterns",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "time": 0,
+        "afterCast": true,
+        "phyCoef": 2.37669432,
+        "attrCoef": 2.37669432,
+        "phyBonus": 392.1545628,
+        "attrBonus": 0,
+        "flight": { "speed": 20, "acceleration": 50, "maxSpeed": 50, "duration": 5 }
+      }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns", "Triggered", "DirectDamage"],
+    "ignorePing": true,
+    "inheritHitModifier": true,
+    "skillBreakdownCategory": "Drifting Lanterns"
+  },
+  "LanternDodgeSuccess": {
+    "name": "Drifting Lanterns",
+    "castTime": 0,
+    "action": [
+      { "type": "apply", "target": "self", "value": "LanternDodge", "stack": 1, "reapply": true, "time": 0 },
+      { "type": "trigger", "value": "PerfectDodgeSuccess", "time": 0 }
+    ],
+    "modifier": [],
+    "tags": ["Mystic", "AreaMystic", "DriftingLanterns", "Triggered"],
+    "ignorePing": true,
+    "inheritHitModifier": true,
+    "skillBreakdownCategory": "Drifting Lanterns"
+  },
   "GoldenBodyCancel": {
     "interruptPriority": { "sourceSkillId": 2300063, "priority": 2 },
     "name": "Golden Body",
