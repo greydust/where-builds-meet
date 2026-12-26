@@ -741,6 +741,7 @@
   "data.rotation.silkbindWings.wingsDummy1MinJadebreaker.name": "หุ่นไม้ 1 นาที ทลายหยก",
   "data.rotation.stonesplitAscent.ascentDummy1Min.name": "หุ่นไม้ 1 นาที",
   "data.rotation.stonesplitAscent.ascentDummy1MinIv.name": "หุ่นไม้ 1 นาที · พลังวิญญาณไม่จำกัด",
+  "data.rotation.stonesplitAscent.ascentDummy1MinNonTank.name": "หุ่นไม้ 1 นาที · ไม่รับบทแทงก์",
   "data.rotation.stonesplitMight.dummy1Min.name": "หุ่นไม้ 1 นาที",
   "data.rotation.stonesplitMight.dummy1MinIv.name": "หุ่นไม้ 1 นาที · พลังวิญญาณไม่จำกัด",
   "data.rotation.stonesplitStrength.mhysa5Min.name": "Mixed Mhysa Dummy 5 Mins IV",

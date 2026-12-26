@@ -41,8 +41,9 @@ it("retains earned Dragon Might through Deflect and spends the full gauge on the
 
 it("replays calibrated Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
   const routes = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitAscent")
-  expect(routes).toHaveLength(2)
+  expect(routes).toHaveLength(3)
   for (const { pathId, rotation, fixture, id } of routes) {
+    const nonTank = id.endsWith("-non-tank")
     const simulate = (automaticQiDamage: boolean, targetAutoAttack = rotation.targetAutoAttack, shift = 0) => {
       const steps = rotation.steps.filter(step => !automaticQiDamage || step.type !== "event" || step.event !== "Qi")
       if (shift) {
@@ -71,9 +72,10 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     // The automatic crossing settles before the simultaneous Morale Chant proc.
     // Authored Qi markers follow the hit by 0.15 ms, so only that proc reads the old Qi.
     const simultaneousDamage = (result: typeof fixed) => {
-      const second = result.timeline.filter(row => row.step.skill === "AscentCangMing")[1]
+      if (nonTank) return 0
+      const crossing = result.timeline.filter(row => row.step.skill === "AscentCangMing")[1]
       const proc = result.timeline.find(
-        row => row.step.skill === "MoraleChant" && Math.abs(row.startTime - second.startTime - 2.5) < 1e-6,
+        row => row.step.skill === "MoraleChant" && Math.abs(row.startTime - crossing.startTime - 2.5) < 1e-6,
       )!
       return proc.actions.reduce((sum, _, i) => sum + (result.actionBreakdowns[proc.id + ":" + i]?.total ?? 0), 0)
     }
@@ -100,7 +102,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       expect(step.targetQiRatio).toBe(ratio)
     })
     const finishers = fixed.timeline.filter(row => row.step.skill === "AscentCangMing")
-    expect(finishers).toHaveLength(3)
+    expect(finishers).toHaveLength(nonTank ? 2 : 3)
     const finisherHits = finishers.map((finish, index) => {
       expect(finish.resources.FuJing).toBe(3)
       expect(finish.resourceConsumption?.FuJing).toBe(3)
@@ -111,12 +113,40 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       const state = finish.actionStates[hit]
       expect(state.buffs.has("ShangQingXiao")).toBe(true)
       expect(state.buffs.get("FuZe")?.stack).toBe(4)
-      expect(state.buffs.has("Flute")).toBe(index !== 1)
+      expect(state.buffs.has("Flute")).toBe(nonTank || index !== 1)
       return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
     })
-    expect(finisherHits[2]).toBeCloseTo(59.5, 1)
+    expect(finisherHits.at(-1)).toBeCloseTo(59.5, 1)
     const extensions = fixed.timeline.filter(row => row.step.skill === "AscentExtendSky")
-    expect(extensions).toHaveLength(2)
+    for (const row of fixed.timeline) {
+      if (row.kind !== "rotation" || row.step.type !== "skill") continue
+      for (const key of ["Endurance", "Vitality"] as const) {
+        const cost = row.resourceConsumption?.[key] ?? 0
+        expect(row.resources[key] ?? 0).toBeGreaterThanOrEqual(cost)
+      }
+    }
+    expect(rotation.targetAutoAttack).toBe(!nonTank)
+    expect(rotation.infiniteVitality).toBe(id.endsWith("-iv"))
+    const incoming = fixed.timeline.filter(row => row.actions.some(action => action.type === "takeDamage"))
+    const enemyHits = incoming.filter(
+      row => row.step.skill !== "LanternFirstShot" && row.step.skill !== "LanternVolley",
+    )
+    expect(enemyHits.length > 0).toBe(!nonTank)
+    const counters = fixed.timeline.filter(row => row.step.skill === "AscentZhuXing")
+    expect(counters).toHaveLength(nonTank ? 2 : 6)
+    const arrows = incoming.filter(row => row.step.skill === "LanternFirstShot")
+    expect(arrows).toHaveLength(2)
+    for (const arrow of arrows) {
+      const impact = arrow.startTime + Number(arrow.actions.find(action => action.type === "takeDamage")!.time)
+      expect(counters.some(counter => counter.startTime >= impact && counter.startTime <= impact + 0.466)).toBe(true)
+    }
+    expect(fixed.timeline.filter(row => row.step.skill === "AscentEnter")).toHaveLength(nonTank ? 5 : 7)
+    expect(extensions).toHaveLength(nonTank ? 1 : 2)
+    const breaks = auto.qiTimings.filter(marker => marker.ratio === 0)
+    expect(breaks).toHaveLength(2)
+    const breakingFinishers = nonTank ? finisherHits : finisherHits.slice(0, 1)
+    breakingFinishers.forEach((time, i) => expect(breaks[i].time).toBeCloseTo(time, 5))
+    if (nonTank) continue
     expect(extensions[1].startTime).toBeGreaterThan(finishers[1].startTime)
     expect(extensions[1].startTime).toBeLessThan(finishers[2].startTime)
     expect(extensions[0].startTime).toBeGreaterThan(finishers[0].startTime)
@@ -133,7 +163,6 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       expect(lead).toBeGreaterThan(0)
       expect(lead).toBeLessThanOrEqual(0.2)
     })
-    const counters = fixed.timeline.filter(row => row.step.skill === "AscentZhuXing")
     const casts = fixed.timeline.filter(row => row.step.skill === "AscentJianShan")
     const returnCharge = fixed.timeline.find(
       row =>
@@ -146,7 +175,6 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
         (_, index) => (fixed.actionBreakdowns[returnCharge.id + ":" + index]?.total ?? 0) > 0,
       ),
     ).toHaveLength(4)
-    expect(counters).toHaveLength(6)
     expect(casts).toHaveLength(counters.length)
     const sky = fixed.timeline.filter(row => row.step.skill === "AscentEnter")
     expect(sky).toHaveLength(counters.length + 1)
@@ -176,12 +204,5 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
         .find(row => row.step.skill === "AscentJianShan")!
         .actions.filter(action => action.type === "damage").length,
     ).toBe(7)
-    for (const row of fixed.timeline) {
-      if (row.kind !== "rotation" || row.step.type !== "skill") continue
-      for (const key of ["Endurance", "Vitality"] as const) {
-        const cost = row.resourceConsumption?.[key] ?? 0
-        expect(row.resources[key] ?? 0).toBeGreaterThanOrEqual(cost)
-      }
-    }
   }
 })

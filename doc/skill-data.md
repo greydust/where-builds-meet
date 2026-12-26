@@ -4413,7 +4413,7 @@ Malice map to Poison-Fire and Poison-Water. Fire uses the plain Fire Oil icon.
 
 Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21101,
 Panlong Staff). The Preview path opens without Dev mode and defaults to a fully relayed
-Max build with Morale Chant. Both dummy presets use that build, open at 2.9 m
+Max build with Morale Chant. All three dummy presets use that build. The two tank routes open at 2.9 m
 and enable auto attacks. Max builds use 流火, Min builds use
 Etherwrath, and all four builds leave the armor set empty.
 All builds use Art of Panlong Staff DMG Boost alongside the Heng Blade
@@ -4432,13 +4432,21 @@ one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
 through 102801504 without starting a new window. The opening charge and six
 counters give seven entries. Four counters use dummy attacks and two use
 automatic Drifting Lanterns self-hits at 14.55 and 44.60 s within 3 m.
-流火墜野 extends the window during each exhaustion at 22.55 and 52.85 s.
+流火墜野 extends the window during each exhaustion at 22.58 and 52.94 s.
 
-Both routes land 滄溟兩生 at 19.99, 42.57 and 59.50 s with four 覆澤
-stacks each. Flute covers the first and third. Qi breaks at 19.9855 and
-49.6003 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
+All three routes apply 迷津 with 莫鑑流沫 before the first lantern parry and extend it through charged hits. Both tank routes land 滄溟兩生 at 20.01, 42.56 and 59.48 s with four 覆澤
+stacks each. Flute covers the first and third. Qi breaks at 20.0127 and
+47.9960 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
 on the second finisher therefore reads pre-crossing Qi in the saved route,
 where automatic Qi updates before that proc.
+
+Dummy 1 Min non-tank starts at 2.9 m with finite Vitality and dummy attacks off.
+Use 兼山定勢 into 亂雲渡野 to complete the opening gauge. Parry the first automatic
+arrow from each Drifting Lanterns cast at 11.286 and 41.286 s. The second
+parry stores 30 龍威 earned from 雨當誅雲 and 輕舟渡浦. On expiry, combine the
+refund with 50 from 亂雲渡野 and 20 from 雨當誅雲 to re-enter 上青霄.
+Five entries and one 流火墜野 extension fund two 滄溟兩生 hits with four 覆澤
+stacks each. Both break Qi, at 30.691 and 59.535 s.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
@@ -4494,15 +4502,16 @@ A full 100 points enables
 the multiplayer dungeon branch for dummies and bosses. This is the preview
 mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
 cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
-Both presets parry dummy attacks at 5.5, 23.5, 35.5 and 53.5 s.
+Both tank presets parry dummy attacks at 5.5, 23.5, 35.5 and 53.5 s.
 Cast Drifting Lanterns after the first and fourth counters and stay
 within 3 m for the first automatic arrow of each cast. These self-hits
 supply the other two parries in simulation. In-game behavior is unconfirmed.
-After Ghostly Steps – Umbra, use ordinary Dodge against the 29.5 s attack
-on Heng Blade and the 47.5 s attack on staff. The latter preserves the
-流火墜野 follow-up. Alternate charged attacks with Deflect cancels.
+Cancel 蟄龍存身 with Ghostly Steps – Umbra around 28.07 s. Use ordinary Dodge on Heng Blade against
+both the 29.5 and 47.5 s attacks to trigger the two Umbra counters.
+After the second dodge, return to staff and cancel 蟄龍存身, 連山出雲 and
+連山出雲 with Deflect. Follow the next full 連山出雲 with 流火墜野 during exhaustion.
 Switch to Heng Blade and walk to 7.04 m during the final Flute.
-Cancel with Deflect and start 滄溟兩生 at 57 s so it hits at 59.5 s.
+Cancel with Deflect and start 滄溟兩生 at 56.98 s so it hits after the second exhaustion ends.
 
 Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise
