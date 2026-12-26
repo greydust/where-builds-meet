@@ -491,6 +491,7 @@ export type TimelineRow = {
     {
       /** Accepted action order in the live traversal, including precombat. */
       combatOrder?: number
+      vitalityCost?: number
       hpCostRatio?: number
       buffs: EffectState
       debuffs: EffectState
@@ -2441,10 +2442,9 @@ export function buildRotationTimeline(
       ([, maximum]) => typeof maximum === "number" && Number.isFinite(maximum) && maximum >= 0,
     ),
   )
-  const infiniteResources = new Set([
-    ...(input.infiniteResources ?? []),
-    ...(rotation.infiniteVitality ? ["Vitality"] : []),
-  ])
+  const infiniteResources = new Set(input.infiniteResources)
+  const ignoresResourceCost = (name: string) =>
+    infiniteResources.has(name) || (name === "Vitality" && rotation.infiniteVitality === true)
   const clampResource = (name: string, value: number) => {
     const rounded = Math.round(value * 1e9) / 1e9
     const lowerBound = name === "Vitality" ? Number.NEGATIVE_INFINITY : 0
@@ -2642,7 +2642,12 @@ export function buildRotationTimeline(
     }
     return Math.max(0, multiplier) * Math.max(0, 1 + bonus)
   }
-  const applyResourceAction = (originalAction: EditableObject, row: TimelineRow, tags = row.skill?.tags ?? []) => {
+  const applyResourceAction = (
+    originalAction: EditableObject,
+    row: TimelineRow,
+    tags = row.skill?.tags ?? [],
+    state?: TimelineRow["actionStates"][number],
+  ) => {
     const action =
       originalAction.type === "consumeResource" &&
       typeof originalAction.amount === "number" &&
@@ -2690,7 +2695,10 @@ export function buildRotationTimeline(
       }
       // Vitality costs are accounted in full even when its finite-budget meter
       // is empty or disabled, matching the centralized consumption totals.
-      if (action.value === "Vitality") onResourceSpent?.(action.value, spent)
+      if (action.value === "Vitality") {
+        if (state && !rotation.infiniteVitality && typeof action.amount === "number") state.vitalityCost = spent
+        onResourceSpent?.(action.value, spent)
+      }
     }
     if (infiniteResources.has(action.value)) return true
     const current = resources[action.value] ?? 0
@@ -4162,7 +4170,7 @@ export function buildRotationTimeline(
         typeof action.amount !== "number"
       )
         continue
-      if (infiniteResources.has(action.value)) continue
+      if (ignoresResourceCost(action.value)) continue
       if (
         !evaluateRequirement(
           action.requirement,
@@ -4181,7 +4189,7 @@ export function buildRotationTimeline(
     }
     if (row.skill?.minimumResources) {
       for (const [resource, minimum] of Object.entries(row.skill.minimumResources)) {
-        if (!infiniteResources.has(resource)) costs[resource] = Math.max(costs[resource] ?? 0, minimum)
+        if (!ignoresResourceCost(resource)) costs[resource] = Math.max(costs[resource] ?? 0, minimum)
       }
     }
     return costs
@@ -6532,7 +6540,14 @@ export function buildRotationTimeline(
       continue
     }
     onResourceSpent = (resource, amount) => accumulateEventValue(`resourceSpent:${resource}`, amount)
-    if (applyResourceAction(action, event.row, skillTags)) {
+    if (
+      applyResourceAction(
+        action,
+        event.row,
+        skillTags,
+        captureAction ? event.row.actionStates[event.actionIndex ?? -1] : undefined,
+      )
+    ) {
       if (typeof action.cooldown === "number") cooldowns[actionCooldownKey] = event.time + action.cooldown
       continue
     }

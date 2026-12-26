@@ -96,7 +96,7 @@ import {
   type TargetType,
 } from "@/calculations/combatDefaults"
 import { isRotationHitModifier, type RotationHitModifier } from "@/calculations/damage"
-import type { EditorTimelineResult } from "@/calculations/editorTimeline"
+import { firstUnaffordableVitalityCast, type EditorTimelineResult } from "@/calculations/editorTimeline"
 import { buildRotationCalculationBundle, type CalculationSubject } from "@/calculations/rotationCalculationBundle"
 import {
   type RotationActionBreakdown,
@@ -1465,6 +1465,11 @@ export function RotationEditorTab({
   )
   const resolvedEditorTimeline = editorTimelineReady ? editorTimelineState?.timeline : undefined
   const comboChecks = useRotationComboChecks(resolvedEditorTimeline)
+  const vitalityWarningId = useId()
+  const unfundedCast = useMemo(
+    () => firstUnaffordableVitalityCast(resolvedEditorTimeline ?? []),
+    [resolvedEditorTimeline],
+  )
   const comboWarningId = useId()
   const branches = useRotationBranchChecks(rotation.steps, calculationDefinitions.skills)
   const branchWarningId = useId()
@@ -2611,6 +2616,11 @@ export function RotationEditorTab({
                   {t("ui.app.invalidSkillBranch")}
                 </output>
               )}
+              {unfundedCast !== undefined && (
+                <output id={vitalityWarningId} className="rotation-interrupt-error">
+                  {t("ui.app.insufficientVitality")}
+                </output>
+              )}
               {comboChecks.invalid.size > 0 && (
                 <output id={comboWarningId} className="rotation-interrupt-error">
                   {t("ui.app.invalidCombo")}
@@ -2988,6 +2998,7 @@ export function RotationEditorTab({
                       stepSkill &&
                       !canFollowInterrupt(precedingInterrupt, stepSkill, calculationDefinitions.skills[stepSkill]),
                     )
+                    const invalidVitality = unfundedCast !== undefined && row.rotationIndex === unfundedCast
                     const invalidCombo = row.rotationIndex !== undefined && comboChecks.invalid.has(row.rotationIndex)
                     const invalidBranch = row.rotationIndex !== undefined && branches.invalid.has(row.rotationIndex)
                     const durationLabel =
@@ -3085,7 +3096,13 @@ export function RotationEditorTab({
                             className={`rotation-table-row ${isManualEvent ? "rotation-event-row" : ""} ${isManualEvent && step.event === "Move" ? "rotation-move-event-row" : ""} ${isManualEvent && step.event === "TakeDamage" ? "rotation-take-damage-event-row" : ""} ${isFixedTime ? "rotation-fixed-time-event" : ""}`}
                             data-rotation-step-index={row.rotationIndex}
                             data-invalid-interrupt={
-                              invalidStepInterrupt || invalidFollowUp || invalidCombo || invalidBranch ? "" : undefined
+                              invalidStepInterrupt ||
+                              invalidFollowUp ||
+                              invalidCombo ||
+                              invalidBranch ||
+                              invalidVitality
+                                ? ""
+                                : undefined
                             }
                           >
                             {row.kind === "rotation" ? (
@@ -3171,7 +3188,11 @@ export function RotationEditorTab({
                                   stepIndex={row.rotationIndex}
                                   ariaLabel={t("ui.app.skillOrEvent")}
                                   describedBy={
-                                    [invalidCombo && comboWarningId, invalidBranch && branchWarningId]
+                                    [
+                                      invalidCombo && comboWarningId,
+                                      invalidBranch && branchWarningId,
+                                      invalidVitality && vitalityWarningId,
+                                    ]
                                       .filter(Boolean)
                                       .join(" ") || undefined
                                   }
@@ -3492,9 +3513,7 @@ export function RotationEditorTab({
                             )}
                             {showVitalityColumn && (
                               <span data-mobile-label={t("system.resource.vitality")}>
-                                {rotation.infiniteVitality
-                                  ? "∞"
-                                  : formatResourceRange(row.resources.Vitality ?? 0, row.resourceRanges?.Vitality)}
+                                {formatResourceRange(row.resources.Vitality ?? 0, row.resourceRanges?.Vitality)}
                               </span>
                             )}
                             {displayedResources.map(({ resource: displayedResource, label: resourceLabel }) => (
@@ -3940,12 +3959,10 @@ export function RotationEditorTab({
                                 )}
                                 {showVitalityColumn && (
                                   <span data-mobile-label={t("system.resource.vitality")}>
-                                    {rotation.infiniteVitality
-                                      ? "∞"
-                                      : formatResourceRange(
-                                          actionState?.resources.Vitality ?? row.resources.Vitality ?? 0,
-                                          actionState?.resourceRanges?.Vitality ?? row.resourceRanges?.Vitality,
-                                        )}
+                                    {formatResourceRange(
+                                      actionState?.resources.Vitality ?? row.resources.Vitality ?? 0,
+                                      actionState?.resourceRanges?.Vitality ?? row.resourceRanges?.Vitality,
+                                    )}
                                   </span>
                                 )}
                                 {displayedResources.map(({ resource: displayedResource, label: resourceLabel }) => (

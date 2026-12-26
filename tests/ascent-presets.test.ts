@@ -41,7 +41,7 @@ it("retains earned Dragon Might through Deflect and spends the full gauge on the
 
 it("replays calibrated Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
   const routes = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitAscent")
-  expect(routes).toHaveLength(3)
+  expect(routes).toHaveLength(2)
   for (const { pathId, rotation, fixture, id } of routes) {
     const nonTank = id.endsWith("-non-tank")
     const simulate = (automaticQiDamage: boolean, targetAutoAttack = rotation.targetAutoAttack, shift = 0) => {
@@ -126,7 +126,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       }
     }
     expect(rotation.targetAutoAttack).toBe(!nonTank)
-    expect(rotation.infiniteVitality).toBe(id.endsWith("-iv"))
+    expect(rotation.infiniteVitality).toBe(false)
     const incoming = fixed.timeline.filter(row => row.actions.some(action => action.type === "takeDamage"))
     const enemyHits = incoming.filter(
       row => row.step.skill !== "LanternFirstShot" && row.step.skill !== "LanternVolley",

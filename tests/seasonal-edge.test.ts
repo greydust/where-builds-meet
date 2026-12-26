@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { firstUnaffordableVitalityCast } from "@/calculations/editorTimeline"
 import type { EditableObject, InnerWayEffectRule, TimelineBuildInput } from "@/calculations/rotationTimeline"
 import type { InnerWayTierEffect } from "@/data/innerWayDefinitions"
 
@@ -243,6 +244,8 @@ describe("seasonal-edge", () => {
       throw new Error("Healing-triggered Vitality must improve expected Mystic damage while deficit branches remain.")
     const displayedTimeline = mergeCalculatedTimelineState(buildRotationTimeline(timeline), result.timeline)
     const displayedMysticState = displayedTimeline[3]!.actionStates[1]!
+    assert.equal(firstUnaffordableVitalityCast(displayedTimeline), undefined)
+    assert.equal(firstUnaffordableVitalityCast(buildRotationTimeline(timeline)), 3)
     const displayedVitality = displayedMysticState.resourceRanges?.Vitality
     assert(displayedVitality, "The displayed Vitality consumption must carry its range.")
     closeTo(

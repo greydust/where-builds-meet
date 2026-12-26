@@ -1,9 +1,10 @@
 import nodeAssert from "node:assert/strict"
 
-import { assert, describe, it } from "vitest"
+import { assert, describe, expect, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
-import type { TimelineBuildInput } from "@/calculations/rotationTimeline"
+import { firstUnaffordableVitalityCast } from "@/calculations/editorTimeline"
+import { buildRotationTimeline, type TimelineBuildInput } from "@/calculations/rotationTimeline"
 
 import { assertClose } from "./helpers/floatEquality"
 import { asSkillRecords } from "./helpers/shippedData"
@@ -121,6 +122,29 @@ describe("vitality-damage-scaling", () => {
     closeTo(resourceSummary.regenerated, 0, "The resource ledger must not invent Vitality regeneration")
     closeTo(resourceSummary.final, -10, "The resource ledger must retain negative ending Vitality")
 
+    expect(firstUnaffordableVitalityCast(result.timeline)).toBe(0)
+    const recovered = buildRotationTimeline({
+      ...timeline,
+      rotation: {
+        name: "Recover after overspending",
+        steps: [
+          { type: "skill", skill: "Mystic" },
+          { type: "skill", skill: "Mystic" },
+          { type: "skill", skill: "General" },
+        ],
+      },
+      skills: {
+        ...timeline.skills,
+        General: {
+          name: "Recover",
+          castTime: 1,
+          tags: [],
+          action: [{ type: "addResource", value: "Vitality", amount: 80, time: 0 }],
+        },
+      },
+    })
+    expect(recovered[0].timelineResourceSummary?.Vitality.final).toBeGreaterThan(0)
+    expect(firstUnaffordableVitalityCast(recovered)).toBe(0)
     const infinite = calculateRotationBaseline({
       timeline: { ...timeline, rotation: { ...timeline.rotation, infiniteVitality: true } },
       startAnchor: { rowId: "rotation-0" },
@@ -134,6 +158,8 @@ describe("vitality-damage-scaling", () => {
       innerWayPriority: [],
       setupComparisons: {},
     })
+    expect(firstUnaffordableVitalityCast(infinite.timeline)).toBeUndefined()
+    expect(rowWithId(infinite.timeline, "rotation-0").timelineResourceSummary?.Vitality).toEqual(resourceSummary)
     closeTo(infinite.mysticVitalityDamageScale, 1, "Infinite Vitality must disable the final damage correction")
     closeTo(
       infinite.metrics.totalDamage,

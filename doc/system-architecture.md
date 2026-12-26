@@ -960,10 +960,14 @@ does not fire take-damage triggers; the cast interval includes both boundaries,
 so a zero-cast-time avoidance skill protects its exact timestamp. A manually
 authored zero-damage Take Damage event still fires defensive responses and the
 ordinary take-damage lifecycle. Other Take Damage events use the ordinary Self
-HP and take-damage trigger pipeline. The optional `infiniteVitality` flag marks
-Vitality as an infinite timeline resource: its displayed value is `∞`, and its
-normal gains, regeneration, and consumption are skipped while ordinary resource
-requirements continue to use the character's capped maximum.
+HP and take-damage trigger pipeline. With `infiniteVitality` enabled, the timeline still tracks and displays
+Vitality costs, gains, and regeneration, including negative balances. Vitality
+costs never block a cast in this mode, and a deficit at Battle End leaves
+Mystic damage unchanged. For finite Vitality the editor flags the first cast
+whose resolved cost exceeds the balance immediately before payment, even if
+regeneration later covers the deficit. Seasonal Edge allows any attainable
+route to fund the rotation. Taking every possible Yield maximizes the balance
+at every spend. This warning does not change the ending-balance damage rule.
 
 Every normalized rotation stores `enemyCount`, a positive whole number defaulting
 to one for new and legacy records. The Rotation Editor places Enemy Count before

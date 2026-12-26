@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { bossDefinitions } from "../src/calculations/combatDefaults"
+import { bossDefinitions } from "@/calculations/combatDefaults"
 
 // Ported from script/probe/check-rotation-options.mjs.
 describe("rotation-options", () => {
   it("Legacy Auto HP, Dummy Attack, and Infinite Vitality behavior remains valid", async () => {
-    const { buildRotationTimeline } = await import("../src/calculations/rotationTimeline.ts")
+    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
     const commonInput = {
       dots: {},
       effectDefinitions: {},
@@ -80,10 +80,11 @@ describe("rotation-options", () => {
       initialResources: { Vitality: 100 },
       resourceMaximums: { Vitality: 100 },
     })
-    expect(
-      Object.values(vitalityTimeline[0].actionStates).every(state => state.resources.Vitality === 100),
-      "An infinite resource must remain at its maximum through gains and every form of consumption.",
-    ).toBeTruthy()
+    expect(vitalityTimeline[0].timelineResourceSummary?.Vitality).toMatchObject({
+      initial: 100,
+      consumed: 110,
+      final: 0,
+    })
 
     const attackTimelines = Object.fromEntries(
       bossDefinitions.map(definition => [
@@ -162,7 +163,7 @@ describe("rotation-options", () => {
   })
 
   it("The legacy dummyAttack flag still resolves to the attacking dummy", async () => {
-    const { buildRotationTimeline } = await import("../src/calculations/rotationTimeline.ts")
+    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
     const legacyTimeline = buildRotationTimeline({
       dots: {},
       effectDefinitions: {},

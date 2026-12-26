@@ -23,7 +23,6 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Path     | Rotation name            | Vitality | Auto attacks | Build or rotation requirements                                                                                                                |
 | -------- | ------------------------ | -------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Ascent   | Dummy 1 Min              | Finite   | On           | Fully Relayed Max Build. Time 兼山定勢 against actual attacks for 彈反.                                                                       |
-| Ascent   | Dummy 1 Min IV           | Infinite | On           | Fully Relayed Max Build. Time 兼山定勢 against actual attacks for 彈反.                                                                       |
 | Ascent   | Dummy 1 Min non-tank     | Finite   | Off          | Fully Relayed Max Build. Use only automatic Drifting Lanterns self-hits for 彈反.                                                             |
 | Splendor | Dummy 1 Min XX Waves     | Finite   | Off          | Include the wave count.                                                                                                                       |
 | Umbra    | XX BB DH                 | Infinite | Off          | Use Dragon Head.                                                                                                                              |

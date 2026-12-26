@@ -29,3 +29,20 @@ it("restores the renamed ordinary Draught preset even when BP is listed first", 
     ordinary.id,
   )
 })
+
+it("restores Ascent IV as regular Ascent and preserves edited versions", () => {
+  const regular = defaultRotationEntries.find(entry => entry.id === "ascent-dummy-1-min")!
+  const nonTank = defaultRotationEntries.find(entry => entry.id === "ascent-dummy-1-min-non-tank")!
+  const old = {
+    ...regular,
+    id: "ascent-dummy-1-min-iv",
+    rotation: { ...regular.rotation, name: "Dummy 1 Min IV", infiniteVitality: true },
+  }
+  localStorage.setItem(rotationListStorageKey, JSON.stringify([old]))
+  expect(loadRotationEntries().filter(entry => !entry.isDefault)).toEqual([])
+  expect(initialRotationId([nonTank, regular], old.id, ["cangJiangHuMiao", "jiuQuLongJian"])).toBe(regular.id)
+  localStorage.setItem(rotationListStorageKey, JSON.stringify([{ ...old, rotation: { ...old.rotation, ping: 25 } }]))
+  expect(loadRotationEntries().filter(entry => !entry.isDefault)).toMatchObject([
+    { rotation: { ping: 25, infiniteVitality: true } },
+  ])
+})
