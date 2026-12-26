@@ -3804,8 +3804,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 101648.0508258084,
-      "totalDamage": 6098883.049548504,
+      "dps": 124478.09575790518,
+      "totalDamage": 7468685.745474311,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3833,8 +3833,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 104305.7215603906,
-      "totalDamage": 6258343.293623435,
+      "dps": 128473.21005394083,
+      "totalDamage": 7708392.60323645,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3862,8 +3862,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 98221.96441345154,
-      "totalDamage": 5893317.864807093,
+      "dps": 120243.25296678099,
+      "totalDamage": 7214595.1780068595,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3891,8 +3891,124 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 101399.43121313625,
-      "totalDamage": 6083965.872788175,
+      "dps": 124870.42875437075,
+      "totalDamage": 7492225.725262245,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitAscent/ascent-dummy-1-min-non-tank/ascent-full-min/19": {
+      "fixture": {
+        "build": "ascent-full-min",
+        "rotation": "ascent-dummy-1-min-non-tank",
+        "martialArts": ["cangJiangHuMiao", "jiuQuLongJian"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "FirePoison",
+        "script": "Wraithstrike",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 105973.00275039946,
+      "totalDamage": 6358380.165023968,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitAscent/ascent-dummy-1-min-non-tank/ascent-full/19": {
+      "fixture": {
+        "build": "ascent-full",
+        "rotation": "ascent-dummy-1-min-non-tank",
+        "martialArts": ["cangJiangHuMiao", "jiuQuLongJian"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "FirePoison",
+        "script": "Wraithstrike",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 109329.96724838341,
+      "totalDamage": 6559798.034903005,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitAscent/ascent-dummy-1-min-non-tank/ascent-fully-relayed-min/19": {
+      "fixture": {
+        "build": "ascent-fully-relayed-min",
+        "rotation": "ascent-dummy-1-min-non-tank",
+        "martialArts": ["cangJiangHuMiao", "jiuQuLongJian"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "FirePoison",
+        "script": "Wraithstrike",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 102354.62273217035,
+      "totalDamage": 6141277.363930221,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "stonesplitAscent/ascent-dummy-1-min-non-tank/ascent-fully-relayed/19": {
+      "fixture": {
+        "build": "ascent-fully-relayed",
+        "rotation": "ascent-dummy-1-min-non-tank",
+        "martialArts": ["cangJiangHuMiao", "jiuQuLongJian"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "FirePoison",
+        "script": "Wraithstrike",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 106253.6167204257,
+      "totalDamage": 6375217.003225543,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3920,8 +4036,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 99584.91941367494,
-      "totalDamage": 5975095.164820497,
+      "dps": 124478.09575790518,
+      "totalDamage": 7468685.745474311,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3949,8 +4065,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 102572.44773881468,
-      "totalDamage": 6154346.864328881,
+      "dps": 128473.21005394083,
+      "totalDamage": 7708392.60323645,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -3978,8 +4094,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 96218.17916193737,
-      "totalDamage": 5773090.749716242,
+      "dps": 120243.25296678099,
+      "totalDamage": 7214595.1780068595,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -4007,8 +4123,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 99705.11430686881,
-      "totalDamage": 5982306.858412129,
+      "dps": 124870.42875437075,
+      "totalDamage": 7492225.725262245,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
