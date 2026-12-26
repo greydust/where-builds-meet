@@ -20,6 +20,11 @@ import type { WeaponId } from "@/types"
 import { rotationListStorageKey } from "./keys"
 import { readLegacyRotation } from "./legacy"
 
+const replacementPresetIds = new Map([
+  ["ascent-dummy-1-min-iv", "ascent-dummy-1-min"],
+  ["draught-dummy-1-min-10ms", "draught-dummy-1-min"],
+])
+
 const renamedPresetLabels = new Map([
   ["Dummy 1 Min Infinite Vitality", "Dummy 1 Min IV"],
   ["Dummy 1 Min 37 BB DH", "Dummy 1 Min IV 37 BB DH"],
@@ -63,7 +68,7 @@ export function loadCustomRotationEntries(): RotationEntry[] {
       usedIds.add(id)
       customEntries.push({ id, rotation, martialArts: rotationMartialArts(rotation, martialArts) })
     }
-    const preserveFormerDefault = (rotation: RotationRecord) => {
+    const preserveFormerDefault = (rotation: RotationRecord, id?: string) => {
       const migrated = migrateRotation(rotation)
       const payload = JSON.stringify(migrated)
       const currentName = renamedPresetLabels.get(migrated.name)
@@ -71,6 +76,12 @@ export function loadCustomRotationEntries(): RotationEntry[] {
       if (
         defaultRotationEntries.some(entry => {
           const preset = JSON.stringify(entry.rotation)
+          if (
+            id === "ascent-dummy-1-min-iv" &&
+            entry.id === replacementPresetIds.get(id) &&
+            payload === JSON.stringify({ ...entry.rotation, name: "Dummy 1 Min IV", infiniteVitality: true })
+          )
+            return true
           return preset === payload || preset === renamedPayload
         })
       )
@@ -96,7 +107,7 @@ export function loadCustomRotationEntries(): RotationEntry[] {
             bundledDefaultIds.has(candidate.id) ||
             formerDefaultRotationIds.has(candidate.id)
           )
-            preserveFormerDefault(candidate.rotation as RotationRecord)
+            preserveFormerDefault(candidate.rotation as RotationRecord, candidate.id)
           else addCustom(candidate.id, migrateRotation(candidate.rotation as RotationRecord), candidate.martialArts)
         } catch (error) {
           console.error(`[Rotation storage] Could not migrate saved rotation ${candidate.id}.`, error)
@@ -113,7 +124,7 @@ export function loadCustomRotationEntries(): RotationEntry[] {
 }
 
 export function initialRotationId(entries: RotationEntry[], preferredId: string, weapons: [WeaponId, WeaponId]) {
-  const restoredId = preferredId === "draught-dummy-1-min-10ms" ? "draught-dummy-1-min" : preferredId
+  const restoredId = replacementPresetIds.get(preferredId) ?? preferredId
   return (
     entries.find(entry => entry.id === restoredId && rotationAvailableForWeapons(entry, weapons))?.id ??
     entries.find(entry => rotationAvailableForWeapons(entry, weapons))?.id ??

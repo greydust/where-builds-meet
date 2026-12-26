@@ -212,7 +212,7 @@ describe("Wind dummy preset", () => {
     }
     expect(casts.some(row => row.step.skill === "UseMedicine" || row.step.skill === "PerfectDodge")).toBe(false)
     const states = timeline.flatMap(row => Object.values(row.actionStates))
-    expect(states.every(state => state.resources.Vitality === bundle.timeline.resourceMaximums!.Vitality)).toBe(true)
+    expect(states.some(state => state.resources.Vitality < 0)).toBe(true)
   })
 
   it("depletes Qi and resumes the ramp after recovery", () => {

@@ -1906,10 +1906,9 @@ function createTimelineEntryBuilder(
   const seasonalEdge = seasonalEdgeEffectFor(rules, input.effectDefinitions)
   const seasonalWindows = live?.seasonalWindows ?? (seasonalEdge ? seasonalEdgeWindows(timeline, seasonalEdge) : [])
   if (seasonalEdge && updateTimelineState) applySeasonalEdgeCooldownToTimeline(timeline, seasonalWindows)
-  const seasonalVitality =
-    seasonalEdge && !input.rotation.infiniteVitality
-      ? applySeasonalVitalityRanges(timeline, seasonalWindows, input.resourceMaximums?.Vitality, updateTimelineState)
-      : undefined
+  const seasonalVitality = seasonalEdge
+    ? applySeasonalVitalityRanges(timeline, seasonalWindows, input.resourceMaximums?.Vitality, updateTimelineState)
+    : undefined
   const sheet = variantStatState(state, setupEffects, rules, overrides)
   setupEffects = setupEffects.map(effect =>
     effect.statStage === "talent" ? resolveRawStatFormulas(effect, sheet.rawStats) : effect,
@@ -2665,10 +2664,9 @@ function resolveCombatTimeline(
     return compared > 0 || (compared === 0 && (entry.timelineOrder ?? 0) >= anchorOrder)
   })
   if (seasonalEdge) applySeasonalEdgeCooldownToTimeline(timeline, windows)
-  const seasonalVitality =
-    seasonalEdge && !input.rotation.infiniteVitality
-      ? applySeasonalVitalityRanges(timeline, windows, input.resourceMaximums?.Vitality, true)
-      : undefined
+  const seasonalVitality = seasonalEdge
+    ? applySeasonalVitalityRanges(timeline, windows, input.resourceMaximums?.Vitality, true)
+    : undefined
   return {
     timeline,
     anchorTime,

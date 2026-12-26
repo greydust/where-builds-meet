@@ -65,7 +65,7 @@ describe.each([iv, practical])("$name", preset => {
     const balances = fixed.timeline.flatMap(row =>
       [row, ...Object.values(row.actionStates ?? {})].map(state => state.resources?.Vitality ?? 0),
     )
-    expect(Math.min(...balances)).toBeGreaterThanOrEqual(0)
+    expect(Math.min(...balances) < 0).toBe(preset.infiniteVitality === true)
   })
 
   it("Might holds Defense through the intended dummy pairs and stores two Cadence stacks", () => {

@@ -299,7 +299,10 @@ export function applySeasonalVitalityRanges(
   )
   const cap = typeof maximum === "number" && Number.isFinite(maximum) ? maximum : Number.POSITIVE_INFINITY
   const snapshotOutcomes = snapshots.map(() => [] as { vitality: number; probability: number }[])
-  const endingDistribution = branches.map(branch => {
+  // Yield only adds Vitality. Keep the best attainable route for editor checks
+  // even when rare histories are merged for the probability-weighted damage calculation.
+  const bestYield = windows.map(window => (window.yieldProbability > 0 ? 1 : 0))
+  const replay = (branch: (typeof branches)[number]) => {
     let previousTime = first.time
     let previousBase = first.resources.Vitality
     let vitality = previousBase
@@ -314,7 +317,13 @@ export function applySeasonalVitalityRanges(
       previousTime = snapshot.time
     })
     return { vitality, probability: branch.probability }
-  })
+  }
+  const endingDistribution = branches.map(replay)
+  if (
+    writeRanges &&
+    !branches.some(branch => bestYield.every((weight, index) => branch.yieldWeights[index] === weight))
+  )
+    replay({ yieldWeights: bestYield, probability: 0 })
   snapshots.forEach((snapshot, index) => {
     const outcomes = snapshotOutcomes[index]
     if (!outcomes.length) return
