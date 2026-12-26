@@ -113,7 +113,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       const state = finish.actionStates[hit]
       expect(state.buffs.has("ShangQingXiao")).toBe(true)
       expect(state.buffs.get("FuZe")?.stack).toBe(4)
-      expect(state.buffs.has("Flute")).toBe(nonTank || index !== 1)
+      expect(state.buffs.has("Flute")).toBe(nonTank || index === 2)
       return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
     })
     expect(finisherHits.at(-1)).toBeCloseTo(59.5, 1)
@@ -144,8 +144,11 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(extensions).toHaveLength(nonTank ? 1 : 2)
     const breaks = auto.qiTimings.filter(marker => marker.ratio === 0)
     expect(breaks).toHaveLength(2)
-    const breakingFinishers = nonTank ? finisherHits : finisherHits.slice(0, 1)
-    breakingFinishers.forEach((time, i) => expect(breaks[i].time).toBeCloseTo(time, 5))
+    const firstExhaustionHit = nonTank ? finisherHits[0] : extensions[0].startTime - fixed.anchorTime
+    expect(firstExhaustionHit).toBeGreaterThan(breaks[0].time)
+    expect(firstExhaustionHit).toBeLessThan(breaks[0].time + 10)
+    const breakingFinisher = nonTank ? 1 : 0
+    expect(breaks[breakingFinisher].time).toBeCloseTo(finisherHits[breakingFinisher], 5)
     if (nonTank) continue
     expect(extensions[1].startTime).toBeGreaterThan(finishers[1].startTime)
     expect(extensions[1].startTime).toBeLessThan(finishers[2].startTime)
@@ -153,10 +156,10 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(extensions[0].startTime).toBeLessThan(finishers[1].startTime)
     const dodges = fixed.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Dodge")
     const successes = fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
-    expect(dodges).toHaveLength(2)
+    expect(dodges).toHaveLength(4)
     expect(successes).toHaveLength(dodges.length)
     expect(fixed.timeline.filter(row => row.step.skill === "GhostlyStepsUmbraDodgeHengBlade")).toHaveLength(
-      dodges.filter(row => row.currentWeapon === "HengBlade").length,
+      successes.filter(row => row.actionStates[0].buffs.has("MysteryUmbra")).length,
     )
     dodges.forEach((dodge, index) => {
       const lead = successes[index].startTime - dodge.startTime
@@ -178,6 +181,9 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     expect(casts).toHaveLength(counters.length)
     const sky = fixed.timeline.filter(row => row.step.skill === "AscentEnter")
     expect(sky).toHaveLength(counters.length + 1)
+    // The second counter now lands just before the first counter's eight-second window expires.
+    expect(counters[1].startTime).toBeLessThan(sky[1].startTime + 8)
+    expect(sky[2].resources.DragonMight).toBe(0)
     counters.forEach((counter, index) => {
       expect(counter.startTime - casts[index].startTime).toBeCloseTo(0.466)
       expect(counter.resources.DragonMight).toBe(100)
@@ -194,7 +200,7 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     // Move the first parry into the dungeon-only first 150 ms, then past the attack.
     const catchesFirst = (shift: number) =>
       simulate(true, true, shift).timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime < 10)
-    expect(catchesFirst(0.2)).toBe(true)
+    expect(catchesFirst(0.25)).toBe(true)
     expect(catchesFirst(0.4)).toBe(false)
     const passive = simulate(false, false)
     expect(passive.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(false)

@@ -4431,22 +4431,22 @@ The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
 one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
 through 102801504 without starting a new window. The opening charge and six
 counters give seven entries. Four counters use dummy attacks and two use
-automatic Drifting Lanterns self-hits at 14.55 and 44.60 s within 3 m.
-流火墜野 extends the window during each exhaustion at 22.58 and 52.94 s.
+automatic Drifting Lanterns self-hits at 14.47 and 44.65 s within 3 m.
+流火墜野 extends the window during each exhaustion at 22.86 and 52.95 s.
 
-All three routes apply 迷津 with 莫鑑流沫 before the first lantern parry and extend it through charged hits. Both tank routes land 滄溟兩生 at 20.01, 42.56 and 59.48 s with four 覆澤
-stacks each. Flute covers the first and third. Qi breaks at 20.0127 and
-47.9960 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
+All three routes open with Flute of the Tides and Deflect before combat. They apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Both tank routes use Ghostly Steps – Umbra before dodging at 11.5, 17.5 and 29.5 s. The 47.5 s dodge comes after it expires. They fit an extra 連山出雲 after the first arrow counter and land 滄溟兩生 at 20.96, 42.64 and 59.52 s with four 覆澤
+stacks each. Flute covers the third finisher. Qi breaks at 20.9620 and
+48.2720 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
 on the second finisher therefore reads pre-crossing Qi in the saved route,
 where automatic Qi updates before that proc.
 
 Dummy 1 Min non-tank starts at 2.9 m with finite Vitality and dummy attacks off.
-Use 兼山定勢 into 亂雲渡野 to complete the opening gauge. Parry the first automatic
-arrow from each Drifting Lanterns cast at 11.286 and 41.286 s. The second
-parry stores 30 龍威 earned from 雨當誅雲 and 輕舟渡浦. On expiry, combine the
-refund with 50 from 亂雲渡野 and 20 from 雨當誅雲 to re-enter 上青霄.
+Cancel 兼山定勢 with Heng Blade Deflect after the first hit and use 亂雲渡野 to complete the opening gauge. Parry the first automatic
+arrow from each Drifting Lanterns cast at 10.859 and 40.876 s. The second
+parry stores 45 龍威 earned from 雨當誅雲, 馳波投梭, 輕舟渡浦 and 連山出雲. On expiry, combine the
+refund with 50 from 亂雲渡野 and 10 from 輕舟渡浦 to re-enter 上青霄.
 Five entries and one 流火墜野 extension fund two 滄溟兩生 hits with four 覆澤
-stacks each. Both break Qi, at 30.691 and 59.535 s.
+stacks each. The second Flute cast starts as 連山出雲 breaks Qi at 26.513 s. The first finisher lands during exhaustion at 30.238 s. The third Flute covers the second finisher, which breaks Qi at 59.510 s. Use Heng Blade Deflect after the first hit of each unopposed 兼山定勢 to fit the extra 連山出雲 casts.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
