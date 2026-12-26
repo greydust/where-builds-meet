@@ -14,7 +14,7 @@ it("explains averaged Deluge on hover and preserves option selection", async () 
   const select = vi.fn<() => void>()
   try {
     await act(async () =>
-      root.render(<GlobalBuffOption buff="floatingGrace" value="deluge" label="Deluge" onClick={select} />),
+      root.render(<GlobalBuffOption buff="floatingGrace" value="deluge" label="Floating Grace" onClick={select} />),
     )
     const button = host.querySelector("button")!
     await act(async () => button.dispatchEvent(new Event("pointerover", { bubbles: true })))
@@ -54,7 +54,7 @@ it("explains the averaged Cloudshear bonus and Wings override", async () => {
   const root = createRoot(host)
   try {
     await act(async () =>
-      root.render(<GlobalBuffOption buff="floatingGrace" value="delugeCloudshear" label="Deluge + Cloudshear" />),
+      root.render(<GlobalBuffOption buff="floatingGrace" value="delugeCloudshear" label="FG + Cloudshear" />),
     )
     await act(async () => host.querySelector("button")!.focus())
     const content = document.body.querySelector('[role="tooltip"]')?.textContent

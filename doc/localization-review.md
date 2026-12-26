@@ -1,5 +1,10 @@
 # Localization translation review
 
+The Silkbind - Deluge subtitle adds 11 localized labels using the Silkbind - Wings
+format and existing Deluge names. Independent AI review checked each combination
+against both catalog entries. The buttons reuse the full and short Floating Grace
+names and the Cloudshear set name. No human or browser review was performed.
+
 The Deluge + Cloudshear tooltip replaces the Mixed tooltip in all 11 published
 non-English locales. The 11 AI translations reuse catalog names and received
 independent AI review for timing, bonus values, and the Wings override.

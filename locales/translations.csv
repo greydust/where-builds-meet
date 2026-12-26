@@ -2540,6 +2540,7 @@ ui.app.setFightStartHere,Set fight start here,將戰鬥起點設於此處,将战
 ui.app.settings,Settings,設定,设置,設定,설정,Ajustes,Paramètres,Einstellungen,Configurações,Cài đặt,,การตั้งค่า,Настройки
 ui.app.shortName,Short Name,簡稱,简称,略称,약칭,Nombre corto,Nom abrégé,Kurzname,Nome abreviado,Tên viết tắt,,ชื่อย่อ,Краткое название
 ui.app.silkbindCoefficient,Silkbind Coefficient,牽絲係數,牵丝系数,糸操係数,견사 계수,Coeficiente de Seda,Coefficient de Lien de soie,Seidenbind-Koeffizient,Coeficiente de Seda Entrelaçada,Hệ số Kéo tơ,,สัมประสิทธิ์สายใย,Коэффициент Шёлковых пут
+ui.app.silkbindDeluge,Silkbind - Deluge,牽絲・霖,牵丝・霖,糸操・霖,견사(림),Seda - Diluvio,Lien de soie - Déluge,Seidenbind - Flut,Seda Entrelaçada - Dilúvio,Kéo tơ - Mưa,,สายใย - ฝน,Шёлковые путы — Потоп
 ui.app.silkbindWings,Silkbind - Wings,牽絲・翊,牵丝・翊,糸操・翔,견사(익),Seda - Alas,Lien de soie - Ailes,Seidenbind - Flügel,Seda Entrelaçada - Asas,Kéo tơ - Dực,,สายใย - อี้,Шёлковые путы — Крылья
 ui.app.simulation,Simulation,模擬,模拟,シミュレーション,시뮬레이션,Simulación,Simulation,Simulation,Simulação,Mô phỏng,,การจำลอง,Симуляция
 ui.app.singleName,Single name,單一名稱,单一名称,単一名,단일 명칭,Nombre único,Nom unique,Einzelname,Nome único,Tên đơn,,ชื่อเดียว,Одно название
