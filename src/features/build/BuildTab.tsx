@@ -26,6 +26,7 @@ import { cancelGearOptimization, startGearOptimization } from "@/application/gea
 import type { MeasurementContext } from "@/calculations/rotationCalculationBundle"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
+import { GearSetPicker } from "@/features/character/GearSetPicker"
 import { InnerWayOptions } from "@/features/character/InnerWayOptions"
 import { ExportSelection, TransferSelectionDialog } from "@/features/transfer/ExportSelection"
 import { transferItemGroup } from "@/features/transfer/transferItemGroup"
@@ -53,7 +54,6 @@ import {
   normalizeBuildSetup,
   resolveBuildInventory,
   resolveBuildSetup,
-  selectSetTier,
   summarizeGearAffixes,
   weaponSetDefinitions,
   type BuildSetup,
@@ -1226,35 +1226,15 @@ function BuildSetupPanel({
           <h2>{title}</h2>
         </div>
       </PanelHeading>
-      <div className="gear-set-list">
-        {entries.map(([setName, definition]) => {
-          const selectedTier = setup[key][setName] ?? 0
-          return (
-            <div className="setup-field" key={setName}>
-              <span>{gameText(definition.name)}</span>
-              <div className="setup-option-control">
-                <ButtonGroup cellWidth="5rem">
-                  {[0, 2, 4].map(tier => (
-                    <ButtonGroupOption
-                      key={tier}
-                      label={t(`system.setPieces.${tier}`)}
-                      selected={selectedTier === tier}
-                      disabled={locked}
-                      title={lockedTitle}
-                      onClick={() =>
-                        onChange({
-                          ...setup,
-                          [key]: selectSetTier(setup[key], setName, tier as 0 | 2 | 4, definitions),
-                        })
-                      }
-                    />
-                  ))}
-                </ButtonGroup>
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      <GearSetPicker
+        pathId={pathId}
+        label={title}
+        definitions={definitions}
+        curated={entries}
+        selected={setup[key]}
+        locked={locked}
+        onChange={value => onChange({ ...setup, [key]: value })}
+      />
     </Panel>
   )
   return (
@@ -1308,8 +1288,7 @@ function BuildSetupPanel({
         </div>
       </Panel>
       {setPanel(t("ui.buildTab.weaponSet"), "weaponSets", weaponSetDefinitions, availableWeaponSets)}
-      {availableArmorSets.length > 0 &&
-        setPanel(t("ui.buildTab.armorSet"), "armorSets", armorSetDefinitions, availableArmorSets)}
+      {setPanel(t("ui.buildTab.armorSet"), "armorSets", armorSetDefinitions, availableArmorSets)}
       <Panel className="setup-placeholder-panel build-setup-panel">
         <PanelHeading>
           <div>

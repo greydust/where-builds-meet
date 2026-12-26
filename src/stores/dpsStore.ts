@@ -1,5 +1,6 @@
 import { create } from "zustand"
 
+import type { ComparisonKeys } from "@/application/comparison"
 import type { EditorTimelineResult } from "@/calculations/editorTimeline"
 import type { RotationSimulationBaseline, RotationSimulationBundle } from "@/calculations/rotationCalculator"
 import type { RotationMetrics } from "@/calculations/rotationMetrics"
@@ -24,6 +25,7 @@ function currentTime() {
  */
 
 export type DpsResults = {
+  comparisonKeys: { comparisonKeys: ComparisonKeys }
   editorTimeline: EditorTimelineResult
   baseline: RotationSimulationBaseline
   comparisons: { metrics: RotationMetrics }
@@ -74,26 +76,19 @@ export type DpsRequest<K extends DpsKind> = {
   baselineKey?: string
 }
 
-/**
- * How many finished results of each kind are held. The sizes differ by orders of magnitude
- * because the kinds differ in size and in how many of them a session actually has: one baseline
- * at rest and one more per rotation activated, a couple of readings at rest and a couple more per
- * rotation visited, and hundreds of comparisons to a single rotation. An editor timeline is a
- * preview of one revision with a key per request, so holding one is never right.
- *
- * `doc/system-architecture.md` records the working set these were measured against.
- */
-const retentionByKind: Record<DpsKind, number> = { editorTimeline: 0, baseline: 4, comparisons: 4096, throughput: 64 }
+// Keep one key list per retained baseline and room for hundreds of variants per rotation.
+// Editor previews use a fresh key per request. See doc/system-architecture.md for working sets.
+const retentionByKind: Record<DpsKind, number> = {
+  editorTimeline: 0,
+  comparisonKeys: 4,
+  baseline: 4,
+  comparisons: 4096,
+  throughput: 64,
+}
 
 const isRetained = (kind: DpsKind) => retentionByKind[kind] > 0
 
-/**
- * The identity a result is stored and looked up under.
- *
- * A caller's key identifies a calculation to that caller, and two callers can choose the same
- * string for work of different shapes — a graduated preset and a build are both fingerprinted
- * bundles, so they genuinely collide. The kind is therefore part of the identity.
- */
+// A single bundle fingerprint can identify both a baseline and a throughput reading.
 function entryKey(kind: DpsKind, cacheKey: string) {
   return `${kind}:${cacheKey}`
 }

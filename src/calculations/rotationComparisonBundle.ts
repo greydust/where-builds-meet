@@ -30,7 +30,7 @@ import {
   attunementData,
   gearData,
   maxGearRoll,
-  selectSetTier,
+  type SetSelections,
   setSelectionChangesTimeline,
   statRollsForLevel,
 } from "@/gear"
@@ -116,21 +116,24 @@ export function buildRotationComparisonBundle(
           ] as const
         ).flatMap(([key, definitions]) =>
           Object.entries(definitions)
-            .filter(([, definition]) => setAvailableForSettings(definition, settings, pathId))
-            .map(([setName]) => [
-              `${key}:${setName}`,
-              [0, 2, 4]
-                .filter(tier => tier !== buildSetup[key][setName])
-                .map(tier => {
-                  const selections = selectSetTier(buildSetup[key], setName, tier as 0 | 2 | 4, definitions)
-                  const setupEffects = setupEffectsForRotation({ [key]: selections })
-                  const rebuildTimeline = setSelectionChangesTimeline(buildSetup[key], selections, definitions)
-                  return Object.assign(
-                    { label: String(tier), setupEffects },
+            .filter(
+              ([name, definition]) =>
+                buildSetup[key][name] !== 4 && setAvailableForSettings(definition, settings, pathId),
+            )
+            .map(([setName]) => {
+              const selections: SetSelections = { [setName]: 4 }
+              const setupEffects = setupEffectsForRotation({ [key]: selections })
+              const rebuildTimeline = setSelectionChangesTimeline(buildSetup[key], selections, definitions)
+              return [
+                `${key}:${setName}`,
+                [
+                  Object.assign(
+                    { label: "4", setupEffects },
                     rebuildTimeline ? { timeline: makeTimelineInput(subject.rotation, { setupEffects }) } : {},
-                  )
-                }),
-            ]),
+                  ),
+                ],
+              ]
+            }),
         ),
       )
     : {}

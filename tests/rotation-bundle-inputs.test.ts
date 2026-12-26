@@ -8,7 +8,7 @@ import {
 } from "@/calculations/rotationCalculationBundle"
 import { buildRotationComparisonBundle } from "@/calculations/rotationComparisonBundle"
 import type { EditableObject, RotationRecord } from "@/calculations/rotationTimeline"
-import type { BuildEntry } from "@/gear"
+import { normalizeBuildSetup, setGearPieces, type BuildEntry } from "@/gear"
 
 import { dpsSnapshotEnvironment, loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
@@ -116,5 +116,38 @@ describe("what a rotation carries into the shared bundle", () => {
     expect(timeline.resourceMaximums?.Endurance).toBeGreaterThan(0)
     expect(Object.keys(timeline.resourceRegeneration ?? {})).toContain("Endurance")
     expect(Object.keys(timeline.resourceSpendRegenDelay ?? {})).toContain("Endurance")
+  })
+})
+
+describe("equipment set comparisons", () => {
+  it("preserves pairs when removing a set and displaces the topmost row when adding a third", () => {
+    const saved = normalizeBuildSetup({ weaponSets: { Cleftpeak: 2 } }).weaponSets
+    const order = ["SwiftGale", "Cleftpeak", "Hawkwing"]
+    expect(saved.Cleftpeak).toBe(2)
+    const split = setGearPieces(saved, "SwiftGale", 2, order)
+    expect(split).toMatchObject({ Cleftpeak: 2, SwiftGale: 2 })
+    expect(setGearPieces(split, "Hawkwing", 2, order)).toMatchObject({ Cleftpeak: 2, SwiftGale: 0, Hawkwing: 2 })
+    expect(setGearPieces(split, "Cleftpeak", 0, order)).toMatchObject({ Cleftpeak: 0, SwiftGale: 2 })
+    const full = setGearPieces(split, "SwiftGale", 4, order)
+    expect(full).toMatchObject({ Cleftpeak: 0, SwiftGale: 4 })
+    expect(setGearPieces(full, "Cleftpeak", 2, order)).toEqual(split)
+  })
+  it("compares a split with curated full sets and skips an equipped full set", async () => {
+    const { subjectFor } = await fixture()
+    const subject = subjectFor()
+    const setup = subject.build.buildSetup
+    setup.weaponSets = { Cleftpeak: 2, SwiftGale: 2 }
+    setup.armorSets = { Formbend: 2, Calmwaters: 2 }
+    const comparisons = buildRotationComparisonBundle(subject).setupComparisons
+    for (const key of ["weaponSets:Cleftpeak", "armorSets:Formbend"]) {
+      expect(comparisons[key].map(row => row.label)).toEqual(["4"])
+    }
+    expect(comparisons["weaponSets:SwiftGale"]).toBeUndefined()
+    expect(comparisons["armorSets:Calmwaters"]).toBeUndefined()
+    setup.weaponSets = { Cleftpeak: 4 }
+    expect(buildRotationComparisonBundle(subject).setupComparisons["weaponSets:Cleftpeak"]).toBeUndefined()
+    expect(comparisons["weaponSets:Cleftpeak"][0].setupEffects).toEqual(
+      buildRotationCalculationBundle(subject).timeline.setupEffects,
+    )
   })
 })

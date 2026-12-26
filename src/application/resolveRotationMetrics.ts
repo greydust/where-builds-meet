@@ -8,6 +8,7 @@ import {
   combineComparisonVariantMetrics,
   comparisonCategoryOrder,
   comparisonVariantRequests,
+  type ComparisonKeys,
   mergeComparisonCategory,
 } from "./comparison"
 
@@ -75,6 +76,7 @@ function createCategoryProgress(total: number, report: ((progress: number) => vo
 }
 
 export type ComparisonResolution = {
+  keys?: ComparisonKeys
   bundle: RotationSimulationBundle
   /** The baseline's own cache key, which every variant key is namespaced under. */
   baselineKey: string
@@ -101,7 +103,7 @@ export async function resolveComparisonCategory(
   category: RotationCalculationCategory,
 ): Promise<RotationMetrics> {
   const empty = baselineMetricsWithPreviousComparisons(resolution.baseline().metrics)
-  const variants = comparisonVariantRequests(resolution.bundle, category)
+  const variants = comparisonVariantRequests(resolution.bundle, category, resolution.keys?.[category])
   if (variants.length === 0) return empty
 
   const progress = createCategoryProgress(variants.length, value => resolution.onCategoryProgress?.(category, value))

@@ -24,10 +24,24 @@ function setupGroupMatchesCategory(group: string, category: RotationCalculationC
 
 export type ComparisonVariantRequest = { key: string; bundle: RotationSimulationBundle }
 
+export type ComparisonKeys = Partial<Record<RotationCalculationCategory, string[]>>
+
+// A worker computes keys in the exact order used to dispatch each category.
+export function comparisonKeysFor(bundle: RotationSimulationBundle): ComparisonKeys {
+  return Object.fromEntries(
+    comparisonCategoryOrder.map(category => [
+      category,
+      comparisonVariantRequests(bundle, category).map(request => request.key),
+    ]),
+  )
+}
+
 export function comparisonVariantRequests(
   bundle: RotationSimulationBundle,
   category: RotationCalculationCategory,
+  keys?: readonly string[],
 ): ComparisonVariantRequest[] {
+  let index = 0
   const singleVariantBundle = (
     variant: RotationSimulationVariant,
     field: "statPriority" | "attunementPriority" | "innerWayPriority" | "setupComparisons",
@@ -45,7 +59,7 @@ export function comparisonVariantRequests(
     group?: string,
   ) => {
     return {
-      key: rotationVariantFingerprint(category, field, group, variant),
+      key: keys ? keys[index++] : rotationVariantFingerprint(category, field, group, variant),
       bundle: singleVariantBundle(variant, field, group),
     }
   }

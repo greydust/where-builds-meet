@@ -161,12 +161,10 @@
   .setup-placeholder-panel [data-panel-heading] h2,
   .inner-way-panel [data-panel-heading] h2,
   .setup-category-panel [data-panel-heading] h2,
-  .gear-set-list .setup-field > span,
   .setup-category-row > span {
     margin-inline-start: 0;
   }
 
-  .gear-set-list .setup-field > span,
   .setup-category-row > span {
     font-weight: 500;
   }
@@ -186,9 +184,32 @@
     font: inherit;
   }
 
-  .gear-set-list {
+  .gear-set-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: start;
+    gap: var(--space-xs);
+    min-block-size: 2.5rem;
+    padding: var(--space-2xs) var(--space-xs);
+    overflow-wrap: anywhere;
+
+    svg {
+      flex: none;
+    }
+
+    &:enabled {
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+    }
+  }
+
+  .gear-set-list:popover-open {
     display: grid;
-    gap: var(--desktop-space-0-75, 12px);
+    gap: var(--space-sm);
   }
 
   .setup-field {
@@ -199,9 +220,89 @@
     color: var(--text-muted);
   }
 
-  .gear-set-list .setup-field {
-    grid-template-columns: 1fr;
-    gap: var(--desktop-space-0-25, 6px);
+  .gear-set-list h3 {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: var(--space-2xs) var(--space-xs);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .gear-set-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1.5rem auto;
+    align-items: center;
+    gap: var(--space-xs);
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: var(--space-2xs) var(--space-xs);
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    overflow-wrap: anywhere;
+    background: transparent;
+    color: var(--text);
+
+    &[data-equipped] {
+      background: var(--primary-soft);
+    }
+
+    &:is(:hover, :focus-within) {
+      background: var(--primary-active);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:not(:hover, :focus-within) .gear-set-actions {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    strong {
+      display: grid;
+      place-items: center;
+      block-size: 1.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--primary-fill);
+      color: var(--primary-contrast);
+    }
+
+    [data-pieces="2"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+  }
+
+  .gear-set-actions {
+    display: flex;
+    gap: var(--space-2xs);
+
+    button {
+      min-inline-size: 2rem;
+      min-block-size: 2rem;
+      padding: var(--space-2xs);
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      cursor: pointer;
+
+      &:is(:hover, :focus-visible) {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      @media (pointer: coarse) {
+        min-inline-size: 2.5rem;
+        min-block-size: 2.5rem;
+      }
+    }
   }
 
   .setup-option-control {
@@ -231,7 +332,7 @@
   }
 
   .setup-active-label::before {
-    content: "✓";
+    content: "âœ“";
   }
 
   .setup-inactive-label {

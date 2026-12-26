@@ -36,16 +36,18 @@ vi.mock("@/application/resolveRotationMetrics", () => ({
   resolveComparisonMetrics: vi.fn<() => void>(),
 }))
 vi.mock("@/calculations/rotationCalculationBundle", () => ({
-  measurementSubject: (input: any) => input,
+  measurementSubject: (input: any) => ({ ...input, build: { buildSetup: input.build.setup ?? {} } }),
   buildRotationCalculationBundle: (subject: any) => subject.context,
 }))
 vi.mock("@/calculations/rotationComparisonBundle", () => ({
   buildRotationComparisonBundle: (subject: any) => subject.context,
 }))
-vi.mock("@/calculations/calculationFingerprint", () => ({ rotationBundleFingerprint: JSON.stringify }))
+vi.mock("@/calculations/calculationFingerprint", () => ({
+  calculationFingerprint: JSON.stringify,
+  rotationBundleFingerprint: JSON.stringify,
+}))
 
-it("supersedes pending rotation work on input changes but keeps equivalent inputs and tab changes", async () => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+function rotationHarness() {
   const root = createRoot(document.createElement("div"))
   const input = {
     comparisonsActive: true,
@@ -63,6 +65,12 @@ it("supersedes pending rotation work on input changes but keeps equivalent input
     return null
   }
   const render = (value: any) => act(async () => root.render(createElement(Harness, { value })))
+  return { root, input, render }
+}
+
+it("supersedes pending rotation work on input changes but keeps equivalent inputs and tab changes", async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  const { root, input, render } = rotationHarness()
   try {
     await render(input)
     expect(state.supersede).not.toHaveBeenCalled()
@@ -127,5 +135,36 @@ it("keeps a cached default rotation name in source form when the display languag
     state.entries = [{ id: "rotation", isDefault: false, rotation: { name: "Test", steps: [] } }]
     state.baseline.mockClear()
     state.publish.mockClear()
+  }
+})
+
+it("coalesces rapid weapon and armor edits before preparing the latest rotation", async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  vi.useFakeTimers()
+  state.baseline.mockClear()
+  state.supersede.mockClear()
+  const { root, input, render } = rotationHarness()
+
+  const edit = (weaponSets: Record<string, number>, armorSets: Record<string, number>) => {
+    const setup = { weaponSets, armorSets }
+    return render({ ...input, build: { setup }, measurement: { ...input.measurement, setup } })
+  }
+  try {
+    await edit({ A: 4 }, {})
+    await edit({ A: 2, B: 2 }, {})
+    await act(async () => vi.advanceTimersByTimeAsync(60))
+    await edit({ B: 4 }, { C: 4 })
+    await act(async () => vi.advanceTimersByTimeAsync(60))
+    expect(state.baseline).toHaveBeenCalledTimes(1)
+    expect(state.supersede).not.toHaveBeenCalled()
+    await act(async () => vi.advanceTimersByTimeAsync(100))
+    expect(state.baseline).toHaveBeenCalledTimes(2)
+    expect(state.baseline).toHaveBeenLastCalledWith(
+      expect.objectContaining({ setup: { weaponSets: { B: 4 }, armorSets: { C: 4 } } }),
+    )
+    expect(state.supersede).toHaveBeenCalledTimes(1)
+  } finally {
+    await act(async () => root.unmount())
+    vi.useRealTimers()
   }
 })

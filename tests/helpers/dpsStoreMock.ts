@@ -88,6 +88,10 @@ export function mockDpsStore() {
           if (running) return running
           const job = (async () => {
             mock.dispatches.push(request)
+            if (request.kind === "comparisonKeys") {
+              const { comparisonKeysFor } = await import("@/application/comparison")
+              return { comparisonKeys: comparisonKeysFor(request.build()) }
+            }
             const handler = mock.handlers.get(request.kind)
             if (!handler) return never()
             const result = await handler(request)

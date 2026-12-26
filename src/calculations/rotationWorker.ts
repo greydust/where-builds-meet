@@ -1,3 +1,5 @@
+import { comparisonKeysFor } from "@/application/comparison"
+
 import { withCalculationBenchmark } from "./calculationBenchmark"
 import { rotationBundleFingerprint } from "./calculationFingerprint"
 import { compactInnerWayResults } from "./compactInnerWayResults"
@@ -16,7 +18,7 @@ import {
 type WorkerRequest = {
   id: number
   bundle: RotationCalculationBundle | RotationSimulationBundle
-  mode?: "calculation" | "simulation" | "baseline" | "comparisons" | "editorTimeline" | "throughput"
+  mode?: "calculation" | "simulation" | "baseline" | "comparisons" | "editorTimeline" | "throughput" | "comparisonKeys"
   cacheKey?: string
   baseline?: RotationSimulationBaseline
 }
@@ -58,6 +60,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     const mode = event.data.mode ?? "calculation"
     const calculate = () => {
       switch (mode) {
+        case "comparisonKeys":
+          return { comparisonKeys: comparisonKeysFor(bundle as RotationSimulationBundle) }
         case "editorTimeline": {
           const editorBundle = bundle as RotationSimulationBundle
           const start = editorBundle.timeline.rotation.start
