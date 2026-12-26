@@ -424,9 +424,9 @@ export function StatsTab({
       case "none":
         return t("ui.app.none")
       case "delugeCloudshear":
-        return `${t("system.path.deluge")} + ${t("data.gearSet.Cloudshear.name")}`
+        return `${t("data.buff.silkbindDeluge.FloatingGrace.shortName")} + ${t("data.gearSet.Cloudshear.name")}`
       case "deluge":
-        return t("system.path.deluge")
+        return t("data.buff.silkbindDeluge.FloatingGrace.name")
     }
   }
 
@@ -914,9 +914,7 @@ export function StatsTab({
                   </ButtonGroup>
                 </div>
                 <div className="setup-category-row">
-                  <span>
-                    {gameText("Floating Grace")} ({t("system.path.deluge")})
-                  </span>
+                  <span>{t("ui.app.silkbindDeluge")}</span>
                   <ButtonGroup columns={3}>
                     {floatingGraceOptions.map(value => {
                       const active = globalDebuffs.floatingGrace === value
