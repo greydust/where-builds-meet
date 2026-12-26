@@ -157,6 +157,26 @@ function fixedContact(move: Movement, window: number[], action: EditableObject, 
 
 type Projectile = { radius: number; ticksPerSecond: number; aimLimit?: number; swept?: boolean; path: number[][] }
 
+export type AcceleratedFlight = {
+  speed: number
+  acceleration: number
+  maxSpeed: number
+  duration: number
+  detonateOnExpiry?: boolean
+}
+
+/** Straight flight to the near edge of a stationary target. Speed updates before displacement. */
+export function flightSeconds(shot: AcceleratedFlight, distance: number) {
+  let speed = shot.speed
+  let traveled = 0
+  for (let tick = 0; tick <= shot.duration * 60; tick++) {
+    if (traveled >= distance) return tick / 60
+    speed = Math.min(shot.maxSpeed, speed + shot.acceleration / 60)
+    traveled += speed / 60
+  }
+  return shot.detonateOnExpiry ? shot.duration : undefined
+}
+
 /** Launch-relative pose keys at zero and maximum aim. Motion correction is linear in the aim point. */
 function projectileContact(shot: Projectile, weight: number, launch: number, targetRadius: number) {
   const radius2 = (shot.radius + targetRadius) ** 2

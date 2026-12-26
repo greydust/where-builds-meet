@@ -493,6 +493,7 @@
     "AscentBladeHeavy3": [{ "group": "AscentBladeHeavy", "skills": ["AscentBladeHeavy4"], "from": 0, "until": 1.4432 }]
   },
   "requirements": {
+    "DriftingLanternsDetonate": [{ "target": "self", "value": "LanternArchery", "stack": 1 }],
     "InfernalLight1": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
     "InfernalLight2": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],
     "InfernalLight3": [{ "operator": "not", "operand": [{ "target": "self", "value": "Flamelash" }] }],

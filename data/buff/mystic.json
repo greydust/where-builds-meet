@@ -1,4 +1,31 @@
 {
+  "SkyLanterns": {
+    "name": "Sky Lanterns",
+    "shortName": "Lanterns",
+    "description": "Lanterns available for detonation.",
+    "duration": 14,
+    "maxStack": 5,
+    "effect": [],
+    "refresh": true
+  },
+  "LanternArchery": {
+    "name": "Lantern Archery",
+    "shortName": "Archery",
+    "description": "Allows Drifting Lanterns to be recast.",
+    "duration": 8.9,
+    "maxStack": 1,
+    "effect": [],
+    "refresh": true
+  },
+  "LanternDodge": {
+    "name": "Drifting Lanterns: Perfect Dodge",
+    "shortName": "Dodge",
+    "description": "Fires an extra arrow and reduces incoming damage by 15% after a successful dodge.",
+    "duration": 2,
+    "maxStack": 1,
+    "effect": [{ "effect": { "directDamageReduction": 0.15 } }],
+    "refresh": true
+  },
   "DragonHeadTide": {
     "name": "Dragon Head - Tide",
     "shortName": "DHT",

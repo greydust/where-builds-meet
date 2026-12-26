@@ -118,7 +118,7 @@
     "action": [],
     "modifier": [],
     "tags": ["Deflect"],
-    "attackResponse": { "endMargin": 0.1, "onSuccess": "DeflectSuccess", "fallback": true },
+    "attackResponse": { "endMargin": 0.1, "onSuccess": "DeflectSuccess", "fallback": true, "alignSelfHits": true },
     "movement": null
   },
   "MoraleChant": {
@@ -179,6 +179,7 @@
       "duration": { "function": "switch", "param1": "currentWeapon", "param2": { "Gauntlet": 0.25 }, "fallback": 0.2 },
       "onSuccess": "PerfectDodgeSuccess",
       "fallback": true,
+      "alignSelfHits": true,
       "successRecovery": { "param1": "currentWeapon", "param2": { "DualBlades": 0.1 }, "function": "switch" }
     },
     "movement": null

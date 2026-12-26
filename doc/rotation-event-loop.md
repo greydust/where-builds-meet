@@ -285,6 +285,15 @@ plus the configured end margin minus the resolved response duration. The window
 uses this skill's timing or its `durationFrom` reference; blocking cast duration
 remains independent. Previous casts and cooldowns remain lower bounds.
 
+Successful Deflect and Perfect Dodge opt into `attackResponse.alignSelfHits`.
+They also consider queued self-hit impacts and pending triggers that can
+produce them. Distance at commitment sets flight time. Distance at impact
+determines splash eligibility. The forecast includes ongoing movement and
+scheduled Move events. Detonation consumes the remaining lanterns, so only
+already committed arrows remain eligible. The earliest incoming hit wins
+the same reservation regardless of its source. Timing-only editor previews
+dispatch the contact with zero HP loss so success still occurs at impact.
+
 Selected attacks stay fixed through the wait. Reservations group simultaneous
 hits, preventing consecutive zero-duration responses from selecting the same
 attack. No next attack means no wait. Cooldown resets wake cooldown waits only.

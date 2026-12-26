@@ -79,6 +79,7 @@ import {
 } from "./rotationMetrics"
 import {
   buildRotationTimeline,
+  selfHitAtDistance,
   compareTimelineTime,
   effectsForTrackedEffect,
   indexEffectModifiers,
@@ -128,6 +129,7 @@ import {
 
 export type RotationDamageEntry = {
   id?: string
+  selfHit?: { action: DamageAction; context: DamageContext }
   action: DamageAction
   context: DamageContext
   attributionContexts?: Array<{ sourceRowId: string; context: DamageContext }>
@@ -2255,6 +2257,39 @@ function createTimelineEntryBuilder(
       isDot: row.kind === "dot",
       expectedEffects: "expectedEffects" in actionState ? actionState.expectedEffects : undefined,
     }
+    // A splash against the caster has its own calcpoint and no enemy debuffs.
+    const splash = live && selfHitAtDistance(action, actionState.distance)
+    let selfHit: RotationDamageEntry["selfHit"]
+    if (splash) {
+      let selfAggregate = aggregate
+      for (const debuff of debuffs.values())
+        selfAggregate = subtractUnconditionalDamageEffects(selfAggregate, debuff.unconditionalDamageEffects)
+      selfHit = {
+        action: splash,
+        context: {
+          ...context,
+          playerTarget: true,
+          targetHPRatio: actionState.currentHPRatio,
+          enemy: {
+            name: "Self",
+            level: 0,
+            defense: context.stats.physicalDefense,
+            physicalResistance: context.stats.physicalResistance,
+            bellstrikeResistance: 0,
+            stonesplitResistance: 0,
+            silkbindResistance: 0,
+            bamboocutResistance: 0,
+            judgementResistance: 0,
+          },
+          effects: effectsForState(buffs, effectState(), resources, {
+            ...requirementState,
+            targetType: "Player",
+            targetHPPercentage: requirementState.selfHPPercentage,
+          }),
+          unconditionalDamageEffects: selfAggregate,
+        },
+      }
+    }
     const attributionContexts =
       collectAttribution && action.type === "damage"
         ? Array.from(buffs.values()).flatMap(tracked => {
@@ -2280,6 +2315,7 @@ function createTimelineEntryBuilder(
       {
         id: `${row.id}:${actionIndex}`,
         action,
+        ...(selfHit ? { selfHit } : {}),
         ...(accumulatorSnapshot ? { accumulatorSnapshot } : {}),
         ...(replay ? { replay } : {}),
         context,
@@ -2563,6 +2599,9 @@ function resolveCombatTimeline(
         return {
           accumulatorThreshold: result.accumulatorThreshold,
           damage: result.breakdown.total,
+          selfDamage: entry.selfHit
+            ? calculateRotationDamageEntry(entry.selfHit, undefined, 0, random).total
+            : undefined,
           qiDamage,
           selfRecovery: result.selfRecovery,
           outcomeRates: result.breakdown.outcomeRates,
@@ -3042,6 +3081,7 @@ function canReuseExpectedOutcomeBuffSchedule(variant: RotationSimulationVariant)
 
 function requiresLiveCollectors(timeline: TimelineRow[], input: TimelineBuildInput, sampling = false) {
   const actions = timeline.flatMap(row => row.actions)
+  if (actions.some(action => action.selfHit)) return true
   if (sampling && actions.some(action => action.hitProbability !== undefined || action.chance !== undefined))
     return true
   const hasHealing = actions.some(action => action.type === "heal")
