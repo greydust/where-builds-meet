@@ -1156,10 +1156,9 @@ application of the same effect takes precedence with its own potency, stacks
 and duration. The global effect applies before the first local application
 and whenever the local effect expires or is consumed. For chance applications,
 the damage calculation uses the local stacks in outcomes where the application
-is active and the global effect in the remaining outcomes. Floating Grace's
-Mixed and Deluge choices average their respective 10% and 24% `dmgBonus`
-definitions over 12 seconds every 30 seconds (40% uptime), applying 4% and 9.6%
-through tracked effect rules. Rotation-applied Floating Grace retains its full bonus. Requirements still resolve per damage action: Qi Imbalance requires
+is active and the global effect in the remaining outcomes. Both global Deluge choices average 24% `dmgBonus` over 12 seconds every 30 seconds (9.6%).
+Optional ally Cloudshear averages 2% channel damage and healing over 15 seconds every 30 seconds (1%).
+Wings' full 2% ally bonus replaces that 1% whenever it applies. Rotation-applied Floating Grace retains its full bonus. Requirements still resolve per damage action: Qi Imbalance requires
 Exhausted, and path-specific additions require the matching martial-art tag.
 The global Fearful Blade selection averages its effects over 15/20 uptime:
 attribute resistances -12 and Strength-only HP damage taken +6%. The Umbra

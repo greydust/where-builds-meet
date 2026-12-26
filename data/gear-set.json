@@ -1318,7 +1318,14 @@
   "Cloudshear": {
     "name": "Cloudshear",
     "altersTimeline": true,
-    "tags": ["SilkbindWings", "MuseflowWaistDrum", "WillowbendFan"],
+    "tags": [
+      "SilkbindWings",
+      "MuseflowWaistDrum",
+      "WillowbendFan",
+      "SilkbindDeluge",
+      "PanaceaFan",
+      "SoulshadeUmbrella"
+    ],
     "options": {
       "0": { "name": "0", "effect": {} },
       "2": {

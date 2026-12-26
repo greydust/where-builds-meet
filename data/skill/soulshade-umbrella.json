@@ -111,6 +111,13 @@
         "reapply": true,
         "requirement": [{ "operator": "not", "operand": [{ "target": "equippedMartialArt", "value": "panaceaFan" }] }],
         "time": 1
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Cloudshear",
+        "time": 1,
+        "requirement": [{ "target": "self", "value": "Cloudshear4P" }]
       }
     ],
     "modifier": [],

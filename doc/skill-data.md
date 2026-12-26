@@ -3410,12 +3410,12 @@ additional affix at its tier maximum and the existing maximum attunements.
 Ribbon & Drum gear uses the template Fan's base values and
 affix availability pending a dedicated equipment export.
 
-Cloudshear and Etherwrath are available for Wings. Cloudshear retains the
+Cloudshear and Etherwrath are available for Wings and Deluge. Cloudshear retains the
 77.8 minimum Physical Attack two-piece bonus at four pieces. Its self buff,
 裁雲·翊 (`buff.json` 109804), grants 6% to each applicable channel's damage-scale
 pool and 6% healing for 15 seconds, capped at
 one stack and refreshing its duration on reapplication, when Fan Q applies
-扶風 or Drum Special applies 爍鼓. The automatic 扶風 application when 爍鼓
+扶風, Drum Special applies 爍鼓, or Soulshade Umbrella applies either variant of Floating Grace at cast time +1s. The automatic 扶風 application when 爍鼓
 expires does not trigger Cloudshear. Ally application is not part of the dummy presets.
 
 寸草心 T2 uses the first Void Attack table, matching Celestial Vigor

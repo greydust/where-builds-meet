@@ -607,7 +607,7 @@
   "data.globalBuffOptions.draught.strayhunt.description": "離猟は外功および属性ダメージボーナスを2%加算します。\n\n稼働率100%を想定。外功および属性ダメージボーナスを2%加算します。",
   "data.globalBuffOptions.fearfulBlade.on.description": "属性耐性を16低下させ、鈞から受ける気血ダメージを8%増加させます。\n\n稼働率75%（20秒ごとに15秒）を想定。属性耐性-12、鈞から受ける気血ダメージ+6%を適用します。",
   "data.globalBuffOptions.floatingGrace.deluge.description": "効果中、与えるダメージが24%増加します。\n\n稼働率40%（30秒ごとに12秒）を想定。ダメージボーナスを9.6%加算します。",
-  "data.globalBuffOptions.floatingGrace.mixed.description": "効果中、与えるダメージが10%増加します。\n\n稼働率40%（30秒ごとに12秒）を想定。ダメージボーナスを4%加算します。",
+  "data.globalBuffOptions.floatingGrace.delugeCloudshear.description": "霖は与ダメージを平均9.6%増加させます（30秒ごとに12秒間、24%）。裁雲は外功および属性ダメージボーナスと治療量を平均1%増加させます（30秒ごとに15秒間、2%）。味方の翔による裁雲がある場合、この1%の代わりに適用されます。",
   "data.globalBuffOptions.phantomChime.on.description": "5スタック時、外功耐性を10低下させます。\n\n5スタックで稼働率100%を想定。外功耐性-10を加算します。",
   "data.globalBuffOptions.qiImbalance.on.description": "受ける気ダメージが10%増加します。気絶中は受ける気血ダメージが10%増加し、鋼鳴ダメージはさらに10%増加します。\n\n稼働率100%を想定。受ける気ダメージを10%加算し、気絶中は受ける気血ダメージを10%、鋼鳴ダメージをさらに10%加算します。",
   "data.globalBuffOptions.qingyisCharm.T1.description": "5スタック時、外功防御を6%低下させます。\n\n5スタックで稼働率100%を想定。外功防御を-6%加算します。",

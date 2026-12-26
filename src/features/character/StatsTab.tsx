@@ -46,7 +46,7 @@ import {
 } from "@/characterProfiles"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
 import { attunementData, selectSetTier, type BuildSetup, type BuildSetupOverrides } from "@/gear"
-import { globalDebuffRowsFor, type GlobalDebuffState } from "@/globalDebuffs"
+import { floatingGraceOptions, globalDebuffRowsFor, type GlobalDebuffState } from "@/globalDebuffs"
 import { dataText, gameText, t } from "@/i18n"
 import { publishNotice, dismissNotice } from "@/notices"
 import { useLoadoutStore } from "@/stores/loadoutStore"
@@ -423,8 +423,8 @@ export function StatsTab({
     switch (value) {
       case "none":
         return t("ui.app.none")
-      case "mixed":
-        return t("data.path.mixed.name")
+      case "delugeCloudshear":
+        return `${t("system.path.deluge")} + ${t("data.gearSet.Cloudshear.name")}`
       case "deluge":
         return t("system.path.deluge")
     }
@@ -918,7 +918,7 @@ export function StatsTab({
                     {gameText("Floating Grace")} ({t("system.path.deluge")})
                   </span>
                   <ButtonGroup columns={3}>
-                    {(["none", "mixed", "deluge"] as const).map(value => {
+                    {floatingGraceOptions.map(value => {
                       const active = globalDebuffs.floatingGrace === value
                       return (
                         <GlobalBuffOption

@@ -48,17 +48,19 @@ it("explains disabled external effects when an option receives keyboard focus", 
   }
 })
 
-it("shows the full Mixed buff separately from its averaged contribution", async () => {
+it("explains the averaged Cloudshear bonus and Wings override", async () => {
   const host = document.createElement("div")
   document.body.appendChild(host)
   const root = createRoot(host)
   try {
-    await act(async () => root.render(<GlobalBuffOption buff="floatingGrace" value="mixed" label="Mixed" />))
+    await act(async () =>
+      root.render(<GlobalBuffOption buff="floatingGrace" value="delugeCloudshear" label="Deluge + Cloudshear" />),
+    )
     await act(async () => host.querySelector("button")!.focus())
     const content = document.body.querySelector('[role="tooltip"]')?.textContent
-    expect(content).toContain("10% while active")
-    expect(content).toContain("Assuming 40% uptime")
-    expect(content).toContain("Adds 4% damage bonus")
+    expect(content).toContain("9.6% damage")
+    expect(content).toContain("2% for 15s every 30s")
+    expect(content).toContain("Wings replaces this 1% bonus")
   } finally {
     await act(async () => root.unmount())
     host.remove()

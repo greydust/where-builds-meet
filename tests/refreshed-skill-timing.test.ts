@@ -8,7 +8,7 @@ import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 
 import { asSkillRecords } from "./helpers/shippedData"
 
-function build(skill: string, effect: string) {
+function build(skill: string, effect: string, innerWayConditions: string[] = []) {
   return buildRotationTimeline({
     rotation: {
       name: "Refreshed timing",
@@ -30,10 +30,19 @@ function build(skill: string, effect: string) {
     dots: {},
     weapons: [],
     setupEffects: [],
-    innerWayConditions: [],
+    innerWayConditions,
     innerWayRules: [],
   })
 }
+
+it("grants Cloudshear at the Floating Grace buff application only with four pieces", () => {
+  const observe = (conditions: string[]) =>
+    build("FloatingGrace", "Cloudshear", conditions)
+      .find(row => row.step.skill === "Observe")!
+      .buffs.get("Cloudshear")
+  expect(observe([])).toBeUndefined()
+  expect(observe(["Cloudshear4P"])?.appliedAt).toBeCloseTo(1)
+})
 
 it.each([
   { skill: "StormRoar", effect: "Drumbeat", target: "buffs", appliedAt: 0.6, nextCast: 0.9 },

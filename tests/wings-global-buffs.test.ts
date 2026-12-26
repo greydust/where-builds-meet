@@ -8,7 +8,13 @@ import { defaultGlobalDebuffs, normalizeGlobalDebuffs, type GlobalDebuffState } 
 import { globalDebuffStateSchema } from "@/schemas/storage"
 
 type Selection = GlobalDebuffState["silkbindWings"]
-function bundle(selection: Selection, wings = true, special = "RippleDawnsun", tier = "T6") {
+function bundle(
+  selection: Selection,
+  wings = true,
+  special = "RippleDawnsun",
+  tier = "T6",
+  floatingGrace: GlobalDebuffState["floatingGrace"] = "none",
+) {
   const result = buildPresetRotationBundle(
     {
       pathId: wings ? "silkbindWings" : "silkbindDeluge",
@@ -24,7 +30,7 @@ function bundle(selection: Selection, wings = true, special = "RippleDawnsun", t
         ],
       } as RotationRecord,
       breakthrough: "17",
-      globalDebuffs: { ...defaultGlobalDebuffs, silkbindWings: selection },
+      globalDebuffs: { ...defaultGlobalDebuffs, silkbindWings: selection, floatingGrace },
       food: "SimmeringFishSlices",
       script: "None",
       divinecraft: "Fire",
@@ -48,7 +54,7 @@ describe("global Wings support", () => {
   it("preserves old saved settings and validates selections", () => {
     expect(normalizeGlobalDebuffs({ floatingGrace: "mixed" })).toEqual({
       ...defaultGlobalDebuffs,
-      floatingGrace: "mixed",
+      floatingGrace: "none",
     })
     for (const silkbindWings of ["none", "yellow", "blue", "full"] as const)
       expect(normalizeGlobalDebuffs(v.parse(globalDebuffStateSchema, { silkbindWings })).silkbindWings).toBe(
@@ -56,6 +62,28 @@ describe("global Wings support", () => {
       )
     expect(normalizeGlobalDebuffs({ silkbindWings: "invalid" }).silkbindWings).toBe("none")
   })
+  it.each(["none", "yellow", "blue", "full"] as const)(
+    "uses only the available ally Cloudshear with %s Wings",
+    selection => {
+      for (const wings of [true, false]) {
+        const combined = bundle(selection, wings, undefined, undefined, "delugeCloudshear")
+        const manual = bundle(selection, wings, undefined, undefined, "deluge")
+        combined.timeline.rotation = manual.timeline.rotation = {
+          name: "Probe",
+          ping: 0,
+          steps: [{ type: "skill", skill: "Observe" }],
+        }
+        if (wings || selection === "none") {
+          for (const channel of ["phys", "bellstrike", "stonesplit", "silkbind", "bamboocut"] as const)
+            manual.stats[`${channel}DmgBonus`] += 0.01
+        }
+        expect(calculateRotationBaseline(combined).metrics.totalDamage).toBeCloseTo(
+          calculateRotationBaseline(manual).metrics.totalDamage,
+          8,
+        )
+      }
+    },
+  )
   it.each(["RippleJadebreaker", "RippleDawnsun"])("keeps Yellow identical to None for Wings %s", special => {
     expect(calculateRotationBaseline(bundle("yellow", true, special)).metrics).toEqual(
       calculateRotationBaseline(bundle("none", true, special)).metrics,
