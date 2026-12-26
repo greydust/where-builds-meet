@@ -33,11 +33,11 @@
     }
   },
   "floatingGrace": {
-    "mixed": {
-      "description": "Increases damage dealt by 10% while active.\n\nAssuming 40% uptime (12 seconds every 30 seconds). Adds 4% damage bonus."
-    },
     "deluge": {
       "description": "Increases damage dealt by 24% while active.\n\nAssuming 40% uptime (12 seconds every 30 seconds). Adds 9.6% damage bonus."
+    },
+    "delugeCloudshear": {
+      "description": "Deluge adds 9.6% damage on average (24% for 12s every 30s). Cloudshear adds 1% Physical and attribute DMG Bonus and healing on average (2% for 15s every 30s). Ally Cloudshear from Wings replaces this 1% bonus."
     }
   },
   "silkbindWings": {

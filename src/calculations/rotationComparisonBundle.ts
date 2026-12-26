@@ -35,7 +35,7 @@ import {
   statRollsForLevel,
 } from "@/gear"
 import type { BuildSetup } from "@/gear"
-import { globalDebuffRowsFor } from "@/globalDebuffs"
+import { floatingGraceOptions, globalDebuffRowsFor } from "@/globalDebuffs"
 import type { CharacterStats } from "@/types"
 
 import type { AttunementStats } from "./damage"
@@ -281,7 +281,7 @@ export function buildRotationComparisonBundle(
                 }),
               }
             }),
-          "buff:floatingGrace": (["none", "mixed", "deluge"] as const)
+          "buff:floatingGrace": floatingGraceOptions
             .filter(value => value !== currentGlobalDebuffs.floatingGrace)
             .map(value => {
               const globalDebuffs = { ...currentGlobalDebuffs, floatingGrace: value }

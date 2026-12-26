@@ -607,7 +607,7 @@
   "data.globalBuffOptions.draught.strayhunt.description": "Strayhunt adds 2% Physical and attribute DMG Bonus.\n\nAssuming 100% uptime. Adds 2% Physical and attribute DMG Bonus.",
   "data.globalBuffOptions.fearfulBlade.on.description": "Reduces attribute resistances by 16 and increases HP damage taken from Strength by 8%.\n\nAssuming 75% uptime (15 seconds every 20 seconds). Adds -12 attribute resistances and 6% HP damage taken from Strength.",
   "data.globalBuffOptions.floatingGrace.deluge.description": "Increases damage dealt by 24% while active.\n\nAssuming 40% uptime (12 seconds every 30 seconds). Adds 9.6% damage bonus.",
-  "data.globalBuffOptions.floatingGrace.mixed.description": "Increases damage dealt by 10% while active.\n\nAssuming 40% uptime (12 seconds every 30 seconds). Adds 4% damage bonus.",
+  "data.globalBuffOptions.floatingGrace.delugeCloudshear.description": "Deluge adds 9.6% damage on average (24% for 12s every 30s). Cloudshear adds 1% Physical and attribute DMG Bonus and healing on average (2% for 15s every 30s). Ally Cloudshear from Wings replaces this 1% bonus.",
   "data.globalBuffOptions.phantomChime.on.description": "At 5 stacks, reduces Physical Resistance by 10.\n\nAssuming 100% uptime at 5 stacks. Adds -10 Physical Resistance.",
   "data.globalBuffOptions.qiImbalance.on.description": "Increases Qi damage taken by 10%. During Exhausted, increases HP damage taken by 10%, plus another 10% for Bellstrike damage.\n\nAssuming 100% uptime. Adds 10% Qi damage taken; during Exhausted, adds 10% HP damage taken, plus another 10% for Bellstrike damage.",
   "data.globalBuffOptions.qingyisCharm.T1.description": "At 5 stacks, reduces Physical Defense by 6%.\n\nAssuming 100% uptime at 5 stacks. Adds -6% Physical Defense.",

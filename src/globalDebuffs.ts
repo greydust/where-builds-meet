@@ -14,6 +14,8 @@ import { getPersistentItem } from "@/persistentStorage"
 
 export { globalDebuffStorageKey }
 
+export const floatingGraceOptions = ["none", "deluge", "delugeCloudshear"] as const
+
 export type GlobalDebuffState = {
   bossTalent: 0 | 0.15
   draught: "none" | "strayhunt" | "both"
@@ -24,7 +26,7 @@ export type GlobalDebuffState = {
   vulnerable: boolean
   fearfulBlade: boolean
   qingyisCharm: "none" | "T1" | "T6"
-  floatingGrace: "none" | "mixed" | "deluge"
+  floatingGrace: (typeof floatingGraceOptions)[number]
   silkbindWings: "none" | "yellow" | "blue" | "full"
 }
 
@@ -86,7 +88,7 @@ export function normalizeGlobalDebuffs(value: unknown): GlobalDebuffState {
   const source = value as Record<string, unknown>
   const qingyisCharm = source.qingyisCharm === "T1" || source.qingyisCharm === "T6" ? source.qingyisCharm : "none"
   const floatingGrace =
-    source.floatingGrace === "mixed" || source.floatingGrace === "deluge" ? source.floatingGrace : "none"
+    source.floatingGrace === "delugeCloudshear" || source.floatingGrace === "deluge" ? source.floatingGrace : "none"
   return {
     bossTalent: source.bossTalent === 0.15 ? 0.15 : 0,
     draught: normalizeDraught(source),
@@ -130,7 +132,6 @@ const definitions = {
   FearfulBlade: fearfulBladeDefinitions.FearfulBlade,
   QingyisCharmT1: qingyisCharmDefinitions.QingyisCharmT1,
   QingyisCharmT6: qingyisCharmDefinitions.QingyisCharmT6,
-  FloatingGrace: floatingGraceDefinitions.FloatingGrace,
   FloatingGraceDeluge: floatingGraceDefinitions.FloatingGraceDeluge,
 } as const
 
@@ -194,18 +195,12 @@ export function globalBuffTimelineEffects(state: GlobalDebuffState): TrackedEffe
 }
 
 function floatingGraceTimelineEffects(state: GlobalDebuffState): TrackedEffect[] {
-  let name: "FloatingGrace" | "FloatingGraceDeluge"
-  switch (state.floatingGrace) {
-    case "mixed":
-      name = "FloatingGrace"
-      break
-    case "deluge":
-      name = "FloatingGraceDeluge"
-      break
-    default:
-      return []
+  if (state.floatingGrace === "none") return []
+  const effects = [averagedEffect("FloatingGraceDeluge", definitions.FloatingGraceDeluge, 12 / 30)]
+  if (state.floatingGrace === "delugeCloudshear") {
+    effects.push(permanentEffect("DelugeCloudshear", floatingGraceDefinitions.DelugeCloudshear))
   }
-  return [averagedEffect(name, definitions[name], 12 / 30)]
+  return effects
 }
 
 export function globalDebuffTimelineEffects(

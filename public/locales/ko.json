@@ -607,7 +607,7 @@
   "data.globalBuffOptions.draught.strayhunt.description": "탈렵은 외공 및 속성 피해 보너스를 2% 증가시킵니다.\n\n유지율을 100%로 가정합니다. 실제 효과: 외공 및 속성 피해 보너스 +2%.",
   "data.globalBuffOptions.fearfulBlade.on.description": "속성 저항이 16 감소하고 열석 균의 기혈 피해를 8% 더 받습니다.\n\n유지율 75%(20초마다 15초)를 가정합니다. 속성 저항 -12와 열석 균으로 받는 기혈 피해 6% 증가를 적용합니다.",
   "data.globalBuffOptions.floatingGrace.deluge.description": "활성화 중 주는 피해가 24% 증가합니다.\n\n유지율을 40%(30초마다 12초)로 가정합니다. 실제 효과: 피해 보너스 +9.6%.",
-  "data.globalBuffOptions.floatingGrace.mixed.description": "활성화 중 주는 피해가 10% 증가합니다.\n\n유지율을 40%(30초마다 12초)로 가정합니다. 실제 효과: 피해 보너스 +4%.",
+  "data.globalBuffOptions.floatingGrace.delugeCloudshear.description": "림은 피해를 평균 9.6% 증가시킵니다(30초마다 12초간 24%). 참운은 외공 및 속성 피해 보너스와 치유량을 평균 1% 증가시킵니다(30초마다 15초간 2%). 아군 익의 참운이 있으면 이 1% 보너스를 대체합니다.",
   "data.globalBuffOptions.phantomChime.on.description": "5중첩일 때 외공 저항이 10 감소합니다.\n\n5중첩 유지율을 100%로 가정합니다. 실제 효과: 외공 저항 -10.",
   "data.globalBuffOptions.qiImbalance.on.description": "받는 진기 피해가 10% 증가합니다. 탈진 중 받는 기혈 피해가 10% 증가하며 명금 피해는 추가로 10% 증가합니다.\n\n유지율을 100%로 가정합니다. 실제 효과: 받는 진기 피해 +10%. 탈진 중 받는 기혈 피해 +10%, 명금 피해 추가 +10%.",
   "data.globalBuffOptions.qingyisCharm.T1.description": "5중첩일 때 외공 방어력이 6% 감소합니다.\n\n5중첩 유지율을 100%로 가정합니다. 실제 효과: 외공 방어력 -6%.",

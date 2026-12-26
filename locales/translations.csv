@@ -727,31 +727,7 @@ Giả định duy trì 40% thời gian (12 giây mỗi 30 giây). Cộng 9.6% th
 สมมติว่ามีผล 40% ของเวลา (12 วินาทีในทุก 30 วินาที) เพิ่มโบนัสความเสียหาย 9.6%","Во время действия увеличивает наносимый урон на 24%.
 
 Предполагается 40% времени действия (12 секунд каждые 30 секунд). Добавляет 9.6% к бонусу урона."
-data.globalBuffOptions.floatingGrace.mixed.description,"Increases damage dealt by 10% while active.
-
-Assuming 40% uptime (12 seconds every 30 seconds). Adds 4% damage bonus.","生效期間造成的傷害提高10%。
-
-假設覆蓋率為40%（每30秒持續12秒）。實際增加：4%傷害加成。","生效期间造成的伤害提高10%。
-
-假设覆盖率为40%（每30秒持续12秒）。实际增加：4%伤害加成。","効果中、与えるダメージが10%増加します。
-
-稼働率40%（30秒ごとに12秒）を想定。ダメージボーナスを4%加算します。","활성화 중 주는 피해가 10% 증가합니다.
-
-유지율을 40%(30초마다 12초)로 가정합니다. 실제 효과: 피해 보너스 +4%.","Aumenta el daño infligido un 10% mientras está activo.
-
-Suponiendo un 40% de actividad (12 segundos cada 30 segundos). Agrega un 4% de bonificación de daño.","Augmente les dégâts infligés de 10% lorsque l’effet est actif.
-
-En supposant 40% de temps actif (12 secondes toutes les 30 secondes). Ajoute 4% de bonus de dégâts.","Erhöht den verursachten Schaden während der Wirkung um 10 %.
-
-Bei angenommenen 40 % Wirkzeit (12 Sekunden alle 30 Sekunden). Gewährt 4 % Schadensbonus.","Aumenta o dano causado em 10% enquanto ativo.
-
-Considerando 40% de atividade (12 segundos a cada 30 segundos). Adiciona 4% de bônus de dano.","Khi có hiệu lực, tăng 10% sát thương gây ra.
-
-Giả định duy trì 40% thời gian (12 giây mỗi 30 giây). Cộng 4% thưởng sát thương.",,"ขณะมีผล เพิ่มความเสียหายที่สร้าง 10%
-
-สมมติว่ามีผล 40% ของเวลา (12 วินาทีในทุก 30 วินาที) เพิ่มโบนัสความเสียหาย 4%","Во время действия увеличивает наносимый урон на 10%.
-
-Предполагается 40% времени действия (12 секунд каждые 30 секунд). Добавляет 4% к бонусу урона."
+data.globalBuffOptions.floatingGrace.delugeCloudshear.description,Deluge adds 9.6% damage on average (24% for 12s every 30s). Cloudshear adds 1% Physical and attribute DMG Bonus and healing on average (2% for 15s every 30s). Ally Cloudshear from Wings replaces this 1% bonus.,霖平均增加9.6%傷害（每30秒有12秒增加24%）。裁雲平均增加1%外功及屬性傷害加成和治療加成（每30秒有15秒增加2%）。隊友翊提供的裁雲會取代這1%加成。,霖平均增加9.6%伤害（每30秒有12秒增加24%）。裁云平均增加1%外功及属性伤害加成和治疗加成（每30秒有15秒增加2%）。队友翊提供的裁云会取代这1%加成。,霖は与ダメージを平均9.6%増加させます（30秒ごとに12秒間、24%）。裁雲は外功および属性ダメージボーナスと治療量を平均1%増加させます（30秒ごとに15秒間、2%）。味方の翔による裁雲がある場合、この1%の代わりに適用されます。,림은 피해를 평균 9.6% 증가시킵니다(30초마다 12초간 24%). 참운은 외공 및 속성 피해 보너스와 치유량을 평균 1% 증가시킵니다(30초마다 15초간 2%). 아군 익의 참운이 있으면 이 1% 보너스를 대체합니다.,"Diluvio aumenta el daño un 9,6% en promedio (24% durante 12 s cada 30 s). Cortanubes otorga en promedio un 1% de bonificación al daño físico y de atributo y a la curación (2% durante 15 s cada 30 s). Cortanubes de un aliado de Alas reemplaza ese 1%.","Déluge augmente les dégâts de 9,6 % en moyenne (24 % pendant 12 s toutes les 30 s). Fend-nuages accorde en moyenne 1 % de bonus aux dégâts physiques et d’attribut et aux soins (2 % pendant 15 s toutes les 30 s). Le Fend-nuages d’un allié de la voie Ailes remplace ce bonus de 1 %.","Flut erhöht den Schaden im Schnitt um 9,6 % (alle 30 s für 12 s um 24 %). Wolkenschnitt gewährt durchschnittlich 1 % Bonus auf physischen Schaden, Attributschaden und Heilung (alle 30 s für 15 s 2 %). Wolkenschnitt von einem Verbündeten mit dem Pfad Flügel ersetzt diesen Bonus von 1 %.","Dilúvio aumenta o dano em média em 9,6% (24% por 12 s a cada 30 s). Corte de Nuvens concede em média 1% de bônus de dano físico, dano de atributo e cura (2% por 15 s a cada 30 s). O Corte de Nuvens de um aliado de Asas substitui esse bônus de 1%.","Mưa tăng trung bình 9,6% sát thương (24% trong 12 giây mỗi 30 giây). Cắt mây tăng trung bình 1% thưởng sát thương ngoại công và thuộc tính cùng 1% trị liệu (2% trong 15 giây mỗi 30 giây). Cắt mây từ đồng đội hệ Dực thay thế mức cộng 1% này.",,ฝนเพิ่มความเสียหายเฉลี่ย 9.6% (24% นาน 12 วินาทีทุก 30 วินาที) ตัดเมฆเพิ่มโบนัสความเสียหายพลังภายนอกและธาตุและการรักษาเฉลี่ย 1% (2% นาน 15 วินาทีทุก 30 วินาที) ตัดเมฆจากเพื่อนร่วมทีมสายอี้จะแทนที่โบนัส 1% นี้,"Потоп увеличивает урон в среднем на 9,6% (24% на 12 с каждые 30 с). Рассечение облаков в среднем добавляет 1% к бонусу физического урона и урона стихий и к лечению (2% на 15 с каждые 30 с). Рассечение облаков от союзника пути «Крылья» заменяет этот бонус в 1%."
 data.globalBuffOptions.phantomChime.on.description,"At 5 stacks, reduces Physical Resistance by 10.
 
 Assuming 100% uptime at 5 stacks. Adds -10 Physical Resistance.","5層時，外功抗性降低10點。

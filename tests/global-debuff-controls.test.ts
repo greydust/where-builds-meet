@@ -104,7 +104,7 @@ describe("global-debuff-controls", () => {
       action: [
         ...(appliesFearful ? [{ type: "apply", target: "target", value: "FearfulBlade", stack: 1, time: 0 }] : []),
         ...(appliesShattered ? [{ type: "apply", target: "target", value: "ShatteredStone", stack: 1, time: 0 }] : []),
-        ...(appliesGrace ? [{ type: "apply", target: "self", value: "FloatingGrace", stack: 1, time: 0 }] : []),
+        ...(appliesGrace ? [{ type: "apply", target: "self", value: "FloatingGraceDeluge", stack: 1, time: 0 }] : []),
         { type: "damage", phyCoef: 1, attrCoef: 1, time: 1 },
       ],
       tags,
@@ -228,25 +228,16 @@ describe("global-debuff-controls", () => {
     const combinedEffects = globalBuffTimelineEffects({
       ...defaultGlobalDebuffs,
       bossTalent: 0.15,
-      floatingGrace: "mixed",
+      floatingGrace: "deluge",
     })
-    assert(closeTo(result([], [], false, false, combinedEffects) / baseline, 1.19))
-    const mixedGraceEffects = globalBuffTimelineEffects({ ...defaultGlobalDebuffs, floatingGrace: "mixed" })
+    assert(closeTo(result([], [], false, false, combinedEffects) / baseline, 1.246))
     const delugeGraceEffects = globalBuffTimelineEffects({ ...defaultGlobalDebuffs, floatingGrace: "deluge" })
-    assert(
-      mixedGraceEffects[0]?.name === "FloatingGrace" && mixedGraceEffects[0]?.persistent,
-      "Floating Grace Mixed must initialize the permanent uptime-averaged base buff.",
-    )
     assert(
       delugeGraceEffects[0]?.name === "FloatingGraceDeluge" && delugeGraceEffects[0]?.persistent,
       "Floating Grace Deluge must initialize the permanent uptime-averaged Deluge buff.",
     )
     assert(
-      closeTo(result([], [], false, false, mixedGraceEffects) / baseline, 1.04),
-      "Floating Grace Mixed must average 10% general damage over 12 seconds every 30 seconds.",
-    )
-    assert(
-      closeTo(result([], [], false, false, mixedGraceEffects, stats, [], false, true) / baseline, 1.1),
+      closeTo(result([], [], false, false, delugeGraceEffects, stats, [], false, true) / baseline, 1.24),
       "Rotation-applied Floating Grace must take precedence over the averaged global buff.",
     )
     assert(

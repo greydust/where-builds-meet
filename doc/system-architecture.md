@@ -1788,8 +1788,7 @@ Main-tab global-effect controls seed permanent tracked player buffs or target
 debuffs into this initial state at their configured stack count. They therefore
 use ordinary effect-definition and requirement resolution, appear in timeline
 state, and share the same unique tracked entry with any matching application
-from the rotation. Floating Grace selects either its base Mixed definition or
-its stronger Deluge definition through `initialBuffs`. Reapplication cannot
+from the rotation. Floating Grace seeds Deluge through `initialBuffs`, optionally with ally Cloudshear. Saved Mixed selections normalize to None. Reapplication cannot
 expire or duplicate a permanent seeded effect. Wings support likewise seeds a
 permanent selection marker: other paths receive weighted attack and Cloudshear
 bonuses; Wings instead changes local Radiant Drum duration through existing

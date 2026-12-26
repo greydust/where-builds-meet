@@ -96,6 +96,45 @@
     "refresh": true,
     "effect": [{ "effect": { "dmgBonus": 0.24 } }]
   },
+  "DelugeCloudshear": {
+    "hidden": true,
+    "maxStack": 1,
+    "effect": [
+      {
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "equippedMartialArt", "value": "museflowWaistDrum" },
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "WingsSupportYellow" },
+                      { "target": "self", "value": "WingsSupportBlue" },
+                      { "target": "self", "value": "WingsSupportFull" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effect": {
+          "healingBonus": 0.01,
+          "stat": {
+            "physDmgBonus": 0.01,
+            "bellstrikeDmgBonus": 0.01,
+            "stonesplitDmgBonus": 0.01,
+            "silkbindDmgBonus": 0.01,
+            "bamboocutDmgBonus": 0.01
+          }
+        }
+      }
+    ]
+  },
   "MendingLoomCounter": {
     "hidden": true,
     "maxStack": 1,

@@ -607,7 +607,7 @@
   "data.globalBuffOptions.draught.strayhunt.description": "离猎增加2%外功及属性伤害加成。\n\n假设覆盖率为100%。实际增加：外功及属性伤害加成+2%。",
   "data.globalBuffOptions.fearfulBlade.on.description": "属性抗性降低16点，受到的钧流派气血伤害提高8%。\n\n假设覆盖率为75%（每20秒持续15秒）。实际增加：属性抗性-12、受到的钧流派气血伤害+6%。",
   "data.globalBuffOptions.floatingGrace.deluge.description": "生效期间造成的伤害提高24%。\n\n假设覆盖率为40%（每30秒持续12秒）。实际增加：9.6%伤害加成。",
-  "data.globalBuffOptions.floatingGrace.mixed.description": "生效期间造成的伤害提高10%。\n\n假设覆盖率为40%（每30秒持续12秒）。实际增加：4%伤害加成。",
+  "data.globalBuffOptions.floatingGrace.delugeCloudshear.description": "霖平均增加9.6%伤害（每30秒有12秒增加24%）。裁云平均增加1%外功及属性伤害加成和治疗加成（每30秒有15秒增加2%）。队友翊提供的裁云会取代这1%加成。",
   "data.globalBuffOptions.phantomChime.on.description": "5层时，外功抗性降低10点。\n\n假设以5层维持100%覆盖率。实际增加：外功抗性-10点。",
   "data.globalBuffOptions.qiImbalance.on.description": "受到的真气伤害提高10%。气竭期间受到的气血伤害提高10%，鸣金伤害再额外提高10%。\n\n假设覆盖率为100%。实际增加：受到的真气伤害+10%；气竭期间受到的气血伤害+10%，鸣金伤害再额外+10%。",
   "data.globalBuffOptions.qingyisCharm.T1.description": "5层时，外功防御降低6%。\n\n假设以5层维持100%覆盖率。实际增加：外功防御-6%。",
