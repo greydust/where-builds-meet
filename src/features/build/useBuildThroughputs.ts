@@ -4,11 +4,16 @@ import { buildGearItems } from "@/application/buildGearItems"
 import { buildMeasurement, type MeasurementContext } from "@/calculations/rotationCalculationBundle"
 import type { RotationRecord } from "@/calculations/rotationTimeline"
 import type { ThroughputReading } from "@/calculations/rotationWorkerTransport"
-import type { BuildEntry, GearItem } from "@/gear"
+import type { BuildEntry, GearInventory, GearItem } from "@/gear"
 import { useDpsStore } from "@/stores/dpsStore"
 
 /** Something to measure, under a name the caller chose. The name is not part of the identity. */
-export type ThroughputTarget = { key: string; build: BuildEntry | undefined; gearItems?: GearItem[] }
+export type ThroughputTarget = {
+  key: string
+  build: BuildEntry | undefined
+  gearItems?: GearItem[]
+  gearInventory?: GearInventory
+}
 
 type Measured = { key: string; cacheKey?: string; bundle?: ReturnType<typeof buildMeasurement>["bundle"] }
 
@@ -16,6 +21,7 @@ type Measured = { key: string; cacheKey?: string; bundle?: ReturnType<typeof bui
 type Resolved = {
   build: BuildEntry
   gearItems: GearItem[]
+  gearInventory?: GearInventory
   rotation: RotationRecord
   cacheKey: string
   bundle: ReturnType<typeof buildMeasurement>["bundle"]
@@ -39,6 +45,7 @@ function measurementFor(input: {
   key: string
   build: BuildEntry
   gearItems: GearItem[]
+  gearInventory?: GearInventory
   context: MeasurementContext
   rotation: RotationRecord
 }): Pick<Measured, "cacheKey" | "bundle"> {
@@ -50,16 +57,25 @@ function measurementFor(input: {
     previous &&
     previous.build === input.build &&
     previous.gearItems === input.gearItems &&
+    previous.gearInventory === input.gearInventory &&
     previous.rotation === input.rotation
   )
     return { cacheKey: previous.cacheKey, bundle: previous.bundle }
   const { bundle, cacheKey } = buildMeasurement({
     build: input.build,
     gearItems: input.gearItems,
+    gearInventory: input.gearInventory,
     context: input.context,
     rotation: input.rotation,
   })
-  held.set(input.key, { build: input.build, gearItems: input.gearItems, rotation: input.rotation, cacheKey, bundle })
+  held.set(input.key, {
+    build: input.build,
+    gearItems: input.gearItems,
+    gearInventory: input.gearInventory,
+    rotation: input.rotation,
+    cacheKey,
+    bundle,
+  })
   return { cacheKey, bundle }
 }
 
@@ -78,14 +94,14 @@ function measurementFor(input: {
  * rotation editor and the bundle here produces the same key, so the worker holding that baseline
  * answers without running the rotation again.
  */
-export function useBuildThroughputs(input: {
+export function useBuildMeasurements(input: {
   targets: readonly ThroughputTarget[]
   gearItems: GearItem[]
   context: MeasurementContext
   rotation: RotationRecord | undefined
   /** Editor sweeps wait for typing to pause and schedule one candidate at a time. */
   editorSweep?: boolean
-}): Record<string, ThroughputReading | undefined> {
+}) {
   const { targets, gearItems, context, rotation, editorSweep = false } = input
   const [settled, setSettled] = useState<Record<string, { cacheKey: string; reading: ThroughputReading }>>({})
 
@@ -99,6 +115,7 @@ export function useBuildThroughputs(input: {
             key: target.key,
             build: target.build,
             gearItems: target.gearItems ?? gearItems,
+            gearInventory: target.gearInventory,
             context,
             rotation,
           }),
@@ -154,7 +171,7 @@ export function useBuildThroughputs(input: {
     }
   }, [requested, measured, editorSweep])
 
-  return Object.fromEntries(
+  const readings: Record<string, ThroughputReading | undefined> = Object.fromEntries(
     measured.map(entry => {
       if (!entry.cacheKey) return [entry.key, undefined]
       const known = settled[entry.key]
@@ -162,4 +179,9 @@ export function useBuildThroughputs(input: {
       return [entry.key, useDpsStore.getState().peek("throughput", entry.cacheKey)]
     }),
   )
+  return { readings, measured }
+}
+
+export function useBuildThroughputs(input: Parameters<typeof useBuildMeasurements>[0]) {
+  return useBuildMeasurements(input).readings
 }

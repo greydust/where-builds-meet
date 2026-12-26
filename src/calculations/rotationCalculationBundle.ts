@@ -9,7 +9,7 @@ import type { CalculatorSettings, PathId, SetupSelections } from "@/application/
 import { combatDefinitionsFor, type PreviewId } from "@/application/gameData/previews"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { breakthroughProfile, typedSystemStats } from "@/application/gameData/setup"
-import type { BuildEntry, BuildSetupOverrides, GearItem } from "@/gear"
+import type { BuildEntry, BuildSetupOverrides, GearInventory, GearItem } from "@/gear"
 import { globalBuffTimelineEffects, globalDebuffTimelineEffects, type GlobalDebuffState } from "@/globalDebuffs"
 import { resolveSkillCalculationDefinitions, type SkillOverrides } from "@/skillOverrides"
 import type { EnemyProfile } from "@/types"
@@ -179,6 +179,7 @@ export type MeasurementContext = {
 export function measurementSubject(input: {
   build: BuildEntry | undefined
   gearItems: GearItem[]
+  gearInventory?: GearInventory
   context: MeasurementContext
   rotation: RotationRecord
 }): CalculationSubject {
@@ -186,6 +187,7 @@ export function measurementSubject(input: {
   const build = resolveBuildStatState({
     build: input.build,
     gearItems: input.gearItems,
+    gearInventory: input.gearInventory,
     pathId: environment.pathId,
     settings: environment.settings,
     setupSelections: environment.setupSelections,
@@ -201,6 +203,7 @@ export function measurementSubject(input: {
 export function buildMeasurement(input: {
   build: BuildEntry | undefined
   gearItems: GearItem[]
+  gearInventory?: GearInventory
   context: MeasurementContext
   rotation: RotationRecord
 }): { bundle: RotationSimulationBundle; cacheKey: string } {

@@ -3,6 +3,13 @@
     container-type: inline-size;
   }
 
+  .gear-editor-header-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
   .gear-editor-layout {
     display: grid;
     gap: var(--space-lg);
@@ -24,6 +31,10 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: var(--space-sm);
+  }
+
+  .gear-additional-row:not(:has(.gear-turn-toggle)) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .gear-turn-toggle {

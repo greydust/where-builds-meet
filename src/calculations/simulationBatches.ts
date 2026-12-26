@@ -5,11 +5,12 @@ export type SimulationRequest = {
   id: number
   bundle: RotationSimulationBundle
   runCount: number
+  seed?: number
   helper?: { plan: Extract<SimulationPlan, { live: true }>; port: MessagePort }
 }
 
 export type SimulationWorkerMessage = { id: number } & (
-  | { type: "helper"; runCount: number; helper: NonNullable<SimulationRequest["helper"]> }
+  | { type: "helper"; runCount: number; seed?: number; helper: NonNullable<SimulationRequest["helper"]> }
   | { type: "progress"; increment: number }
   | { type: "complete"; summary: SimulationSummary }
   | { type: "error"; error: string }

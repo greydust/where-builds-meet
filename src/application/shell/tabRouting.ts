@@ -1,6 +1,7 @@
 export type WorkspaceTab =
   | "main"
   | "build"
+  | "gear-planner"
   | "breakdown"
   | "rotations"
   | "simulation"
@@ -14,6 +15,7 @@ function parseWorkspaceTab(value: string | null): WorkspaceTab {
   switch (value) {
     case "main":
     case "build":
+    case "gear-planner":
     case "breakdown":
     case "rotations":
     case "simulation":

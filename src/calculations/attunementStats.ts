@@ -92,6 +92,7 @@ export function resolveAttunementStats(
   overrides: AttunementOverrides,
   characterStatBonuses: Partial<AttunementStats>,
   profile: AttunementDivisors = {},
+  referenceGear?: Partial<AttunementStats>,
 ) {
   const input = { ...defaults }
   const calculation = { ...defaults }
@@ -99,7 +100,9 @@ export function resolveAttunementStats(
 
   for (const key of Object.keys(defaults) as Array<keyof AttunementStats>) {
     const bonus = characterStatBonuses[key] ?? 0
-    input[key] = overrides[key] ?? equipped[key] ?? defaults[key]
+    const gearValue = equipped[key] ?? defaults[key]
+    input[key] = overrides[key] ?? gearValue
+    if (referenceGear && overrides[key] !== undefined) input[key] += gearValue - (referenceGear[key] ?? defaults[key])
     calculation[key] = correctedAttunement(key, input[key], profile)
     displayed[key] = calculation[key] + bonus
   }

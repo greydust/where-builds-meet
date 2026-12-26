@@ -118,7 +118,23 @@ to shared item IDs, plus its gear
 sets, bow/ring set, and arsenal selection. The same
 gear item can therefore be equipped by any number of builds, while changing one
 build's loadout does not change another build's equipped choices. Only the
-active build contributes to character and rotation calculations.
+active build contributes to the character sheet and active rotation. Gear Planner can
+save multiple named alternate inventories for a build within a combat path, compare
+each planned slot against the base build's equipped gear with row-level affix
+and dedicated attunement diff accents, summarize DPS, attunement, effective
+stat, and affix-roll changes through the shared `resolveBuildStatState` and
+measurement pipelines, rank unobtained planned slots by individual next-upgrade
+DPS impact while tracking per-slot obtained progress (`completedSlots`), load
+a preset or saved build's gear into a plan (or individual slot drafts alongside
+saved inventory items and OCR screenshots with live DPS preview), resolve slots,
+weapons, affixes, exclusive affix rules, attunements (`cachedAttunementOptions`),
+and presets directly from the shared game-data catalogs so new weapons,
+attunements, tiers, and builds appear automatically, and optionally promote a
+finished plan into a new custom build while reusing identical shared gear. Plans
+stay in local browser storage
+and never modify the source build or inventory.
+Deleting the last plan saves an empty list for that path and build, including
+when its original plan came from legacy storage.
 
 Each shared item stores its definition ID, level, rarity, optional user-defined
 `name`, optional `relayed` status, one required base affix, zero to four

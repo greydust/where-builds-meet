@@ -29,6 +29,8 @@ import {
 
 export const characterRosterStorageKey = "wwm-characters-v1"
 export const activeCharacterStorageKey = "wwm-active-character-v1"
+export const legacyGearPlannerStorageKey = "wwm-gear-planner-v1"
+export const gearPlannerStorageKey = "wwm-gear-planner-v2"
 export const setupMigrationStorageKey = "wwm-character-setup-migrated-v1"
 export const defaultCharacterId = "default"
 
@@ -72,7 +74,13 @@ export const characterSetupStorageKeys = [
   divinecraftStorageKey,
 ]
 
-const scopedKeys = new Set([...characterBackupKeys, ...legacyCharacterKeys, ...characterSetupStorageKeys])
+const scopedKeys = new Set([
+  ...characterBackupKeys,
+  ...legacyCharacterKeys,
+  ...characterSetupStorageKeys,
+  legacyGearPlannerStorageKey,
+  gearPlannerStorageKey,
+])
 
 export function characterStorageKey(key: string, characterId: string) {
   if (characterId === defaultCharacterId || !scopedKeys.has(key)) return key

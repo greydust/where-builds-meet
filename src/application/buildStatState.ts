@@ -8,6 +8,7 @@ import {
   resolveBuildSetup,
   type BuildSetup,
   type BuildSetupOverrides,
+  type GearInventory,
 } from "@/gear"
 import type { CharacterStats } from "@/types"
 
@@ -47,6 +48,7 @@ export type BuildStatState = {
 export type BuildStatStateInput = {
   build: Parameters<typeof resolveBuildSetup>[0]
   gearItems: Parameters<typeof resolveBuildInventory>[1]
+  gearInventory?: GearInventory
   settings: CalculatorSettings
   statOverrides: CharacterStatOverrides
   attunementOverrides: AttunementOverrides
@@ -77,20 +79,44 @@ export function resolveBuildSetupWithOverrides(
 export function resolveBuildStatState(input: BuildStatStateInput): BuildStatState {
   const { build, gearItems, settings, statOverrides, attunementOverrides, setupSelections, pathId } = input
   const buildSetup = resolveBuildSetupWithOverrides(build, input.buildSetupOverrides)
-  const inventory = build
-    ? resolveBuildInventory(build, gearItems, settings.weapons, breakthroughProfile(settings).gearTier)
+  const breakthrough = breakthroughProfile(settings)
+  const currentInventory = build
+    ? resolveBuildInventory(build, gearItems, settings.weapons, breakthrough.gearTier)
     : { items: [], equipped: {} }
   // A default build is the path's own preset, so its gear is not a player's choice and does
   // not earn the scaling a hand-picked one does.
-  const equipped = calculateEquippedGearEffects(inventory, settings.weapons, build?.isDefault !== true)
+  const enforceCompatibility = build?.isDefault !== true
+  const equipped = calculateEquippedGearEffects(
+    input.gearInventory ?? currentInventory,
+    settings.weapons,
+    enforceCompatibility,
+  )
+  const reference =
+    input.gearInventory && (Object.keys(statOverrides).length || Object.keys(attunementOverrides).length)
+      ? calculateEquippedGearEffects(currentInventory, settings.weapons, enforceCompatibility)
+      : undefined
+  // Solve manual sheet values once against current gear so an upgrade can change those stats.
+  const referenceBase =
+    reference && Object.keys(statOverrides).length
+      ? calculateGlobalStatState(
+          statOverrides,
+          settings,
+          { rawStat: reference.stats },
+          buildSetup,
+          setupSelections,
+          pathId,
+        ).baseStats
+      : undefined
   const gearStatEffect: StatEffectContainer = { rawStat: equipped.stats }
   const globalStatState = calculateGlobalStatState(
-    statOverrides,
+    referenceBase ? {} : statOverrides,
     settings,
     gearStatEffect,
     buildSetup,
     setupSelections,
     pathId,
+    undefined,
+    referenceBase,
   )
   const attunement = resolveAttunementStats(
     defaultAttunementStats,
@@ -100,7 +126,8 @@ export function resolveBuildStatState(input: BuildStatStateInput): BuildStatStat
       physicalPenetration: globalStatState.stats.physicalPenetration,
       formlessPenetration: globalStatState.stats.formlessPenetration,
     },
-    breakthroughProfile(settings),
+    breakthrough,
+    reference?.attunement,
   )
 
   return {

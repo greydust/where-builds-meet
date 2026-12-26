@@ -256,10 +256,11 @@ export function calculateGlobalStatState(
   selections: SetupSelections,
   pathId: PathId,
   definitions: CombatDefinitions = currentCombatDefinitions,
+  baseStats: CharacterStats = emptyStats,
 ) {
   const breakthrough = breakthroughProfile(settings)
   return calculateStatsWithOverrides(
-    emptyStats,
+    baseStats,
     globalStatEffects(settings, gearStatEffect, buildSetup, selections, pathId, definitions),
     breakthrough.judgementResistance,
     overrides,

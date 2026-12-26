@@ -472,6 +472,45 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .build-affix-summary-list li[data-affix-delta] {
+    color: var(--text);
+  }
+
+  .build-affix-summary-list li[data-affix-delta="removed"] del {
+    color: var(--text-muted);
+  }
+
+  .build-affix-count-cell {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .build-affix-delta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2xs);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .build-affix-delta.positive {
+    border: 1px solid oklch(from var(--success) l c h / 0.45);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .build-affix-delta.negative {
+    border: 1px solid var(--error-border);
+    background: var(--error-soft);
+    color: var(--error);
+  }
+
   .build-affix-summary-empty {
     margin: 0;
     color: var(--text-muted);
@@ -666,6 +705,177 @@
     align-self: flex-end;
   }
 
+  .gear-attunement-attribute--planner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs);
+  }
+
+  .gear-attunement-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-xs);
+  }
+
+  .gear-attunement-header > small {
+    white-space: nowrap;
+  }
+
+  .gear-attunement-label {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .gear-attribute-values {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: var(--space-2xs);
+  }
+
+  .gear-diff-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .gear-diff-previous {
+    margin-block-start: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .gear-card-identity small[data-diff-meta="changed"] {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* Numeric affix roll changes stay borderless so cards never turn into stacked box walls. */
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="changed-value"] {
+    color: var(--text);
+  }
+
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="changed-value"] .gear-diff-badge {
+    color: var(--text-muted);
+  }
+
+  .gear-attribute[data-diff-tone="affix"][data-diff-direction="up"] .gear-diff-badge {
+    color: var(--primary);
+  }
+
+  .gear-attribute[data-diff-tone="affix"][data-diff-direction="down"] .gear-diff-badge {
+    color: var(--error);
+  }
+
+  /* Newly added or swapped regular affixes stay neutral so Cyan remains exclusively for attunement diffs. */
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="added"],
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="changed"] {
+    margin-inline: calc(-1 * var(--space-2xs));
+    padding: var(--space-3xs) var(--space-2xs);
+    border-radius: var(--radius-2xs);
+    background: oklch(from var(--text) l c h / 0.055);
+    color: var(--text);
+  }
+
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="added"] .gear-diff-badge,
+  .gear-attribute[data-diff-tone="affix"][data-diff-status="changed"] .gear-diff-badge {
+    padding: 0 var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background: var(--surface-header);
+    color: var(--text-muted);
+  }
+
+  /* Same-attunement roll changes use the same quiet gold/red semantic delta as regular stats. */
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed-value"] .gear-diff-badge {
+    color: var(--text-muted);
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed-value"][data-diff-direction="up"]
+    .gear-diff-badge {
+    color: var(--primary);
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed-value"][data-diff-direction="down"]
+    .gear-diff-badge {
+    color: var(--error);
+  }
+
+  /* Swapped, added, or removed attunements get the full dedicated Cyan/Teal highlight. */
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="added"],
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed"],
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="removed"] {
+    margin-inline: calc(-1 * var(--space-2xs));
+    padding: var(--space-2xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-xs);
+    background: var(--attunement-diff-soft);
+    color: var(--text);
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="added"] .gear-attunement-header > small,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed"] .gear-attunement-header > small,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="removed"] .gear-attunement-header > small {
+    color: var(--attunement-diff);
+  }
+
+  .gear-attribute small.gear-diff-previous {
+    margin-block-start: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="added"] .gear-attribute-values > strong,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed"] .gear-attribute-values > strong,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="removed"] .gear-attribute-values > strong {
+    color: var(--attunement-diff);
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="added"] .gear-diff-badge,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="changed"] .gear-diff-badge,
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="removed"] .gear-diff-badge {
+    padding: 0 var(--space-2xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--attunement-diff);
+  }
+
+  .gear-attribute[data-diff-tone="attunement"][data-diff-status="removed"] del {
+    color: var(--text-muted);
+    text-decoration-color: var(--attunement-diff);
+  }
+
+  /* Subtle mirror cue on the Current Gear card's attunement eyebrow when the plan changes its type. */
+  .gear-attribute[data-diff-origin="attunement"] .gear-attunement-header > small {
+    color: var(--attunement-diff);
+  }
+
+  .gear-card[data-slot-completed="true"] .gear-attribute-list,
+  .gear-card[data-slot-completed="true"] .gear-base-stats {
+    opacity: 0.68;
+    transition: opacity var(--transition-fast);
+  }
+
+  .gear-card[data-slot-completed="true"]:hover .gear-attribute-list,
+  .gear-card[data-slot-completed="true"]:hover .gear-base-stats {
+    opacity: 1;
+  }
+
   .gear-card-heading {
     display: flex;
     min-inline-size: 0;
@@ -816,6 +1026,48 @@
   .gear-editor-sections h3 {
     margin: 0 0 var(--desktop-space-0-5, 8px);
     color: var(--text);
+  }
+
+  .gear-editor-attunement-section[data-attunement-diff] {
+    padding: var(--space-sm);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-md);
+    background: var(--attunement-diff-soft);
+  }
+
+  .gear-editor-attunement-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-xs);
+  }
+
+  .gear-editor-attunement-heading h3 {
+    margin: 0;
+  }
+
+  .gear-editor-attunement-section[data-attunement-diff] .gear-editor-attunement-heading h3 {
+    color: var(--attunement-diff);
+  }
+
+  .gear-editor-attunement-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-3xs) var(--space-xs);
+    border: 1px solid var(--attunement-diff-border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--attunement-diff);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .gear-editor-attunement-note {
+    margin: var(--space-xs) 0 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
   }
 
   .gear-value-editor {
@@ -1135,7 +1387,15 @@
   }
 
   @container build-overview (inline-size < 74rem) {
-    .build-overview-grid {
+    .build-overview-grid:where(:not([data-grouped-gear])) {
+      --build-overview-stacked: 1;
+
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @container build-overview (inline-size < 85.75rem) {
+    .build-overview-grid:where([data-grouped-gear]) {
       --build-overview-stacked: 1;
 
       grid-template-columns: 1fr;

@@ -6,6 +6,7 @@ import { gameText, t } from "@/i18n"
 import { Button } from "@/ui/Button"
 
 import { formatNumber, gearAttunementLabel, gearRarityLabel } from "./GearEditor"
+import type { GearCardDiff, GearCardRowDiff } from "./gearPlanDiff"
 import { OptimizationSuggestion, type PresentedItemSuggestion } from "./OptimizationSuggestion"
 import { useInViewport } from "./useInViewport"
 
@@ -99,10 +100,16 @@ function GearAttributes({
   item,
   compact = false,
   suggestion,
+  diff,
+  attunementOriginChanged = false,
+  plannerLayout = false,
 }: {
   item: GearItem
   compact?: boolean
   suggestion?: PresentedItemSuggestion
+  diff?: GearCardDiff
+  attunementOriginChanged?: boolean
+  plannerLayout?: boolean
 }) {
   const rowSuggestions = useMemo(() => {
     const rows = new Map<number, PresentedItemSuggestion>()
@@ -120,6 +127,20 @@ function GearAttributes({
     return rows
   }, [suggestion, item.additionalAffixes.length])
 
+  const rowDiffAt = (kind: string, position: number): GearCardRowDiff | undefined => {
+    if (!diff) return undefined
+    switch (kind) {
+      case "Base affix":
+        return diff.baseAffix
+      case "Affix":
+        return diff.additionalAffixes[position - 1]
+      case "Attunement":
+        return diff.attunement
+      default:
+        return undefined
+    }
+  }
+
   return (
     <div className={`gear-attribute-list ${compact ? "compact" : ""}`}>
       {itemAttributes(item).map((row, position) => {
@@ -127,16 +148,89 @@ function GearAttributes({
         const rowSuggestion = rowSuggestions.get(position)
         if (row.kind !== "Attunement" && rowSuggestion)
           return <OptimizationSuggestion key={key} suggestion={rowSuggestion} label={row.label} value={row.value} />
+        const rowDiff = rowDiffAt(row.kind, position)
+        const originChanged = row.kind === "Attunement" && attunementOriginChanged
+        if (row.kind === "Attunement" && plannerLayout) {
+          const showAttunementBadge = Boolean(rowDiff && !(rowDiff.status === "changed" && rowDiff.previousLabel))
+          return (
+            <div
+              className="gear-attribute gear-attunement-attribute gear-attunement-attribute--planner"
+              data-diff-tone={rowDiff?.tone}
+              data-diff-status={rowDiff?.status}
+              data-diff-direction={rowDiff?.direction}
+              data-diff-origin={originChanged ? "attunement" : undefined}
+              key={key}
+            >
+              <div className="gear-attunement-header">
+                <small>{t("ui.buildTab.attunement")}</small>
+                {(row.value || showAttunementBadge) && (
+                  <span className="gear-attribute-values">
+                    {row.value && <strong>{row.value}</strong>}
+                    {showAttunementBadge && rowDiff && <em className="gear-diff-badge">{rowDiff.badge}</em>}
+                  </span>
+                )}
+              </div>
+              <span className="gear-attunement-label">
+                {row.label}
+                {rowDiff?.previousLabel && (
+                  <small className="gear-diff-previous">
+                    {t("ui.gearPlanner.replacesAttunement", { name: rowDiff.previousLabel })}
+                  </small>
+                )}
+              </span>
+            </div>
+          )
+        }
         return (
-          <div className={`gear-attribute ${row.kind === "Attunement" ? "gear-attunement-attribute" : ""}`} key={key}>
+          <div
+            className={`gear-attribute ${row.kind === "Attunement" ? "gear-attunement-attribute" : ""}`}
+            data-diff-tone={rowDiff?.tone}
+            data-diff-status={rowDiff?.status}
+            data-diff-direction={rowDiff?.direction}
+            key={key}
+          >
             <span>
               {row.kind === "Attunement" && <small>{t("ui.buildTab.attunement")}</small>}
               {row.label}
+              {rowDiff?.previousLabel && (
+                <small className="gear-diff-previous">
+                  {t("ui.gearPlanner.replacesAttunement", { name: rowDiff.previousLabel })}
+                </small>
+              )}
             </span>
-            {row.value && <strong>{row.value}</strong>}
+            {rowDiff ? (
+              <span className="gear-attribute-values">
+                {row.value && <strong>{row.value}</strong>}
+                <em className="gear-diff-badge">{rowDiff.badge}</em>
+              </span>
+            ) : (
+              row.value && <strong>{row.value}</strong>
+            )}
           </div>
         )
       })}
+      {diff?.removedAttunement && (
+        <div
+          className="gear-attribute gear-attunement-attribute gear-attunement-attribute--planner"
+          data-diff-tone="attunement"
+          data-diff-status="removed"
+        >
+          <div className="gear-attunement-header">
+            <small>{t("ui.buildTab.attunement")}</small>
+            <span className="gear-attribute-values">
+              {diff.removedAttunement.value && (
+                <strong>
+                  <del>{diff.removedAttunement.value}</del>
+                </strong>
+              )}
+              <em className="gear-diff-badge">{diff.removedAttunement.badge}</em>
+            </span>
+          </div>
+          <span className="gear-attunement-label">
+            <del>{diff.removedAttunement.label}</del>
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -171,6 +265,7 @@ export type GearCardContent = {
   name: string | undefined
   /** A line above the name. The equipped grid puts the slot here. */
   eyebrowLabel?: string
+  emptyLabel?: string
   /** Usage information beside the slot label and relay indicator. */
   usageCount?: number
   /** The header's right-hand column, opposite the name. */
@@ -181,17 +276,27 @@ export type GearCardContent = {
   compact?: boolean
   /** The explicitly requested suggestion for one affix row. */
   suggestion?: PresentedItemSuggestion
+  /** Optional row-level diff metadata when comparing a planned piece against main gear. */
+  diff?: GearCardDiff
+  /** Marks the main card's attunement row subtly when the planned piece changes it. */
+  attunementOriginChanged?: boolean
+  /** Uses the Gear Planner's stacked attunement header layout without altering Build tab cards. */
+  plannerLayout?: boolean
 }
 
 export function GearCard({
   item,
   name,
   eyebrowLabel,
+  emptyLabel,
   usageCount,
   status,
   footer,
   compact = false,
   suggestion,
+  diff,
+  attunementOriginChanged = false,
+  plannerLayout = false,
 }: GearCardContent) {
   const displayName = item?.name?.trim() || name
   return (
@@ -214,19 +319,34 @@ export function GearCard({
           <div className="gear-card-heading">
             <div className="gear-card-identity">
               {usageCount === undefined && <strong>{displayName}</strong>}
-              <small>
+              <small data-diff-meta={diff?.metaChanged ? "changed" : undefined}>
                 {item.level} {gearRarityLabel(item.rarity)}
               </small>
             </div>
-            {status && <div className="gear-card-status">{status}</div>}
+            {status && (
+              <div className="gear-card-status" data-gear-card-status="">
+                {status}
+              </div>
+            )}
           </div>
           <GearBaseStatSummary item={item} />
-          <GearAttributes item={item} compact={compact} suggestion={suggestion} />
+          <GearAttributes
+            item={item}
+            compact={compact}
+            suggestion={suggestion}
+            diff={diff}
+            attunementOriginChanged={attunementOriginChanged}
+            plannerLayout={plannerLayout}
+          />
         </>
       ) : (
-        <span className="gear-empty">{t("ui.buildTab.noGearEquipped")}</span>
+        <span className="gear-empty">{emptyLabel ?? t("ui.buildTab.noGearEquipped")}</span>
       )}
-      {footer && <div className="gear-card-actions">{footer}</div>}
+      {footer && (
+        <div className="gear-card-actions" data-gear-card-actions="">
+          {footer}
+        </div>
+      )}
     </div>
   )
 }
