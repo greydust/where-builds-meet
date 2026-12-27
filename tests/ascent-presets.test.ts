@@ -40,6 +40,37 @@ it("retains earned Dragon Might through Deflect and spends the full gauge on the
   expect(followUp.resources.FuJing).toBe(1)
 })
 
+it("starts the alternating charge sequence in combat even after two missed charges", async () => {
+  const { fixture, pathId, rotation } = (await loadDpsSnapshotFixtures("19")).find(
+    entry => entry.pathId === "stonesplitAscent" && !entry.id.endsWith("-non-tank"),
+  )!
+  const steps = [...rotation.steps]
+  steps.splice(
+    1,
+    0,
+    { type: "skill", skill: "AscentQingZhou", interruptAt: 0.35 },
+    { type: "skill", skill: "Deflect" },
+    { type: "skill", skill: "AscentYuDang", interruptAt: 0.388 },
+    { type: "skill", skill: "Deflect" },
+  )
+  const bundle = buildPresetRotationBundle(
+    {
+      ...fixture,
+      pathId,
+      rotation: { ...rotation, steps, start: { ...rotation.start!, step: rotation.start!.step + 4 } },
+      skillOverrides: {},
+      previewId: null,
+    },
+    fixture.build,
+  )!
+  const { timeline } = calculateRotationBaseline(bundle, true)
+  const stacksBefore = (skill: string) =>
+    timeline.find(row => row.step.skill === skill)!.buffs.get("PoChongJi")?.stack ?? 0
+  expect(stacksBefore("AscentLinLiu")).toBe(0)
+  expect(stacksBefore("AscentLianShan")).toBe(0)
+  expect(stacksBefore("AscentZheLong")).toBe(1)
+})
+
 it("replays fixed Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
   const routes = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitAscent")
   expect(routes).toHaveLength(2)
@@ -48,7 +79,8 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
     const simulate = (automaticQiDamage: boolean, targetAutoAttack = rotation.targetAutoAttack, shift = 0) => {
       const steps = rotation.steps.filter(step => !automaticQiDamage || step.type !== "event" || step.event !== "Qi")
       if (shift) {
-        const index = steps.findIndex(step => step.type === "skill" && step.skill === "AscentJianShan")
+        // Shift the pair together so the parry still interrupts the charge.
+        const index = steps.findIndex(step => step.type === "skill" && step.skill === "AscentZheLong")
         steps.splice(index, 0, { type: "event", event: "Delay", duration: shift })
       }
       const bundle = buildPresetRotationBundle(
@@ -69,6 +101,12 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
     expect(opener?.resources.DragonMight).toBe(50)
     expect(opener?.resources.FuJing ?? 0).toBe(0)
     expect(fixed.duration).toBe(60)
+    const firstDamage = fixed.timeline.flatMap(row =>
+      row.actions.flatMap((action, index) =>
+        (fixed.actionBreakdowns[row.id + ":" + index]?.total ?? 0) > 0 ? [row.startTime + Number(action.time)] : [],
+      ),
+    )
+    expect(Math.min(...firstDamage)).toBeCloseTo(fixed.anchorTime, 6)
     const finishers = fixed.timeline.filter(row => row.step.skill === "AscentCangMing")
     expect(finishers).toHaveLength(nonTank ? 2 : 3)
     const finisherHits = finishers.map((finish, index) => {
@@ -81,10 +119,10 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
       const state = finish.actionStates[hit]
       expect(state.buffs.has("ShangQingXiao")).toBe(true)
       expect(state.buffs.get("FuZe")?.stack).toBe(4)
-      expect(state.buffs.has("Flute")).toBe(nonTank || index === 2)
+      expect(state.buffs.has("Flute")).toBe(nonTank && index === 1)
       return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
     })
-    expect(finisherHits.at(-1)).toBeCloseTo(59.5, 1)
+    expect(finisherHits.at(-1)).toBeCloseTo(nonTank ? 59.812665 : 59.959191, 3)
     const extensions = fixed.timeline.filter(row => row.step.skill === "AscentExtendSky")
     for (const row of fixed.timeline) {
       if (row.kind !== "rotation" || row.step.type !== "skill") continue
@@ -168,15 +206,16 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
     }
     expect(hitsOnLastCast(fixed, "AscentJianShan")).toBe(0)
     expect(hitsOnLastCast(fixed, "AscentZhuXing")).toBe(2)
-    expect(hitsOnLastCast(fixed, "AscentLianShan")).toBe(4)
+    expect(hitsOnLastCast(fixed, "AscentLianShan")).toBe(1)
     // Move the first parry into the dungeon-only first 150 ms, then past the attack.
-    const catchesFirst = (shift: number) =>
-      simulate(true, true, shift).timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime < 10)
+    const hasOpeningCounter = (result: typeof fixed) =>
+      result.timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime - result.anchorTime < 10)
+    const catchesFirst = (shift: number) => hasOpeningCounter(simulate(true, true, shift))
     expect(catchesFirst(0.25)).toBe(true)
     expect(catchesFirst(0.4)).toBe(false)
     const passive = simulate(false, false)
     expect(passive.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(false)
-    expect(passive.timeline.some(row => row.step.skill === "AscentZhuXing" && row.startTime < 10)).toBe(false)
+    expect(hasOpeningCounter(passive)).toBe(false)
     expect(
       passive.timeline
         .find(row => row.step.skill === "AscentJianShan")!

@@ -6,11 +6,19 @@
       "priority": 2,
       "windows": [{ "priority": 99, "from": 0, "until": 1.217391 }]
     },
-    "castTime": 2.465217,
-    "defaultInterruptTime": 1.737391,
+    "castTime": 1.737391,
     "cooldown": 30,
     "action": [
+      { "type": "consumeResource", "value": "Vitality", "amount": 50, "time": 0 },
+      {
+        "type": "addResource",
+        "value": "Vitality",
+        "amount": 10,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "Turnaround" }]
+      },
       { "type": "apply", "target": "self", "value": "SkyLanterns", "stack": 5, "reapply": true, "time": 0 },
+      { "type": "interrupt", "time": 1.217391 },
       {
         "type": "apply",
         "target": "self",

@@ -482,6 +482,7 @@
         "stack": 1,
         "time": 0,
         "requirement": [
+          { "target": "battleStarted" },
           { "target": "self", "value": "BuShiXianLeT0" },
           { "target": "self", "value": "AscentPrevious" },
           { "operator": "not", "operand": [{ "target": "self", "value": "LastLianShan" }] },
@@ -503,6 +504,7 @@
         "stack": 1,
         "time": 0,
         "requirement": [
+          { "target": "battleStarted" },
           { "target": "self", "value": "BuShiXianLeT0" },
           { "target": "self", "value": "AscentPrevious" },
           { "operator": "not", "operand": [{ "target": "self", "value": "LastLianShan" }] },
@@ -522,7 +524,14 @@
       { "type": "consume", "target": "self", "value": "LastZheLong", "stack": "all", "time": 0 },
       { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "LastLianShan", "stack": 1, "time": 0 },
-      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "AscentPrevious",
+        "requirement": [{ "target": "battleStarted" }],
+        "stack": 1,
+        "time": 0
+      },
       {
         "type": "consumeResource",
         "value": "Endurance",
@@ -774,6 +783,7 @@
         "stack": 1,
         "time": 0,
         "requirement": [
+          { "target": "battleStarted" },
           { "target": "self", "value": "BuShiXianLeT0" },
           { "target": "self", "value": "AscentPrevious" },
           { "operator": "not", "operand": [{ "target": "self", "value": "LastZheLong" }] },
@@ -795,6 +805,7 @@
         "stack": 1,
         "time": 0,
         "requirement": [
+          { "target": "battleStarted" },
           { "target": "self", "value": "BuShiXianLeT0" },
           { "target": "self", "value": "AscentPrevious" },
           { "operator": "not", "operand": [{ "target": "self", "value": "LastZheLong" }] },
@@ -814,7 +825,14 @@
       { "type": "consume", "target": "self", "value": "LastLianShan", "stack": "all", "time": 0 },
       { "type": "consume", "target": "self", "value": "LastCangMing", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "LastZheLong", "stack": 1, "time": 0 },
-      { "type": "apply", "target": "self", "value": "AscentPrevious", "stack": 1, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "AscentPrevious",
+        "requirement": [{ "target": "battleStarted" }],
+        "stack": 1,
+        "time": 0
+      },
       {
         "type": "consumeResource",
         "value": "Endurance",

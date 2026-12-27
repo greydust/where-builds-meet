@@ -718,11 +718,18 @@ All Mystic skills, including their composite components, ignore ping. Defense, D
 
 #### Drifting Lanterns
 
+The initial cast uses ordinary recovery at 1.737391 s as Full Cast.
+The animation continues to 2.465217 s. At 1.217391 s the priority drops
+from 99 to 2, allowing higher-priority follow-ups. The delayed arrows
+remain timed from cast start.
+
 Global manifest `27bf9ab8`, skill 2300200, normal level 81 (index 80) gives
 5.9417358 physical and attribute scaling and 980.386407 flat physical damage.
 The T6 PvE route uses calcpoints 230020007/8/9 at 40%, 28% and 40% of that
 baseline respectively. Both tier bonuses are already included. T4 reduces
-the initial cooldown to 30 seconds. No verified Vitality cost is available.
+the initial cooldown to 30 seconds. Global normal and Grey
+`skill_resource[2300200001]` require and spend 50 Vitality (resource 16)
+at segment 0. Detonation and automatic arrows have no additional cost.
 
 The five Sky Lanterns stacks track uncommitted shots. Each automatic check
 consumes one and schedules an independent attack after 0.4 s for the first
@@ -4417,8 +4424,8 @@ Malice map to Poison-Fire and Poison-Water. Fire uses the plain Fire Oil icon.
 
 Path 16 (裂石·霄) uses 蒼江忽渺 (20802, Heng Blade) and 九衢龍見 (21101,
 Panlong Staff). The Preview path opens without Dev mode and defaults to a fully relayed
-Max build with Morale Chant. All three dummy presets use that build. The two tank routes open at 2.9 m
-and enable auto attacks. Max builds use 流火, Min builds use
+Max build with Morale Chant. Both dummy presets use that build. The tank route opens at 3 m
+and enables auto attacks. Max builds use 流火, Min builds use
 Etherwrath, and all four builds leave the armor set empty.
 All builds use Art of Panlong Staff DMG Boost alongside the Heng Blade
 bonus. Max builds move the staff's Critical roll to the chestpiece in
@@ -4435,22 +4442,24 @@ The dummy routes assume 滄溟兩生 is equipped. Each 上青霄 entry grants
 one 伏鯨 (2090030, cap three). A T6 蒼龍未旦 extension grants another
 through 102801504 without starting a new window. The opening charge and six
 counters give seven entries. Four counters use dummy attacks and two use
-automatic Drifting Lanterns self-hits at 14.47 and 44.65 s within 3 m.
-流火墜野 extends the window during each exhaustion at 22.86 and 52.95 s.
+automatic Drifting Lanterns self-hits at 14.510 and 44.596 s within 3 m.
+流火墜野 extends the window during each exhaustion at 22.959 and 53.124 s.
 
-All three routes open with Flute of the Tides and Deflect before combat. They apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Both tank routes use Ghostly Steps – Umbra before dodging at 11.5, 17.5 and 29.5 s. The 47.5 s dodge comes after it expires. They fit an extra 連山出雲 after the first arrow counter and land 滄溟兩生 at 20.96, 42.64 and 59.52 s with four 覆澤
-stacks each. Flute covers the third finisher. Qi breaks at 20.9620 and
-48.2720 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
+Both routes cast 臨流撫刃 at 12 m. Its 10 m attack misses, but T6 大澤生雲 grants 覆澤 on cast. Walk to 3 m over 2 s. Both routes apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Each reserves 100 Vitality for two Drifting Lanterns casts.
+The tank route starts combat on 馳波投梭 and cancels 莫鑑流沫 at 0.815 s. Cancel 輕舟渡浦 with Ghostly Steps – Umbra, then use a second 馳波投梭 to reach 100 龍威 and open 上青霄 with 連山出雲. Cancel it at 0.38 s with staff Deflect, then cancel 蟄龍存身 at 1.234 s into the first parry. Spending 40 Vitality early leaves time to recover before the second Lanterns cast. Switch to staff for Serene Breeze immediately after the second finisher hits.
+The three finishers land at 21.058, 43.026 and 59.959 s with four 覆澤
+stacks each. The tank route omits Flute. Qi breaks at 21.058 and
+46.852 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
 on the second finisher therefore reads pre-crossing Qi in the saved route,
 where automatic Qi updates before that proc.
 
-Dummy 1 Min non-tank starts at 2.9 m with finite Vitality and dummy attacks off.
+Dummy 1 Min non-tank enters combat at 3 m with finite Vitality and dummy attacks off.
 Cancel 兼山定勢 with Heng Blade Deflect after the first hit and use 亂雲渡野 to complete the opening gauge. Parry the first automatic
-arrow from each Drifting Lanterns cast at 10.859 and 40.876 s. The second
-parry stores 45 龍威 earned from 雨當誅雲, 馳波投梭, 輕舟渡浦 and 連山出雲. On expiry, combine the
-refund with 50 from 亂雲渡野 and 10 from 輕舟渡浦 to re-enter 上青霄.
+arrow from each Drifting Lanterns cast at 10.035 and 40.122 s. After 馳波投梭, use two 連山出雲 casts with a Heng Blade Deflect between them. Cancel the second at 0.731 s into 兼山定勢 at 39.970 s. The second
+parry stores 40 龍威 earned from 雨當誅雲, 馳波投梭 and 連山出雲. On expiry, combine the
+refund and another 5 from 連山出雲 with 50 from 亂雲渡野 and 10 from 輕舟渡浦 to re-enter 上青霄.
 Five entries and one 流火墜野 extension fund two 滄溟兩生 hits with four 覆澤
-stacks each. The second Flute cast starts as 連山出雲 breaks Qi at 26.513 s. The first finisher lands during exhaustion at 30.238 s. The third Flute covers the second finisher, which breaks Qi at 59.510 s. Use Heng Blade Deflect after the first hit of each unopposed 兼山定勢 to fit the extra 連山出雲 casts.
+stacks each. After each Lanterns cast, cancel 輕舟渡浦 at 0.58 s with Heng Blade Deflect. Use staff Serene Breeze between 輕舟渡浦 and 馳波投梭 before the first Qi break at 26.679 s. Enter 上青霄 with a 0.35 s 輕舟渡浦, then cancel two 雨當誅雲 casts at 0.86 s each with Deflect. The first finisher lands at 30.698 s. Save Flute for the final finisher. Cancel the last three 雨當誅雲 casts at 0.86 s with staff Serene Breeze, Heng Blade Deflect and Flute respectively. The second finisher breaks Qi at 59.813 s.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
@@ -4506,16 +4515,15 @@ A full 100 points enables
 the multiplayer dungeon branch for dummies and bosses. This is the preview
 mapping for check_tianji_dungeon in 21101101 graphs 1 and 8. It changes the
 cooldown from 15 to 9 seconds. Players keep the ordinary cooldown.
-Both tank presets parry dummy attacks at 5.5, 23.5, 35.5 and 53.5 s.
+The tank route parries dummy attacks at 5.5, 23.5, 35.5 and 53.5 s.
 Cast Drifting Lanterns after the first and fourth counters and stay
 within 3 m for the first automatic arrow of each cast. These self-hits
 supply the other two parries in simulation. In-game behavior is unconfirmed.
-Cancel 蟄龍存身 with Ghostly Steps – Umbra around 28.07 s. Use ordinary Dodge on Heng Blade against
-both the 29.5 and 47.5 s attacks to trigger the two Umbra counters.
-After the second dodge, return to staff and cancel 蟄龍存身, 連山出雲 and
-連山出雲 with Deflect. Follow the next full 連山出雲 with 流火墜野 during exhaustion.
-Switch to Heng Blade and walk to 7.04 m during the final Flute.
-Cancel with Deflect and start 滄溟兩生 at 56.98 s so it hits after the second exhaustion ends.
+After the first Lanterns, cancel 雨當誅雲 at 0.86 s with staff Serene Breeze, then cancel 連山出雲 with the 11.5 s dodge.
+Umbra also covers the 17.5 and 29.5 s dodges and expires before 47.5 s.
+After the last dodge, follow the two interrupted 雨當誅雲 casts with
+a full 連山出雲 into 流火墜野. After the final counter, interrupt 雨當誅雲 at 0.86 s and 連山出雲 at 0.2 s.
+Cancel with Deflect and start 滄溟兩生 at 57.459 s.
 
 Timeline 188 starts graph 8 at cast time. SpaceTypeBranch 88
 runs AttackDetect 84 immediately for 0.366 s in dungeons. Otherwise
@@ -4550,7 +4558,7 @@ extra 10 after 0.46 s is PvP-only. Preview charge costs are estimates.
 The four Inner Way files preserve the base and rank descriptions in Chinese.
 801 models 乘雲 and 龍遊 with 20-second durations and the exhaustion
 extension. 802 models 覆澤, 迷津 extension and charge bonuses. Consumption
-uses the last hit of an uninterrupted cast. 803 tracks alternating Ascent
+uses the last hit of an uninterrupted cast. 803 starts tracking charges when combat begins. The first in-combat charge establishes the previous skill. A different charge within 10 seconds grants 破重羈 on cast, without requiring a hit. Pre-combat casts neither grant stacks nor seed the sequence. 803 tracks alternating Ascent
 charges and the enhanced-state penetration increase, excluding other paths'
 special states. 804 models successful defense, deflection and explicit staff
 parry stacks and mitigation. Its ten-stack counterattack is absent. Treat

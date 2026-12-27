@@ -9,6 +9,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationTimeline, type RotationStep } from "@/calculations/rotationTimeline"
 import { flightSeconds } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
@@ -20,6 +21,7 @@ function simulate(wait?: number, attack?: number) {
   steps.push({ type: "skill", skill: "Finish" })
   return buildRotationTimeline({
     rotation: { name: "Lanterns", steps },
+    initialResources: { Vitality: 100 },
     skills: { ...asSkillRecords(mystic), Wait: { castTime: wait, action: [] }, Finish: { castTime: 16, action: [] } },
     effectDefinitions: asEffectDefinitions(buffs),
     eventDefinitions: { TakeDamage: { action: [{ type: "takeDamage", time: 0 }] } },
@@ -46,6 +48,30 @@ it("accelerates before each flight tick and cruises at the speed cap", () => {
   )
 })
 
+it("allows only higher priority skills at the early cancel and ordinary chaining at recovery", () => {
+  const skills = asSkillRecords({ ...general, ...mystic })
+  const invalid = (skill: string, interruptAt?: number) =>
+    rotationInterrupts(
+      [
+        { type: "skill", skill: "DriftingLanterns", interruptAt },
+        { type: "skill", skill },
+      ],
+      skills,
+    ).invalidSteps
+  expect(invalid("Deflect", 1.217391).size).toBe(0)
+  expect(invalid("GoldenBodyCancel", 1.217391)).toEqual(new Set([0]))
+  expect(invalid("GoldenBodyCancel").size).toBe(0)
+  expect(simulate().find(row => row.step.skill === "Finish")!.startTime).toBeCloseTo(1.737391, 6)
+})
+
+it("spends Vitality once on launch for both automatic arrows and manual detonation", () => {
+  for (const wait of [undefined, 2]) {
+    const rows = simulate(wait)
+    expect(rows.find(row => row.step.skill === "DriftingLanterns")!.resourceConsumption?.Vitality).toBe(50)
+    expect(rows.find(row => row.step.skill === "Finish")!.resources.Vitality).toBe(50)
+  }
+})
+
 it("fires five independent delayed arrows at level 81", () => {
   const shots = hits(simulate())
   expect(shots).toHaveLength(5)
@@ -53,14 +79,14 @@ it("fires five independent delayed arrows at level 81", () => {
   expect(shots[4].time - shots[0].time).toBeCloseTo(6.4)
 })
 it("reserves only uncommitted lanterns and preserves a pending launch", () => {
-  const shots = hits(simulate(3.95))
+  const shots = hits(simulate(4.68))
   expect(shots.filter(a => a.skill === "LanternBlast")).toHaveLength(4)
   expect(shots.filter(a => a.skill === "LanternFirstShot")).toHaveLength(1)
   expect(shots.reduce((sum, a) => sum + a.coef, 0)).toBeCloseTo(5.9417358 * (0.4 + 4 * 0.28))
   expect(shots).toHaveLength(5)
 })
 it("keeps a committed self hit inside the detonation backstep's dodge window", () => {
-  const rows = simulate(4.1)
+  const rows = simulate(4.83)
   const shots = hits(rows)
   const first = shots.find(a => a.skill === "LanternFirstShot")!
   const recast = rows.find(r => r.step.skill === "DriftingLanternsDetonate")!
@@ -109,7 +135,7 @@ function splash(
         maxHP: 10000,
         skills: {
           ...asSkillRecords({ ...general, ...mystic }),
-          Wait: { castTime: avoid ? 4.3 : 2, action: [] },
+          Wait: { castTime: avoid ? 5.03 : 2, action: [] },
           Observe: { castTime: 16, action: [{ type: "setResource", value: "Probe", amount: 1, time: 15 }] },
         },
         effectDefinitions: asEffectDefinitions(buffs),
