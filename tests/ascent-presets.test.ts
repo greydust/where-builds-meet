@@ -122,7 +122,7 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
       expect(state.buffs.has("Flute")).toBe(nonTank && index === 1)
       return finish.startTime + Number(finish.actions[hit].time) - fixed.anchorTime
     })
-    expect(finisherHits.at(-1)).toBeCloseTo(nonTank ? 59.812665 : 59.959191, 3)
+    expect(finisherHits.at(-1)).toBeCloseTo(nonTank ? 59.786474 : 59.959191, 3)
     const extensions = fixed.timeline.filter(row => row.step.skill === "AscentExtendSky")
     for (const row of fixed.timeline) {
       if (row.kind !== "rotation" || row.step.type !== "skill") continue

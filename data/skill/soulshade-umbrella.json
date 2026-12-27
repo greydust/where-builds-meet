@@ -183,7 +183,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601201, "priority": 1 },
+    "interruptPriority": { "movePost": { "time": 0.5130769230769231 }, "sourceSkillId": 20601201, "priority": 1 },
     "cooldown": 0.6
   },
   "HiddenSwordHeavy": {
@@ -210,7 +210,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601206, "priority": 1 },
+    "interruptPriority": { "movePost": { "time": 0.8083333333333333 }, "sourceSkillId": 20601206, "priority": 1 },
     "cooldown": 0.9,
     "cooldownGroup": "HiddenSwordHeavy"
   },
@@ -241,6 +241,7 @@
     "weapon": "Umbrella",
     "movement": null,
     "interruptPriority": {
+      "movePost": { "time": 0.993 },
       "sourceSkillId": 20601212,
       "priority": 4,
       "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
@@ -276,6 +277,7 @@
     "weapon": "Umbrella",
     "movement": null,
     "interruptPriority": {
+      "movePost": { "time": 1.103 },
       "sourceSkillId": 20601213,
       "priority": 6,
       "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }
@@ -420,7 +422,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601202, "priority": 1 }
+    "interruptPriority": { "movePost": { "time": 0.6416666666666667 }, "sourceSkillId": 20601202, "priority": 1 }
   },
   "HiddenSwordLight3": {
     "name": "Hidden Sword Light 3",
@@ -472,7 +474,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601203, "priority": 1 }
+    "interruptPriority": { "movePost": { "time": 0.5958333333333333 }, "sourceSkillId": 20601203, "priority": 1 }
   },
   "HiddenSwordLight4": {
     "name": "Hidden Sword Light 4",
@@ -497,7 +499,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601204, "priority": 1 }
+    "interruptPriority": { "movePost": { "time": 0.607 }, "sourceSkillId": 20601204, "priority": 1 }
   },
   "HiddenSwordHeavy2": {
     "name": "Hidden Sword Heavy 2",
@@ -536,7 +538,7 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601208, "priority": 1 }
+    "interruptPriority": { "movePost": { "time": 1.05 }, "sourceSkillId": 20601208, "priority": 1 }
   },
   "HiddenSwordHeavy3": {
     "name": "Hidden Sword Heavy 3",
@@ -574,6 +576,6 @@
     "martialArt": "soulshadeUmbrella",
     "weapon": "Umbrella",
     "movement": null,
-    "interruptPriority": { "sourceSkillId": 20601209, "priority": 1 }
+    "interruptPriority": { "movePost": { "time": 1.2 }, "sourceSkillId": 20601209, "priority": 1 }
   }
 }

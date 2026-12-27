@@ -146,7 +146,7 @@
     }
   },
   "EndlessCloud": {
-    "interruptPriority": { "sourceSkillId": 20301121, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 0.88 }, "sourceSkillId": 20301121, "priority": 2 },
     "name": "Endless Cloud",
     "shortName": "Fan QQ",
     "group": true,
@@ -389,7 +389,7 @@
     }
   },
   "EmeraldDewtouch2": {
-    "interruptPriority": { "sourceSkillId": 20301055, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 0.6666666666666666 }, "sourceSkillId": 20301055, "priority": 2 },
     "name": "Emerald Dewtouch 2nd Hit",
     "shortName": "Fan H2",
     "castTime": 0.8,
@@ -474,6 +474,7 @@
   },
   "JumpHeavy": {
     "interruptPriority": {
+      "movePost": { "time": 1.103 },
       "sourceSkillId": 20301020,
       "priority": 6,
       "entryCommand": { "sourceSkillId": 20101021, "priority": 2 }

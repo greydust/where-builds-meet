@@ -2,6 +2,7 @@
   "Flamelash": {
     "defenseWindows": [{ "from": 0.6818181818181818 }],
     "interruptPriority": {
+      "movePost": { "time": 0.6818181818181818 },
       "sourceSkillId": 20502003,
       "priority": 2,
       "windows": [

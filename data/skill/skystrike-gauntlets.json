@@ -134,7 +134,7 @@
     }
   },
   "NightwickTipsylay": {
-    "interruptPriority": { "sourceSkillId": 20902108, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 0.85 }, "sourceSkillId": 20902108, "priority": 2 },
     "name": "Nightwick - Tipsylay",
     "attackResponse": { "duration": 0.3, "onSuccess": "PerfectDodgeSuccess" },
     "shortName": "Gauntlet Special",

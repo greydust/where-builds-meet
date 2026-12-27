@@ -44,7 +44,10 @@ const timeline = (
   rotation: RotationRecord,
   definitions = skills,
   setup: Partial<
-    Pick<TimelineBuildInput, "innerWayConditions" | "initialBuffs" | "collectInterruptTimes" | "effectDefinitions">
+    Pick<
+      TimelineBuildInput,
+      "innerWayConditions" | "initialBuffs" | "initialResources" | "collectInterruptTimes" | "effectDefinitions"
+    >
   > = {},
 ) =>
   buildRotationTimeline({
@@ -1290,3 +1293,51 @@ describe("skill interrupts", () => {
     ])
   })
 })
+
+it("opens ordinary follow-ups at MOVEPOST while keeping the early priority cut and weapon checks", () => {
+  const valid = (interruptAt: number, followUp: string) =>
+    rotationInterrupts(
+      [
+        { type: "skill", skill: "DriftingLanterns", interruptAt },
+        { type: "skill", skill: followUp },
+      ],
+      allSkillDefinitions,
+      "snowparting",
+    ).invalidSteps.size === 0
+  expect(valid(1.217391, "SnowpartingSpecial")).toBe(false)
+  expect(valid(1.217391, "Deflect")).toBe(true)
+  expect(valid(1.234783, "SnowpartingSpecial")).toBe(true)
+  expect(valid(1.234783, "Flamelash")).toBe(false)
+})
+
+it("admits lower priorities at and after MOVEPOST without bypassing exclusive routes", () => {
+  const source = allSkillDefinitions.SnaringLash
+  const accepts = (time: number, only?: string[]) =>
+    canFollowInterrupt({ source, point: { time, only }, waited: 0 }, "Probe", {
+      tags: ["General"],
+      interruptPriority: { priority: 1 },
+    })
+  expect(accepts(0.365)).toBe(false)
+  expect(accepts(0.97)).toBe(true)
+  expect(accepts(1.231)).toBe(true)
+  expect(accepts(1.231, ["Other"])).toBe(false)
+})
+
+it.each(Object.keys(allSkillDefinitions).filter(skill => allSkillDefinitions[skill].interruptPriority?.movePost))(
+  "%s offers MOVEPOST once and schedules the next input there",
+  skill => {
+    const gate = allSkillDefinitions[skill].interruptPriority!.movePost!
+    const options = expandedSkillInterruptOptions(skill, allSkillDefinitions)
+    expect(options.filter(option => option.elapsed === gate.time)).toHaveLength(1)
+    const steps: RotationRecord["steps"] = [
+      { type: "skill", skill, interruptAt: gate.time },
+      { type: "skill", skill: "GoldenBodyCancel" },
+    ]
+    const rows = timeline({ name: skill, ping: 0, steps }, allSkillDefinitions, {
+      effectDefinitions,
+      initialResources: { Dew: 100, Endurance: 100, Vitality: 100, Hellfire: 100 },
+    })
+    expect(rows.find(row => row.rotationIndex === 1 && row.kind === "rotation")?.startTime).toBeCloseTo(gate.time, 6)
+    expect(rotationInterrupts(steps, allSkillDefinitions, undefined, rows).invalidSteps).toEqual(new Set())
+  },
+)
