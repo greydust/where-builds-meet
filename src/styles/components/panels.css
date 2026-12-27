@@ -332,7 +332,7 @@
   }
 
   .setup-active-label::before {
-    content: "âœ“";
+    content: "\2713";
   }
 
   .setup-inactive-label {
