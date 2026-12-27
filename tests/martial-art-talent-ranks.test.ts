@@ -142,9 +142,21 @@ describe("martial-art-talent-ranks", () => {
       )
       assert.equal(
         sheet.rawStats.minBamboocut,
-        ({ 13: 296, 14: 312, 15: 328, 16: 346, 17: 366, 18: 386, 19: 406, 20: 428, 21: 452 } as Record<number, number>)[
-          profile.martialArtTalentRank
-        ],
+        (
+          {
+            13: 296,
+            14: 312,
+            15: 328,
+            16: 346,
+            17: 366,
+            18: 386,
+            19: 406,
+            20: 428,
+            21: 452,
+            22: 478,
+            23: 504,
+          } as Record<number, number>
+        )[profile.martialArtTalentRank],
         `Breakthrough ${profile.name} selects both selected attribute talents`,
       )
       assert(

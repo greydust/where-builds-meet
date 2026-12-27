@@ -1228,6 +1228,135 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          { "target": "Tailwind", "modify": { "duration": 24 } },
+          {
+            "requirement": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "equippedMartialArt", "value": "museflowWaistDrum" }
+            ],
+            "effect": {
+              "bellstrikeAttackBonus": 0.06,
+              "stonesplitAttackBonus": 0.06,
+              "silkbindAttackBonus": 0.06,
+              "bamboocutAttackBonus": 0.06
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.17206400000000002 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "RadiantDrum" }
+                ]
+              }
+            ],
+            "effect": {
+              "stat": {
+                "physDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } },
+                "silkbindDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "silkbindPenetration": { "formula": { "source": "minSilkbind", "multiplier": 0.0672, "max": 30.0 } }
+            },
+            "rawStat": { "maxSilkbind": 378, "minSilkbind": 189 }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "WillowbendFan" }], "effect": { "flatAttackBonus": 0.85 } }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "target": "Tailwind", "modify": { "duration": 24 } },
+          {
+            "requirement": [
+              { "target": "self", "value": "Tailwind" },
+              { "target": "equippedMartialArt", "value": "museflowWaistDrum" }
+            ],
+            "effect": {
+              "bellstrikeAttackBonus": 0.06,
+              "stonesplitAttackBonus": 0.06,
+              "silkbindAttackBonus": 0.06,
+              "bamboocutAttackBonus": 0.06
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.184832 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Tailwind" },
+                  { "target": "self", "value": "RadiantDrum" }
+                ]
+              }
+            ],
+            "effect": {
+              "stat": {
+                "physDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } },
+                "silkbindDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "silkbindPenetration": { "formula": { "source": "minSilkbind", "multiplier": 0.0672, "max": 30.0 } }
+            },
+            "rawStat": { "maxSilkbind": 404, "minSilkbind": 202 }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "WillowbendFan" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

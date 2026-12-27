@@ -875,6 +875,102 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 378, "minBellstrike": 189 },
+            "stat": {
+              "bellstrikePenetration": { "formula": { "source": "maxBellstrike", "multiplier": 0.0336, "max": 30 } }
+            }
+          },
+          { "stat": { "maxPhys": { "formula": { "source": "momentum", "multiplier": 0.264, "max": 149.424 } } } },
+          {
+            "requirement": [{ "target": "skillTag", "value": "BoltVCSeries" }],
+            "effect": {
+              "affinityDmgBonus": {
+                "formula": { "source": "maxPhys", "step": 100, "multiplier": 0.012, "max": 0.18, "resolveAt": "action" }
+              }
+            }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "BoltVCSeries" },
+              { "target": "self", "value": "BoltFengRui" }
+            ],
+            "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 }, "affinityDmgBonus": 0.1 }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "Bolt" },
+              { "target": "currentMartialArt", "value": "jueyuXuanfengSpear" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "BoltNoFlat" }] }
+            ],
+            "effect": { "flatAttackBonus": 0.85 }
+          },
+          {
+            "requirement": [{ "target": "skillTag", "value": "BoltNoFlat" }],
+            "effect": { "coefficientBonusWithoutFlatAttack": 0.05 }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "BoltVCSeries" },
+              { "target": "self", "value": "BoltFengRui" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "ShenDuanQingFengT6" }] }
+            ],
+            "effect": { "baseDMGBonus": 0.15 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 404, "minBellstrike": 202 },
+            "stat": {
+              "bellstrikePenetration": { "formula": { "source": "maxBellstrike", "multiplier": 0.0336, "max": 30 } }
+            }
+          },
+          { "stat": { "maxPhys": { "formula": { "source": "momentum", "multiplier": 0.264, "max": 160.512 } } } },
+          {
+            "requirement": [{ "target": "skillTag", "value": "BoltVCSeries" }],
+            "effect": {
+              "affinityDmgBonus": {
+                "formula": { "source": "maxPhys", "step": 100, "multiplier": 0.012, "max": 0.18, "resolveAt": "action" }
+              }
+            }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "BoltVCSeries" },
+              { "target": "self", "value": "BoltFengRui" }
+            ],
+            "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 }, "affinityDmgBonus": 0.1 }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "Bolt" },
+              { "target": "currentMartialArt", "value": "jueyuXuanfengSpear" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "BoltNoFlat" }] }
+            ],
+            "effect": { "flatAttackBonus": 0.984 }
+          },
+          {
+            "requirement": [{ "target": "skillTag", "value": "BoltNoFlat" }],
+            "effect": { "coefficientBonusWithoutFlatAttack": 0.05 }
+          },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "BoltVCSeries" },
+              { "target": "self", "value": "BoltFengRui" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "ShenDuanQingFengT6" }] }
+            ],
+            "effect": { "baseDMGBonus": 0.15 }
+          }
+        ]
+      }
     ]
   ]
 }

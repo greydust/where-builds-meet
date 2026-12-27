@@ -29,7 +29,7 @@ Insightful Strike's DOT-only T6 bonus; its normal direct-hit triggers remain act
 The Attunement Stats inputs are raw equipment bonuses. Divide armor attunements
 by the dummy's specific-skill damage divisor, and physical or formless weapon
 penetration attunements by its correctable penetration divisor. Both are 1
-through BT21, 1.15 at BT22–23 and 1.3225 at BT24–25. The effective penetration
+through BT21, 1.15 at BT22–23 and 1.3225 at BT24–25 and 1.520875 at BT26–27. The effective penetration
 readout adds the character's sheet penetration after this division. Conditional
 combat penetration is evaluated on each eligible hit. The worker receives the
 corrected equipment contribution and applies the character bonuses separately.
@@ -59,12 +59,12 @@ martial-art Bonus Attack increase is 15%, with a 1.5% coefficient increase for
 the supported effects without Bonus Attack.
 Solo Levels 20–25 select martial-art ranks 16–21 and equipment tiers
 105/110/115. Their progression tables include character talents,
-Enhancement, Arsenal, Inner Ways, and sets. New levels retain the fixed
+Enhancement, Arsenal, Inner Ways, and sets. Levels 20–25 retain the fixed
 level-96 Dummy and use their exported Judgement Resistance. Solo Levels
 20–21 use 558 defense and 22–23 use 619. Solo Level 24 retains the provisional
 500 defense; Solo Level 25 uses 687 Physical Defense. These corrections were
 supplied by the user on 9 November 2026. Other missing enemy fields are not synthesized. See
-[progression provenance](solo-progression.md).
+[progression provenance](solo-progression.md). BT26–27 use the level-100 CN enemy base, 764 defense, 218% Judgement Resistance and tier 120 gear.
 
 Each equipped martial art contributes only its `talent[rank]` effects; ranks are
 not cumulative. Infernal Twinblades' rank-13 conversions use the interpreted
@@ -869,8 +869,7 @@ The first four entries are the modeled weapon-, skill-, and monster-type
 bonuses. Divide their sum by the target's `typeBonusDivisor` before adding the
 active effects. Global 15.3 `monster_attrs` rows 10022–10023 store 1.15.
 CN Normal and Grey layer-1 rows 10024–10025 store 1.3225, which supplies the
-BT24–25 profiles alongside their existing defense values. Earlier profiles
-use 1. The two recovered Global damage copies put `AA.DAMAGE_UP` in different
+BT24–25 profiles alongside their existing defense values. BT26–27 use 1.520875. Profiles through BT21 use 1. The two recovered Global damage copies put `AA.DAMAGE_UP` in different
 brackets. The current effect mapping follows the existing target-correction model.
 
 Bolt's 載戈 debuff adds 10% per stack to this category for 鳴戈 only.

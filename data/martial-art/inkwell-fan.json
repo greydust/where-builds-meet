@@ -533,6 +533,124 @@
           { "requirement": [{ "target": "skillTag", "value": "InkwellFan" }], "effect": { "flatAttackBonus": 0.725 } }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "MoonShatterSpring" },
+              { "target": "targetQiPercentage", "comparison": "<", "amount": 30 }
+            ],
+            "effect": { "hpDMGBonus": 0.08, "critDmgBonus": 0.15 }
+          },
+          {
+            "trigger": {
+              "event": "beforeDamage",
+              "requirement": [{ "target": "skillTag", "value": "MoonShatterSpring" }],
+              "action": { "type": "apply", "target": "target", "value": "EmptyPeak" }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 149.424 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "MoonShatterSpring" }],
+            "effect": {
+              "critDmgBonus": {
+                "function": "segment",
+                "param1": "minPhys",
+                "param2": [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750],
+                "param3": [
+                  0, 0.024, 0.048, 0.072, 0.096, 0.12, 0.144, 0.168, 0.192, 0.216, 0.24, 0.264, 0.288, 0.312, 0.336,
+                  0.36
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxSilkbind": 378, "minSilkbind": 189 },
+            "stat": {
+              "silkbindDmgBonus": { "formula": { "source": "minSilkbind", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "InkwellFan" }], "effect": { "flatAttackBonus": 0.85 } }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "MoonShatterSpring" },
+              { "target": "targetQiPercentage", "comparison": "<", "amount": 30 }
+            ],
+            "effect": { "hpDMGBonus": 0.08, "critDmgBonus": 0.15 }
+          },
+          {
+            "trigger": {
+              "event": "beforeDamage",
+              "requirement": [{ "target": "skillTag", "value": "MoonShatterSpring" }],
+              "action": { "type": "apply", "target": "target", "value": "EmptyPeak" }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 160.512 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "MoonShatterSpring" }],
+            "effect": {
+              "critDmgBonus": {
+                "function": "segment",
+                "param1": "minPhys",
+                "param2": [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750],
+                "param3": [
+                  0, 0.024, 0.048, 0.072, 0.096, 0.12, 0.144, 0.168, 0.192, 0.216, 0.24, 0.264, 0.288, 0.312, 0.336,
+                  0.36
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxSilkbind": 404, "minSilkbind": 202 },
+            "stat": {
+              "silkbindDmgBonus": { "formula": { "source": "minSilkbind", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "InkwellFan" }], "effect": { "flatAttackBonus": 0.984 } }
+        ]
+      }
     ]
   ]
 }

@@ -860,6 +860,100 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.17206400000000002 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 189, "maxStonesplit": 378 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentMist2" },
+          {
+            "requirement": [{ "target": "target", "value": "MiJin" }],
+            "effect": { "convert": { "from": "finalAffinity", "to": "directCrit", "ratio": 1, "max": 0.12 } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "power", "multiplier": 0.000304, "max": 0.184832 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "ShangQingXiao" }],
+            "stat": {
+              "physDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } },
+              "stonesplitDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 8e-5, "max": 0.12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 202, "maxStonesplit": 404 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "maxStonesplit", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "CangJiangHuMiao" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

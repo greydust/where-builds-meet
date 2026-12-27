@@ -577,6 +577,134 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "damage",
+              "requirement": [
+                {
+                  "operator": "or",
+                  "operand": [
+                    { "target": "skillTag", "value": "BladeboundThread" },
+                    { "target": "skillTag", "value": "CoiledDragon" }
+                  ]
+                }
+              ],
+              "action": { "type": "apply", "target": "target", "value": "BoneCorrosion" }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.17206400000000002 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "Rodent" }],
+            "effect": { "stat": { "physDmgBonus": 0.09, "bamboocutDmgBonus": 0.09 } }
+          },
+          {
+            "requirement": [{ "target": "skillTag", "value": "Rodent" }],
+            "effect": {
+              "stat": {
+                "physDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } },
+                "bamboocutDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBamboocut": 378, "minBamboocut": 189 },
+            "stat": {
+              "bamboocutDmgBonus": { "formula": { "source": "minBamboocut", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "MortalRopeDart" }],
+            "effect": { "flatAttackBonus": 0.85, "coefficientBonusWithoutFlatAttack": 0.085 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "damage",
+              "requirement": [
+                {
+                  "operator": "or",
+                  "operand": [
+                    { "target": "skillTag", "value": "BladeboundThread" },
+                    { "target": "skillTag", "value": "CoiledDragon" }
+                  ]
+                }
+              ],
+              "action": { "type": "apply", "target": "target", "value": "BoneCorrosion" }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.184832 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "Rodent" }],
+            "effect": { "stat": { "physDmgBonus": 0.09, "bamboocutDmgBonus": 0.09 } }
+          },
+          {
+            "requirement": [{ "target": "skillTag", "value": "Rodent" }],
+            "effect": {
+              "stat": {
+                "physDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } },
+                "bamboocutDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.00016, "max": 0.12 } }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBamboocut": 404, "minBamboocut": 202 },
+            "stat": {
+              "bamboocutDmgBonus": { "formula": { "source": "minBamboocut", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "MortalRopeDart" }],
+            "effect": { "flatAttackBonus": 0.984, "coefficientBonusWithoutFlatAttack": 0.0984 }
+          }
+        ]
+      }
     ]
   ]
 }

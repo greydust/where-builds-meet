@@ -857,6 +857,97 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentParry2" },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "AscentEnhanced" },
+              { "target": "self", "value": "ShangQingXiao" }
+            ],
+            "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "maxPhys": { "formula": { "source": "power", "multiplier": 0.264, "max": 149.424 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "self", "value": "ShangQingXiao" },
+              { "target": "skillTag", "value": "AscentEnhanced" }
+            ],
+            "stat": { "critDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 0.0002, "max": 0.3 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 189, "maxStonesplit": 378 },
+            "stat": {
+              "stonesplitPenetration": { "formula": { "source": "maxStonesplit", "multiplier": 0.0336, "max": 30 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "JiuQuLongJian" }], "effect": { "flatAttackBonus": 0.85 } }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "condition": "AscentParry2" },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "AscentEnhanced" },
+              { "target": "self", "value": "ShangQingXiao" }
+            ],
+            "effect": { "convert": { "from": "abrasionRate", "to": "normalRate", "ratio": 1 } }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "maxPhys": { "formula": { "source": "power", "multiplier": 0.264, "max": 160.512 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "self", "value": "ShangQingXiao" },
+              { "target": "skillTag", "value": "AscentEnhanced" }
+            ],
+            "stat": { "critDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 0.0002, "max": 0.3 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "minStonesplit": 202, "maxStonesplit": 404 },
+            "stat": {
+              "stonesplitPenetration": { "formula": { "source": "maxStonesplit", "multiplier": 0.0336, "max": 30 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "JiuQuLongJian" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

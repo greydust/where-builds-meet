@@ -263,5 +263,52 @@
       "ribbonAndDrumDmgBoost": 0.113
     },
     "attunement": { "physicalPenetration": 19.4, "physicalResistance": 19.4, "formlessPenetration": 23, "armor": 0.106 }
+  },
+  "120": {
+    "affix": {
+      "minPhys": 160.4,
+      "maxPhys": 160.4,
+      "maxVoidAttack": 91,
+      "agility": 101.6,
+      "momentum": 101.6,
+      "minBellstrike": 91,
+      "maxBellstrike": 91,
+      "minStonesplit": 91,
+      "maxStonesplit": 91,
+      "minSilkbind": 91,
+      "maxSilkbind": 91,
+      "minBamboocut": 91,
+      "maxBamboocut": 91,
+      "body": 101.6,
+      "power": 101.6,
+      "defense": 101.6,
+      "maxHp": 6098,
+      "physicalDefense": 80.2,
+      "minVoidAttack": 91,
+      "precision": 0.164,
+      "crit": 0.184,
+      "affinity": 0.092,
+      "hengBladeDmgBoost": 0.13,
+      "panlongStaffDmgBoost": 0.13,
+      "moBladeDmgBoost": 0.13,
+      "umbrellaDmgBoost": 0.13,
+      "ropeDartDmgBoost": 0.13,
+      "gauntletDmgBoost": 0.13,
+      "spearDmgBoost": 0.13,
+      "swordDmgBoost": 0.13,
+      "fanDmgBoost": 0.13,
+      "dualBladesDmgBoost": 0.13,
+      "allMartialArts": 0.065,
+      "allMysticDmgBoost": 0.203,
+      "vsBossDmg": 0.068,
+      "vsPlayerDmg": 0.068,
+      "ribbonAndDrumDmgBoost": 0.13
+    },
+    "attunement": {
+      "physicalPenetration": 22.4,
+      "physicalResistance": 22.4,
+      "formlessPenetration": 26.4,
+      "armor": 0.122
+    }
   }
 }

@@ -14,7 +14,7 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 const settings = (breakthrough: string) => ({ ...defaultSettings, breakthrough })
 
 describe("Enhancement and Arsenal progression", () => {
-  it("builds every path's preset with resolved Level 25 progression", () => {
+  it.each(["25", "26", "27"])("builds every path's preset with resolved Level %s progression", breakthrough => {
     for (const preset of defaultBuildPresets) {
       const entry = Object.entries(typedPathDefinitions).find(([, path]) => path.buildGroup === preset.buildGroup)
       if (!entry || preset.martialArts?.length !== 2) continue
@@ -23,8 +23,8 @@ describe("Enhancement and Arsenal progression", () => {
         {
           pathId,
           martialArts: [preset.martialArts[0], preset.martialArts[1]],
-          breakthrough: "25",
-          rotation: { name: "Level 25 preset coverage", steps: [] },
+          breakthrough,
+          rotation: { name: "Preset coverage", steps: [] },
           food: "None",
           divinecraft: "None",
           script: "None",
@@ -45,6 +45,8 @@ describe("Enhancement and Arsenal progression", () => {
     { soloLevel: 18, minPhys: 258, maxPhys: 516, maxHp: 43147, physicalDefense: 130 },
     { soloLevel: 19, minPhys: 276, maxPhys: 552, maxHp: 46223, physicalDefense: 138 },
     { soloLevel: 25, minPhys: 392, maxPhys: 780, maxHp: 66944, physicalDefense: 196 },
+    { soloLevel: 26, minPhys: 414, maxPhys: 828, maxHp: 71222, physicalDefense: 208 },
+    { soloLevel: 27, minPhys: 438, maxPhys: 874, maxHp: 75496, physicalDefense: 220 },
   ])("applies exported cumulative Enhancement totals at Solo Level $soloLevel", ({ soloLevel, ...expected }) => {
     const effects = systemStatEffectsForProgression(soloLevel, soloLevel).filter(effect => "id" in effect)
     expect(calculateStatsWithEffects(emptyStats, effects, 0).rawStats).toMatchObject(expected)
@@ -66,7 +68,7 @@ describe("Enhancement and Arsenal progression", () => {
     expect(calculate("17")).toEqual(before)
   })
 
-  it.each(["17", "19", "20", "21", "22", "23", "24", "25"])(
+  it.each(["17", "19", "20", "21", "22", "23", "24", "25", "26", "27"])(
     "passes resolved progression into the production worker bundle at breakthrough %s",
     breakthrough => {
       const bundle = buildPresetRotationBundle(
@@ -93,7 +95,11 @@ describe("Enhancement and Arsenal progression", () => {
     },
   )
 
-  it("raises conversion caps and attribute attack at rank 21", () => {
+  it.each([
+    [21, 528, 176],
+    [22, 566, 189],
+    [23, 608, 202],
+  ])("raises conversion caps and attribute attack at rank %i", (rank, cap, attack) => {
     const stats = { ...emptyStats, agility: 1000, power: 1000, body: 1000 }
     const calculate = (rank: number) =>
       calculateStatsWithEffects(
@@ -102,11 +108,11 @@ describe("Enhancement and Arsenal progression", () => {
         0,
       ).stats
     const before = calculate(15)
-    const after = calculate(21)
-    expect(after.minPhys - before.minPhys).toBeCloseTo((528 - 325) * 0.264 * 2, 10)
-    expect(after.maxPhys - before.maxPhys).toBeCloseTo((528 - 325) * 0.264, 10)
+    const after = calculate(rank)
+    expect(after.minPhys - before.minPhys).toBeCloseTo((cap - 325) * 0.264 * 2, 10)
+    expect(after.maxPhys - before.maxPhys).toBeCloseTo((cap - 325) * 0.264, 10)
     expect(after.maxHp - before.maxHp).toBe(0)
-    expect(after.minStonesplit).toBe(176 * 3)
-    expect(after.maxStonesplit).toBe(352 * 3)
+    expect(after.minStonesplit).toBe(attack * 3)
+    expect(after.maxStonesplit).toBe(attack * 6)
   })
 })

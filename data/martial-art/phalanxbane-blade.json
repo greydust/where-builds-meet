@@ -361,6 +361,86 @@
           }
         ]
       }
+    ],
+    [
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "stat": {
+              "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.17206400000000002 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "IronGuard" }],
+            "effect": {
+              "physicalPenetration": { "formula": { "source": "minPhys", "multiplier": 0.016, "max": 12 } },
+              "stonesplitPenetration": { "formula": { "source": "minPhys", "multiplier": 0.016, "max": 12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxStonesplit": 378, "minStonesplit": 189 },
+            "stat": {
+              "stonesplitPenetration": { "formula": { "source": "minStonesplit", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "PhalanxbaneBlade" }],
+            "effect": { "flatAttackBonus": 0.85, "coefficientBonusWithoutFlatAttack": 0.085 }
+          }
+        ]
+      }
+    ],
+    [
+      { "effect": [] },
+      {
+        "effect": [
+          { "stat": { "crit": { "formula": { "source": "agility", "multiplier": 0.000304, "max": 0.184832 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "self", "value": "IronGuard" }],
+            "effect": {
+              "physicalPenetration": { "formula": { "source": "minPhys", "multiplier": 0.016, "max": 12 } },
+              "stonesplitPenetration": { "formula": { "source": "minPhys", "multiplier": 0.016, "max": 12 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxStonesplit": 404, "minStonesplit": 202 },
+            "stat": {
+              "stonesplitPenetration": { "formula": { "source": "minStonesplit", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "PhalanxbaneBlade" }],
+            "effect": { "flatAttackBonus": 0.984, "coefficientBonusWithoutFlatAttack": 0.0984 }
+          }
+        ]
+      }
     ]
   ]
 }

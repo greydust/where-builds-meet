@@ -545,6 +545,112 @@
         ],
         "attunement": { "key": "driftcleaveDeepdazeBoost", "value": 0.106 }
       }
+    },
+    "120": {
+      "leftWeapon": {
+        "definitionId": "gauntlet",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "gauntletDmgBoost", "value": 0.13 },
+          { "key": "agility", "value": 101.6 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "rightWeapon": {
+        "definitionId": "dualBlades",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "dualBladesDmgBoost", "value": 0.13 },
+          { "key": "agility", "value": 101.6 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "disc": {
+        "definitionId": "disc",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "allMartialArts", "value": 0.065 },
+          { "key": "crit", "value": 0.184 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "pendant": {
+        "definitionId": "pendant",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "allMartialArts", "value": 0.065 },
+          { "key": "crit", "value": 0.184 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "helmet": {
+        "definitionId": "helmet",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.184 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "crit", "value": 0.184 },
+          { "key": "precision", "value": 0.164 }
+        ],
+        "attunement": { "key": "driftcleaveDeepdazeBoost", "value": 0.122 }
+      },
+      "chestpiece": {
+        "definitionId": "chestpiece",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.184 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "agility", "value": 101.6 },
+          { "key": "precision", "value": 0.164 }
+        ],
+        "attunement": { "key": "driftcleaveDeepdazeBoost", "value": 0.122 }
+      },
+      "greaves": {
+        "definitionId": "greaves",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "power", "value": 101.6 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "vsBossDmg", "value": 0.068 },
+          { "key": "crit", "value": 0.184 }
+        ],
+        "attunement": { "key": "driftcleaveDeepdazeBoost", "value": 0.122 }
+      },
+      "bracer": {
+        "definitionId": "bracer",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "power", "value": 101.6 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "power", "value": 101.6 },
+          { "key": "vsBossDmg", "value": 0.068 },
+          { "key": "crit", "value": 0.184 }
+        ],
+        "attunement": { "key": "driftcleaveDeepdazeBoost", "value": 0.122 }
+      }
     }
   }
 }

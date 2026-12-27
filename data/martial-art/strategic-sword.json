@@ -478,6 +478,112 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "skillStart",
+              "requirement": [
+                { "target": "skillTag", "value": "StrategicSword" },
+                { "target": "skillTag", "value": "Special" }
+              ],
+              "action": { "type": "apply", "target": "self", "value": "StrategicBleedEnduranceReady", "stack": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "affinity": { "formula": { "source": "power", "multiplier": 0.000152, "max": 0.08603200000000001 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "Bleed" }],
+            "effect": {
+              "physicalPenetration": { "formula": { "source": "maxPhys", "multiplier": 0.01, "max": 15 } },
+              "bellstrikePenetration": { "formula": { "source": "maxPhys", "multiplier": 0.01, "max": 15 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 378, "minBellstrike": 189 },
+            "stat": {
+              "bellstrikePenetration": { "formula": { "source": "maxBellstrike", "multiplier": 0.0336, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "StrategicSword" }],
+            "effect": { "flatAttackBonus": 0.85, "coefficientBonusWithoutFlatAttack": 0.085 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "skillStart",
+              "requirement": [
+                { "target": "skillTag", "value": "StrategicSword" },
+                { "target": "skillTag", "value": "Special" }
+              ],
+              "action": { "type": "apply", "target": "self", "value": "StrategicBleedEnduranceReady", "stack": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "affinity": { "formula": { "source": "power", "multiplier": 0.000152, "max": 0.092416 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "Bleed" }],
+            "effect": {
+              "physicalPenetration": { "formula": { "source": "maxPhys", "multiplier": 0.01, "max": 15 } },
+              "bellstrikePenetration": { "formula": { "source": "maxPhys", "multiplier": 0.01, "max": 15 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 404, "minBellstrike": 202 },
+            "stat": {
+              "bellstrikePenetration": { "formula": { "source": "maxBellstrike", "multiplier": 0.0336, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "StrategicSword" }],
+            "effect": { "flatAttackBonus": 0.984, "coefficientBonusWithoutFlatAttack": 0.0984 }
+          }
+        ]
+      }
     ]
   ]
 }

@@ -526,6 +526,123 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          { "stat": { "maxEndurance": 10 } },
+          { "resourceRegenerationBonus": { "resource": "Endurance", "belowRatio": 0.3, "bonus": 0.2 } },
+          {
+            "stat": {
+              "maxEndurance": {
+                "function": "segment",
+                "param1": "affinity",
+                "param2": [0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3],
+                "param3": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "stat": {
+              "affinity": { "formula": { "source": "momentum", "multiplier": 0.000152, "max": 0.08603200000000001 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "EndlessGale" },
+                  { "target": "endurancePercentage", "comparison": "<", "amount": 60 }
+                ]
+              }
+            ],
+            "effect": { "affinityDmgBonus": { "formula": { "source": "affinity", "multiplier": 0.6, "max": 0.18 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 378, "minBellstrike": 189 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "NamelessSpear" }], "effect": { "flatAttackBonus": 0.85 } }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "stat": { "maxEndurance": 10 } },
+          { "resourceRegenerationBonus": { "resource": "Endurance", "belowRatio": 0.3, "bonus": 0.2 } },
+          {
+            "stat": {
+              "maxEndurance": {
+                "function": "segment",
+                "param1": "affinity",
+                "param2": [0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3],
+                "param3": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "affinity": { "formula": { "source": "momentum", "multiplier": 0.000152, "max": 0.092416 } } } }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "EndlessGale" },
+                  { "target": "endurancePercentage", "comparison": "<", "amount": 60 }
+                ]
+              }
+            ],
+            "effect": { "affinityDmgBonus": { "formula": { "source": "affinity", "multiplier": 0.6, "max": 0.18 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 404, "minBellstrike": 202 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "NamelessSpear" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

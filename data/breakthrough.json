@@ -230,5 +230,67 @@
     "specificSkillDamageDivisor": 1.3225,
     "correctablePenetrationDivisor": 1.3225,
     "typeBonusDivisor": 1.3225
+  },
+  "26": {
+    "name": "26",
+    "martialArtTalentRank": 22,
+    "level": 100,
+    "defense": 764,
+    "physicalResistance": 0,
+    "bellstrikeResistance": 0,
+    "stonesplitResistance": 0,
+    "silkbindResistance": 0,
+    "bamboocutResistance": 0,
+    "judgementResistance": 2.18,
+    "levelBonusStats": {
+      "rawStat": {
+        "maxHp": 45000,
+        "minPhys": 166,
+        "maxPhys": 332,
+        "physicalDefense": 83,
+        "agility": 304,
+        "power": 304,
+        "momentum": 304,
+        "body": 304,
+        "defense": 304,
+        "precision": 0.323
+      }
+    },
+    "soloLevel": 26,
+    "gearTier": 120,
+    "specificSkillDamageDivisor": 1.520875,
+    "correctablePenetrationDivisor": 1.520875,
+    "typeBonusDivisor": 1.520875
+  },
+  "27": {
+    "name": "27",
+    "martialArtTalentRank": 23,
+    "level": 100,
+    "defense": 764,
+    "physicalResistance": 0,
+    "bellstrikeResistance": 0,
+    "stonesplitResistance": 0,
+    "silkbindResistance": 0,
+    "bamboocutResistance": 0,
+    "judgementResistance": 2.18,
+    "levelBonusStats": {
+      "rawStat": {
+        "maxHp": 52000,
+        "minPhys": 192,
+        "maxPhys": 384,
+        "physicalDefense": 96,
+        "agility": 328,
+        "power": 328,
+        "momentum": 328,
+        "body": 328,
+        "defense": 328,
+        "precision": 0.343
+      }
+    },
+    "soloLevel": 27,
+    "gearTier": 120,
+    "specificSkillDamageDivisor": 1.520875,
+    "correctablePenetrationDivisor": 1.520875,
+    "typeBonusDivisor": 1.520875
   }
 }

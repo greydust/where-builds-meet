@@ -138,7 +138,7 @@ it("replays varied plans without losing needed copies, inventing quotas, or misr
 
 it("preserves needed copies when replaying damaged legal Default presets across supported gear tiers", () => {
   let checked = 0
-  for (const tier of [91, 96, 100, 105, 110, 115] as GearLevel[]) {
+  for (const tier of [91, 96, 100, 105, 110, 115, 120] as GearLevel[]) {
     for (const preset of defaultBuildPresets.filter(preset => !preset.test && preset.gearByTier[String(tier)])) {
       const goal = buildPresetInventory(preset, tier).items
       if (!goal.every(item => legalSuggestedAffixes(item.additionalAffixes.map(affix => affix.key)))) continue

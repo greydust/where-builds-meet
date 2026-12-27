@@ -593,6 +593,138 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "equippedMartialArt", "value": "panaceaFan" },
+              { "target": "skillTag", "value": "Mystic" }
+            ],
+            "effect": { "dmgBonus": 0.2 }
+          },
+          {
+            "target": "FloatingGrace",
+            "modify": {
+              "effect": [
+                { "requirement": [{ "target": "target", "value": "Exhausted" }], "effect": { "dmgBonus": 0.05 } }
+              ]
+            }
+          },
+          {
+            "target": "FloatingGraceDeluge",
+            "modify": {
+              "effect": [
+                { "requirement": [{ "target": "target", "value": "Exhausted" }], "effect": { "dmgBonus": 0.05 } }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 149.424 } } } }
+        ]
+      },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "Special" }], "effect": { "criticalHealingBonus": 0.05 } },
+          {
+            "requirement": [{ "target": "skillTag", "value": "Special" }],
+            "effect": {
+              "criticalHealingBonus": {
+                "formula": { "source": "minPhys", "multiplier": 0.0003333333333333333, "max": 0.25 }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxSilkbind": 378, "minSilkbind": 189 },
+            "stat": {
+              "silkbindPenetration": { "formula": { "source": "minSilkbind", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "SoulshadeUmbrella" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "requirement": [
+              { "target": "equippedMartialArt", "value": "panaceaFan" },
+              { "target": "skillTag", "value": "Mystic" }
+            ],
+            "effect": { "dmgBonus": 0.2 }
+          },
+          {
+            "target": "FloatingGrace",
+            "modify": {
+              "effect": [
+                { "requirement": [{ "target": "target", "value": "Exhausted" }], "effect": { "dmgBonus": 0.05 } }
+              ]
+            }
+          },
+          {
+            "target": "FloatingGraceDeluge",
+            "modify": {
+              "effect": [
+                { "requirement": [{ "target": "target", "value": "Exhausted" }], "effect": { "dmgBonus": 0.05 } }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 160.512 } } } }
+        ]
+      },
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "Special" }], "effect": { "criticalHealingBonus": 0.05 } },
+          {
+            "requirement": [{ "target": "skillTag", "value": "Special" }],
+            "effect": {
+              "criticalHealingBonus": {
+                "formula": { "source": "minPhys", "multiplier": 0.0003333333333333333, "max": 0.25 }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxSilkbind": 404, "minSilkbind": 202 },
+            "stat": {
+              "silkbindPenetration": { "formula": { "source": "minSilkbind", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "SoulshadeUmbrella" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }
