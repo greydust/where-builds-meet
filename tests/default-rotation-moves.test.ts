@@ -134,70 +134,33 @@ it("keeps earlier casts and automatic attacks from hitting before the selected o
   }
 }, 120000)
 
-it.each([
-  "draught-dummy-1-min",
-  "draught-dummy-1-min-bp",
-  "dust-dummy-1-min",
-  "dust-dummy-1-min-100pc",
-  "wind-dummy-1-min-infinite-vitality",
-  "wind-dummy-1-min-iv-no-dodge",
-  "wind-dummy-1-min-no-dodge",
-  "jade-flying",
-  "jade-hybrid",
-  "jade-grounded",
-  "jade-three-rounds",
-  "dummy-1-min-iv-bp-dh",
-  "dummy-1-min-regular-fire",
-  "dummy-1-min-smolder",
-  "dummy-1-min-wts",
-  "dummy-1-min-wts-team",
-])("%s replays automatic Qi crossings after moving into position", async id => {
-  const { pathId, fixture, rotation } = (await loadDpsSnapshotFixtures("19")).find(
-    entry => entry.fixture.rotation === id,
-  )!
-  if (["silkbindJade", "bamboocutWind", "bamboocutDraught"].includes(pathId))
+it.each(["wind-dummy-1-min-no-dodge", "jade-flying", "jade-hybrid", "jade-grounded", "jade-three-rounds"])(
+  "%s lands the intended hits after moving into position",
+  async id => {
+    const { pathId, fixture, rotation } = (await loadDpsSnapshotFixtures("19")).find(
+      entry => entry.fixture.rotation === id,
+    )!
     Object.assign(fixture, { divinecraft: "FirePoison", script: "Wraithstrike" })
-  if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
-  if (pathId === "bamboocutDust")
-    Object.assign(fixture, { build: "dust-fully-relayed-min", divinecraft: "FirePoison", script: "Wraithstrike" })
-  if (pathId === "silkbindDeluge") Object.assign(fixture, { divinecraft: "WaterFire", script: "Purewrath" })
-  if (id === "draught-dummy-1-min-bp") fixture.build = "draught-fully-relayed-min-bp"
-  if (pathId === "bamboocutKite")
-    Object.assign(fixture, { build: "kite-fully-relayed-max-bp", divinecraft: "FirePoison", script: "Wraithstrike" })
-  const simulate = (automaticQiDamage: boolean) =>
-    calculateRotationBaseline(
-      buildPresetRotationBundle(
-        { pathId, ...fixture, rotation: { ...rotation, automaticQiDamage }, skillOverrides: {}, previewId: null },
-        fixture.build,
-      )!,
+    if (id === "jade-hybrid" || id === "jade-flying") fixture.build = "jade-fully-relayed-max"
+    const fixed = calculateRotationBaseline(
+      buildPresetRotationBundle({ pathId, ...fixture, rotation, skillOverrides: {}, previewId: null }, fixture.build)!,
     )
-  const fixed = simulate(false)
-  const auto = simulate(true)
-  if (id === "wind-dummy-1-min-no-dodge") checkFiniteWind(fixed, fixture.ping)
-  const exhaustedShots = fixed.timeline.filter(
-    row =>
-      row.step.skill === "UnfadingFlowerProjectile" &&
-      row.actions.some(
-        (action, i) =>
-          action.type === "damage" &&
-          fixed.actionBreakdowns[`${row.id}:${i}`]?.total &&
-          row.actionStates[i].debuffs.has("Exhausted"),
-      ),
-  )
-  const minimumJadeShots = id === "jade-flying" ? 14 : 25
-  expect(exhaustedShots.length).toBeGreaterThanOrEqual(pathId === "silkbindJade" ? minimumJadeShots : 0)
-  const markers = fixed.timeline.filter(row => row.step.event === "Qi")
-  const crossings = auto.qiTimings!.filter(marker => marker.time < auto.duration)
-  expect(markers).toHaveLength(crossings.length)
-  crossings.forEach(({ ratio, time }, index) => {
-    expect(markers[index].step).toMatchObject({ targetQiRatio: ratio })
-    const offset = markers[index].startTime - fixed.anchorTime - time
-    const attached = Boolean(markers[index].sourceRowId)
-    expect(offset).toBeGreaterThan(attached ? -1e-8 : 0)
-    expect(offset).toBeLessThanOrEqual(attached ? 1e-8 : 0.0011)
-  })
-  expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
-})
+
+    if (id === "wind-dummy-1-min-no-dodge") return checkFiniteWind(fixed, fixture.ping)
+    const exhaustedShots = fixed.timeline.filter(
+      row =>
+        row.step.skill === "UnfadingFlowerProjectile" &&
+        row.actions.some(
+          (action, i) =>
+            action.type === "damage" &&
+            fixed.actionBreakdowns[`${row.id}:${i}`]?.total &&
+            row.actionStates[i].debuffs.has("Exhausted"),
+        ),
+    )
+    const minimumJadeShots = id === "jade-flying" ? 14 : 25
+    expect(exhaustedShots.length).toBeGreaterThanOrEqual(minimumJadeShots)
+  },
+)
 
 function checkFiniteWind(fixed: ReturnType<typeof calculateRotationBaseline>, ping: number) {
   // Rodent-only routes discard the original light's priority, so check their follow-ups separately.

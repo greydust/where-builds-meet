@@ -12,7 +12,7 @@ import { rotationInterrupts } from "@/skillInterrupts"
 import { dpsSnapshotEnvironment } from "./helpers/dps-snapshot-fixtures"
 
 describe.each([iv, practical])("$name", preset => {
-  it("replays both automatic Qi cycles and the final Avalanche with fixed events", () => {
+  it("lands the final Avalanche with fixed events", () => {
     const simulate = (rotation: RotationRecord) =>
       calculateRotationBaseline(
         buildPresetRotationBundle(
@@ -32,24 +32,9 @@ describe.each([iv, practical])("$name", preset => {
         true,
       )
     const rotation = preset as RotationRecord
-    const steps = rotation.steps.filter(step => step.type !== "event" || step.event !== "Qi")
-    const automatic = simulate({
-      ...rotation,
-      automaticQiDamage: true,
-      steps,
-      start: { ...preset.start, step: steps.findIndex(step => step === rotation.steps[preset.start.step]) },
-    })
     const fixed = simulate(rotation)
     expect(fixed.qiTimings).toBeUndefined()
     const start = fixed.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
-    const events = fixed.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-    expect(events).toHaveLength(automatic.qiTimings!.length)
-    for (const [index, event] of events.entries()) {
-      const crossing = automatic.qiTimings![index]
-      expect(event.step).toMatchObject({ targetQiRatio: crossing.ratio })
-      expect(event.startTime - start).toBeCloseTo(crossing.time + ("startTime" in event.step ? 0.001 : 0), 8)
-    }
-    expect(fixed.metrics.totalDamage).toBe(automatic.metrics.totalDamage)
     const last = fixed.timeline.findLast(row => row.kind === "rotation" && row.step.skill === "Avalanche")!
     const hit = last.actions.findLastIndex(action => action.type === "damage")
     expect(fixed.actionBreakdowns[last.id + ":" + hit].total).toBeGreaterThan(0)

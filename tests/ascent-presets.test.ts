@@ -39,7 +39,7 @@ it("retains earned Dragon Might through Deflect and spends the full gauge on the
   expect(followUp.resources.FuJing).toBe(1)
 })
 
-it("replays calibrated Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
+it("replays fixed Ascent dummy routes with affordable casts and attack-driven staff parries", async () => {
   const routes = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitAscent")
   expect(routes).toHaveLength(2)
   for (const { pathId, rotation, fixture, id } of routes) {
@@ -64,43 +64,10 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
       return calculateRotationBaseline(bundle, true)
     }
     const fixed = simulate(false)
-    const auto = simulate(true)
     const opener = fixed.timeline.find(row => row.kind === "rotation" && row.step.type === "skill")
     expect(opener?.resources.DragonMight).toBe(50)
     expect(opener?.resources.FuJing ?? 0).toBe(0)
     expect(fixed.duration).toBe(60)
-    // The automatic crossing settles before the simultaneous Morale Chant proc.
-    // Authored Qi markers follow the hit by 0.15 ms, so only that proc reads the old Qi.
-    const simultaneousDamage = (result: typeof fixed) => {
-      if (nonTank) return 0
-      const crossing = result.timeline.filter(row => row.step.skill === "AscentCangMing")[1]
-      const proc = result.timeline.find(
-        row => row.step.skill === "MoraleChant" && Math.abs(row.startTime - crossing.startTime - 2.5) < 1e-6,
-      )!
-      return proc.actions.reduce((sum, _, i) => sum + (result.actionBreakdowns[proc.id + ":" + i]?.total ?? 0), 0)
-    }
-    expect(fixed.metrics.totalDamage - simultaneousDamage(fixed)).toBeCloseTo(
-      auto.metrics.totalDamage - simultaneousDamage(auto),
-      6,
-    )
-    const qi = rotation.steps.filter(step => step.type === "event" && step.event === "Qi")
-    if (!auto.qiTimings) throw new Error(id)
-    // A single hit can cross several thresholds. Automatic Qi reports the last one.
-    const thresholds = [0.9999, 0.5999, 0.3999, 0.2999, 0]
-    let cursor = 0
-    const crossings = auto.qiTimings.flatMap(({ time, ratio }) => {
-      const end = thresholds.indexOf(ratio) + 1
-      const crossed = thresholds.slice(cursor, end)
-      cursor = end % thresholds.length
-      return crossed.map(value => ({ time, ratio: value }))
-    })
-    expect(qi).toHaveLength(crossings.length)
-    crossings.forEach(({ time, ratio }, index) => {
-      const step = qi[index]
-      if (step.type !== "event" || step.event !== "Qi" || !("startTime" in step)) throw new Error(id)
-      expect(step.startTime).toBeCloseTo(time, 3)
-      expect(step.targetQiRatio).toBe(ratio)
-    })
     const finishers = fixed.timeline.filter(row => row.step.skill === "AscentCangMing")
     expect(finishers).toHaveLength(nonTank ? 2 : 3)
     const finisherHits = finishers.map((finish, index) => {
@@ -142,13 +109,15 @@ it("replays calibrated Ascent dummy routes with affordable casts and attack-driv
     }
     expect(fixed.timeline.filter(row => row.step.skill === "AscentEnter")).toHaveLength(nonTank ? 5 : 7)
     expect(extensions).toHaveLength(nonTank ? 1 : 2)
-    const breaks = auto.qiTimings.filter(marker => marker.ratio === 0)
+    const breaks = fixed.timeline
+      .filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
+      .map(row => ({ time: row.startTime - fixed.anchorTime }))
     expect(breaks).toHaveLength(2)
     const firstExhaustionHit = nonTank ? finisherHits[0] : extensions[0].startTime - fixed.anchorTime
     expect(firstExhaustionHit).toBeGreaterThan(breaks[0].time)
     expect(firstExhaustionHit).toBeLessThan(breaks[0].time + 10)
     const breakingFinisher = nonTank ? 1 : 0
-    expect(breaks[breakingFinisher].time).toBeCloseTo(finisherHits[breakingFinisher], 5)
+    expect(breaks[breakingFinisher].time).toBeCloseTo(finisherHits[breakingFinisher], 3)
     if (nonTank) continue
     expect(extensions[1].startTime).toBeGreaterThan(finishers[1].startTime)
     expect(extensions[1].startTime).toBeLessThan(finishers[2].startTime)

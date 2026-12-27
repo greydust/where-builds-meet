@@ -1,5 +1,4 @@
 import finiteBP from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min-bp.json"
-import finite from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
 import { assert, describe, expect, it } from "vitest"
 
 import { buildPresetRotationBundle } from "@/application/graduation"
@@ -9,16 +8,16 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
-function calculateKite(rotation: RotationRecord, build: string, calibrated = false) {
+function calculateKite(rotation: RotationRecord, build: string) {
   const bundle = buildPresetRotationBundle(
     {
       pathId: "bamboocutKite",
       martialArts: ["heavenwill", "skygrasp"],
       rotation,
-      breakthrough: calibrated ? "19" : "17",
+      breakthrough: "17",
       food: "SimmeringFishSlices",
-      divinecraft: calibrated ? "FirePoison" : "Fire",
-      script: calibrated ? "Wraithstrike" : "None",
+      divinecraft: "Fire",
+      script: "None",
       globalDebuffs: { ...defaultGlobalDebuffs },
       skillOverrides: {},
       previewId: null,
@@ -95,22 +94,4 @@ it("Kite BP uses ordinary Dodge to align with the first dummy attack", () => {
   )
   expect(attacks).toHaveLength(2)
   expect(attacks.every(row => row.actions.find(action => action.type === "takeDamage")?.damage === 0)).toBe(true)
-})
-
-it.each([
-  { preset: finite, build: "kite-fully-relayed-min" },
-  { preset: finiteBP, build: "kite-fully-relayed-min-bp" },
-])("replays finite Kite Qi crossings including recovery at BT19 with $build", ({ preset, build }) => {
-  const rotation = preset as RotationRecord
-  const fixed = calculateKite(rotation, build, true)
-  const auto = calculateKite({ ...rotation, automaticQiDamage: true }, build, true)
-  const markers = fixed.timeline.filter(row => row.step.event === "Qi")
-  expect(markers).toHaveLength(auto.qiTimings!.length)
-  auto.qiTimings!.forEach(({ time, ratio }, i) => {
-    expect(markers[i].step).toMatchObject({ targetQiRatio: ratio })
-    const offset = markers[i].startTime - fixed.anchorTime - time
-    expect(offset).toBeGreaterThan(0)
-    expect(offset).toBeLessThanOrEqual(0.0011)
-  })
-  expect(fixed.metrics.totalDamage).toBe(auto.metrics.totalDamage)
 })

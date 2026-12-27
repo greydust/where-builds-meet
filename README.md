@@ -73,6 +73,13 @@ npm run verify
 
 Simulation changes should also receive a focused calculation check.
 
+Run `npm run validate:qi` when adding or editing preset rotations. It checks
+uncommitted changes, including untracked presets, under `data/rotation/<group>/`.
+Set `QI_BASE` to a commit to compare the working tree against that revision.
+CI uses the pull request base or the previous main commit. Deleted presets
+are ignored. Ordinary tests check the fixed events and Qi mechanics without
+recalibrating unchanged presets against current character stats.
+
 Release deployment runs `npm run test:dps`, which blocks any unreviewed DPS,
 total damage, or duration change beyond 4 ULPs for any implemented path. Ordinary
 builds and tests exclude this release guard. Review failures before updating

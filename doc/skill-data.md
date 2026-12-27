@@ -46,13 +46,14 @@ Do not infer a fix merely from a new export's existence. DPS snapshot changes
 still require the normal review before refreshing accepted baselines.
 
 Physical attack Food resolves `effectiveStat` Solo Level tables through the
-shared progression resolver before character composition. It adds 140–280
-effective Physical Attack at Solo 18–19, 160–320 at 20–21, 200–400 at 22–23,
-and 240–480 at 24–25; Solo 17 retains 140–280. The displayed name is Food,
-while the persisted `SimmeringFishSlices` selection key is retained.
-Export `wwm-consumables-food.json` supplies the attack amounts (items
-220012, 220014, 220016 and 220020); level-band selection follows the user's
-instruction. Food stays in the effective-stat stage rather than raw attack.
+shared progression resolver before character composition. The persisted `SimmeringFishSlices` selection uses the first matching
+dish in descending Solo Level order, falling back to Clay Oven Flatbread
+(+140/+280 at 17–18). Global Twin Immortals Stew at 19 and Jadescale Slices
+at 20–21 both add +160/+320 (Global `wwm-consumables-food.json`, items
+220016 and 220014, buff 109515). Higher tiers use CN values for Twin Immortals
+Stew at 22–23 (+200/+400), Green Apple Wine at 24–25 (+240/+480), and
+百岁炙菌 at 26–27 (+280/+560). The tooltip resolves the same effect table.
+Food stays in the effective-stat stage rather than raw attack.
 
 Startling Spring uses explicit `stackEffects` so charged damage and Endurance
 cost both increase by 4% per stack. Ordinary effect lists are not implicitly
@@ -3205,7 +3206,7 @@ need source records. General and Mystic skills retain their existing definitions
 ### Food choices
 
 Food has two independent categories, each with its own None option. Physical
-Attack offers Clay Oven Flatbread (+140/+280 effective Physical Attack), while
+Attack offers the Solo Level dish described above, while
 Endurance offers Swallow’s Agility (巧燕). Both can be active together.
 The persisted `food` selection holds Physical Attack; `enduranceFood` holds
 Endurance. Legacy Swallow’s Agility selections migrate to Endurance with Physical
@@ -3608,7 +3609,7 @@ Hawkwing uses 1.8% Physical and Bellstrike Attack per tracked stack, matching no
 
 Bursting Nine’s second volley retains its 50% strength while using the same 30% then 20% repeated-arrow decay as the first volley. The seven-hit variants retain the first seven arrows of each volley, totaling 230% of the first arrow per volley before the second-volley multiplier. They share the original timing, resource costs, and cooldown group; the two-shot variant lands fourteen arrows in total. Rank-14 Phalanxbane Blade and Mortal Rope Dart use the existing no-flat-attack coefficient exception at 0.725%, scoped to their own martial-art tags. Anxi Soldier variants owned by Snowparting Blade do not inherit Phalanxbane’s talent.
 
-The attack-food key `SimmeringFishSlices` is retained for saved selections and now represents Clay Oven Flatbread (缸爐燒餅). It replaces the previous food rather than adding a second option. Older benchmark notes naming Simmering Fish Slices describe their original setup.
+The attack-food key `SimmeringFishSlices` is retained for saved selections and represents the current Solo Level dish. It replaces the previous food rather than adding a second option. Older benchmark notes naming Simmering Fish Slices describe their original setup.
 
 ## Set bonus equipment tiers
 

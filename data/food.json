@@ -1,7 +1,14 @@
 {
   "None": { "name": "None", "effect": { "stat": {} } },
   "SimmeringFishSlices": {
-    "name": "Food",
+    "name": "Clay Oven Flatbread",
+    "dishes": [
+      { "minSoloLevel": 26, "name": "Grilled Longevity Mushrooms" },
+      { "minSoloLevel": 24, "name": "Green Apple Wine" },
+      { "minSoloLevel": 22, "name": "Twin Immortals Stew" },
+      { "minSoloLevel": 20, "name": "Jadescale Slices" },
+      { "minSoloLevel": 19, "name": "Twin Immortals Stew" }
+    ],
     "effect": {
       "effectiveStat": {
         "minPhys": {
@@ -25,7 +32,7 @@
             null,
             140,
             140,
-            140,
+            160,
             160,
             160,
             200,
@@ -57,7 +64,7 @@
             null,
             280,
             280,
-            280,
+            320,
             320,
             320,
             400,

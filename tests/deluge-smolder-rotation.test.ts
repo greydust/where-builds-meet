@@ -5,7 +5,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it("replays Smolder's automatic Qi crossings through recovery at 40 ms", async () => {
+it("lands ten Smolder deflects at 40 ms", async () => {
   const fixture = (await loadDpsSnapshotFixtures()).find(entry => entry.id === "silkbindDeluge/dummy-1-min-smolder")!
   const simulate = (rotation: typeof fixture.rotation) =>
     calculateRotationBaseline(
@@ -25,22 +25,6 @@ it("replays Smolder's automatic Qi crossings through recovery at 40 ms", async (
       )!,
     )
   const fixed = simulate(fixture.rotation)
-  const rotation = structuredClone(fixture.rotation)
-  const opener = rotation.steps[rotation.start!.step]
-  rotation.automaticQiDamage = true
-  rotation.steps = rotation.steps.filter(step => step.type !== "event" || step.event !== "Qi")
-  rotation.start!.step = rotation.steps.indexOf(opener)
-  const automatic = simulate(rotation)
-  const events = fixed.timeline.filter(row => row.step.event === "Qi")
-  expect(events.map(row => row.step.event === "Qi" && row.step.targetQiRatio)).toEqual(
-    automatic.qiTimings!.map(hit => hit.ratio),
-  )
-  events.forEach((row, index) => {
-    const delay = row.startTime - fixed.anchorTime - automatic.qiTimings![index].time
-    expect(delay).toBeGreaterThanOrEqual(-1e-8)
-    expect(delay).toBeLessThanOrEqual(0.0011)
-  })
-  expect(fixed.metrics.totalDamage).toBe(automatic.metrics.totalDamage)
   expect(fixed.timeline.filter(row => row.step.skill === "DeflectSuccess")).toHaveLength(10)
 })
 

@@ -44,6 +44,7 @@ import {
   type CharacterProfile,
 } from "@/characterProfiles"
 import { isKnownInnerWay } from "@/data/innerWayDefinitions"
+import { effectForSoloLevel } from "@/data/soloLevelEffects"
 import { attunementData, type BuildSetup, type BuildSetupOverrides } from "@/gear"
 import { floatingGraceOptions, globalDebuffRowsFor, type GlobalDebuffState } from "@/globalDebuffs"
 import { dataText, gameText, t } from "@/i18n"
@@ -1181,16 +1182,27 @@ export function StatsTab({
                       <ButtonGroup>
                         {Object.entries(typedFoodDefinitions)
                           .filter(([value]) => foodAvailableForPath(value, pathId, key))
-                          .map(([value, definition]) => (
-                            <ButtonGroupOption
-                              key={value}
-                              label={gameText(definition.name)}
-                              selected={selected === value}
-                              onClick={() => onSetupSelectionChange(key, value)}
-                            >
-                              {setupStatus(key, value, selected === value)}
-                            </ButtonGroupOption>
-                          ))}
+                          .map(([value, definition]) => {
+                            const level = breakthrough.soloLevel
+                            const dish = definition.dishes?.find(item => level >= item.minSoloLevel)
+                            const { effectiveStat, stat } = effectForSoloLevel(definition.effect ?? {}, level, "Food")
+                            let description
+                            if (effectiveStat) {
+                              description = `${t("stat.minPhys")} +${effectiveStat.minPhys}\n${t("stat.maxPhys")} +${effectiveStat.maxPhys}`
+                            }
+                            if (stat?.maxEndurance) description = `${t("stat.maxEndurance")} +${stat.maxEndurance}`
+                            return (
+                              <ButtonGroupOption
+                                key={value}
+                                label={gameText(dish?.name ?? definition.name)}
+                                title={description}
+                                selected={selected === value}
+                                onClick={() => onSetupSelectionChange(key, value)}
+                              >
+                                {setupStatus(key, value, selected === value)}
+                              </ButtonGroupOption>
+                            )
+                          })}
                       </ButtonGroup>
                     </div>
                   )

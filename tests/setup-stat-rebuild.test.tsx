@@ -100,6 +100,7 @@ async function choose(panelName: string, optionName: string) {
   expect(option, `no option ${optionName} in ${panelName}`).toBeDefined()
   await act(async () => option!.click())
   await settle()
+  return option!
 }
 
 /**
@@ -136,7 +137,8 @@ it("rebuilds food stats before publishing DPS and restores the cached original o
   expect(localStorage.getItem("wwm-food-session-v1")).toBe("None")
 
   const dispatchesBeforeReturn = dpsDispatches("baseline").length
-  await choose("Food", "Food")
+  const stew = await choose("Food", "Twin Immortals Stew")
+  expect(stew.title).toBe("Min Physical Attack +160\nMax Physical Attack +320")
   expect(dpsDispatches("baseline")).toHaveLength(dispatchesBeforeReturn)
   expect(useRotationStore.getState().result!.metrics.dps).toBeCloseTo(fishDps, 8)
 })
@@ -233,7 +235,7 @@ it("migrates legacy Endurance food and keeps both food controls independent", as
   expect(useLoadoutStore.getState().setupSelections).toMatchObject({ food: "None", enduranceFood: "SwallowsAgility" })
   expect(localStorage.getItem("wwm-food-session-v1")).toBe("None")
   expect(localStorage.getItem("wwm-endurance-food-session-v1")).toBe("SwallowsAgility")
-  await choose("Food", "Food")
+  await choose("Food", "Twin Immortals Stew")
   expect(useLoadoutStore.getState().setupSelections).toMatchObject({
     food: "SimmeringFishSlices",
     enduranceFood: "SwallowsAgility",
