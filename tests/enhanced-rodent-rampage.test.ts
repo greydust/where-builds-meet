@@ -115,13 +115,21 @@ for (const sampled of [false, true]) {
       expect(rodentTimes(cut)).toHaveLength(3)
       expect(rodentTimes(build(input(opener)))).toEqual([])
     })
-    it("preserves automatic cadence through duration refresh and replaces ERR with RR when charges run out", () => {
+    it("restarts automatic launches on refresh while the previous projectile is in flight", () => {
       const refreshed = build(input([...opener, delay(2.2), cast("RodentRampage"), delay(11)]))
       const times = rodentTimes(refreshed)
       expect(times).toHaveLength(13)
-      times.forEach((time, index) => expect(time).toBeCloseTo(appliedAt + index + 1))
+      const refreshAt = appliedAt + 2.2 + mortal.RodentRampage.castTime
+      // The launch at +2.5 has already happened. Its hit at +3 survives refresh.
+      times.slice(0, 3).forEach((time, index) => expect(time).toBeCloseTo(appliedAt + index + 1))
+      times.slice(3).forEach((time, index) => expect(time).toBeCloseTo(refreshAt + index + 1))
+    })
+    it("keeps both launched Rodents when the third cast replaces the enhanced buff", () => {
       const replaced = build(input([...opener, cast("RodentRampage"), cast("RodentRampage"), delay(11)]))
-      expect(rodentTimes(replaced)).toHaveLength(1) // Preserved cadence launches no second Rodent before replacement.
+      expect(rodentTimes(replaced)).toEqual([
+        expect.closeTo(appliedAt + 1),
+        expect.closeTo(appliedAt + mortal.RodentRampage.castTime + 1),
+      ])
       const light = build(input([cast("RodentRampage"), ...opener, cast("InfernalLight1Rodent")])).find(
         row => row.step.skill === "InfernalLight1",
       )!
