@@ -1,6 +1,6 @@
 {
   "VerdantGust": {
-    "interruptPriority": { "sourceSkillId": 20303101, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 0.6666666666666667 }, "sourceSkillId": 20303101, "priority": 2 },
     "name": "Verdant Gust",
     "shortName": "Fan Q",
     "castTime": 0.75,
@@ -49,7 +49,7 @@
     }
   },
   "BoundlessBloom": {
-    "interruptPriority": { "sourceSkillId": 20303102, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 0.75, "retain": [1] }, "sourceSkillId": 20303102, "priority": 2 },
     "name": "Boundless Bloom",
     "shortName": "Fan Q (Enhanced)",
     "castTime": 1,

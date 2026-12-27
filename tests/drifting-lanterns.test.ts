@@ -13,8 +13,8 @@ import { rotationInterrupts } from "@/skillInterrupts"
 
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
-function simulate(wait?: number, attack?: number) {
-  const steps: RotationStep[] = [{ type: "skill", skill: "DriftingLanterns" }]
+function simulate(wait?: number, attack?: number, interruptAt?: number) {
+  const steps: RotationStep[] = [{ type: "skill", skill: "DriftingLanterns", interruptAt }]
   if (wait !== undefined)
     steps.push({ type: "skill", skill: "Wait" }, { type: "skill", skill: "DriftingLanternsDetonate" })
   if (attack !== undefined) steps.push({ type: "event", event: "TakeDamage", startTime: attack, damage: 1 })
@@ -257,4 +257,11 @@ it("skips out-of-range and detonated shots when choosing an attack", () => {
     expect(start).toBeLessThan(7)
     expect(result.timeline.find(r => r.step.skill === "DeflectSuccess")!.startTime).toBe(start)
   }
+})
+
+it.each([1.217391, 1.234783])("preserves automatic arrows and detonation after a %ss cut", interruptAt => {
+  const rows = simulate(undefined, undefined, interruptAt)
+  expect(rows.find(r => r.step.skill === "Finish")!.startTime).toBeCloseTo(interruptAt, 6)
+  expect(hits(rows)).toEqual(hits(simulate()))
+  expect(hits(simulate(3, undefined, interruptAt)).filter(hit => hit.skill === "LanternBlast")).toHaveLength(5)
 })

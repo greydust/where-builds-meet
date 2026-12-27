@@ -149,6 +149,11 @@ export function skillInterruptPoints(
       }
     }
   }
+  const movePost = skill.interruptPriority?.movePost
+  if (movePost) {
+    const point = actionPoints.get(movePost.time)
+    actionPoints.set(movePost.time, { description: { kind: "recovery" }, ...movePost, ...point })
+  }
   if (!actionPoints.size && !componentPoints.length && !routePoints?.length) return explicit
   for (const point of explicit) {
     if (point.segment !== undefined) continue
@@ -247,7 +252,10 @@ export function canFollowInterrupt(
   const nextPriority =
     followUp.interruptPriority?.entryCommand?.priority ??
     castPriority(followUp, context.followUpBuffs, context.followUpTime)
-  return priority !== undefined && nextPriority !== undefined && nextPriority > priority
+  if (priority === undefined || nextPriority === undefined) return false
+  if (nextPriority > priority) return true
+  const movePost = source.interruptPriority?.movePost
+  return movePost !== undefined && point.segment === undefined && point.time >= movePost.time
 }
 
 export function interruptedActionTime(time: number, actionIndex: number, point: SkillInterruptPoint) {

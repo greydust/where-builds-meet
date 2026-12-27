@@ -2,6 +2,7 @@
   "DriftingLanterns": {
     "name": "Drifting Lanterns",
     "interruptPriority": {
+      "movePost": { "time": 1.234783, "retain": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] },
       "sourceSkillId": 2300200,
       "priority": 2,
       "windows": [{ "priority": 99, "from": 0, "until": 1.217391 }]
@@ -18,7 +19,7 @@
         "requirement": [{ "target": "self", "value": "Turnaround" }]
       },
       { "type": "apply", "target": "self", "value": "SkyLanterns", "stack": 5, "reapply": true, "time": 0 },
-      { "type": "interrupt", "time": 1.217391 },
+      { "type": "interrupt", "time": 1.217391, "interrupt": { "retain": [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] } },
       {
         "type": "apply",
         "target": "self",
@@ -86,6 +87,7 @@
   "DriftingLanternsDetonate": {
     "name": "Drifting Lanterns (Detonate)",
     "interruptPriority": {
+      "movePost": { "time": 1.45 },
       "sourceSkillId": 2300201,
       "priority": 2,
       "windows": [{ "priority": 99, "from": 0, "until": 1.05 }]

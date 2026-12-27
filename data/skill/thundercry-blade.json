@@ -27,7 +27,7 @@
         }
       }
     ],
-    "interruptPriority": { "sourceSkillId": 20401103, "priority": 2 },
+    "interruptPriority": { "movePost": { "time": 2.314 }, "sourceSkillId": 20401103, "priority": 2 },
     "name": "Avalanche",
     "shortName": "Charged",
     "castTime": 3.395,

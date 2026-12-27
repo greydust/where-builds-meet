@@ -179,6 +179,8 @@ export type SkillRecord = {
     canCancelDefense?: boolean
     sourceSkillId?: number
     priority: number
+    /** Earlier code-3 opening on the same clock as the cast's interrupt points. */
+    movePost?: Pick<SkillInterruptPoint, "time" | "retain">
     /** Separate command that must interrupt the preceding skill before this attack can start. */
     entryCommand?: { sourceSkillId: number; priority: number }
     /** A different action selected at cast entry retains its priority after consuming the buff. */

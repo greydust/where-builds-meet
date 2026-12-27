@@ -720,8 +720,11 @@ All Mystic skills, including their composite components, ignore ping. Defense, D
 
 The initial cast uses ordinary recovery at 1.737391 s as Full Cast.
 The animation continues to 2.465217 s. At 1.217391 s the priority drops
-from 99 to 2, allowing higher-priority follow-ups. The delayed arrows
-remain timed from cast start.
+from 99 to 2, allowing higher-priority follow-ups. At 1.234783 s MOVEPOST also admits equal and lower priorities, including
+Fleeting Trace. Detonate reaches MOVEPOST at 1.45 s including startup.
+Global 27bf9ab8 initial timeline 979 starts graph 37 at 0.486957 s.
+Its unbound delays 433 and 435 preserve the automatic sequence and Archery
+through both cuts. Turnaround remains a full recovery effect.
 
 Global manifest `27bf9ab8`, skill 2300200, normal level 81 (index 80) gives
 5.9417358 physical and attribute scaling and 980.386407 flat physical damage.
@@ -932,6 +935,15 @@ Reveldrift uses priority 1000 from 0.466s and still admits Realmplay at 0.63s.
 Hero's Blood – Inebriate uses priority 1000 from 0.7727272727272726s until
 2.909090909090909s. Heavenfall Surge uses priority 1000 until 0.9s, then sets
 priority 2 before its second hit. Its Global and CN action graphs agree.
+For an earlier MOVEPOST on the modeled cast, `interruptPriority.movePost`
+adds a selectable recovery point. Its `time` is in unscaled cast seconds.
+Code 3 admits equal and lower priorities from this point through POST.
+Use it where both combo and non-combo masks admit code 3. Keep explicit
+weapon, guard, exclusive route and tag restrictions. Do not copy a parent
+clock into a component. When ordinary recovery already uses MOVEPOST,
+no additional point is needed. Use `retain` for independent pending events.
+See the [MOVEPOST audit](movepost-audit.md).
+
 A point can `allow` named skills at other priorities, or use `only` for an
 exclusive route. These permissions also require weapon eligibility.
 `denyTags` records an excluded follow-up class. A skill with
@@ -4446,7 +4458,7 @@ automatic Drifting Lanterns self-hits at 14.510 and 44.596 s within 3 m.
 流火墜野 extends the window during each exhaustion at 22.959 and 53.124 s.
 
 Both routes cast 臨流撫刃 at 12 m. Its 10 m attack misses, but T6 大澤生雲 grants 覆澤 on cast. Walk to 3 m over 2 s. Both routes apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Each reserves 100 Vitality for two Drifting Lanterns casts.
-The tank route starts combat on 馳波投梭 and cancels 莫鑑流沫 at 0.815 s. Cancel 輕舟渡浦 with Ghostly Steps – Umbra, then use a second 馳波投梭 to reach 100 龍威 and open 上青霄 with 連山出雲. Cancel it at 0.38 s with staff Deflect, then cancel 蟄龍存身 at 1.234 s into the first parry. Spending 40 Vitality early leaves time to recover before the second Lanterns cast. Switch to staff for Serene Breeze immediately after the second finisher hits.
+The tank route starts combat on 馳波投梭 and cancels 莫鑑流沫 at 0.815 s. Cancel 輕舟渡浦 with Ghostly Steps – Umbra, then use a second 馳波投梭 to reach 100 龍威 and open 上青霄 with 連山出雲. Cancel it at 0.38 s with staff Deflect, then cancel 蟄龍存身 at 1.234 s into the first parry. Spending 40 Vitality early leaves time to recover before the second Lanterns cast. At the first Drifting Lanterns MOVEPOST (1.234783 s), use staff 連山出雲 for 0.2 s and Deflect before switching to Heng Blade. Leave the second Lanterns cast at full recovery. Switch to staff for Serene Breeze immediately after the second finisher hits.
 The three finishers land at 21.058, 43.026 and 59.959 s with four 覆澤
 stacks each. The tank route omits Flute. Qi breaks at 21.058 and
 46.852 s. Fixed markers follow the triggering hit by 0.15 ms. Morale Chant
@@ -4454,12 +4466,11 @@ on the second finisher therefore reads pre-crossing Qi in the saved route,
 where automatic Qi updates before that proc.
 
 Dummy 1 Min non-tank enters combat at 3 m with finite Vitality and dummy attacks off.
-Cancel 兼山定勢 with Heng Blade Deflect after the first hit and use 亂雲渡野 to complete the opening gauge. Parry the first automatic
-arrow from each Drifting Lanterns cast at 10.035 and 40.122 s. After 馳波投梭, use two 連山出雲 casts with a Heng Blade Deflect between them. Cancel the second at 0.731 s into 兼山定勢 at 39.970 s. The second
+Cancel 兼山定勢 with Heng Blade Deflect after the first hit and use 亂雲渡野 to complete the opening gauge. Take 莫鑑流沫 through 0.815 s. Parry the first automatic arrow from each Drifting Lanterns cast at 10.276 and 40.276 s. After 馳波投梭, use two 連山出雲 casts with a Heng Blade Deflect between them. Cancel the second at 0.731 s into 兼山定勢 at 39.943 s. The second
 parry stores 40 龍威 earned from 雨當誅雲, 馳波投梭 and 連山出雲. On expiry, combine the
 refund and another 5 from 連山出雲 with 50 from 亂雲渡野 and 10 from 輕舟渡浦 to re-enter 上青霄.
 Five entries and one 流火墜野 extension fund two 滄溟兩生 hits with four 覆澤
-stacks each. After each Lanterns cast, cancel 輕舟渡浦 at 0.58 s with Heng Blade Deflect. Use staff Serene Breeze between 輕舟渡浦 and 馳波投梭 before the first Qi break at 26.679 s. Enter 上青霄 with a 0.35 s 輕舟渡浦, then cancel two 雨當誅雲 casts at 0.86 s each with Deflect. The first finisher lands at 30.698 s. Save Flute for the final finisher. Cancel the last three 雨當誅雲 casts at 0.86 s with staff Serene Breeze, Heng Blade Deflect and Flute respectively. The second finisher breaks Qi at 59.813 s.
+stacks each. Switch to Heng Blade before the first Lanterns cast. At 1.234783 s use 輕舟渡浦 through 0.846 s and Deflect. Wait for the second Lanterns cooldown, then cancel at 1.217391 s with staff Deflect before switching to Heng Blade. Take 輕舟渡浦 through 0.58 s and Deflect. Use staff Serene Breeze between 輕舟渡浦 and 馳波投梭 before the first Qi break at 26.211 s. Enter 上青霄 with a 0.35 s 輕舟渡浦, then cancel two 雨當誅雲 casts at 0.86 s each with Deflect. The first finisher lands at 30.703 s. Save Flute for the final finisher. Cancel the last three 雨當誅雲 casts at 0.86 s with staff Serene Breeze, Heng Blade Deflect and Flute respectively. The second finisher breaks Qi at 59.786 s.
 
 20802207 graphs 1 and 3 spend three charges on cast and return them on
 a miss. Preview models the net cost at the hit. Damage and 覆澤 consumption
