@@ -1,0 +1,17 @@
+{
+  "EnergySurge": {
+    "name": "Energy Surge",
+    "shortName": "ES",
+    "duration": 5,
+    "maxStack": 2,
+    "refresh": true,
+    "trigger": {
+      "event": "skillStart",
+      "requirement": [
+        { "target": "skillTag", "value": "VagrantSword" },
+        { "operator": "not", "operand": [{ "target": "skillTag", "value": "SubAction" }] }
+      ],
+      "action": { "type": "consumeResource", "value": "Endurance", "amount": 1, "creditResourceSpend": false }
+    }
+  }
+}

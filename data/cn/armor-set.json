@@ -1,0 +1,130 @@
+{
+  "MingYun": {
+    "name": "暝雲",
+    "altersTimeline": true,
+    "tags": ["StonesplitAscent", "CangJiangHuMiao", "JiuQuLongJian"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": { "name": "2", "effect": { "rawStat": { "physicalDefense": 80.2 } } },
+      "4": {
+        "name": "4",
+        "effect": [
+          { "rawStat": { "physicalDefense": 80.2 }, "condition": "MingYun4P" },
+          { "effect": { "directDamageReduction": 0.1 } }
+        ]
+      }
+    }
+  },
+  "MingKe": {
+    "name": "Reinchime",
+    "altersTimeline": true,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": { "name": "2", "effect": { "rawStat": { "physicalDefense": 80.2 } } },
+      "4": {
+        "name": "4",
+        "effect": [
+          { "rawStat": { "physicalDefense": 80.2 } },
+          {
+            "target": "RadiantDrum",
+            "modify": {
+              "action": [
+                { "type": "apply", "target": "self", "value": "Tailwind", "time": "expire" },
+                { "type": "apply", "target": "self", "value": "MingKeSelf", "stack": 1, "time": 0 }
+              ]
+            }
+          },
+          {
+            "target": "Tailwind",
+            "modify": {
+              "action": [{ "type": "apply", "target": "self", "value": "MingKeSelf", "stack": 1, "time": 0 }]
+            }
+          },
+          {
+            "target": "FloatingGrace",
+            "modify": {
+              "action": [{ "type": "apply", "target": "self", "value": "MingKeSelf", "stack": 1, "time": 0 }]
+            }
+          },
+          {
+            "target": "FloatingGraceDeluge",
+            "modify": {
+              "action": [{ "type": "apply", "target": "self", "value": "MingKeSelf", "stack": 1, "time": 0 }]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Brimflow": {
+    "name": "Brimflow",
+    "altersTimeline": true,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "physicalDefense": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                39,
+                45.4,
+                45.4,
+                52.8,
+                52.8,
+                60.6,
+                60.6,
+                69.8,
+                69.8,
+                80.2,
+                80.2
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": { "physicalDefense": 80.2 },
+          "trigger": {
+            "event": "takeDamage",
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Inebriate" },
+                  { "target": "self", "value": "InebriateDeepdaze" },
+                  { "target": "self", "value": "Flamelash" },
+                  { "target": "self", "value": "FlowerBurial" },
+                  { "target": "self", "value": "BoltFengRui" },
+                  { "target": "self", "value": "ShangQingXiao" }
+                ]
+              }
+            ],
+            "action": { "type": "apply", "target": "self", "value": "Brimflow", "stack": 1, "reapply": true }
+          }
+        }
+      }
+    }
+  }
+}

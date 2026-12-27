@@ -1,0 +1,130 @@
+{
+  "BloodBurstDamage": {
+    "name": "Blood Burst Damage",
+    "castTime": 0,
+    "action": [
+      {
+        "type": "damage",
+        "qi": { "rate": 0.3 },
+        "phyCoef": 2.4,
+        "attrCoef": 2.4,
+        "time": 0,
+        "modifier": [
+          {
+            "requirement": [
+              { "target": "target", "value": "SoulShaken" },
+              { "target": "equippedMartialArt", "value": "strategicSword" }
+            ],
+            "effect": { "skillQiRateAdd": 0.3 }
+          },
+          {
+            "requirement": [{ "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }],
+            "effect": { "GuaranteedAffinity": true }
+          }
+        ]
+      },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "UmbraBleeding",
+        "duration": 10,
+        "maxRemaining": 16,
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "SwordHorizonT3" },
+            { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }
+          ]
+        }
+      },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "Smolder",
+        "duration": 10,
+        "maxRemaining": 16,
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "SwordHorizonT3" },
+            { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }
+          ]
+        }
+      },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "QingyisPoison",
+        "duration": 10,
+        "maxRemaining": 16,
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "SwordHorizonT3" },
+            { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }
+          ]
+        }
+      },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "WeepingBlood",
+        "duration": 10,
+        "maxRemaining": 16,
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "SwordHorizonT3" },
+            { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }
+          ]
+        }
+      },
+      {
+        "type": "consumeResource",
+        "value": "SwordsZenith",
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [{ "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 }]
+        },
+        "amount": "all"
+      },
+      {
+        "type": "addResource",
+        "value": "SwordsZenith",
+        "time": 0,
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "resource", "value": "SwordsZenith", "comparison": ">=", "amount": 100 },
+            { "target": "self", "value": "SwordHorizonT6" }
+          ]
+        },
+        "amount": 20
+      },
+      {
+        "type": "addResource",
+        "value": "SwordsZenith",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "SwordHorizonT3" }],
+        "amount": 20
+      }
+    ],
+    "modifier": [],
+    "tags": [
+      "Triggered",
+      "StrategicSword",
+      "Bleed",
+      "HighBleed",
+      "DirectDamage",
+      "BloodBurstDamage",
+      "Sword",
+      "MartialArts"
+    ],
+    "skillBreakdownCategory": "Blood Burst"
+  }
+}

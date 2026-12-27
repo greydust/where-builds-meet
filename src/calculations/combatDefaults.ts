@@ -1,4 +1,7 @@
 import bossData from "@gamedata/boss.json"
+import cnBossData from "@gamedata/cn/boss.json"
+
+import { isCN } from "@/application/server"
 
 export const DEFAULT_TARGET_HP_RATIO = 0.99
 
@@ -60,7 +63,7 @@ export type BossDefinition = {
     recoveryImmunity: number
   }
 }
-export const bossDefinitions: BossDefinition[] = bossData as BossDefinition[]
+export const bossDefinitions: BossDefinition[] = (isCN ? cnBossData : bossData) as BossDefinition[]
 export const bossDefinitionById = new Map(bossDefinitions.map(definition => [definition.id, definition]))
 
 /** Resolves a rotation's practice target. The legacy `dummyAttack` flag is its former two-value form. */

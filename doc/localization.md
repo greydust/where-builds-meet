@@ -225,3 +225,7 @@ messages have independent AI language review, not human approval. The coverage
 test checks every published locale against the English key set, while runtime
 English fallback remains available for future catalog additions or missing
 messages in a loaded asset.
+
+## CN script and armor terms
+
+CN script and armor names use separate catalog keys. The December 26 CN snapshot fd03a960 supplies the Simplified Chinese names. For matching IDs and names, the December 25 Global translation database provides localized item text through effective English references, with diff records taking precedence. CN scripts 230022 and 230023 use regional names instead of Global labels. Simulator-specific trigger and coverage wording is translated separately. The CN additions include AI-reviewed Simplified Chinese, Traditional Chinese and Korean text. Other new language variants have automated completeness checks only.

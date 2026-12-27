@@ -1,0 +1,83 @@
+{
+  "RiptideReflex": {
+    "effect": {
+      "RiptideReflexT1": {
+        "trigger": [
+          {
+            "event": "damage",
+            "cooldown": 10,
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "BladeboundThread" },
+                  { "target": "skillTag", "value": "QiankunsLock" },
+                  { "target": "skillTag", "value": "SpringSorrow" },
+                  { "target": "skillTag", "value": "MoonShatterSpring" },
+                  { "target": "skillTag", "value": "JadebreakProjectile" },
+                  { "target": "skillTag", "value": "PeaksSpringlessSilence" },
+                  { "target": "skillTag", "value": "CraneWings" }
+                ]
+              },
+              { "operator": "not", "operand": [{ "target": "self", "value": "RiptideReflexT4" }] }
+            ],
+            "action": [{ "type": "trigger", "value": "RiptideControl" }]
+          }
+        ]
+      },
+      "RiptideReflexT3": {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "target", "value": "Controlled" },
+                  { "target": "target", "value": "BoneCorrosion" }
+                ]
+              },
+              { "target": "skillTag", "value": "MartialArt" }
+            ],
+            "effect": { "qiDMGBonus": 0.1 }
+          }
+        ]
+      },
+      "RiptideReflexT4": {
+        "trigger": [
+          {
+            "event": "damage",
+            "cooldown": 5,
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "BladeboundThread" },
+                  { "target": "skillTag", "value": "QiankunsLock" },
+                  { "target": "skillTag", "value": "SpringSorrow" },
+                  { "target": "skillTag", "value": "MoonShatterSpring" },
+                  { "target": "skillTag", "value": "JadebreakProjectile" },
+                  { "target": "skillTag", "value": "PeaksSpringlessSilence" },
+                  { "target": "skillTag", "value": "CraneWings" }
+                ]
+              },
+              { "target": "self", "value": "RiptideReflexT4" }
+            ],
+            "action": [{ "type": "trigger", "value": "RiptideControl" }]
+          }
+        ]
+      },
+      "RiptideReflexT6": {
+        "trigger": [
+          {
+            "event": "damage",
+            "requirement": [
+              { "target": "skillTag", "value": "Light" },
+              { "target": "self", "value": "BoneGrinding" }
+            ],
+            "action": [{ "type": "trigger", "value": "BoneGrindingExtension" }]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -162,7 +162,11 @@ for (const [key, english] of statLabels) {
 // preview path would never be read. Its files are walked for validation but not scanned.
 const dataFiles = await filesUnder(
   path.join(root, "data"),
-  candidate => candidate.endsWith(".json") && !candidate.startsWith(path.join(root, "data", "preview")),
+  candidate =>
+    candidate.endsWith(".json") &&
+    (candidate === path.join(root, "data", "cn", "script.json") ||
+      candidate === path.join(root, "data", "cn", "armor-set.json") ||
+      !["preview", "cn"].some(folder => candidate.startsWith(path.join(root, "data", folder, path.sep)))),
 )
 const dataSources = await Promise.all(dataFiles.map(async file => [file, await readFile(file, "utf8")]))
 for (const [file, source] of dataSources) {

@@ -2,6 +2,8 @@ import armorSetJson from "@gamedata/armor-set.json"
 import arsenalJson from "@gamedata/arsenal.json"
 import attunementJson from "@gamedata/attunement.json"
 import bowRingSetJson from "@gamedata/bow-ring-set.json"
+import cnArmorSets from "@gamedata/cn/armor-set.json"
+import cnBowRingSets from "@gamedata/cn/bow-ring-set.json"
 import defaultSetupJson from "@gamedata/default-setup.json"
 import gearSetJson from "@gamedata/gear-set.json"
 import gearJson from "@gamedata/gear.json"
@@ -11,6 +13,7 @@ import statJson from "@gamedata/stat.json"
 
 import { activeBuildStorageKey, buildListStorageKey, legacyGearStorageKey } from "@/application/persistence/keys"
 import { readLegacyBuildSetup, readLegacyGearInventory } from "@/application/persistence/legacy"
+import { isCN } from "@/application/server"
 import { canonicalAttunementKey, type AttunementTagFilter } from "@/calculations/attunementStats"
 import type { AttunementStats } from "@/calculations/damage"
 import { getPersistentItem, scopedStorageKey } from "@/persistentStorage"
@@ -303,8 +306,11 @@ export type SetDefinition = {
   options: Record<string, { name: string; effect?: unknown }>
 }
 export const weaponSetDefinitions = gearSetJson as Record<string, SetDefinition>
-export const armorSetDefinitions = armorSetJson as Record<string, SetDefinition>
-const bowRingSetDefinitions = bowRingSetJson as Record<string, unknown>
+export const armorSetDefinitions = (isCN ? { ...armorSetJson, ...cnArmorSets } : armorSetJson) as Record<
+  string,
+  SetDefinition
+>
+export const bowRingSetDefinitions = isCN ? { ...bowRingSetJson, ...cnBowRingSets } : bowRingSetJson
 const arsenalDefinitions = arsenalJson as Record<string, unknown>
 const configuredDefaultSetup = defaultSetupJson as BuildSetup
 
@@ -456,10 +462,12 @@ export function normalizeBuildSetupOverrides(value: unknown): BuildSetupOverride
   return result
 }
 
-const buildPresetModules = import.meta.glob("../data/build/**/*.json", { eager: true, import: "default" }) as Record<
-  string,
-  BuildPreset
->
+const defaultPresetTier = isCN ? 120 : 96
+const buildPresetModules = (
+  isCN
+    ? import.meta.glob("../data/cn/build/**/*.json", { eager: true, import: "default" })
+    : import.meta.glob("../data/build/**/*.json", { eager: true, import: "default" })
+) as Record<string, BuildPreset>
 function buildGroupFromModulePath(modulePath: string) {
   return /\/build\/([^/]+)\//.exec(modulePath)?.[1]
 }
@@ -731,7 +739,7 @@ export function loadGearInventory(): GearInventory {
   }
 }
 
-export function buildPresetInventory(preset: BuildPreset, gearTier: GearLevel = 96): GearInventory {
+export function buildPresetInventory(preset: BuildPreset, gearTier: GearLevel = defaultPresetTier): GearInventory {
   const gear = preset.gearByTier[String(gearTier)]
   if (!gear) throw new RangeError(`Missing gear tier ${gearTier} in preset ${preset.id}`)
   const entries = gearSlots.flatMap((slot): Array<{ slot: GearSlot; item: GearItem }> => {
@@ -816,7 +824,7 @@ export function resolveBuildInventory(
   entry: BuildEntry,
   sharedItems: GearItem[] = [],
   weapons?: [WeaponId, WeaponId],
-  gearTier: GearLevel = 96,
+  gearTier: GearLevel = defaultPresetTier,
 ): GearInventory {
   let inventory: GearInventory
   if (entry.isDefault) {
@@ -859,7 +867,7 @@ export function duplicateBuildState(
   current: BuildState,
   sourceId: string,
   duplicate: { id: string; name: string },
-  gearTier: GearLevel = 96,
+  gearTier: GearLevel = defaultPresetTier,
 ): BuildState {
   const source = current.entries.find(entry => entry.id === sourceId)
   if (!source) throw new Error(`Cannot duplicate missing build ${sourceId}.`)

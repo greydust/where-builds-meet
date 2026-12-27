@@ -1,6 +1,8 @@
+import cnWalking from "@gamedata/cn/skill-walking.json"
 import walking from "@gamedata/skill-walking.json"
 import system from "@gamedata/system.json"
 
+import { isCN } from "@/application/server"
 import type { WeaponFamily } from "@/types"
 
 import type { EditableObject, SkillRecord, TrackedEffect } from "./rotationTimeline"
@@ -18,7 +20,9 @@ type WalkEvidence = {
   window?: number[]
   steadyState?: { unitsPerSecond: number }
 }
-const actionEvidence: Record<number, { phases: Record<string, WalkEvidence> }> = walking.skills
+const actionEvidence: Record<number, { phases: Record<string, WalkEvidence> }> = isCN
+  ? cnWalking.skills
+  : walking.skills
 
 /** A component inherits the parent's action only if it represents a phase of it. */
 export function skillWalkWindow(

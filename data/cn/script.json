@@ -1,0 +1,219 @@
+{
+  "Jieyi": {
+    "name": "Jieyi Script",
+    "description": "Critical DMG +10%. Disabled for 2 seconds after taking an undefended direct hit, except multiplayer boss basic attacks.",
+    "altersTimeline": true,
+    "effect": {
+      "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ScriptSuppressed" }] }],
+      "effect": { "critDmgBonus": 0.1 },
+      "trigger": {
+        "event": "takeDamage",
+        "action": { "type": "apply", "target": "self", "value": "ScriptSuppressed", "stack": 1 }
+      }
+    }
+  },
+  "Guangyi": {
+    "name": "Guangyi Script",
+    "description": "Affinity DMG +10%. Disabled for 2 seconds after taking an undefended direct hit, except multiplayer boss basic attacks.",
+    "altersTimeline": true,
+    "effect": {
+      "requirement": [{ "operator": "not", "operand": [{ "target": "self", "value": "ScriptSuppressed" }] }],
+      "effect": { "affinityDmgBonus": 0.1 },
+      "trigger": {
+        "event": "takeDamage",
+        "action": { "type": "apply", "target": "self", "value": "ScriptSuppressed", "stack": 1 }
+      }
+    }
+  },
+  "Xuanshi": {
+    "name": "Xuanshi Script",
+    "description": "Mystic Skill DMG +12%. Disabled for 2 seconds after taking an undefended direct hit, except multiplayer boss basic attacks.",
+    "altersTimeline": true,
+    "effect": {
+      "requirement": [
+        { "operator": "not", "operand": [{ "target": "self", "value": "ScriptSuppressed" }] },
+        { "target": "skillTag", "value": "Mystic" }
+      ],
+      "effect": { "dmgBonus": 0.12 },
+      "trigger": {
+        "event": "takeDamage",
+        "action": { "type": "apply", "target": "self", "value": "ScriptSuppressed", "stack": 1 }
+      }
+    }
+  },
+  "Waveborn": {
+    "name": "Canghai Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Critical DMG, up to 10 stacks. Lasts 30 minutes.",
+    "image": "waveborn-script.png",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": { "event": "battleStart", "action": { "type": "apply", "target": "self", "value": "WavebornClock" } }
+    }
+  },
+  "Clearfall": {
+    "name": "Qiuming Script",
+    "description": "In combat, gain 1 stack every 3 seconds while above 50% HP and lose 1 stack every 3 seconds while below 50% HP. Each stack grants 1% Affinity DMG, up to 10 stacks. Lasts 30 minutes.",
+    "image": "clearfall-script.png",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": { "event": "battleStart", "action": { "type": "apply", "target": "self", "value": "ClearfallClock" } }
+    }
+  },
+  "Revelry": {
+    "name": "Revelry Script",
+    "description": "Taking damage below 30% HP grants Revelry. Damage dealt and taken increase by 20% for 20 seconds, once per minute.",
+    "image": "revelry-script.png",
+    "altersTimeline": true,
+    "effect": {
+      "trigger": {
+        "event": "takeDamage",
+        "requirement": [{ "target": "selfHPPercentage", "comparison": "<", "amount": 30 }],
+        "action": { "type": "apply", "target": "self", "value": "Revelry", "stack": 1 }
+      }
+    }
+  },
+  "Kudu": {
+    "name": "Scroll of Poison",
+    "description": "Extends the Poison weapon coating by 5 seconds. No change with continuous Divinecraft uptime.",
+    "effect": {}
+  },
+  "Xinhuo": {
+    "name": "Scroll of Flame",
+    "description": "Extends the Fire weapon coating by 5 seconds. No change with continuous Divinecraft uptime.",
+    "effect": {}
+  },
+  "GanShui": {
+    "name": "Scroll of Water",
+    "description": "Extends the Water weapon coating by 5 seconds. No change with continuous Divinecraft uptime.",
+    "effect": {}
+  },
+  "Changsheng": {
+    "name": "Longevity Script",
+    "description": "Increases medicine recovery by 15%.",
+    "effect": {
+      "requirement": [{ "target": "skillTag", "value": "Medicine" }],
+      "effect": { "fixedHealingBonus": 0.15 }
+    },
+    "altersTimeline": true
+  },
+  "Hudong": {
+    "name": "Swiftness Script",
+    "description": "Reduces dodge endurance cost by 5% and increases walking speed by 5%.",
+    "effect": {
+      "walkSpeedBonus": 0.05,
+      "requirement": [{ "target": "skillTag", "value": "Dodge" }],
+      "effect": { "resourceCostMultiplier": { "Endurance": 0.95 } }
+    },
+    "altersTimeline": true
+  },
+  "Zishou": {
+    "name": "Defense Script",
+    "description": "Increases interruption resistance by 20%. Not simulated.",
+    "effect": {}
+  },
+  "Pingfu": {
+    "name": "Restoration Script",
+    "description": "Endurance recovery +5%. Personal Qi recovery +20% is not simulated.",
+    "effect": { "resourceRegenerationBonus": { "resource": "Endurance", "bonus": 0.05, "belowRatio": 1 } },
+    "altersTimeline": true
+  },
+  "Wanjun": {
+    "name": "Resilience Script",
+    "description": "Reduces damage dealt and taken by 20% below 30% HP.",
+    "effect": {
+      "requirement": [{ "target": "selfHPPercentage", "comparison": "<", "amount": 30 }],
+      "effect": { "dmgBonus": -0.2, "directDamageReduction": 0.2 }
+    },
+    "altersTimeline": true
+  },
+  "Wuxin": {
+    "name": "Heartless Script",
+    "description": "Reduces damage taken by 20% while controlled.",
+    "effect": {
+      "requirement": [{ "target": "self", "value": "SelfControlled" }],
+      "effect": { "directDamageReduction": 0.2 }
+    },
+    "altersTimeline": true
+  },
+  "Zhanjin": {
+    "name": "Nearwatch Script",
+    "description": "Hitting at least 3 enemies in one attack grants 10 Physical Resistance for 5 seconds.",
+    "effect": {
+      "trigger": {
+        "event": "damage",
+        "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 3 }],
+        "action": { "type": "apply", "target": "self", "value": "Zhanjin", "stack": 1, "reapply": true }
+      }
+    },
+    "altersTimeline": true
+  },
+  "Youmu": {
+    "name": "Roving Gaze Script",
+    "description": "Hitting at least 3 enemies in one attack grants 10 All Attribute Penetration for 5 seconds.",
+    "effect": {
+      "trigger": {
+        "event": "damage",
+        "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 3 }],
+        "action": { "type": "apply", "target": "self", "value": "Youmu", "stack": 1, "reapply": true }
+      }
+    },
+    "altersTimeline": true
+  },
+  "Yanwang": {
+    "name": "Yama's Script",
+    "description": "Hitting at least 3 enemies in one attack restores 3% max HP once every 5 seconds.",
+    "effect": {
+      "trigger": {
+        "event": "damage",
+        "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 3 }],
+        "cooldown": 5,
+        "action": { "type": "trigger", "value": "YanwangRecovery" }
+      }
+    },
+    "altersTimeline": true
+  },
+  "Ningguang": {
+    "name": "Gleaming Script",
+    "description": "Every 10% HP lost reduces damage dealt by 4% and damage taken by 3%.",
+    "effect": {
+      "effect": {
+        "dmgBonus": {
+          "function": "segment",
+          "mode": "UpperBoundInclusive",
+          "param1": "currentHPPercentage",
+          "param2": [10, 20, 30, 40, 50, 60, 70, 80, 90],
+          "param3": [-0.36, -0.32, -0.28, -0.24, -0.2, -0.16, -0.12, -0.08, -0.04, -0.0]
+        },
+        "directDamageReduction": {
+          "function": "segment",
+          "mode": "UpperBoundInclusive",
+          "param1": "currentHPPercentage",
+          "param2": [10, 20, 30, 40, 50, 60, 70, 80, 90],
+          "param3": [0.27, 0.24, 0.21, 0.18, 0.15, 0.12, 0.09, 0.06, 0.03, 0.0]
+        }
+      }
+    },
+    "altersTimeline": true
+  },
+  "Yunshui": {
+    "name": "Cloudwater Script",
+    "description": "In PvP, repeated stagger or control for 6 seconds drains 10 Qi and restores 10 Qi to you. Refresh within 3.6 seconds.",
+    "effect": {
+      "controlQiTransfer": { "states": ["Staggered", "Controlled"], "duration": 6, "maxGap": 3.6, "amount": 10 }
+    },
+    "altersTimeline": true
+  },
+  "Yinguo": {
+    "name": "Karma Script",
+    "description": "Damage against staggered targets increases by 8%.",
+    "effect": { "requirement": [{ "target": "target", "value": "Staggered" }], "effect": { "dmgBonus": 0.08 } }
+  },
+  "Wuchang": {
+    "name": "Chaos Script",
+    "description": "Damage increases by 6% against staggered targets and 10% against controlled targets.",
+    "effect": [
+      { "requirement": [{ "target": "target", "value": "Staggered" }], "effect": { "dmgBonus": 0.06 } },
+      { "requirement": [{ "target": "target", "value": "Controlled" }], "effect": { "dmgBonus": 0.1 } }
+    ]
+  }
+}

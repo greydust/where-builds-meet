@@ -1301,6 +1301,14 @@ other target HP reads, damage listeners, accumulator snapshots and replay
 actions retain the existing calculation paths. The
 decision uses combat inputs and observed events, independent of preset names.
 
+## Server selection
+
+The header selects Global or CN before the character. A switch reloads the document to initialize registries and stores together. The tab selection in session storage takes precedence over the device default in local storage. Both use `wwm-server-v1`. Dedicated workers inherit the server through their worker name.
+
+Global retains its existing browser keys, Drive filename and preview menu. CN prefixes physical workspace keys with `wwm-cn/` and uses `where-builds-meet-cn-backup.json`. Logical backup keys stay portable. Language and display sizing are shared. CN starts at BT26 and offers BT26–27, both using tier 120. Its independently editable presets live in `data/cn/build` and `data/cn/rotation` and reuse the original IDs for path defaults and translations.
+
+The CN combat registry applies `data/cn/combat` over shared definitions before character composition. The folder uses the same record shapes as previews. Initialize new CN changes there independently of the selectable Global preview. See the CN data sources in [skill data](skill-data.md#cn-server-data).
+
 ## Data previews
 
 A preview is a named set of alternate game records the user can select, letting a

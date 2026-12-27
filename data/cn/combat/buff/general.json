@@ -1,0 +1,68 @@
+{
+  "TrainingRecovery": {
+    "name": "Training Recovery",
+    "duration": 3600,
+    "maxStack": 1,
+    "refresh": true,
+    "hidden": true,
+    "periodic": {
+      "interval": 1,
+      "resetOnRefresh": true,
+      "action": [{ "type": "addResource", "value": "Vitality", "amount": 1 }]
+    }
+  },
+  "ScriptSuppressed": { "name": "Script Suppressed", "duration": 2, "maxStack": 1, "refresh": true, "hidden": true },
+  "MingKeSelf": {
+    "name": "Mingke",
+    "duration": 5,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [{ "effect": { "directDamageReduction": 0.06 } }]
+  },
+  "Revelry": {
+    "name": "Revelry",
+    "shortName": "Revelry",
+    "description": "Damage dealt and taken increase by 20%.",
+    "duration": 20,
+    "cooldown": 60,
+    "maxStack": 1,
+    "effect": [{ "effect": { "dmgBonus": 0.2, "directDamageReduction": -0.2 } }],
+    "refresh": true
+  },
+  "Zhanjin": {
+    "name": "Nearwatch Script",
+    "duration": 5,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [{ "stat": { "physicalResistance": 10 } }]
+  },
+  "Youmu": {
+    "name": "Roving Gaze Script",
+    "duration": 5,
+    "maxStack": 1,
+    "refresh": true,
+    "effect": [
+      {
+        "effect": {
+          "bellstrikePenetration": 10,
+          "stonesplitPenetration": 10,
+          "silkbindPenetration": 10,
+          "bamboocutPenetration": 10
+        }
+      }
+    ]
+  },
+  "Brimflow": {
+    "name": "Brimflow",
+    "duration": 5.1,
+    "maxStack": 5,
+    "refresh": true,
+    "stackEffects": [
+      [{ "effect": { "directDamageReduction": 0.01 } }],
+      [{ "effect": { "directDamageReduction": 0.02 } }],
+      [{ "effect": { "directDamageReduction": 0.03 } }],
+      [{ "effect": { "directDamageReduction": 0.04 } }],
+      [{ "effect": { "directDamageReduction": 0.05 } }]
+    ]
+  }
+}

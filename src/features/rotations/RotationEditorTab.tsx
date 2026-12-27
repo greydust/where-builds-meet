@@ -107,6 +107,7 @@ import { emptyRotationBreakdown, type RotationMetrics, type RotationPriority } f
 import {
   editableCastTimeMaximum,
   editableCastTimeMinimum,
+  isControlEvent,
   editableCastTimeRequired,
   expandedSkillInterruptOptions,
   skillOutcomeActions,
@@ -773,12 +774,17 @@ export function RotationEditorTab({
           case "__event:Delay":
             return { type: "event", event: "Delay", duration: 1 }
           case "__event:Controlled":
+          case "__event:Staggered":
+          case "__event:SelfControlled": {
+            const event = value.slice("__event:".length)
+            if (!isControlEvent(event)) return step
             return {
               type: "event",
-              event: "Controlled",
+              event,
               startTime: previousSkill ? previousSkill.startTime - anchorTime : 0,
-              duration: eventDefaultDuration("Controlled"),
+              duration: eventDefaultDuration(event),
             }
+          }
           case "__event:BossGeneralDamageBoost":
             return {
               type: "event",
@@ -2954,7 +2960,7 @@ export function RotationEditorTab({
                             : (step.currentHPRatio ?? 1)) * 100
                         : selfHPPercentage
                     const durationEvent =
-                      isManualEvent && (step.event === "Controlled" || step.event === "Delay") ? step.event : undefined
+                      isManualEvent && (isControlEvent(step.event) || step.event === "Delay") ? step.event : undefined
                     const editableCastTime =
                       step.type === "skill" && Boolean(skill?.editableCastTime) && !skill?.subAction?.length
                     const durationMaximum = step.type === "skill" ? editableCastTimeMaximum(row.skill) : undefined

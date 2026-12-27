@@ -23,6 +23,7 @@ import {
   initialiseCharacterWorkspaces,
   removeLocalCharacterWorkspace,
 } from "@/application/persistence/cloudSnapshot"
+import { serverName, switchServer } from "@/application/server"
 import { CombatPathPicker, pathCategory } from "@/application/shell/CombatPathPicker"
 import { useTitleTooltips } from "@/application/shell/useTitleTooltips"
 import brandLogo from "@/assets/brand-logo.png"
@@ -753,6 +754,22 @@ function Workspace({
             </div>
           </div>
           <div className="page-header-controls">
+            <label className="header-field server-selector" htmlFor="header-server">
+              <span>{t("ui.app.server")}</span>
+              <Select
+                className="header-select"
+                id="header-server"
+                name="server"
+                value={serverName}
+                onChange={event => switchServer(event.currentTarget.value)}
+              >
+                {["Global", "CN"].map(server => (
+                  <option key={server} value={server}>
+                    {server}
+                  </option>
+                ))}
+              </Select>
+            </label>
             <label className="header-field character-selector" htmlFor="header-character">
               <span>{t("ui.character.character")}</span>
               <Select

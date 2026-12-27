@@ -1,0 +1,22 @@
+{
+  "SoaringHigh": {
+    "effect": {
+      "SoaringHighT0": {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "Falcon" },
+                  { "target": "skillTag", "value": "VileCondemned" }
+                ]
+              }
+            ],
+            "effect": { "stat": { "physDmgBonus": 0.24, "bamboocutDmgBonus": 0.24 } }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@ import {
   divinecraftEffectFor,
   foodSelectionForPath,
   foodCategories,
-  scriptEffectFor,
+  scriptEffectsFor,
   systemStatEffectsForProgression,
   typedArmorSetDefinitions,
   typedFoodDefinitions,
@@ -192,7 +192,7 @@ export function selectedSetupEffects(
     overrides.divinecraft ?? selections.divinecraft,
     overrides.divinecraftDamage ?? true,
   )
-  const scriptEffect = scriptEffectFor(overrides.script ?? selections.script)
+  const scriptEffects = scriptEffectsFor(overrides.script ?? selections.script)
   return [
     ...globalEffectDefinitions.flatMap(definition =>
       definition.global === true ||
@@ -211,7 +211,7 @@ export function selectedSetupEffects(
     ...setEffectsFor(selectedBuildSetup.weaponSets, definitions.weaponSetDefinitions, settings, pathId),
     ...setEffectsFor(selectedBuildSetup.armorSets, typedArmorSetDefinitions, settings, pathId),
     ...foodEffects,
-    scriptEffect,
+    ...scriptEffects,
     divinecraftEffect,
     gearStatEffect,
   ]
@@ -313,9 +313,14 @@ export function setEffectsFor(
     .filter(([setName, tier]) => definitions[setName] && tier > 0)
     .flatMap(([setName, tier]) => {
       const effect = definitions[setName]?.options[String(tier)]?.effect
-      return (Array.isArray(effect) ? effect : [effect ?? {}]).map(value =>
-        effectForSoloLevel(value, breakthroughProfile(settings).soloLevel, setName),
-      )
+      return (Array.isArray(effect) ? effect : [effect ?? {}])
+        .filter(
+          value =>
+            !value.requiresSameWeapon ||
+            (settings.weapons.length === 2 &&
+              martialArtDefinitions[settings.weapons[0]].weapon === martialArtDefinitions[settings.weapons[1]].weapon),
+        )
+        .map(value => effectForSoloLevel(value, breakthroughProfile(settings).soloLevel, setName))
     })
 }
 

@@ -1,0 +1,332 @@
+{
+  "HanMang": {
+    "name": "Frostgleam",
+    "altersTimeline": false,
+    "tags": ["BellstrikeBolt", "JueyuXuanfengSpear", "BoshanQuyueSpear"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "maxPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6,
+                160.4,
+                160.4
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "maxPhys": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  77.8,
+                  90.6,
+                  90.6,
+                  105.6,
+                  105.6,
+                  121.4,
+                  121.4,
+                  139.6,
+                  139.6,
+                  160.4,
+                  160.4
+                ]
+              }
+            }
+          },
+          { "hpDMGBonus": 0.1, "requiresSameWeapon": true },
+          {
+            "requirement": [{ "target": "skillTag", "value": "VariedCombo" }],
+            "effect": { "affinityDmgBonus": 0.1 },
+            "requiresSameWeapon": true
+          }
+        ]
+      }
+    }
+  },
+  "Starweave": {
+    "name": "Starweave",
+    "altersTimeline": true,
+    "tags": ["BamboocutDust", "EverspringUmbrella", "UnfetteredRopeDart"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "minPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6,
+                160.4,
+                160.4
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": [
+          {
+            "rawStat": {
+              "minPhys": {
+                "bySoloLevel": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  77.8,
+                  90.6,
+                  90.6,
+                  105.6,
+                  105.6,
+                  121.4,
+                  121.4,
+                  139.6,
+                  139.6,
+                  160.4,
+                  160.4
+                ]
+              }
+            },
+            "condition": "Starweave4P"
+          },
+          {
+            "condition": "Starweave4P",
+            "trigger": {
+              "event": "damage",
+              "cooldown": 0.5,
+              "action": { "type": "apply", "target": "self", "value": "Starweave", "stack": 1, "reapply": true }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "SwayingHeights": {
+    "name": "Swaying Heights",
+    "altersTimeline": false,
+    "tags": [],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": { "name": "2", "effect": { "rawStat": { "maxPhys": 160.4 } } },
+      "4": {
+        "name": "4",
+        "effect": [
+          { "rawStat": { "maxPhys": 160.4 } },
+          { "effect": { "hpDMGBonus": 0.08, "healingBonus": 0.08 } },
+          {
+            "requirement": [{ "target": "targetHPPercentage", "comparison": "<", "amount": 60 }],
+            "effect": { "hpDMGBonus": 0.02, "healingBonus": 0.02 }
+          },
+          {
+            "requirement": [{ "target": "targetHPPercentage", "comparison": "<", "amount": 50 }],
+            "effect": { "hpDMGBonus": 0.02, "healingBonus": 0.02 }
+          },
+          {
+            "requirement": [{ "target": "targetHPPercentage", "comparison": "<", "amount": 40 }],
+            "effect": { "hpDMGBonus": 0.02, "healingBonus": 0.02 }
+          },
+          {
+            "requirement": [{ "target": "targetHPPercentage", "comparison": "<", "amount": 30 }],
+            "effect": { "hpDMGBonus": 0.02, "healingBonus": 0.02 }
+          },
+          {
+            "requirement": [{ "target": "targetHPPercentage", "comparison": "<", "amount": 20 }],
+            "effect": { "hpDMGBonus": 0.02, "healingBonus": 0.02 }
+          }
+        ]
+      }
+    }
+  },
+  "Tiltrim": {
+    "name": "Tiltrim",
+    "altersTimeline": true,
+    "tags": ["BamboocutDraught", "SkystrikeGauntlets", "RivenTwinblades"],
+    "options": {
+      "0": { "name": "0", "effect": {} },
+      "2": {
+        "name": "2",
+        "effect": {
+          "rawStat": {
+            "minPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6,
+                160.4,
+                160.4
+              ]
+            }
+          }
+        }
+      },
+      "4": {
+        "name": "4",
+        "effect": {
+          "rawStat": {
+            "minPhys": {
+              "bySoloLevel": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                77.8,
+                90.6,
+                90.6,
+                105.6,
+                105.6,
+                121.4,
+                121.4,
+                139.6,
+                139.6,
+                160.4,
+                160.4
+              ]
+            }
+          },
+          "trigger": {
+            "event": "damage",
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "Inebriate" },
+                  { "target": "self", "value": "InebriateDeepdaze" },
+                  { "target": "self", "value": "Flamelash" },
+                  { "target": "self", "value": "FlowerBurial" },
+                  { "target": "self", "value": "BoltFengRui" },
+                  { "target": "self", "value": "ShangQingXiao" }
+                ]
+              }
+            ],
+            "action": { "type": "apply", "target": "self", "value": "Tiltrim", "stack": 1, "reapply": true }
+          }
+        }
+      }
+    }
+  }
+}

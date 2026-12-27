@@ -35,13 +35,12 @@ describe("triggered-skills", () => {
         Object.values(node).forEach(item => walk(item, visit))
       }
     }
-    // A preview may introduce the triggered skill a previewed trigger names, so a preview's
-    // own `skill` folder defines records exactly as the shipped folder does. Both are merged,
-    // and because a preview's triggers are walked below, a preview-only `Triggered` record is
-    // still required to be referenced.
+    // Both overlay catalogs can introduce their own triggered skills. Walk their
+    // definitions as well as their trigger references, including CN-only scripts.
     const skillDefinitionFiles = [
       ...jsonFiles(path.join("data", "skill")),
       ...jsonFiles(path.join("data", "preview")).filter(file => path.basename(path.dirname(file)) === "skill"),
+      ...jsonFiles(path.join("data", "cn", "combat", "skill")),
     ]
     const definitions: Record<string, JsonObject> = Object.assign(
       {},

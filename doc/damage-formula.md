@@ -1558,3 +1558,7 @@ recording uses its own eligibility rules and settles with the existing
 recording lifecycle. The holder's `recordedQiBonus` applies at settlement.
 Recorded Qi is indirect and shares the depletion and Exhausted logic without
 passing through the HP-derived formula again.
+
+## Fixed recovery from medicine
+
+For a purely fixed heal, multiply the sum of the flat amount and max-HP component by one plus the sum of applicable `fixedHealingBonus` values. General attack-based healing bonuses remain excluded. CN Longevity Script applies 15% only to Medicine-tagged actions.

@@ -1,6 +1,6 @@
+import { isPreviewId, type PreviewId } from "@/application/gameData/previews"
 import { getPersistentItem, removePersistentItem, setPersistentItem } from "@/persistentStorage"
 
-import { isPreviewId, type PreviewId } from "../gameData/previews"
 import { previewSelectionStorageKey } from "./keys"
 
 /**

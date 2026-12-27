@@ -35,7 +35,7 @@
     gap: var(--space-xs);
   }
 
-  .layout-mobile .page-header-controls .character-selector {
+  .layout-mobile .page-header-controls :is(.server-selector, .character-selector) {
     grid-template-columns: minmax(0, 1fr);
     flex: 1 1 8rem;
   }

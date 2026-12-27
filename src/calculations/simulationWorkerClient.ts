@@ -1,3 +1,5 @@
+import { serverName } from "@/application/server"
+
 import type { RotationSimulationBundle } from "./rotationCalculator"
 import type { SimulationRequest, SimulationWorkerMessage } from "./simulationBatches"
 import type { SimulationSummary } from "./simulationCalculator"
@@ -35,7 +37,10 @@ export function startSimulation(
     }
     function launch(count: number, helper?: SimulationRequest["helper"]) {
       try {
-        const worker = new Worker(new URL("./simulationWorker.ts", import.meta.url), { type: "module" })
+        const worker = new Worker(new URL("./simulationWorker.ts", import.meta.url), {
+          type: "module",
+          name: serverName,
+        })
         workers.add(worker)
         worker.addEventListener("message", ({ data }: MessageEvent<SimulationWorkerMessage>) => {
           if (settled || data.id !== id) return

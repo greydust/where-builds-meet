@@ -64,6 +64,7 @@ import unfetteredSkills from "@gamedata/skill/unfettered-rope-dart.json"
 import vernalSkills from "@gamedata/skill/vernal-umbrella.json"
 import wingFanSkills from "@gamedata/skill/willowbend-fan.json"
 
+import { isCN } from "@/application/server"
 import type { EffectDefinition, SkillRecord, TrackedEffect } from "@/calculations/rotationTimeline"
 import type { EditorCategory, SkillCategory, SkillMap } from "@/skillOverrides"
 import type { WeaponId } from "@/types"
@@ -245,6 +246,7 @@ export const martialArtBySkillId = new Map<string, WeaponId>([
 export const rotationActionOptionIds = ["__event:Delay", "__event:MartialArt", "UseMedicine"]
 export const rotationEventOptionIds = [
   "__event:Controlled",
+  ...(isCN ? ["__event:SelfControlled", "__event:Staggered"] : []),
   "__event:ShieldBroken",
   "__event:BossGeneralDamageBoost",
   "__event:BattleEnd",

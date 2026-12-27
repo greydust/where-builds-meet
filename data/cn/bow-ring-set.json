@@ -1,0 +1,4 @@
+{
+  "FuSha": { "name": "拂沙", "effect": { "rawStat": { "precision": 0.041, "crit": 0.046 } } },
+  "ZhaoShuang": { "name": "照霜", "effect": { "rawStat": { "crit": 0.046, "affinity": 0.023 } } }
+}

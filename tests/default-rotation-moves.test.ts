@@ -8,6 +8,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 
+import { checkChangedPresetQi } from "./helpers/changedPresets"
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 it("inherits a walk through a renamed Medicine cast and stops at an unknown action", () => {
@@ -175,7 +176,9 @@ function checkFiniteWind(fixed: ReturnType<typeof calculateRotationBaseline>, pi
   const activations = fixed.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
   expect(activations).toHaveLength(4)
   expect(activations.at(-1)!.startTime).toBeCloseTo(souls.at(-1)!.startTime + 0.002, 8)
-  expect(fixed.timeline.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)).toHaveLength(2)
+  checkChangedPresetQi("bamboocut-wind", "wind-dummy-1-min-no-dodge", () => {
+    expect(fixed.timeline.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)).toHaveLength(2)
+  })
   const finisher = fixed.timeline.find(row => row.step.skill === "BurstingNine2Shots7Hits")!
   const hits = finisher.actions.flatMap((action, index) =>
     action.type === "damage" && fixed.actionBreakdowns[`${finisher.id}:${index}`]?.total

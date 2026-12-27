@@ -1,0 +1,22 @@
+{
+  "SwordMorph": {
+    "effect": {
+      "SwordMorphT6": {
+        "trigger": [
+          {
+            "event": "damage",
+            "cooldown": 12,
+            "requirement": [
+              { "target": "skillTag", "value": "MartialArt" },
+              { "target": "target", "value": "Exhausted" }
+            ],
+            "action": [
+              { "type": "addResource", "value": "Endurance", "amount": 20, "time": 0 },
+              { "type": "apply", "target": "self", "value": "EnergySurge", "time": 0 }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

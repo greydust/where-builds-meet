@@ -1,0 +1,24 @@
+{
+  "FrostCladNight": {
+    "effect": {
+      "FrostCladNightT3": {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "BurningHeart" },
+                  { "target": "skillTag", "value": "GraveFrost" },
+                  { "target": "skillTag", "value": "SnowbreakSpring" },
+                  { "target": "skillTag", "value": "AnxiSoldier" }
+                ]
+              }
+            ],
+            "effect": { "SteadfastGuaranteedCrit": true }
+          }
+        ]
+      }
+    }
+  }
+}

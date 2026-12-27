@@ -1,0 +1,44 @@
+[
+  { "id": "Player", "name": "Player", "type": "Player", "hitboxRadius": 0.5, "attackPattern": [] },
+  { "id": "Dummy", "name": "Dummy", "type": "Dummy", "hitboxRadius": 0.5, "attackPattern": [] },
+  {
+    "id": "DummyAttack",
+    "name": "Dummy (Attack)",
+    "type": "Dummy",
+    "hitboxRadius": 0.5,
+    "attackPattern": [{ "firstDelay": 5.5, "interval": 6, "count": 2, "damage": 200 }]
+  },
+  {
+    "id": "SwordTrialDummy",
+    "name": "Sword Trial",
+    "type": "Dummy",
+    "hitboxRadius": 0.5,
+    "attackPattern": [],
+    "maxHP": 11429847.6,
+    "qi": {
+      "initial": 800,
+      "max": 800,
+      "hpDamageCoefficient": 17.28,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 1
+    }
+  },
+  { "id": "Boss", "name": "Boss", "type": "Boss", "attackPattern": [] },
+  {
+    "id": "HerosRealmDummy",
+    "name": "Hero's Realm",
+    "type": "Dummy",
+    "hitboxRadius": 0.5,
+    "attackPattern": [],
+    "maxHP": 41174451,
+    "qi": {
+      "initial": 1200,
+      "max": 1200,
+      "hpDamageCoefficient": 12,
+      "additionalDamageCoefficient": 1,
+      "defense": 0,
+      "recoveryImmunity": 1
+    }
+  }
+]

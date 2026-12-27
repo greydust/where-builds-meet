@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid"
 
-import { rotationOverridesFor, type PreviewId } from "@/application/gameData/previews"
+import { currentCombatDefinitions, rotationOverridesFor, type PreviewId } from "@/application/gameData/previews"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import {
   allSkillDefinitions,
@@ -8,6 +8,7 @@ import {
   effectDefinitions,
   martialArtBySkillId,
 } from "@/application/gameData/skills"
+import { isCN } from "@/application/server"
 import { normalizeEnemyCount, normalizePing, resolveTargetType } from "@/calculations/combatDefaults"
 import { resolveSwitchValue } from "@/calculations/dynamicValues"
 import {
@@ -20,6 +21,7 @@ import {
   resolveSkillStepCastTime,
   resolveActionTime,
   type AttachedEventTarget,
+  type ControlEvent,
   type EditableObject,
   type RotationRecord,
   type RotationStep,
@@ -92,8 +94,8 @@ export function normalizeRotation(rotation: RotationRecord): RotationRecord {
   }
 }
 
-export function eventDefaultDuration(event: "Exhausted" | "Controlled") {
-  return effectDefinitions[event]?.duration ?? 0
+export function eventDefaultDuration(event: "Exhausted" | ControlEvent) {
+  return currentCombatDefinitions.effectDefinitions[event]?.duration ?? 0
 }
 
 export function baseSkillCastTime(skill: SkillRecord | undefined) {
@@ -349,10 +351,11 @@ export function migrateRotation(rotation: RotationRecord): RotationRecord {
 }
 
 export type RotationPresetRecord = RotationRecord & { martialArts?: WeaponId[]; test?: boolean; order?: number }
-export const rotationPresetModules = import.meta.glob("@gamedata/rotation/**/*.json", {
-  eager: true,
-  import: "default",
-}) as Record<string, RotationPresetRecord>
+export const rotationPresetModules = (
+  isCN
+    ? import.meta.glob("../../data/cn/rotation/**/*.json", { eager: true, import: "default" })
+    : import.meta.glob("../../data/rotation/**/*.json", { eager: true, import: "default" })
+) as Record<string, RotationPresetRecord>
 export function rotationMartialArts(rotation: RotationRecord, explicit?: unknown) {
   const configured = normalizeStoredWeaponIds(explicit)
   if (configured.length) return configured

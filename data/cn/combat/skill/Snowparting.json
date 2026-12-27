@@ -1,0 +1,411 @@
+{
+  "SnowpartingLightCharged": {
+    "comboGrantRequirement": [{ "target": "self", "value": "FrostCladNightT1" }],
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801001, "priority": 1 },
+    "name": "Grave Frost",
+    "shortName": "Heng LC",
+    "castTime": 1.605,
+    "action": [
+      { "type": "consume", "target": "self", "value": "Forgetfulness", "stack": 1, "time": 0 },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "ForgetfulnessCooldown",
+        "requirement": { "resolveAt": "skillStart", "operand": [{ "target": "self", "value": "Forgetfulness" }] },
+        "time": 0
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.4899,
+        "phyBonus": 135.333,
+        "attrBonus": 73.667,
+        "time": 0.833,
+        "attrCoef": 0.4899
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.4899,
+        "phyBonus": 135.333,
+        "attrBonus": 73.667,
+        "time": 1.05,
+        "attrCoef": 0.4899
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.4899,
+        "phyBonus": 135.333,
+        "attrBonus": 73.667,
+        "time": 1.171,
+        "attrCoef": 0.4899
+      },
+      { "type": "damage", "phyCoef": 0.9798, "phyBonus": 271, "attrBonus": 147, "time": 1.596, "attrCoef": 0.9798 }
+    ],
+    "modifier": [
+      { "requirement": [{ "target": "self", "value": "Forgetfulness" }], "effect": { "castTimeModifier": -0.65 } }
+    ],
+    "tags": ["DirectDamage", "MartialArts", "Light", "Charged", "HengBlade", "SnowpartingBlade", "GraveFrost"],
+    "martialArt": "snowparting",
+    "weapon": "HengBlade",
+    "movement": {
+      "path": [
+        [0.65, 0.0],
+        [0.71, -0.001743],
+        [0.77, 0.017519],
+        [0.83, 0.186787],
+        [0.89, 0.52214],
+        [0.95, 0.725139],
+        [1.01, 0.968597],
+        [1.07, 1.326352],
+        [1.13, 1.553423],
+        [1.19, 1.99105],
+        [1.25, 2.181434],
+        [1.31, 2.346093],
+        [1.37, 2.522995],
+        [1.43, 2.70756],
+        [1.49, 2.881748],
+        [1.55, 3.260049],
+        [1.605, 3.598028]
+      ],
+      "bands": [
+        { "below": 1, "to": 0 },
+        { "below": 4.5, "to": 1 }
+      ],
+      "stopAt": 1
+    }
+  },
+  "SnowpartingHeavyVC": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801206, "priority": 2 },
+    "name": "Snowbreak Spring",
+    "shortName": "Heng VC",
+    "castTime": 0.857,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.07686,
+        "phyBonus": 575,
+        "attrBonus": 313,
+        "time": 0.565,
+        "attrCoef": 2.07686,
+        "hitbox": [
+          [0.565, 0.154195, 2.06514],
+          [0.5685716, 0.277621, 2.075977],
+          [0.5721432, 0.392107, 2.008546],
+          [0.5757148, 0.499577, 1.870427],
+          [0.5792864, 0.536754, 1.705688],
+          [0.582858, 0.265847, 1.745095],
+          [0.5864296, -0.022047, 1.707062],
+          [0.5900012, -0.299978, 1.587782],
+          [0.5935728, -0.549491, 1.392157],
+          [0.5971444, -0.751842, 1.137458],
+          [0.600716, -0.866, 0.924391]
+        ]
+      },
+      { "type": "consume", "target": "self", "value": "InnerPassion", "stack": 1, "time": 0.565 },
+      {
+        "type": "trigger",
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "FrostCladNightT0" },
+            { "target": "self", "value": "IronGuard" },
+            { "target": "self", "value": "InnerPassion" }
+          ]
+        },
+        "value": "AnxiSoldierSnowbreakSpringEnhanced",
+        "time": 0.565
+      },
+      {
+        "type": "trigger",
+        "requirement": {
+          "resolveAt": "skillStart",
+          "operand": [
+            { "target": "self", "value": "FrostCladNightT0" },
+            { "target": "self", "value": "IronGuard" },
+            { "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }
+          ]
+        },
+        "value": "AnxiSoldierSnowbreakSpring",
+        "time": 0.565
+      },
+      {
+        "type": "extend",
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT6" },
+          { "target": "target", "value": "Exhausted" }
+        ],
+        "target": "target",
+        "value": "Dread",
+        "duration": 2,
+        "time": 0.565
+      },
+      {
+        "type": "consume",
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT6" },
+          { "target": "target", "value": "Exhausted" }
+        ],
+        "target": "self",
+        "value": "ForgetfulnessCooldown",
+        "time": 0.565,
+        "stack": "all"
+      },
+      {
+        "type": "apply",
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT6" },
+          { "operator": "not", "operand": [{ "target": "self", "value": "ForgetfulnessCooldown" }] }
+        ],
+        "target": "self",
+        "value": "Forgetfulness",
+        "stack": 1,
+        "time": 0.565
+      }
+    ],
+    "modifier": [{ "effect": { "baseDMGBonus": 0.36 } }],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "Heavy",
+      "VariedCombo",
+      "HengBlade",
+      "SnowpartingBlade",
+      "SnowbreakSpring",
+      "TriggerAnxiSolder"
+    ],
+    "martialArt": "snowparting",
+    "weapon": "HengBlade",
+    "movement": {
+      "path": [
+        [0.285714286, 0],
+        [0.345714286, -0.000559],
+        [0.405714286, 0.020829],
+        [0.465714286, 0.127606],
+        [0.525714286, 0.464051],
+        [0.585714286, 0.70981],
+        [0.645714286, 0.748582],
+        [0.705714286, 0.768828],
+        [0.765714286, 0.777569],
+        [0.825714286, 0.784919],
+        [0.857, 0.78867]
+      ],
+      "bands": [{ "below": 2 }, { "below": 6, "to": 1.5 }],
+      "stopAt": 1
+    },
+    "defenseWindows": false
+  },
+  "SnowpartingQStab": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20801104, "priority": 2 },
+    "name": "General's Bane: Stab",
+    "shortName": "Heng Stab",
+    "castTime": 1.15,
+    "cooldown": 2,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.85296,
+        "phyBonus": 236,
+        "attrBonus": 128.8,
+        "time": 0.228,
+        "attrCoef": 0.85296,
+        "hitbox": [
+          [0.228, -0.38193, 1.33114],
+          [0.2299713, -0.3677, 1.40702],
+          [0.2319713, -0.35119, 1.49784],
+          [0.2339713, -0.33591, 1.60577],
+          [0.2379713, -0.3066, 1.84002],
+          [0.2409713, -0.28654, 1.9915],
+          [0.2429713, -0.27392, 2.07952],
+          [0.2449713, -0.26253, 2.15461],
+          [0.2479713, -0.24664, 2.24326],
+          [0.2509713, -0.23339, 2.29766],
+          [0.2539713, -0.22256, 2.31541],
+          [0.2569713, -0.21432, 2.29494],
+          [0.2589713, -0.21048, 2.25874],
+          [0.2619713, -0.20732, 2.16954],
+          [0.2649713, -0.20765, 2.03602],
+          [0.2669713, -0.20946, 1.91755],
+          [0.2689713, -0.21307, 1.77169],
+          [0.2709713, -0.21846, 1.59329],
+          [0.2719713, -0.22183, 1.48809],
+          [0.2739713, -0.23009, 1.23761],
+          [0.2749713, -0.235, 1.1289],
+          [0.2759713, -0.24031, 1.0375],
+          [0.2769713, -0.24617, 0.95981],
+          [0.2789713, -0.25959, 0.83618],
+          [0.2809713, -0.27524, 0.74437],
+          [0.2839713, -0.30312, 0.64803],
+          [0.2889713, -0.36137, 0.54441],
+          [0.294006, -0.43457, 0.45368]
+        ]
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.27944,
+        "phyBonus": 354,
+        "attrBonus": 193.2,
+        "time": 0.799,
+        "attrCoef": 1.27944,
+        "hitbox": [
+          [0.799, -0.54262, 2.08577],
+          [0.8048947, -0.51847, 2.10465],
+          [0.8098947, -0.50979, 2.11212],
+          [0.8398947, -0.53499, 2.09483],
+          [0.865006, -0.53578, 2.09307]
+        ]
+      },
+      { "type": "apply", "requirement": [], "target": "target", "value": "FearfulBlade", "stack": 1, "time": 0.799 },
+      { "type": "extend", "requirement": [], "target": "target", "value": "Dread", "duration": 10, "time": 0.799 },
+      {
+        "type": "trigger",
+        "requirement": [
+          { "target": "self", "value": "FrostCladNightT0" },
+          { "target": "self", "value": "IronGuard" }
+        ],
+        "value": "AnxiSoldierGeneralsBaneStab",
+        "time": 0.799
+      }
+    ],
+    "modifier": [],
+    "tags": [
+      "DirectDamage",
+      "MartialArts",
+      "MartialArt",
+      "HengBlade",
+      "SnowpartingBlade",
+      "General's Bane",
+      "General's Bane: Stab",
+      "TriggerAnxiSolder"
+    ],
+    "martialArt": "snowparting",
+    "weapon": "HengBlade",
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.06, 0.276612],
+        [0.12, 0.502089],
+        [0.18, 0.640848],
+        [0.24, 0.73718],
+        [0.3, 0.814592],
+        [0.36, 0.963578],
+        [0.42, 1.157877],
+        [0.48, 1.285271],
+        [0.54, 1.448167],
+        [0.6, 1.52152],
+        [0.66, 1.609962],
+        [0.72, 1.852369],
+        [0.78, 2.326561],
+        [0.84, 2.523322],
+        [0.9, 2.524638],
+        [0.96, 2.534422],
+        [1.02, 2.529852],
+        [1.08, 2.519875],
+        [1.14, 2.509597],
+        [1.15, 2.50812]
+      ],
+      "bands": [
+        { "below": 2, "to": 0 },
+        { "below": 5, "to": 1.5 }
+      ],
+      "stopAt": 1
+    }
+  },
+  "SnowpartingConversion": {
+    "comboGrantRequirement": [{ "target": "self", "value": "FrostCladNightT1" }],
+    "interruptPriority": { "sourceSkillId": 20801110, "priority": 2, "canCancelDefense": true },
+    "name": "Snowparting Conversion",
+    "shortName": "Heng Tab",
+    "cooldown": 3,
+    "castTime": 0.56,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.64861,
+        "phyBonus": 180,
+        "attrBonus": 98,
+        "time": 0.498,
+        "attrCoef": 0.64861,
+        "hitbox": [
+          [0.498, 0.16298, 1.38976],
+          [0.5019259, 0.134, 1.57397],
+          [0.5069259, 0.08297, 1.76933],
+          [0.5109259, 0.0274, 1.89301],
+          [0.5129259, -0.00192, 1.94054],
+          [0.5149259, -0.03228, 1.97489],
+          [0.5179259, -0.07812, 1.99895],
+          [0.5199259, -0.10902, 2.00035],
+          [0.5229259, -0.13324, 2.00147],
+          [0.5249259, -0.14899, 1.98836],
+          [0.5259259, -0.16247, 1.97123],
+          [0.5289259, -0.2024, 1.90181],
+          [0.5309259, -0.23521, 1.83338],
+          [0.5329259, -0.27462, 1.74594],
+          [0.5349259, -0.31396, 1.64377],
+          [0.5369259, -0.35956, 1.51434],
+          [0.5389259, -0.40521, 1.35306],
+          [0.5399259, -0.42801, 1.25073],
+          [0.5409259, -0.4366, 1.11847],
+          [0.5419259, -0.44519, 0.97047],
+          [0.5429259, -0.45378, 0.85046],
+          [0.5439259, -0.46234, 0.75153],
+          [0.5459259, -0.4809, 0.58521],
+          [0.5480077, -0.50134, 0.45268]
+        ]
+      }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "Conversion", "HengBlade", "SnowpartingBlade", "General's Bane"],
+    "martialArt": "snowparting",
+    "weapon": "HengBlade",
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.02, 0.08963962],
+        [0.04, 0.18017505],
+        [0.06, 0.27250209],
+        [0.08, 0.34290767],
+        [0.1, 0.39221078],
+        [0.12, 0.41823542],
+        [0.14, 0.43443891],
+        [0.16, 0.44652566],
+        [0.18, 0.45447743],
+        [0.2, 0.45894444],
+        [0.22, 0.46118683],
+        [0.24, 0.46243745],
+        [0.26, 0.46331945],
+        [0.28, 0.46602774],
+        [0.3, 0.47006094],
+        [0.32, 0.47735658],
+        [0.34, 0.49027678],
+        [0.35, 0.49951084]
+      ],
+      "stopAt": 1,
+      "phases": [
+        {
+          "path": [
+            [0.35, 0.0],
+            [0.36, 0.00923406],
+            [0.38, 0.02214478],
+            [0.4, 0.03667997],
+            [0.42, 0.06134306],
+            [0.44, 0.11913078],
+            [0.46, 0.21558379],
+            [0.48, 0.64941208],
+            [0.49, 0.97656439],
+            [0.5, 1.3037167],
+            [0.52, 1.97342198],
+            [0.54, 2.45037524],
+            [0.56, 2.61753218]
+          ],
+          "stopAt": 1,
+          "bands": [
+            { "below": 1.5, "to": 0, "correctUntil": 0.49 },
+            { "below": 6, "to": 1.5, "correctUntil": 0.49 }
+          ]
+        }
+      ]
+    }
+  }
+}

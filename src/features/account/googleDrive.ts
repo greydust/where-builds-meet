@@ -1,11 +1,12 @@
 import * as v from "valibot"
 
 import { encodeCloudData, parseCloudData, type CloudSnapshot } from "@/application/persistence/cloudSnapshot"
+import { isCN, serverStorageKey } from "@/application/server"
 
 const scope = "https://www.googleapis.com/auth/drive.appdata"
 const api = "https://www.googleapis.com"
-const backupName = "where-builds-meet-backup.json"
-const tabSessionKey = "wwm-google-drive-tab-session-v1"
+const backupName = isCN ? "where-builds-meet-cn-backup.json" : "where-builds-meet-backup.json"
+const tabSessionKey = serverStorageKey("wwm-google-drive-tab-session-v1")
 
 type TokenResponse = { access_token?: string; expires_in?: number | string; error?: string }
 type OAuth = {
