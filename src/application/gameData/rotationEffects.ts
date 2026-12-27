@@ -1,17 +1,28 @@
 import resourceEventDefinitions from "@gamedata/event.json"
 
-import type { SkillRecord } from "@/calculations/rotationTimeline"
+import { isCN } from "@/application/server"
+import type { ControlEvent, SkillRecord } from "@/calculations/rotationTimeline"
 import { dataText } from "@/i18n"
+
+function controlEvent(value: ControlEvent, label: string): SkillRecord {
+  return {
+    name: `Event: ${label}`,
+    castTime: 0,
+    action: [{ type: "apply", target: value === "SelfControlled" ? "self" : "target", value, stack: 1, time: 0 }],
+    modifier: [],
+    tags: ["Event"],
+  }
+}
 
 export const rotationEventDefinitions: Record<string, SkillRecord> = {
   ...resourceEventDefinitions,
-  Controlled: {
-    name: "Event: Controlled",
-    castTime: 0,
-    action: [{ type: "apply", target: "target", value: "Controlled", stack: 1, time: 0 }],
-    modifier: [],
-    tags: ["Event"],
-  },
+  Controlled: controlEvent("Controlled", "Controlled"),
+  ...(isCN
+    ? {
+        SelfControlled: controlEvent("SelfControlled", "Self Controlled"),
+        Staggered: controlEvent("Staggered", "Staggered"),
+      }
+    : {}),
   MartialArt: {
     name: "Action: Switch Martial Art",
     castTime: 0,

@@ -1,0 +1,14 @@
+{
+  "Vendetta": {
+    "effect": {
+      "VendettaT4": {
+        "effect": [
+          { "target": "RodentRampage", "modify": { "duration": 30 } },
+          { "target": "EnhancedRodentRampage", "modify": { "duration": 30 } },
+          { "target": "VendettaToken", "modify": { "duration": 30 } },
+          { "target": "RodentHunt", "modify": { "duration": 30 } }
+        ]
+      }
+    }
+  }
+}

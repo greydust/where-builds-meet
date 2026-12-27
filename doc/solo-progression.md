@@ -112,3 +112,9 @@ Tests exercise stat aggregation, production bundles, conversion-cap changes,
 every preset inventory at all six preset tiers, and gear round trips.
 Bolt's combat lifecycle is tested at both 19 and 25. Accepted DPS snapshots
 are not refreshed by importing progression data.
+
+### CN-only tier 120 sets
+
+The CN server adds the tier 120 two-piece values from `wwm-item-sets.json` in export `c2517319`. Set 95 (拂沙) combines Precision and Critical. Set 96 (照霜) uses Normal layer 1 Critical and Affinity. Set 94 (暝雲) grants physical defense. Its four-piece bonus uses the simulator's direct damage reduction channel and grants two ten-second protection stacks on Ascent parry success. Each direct hit consumes one stack. CN-specific equipment labels use the original Chinese names.
+
+CN Museflow Waist Drum, Vernal Umbrella and Willowbend Fan retain their CN-specific passive effects at ranks 22 and 23. Their stat and attack scaling follows the exported BT26 and BT27 ranks. The Global December preview includes the same Vernal Umbrella ranks 22 and 23 for the Unfading Flower refund. Its other martial art tables retain the older preview values.

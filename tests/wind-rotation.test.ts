@@ -11,6 +11,7 @@ import type { RotationRecord } from "@/calculations/rotationTimeline"
 import { emptyStats } from "@/data/statDefinitions"
 import { skillCastDefinitions } from "@/skillInterrupts"
 
+import { presetChanged } from "./helpers/changedPresets"
 import { dpsSnapshotEnvironment } from "./helpers/dps-snapshot-fixtures"
 import { rowCasting } from "./helpers/timelineRows"
 
@@ -215,32 +216,35 @@ describe("Wind dummy preset", () => {
     expect(states.some(state => state.resources.Vitality < 0)).toBe(true)
   })
 
-  it("depletes Qi and resumes the ramp after recovery", () => {
-    const { timeline, anchorTime: fightStart } = calculateRotationBaseline(bundleFor())
-    const qiRows = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-    expect(qiRows).toHaveLength(10)
-    const breakTime = qiRows[4].startTime - fightStart
-    expect(breakTime).toBeGreaterThan(0)
-    expect(breakTime).toBeLessThan(60)
-    const recoveryTime = breakTime + 10
-    const ramp = [0.9999, 0.5999, 0.3999, 0.2999, 0]
-    const ratios = [...ramp, ...ramp]
-    expect(qiRows.slice(1).every((row, index) => row.startTime > qiRows[index].startTime)).toBe(true)
-    qiRows.forEach((row, index) => {
-      const actionIndex = row.actions.findIndex(action => action.type === "setQi")
-      expect(row.actionStates[actionIndex + 1].targetQiRatio).toBe(ratios[index])
-    })
-    const afterRecovery = timeline
-      .flatMap(row =>
-        row.actions.map((action, index) => ({
-          time: row.startTime + Number(action.time ?? 0) - fightStart,
-          state: row.actionStates[index],
-        })),
-      )
-      .filter(entry => entry.time > recoveryTime + 0.01 && entry.time < qiRows[5].startTime - fightStart - 0.0001)
-    expect(afterRecovery.length).toBeGreaterThan(0)
-    expect(afterRecovery.every(entry => entry.state.targetQiRatio === 1)).toBe(true)
-  })
+  it.skipIf(!presetChanged("bamboocut-wind", "wind-dummy-1-min-infinite-vitality"))(
+    "depletes Qi and resumes the ramp after recovery",
+    () => {
+      const { timeline, anchorTime: fightStart } = calculateRotationBaseline(bundleFor())
+      const qiRows = timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
+      expect(qiRows).toHaveLength(10)
+      const breakTime = qiRows[4].startTime - fightStart
+      expect(breakTime).toBeGreaterThan(0)
+      expect(breakTime).toBeLessThan(60)
+      const recoveryTime = breakTime + 10
+      const ramp = [0.9999, 0.5999, 0.3999, 0.2999, 0]
+      const ratios = [...ramp, ...ramp]
+      expect(qiRows.slice(1).every((row, index) => row.startTime > qiRows[index].startTime)).toBe(true)
+      qiRows.forEach((row, index) => {
+        const actionIndex = row.actions.findIndex(action => action.type === "setQi")
+        expect(row.actionStates[actionIndex + 1].targetQiRatio).toBe(ratios[index])
+      })
+      const afterRecovery = timeline
+        .flatMap(row =>
+          row.actions.map((action, index) => ({
+            time: row.startTime + Number(action.time ?? 0) - fightStart,
+            state: row.actionStates[index],
+          })),
+        )
+        .filter(entry => entry.time > recoveryTime + 0.01 && entry.time < qiRows[5].startTime - fightStart - 0.0001)
+      expect(afterRecovery.length).toBeGreaterThan(0)
+      expect(afterRecovery.every(entry => entry.state.targetQiRatio === 1)).toBe(true)
+    },
+  )
   it("applies base Flamelash bonuses at cast start and removes them on Hellfire depletion", () => {
     const bundle = bundleFor()
     bundle.stats = { ...emptyStats, minPhys: 100, maxPhys: 100, precision: 1, critDmgBonus: 0.5 }

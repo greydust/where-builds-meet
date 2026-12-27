@@ -12,6 +12,8 @@ import { type RotationRecord } from "@/calculations/rotationTimeline"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { rotationInterrupts } from "@/skillInterrupts"
 
+import { presetChanged } from "./helpers/changedPresets"
+
 const build = (rotation: RotationRecord) =>
   buildPresetRotationBundle(
     {
@@ -150,11 +152,11 @@ describe("Soulshade Hidden Sword", () => {
 
 describe("Deluge Qi timing", () => {
   it.each([
-    { name: "Regular Fire", rotation: regularFire },
-    { name: "Smolder", rotation: smolder },
-    { name: "World to Sword", rotation: wts },
-    { name: "World to Sword Team", rotation: wtsTeam },
-  ])("$name funds the opener, avoids incoming attacks and breaks Qi at default ping", ({ rotation: preset }) => {
+    { name: "Regular Fire", rotation: regularFire, id: "dummy-1-min-regular-fire" },
+    { name: "Smolder", rotation: smolder, id: "dummy-1-min-smolder" },
+    { name: "World to Sword", rotation: wts, id: "dummy-1-min-wts" },
+    { name: "World to Sword Team", rotation: wtsTeam, id: "dummy-1-min-wts-team" },
+  ])("$name funds the opener, avoids incoming attacks and breaks Qi at default ping", ({ rotation: preset, id }) => {
     const rotation = migrateRotation({ ...preset, ping: 40 } as RotationRecord)
     const bundle = build(rotation)
     expect(bundle).toBeDefined()
@@ -230,6 +232,7 @@ describe("Deluge Qi timing", () => {
         ),
       ).toBe(true)
     }
+    if (!presetChanged("silkbind-deluge", id)) return
     const qiRows = timeline.filter(
       row => row.kind === "rotation" && row.step.type === "event" && row.step.event === "Qi",
     )

@@ -1,0 +1,11 @@
+{
+  "SteadfastDevotion": {
+    "effect": {
+      "SteadfastDevotionT1": {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "AnxiSoldier" }], "effect": { "baseDMGBonus": 0.1 } }
+        ]
+      }
+    }
+  }
+}

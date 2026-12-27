@@ -1,23 +1,11 @@
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
 
 import { expect, it } from "vitest"
 
 import type { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
+import { changedPresetFiles as files } from "./helpers/changedPresets"
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
-
-function changedPresets() {
-  const base = process.env.QI_BASE || "HEAD"
-  const git = (...args: string[]) =>
-    execFileSync("git", [...args, "-z", "--", "data/rotation"], { encoding: "utf8" }).split("\0")
-  // Treat renames as delete/add so the destination always receives validation.
-  const files = /^0+$/.test(base)
-    ? git("ls-files")
-    : git("diff", "--no-renames", "--name-only", "--diff-filter=AM", base)
-  if (!process.env.QI_BASE) files.push(...git("ls-files", "--others", "--exclude-standard"))
-  return files.filter(file => /^data\/rotation\/[^/]+\/[^/]+\.json$/.test(file))
-}
 
 type Fixture = Awaited<ReturnType<typeof loadDpsSnapshotFixtures>>[number]
 type Result = ReturnType<typeof calculateRotationBaseline>
@@ -159,7 +147,6 @@ async function verifyCalibration(entry: Fixture) {
   expect(comparableDamage(entry, fixed)).toBeCloseTo(comparableDamage(entry, auto), 6)
 }
 
-const files = changedPresets()
 const fixtures = files.length ? await loadDpsSnapshotFixtures("19") : []
 it.skipIf(!files.length).each(files.length ? files : ["no changed presets"])(
   "validates Qi calibration for %s",

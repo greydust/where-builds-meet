@@ -3,6 +3,7 @@ import { normalizeEnemyCount, normalizePing, resolveTargetType } from "@/calcula
 import { isRotationHitModifier } from "@/calculations/damage"
 import {
   editableCastTimeRequired,
+  isControlEvent,
   expandedSkillActionCount,
   type RotationRecord,
   type RotationStep,
@@ -282,7 +283,9 @@ function parseRotationStep(value: unknown): RotationStep | undefined {
   }
   if (
     step.type === "event" &&
-    (step.event === "Controlled" || step.event === "BattleEnd" || step.event === "ShieldBroken") &&
+    ((typeof step.event === "string" && isControlEvent(step.event)) ||
+      step.event === "BattleEnd" ||
+      step.event === "ShieldBroken") &&
     (before || startTime !== undefined)
   ) {
     return event({

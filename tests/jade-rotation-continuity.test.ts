@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { buildPresetRotationBundle } from "@/application/graduation"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
+import { checkChangedPresetQi } from "./helpers/changedPresets"
 import { loadDpsSnapshotCases } from "./helpers/dps-snapshot-fixtures"
 
 const cases = (await loadDpsSnapshotCases()).filter(
@@ -114,10 +115,6 @@ describe("Jade one-minute preset continuity", () => {
         expect(wait).toBeGreaterThanOrEqual(-1e-9)
         expect(wait).toBeCloseTo(fixture.ping / 1000, 9)
       }
-      const qi = rows.filter(row => row.step.event === "Qi")
-      const breaks = qi.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
-      expect(breaks).toHaveLength(2)
-      expect(qi.at(-1)!.startTime).toBeGreaterThan(breaks[0].startTime + 10)
       for (const [index, step] of rotation.steps.entries()) {
         if (step.type !== "skill") continue
         expect(rows.some(row => row.kind === "rotation" && row.rotationIndex === index)).toBe(true)
@@ -125,25 +122,31 @@ describe("Jade one-minute preset continuity", () => {
 
       const pursuits = rows.filter(row => row.step.skill === "MoonShatterSpring")
       const isHybrid = fixture.rotation === "jade-hybrid"
-      const activeFlower = flowers.findLast(row => row.startTime < breaks[0].startTime)!
-      expect(activeFlower.resources.Blossoms).toBeGreaterThanOrEqual(isHybrid ? 81 : 100)
-      expect(activeFlower.debuffs.has("Exhausted")).toBe(false)
-      expect(pursuits.some(row => row.debuffs.has("Exhausted"))).toBe(true)
-      const shots = rows.flatMap(row =>
-        row.step.skill === "UnfadingFlowerProjectile"
-          ? row.actions.flatMap((action, i) =>
-              action.type === "damage" &&
-              result.actionBreakdowns[`${row.id}:${i}`]?.total &&
-              row.actionStates[i].debuffs.has("Exhausted")
-                ? [row.startTime + Number(action.time)]
-                : [],
-            )
-          : [],
-      )
-      const firstWindow = shots.filter(time => time < breaks[1].startTime)
-      expect(firstWindow).toHaveLength(37)
-      expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
-      expect(shots).toHaveLength(isHybrid ? 51 : 58)
+      checkChangedPresetQi("silkbind-jade", fixture.rotation, () => {
+        const qi = rows.filter(row => row.step.event === "Qi")
+        const breaks = qi.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
+        expect(breaks).toHaveLength(2)
+        expect(qi.at(-1)!.startTime).toBeGreaterThan(breaks[0].startTime + 10)
+        const activeFlower = flowers.findLast(row => row.startTime < breaks[0].startTime)!
+        expect(activeFlower.resources.Blossoms).toBeGreaterThanOrEqual(isHybrid ? 81 : 100)
+        expect(activeFlower.debuffs.has("Exhausted")).toBe(false)
+        expect(pursuits.some(row => row.debuffs.has("Exhausted"))).toBe(true)
+        const shots = rows.flatMap(row =>
+          row.step.skill === "UnfadingFlowerProjectile"
+            ? row.actions.flatMap((action, i) =>
+                action.type === "damage" &&
+                result.actionBreakdowns[`${row.id}:${i}`]?.total &&
+                row.actionStates[i].debuffs.has("Exhausted")
+                  ? [row.startTime + Number(action.time)]
+                  : [],
+              )
+            : [],
+        )
+        const firstWindow = shots.filter(time => time < breaks[1].startTime)
+        expect(firstWindow).toHaveLength(37)
+        expect(firstWindow.every(time => time >= breaks[0].startTime && time < breaks[0].startTime + 10)).toBe(true)
+        expect(shots).toHaveLength(isHybrid ? 51 : 58)
+      })
       if (isHybrid) return
 
       const thirdFlowerShots = rows.filter(

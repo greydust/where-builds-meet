@@ -44,6 +44,7 @@ import { loadSelectedPath } from "@/application/persistence/settings"
 import { loadBuildSetupOverrides } from "@/application/persistence/setupOverrides"
 import { loadSkillOverrides } from "@/application/persistence/skillOverrides"
 import { loadStatOverrides } from "@/application/persistence/stats"
+import { serverStorageKey } from "@/application/server"
 import { loadCharacterProfiles, serializeCharacterProfiles } from "@/characterProfiles"
 import { loadBuildState, resolveBuildSetup, serializeBuildState } from "@/gear"
 import {
@@ -195,7 +196,7 @@ export function readCloudSnapshot(): CloudSnapshot {
         ),
       }
     : normaliseBackup(migrateCharacterBackup(withCharacterStorage(defaultCharacterId, () => readWorkspace(true))))
-  const updatedAt = window.localStorage.getItem(cloudStorageUpdatedAtKey)
+  const updatedAt = window.localStorage.getItem(serverStorageKey(cloudStorageUpdatedAtKey))
   return { data, updatedAt: updatedAt && Number.isFinite(Date.parse(updatedAt)) ? updatedAt : null }
 }
 
@@ -501,7 +502,8 @@ export function replaceLocalCloudData(data: CharacterBackup, updatedAt: string) 
   writeLocalCloudEntries(next)
 }
 
-function writeLocalCloudEntries(next: Map<string, string | null>) {
+function writeLocalCloudEntries(entries: Map<string, string | null>) {
+  const next = new Map([...entries].map(([key, value]) => [serverStorageKey(key), value] as const))
   const storage = window.localStorage
   const session = window.sessionStorage
   const previous = [...next.keys()].map(key => [key, storage.getItem(key), session.getItem(key)] as const)

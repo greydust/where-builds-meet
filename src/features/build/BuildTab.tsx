@@ -1,5 +1,4 @@
 import arsenalDefinitions from "@gamedata/arsenal.json"
-import bowRingSetDefinitions from "@gamedata/bow-ring-set.json"
 import { IconCopy, IconEdit, IconPlus, IconPointFilled, IconShare, IconX } from "@tabler/icons-react"
 import { nanoid } from "nanoid"
 import {
@@ -36,6 +35,7 @@ import {
   duplicateGearItem,
   limitGearName,
   armorSetDefinitions,
+  bowRingSetDefinitions,
   attunementData,
   cachedAttunementOptions,
   availableSetEntriesForTags,

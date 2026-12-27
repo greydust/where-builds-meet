@@ -1,12 +1,13 @@
 import arsenalDefinitions from "@gamedata/arsenal.json"
-import bowRingSetDefinitions from "@gamedata/bow-ring-set.json"
 import breakthroughProfiles from "@gamedata/breakthrough.json"
+import cnScripts from "@gamedata/cn/script.json"
 import divinecraftDefinitions from "@gamedata/divinecraft.json"
 import foodDefinitions from "@gamedata/food.json"
 import scriptDefinitions from "@gamedata/script.json"
 import systemStats from "@gamedata/system.json"
 
 import type { CalculatorSettings, PathId } from "@/application/contracts"
+import { isCN } from "@/application/server"
 import { DEFAULT_PING_MS } from "@/calculations/combatDefaults"
 import type { ResourceRegenerationBonus } from "@/calculations/resourceRegeneration"
 import type { EditableObject, ResourceEventRule } from "@/calculations/rotationTimeline"
@@ -14,7 +15,13 @@ import type { EffectiveStatEffectContainer, StatEffectContainer } from "@/calcul
 import type { BaseAttributeData } from "@/data/baseAttributeEffects"
 import { createBaseAttributeEffects } from "@/data/baseAttributeEffects"
 import { effectForSoloLevel, type AuthoredSoloLevelEffect } from "@/data/soloLevelEffects"
-import { armorSetDefinitions, weaponSetDefinitions, type SetDefinition, type GearLevel } from "@/gear"
+import {
+  bowRingSetDefinitions,
+  armorSetDefinitions,
+  weaponSetDefinitions,
+  type SetDefinition,
+  type GearLevel,
+} from "@/gear"
 import type { EnemyProfile } from "@/types"
 
 export type SetupEffect = StatEffectContainer &
@@ -39,8 +46,10 @@ export type BreakthroughProfile = EnemyProfile & {
   }
 }
 export const typedBreakthroughProfiles = breakthroughProfiles as Record<string, BreakthroughProfile>
-export const selectableBreakthroughs = ["19", "20", "21", "22", "23", "24", "25", "26", "27"] as const
-export const defaultBreakthrough = "19"
+export const selectableBreakthroughs = isCN
+  ? (["26", "27"] as const)
+  : (["19", "20", "21", "22", "23", "24", "25", "26", "27"] as const)
+export const defaultBreakthrough = selectableBreakthroughs[0]
 export const defaultSettings: CalculatorSettings = {
   weapons: ["snowparting", "phalanxbane"],
   breakthrough: defaultBreakthrough,
@@ -88,10 +97,8 @@ export const typedBowRingSetDefinitions = bowRingSetDefinitions as Record<
   string,
   { name: string; effect?: AuthoredSoloLevelEffect<SetupEffect> }
 >
-export type GearSetOption = {
-  name: string
-  effect?: AuthoredSoloLevelEffect<SetupEffect> | AuthoredSoloLevelEffect<SetupEffect>[]
-}
+type SetEffect = AuthoredSoloLevelEffect<SetupEffect> & { requiresSameWeapon?: boolean }
+export type GearSetOption = { name: string; effect?: SetEffect | SetEffect[] }
 export type GearSetDefinition = Omit<SetDefinition, "options"> & { options: Record<string, GearSetOption> }
 export const typedWeaponSetDefinitions = weaponSetDefinitions as Record<string, GearSetDefinition>
 export const typedArmorSetDefinitions = armorSetDefinitions as Record<string, GearSetDefinition>
@@ -129,8 +136,17 @@ export type DivinecraftDefinition = ArsenalDefinition & {
   altersTimeline?: boolean
 }
 export const typedDivinecraftDefinitions = divinecraftDefinitions as Record<string, DivinecraftDefinition>
-export type ScriptDefinition = ArsenalDefinition & { description: string; image?: string; altersTimeline?: boolean }
-export const typedScriptDefinitions = scriptDefinitions as Record<string, ScriptDefinition>
+export type ScriptDefinition = {
+  name: string
+  effect?: SetupEffect | SetupEffect[]
+  description: string
+  image?: string
+  altersTimeline?: boolean
+}
+export const typedScriptDefinitions = (isCN ? { ...scriptDefinitions, ...cnScripts } : scriptDefinitions) as Record<
+  string,
+  ScriptDefinition
+>
 export const scriptDisplayOrder = [
   "Waveborn",
   "Clearfall",
@@ -147,6 +163,7 @@ export const scriptDisplayOrder = [
   "Detachment",
   "Insight",
   "Revelry",
+  ...Object.keys(isCN ? cnScripts : {}).filter(key => !Object.hasOwn(scriptDefinitions, key)),
   "None",
 ] as const
 export const divinecraftDisplayOrder = [
@@ -205,6 +222,7 @@ export function divinecraftEffectFor(value: string, damage = true) {
   return damage ? effect : withoutDivinecraftDamage(effect as DivinecraftEffect)
 }
 
-export function scriptEffectFor(value: string) {
-  return typedScriptDefinitions[value]?.effect ?? {}
+export function scriptEffectsFor(value: string) {
+  const effect = typedScriptDefinitions[value]?.effect ?? {}
+  return Array.isArray(effect) ? effect : [effect]
 }

@@ -10,7 +10,10 @@ import { distanceAt, planSkillMovement } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
 import { defaultGlobalDebuffs, globalDebuffTimelineEffects } from "@/globalDebuffs"
 
+import { checkCNCombat } from "./helpers/cnCombatChecks"
 import { castStep } from "./helpers/rotationSteps"
+
+checkCNCombat("cn-2026-12-11", ["19", "26", "27"])
 
 const preview = combatDefinitionsFor("cn-2026-12-11")
 const current = combatDefinitionsFor(null)

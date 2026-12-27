@@ -1,0 +1,20 @@
+{
+  "Wildstride": {
+    "name": "Wildstride",
+    "shortName": "WS",
+    "description": "While Strayhunt (Draught) is active, increases Replayed skill damage by 25%.",
+    "duration": 20,
+    "maxStack": 1,
+    "shared": true,
+    "effect": [
+      {
+        "requirement": [
+          { "target": "target", "value": "Strayhunt" },
+          { "target": "skillTag", "value": "Replayed" }
+        ],
+        "effect": { "replayDmgBonus": 0.25, "recordedQiBonus": 0.25 }
+      }
+    ],
+    "refresh": true
+  }
+}

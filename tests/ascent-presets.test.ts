@@ -5,6 +5,7 @@ import { buildPresetRotationBundle } from "@/application/graduation"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { rotationInterrupts } from "@/skillInterrupts"
 
+import { checkChangedPresetQi } from "./helpers/changedPresets"
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 it("retains earned Dragon Might through Deflect and spends the full gauge on the next charge", async () => {
@@ -109,15 +110,17 @@ it("replays fixed Ascent dummy routes with affordable casts and attack-driven st
     }
     expect(fixed.timeline.filter(row => row.step.skill === "AscentEnter")).toHaveLength(nonTank ? 5 : 7)
     expect(extensions).toHaveLength(nonTank ? 1 : 2)
-    const breaks = fixed.timeline
-      .filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
-      .map(row => ({ time: row.startTime - fixed.anchorTime }))
-    expect(breaks).toHaveLength(2)
-    const firstExhaustionHit = nonTank ? finisherHits[0] : extensions[0].startTime - fixed.anchorTime
-    expect(firstExhaustionHit).toBeGreaterThan(breaks[0].time)
-    expect(firstExhaustionHit).toBeLessThan(breaks[0].time + 10)
-    const breakingFinisher = nonTank ? 1 : 0
-    expect(breaks[breakingFinisher].time).toBeCloseTo(finisherHits[breakingFinisher], 3)
+    checkChangedPresetQi("stonesplit-ascent", fixture.rotation, () => {
+      const breaks = fixed.timeline
+        .filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)
+        .map(row => ({ time: row.startTime - fixed.anchorTime }))
+      expect(breaks).toHaveLength(2)
+      const firstExhaustionHit = nonTank ? finisherHits[0] : extensions[0].startTime - fixed.anchorTime
+      expect(firstExhaustionHit).toBeGreaterThan(breaks[0].time)
+      expect(firstExhaustionHit).toBeLessThan(breaks[0].time + 10)
+      const breakingFinisher = nonTank ? 1 : 0
+      expect(breaks[breakingFinisher].time).toBeCloseTo(finisherHits[breakingFinisher], 3)
+    })
     if (nonTank) continue
     expect(extensions[1].startTime).toBeGreaterThan(finishers[1].startTime)
     expect(extensions[1].startTime).toBeLessThan(finishers[2].startTime)

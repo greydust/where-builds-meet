@@ -1845,8 +1845,11 @@ its HP-dependent bonus. T6 gates off both triggers and replaces the base rules.
 With Automatic Qi damage off, Qi events control depletion. New and updated presets must record
 `0.9999`, `0.5999`, `0.3999`, `0.2999`, `0` in order. After recovery, repeat only the
 crossings reached before Battle End, including the first indirect Qi loss.
-All shipped presets use complete first ramps. The replay and coverage checks
-are in `tests/default-rotation-moves.test.ts` and `tests/rotation-qi-ramps.test.ts`.
+All shipped presets use complete first ramps. Preset Qi checks use
+`tests/helpers/changedPresets.ts` to select added or modified rotation files.
+Run `npm test` for event coverage and `npm run validate:qi` for calibration.
+Both use the working tree against HEAD by default. Set `QI_BASE` to include
+committed changes. Simulator tests for Qi ordering run regardless of preset edits.
 The `0` event applies Exhausted, and its expiry is
 the only thing that refills the meter. The refill runs before damage triggered by
 other effects expiring at the same time. An indirect hit at that boundary depletes
@@ -4552,3 +4555,33 @@ charges and the enhanced-state penetration increase, excluding other paths'
 special states. 804 models successful defense, deflection and explicit staff
 parry stacks and mitigation. Its ten-stack counterattack is absent. Treat
 preview DPS as provisional.
+
+## CN server data
+
+CN Vernal Umbrella talent 303502 refunds 5 Blossoms per Unfading Flower projectile hit against an exhausted boss. Passive 30350221 and buff 3035022 (`add_cd=[12,32,...]`) limit the refund to 32 triggers per 12 seconds. The simulator uses a rolling `triggerWindow` in seconds with `maxTriggers`. Each successful trigger frees its slot exactly 12 seconds later. Without a window, the count remains a fight-wide limit.
+
+CN Snowparting Conversion 20801110 has `defence_breakdown_priority=1` in `skills`. It can cancel Defense immediately, preserving the timing of General's Bane and Snowbreak Spring follow-ups.
+
+The CN registry starts from the simulator's shared mechanics and the independently copied December 11 CN tuning. The December 26 CN export `c2517319` supplies the [BT26–27 progression](solo-progression.md). The Normal numerical table at level 100 differs from the December 25 Global export `90bd6be1` for Rainhush Verdict 20204201 (2.16804 before hit weights, flat bonuses 600 and 327), already represented by the CN hit records. In `skill_numerical_config`, Blood Burst 20381 uses a 0.3 Qi rate on CN. Bleeding 20380 stays at 0.2. In `skills`, Unfading Flower 20601103 has a one-second cooldown on release. The Global December preview also includes the Unfading Flower refund limit and Snowparting Defense cancellation described above.
+
+The native tables are evidence for authored records. Unmapped native mechanics, including conditions and passive triggers, require individual reconciliation. The shared definitions are not a certification of full native parity.
+
+CN keeps Player, generic targets and the two practice dummies. Named encounters are unavailable. A stored named encounter resolves through the existing unknown-target fallback. Both trial dummies retain the fixed BT18 HP from `wwm-boss-hp.json` and one second of direct Qi recovery immunity. The export has no BT26 or BT27 training dummy rows.
+
+The December 26 CN snapshot supplies the DaZeShengYun T2 curve (80202, attribute 1407). CN set 11 grants maximum physical attack and its four-piece damage and healing bonus increases from 8% to 18% as target HP falls. Set 72 applies five seconds of 6% direct damage reduction on self support from Radiant Drum, Rustling and the two Floating Grace variants. The ally recipient’s 2% reduction is outside the single-character damage model.
+
+CN script keys shared with Global retain their saved IDs. CN names for 230022 and 230023 are 沧海帖 and 秋暝帖. Revelry requires HP strictly below 30%. The catalog includes utility, control and multi-target options even when the simulator has no corresponding event. The descriptions mark unsupported effects. Hudong scales directed walking speed and dodge costs. Forced animation displacement is unchanged.
+
+CN walking uses `data/cn/skill-walking.json` from WDM snapshot `fd03a960`. The 24 routes include two parent-derived charge segments (204020021 and 204020022). Direction-only setters do not grant voluntary movement without evidence of translation. Do not import Global play observations into CN. The shared path samples for ten actions retain the original playback and truncation. The three Ripple variants explicitly use no path. Heavy VC models the 2080120603 collider, with no additional collisions inferred for separate attack nodes.
+
+The CN rotation editor distinguishes Controlled (target), Staggered (target hit reaction) and Self Controlled (caster). All three use editable event durations, with three seconds as the default. Native condition 30 reads the hit-reaction state and condition 3 reads the active control buff. These states can overlap, including a forced hit against a controlled avatar. The two Chaos passives 1098101/2 add 6% and 10% independently. Karma reads only stagger. Heartless reduces direct incoming damage by 20% only during self control. Neither Qi exhaustion nor airborne movement establishes either state.
+
+For scripts 230010–012, the existing rotation enemy count represents the enemies hit per attack. At three or more, Nearwatch and Roving Gaze refresh five-second buffs and Yama's Script restores 3% max HP with a five-second cooldown. Physical Resistance is a character stat. It does not rescale the already specified amount of a manual Take Damage event.
+
+Cloudwater (230045) tracks the represented Player target. Staggered and Controlled applications start a six-second window. Keep at least one state active and reapply either within 3.6 seconds to refresh the last notification. The original deadline stays fixed. Losing both states cancels tracking. After a longer gap the next application starts a new window. At the deadline a fresh window transfers ten Qi and resets. Damage alone never refreshes it. CN avatar mode 13 uses a 100-point cap, independent of the caster's SelfQi. Self Qi starts full unless an initial resource value is supplied. Modified PvP caps and ordinary personal Qi expenditure are not modeled.
+
+Coating scripts 230000–002 extend owner buff tags 203, 201 and 202 respectively by five seconds. CN currently assumes uninterrupted Divinecraft uptime, so no duration benefit is applied. The target debuffs 400101 and 400103 retain four- and eight-second lifetimes. The enchant starts on application, not on each hit. Its base lifetime is 30 seconds, with a separate ten-second upgrade. Linked owner bonuses have independent 40-second limits. Script 230005 reduces incoming Tenacity damage by 20% outside PvP. There is no incoming Tenacity depletion in this simulator. It does not reduce HP damage or affect cast interrupts.
+
+CN scripts 230051–230053 apply Critical, Affinity and Mystic bonuses respectively. The existing Take Damage event represents an undefended direct hit and suspends the bonus for two seconds. Avoided hits do not suspend it. The simulator has no separate multiplayer boss basic attack event, so do not enter those as manual Take Damage for these scripts.
+
+CN ships independent copies of the Global builds and rotations. Preserve all gear tiers, casts, start anchors and fixed Qi events when syncing the presets. BT26 selects the tier 120 gear. CN combat rules can change the result or make a cast unavailable. Do not retime the preset or recalibrate Qi for CN.

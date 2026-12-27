@@ -1,5 +1,6 @@
 import previewManifest from "@gamedata/preview/previews.json"
 
+import { isCN } from "@/application/server"
 import type { EffectDefinition, RotationRecord } from "@/calculations/rotationTimeline"
 import { innerWayDefinitions, type InnerWayDefinition, type InnerWayTierEffect } from "@/data/innerWayDefinitions"
 import type { SkillCategory, SkillMap } from "@/skillOverrides"
@@ -47,7 +48,7 @@ type PreviewOverlay = {
  * tier, and everything else replaces the whole record so a previewed record reads exactly
  * as it would in `data/`.
  */
-export const currentCombatDefinitions: CombatDefinitions = {
+const sharedCombatDefinitions: CombatDefinitions = {
   resourceEvents: typedSystemStats.resourceEvents,
   weaponSetDefinitions: typedWeaponSetDefinitions,
   skillMaps: defaultSkillMaps,
@@ -57,7 +58,7 @@ export const currentCombatDefinitions: CombatDefinitions = {
   martialArtDefinitions,
 }
 
-export const previewCatalog: readonly { id: PreviewId; name: string }[] = previewManifest.previews
+export const previewCatalog: readonly { id: PreviewId; name: string }[] = isCN ? [] : previewManifest.previews
 const previewIds = new Set(previewCatalog.map(preview => preview.id))
 
 export function isPreviewId(value: unknown): value is PreviewId {
@@ -69,10 +70,10 @@ export function previewName(id: PreviewId): string {
 }
 
 // Vite does not resolve aliases inside glob patterns, so this stays relative to data/.
-const previewFiles = import.meta.glob("../../../data/preview/*/*/*.json", { eager: true, import: "default" }) as Record<
-  string,
-  unknown
->
+const previewFiles = import.meta.glob(["../../../data/preview/*/*/*.json", "../../../data/cn/combat/*/*.json"], {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>
 
 function emptyOverlay(): PreviewOverlay {
   return {
@@ -177,6 +178,10 @@ function applyOverlay(base: CombatDefinitions, overlay: PreviewOverlay): CombatD
       : base.martialArtDefinitions,
   }
 }
+
+export const currentCombatDefinitions = isCN
+  ? applyOverlay(sharedCombatDefinitions, buildOverlay("combat"))
+  : sharedCombatDefinitions
 
 const resolvedPreviews = new Map<PreviewId, CombatDefinitions>()
 const overlays = new Map<PreviewId, PreviewOverlay>()

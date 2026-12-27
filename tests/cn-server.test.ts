@@ -1,0 +1,529 @@
+// @vitest-environment jsdom
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
+import { assert, expect, it, vi } from "vitest"
+
+import { innerWayEffectRulesFor, setEffectsFor, setupConditionsFor } from "@/application/characterComposition"
+import { typedPathDefinitions } from "@/application/gameData/paths"
+import { currentCombatDefinitions } from "@/application/gameData/previews"
+import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
+import {
+  typedArmorSetDefinitions,
+  scriptEffectsFor,
+  defaultSettings,
+  selectableBreakthroughs,
+  breakthroughProfile,
+  typedBreakthroughProfiles,
+} from "@/application/gameData/setup"
+import { buildPresetRotationBundle } from "@/application/graduation"
+import { characterRosterStorageKey } from "@/application/persistence/characterKeys"
+import {
+  initialiseCharacterWorkspaces,
+  readCloudSnapshot,
+  replaceLocalCloudData,
+} from "@/application/persistence/cloudSnapshot"
+import { rotationListStorageKey, buildListStorageKey, previewSelectionStorageKey } from "@/application/persistence/keys"
+import { loadPreviewSelection } from "@/application/persistence/previewSelection"
+import { defaultRotationEntries } from "@/application/rotationCatalog"
+import { emptyAttunementStats } from "@/calculations/attunementStats"
+import { resolveTargetType, targetProfiles } from "@/calculations/combatDefaults"
+import { calculateDerivedStats } from "@/calculations/effectiveStats"
+import { calculateHealingBreakdown } from "@/calculations/healing"
+import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
+import {
+  buildRotationTimeline,
+  requirementsPass,
+  indexEffectModifiers,
+  mergeEffectDefinition,
+} from "@/calculations/rotationTimeline"
+import { skillWalkWindow } from "@/calculations/skillMovement"
+import { emptyStats } from "@/data/statDefinitions"
+import { defaultBuildPresets, buildPresetInventory } from "@/gear"
+import { defaultGlobalDebuffs } from "@/globalDebuffs"
+import { getPersistentItem } from "@/persistentStorage"
+import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
+
+import { checkCNCombat } from "./helpers/cnCombatChecks"
+import { skillActions } from "./helpers/shippedData"
+
+vi.hoisted(() => {
+  sessionStorage.setItem("wwm-server-v1", "CN")
+})
+
+it("isolates CN startup and restore from Global characters, custom lists and previews", () => {
+  const keys = [characterRosterStorageKey, rotationListStorageKey, buildListStorageKey, previewSelectionStorageKey]
+  for (const key of keys) localStorage.setItem(key, "global")
+  expect(loadPreviewSelection()).toBeNull()
+  expect(getPersistentItem(rotationListStorageKey)).toBeNull()
+  expect(getPersistentItem(buildListStorageKey)).toBeNull()
+  const { roster } = initialiseCharacterWorkspaces("stonesplitStrength")
+  const { data } = readCloudSnapshot()
+  data.roster.characters[0].name = "CN save"
+  replaceLocalCloudData(data, new Date().toISOString())
+  expect(readCloudSnapshot().data.roster.characters[0].name).toBe("CN save")
+  expect(roster.characters).toHaveLength(1)
+  for (const key of keys) expect(localStorage.getItem(key)).toBe("global")
+})
+
+it.each(["build", "rotation"])("keeps CN %s presets identical to Global across all paths", kind => {
+  function presets(root: string) {
+    return Object.fromEntries(
+      readdirSync(root, { recursive: true, encoding: "utf8" })
+        .filter(file => file.endsWith(".json"))
+        .map(file => [file, JSON.parse(readFileSync(join(root, file), "utf8"))]),
+    )
+  }
+  expect(presets(join("data", "cn", kind))).toEqual(presets(join("data", kind)))
+})
+
+it("runs a CN preset with the default progression and CN combat rules", () => {
+  expect(selectableBreakthroughs).toEqual(["26", "27"])
+  expect(defaultSettings.breakthrough).toBe("26")
+  const tier = breakthroughProfile(defaultSettings).gearTier
+  for (const build of defaultBuildPresets)
+    for (const item of buildPresetInventory(build, tier).items) expect(item.level).toBe(tier)
+  const pathId = "bellstrikeUmbra"
+  const path = typedPathDefinitions[pathId]
+  const preset = defaultRotationEntries.find(x => x.id === path.defaultRotation)
+  assert(preset && path.lockedWeapons)
+  const bundle = buildPresetRotationBundle(
+    {
+      pathId,
+      martialArts: path.lockedWeapons,
+      breakthrough: defaultSettings.breakthrough,
+      rotation: preset.rotation,
+      skillOverrides: {},
+      previewId: null,
+      globalDebuffs: defaultGlobalDebuffs,
+      food: "None",
+      script: "None",
+      divinecraft: "None",
+    },
+    path.defaultBuild,
+  )
+  assert(bundle)
+  expect(bundle.timeline.skills.BloodBurstDamage.action?.[0]).toMatchObject({ qi: { rate: 0.3 } })
+  expect(calculateRotationBaseline(bundle, true).metrics.dps).toBeGreaterThan(0)
+})
+
+checkCNCombat(null, [...selectableBreakthroughs])
+
+it("restores a CN script two seconds after the last direct hit", () => {
+  const timeline = buildRotationTimeline({
+    rotation: {
+      name: "Script recovery",
+      steps: [
+        { type: "event", event: "TakeDamage", before: { action: 1 }, damage: 1 },
+        { type: "skill", skill: "Hit" },
+      ],
+      start: { step: 1 },
+    },
+    skills: {
+      Hit: {
+        name: "Hit",
+        castTime: 4,
+        tags: [],
+        action: [0, 1, 2.9, 3.1].map(time => ({ type: "damage", phyCoef: 1, attrCoef: 1, time })),
+      },
+    },
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: [],
+    innerWayRules: [],
+    setupEffects: scriptEffectsFor("Jieyi"),
+    weapons: [],
+    maxHP: 1000,
+  })
+  expect(
+    Object.values(timeline.find(row => row.id === "rotation-1")?.actionStates ?? {}).map(state =>
+      state.buffs.has("ScriptSuppressed"),
+    ),
+  ).toEqual([false, true, true, false])
+})
+it("consumes one Mingyun protection stack per incoming hit after a parry", () => {
+  const effects = setEffectsFor({ MingYun: 4 }, typedArmorSetDefinitions, defaultSettings)
+  const timeline = buildRotationTimeline({
+    rotation: {
+      name: "Mingyun",
+      steps: [
+        { type: "skill", skill: "AscentParrySuccess" },
+        { type: "event", event: "TakeDamage", startTime: 1, damage: 100 },
+        { type: "event", event: "TakeDamage", startTime: 2, damage: 100 },
+        { type: "event", event: "TakeDamage", startTime: 3, damage: 100 },
+        { type: "event", event: "BattleEnd", startTime: 4 },
+      ],
+      start: { step: 0 },
+    },
+    skills: currentCombatDefinitions.skillMaps.JiuQuLongJian,
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: setupConditionsFor(effects),
+    innerWayRules: [],
+    setupEffects: effects,
+    weapons: [],
+    maxHP: 1000,
+  })
+  expect(
+    timeline.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage)),
+  ).toEqual([40, 40, 90])
+})
+
+it("resolves a complete talent rank for each CN weapon and selectable breakthrough", () => {
+  for (const bt of selectableBreakthroughs) {
+    const rank = typedBreakthroughProfiles[bt].martialArtTalentRank
+    for (const [id, art] of Object.entries(currentCombatDefinitions.martialArtDefinitions)) {
+      assert(art.talent[rank]?.length, id + " at BT" + bt)
+    }
+  }
+})
+
+it("retains CN practice targets and safely resolves stored named bosses", () => {
+  expect(targetProfiles.some(profile => profile.type === "Boss")).toBe(false)
+  expect(resolveTargetType({ targetType: "Peng" })).toBe("Dummy")
+  for (const targetType of ["SwordTrialDummy", "HerosRealmDummy"])
+    expect(resolveTargetType({ targetType })).toBe(targetType)
+})
+
+it.each([
+  [26, 0.156],
+  [27, 0.166],
+])("resolves the cumulative Ascent crit bonus at BT %i", (level, crit) => {
+  const rules = innerWayEffectRulesFor([{ innerWay: "DaZeShengYun", tier: "T6" }], level)
+  expect(rules.find(rule => rule.tier === 2)?.effect).toMatchObject({ rawStat: { crit } })
+})
+
+it("applies CN Swaying Heights damage and healing bonuses as target HP falls", () => {
+  const effects = setEffectsFor({ SwayingHeights: 4 }, currentCombatDefinitions.weaponSetDefinitions, defaultSettings)
+  expect(effects[0].rawStat).toEqual({ maxPhys: 160.4 })
+  for (const [targetHPPercentage, expected] of [
+    [100, 0.08],
+    [60, 0.08],
+    [59, 0.1],
+    [50, 0.1],
+    [49, 0.12],
+    [19, 0.18],
+    [1, 0.18],
+  ]) {
+    const active = effects.filter(rule =>
+      requirementsPass(rule.requirement, new Map(), new Map(), [], new Set(), [], {}, { targetHPPercentage }),
+    )
+    for (const field of ["hpDMGBonus", "healingBonus"]) {
+      expect(
+        active.reduce(
+          (total, rule) => total + Number((rule as { effect?: Record<string, number> }).effect?.[field] ?? 0),
+          0,
+        ),
+      ).toBeCloseTo(expected)
+    }
+  }
+})
+
+it("reduces incoming damage for five seconds after granting a Mingke support buff", () => {
+  const effects = setEffectsFor({ MingKe: 4 }, typedArmorSetDefinitions, defaultSettings)
+  const timeline = buildRotationTimeline({
+    rotation: {
+      name: "Mingke",
+      steps: [
+        { type: "skill", skill: "Support" },
+        { type: "event", event: "TakeDamage", startTime: 1, damage: 100 },
+        { type: "event", event: "TakeDamage", startTime: 6, damage: 100 },
+        { type: "event", event: "BattleEnd", startTime: 7 },
+      ],
+      start: { step: 0 },
+    },
+    skills: {
+      Support: {
+        name: "Support",
+        castTime: 1,
+        tags: [],
+        action: [{ type: "apply", value: "Tailwind", target: "self", stack: 1, time: 0 }],
+      },
+    },
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: [],
+    innerWayRules: [],
+    setupEffects: effects,
+    weapons: [],
+    maxHP: 1000,
+  })
+  expect(
+    timeline.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage)),
+  ).toEqual([94, 100])
+})
+
+it("applies Hudong to directed walking and Dodge endurance cost", () => {
+  const rows = buildRotationTimeline({
+    rotation: {
+      name: "Hudong",
+      ping: 0,
+      steps: [
+        { type: "event", event: "Delay", duration: 1, moveTo: 20 },
+        { type: "skill", skill: "Dodge" },
+      ],
+    },
+    skills: currentCombatDefinitions.skillMaps.General,
+    initialResources: { Endurance: 100 },
+    maxHP: 1000,
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: [],
+    innerWayRules: [],
+    setupEffects: scriptEffectsFor("Hudong"),
+    weapons: [],
+  })
+  const dodge = rows.find(row => row.step.type === "skill" && row.step.skill === "Dodge")
+  expect(dodge?.distance).toBeCloseTo(1 + 4.75 * 1.05)
+  expect(dodge?.resourceConsumption?.Endurance).toBeCloseTo(15 * 0.95)
+})
+
+it("uses CN walking permissions and applies Longevity to both parts of medicine recovery", () => {
+  const medicine = currentCombatDefinitions.skillMaps.General.UseMedicine
+  expect(skillWalkWindow(medicine, undefined, 1, time => time)?.speed).toBe(4.75)
+  expect(
+    skillWalkWindow({ interruptPriority: { sourceSkillId: 2300075, priority: 2 } }, undefined, 1, time => time),
+  ).toBeUndefined()
+  const [script] = scriptEffectsFor("Changsheng")
+  expect(requirementsPass(script.requirement, new Map(), new Map(), medicine.tags ?? [], new Set())).toBe(true)
+  const stats = { ...emptyStats, maxHp: 100000 }
+  const action = skillActions(medicine).find(entry => entry.type === "heal")
+  assert(action)
+  const healing = calculateHealingBreakdown(action, {
+    stats,
+    derivedStats: calculateDerivedStats(stats, 0),
+    enemy: breakthroughProfile(defaultSettings),
+    weapons: [],
+    skillTags: medicine.tags ?? [],
+    buffs: [],
+    effects: [(script as { effect: Record<string, unknown> }).effect],
+    attunement: emptyAttunementStats,
+  })
+  expect(healing.total).toBeCloseTo(86000 * 1.15)
+})
+
+function cnScriptTimeline(script: string, enemyCount = 1) {
+  return buildRotationTimeline({
+    rotation: {
+      name: script,
+      enemyCount,
+      steps: [
+        { type: "skill", skill: "Probe" },
+        { type: "event", event: "Controlled", startTime: 0.1, duration: 2.5 },
+        { type: "event", event: "SelfControlled", startTime: 1.1, duration: 2 },
+        { type: "event", event: "Staggered", startTime: 1.5, duration: 2 },
+        ...[0.5, 2, 4].map(startTime => ({
+          type: "event" as const,
+          event: "TakeDamage" as const,
+          startTime,
+          damage: 100,
+        })),
+        { type: "event", event: "BattleEnd", startTime: 13 },
+      ],
+      start: { step: 0 },
+    },
+    skills: {
+      ...currentCombatDefinitions.skillMaps.General,
+      Probe: {
+        name: "Probe",
+        castTime: 13,
+        tags: [],
+        action: [0, 1, 2, 5.1, 11].map(time => ({ type: "damage", phyCoef: 1, time })),
+      },
+    },
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: [],
+    innerWayRules: [],
+    setupEffects: scriptEffectsFor(script),
+    weapons: [],
+    maxHP: 1000,
+  })
+}
+it("keeps self control separate from target control and stagger", () => {
+  const rows = cnScriptTimeline("Wuxin")
+  expect(
+    rows.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage)),
+  ).toEqual([100, 80, 100])
+  const states = Object.values(rows.find(row => row.id === "rotation-0")!.actionStates)
+  expect(
+    states.map(state =>
+      requirementsPass(scriptEffectsFor("Yinguo")[0].requirement, state.buffs, state.debuffs, [], new Set()),
+    ),
+  ).toEqual([false, false, true, false, false])
+})
+it.each(["Zhanjin", "Youmu"])("refreshes %s only on three-enemy hits", script => {
+  const coverage = (count: number) =>
+    Object.values(cnScriptTimeline(script, count).find(row => row.id === "rotation-0")!.actionStates).map(state =>
+      state.buffs.has(script),
+    )
+  expect(coverage(2)).toEqual([false, false, false, false, false])
+  expect(coverage(3)).toEqual([false, true, true, true, false])
+})
+it("limits Yama recovery to one heal per five seconds at three targets", () => {
+  const heals = (count: number) =>
+    cnScriptTimeline("Yanwang", count).flatMap(row =>
+      row.actions.filter(action => action.type === "heal").map(() => row.startTime),
+    )
+  expect(heals(2)).toEqual([])
+  expect(heals(3)).toEqual([0, 5.1, 11])
+})
+
+it("preserves CN control intervals in rotation transfers", () => {
+  const text = exportRotationEntries([
+    {
+      id: "control",
+      martialArts: ["jueyuXuanfengSpear", "boshanQuyueSpear"],
+      rotation: {
+        name: "Control",
+        steps: [
+          { type: "event", event: "Staggered", startTime: 0.25, duration: 1.5 },
+          { type: "event", event: "SelfControlled", startTime: 2, duration: 1 },
+        ],
+      },
+    },
+  ])
+  const result = mergeImportedRotationEntries([], JSON.parse(text))
+  expect(result.entries[0].rotation.steps).toMatchObject([
+    { event: "Staggered", startTime: 0.25, duration: 1.5 },
+    { event: "SelfControlled", startTime: 2, duration: 1 },
+  ])
+})
+it("evaluates both Chaos bonuses independently on overlapping hits", () => {
+  const states = Object.values(cnScriptTimeline("Wuchang").find(row => row.id === "rotation-0")!.actionStates)
+  const sums = states.map(state =>
+    scriptEffectsFor("Wuchang")
+      .filter(rule => requirementsPass(rule.requirement, state.buffs, state.debuffs, [], new Set()))
+      .reduce((sum, rule) => sum + (rule as { effect: { dmgBonus: number } }).effect.dmgBonus, 0),
+  )
+  expect(sums).toEqual([0, 0.1, 0.16, 0, 0])
+})
+it("retains Frostgleam base attack but gates both four-piece bonuses by weapon family", () => {
+  const sets = currentCombatDefinitions.weaponSetDefinitions
+  const mixed = setEffectsFor({ HanMang: 4 }, sets, {
+    ...defaultSettings,
+    weapons: ["jueyuXuanfengSpear", "snowparting"],
+  })
+  expect(mixed).toEqual(setEffectsFor({ HanMang: 2 }, sets, defaultSettings))
+  const same = setEffectsFor({ HanMang: 4 }, sets, {
+    ...defaultSettings,
+    weapons: ["jueyuXuanfengSpear", "boshanQuyueSpear"],
+  })
+  expect(same).toContainEqual(expect.objectContaining({ hpDMGBonus: 0.1 }))
+  expect(same).toContainEqual(expect.objectContaining({ effect: { affinityDmgBonus: 0.1 } }))
+})
+it.each(["BoltFengRui", "ShangQingXiao"])("grants Tiltrim and Brimflow during %s and expires them", buff => {
+  const setupEffects = [
+    ...setEffectsFor({ Tiltrim: 4 }, currentCombatDefinitions.weaponSetDefinitions, defaultSettings),
+    ...setEffectsFor({ Brimflow: 4 }, typedArmorSetDefinitions, defaultSettings),
+  ]
+  const rows = buildRotationTimeline({
+    rotation: {
+      name: "Empower",
+      steps: [
+        { type: "skill", skill: "Probe" },
+        ...[1, 2, 9].map(startTime => ({
+          type: "event" as const,
+          event: "TakeDamage" as const,
+          startTime,
+          damage: 100,
+        })),
+        { type: "event", event: "BattleEnd", startTime: 11 },
+      ],
+      start: { step: 0 },
+    },
+    skills: {
+      Probe: {
+        name: "Probe",
+        castTime: 10,
+        tags: [],
+        action: [
+          { type: "apply", target: "self", value: buff, stack: 1, time: 0 },
+          ...[0.5, 1.5, 8].map(time => ({ type: "damage", phyCoef: 1, time })),
+        ],
+      },
+    },
+    eventDefinitions: rotationEventDefinitions,
+    dots: {},
+    effectDefinitions: currentCombatDefinitions.effectDefinitions,
+    innerWayConditions: [],
+    innerWayRules: [],
+    setupEffects,
+    weapons: [],
+    maxHP: 1000,
+  })
+  expect(
+    rows.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage)),
+  ).toEqual([100, 99, 100])
+  const states = Object.values(rows.find(row => row.id === "rotation-0")!.actionStates)
+  expect(states.map(state => state.buffs.has("Tiltrim"))).toEqual([false, false, true, false])
+})
+
+it.each([
+  ["Kudu", "DivinecraftPoison", 8],
+  ["Xinhuo", "DivinecraftFire", 4],
+] as const)("does not extend the on-hit DoT with %s", (script, id, seconds) => {
+  const modifiers = indexEffectModifiers(scriptEffectsFor(script), [])
+  const dot = (modifiers.get(id) ?? []).reduce(
+    (current, rule) => mergeEffectDefinition(current, rule.modify),
+    currentCombatDefinitions.effectDefinitions[id],
+  )
+  expect(dot.duration).toBe(seconds)
+})
+
+it("transfers Qi only during fresh, overlapping PvP control notifications", () => {
+  const afterControl = (refresh: number | undefined, targetType: "Player" | "Dummy" = "Player", duration = 4) => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Cloudwater",
+        targetType,
+        steps: [
+          { type: "skill", skill: "Probe" },
+          { type: "event", event: "Controlled", startTime: 0.1, duration },
+          ...(refresh === undefined
+            ? []
+            : [{ type: "event" as const, event: "Staggered" as const, startTime: refresh, duration: 5 }]),
+          { type: "event", event: "BattleEnd", startTime: 9 },
+        ],
+        start: { step: 0 },
+      },
+      skills: {
+        Probe: {
+          name: "Probe",
+          castTime: 8,
+          tags: [],
+          action: [0, 6, 6.2, 7].map(time => ({ type: "damage", phyCoef: 1, time })),
+        },
+      },
+      eventDefinitions: rotationEventDefinitions,
+      dots: {},
+      effectDefinitions: currentCombatDefinitions.effectDefinitions,
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: scriptEffectsFor("Yunshui"),
+      weapons: [],
+      initialResources: { SelfQi: 75 },
+      maxHP: 1000,
+    })
+    return Object.values(rows.find(row => row.id === "rotation-0")!.actionStates).map(state => [
+      state.targetQiRatio,
+      state.resources.SelfQi,
+    ])
+  }
+  const unchanged = Array.from({ length: 4 }, () => [1, 75])
+  expect(afterControl(undefined, "Player", 8)).toEqual(unchanged)
+  expect(afterControl(3.7, "Dummy")).toEqual(unchanged)
+  expect(afterControl(3.71)).toEqual(unchanged)
+  expect(afterControl(3.7, "Player", 2)).toEqual(unchanged)
+  expect(afterControl(3.7)).toEqual([
+    [1, 75],
+    [1, 75],
+    [0.9, 85],
+    [0.9, 85],
+  ])
+})

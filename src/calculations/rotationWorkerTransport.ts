@@ -1,4 +1,5 @@
 import type { ComparisonKeys } from "@/application/comparison"
+import { serverName } from "@/application/server"
 
 import type { EditorTimelineResult } from "./editorTimeline"
 import type {
@@ -198,7 +199,10 @@ function settleSlotFailure(slot: WorkerSlot, message: string, cause?: unknown) {
 
 function createSlot(): WorkerSlot {
   const slot: WorkerSlot = { worker: undefined as unknown as Worker, baselineKeys: new Set(), idleSince: 0 }
-  const createdWorker = new Worker(new URL("./rotationWorker.ts", import.meta.url), { type: "module" })
+  const createdWorker = new Worker(new URL("./rotationWorker.ts", import.meta.url), {
+    type: "module",
+    name: serverName,
+  })
   slot.worker = createdWorker
 
   createdWorker.addEventListener("message", (event: MessageEvent<WorkerResultMessage>) => {

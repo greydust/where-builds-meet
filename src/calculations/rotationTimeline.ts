@@ -232,6 +232,12 @@ export type SkillRecord = {
 export type AttachedEventTarget = { action: number | "start"; trigger?: number }
 /** Every event step also reads as carrying no skill, so `step.skill` stays a total read across
     `RotationStep` and a step can be filtered by name; only the skill variant may set it. */
+export type ControlEvent = "Controlled" | "SelfControlled" | "Staggered"
+
+export function isControlEvent(event: string): event is ControlEvent {
+  return event === "Controlled" || event === "SelfControlled" || event === "Staggered"
+}
+
 type RotationEventStep =
   | {
       event: "BossGeneralDamageBoost"
@@ -268,10 +274,10 @@ type RotationEventStep =
       martialArt: WeaponId
     }
   | { event: "Delay"; duration: number; moveTo?: number | null; automatic?: "cooldown" | "attack" | "requirement" }
-  | { event: "Controlled"; before: AttachedEventTarget; duration?: number; startTime?: number }
+  | { event: ControlEvent; before: AttachedEventTarget; duration?: number; startTime?: number }
   | { event: "ShieldBroken"; before: AttachedEventTarget; startTime?: number }
   | { event: "BattleEnd"; before: AttachedEventTarget; startTime?: number }
-  | { event: "Controlled" | "BattleEnd" | "ShieldBroken"; startTime: number; duration?: number }
+  | { event: ControlEvent | "BattleEnd" | "ShieldBroken"; startTime: number; duration?: number }
   | { event: "Exhausted"; startTime: number; duration?: number }
   | { event: "Move"; startTime: number; distance: number }
   | { event: "Hellfire" | "Blossoms" | "Dew"; before: AttachedEventTarget; amount: number; startTime?: number }
@@ -1754,6 +1760,7 @@ export function buildRotationTimeline(
       | "start"
       | "battleStart"
       | "fixedQi"
+      | "controlQiTransfer"
       | "castEnd"
       | "attackResponse"
       | "subActionStart"
@@ -1786,12 +1793,20 @@ export function buildRotationTimeline(
     input.skills,
   )
   const qiProfile = automaticQiProfile(rotation)
+  const controlTransfer =
+    resolveTargetCategory(rotation) === "Player"
+      ? (setupEffects.find(rule => rule.controlQiTransfer)?.controlQiTransfer as
+          | { duration: number; maxGap: number; amount: number; states: string[] }
+          | undefined)
+      : undefined
+  let controlWindow: { deadline: number; lastUpdate: number } | undefined
   const changesResourceCost = (candidate: unknown) => {
     if (!candidate || typeof candidate !== "object") return false
     const rule = candidate as EditableObject
     const effect = (rule.effect ?? rule) as EditableObject
     return effect.resourceCostMultiplier !== undefined || effect.resourceCostBonus !== undefined
   }
+  const walkSpeedMultiplier = setupEffects.reduce((speed, effect) => speed + Number(effect.walkSpeedBonus ?? 0), 1)
   const staticResourceCostRules = [
     ...setupEffects,
     ...innerWayRules.map(rule => ({ ...rule.effect, requirement: rule.requirement })),
@@ -1913,8 +1928,9 @@ export function buildRotationTimeline(
         action,
         authoredHitOverride(action, step.type === "skill" ? step.hitModifier : undefined),
         step.type === "event" &&
-          (step.event === "Controlled" || step.event === "Exhausted") &&
+          (isControlEvent(step.event) || step.event === "Exhausted") &&
           action.type === "apply" &&
+          "duration" in step &&
           step.duration !== undefined
           ? { duration: step.duration }
           : {},
@@ -2343,7 +2359,20 @@ export function buildRotationTimeline(
     }
     debuffCoverageTime = time
   }
+  // The represented victim has one timer across overlapping control states.
+  // A new notification refreshes eligibility without moving an active deadline.
+  const notifyControl = (name: string, event: TimelineEvent) => {
+    if (!controlTransfer?.states.includes(name)) return
+    if (controlWindow && compareTimelineTime(event.time, controlWindow.lastUpdate + controlTransfer.maxGap) <= 0) {
+      controlWindow.lastUpdate = event.time
+      return
+    }
+    const deadline = event.time + controlTransfer.duration
+    controlWindow = { deadline, lastUpdate: event.time }
+    events.push({ kind: "controlQiTransfer", time: deadline, row: event.row, sortOrder: [-2] })
+  }
   const setDebuffs = (next: EffectState) => {
+    if (controlWindow && !controlTransfer?.states.some(name => next.has(name))) controlWindow = undefined
     if (next === debuffs) return
     advanceDebuffCoverage(currentTimelineTime)
     const prepared = prepareTrackedEffects(next)
@@ -2373,7 +2402,8 @@ export function buildRotationTimeline(
       walking = undefined
       return
     }
-    const { speed, from, until } = window
+    const { from, until } = window
+    const speed = window.speed * walkSpeedMultiplier
     const previousGoal = walking?.distances[1]
     let goal = previousGoal
     if (row.walkSpeed === undefined) {
@@ -2927,6 +2957,7 @@ export function buildRotationTimeline(
   > = {}
   let effectTriggerCooldowns = new Map<number, number>()
   let effectTriggerCounts = new Map<number, number>()
+  let effectTriggerWindows = new Map<number, number[]>()
   const buffDurationRules = setupEffects.filter(effect => typeof effect.buffDurationBonus === "number")
   const prepareTriggerActions = (value: unknown) => {
     let declared: unknown[] = []
@@ -4468,6 +4499,7 @@ export function buildRotationTimeline(
       skillCooldownStates,
       effectTriggerCooldowns,
       effectTriggerCounts,
+      effectTriggerWindows,
       outcomeResourceCooldowns,
       innerWayTriggerStates,
       activePeriodicEffects,
@@ -4498,6 +4530,7 @@ export function buildRotationTimeline(
       currentHPRatio,
       targetHPRatio,
       targetQi,
+      controlWindow,
       targetQiRatio,
       qiImmuneUntil,
       nextRecordingId,
@@ -4554,6 +4587,7 @@ export function buildRotationTimeline(
       skillCooldownStates,
       effectTriggerCooldowns,
       effectTriggerCounts,
+      effectTriggerWindows,
       outcomeResourceCooldowns,
       innerWayTriggerStates,
       activePeriodicEffects,
@@ -4584,6 +4618,7 @@ export function buildRotationTimeline(
       currentHPRatio,
       targetHPRatio,
       targetQi,
+      controlWindow,
       targetQiRatio,
       qiImmuneUntil,
       nextRecordingId,
@@ -5452,6 +5487,8 @@ export function buildRotationTimeline(
     // Lifecycle triggers share the ordinary action executor without adding a stored or displayed action.
     const lifecycleAction = () => {
       switch (event.kind) {
+        case "controlQiTransfer":
+          return { type: "controlQiTransfer" }
         case "fixedQi":
           return { type: "fixedQi" }
         case "battleStart":
@@ -6325,8 +6362,10 @@ export function buildRotationTimeline(
         undefined,
         finiteListenerTriggerLimit(definition),
       )
-      if (triggerAction.target === "target") setDebuffs(next)
-      else setBuffs(next)
+      if (triggerAction.target === "target") {
+        setDebuffs(next)
+        if (controlTransfer && next.has(triggerAction.value)) notifyControl(triggerAction.value, event)
+      } else setBuffs(next)
       const appliedEffect = next.get(triggerAction.value as string)
       if (appliedEffect && periodicTarget === "self") combos?.applyBuff(triggerAction.value, event.time)
       if (definition.periodic && appliedEffect) {
@@ -6395,7 +6434,12 @@ export function buildRotationTimeline(
             if (!isFirstDamageAction()) return
           }
           const maxTriggers = typeof trigger.maxTriggers === "number" ? trigger.maxTriggers : Infinity
-          const triggerCount = effectTriggerCounts.get(triggerIndex) ?? 0
+          const windowSeconds = typeof trigger.triggerWindow === "number" ? trigger.triggerWindow : 0
+          const recent = windowSeconds > 0 ? (effectTriggerWindows.get(triggerIndex) ?? []) : undefined
+          if (recent) {
+            while (recent.length && compareTimelineTime(recent[0] + windowSeconds, event.time) <= 0) recent.shift()
+          }
+          const triggerCount = recent?.length ?? effectTriggerCounts.get(triggerIndex) ?? 0
           if (
             triggerCount >= maxTriggers ||
             (effectTriggerCooldowns.get(triggerIndex) ?? 0) > event.time ||
@@ -6417,7 +6461,10 @@ export function buildRotationTimeline(
           // see the buff before either queued row removed it.
           if (runnable.length) {
             for (const triggerAction of runnable) applyTriggerAction(triggerAction, "setup")
-            if (Number.isFinite(maxTriggers)) effectTriggerCounts.set(triggerIndex, triggerCount + 1)
+            if (recent) {
+              recent.push(event.time)
+              effectTriggerWindows.set(triggerIndex, recent)
+            } else if (Number.isFinite(maxTriggers)) effectTriggerCounts.set(triggerIndex, triggerCount + 1)
             if (typeof trigger.cooldown === "number" && trigger.cooldown > 0)
               effectTriggerCooldowns.set(triggerIndex, event.time + trigger.cooldown)
           }
@@ -6683,6 +6730,17 @@ export function buildRotationTimeline(
       targetQiRatio = ratio
       resources = { ...resources, Qi: ratio * 100 }
       if (ratio === 0) applyTriggerAction({ type: "apply", target: "target", value: "Exhausted" }, "setup")
+    }
+    if (event.kind === "controlQiTransfer") {
+      if (!controlTransfer || !controlWindow || event.time !== controlWindow.deadline) continue
+      const { lastUpdate } = controlWindow
+      controlWindow = undefined
+      if (compareTimelineTime(event.time, lastUpdate + controlTransfer.maxGap) > 0) continue
+      const selfMax = resourceMaximums.SelfQi ?? 100
+      resources = { ...resources, SelfQi: Math.min(selfMax, (resources.SelfQi ?? selfMax) + controlTransfer.amount) }
+      targetQi = Math.max(0, targetQi - controlTransfer.amount)
+      updateTargetQi(targetQi / (qiProfile?.max ?? 100))
+      continue
     }
     if (event.kind === "fixedQi" && qiProfile) {
       targetQi = event.fixedQiRatio! * qiProfile.max
@@ -6998,8 +7056,10 @@ export function buildRotationTimeline(
       }
       const appliedEffect = next.get(effectKey(action.value, playerRecipientIndex))
       if (shouldApply && appliedEffect && action.saveStartDistance) appliedEffect.distance = event.row.distance
-      if (action.target === "target") setDebuffs(next)
-      else setBuffs(next)
+      if (action.target === "target") {
+        setDebuffs(next)
+        if (controlTransfer && shouldApply && appliedEffect) notifyControl(action.value, event)
+      } else setBuffs(next)
       // Moving the expiry invalidates its old schedule. Requeue only expiration
       // actions, never the effects that fired when the buff was first applied.
       if (

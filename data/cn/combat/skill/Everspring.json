@@ -1,0 +1,53 @@
+{
+  "CycloneChimeConvert": {
+    "name": "Cyclone Waltz Phantom Chime Conversion",
+    "castTime": 0,
+    "tags": ["Triggered"],
+    "action": [
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "CyclonePhantomChime",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "PhantomChime", "stack": 1 }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "CyclonePhantomChime",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "PhantomChime", "stack": 2 }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "CyclonePhantomChime",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "PhantomChime", "stack": 3 }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "CyclonePhantomChime",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "PhantomChime", "stack": 4 }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "CyclonePhantomChime",
+        "time": 0,
+        "requirement": [{ "target": "target", "value": "PhantomChime", "stack": 5 }]
+      },
+      { "type": "apply", "target": "self", "value": "CycloneChimeSuppression", "time": 0 },
+      {
+        "type": "consume",
+        "target": "target",
+        "value": "PhantomChime",
+        "stack": "all",
+        "time": 0.01,
+        "requirement": [{ "operator": "not", "operand": [{ "target": "multipleSources", "value": "PhantomChime" }] }]
+      }
+    ]
+  }
+}

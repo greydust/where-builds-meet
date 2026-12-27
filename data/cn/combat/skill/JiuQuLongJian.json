@@ -1,0 +1,140 @@
+{
+  "AscentParrySuccess": {
+    "name": "彈反",
+    "castTime": 0,
+    "ignorePing": true,
+    "hideFromRotationEditor": true,
+    "tags": ["SubAction", "Triggered"],
+    "action": [
+      { "type": "apply", "time": 0, "stack": 1, "target": "self", "value": "AscentParried" },
+      {
+        "type": "consume",
+        "target": "self",
+        "time": 0,
+        "value": "ShangQingXiao",
+        "stack": "all",
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "setResource",
+        "value": "StoredDragonMight",
+        "fromResource": "DragonMight",
+        "time": 0.1,
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ]
+      },
+      {
+        "type": "setResource",
+        "time": 0,
+        "value": "StoredDragonMight",
+        "requirement": [
+          { "target": "self", "value": "CangLongWeiDanT4" },
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ],
+        "fromResource": "DragonMight",
+        "threshold": 50
+      },
+      {
+        "type": "addResource",
+        "time": 0,
+        "value": "DragonMight",
+        "amount": 50,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              {
+                "operator": "not",
+                "operand": [
+                  {
+                    "operator": "or",
+                    "operand": [
+                      { "target": "self", "value": "AscentParry1" },
+                      { "target": "self", "value": "AscentParry2" }
+                    ]
+                  }
+                ]
+              },
+              { "target": "targetType", "value": "Player" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "setResource",
+        "time": 0.1,
+        "value": "DragonMight",
+        "amount": 100,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "AscentParry1" },
+              { "target": "self", "value": "AscentParry2" }
+            ]
+          },
+          { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+        ]
+      },
+      {
+        "type": "trigger",
+        "time": 0,
+        "value": "AscentGuard5",
+        "requirement": [{ "target": "self", "value": "NiTuYeWeiT0" }]
+      },
+      {
+        "type": "apply",
+        "time": 0,
+        "stack": 2,
+        "target": "self",
+        "value": "MingYun",
+        "requirement": [{ "target": "self", "value": "MingYun4P" }]
+      }
+    ]
+  }
+}

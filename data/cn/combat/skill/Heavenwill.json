@@ -1,0 +1,93 @@
+{
+  "WickedDefiance": {
+    "interruptAtActionTimes": true,
+    "interruptPriority": { "sourceSkillId": 20901201, "priority": 2 },
+    "name": "Wicked Defiance",
+    "shortName": "Gauntlet VC",
+    "castTime": 0.9,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.4836,
+        "phyBonus": 134,
+        "attrCoef": 0.4836,
+        "attrBonus": 73.2,
+        "time": 0.216078956,
+        "hitbox": [-1.1, 1.9]
+      },
+      {
+        "type": "damage",
+        "phyCoef": 0.7254,
+        "phyBonus": 201,
+        "attrCoef": 0.7254,
+        "attrBonus": 109.8,
+        "time": 0.6023075699130436,
+        "hitbox": [-0.67051, 2.35495]
+      },
+      {
+        "type": "addResource",
+        "value": "HeavensWill",
+        "amount": 0.2,
+        "time": 0.216078956,
+        "requiresHit": true,
+        "hitbox": [-1.1, 1.9]
+      },
+      {
+        "type": "consume",
+        "target": "self",
+        "value": "HeavenwillLightCombo",
+        "stack": "all",
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "HeavenwillLightCombo",
+        "stack": 5,
+        "time": 0,
+        "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
+      },
+      { "type": "apply", "target": "self", "value": "WickedDefianceBonus", "time": 0.216078956, "requiresHit": true }
+    ],
+    "modifier": [],
+    "tags": ["DirectDamage", "MartialArts", "VariedCombo", "Gauntlet", "HeavenwillGauntlets", "WickedDefiance"],
+    "martialArt": "heavenwill",
+    "weapon": "Gauntlet",
+    "movement": {
+      "path": [
+        [0.03, 0.0],
+        [0.09, -0.009966],
+        [0.15, 0.681045],
+        [0.21, 1.516294],
+        [0.27, 1.799668],
+        [0.33, 1.794024],
+        [0.45, 1.794024],
+        [0.51, 1.80113],
+        [0.57, 1.849802],
+        [0.58, 1.869349]
+      ],
+      "bands": [
+        { "below": 2, "to": 0 },
+        { "below": 12, "to": 1.5 }
+      ],
+      "phases": [
+        {
+          "path": [
+            [0.58, 0.0],
+            [0.64, 0.503773],
+            [0.7, 0.788675],
+            [0.9, 0.788675]
+          ],
+          "bands": [
+            { "below": 1.5, "to": 0 },
+            { "below": 4.5, "to": 1.5 }
+          ],
+          "stopAt": 1
+        }
+      ],
+      "stopAt": 1
+    },
+    "defenseWindows": false
+  }
+}

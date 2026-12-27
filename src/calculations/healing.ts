@@ -101,10 +101,12 @@ function calculateHealingBreakdownInternal(
     value => numberValue(value) !== 0,
   )
   if (!hasAttackHealing && (typeof action.maxHPRatio === "number" || typeof action.flatHealing === "number")) {
+    const bonus = context.effects.reduce((sum, effect) => sum + numberValue(effect.fixedHealingBonus), 0)
+    const total = fixedHealing * (1 + bonus)
     return {
-      physical: fixedHealing,
+      physical: total,
       silkbind: 0,
-      total: fixedHealing,
+      total,
       normalRate: 1,
       criticalRate: 0,
       ...(random ? { outcome: "normal" as const } : {}),

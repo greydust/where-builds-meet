@@ -85,3 +85,11 @@ calculation pipeline: Swaying Heights HP boundaries and cap, Swallowcall damage
 channels/Qi boundaries/status alternatives and mid-cast state changes, Rain
 Whisper critical versus normal healing, Cleftpeak Deflect selection and expiry,
 its martial-art scope, and expected/sampled behavior.
+
+## CN raw passive overrides (fd03a960)
+
+The processed item-set list omits the four-piece text for sets 50, 79, 80 and 85. Resolve them through the Normal raw passive and buff tables.
+
+- Cleftpeak (50) already uses the CN eight-second, five-stack curve at 1.2% per stack and the extra 10% at full stacks on eligible attacks. See 1095754 and 109576.
+- Tiltrim (79) and Brimflow (80) use the layer-1 enhancement list from 22100001 and 22100021. It includes Bolt Lethal and Shang Qing Xiao in addition to the four existing states. Tiltrim stacks on outgoing hits. Brimflow stacks after incoming hits. Both refresh for 5.1 seconds, up to five stacks. The incoming damage model supports Brimflow's 1% reduction per stack. It cannot distinguish critical and affinity hits for the additional full-stack reduction in 22100022.
+- Frostgleam (85) requires matching main and off-hand weapon families for both four-piece bonuses. The two-piece attack remains unconditional. Effect 22100071 adds 10% HP damage. Effect 22100072 adds 10% Affinity damage on the existing Varied Combo tag. The new value supersedes the 8% preview amount on CN only.

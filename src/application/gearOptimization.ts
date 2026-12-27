@@ -1,5 +1,6 @@
 import { nanoid } from "nanoid"
 
+import { serverName } from "@/application/server"
 import {
   gearCalculationIdentity,
   gearSearchItemVersions,
@@ -59,6 +60,7 @@ export function startGearOptimization(input: GearSearchInput) {
   try {
     const currentWorker = new Worker(new URL("../calculations/gearOptimizationWorker.ts", import.meta.url), {
       type: "module",
+      name: serverName,
     })
     worker = currentWorker
     const fail = (message: string) => {

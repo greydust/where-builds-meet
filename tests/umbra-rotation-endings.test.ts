@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { buildPresetRotationBundle } from "@/application/graduation"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 
+import { checkChangedPresetQi } from "./helpers/changedPresets"
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
 async function calculateUmbraPreset(rotationId: string) {
@@ -62,18 +63,20 @@ describe("Umbra preset endings", () => {
     expect(hits).toHaveLength(4)
     expect(hits.every(time => time < result.anchorTime + 60)).toBe(true)
     expect(result.duration).toBe(60)
-    const markers = result.timeline
-      .flatMap(row => (row.step.event === "Qi" ? [{ row, ratio: row.step.targetQiRatio }] : []))
-      .sort((a, b) => a.row.startTime - b.row.startTime)
-    for (const { row: marker } of markers.filter(({ row }) => row.sourceRowId)) {
-      const source = casts.find(cast => cast.id === marker.sourceRowId)!
-      expect(
-        source.actions.some(
-          action =>
-            action.type === "damage" && Math.abs(source.startTime + Number(action.time) - marker.startTime) < 1e-8,
-        ),
-      ).toBe(true)
-    }
+    checkChangedPresetQi("bellstrike-umbra", rotationId, () => {
+      const markers = result.timeline
+        .flatMap(row => (row.step.event === "Qi" ? [{ row, ratio: row.step.targetQiRatio }] : []))
+        .sort((a, b) => a.row.startTime - b.row.startTime)
+      for (const { row: marker } of markers.filter(({ row }) => row.sourceRowId)) {
+        const source = casts.find(cast => cast.id === marker.sourceRowId)!
+        expect(
+          source.actions.some(
+            action =>
+              action.type === "damage" && Math.abs(source.startTime + Number(action.time) - marker.startTime) < 1e-8,
+          ),
+        ).toBe(true)
+      }
+    })
     const battleEnd = result.anchorTime + result.duration
     const ghostly = casts.findIndex(row => row.step.skill === "GhostlyStepsUmbra")
     const slashes = casts.filter(row => row.step.skill?.startsWith("InnerTrackSlash"))

@@ -1,0 +1,281 @@
+{
+  "SpringSorrowNormal": {
+    "name": "Spring Sorrow",
+    "shortName": "Umbrella Q",
+    "castTime": 1.4583333333333335,
+    "ignorePing": true,
+    "tags": [
+      "MartialArts",
+      "DirectDamage",
+      "Umbrella",
+      "VernalUmbrella",
+      "MartialArt",
+      "Ballistic",
+      "SpringSorrow",
+      "SubAction"
+    ],
+    "martialArt": "vernalUmbrella",
+    "weapon": "Umbrella",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.3396925,
+        "attrCoef": 2.3396925,
+        "phyBonus": 648.41,
+        "attrBonus": 353.25,
+        "time": 1.0066666666666666,
+        "requirement": []
+      },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 25,
+        "time": 1.0066666666666666,
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
+        "requiresHit": true
+      },
+      {
+        "type": "clearCD",
+        "value": "SpringSorrow",
+        "seconds": 5,
+        "time": 1.0066666666666666,
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
+        "requiresHit": true
+      },
+      { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 1.0066666666666666, "requirement": [] },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "JadeCombo",
+        "time": 1.0066666666666666,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT0" }]
+      }
+    ],
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.06, 0.063825],
+        [0.15, 0.218902],
+        [0.220833333, 0.251375],
+        [0.316666667, 0.281151],
+        [0.4, 0.362025],
+        [0.458333333, 0.461997],
+        [0.533333333, 0.626436],
+        [0.633333333, 0.779134],
+        [0.75, 0.960165],
+        [0.833333333, 1.129864],
+        [0.883333333, 1.26323],
+        [0.933333333, 1.556587],
+        [0.958333333, 1.571122],
+        [1.0, 1.583675],
+        [1.006666667, 1.584974],
+        [1.033333333, 1.59017],
+        [1.095833333, 1.392589],
+        [1.158333333, 1.194221],
+        [1.25, 1.130349],
+        [1.333333333, 1.094842],
+        [1.416666667, 1.044669],
+        [1.458333333, 1.002694]
+      ],
+      "stopAt": 1
+    }
+  },
+  "SpringSorrowBarrage": {
+    "name": "Spring Sorrow",
+    "shortName": "Umbrella Q",
+    "castTime": 1.1217948717948718,
+    "ignorePing": true,
+    "tags": [
+      "MartialArts",
+      "DirectDamage",
+      "Umbrella",
+      "VernalUmbrella",
+      "MartialArt",
+      "Ballistic",
+      "SpringSorrow",
+      "SubAction"
+    ],
+    "martialArt": "vernalUmbrella",
+    "weapon": "Umbrella",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 2.3396925,
+        "attrCoef": 2.3396925,
+        "phyBonus": 648.41,
+        "attrBonus": 353.25,
+        "time": 0.7779487179487179,
+        "requirement": []
+      },
+      {
+        "type": "addResource",
+        "value": "Blossoms",
+        "amount": 25,
+        "time": 0.7779487179487179,
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
+        "requiresHit": true
+      },
+      {
+        "type": "clearCD",
+        "value": "SpringSorrow",
+        "seconds": 5,
+        "time": 0.7779487179487179,
+        "requirement": [
+          { "target": "self", "value": "BlossomBarrageT6" },
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "targetType", "value": "Boss" },
+              { "target": "target", "value": "JadeCombo" }
+            ]
+          }
+        ],
+        "requiresHit": true
+      },
+      { "type": "addResource", "value": "Blossoms", "amount": 20, "time": 0.7779487179487179, "requirement": [] },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "JadeCombo",
+        "time": 0.7779487179487179,
+        "requirement": [{ "target": "self", "value": "BlossomBarrageT0" }]
+      }
+    ],
+    "movement": {
+      "path": [
+        [0.0, 0.0],
+        [0.046153846, 0.063825],
+        [0.115384615, 0.218902],
+        [0.169871795, 0.251375],
+        [0.243589744, 0.281151],
+        [0.307692308, 0.362025],
+        [0.352564103, 0.461997],
+        [0.41025641, 0.626436],
+        [0.487179487, 0.779134],
+        [0.576923077, 0.960165],
+        [0.641025641, 1.129864],
+        [0.679487179, 1.26323],
+        [0.717948718, 1.556587],
+        [0.737179487, 1.571122],
+        [0.769230769, 1.583675],
+        [0.777948718, 1.585883],
+        [0.794871795, 1.59017],
+        [0.842948718, 1.392589],
+        [0.891025641, 1.194221],
+        [0.961538462, 1.130349],
+        [1.025641026, 1.094842],
+        [1.08974359, 1.044669],
+        [1.121794872, 1.002694]
+      ],
+      "stopAt": 1
+    }
+  },
+  "UnfadingFlowerRelease": {
+    "interruptPriority": { "sourceSkillId": 20601103, "priority": 2 },
+    "name": "Unfading Flower",
+    "shortName": "UF",
+    "castTime": 1.093,
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.539718,
+        "attrCoef": 0.539718,
+        "phyBonus": 149.4,
+        "attrBonus": 81.4,
+        "time": 0.5963992753846155,
+        "hitbox": [
+          [0.5963993, -0.33255, 0.9344],
+          [0.5984616, -0.35312, 1.00323],
+          [0.6023077, -0.39028, 1.14923],
+          [0.6038462, -0.40477, 1.21423],
+          [0.6061539, -0.42621, 1.32496],
+          [0.6069231, -0.43329, 1.36593],
+          [0.61, -0.46045, 1.54036],
+          [0.6123077, -0.48003, 1.65726],
+          [0.6138462, -0.49259, 1.72826],
+          [0.6153846, -0.50501, 1.79471],
+          [0.6169231, -0.51684, 1.84781],
+          [0.6192308, -0.53435, 1.92232],
+          [0.6207693, -0.54613, 1.96526],
+          [0.6230769, -0.56357, 2.02518],
+          [0.6253846, -0.58103, 2.07425],
+          [0.6276923, -0.59824, 2.11781],
+          [0.6307693, -0.62079, 2.16675],
+          [0.6346154, -0.6483, 2.20885],
+          [0.6384616, -0.67514, 2.23599],
+          [0.6430769, -0.70655, 2.24732],
+          [0.6453846, -0.72193, 2.24751],
+          [0.6484616, -0.74177, 2.24303],
+          [0.6538462, -0.77513, 2.22397],
+          [0.6630769, -0.83045, 2.1617],
+          [0.6738462, -0.88903, 2.08074],
+          [0.6807693, -0.92432, 2.02397],
+          [0.6964404, -1.00299, 1.88529]
+        ]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "UnfadingFlowerMode",
+        "time": 0.6,
+        "interrupt": { "route": { "legacySkillId": "UnfadingFlowerReleaseCancel" } }
+      }
+    ],
+    "modifier": [],
+    "tags": ["MartialArts", "DirectDamage", "Umbrella", "VernalUmbrella", "Special", "SubAction"],
+    "martialArt": "vernalUmbrella",
+    "weapon": "Umbrella",
+    "ignorePing": true,
+    "skillBreakdownCategory": "Unfading Flower Heavy Attack",
+    "cooldown": 1,
+    "movement": {
+      "path": [
+        [0, 0.0],
+        [0.1, 0.221166],
+        [0.15, 0.348161],
+        [0.2, 0.551526],
+        [0.25, 0.78046],
+        [0.31, 1.02705],
+        [0.36, 1.140716],
+        [0.42, 1.254695],
+        [0.5, 1.406686],
+        [0.596399275, 1.588894],
+        [0.6, 1.595588],
+        [0.63, 1.647929],
+        [0.64, 1.664298],
+        [0.7, 1.752732],
+        [0.83, 1.900303],
+        [1, 2.093346],
+        [1.093, 2.189686]
+      ],
+      "stopAt": 1
+    }
+  }
+}

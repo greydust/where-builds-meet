@@ -1,0 +1,13 @@
+{
+  "MingYun": {
+    "name": "暝雲",
+    "maxStack": 2,
+    "duration": 10,
+    "refresh": true,
+    "effect": [{ "effect": { "directDamageReduction": 0.5 } }],
+    "trigger": {
+      "event": "takeDamage",
+      "action": { "type": "consume", "target": "self", "value": "MingYun", "stack": 1 }
+    }
+  }
+}

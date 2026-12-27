@@ -6,6 +6,7 @@ import {
 } from "./application/persistence/characterKeys"
 import { cloudStorageKeys, cloudStorageUpdatedAtKey } from "./application/persistence/cloudKeys"
 import { isApplicationStorageKey } from "./application/persistence/keys"
+import { serverStorageKey } from "./application/server"
 
 function availableStorage(name: "localStorage" | "sessionStorage") {
   if (typeof window === "undefined") return undefined
@@ -37,18 +38,18 @@ let storageCharacterId: string | undefined
 export function activeCharacterStorageId() {
   const persistent = availableStorage("localStorage")
   const session = availableStorage("sessionStorage")
-  if (!readItem(persistent, characterRosterStorageKey)) return defaultCharacterId
+  if (!readItem(persistent, serverStorageKey(characterRosterStorageKey))) return defaultCharacterId
   return (
-    readItem(session, activeCharacterStorageKey) ??
-    readItem(persistent, activeCharacterStorageKey) ??
+    readItem(session, serverStorageKey(activeCharacterStorageKey)) ??
+    readItem(persistent, serverStorageKey(activeCharacterStorageKey)) ??
     defaultCharacterId
   )
 }
 
 export function activateCharacterStorage(id: string) {
-  availableStorage("localStorage")?.setItem(activeCharacterStorageKey, id)
+  availableStorage("localStorage")?.setItem(serverStorageKey(activeCharacterStorageKey), id)
   try {
-    availableStorage("sessionStorage")?.setItem(activeCharacterStorageKey, id)
+    availableStorage("sessionStorage")?.setItem(serverStorageKey(activeCharacterStorageKey), id)
   } catch {
     // The persisted selection still works if per-tab storage is unavailable.
   }
@@ -66,7 +67,7 @@ export function withCharacterStorage<T>(id: string, read: () => T): T {
 }
 
 export function scopedStorageKey(key: string) {
-  return characterStorageKey(key, storageCharacterId ?? activeCharacterStorageId())
+  return serverStorageKey(characterStorageKey(key, storageCharacterId ?? activeCharacterStorageId()))
 }
 
 export function getPersistentItem(key: string) {
@@ -97,7 +98,11 @@ const cloudDataListeners = new Set<() => void>()
 
 export function subscribeToCloudDataChanges(listener: () => void) {
   function onStorage(event: StorageEvent) {
-    if (event.key === cloudStorageUpdatedAtKey && event.storageArea === availableStorage("localStorage")) listener()
+    if (
+      event.key === serverStorageKey(cloudStorageUpdatedAtKey) &&
+      event.storageArea === availableStorage("localStorage")
+    )
+      listener()
   }
   cloudDataListeners.add(listener)
   window.addEventListener("storage", onStorage)
@@ -110,7 +115,7 @@ export function subscribeToCloudDataChanges(listener: () => void) {
 function markCloudDataUpdated(storage: Storage | undefined, key: string) {
   if (!cloudStorageKeys.has(key) && key !== characterRosterStorageKey) return
   try {
-    storage?.setItem(cloudStorageUpdatedAtKey, new Date().toISOString())
+    storage?.setItem(serverStorageKey(cloudStorageUpdatedAtKey), new Date().toISOString())
   } catch {
     // The timestamp is optional even when the user's data has been written.
   }
@@ -156,6 +161,6 @@ export function migrateSessionStorage() {
     } catch {
       continue
     }
-    if (key !== null && isApplicationStorageKey(key)) getLegacyPersistentItem(key)
+    if (key !== null && isApplicationStorageKey(key) && serverStorageKey(key) === key) getLegacyPersistentItem(key)
   }
 }

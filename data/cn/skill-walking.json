@@ -1,0 +1,146 @@
+{
+  "edition": "CN",
+  "snapshot": "fd03a960ec1d04795e420cb9f11eb40c6d3bd5d673409edac2821660de43c78d",
+  "timeBasis": "local authored seconds",
+  "skills": {
+    "113901": {
+      "action": "2370002001",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "113902": {
+      "action": "2370002101",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "113903": {
+      "action": "2370002201",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "113904": {
+      "action": "2370002301",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "2300075": {
+      "action": "2300075",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "translation": "unknown" } }
+    },
+    "20402002": {
+      "action": "20402002",
+      "route": "direct",
+      "phases": {
+        "startup": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" },
+        "hold": { "input": "directionOnly", "translation": "unknown" },
+        "release": { "input": "mixed", "translation": "unknown" }
+      }
+    },
+    "20402102": {
+      "action": "20402102",
+      "route": "direct",
+      "phases": { "cast": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" } }
+    },
+    "20603102": {
+      "action": "20603102",
+      "route": "direct",
+      "phases": { "cast": { "input": "mixed", "window": [0.7, 3.3], "translation": "unknown" } }
+    },
+    "20603192": {
+      "action": "20603102",
+      "route": "direct",
+      "phases": { "cast": { "input": "mixed", "window": [0.7, 3.3], "translation": "unknown" } }
+    },
+    "20603202": {
+      "action": "20603202",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "lockedTranslation": "denied", "translation": "unknown" } }
+    },
+    "20603292": {
+      "action": "20603202",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "lockedTranslation": "denied", "translation": "unknown" } }
+    },
+    "20702101": {
+      "action": "20702101",
+      "route": "direct",
+      "phases": {
+        "startup": { "input": "directionOnly", "translation": "unknown" },
+        "hold": { "input": "directionOnly", "translation": "unknown" }
+      }
+    },
+    "21001006": {
+      "action": "21001006",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "lockedTranslation": "denied", "translation": "unknown" } }
+    },
+    "21001007": {
+      "action": "21001007",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "lockedTranslation": "denied", "translation": "unknown" } }
+    },
+    "21001008": {
+      "action": "21001008",
+      "route": "direct",
+      "phases": { "cast": { "input": "directionOnly", "lockedTranslation": "denied", "translation": "unknown" } }
+    },
+    "23700014": {
+      "action": "yinghuochong",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "23700018": {
+      "action": "23700018",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "57001001": {
+      "action": "57001001",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    },
+    "204020021": {
+      "action": "20402002",
+      "route": "inferred parent only",
+      "phases": {
+        "startup": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" },
+        "hold": { "input": "directionOnly", "translation": "unknown" },
+        "release": { "input": "mixed", "translation": "unknown" }
+      }
+    },
+    "204020022": {
+      "action": "20402002",
+      "route": "inferred parent only",
+      "phases": {
+        "startup": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" },
+        "hold": { "input": "directionOnly", "translation": "unknown" },
+        "release": { "input": "mixed", "translation": "unknown" }
+      }
+    },
+    "20402002911": {
+      "action": "20402002",
+      "route": "direct",
+      "phases": {
+        "startup": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" },
+        "hold": { "input": "directionOnly", "translation": "unknown" },
+        "release": { "input": "mixed", "translation": "unknown" }
+      }
+    },
+    "20402102912": {
+      "action": "20402102",
+      "route": "direct",
+      "phases": { "cast": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" } }
+    },
+    "20402102913": {
+      "action": "20402102",
+      "route": "direct",
+      "phases": { "cast": { "input": "denied", "lockedTranslation": "denied", "translation": "denied" } }
+    },
+    "35020000003": {
+      "action": "35020000003",
+      "route": "direct",
+      "phases": { "cast": { "input": "run", "translation": "allowed" } }
+    }
+  }
+}

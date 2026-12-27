@@ -1,0 +1,97 @@
+{
+  "PeaksSpringlessSilence": {
+    "interruptPriority": { "sourceSkillId": 20302101, "priority": 9 },
+    "name": "Peak's Springless Silence",
+    "shortName": "Fan Special",
+    "castTime": 1.1133333333333333,
+    "cooldown": 12,
+    "cooldownGroup": "PeaksSpringlessSilence",
+    "skillBreakdownCategory": "Peak's Springless Silence",
+    "action": [
+      {
+        "type": "damage",
+        "phyCoef": 0.006399,
+        "attrCoef": 0.006399,
+        "phyBonus": 1.775,
+        "attrBonus": 0.965,
+        "time": 0.35,
+        "requirement": [
+          { "target": "distance", "comparison": "<", "amount": 2.5 },
+          { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
+        ],
+        "hitbox": [0, 1.8]
+      },
+      {
+        "type": "damage",
+        "phyCoef": 1.273401,
+        "attrCoef": 1.273401,
+        "phyBonus": 353.225,
+        "attrBonus": 192.035,
+        "time": 0.557581475,
+        "interrupt": { "only": ["MoonShatterSpring"], "route": { "legacySkillId": "PeaksSpringlessSilenceCancel" } },
+        "hitbox": [0, 2]
+      },
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "Windrider",
+        "duration": 3,
+        "time": 0.557581475,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "target", "value": "LingeringBone" },
+              { "target": "target", "value": "Airborne" }
+            ]
+          }
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "LingeringBone",
+        "time": 0.557581475,
+        "hitbox": [0, 2],
+        "requiresHit": true
+      },
+      {
+        "type": "trigger",
+        "value": "StarReacherGrant",
+        "time": 0.557581475,
+        "requirement": [
+          { "target": "self", "value": "StarReacherT0" },
+          { "operator": "not", "operand": [{ "target": "target", "value": "Airborne" }] }
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
+      },
+      {
+        "type": "trigger",
+        "value": "StarReacherAirborneGrant",
+        "time": 0.557581475,
+        "requirement": [
+          { "target": "self", "value": "StarReacherT0" },
+          { "target": "target", "value": "Airborne" }
+        ],
+        "hitbox": [0, 2],
+        "requiresHit": true
+      }
+    ],
+    "tags": ["MartialArts", "DirectDamage", "Fan", "InkwellFan", "Special", "PeaksSpringlessSilence"],
+    "martialArt": "inkwellFan",
+    "weapon": "Fan",
+    "movement": {
+      "path": [
+        [0.35, 0],
+        [0.557581475, 5]
+      ],
+      "bands": [
+        { "upTo": 2, "travel": 0 },
+        { "upTo": 12, "to": 1 }
+      ]
+    }
+  }
+}

@@ -100,17 +100,19 @@ export function SettingsTab({
                 </label>
               ))}
             </div>
-            <label className="editor-field">
-              <span>{t("ui.app.preview")}</span>
-              <select value={previewId ?? ""} onChange={event => onPreviewChange(event.target.value || null)}>
-                <option value="">{t("ui.app.previewCurrent")}</option>
-                {previewCatalog.map(preview => (
-                  <option key={preview.id} value={preview.id}>
-                    {preview.name.replace(/^CN /, `${t("ui.app.chinaServer")} `)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {previewCatalog.length > 0 && (
+              <label className="editor-field">
+                <span>{t("ui.app.preview")}</span>
+                <select value={previewId ?? ""} onChange={event => onPreviewChange(event.target.value || null)}>
+                  <option value="">{t("ui.app.previewCurrent")}</option>
+                  {previewCatalog.map(preview => (
+                    <option key={preview.id} value={preview.id}>
+                      {preview.name.replace(/^CN /, `${t("ui.app.chinaServer")} `)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="settings-number-list">
               <label className="editor-field ping-field settings-number-field">
                 <span>{t("ui.app.ping")}</span>

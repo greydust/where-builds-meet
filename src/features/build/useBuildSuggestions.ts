@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
+import { serverName } from "@/application/server"
 import type { BuildSuggestionResult } from "@/calculations/buildSuggestions"
 import type { GearSearchInput } from "@/calculations/gearOptimization"
 import type { MeasurementContext } from "@/calculations/rotationCalculationBundle"
@@ -37,6 +38,7 @@ export function useBuildSuggestions(
     try {
       const worker = new Worker(new URL("../../calculations/buildSuggestionsWorker.ts", import.meta.url), {
         type: "module",
+        name: serverName,
       })
       workerRef.current = worker
       const finish = (value: { result?: BuildSuggestionResult; error?: string }) => {
