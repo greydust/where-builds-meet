@@ -102,7 +102,7 @@ describe("gear progression", () => {
 
   it("materializes valid maximum-roll inventories at every supported preset tier", () => {
     for (const preset of defaultBuildPresets)
-      for (const tier of [96, 100, 105, 110, 115] as const) {
+      for (const tier of [96, 100, 105, 110, 115, 120] as const) {
         const inventory = buildPresetInventory(preset, tier)
         expect(parseGearInventory(inventory)).toEqual(inventory)
         for (const item of inventory.items) {

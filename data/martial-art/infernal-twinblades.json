@@ -449,6 +449,106 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "PerfectDodge" }], "buffDurationBonus": 0.4 },
+          {
+            "trigger": {
+              "event": "attackResponse",
+              "requirement": [{ "target": "skillTag", "value": "PerfectDodge" }],
+              "cooldown": 30,
+              "action": { "type": "clearCD", "value": "AddledMind", "charges": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 149.424 } } } }
+        ]
+      },
+      {
+        "effect": [
+          { "requirement": [{ "target": "self", "value": "Flamelash" }], "effect": { "critDmgBonus": 0.05 } },
+          {
+            "requirement": [{ "target": "self", "value": "Flamelash" }],
+            "effect": {
+              "critDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.0003333333333333333, "max": 0.25 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBamboocut": 378, "minBamboocut": 189 },
+            "stat": {
+              "bamboocutPenetration": { "formula": { "source": "minBamboocut", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "InfernalTwinblades" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          { "requirement": [{ "target": "skillTag", "value": "PerfectDodge" }], "buffDurationBonus": 0.4 },
+          {
+            "trigger": {
+              "event": "attackResponse",
+              "requirement": [{ "target": "skillTag", "value": "PerfectDodge" }],
+              "cooldown": 30,
+              "action": { "type": "clearCD", "value": "AddledMind", "charges": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          { "stat": { "minPhys": { "formula": { "source": "agility", "multiplier": 0.264, "max": 160.512 } } } }
+        ]
+      },
+      {
+        "effect": [
+          { "requirement": [{ "target": "self", "value": "Flamelash" }], "effect": { "critDmgBonus": 0.05 } },
+          {
+            "requirement": [{ "target": "self", "value": "Flamelash" }],
+            "effect": {
+              "critDmgBonus": { "formula": { "source": "minPhys", "multiplier": 0.0003333333333333333, "max": 0.25 } }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBamboocut": 404, "minBamboocut": 202 },
+            "stat": {
+              "bamboocutPenetration": { "formula": { "source": "minBamboocut", "multiplier": 0.0672, "max": 30.0 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "InfernalTwinblades" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

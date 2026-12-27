@@ -1,6 +1,6 @@
-# Solo Level 20–25 progression
+# Solo Level 20–27 progression
 
-The selector supports 18–25. Existing 17–19 profiles, gear tiers,
+The selector supports 19–27. Existing 17–19 profiles, gear tiers,
 presets, Inner Way bonuses, and martial-art ranks are preserved.
 
 | Solo Level | Equipment | Enhancement | Martial-art rank | Level Precision | Each base attribute | Judgement Resistance |
@@ -11,6 +11,25 @@ presets, Inner Way bonuses, and martial-art ranks are preserved.
 | 23         | 110       | 95          | 19               | 25.6%           | 242                 | 145%                 |
 | 24         | 115       | 100         | 20               | 27.4%           | 262                 | 180%                 |
 | 25         | 115       | 105         | 21               | 29.3%           | 282                 | 180%                 |
+| 26         | 120       | 110         | 22               | 32.3%           | 304                 | 218%                 |
+| 27         | 120       | 115         | 23               | 34.3%           | 328                 | 218%                 |
+
+## CN Breakthroughs 26–27
+
+The December 26 CN export `c2517319` confirms the December 25 profiles.
+Use Normal Layer 1 for conflicting player and combat values in
+`world_level_info` and `avatar_world_attrs`. Both profiles use the exported
+level-100 enemy base with 764 defense and zero physical and attribute
+resistances. These are base values pending separate Dummy measurements.
+All three target correction divisors are 1.520875.
+
+Sum the eight accumulated slot bonuses in `equip_enhance_data` and
+add the HP from `average_enhance_bonus`. The processed Enhancement
+lists are empty. Normal character talent unlocks end at 26, so both
+levels include all 212 nodes. Rank 22 and 23 cap input attributes at
+566 and 608 and grant 85% and 98.4% Bonus Attack respectively.
+Tier 120 presets preserve tier 115 layouts and relay quality using
+the new catalog's base stats, roll budgets and attunements.
 
 ## Source and selection
 
@@ -90,6 +109,6 @@ uses one complete rank, not cumulative ranks.
 ## Verification
 
 Tests exercise stat aggregation, production bundles, conversion-cap changes,
-every preset inventory at all five preset tiers, and gear round trips.
+every preset inventory at all six preset tiers, and gear round trips.
 Bolt's combat lifecycle is tested at both 19 and 25. Accepted DPS snapshots
 are not refreshed by importing progression data.

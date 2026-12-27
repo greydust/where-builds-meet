@@ -38,7 +38,7 @@ export const gearSlots = [
   "bracer",
 ] as const
 export type GearSlot = (typeof gearSlots)[number]
-export const gearLevels = [91, 96, 100, 105, 110, 115] as const
+export const gearLevels = [91, 96, 100, 105, 110, 115, 120] as const
 export type GearLevel = (typeof gearLevels)[number]
 export function isGearLevel(value: unknown): value is GearLevel {
   return typeof value === "number" && gearLevels.some(level => level === value)

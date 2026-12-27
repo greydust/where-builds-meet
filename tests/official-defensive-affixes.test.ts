@@ -223,6 +223,7 @@ it.each([
   [105, 10651001, 10693124, 10693125, 10694124, 10694125],
   [110, 11153001, 11193124, 11193125, 11194124, 11194125],
   [115, 11651001, 11693123, 11693124, 11694123, 11694124],
+  [120, 12151001, 12193123, 12193124, 12194123, 12194124],
 ])(
   "keeps only the first of conflicting player and boss rolls per piece at tier %i",
   (level, base, boss, player, otherBoss, otherPlayer) => {

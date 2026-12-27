@@ -1037,6 +1037,120 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 378, "minBellstrike": 189 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          },
+          {
+            "stat": {
+              "affinity": { "formula": { "source": "momentum", "multiplier": 0.000152, "max": 0.08603200000000001 } }
+            }
+          },
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "BoltFengRui" },
+                  { "target": "skillTag", "value": "BoltMingGe" }
+                ]
+              }
+            ],
+            "effect": {
+              "stat": {
+                "physDmgBonus": {
+                  "formula": {
+                    "source": "maxPhys",
+                    "step": 125,
+                    "multiplier": 0.01,
+                    "max": 0.12,
+                    "resolveAt": "action"
+                  }
+                },
+                "bellstrikeDmgBonus": {
+                  "formula": {
+                    "source": "maxPhys",
+                    "step": 125,
+                    "multiplier": 0.01,
+                    "max": 0.12,
+                    "resolveAt": "action"
+                  }
+                }
+              }
+            }
+          },
+          { "condition": "BoltWangXingTalent" },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "Bolt" },
+              { "target": "currentMartialArt", "value": "boshanQuyueSpear" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "BoltNoFlat" }] }
+            ],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 404, "minBellstrike": 202 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          },
+          { "stat": { "affinity": { "formula": { "source": "momentum", "multiplier": 0.000152, "max": 0.092416 } } } },
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "self", "value": "BoltFengRui" },
+                  { "target": "skillTag", "value": "BoltMingGe" }
+                ]
+              }
+            ],
+            "effect": {
+              "stat": {
+                "physDmgBonus": {
+                  "formula": {
+                    "source": "maxPhys",
+                    "step": 125,
+                    "multiplier": 0.01,
+                    "max": 0.12,
+                    "resolveAt": "action"
+                  }
+                },
+                "bellstrikeDmgBonus": {
+                  "formula": {
+                    "source": "maxPhys",
+                    "step": 125,
+                    "multiplier": 0.01,
+                    "max": 0.12,
+                    "resolveAt": "action"
+                  }
+                }
+              }
+            }
+          },
+          { "condition": "BoltWangXingTalent" },
+          {
+            "requirement": [
+              { "target": "skillTag", "value": "Bolt" },
+              { "target": "currentMartialArt", "value": "boshanQuyueSpear" },
+              { "operator": "not", "operand": [{ "target": "self", "value": "BoltNoFlat" }] }
+            ],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

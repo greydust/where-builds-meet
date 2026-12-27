@@ -82,7 +82,9 @@
             330,
             348,
             370,
-            392
+            392,
+            414,
+            438
           ]
         },
         "maxPhys": {
@@ -112,7 +114,9 @@
             660,
             696,
             738,
-            780
+            780,
+            828,
+            874
           ]
         },
         "maxHp": {
@@ -142,7 +146,9 @@
             55921,
             59192,
             63069,
-            66944
+            66944,
+            71222,
+            75496
           ]
         },
         "physicalDefense": {
@@ -172,7 +178,9 @@
             166,
             174,
             186,
-            196
+            196,
+            208,
+            220
           ]
         }
       }
@@ -353,6 +361,46 @@
         "precision": 0.21,
         "crit": 0.28,
         "affinity": 0.14,
+        "critDmgBonus": 0.15,
+        "affinityDmgBonus": 0.15,
+        "minVoidAttack": 92.4,
+        "maxVoidAttack": 118.8
+      }
+    },
+    "26": {
+      "rawStat": {
+        "maxHp": 14000,
+        "minPhys": 171.6,
+        "maxPhys": 211.2,
+        "physicalDefense": 178.2,
+        "agility": 47,
+        "power": 47,
+        "momentum": 47,
+        "body": 47,
+        "defense": 47,
+        "precision": 0.225,
+        "crit": 0.32,
+        "affinity": 0.16,
+        "critDmgBonus": 0.15,
+        "affinityDmgBonus": 0.15,
+        "minVoidAttack": 92.4,
+        "maxVoidAttack": 118.8
+      }
+    },
+    "27": {
+      "rawStat": {
+        "maxHp": 14000,
+        "minPhys": 171.6,
+        "maxPhys": 211.2,
+        "physicalDefense": 178.2,
+        "agility": 47,
+        "power": 47,
+        "momentum": 47,
+        "body": 47,
+        "defense": 47,
+        "precision": 0.225,
+        "crit": 0.32,
+        "affinity": 0.16,
         "critDmgBonus": 0.15,
         "affinityDmgBonus": 0.15,
         "minVoidAttack": 92.4,

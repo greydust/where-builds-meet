@@ -586,6 +586,120 @@
         ],
         "attunement": { "key": "boltVariedComboBoost", "value": 0.106 }
       }
+    },
+    "120": {
+      "leftWeapon": {
+        "definitionId": "spear",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "spearDmgBoost", "value": 0.13 },
+          { "key": "power", "value": 101.6 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "rightWeapon": {
+        "definitionId": "spear",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "power", "value": 101.6 },
+          { "key": "maxVoidAttack", "value": 91 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "disc": {
+        "definitionId": "disc",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "allMartialArts", "value": 0.065 },
+          { "key": "power", "value": 101.6 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "pendant": {
+        "definitionId": "pendant",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "maxPhys", "value": 160.4 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "allMartialArts", "value": 0.065 },
+          { "key": "power", "value": 101.6 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "helmet": {
+        "definitionId": "helmet",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "affinity", "value": 0.092 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "power", "value": 101.6 },
+          { "key": "affinity", "value": 0.092 }
+        ],
+        "attunement": { "key": "boltVariedComboBoost", "value": 0.122 }
+      },
+      "chestpiece": {
+        "definitionId": "chestpiece",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "affinity", "value": 0.092 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "power", "value": 101.6 },
+          { "key": "affinity", "value": 0.092 }
+        ],
+        "attunement": { "key": "boltVariedComboBoost", "value": 0.122 }
+      },
+      "greaves": {
+        "definitionId": "greaves",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "power", "value": 101.6 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "vsBossDmg", "value": 0.068 },
+          { "key": "power", "value": 101.6 }
+        ],
+        "attunement": { "key": "boltVariedComboBoost", "value": 0.122 }
+      },
+      "bracer": {
+        "definitionId": "bracer",
+        "level": 120,
+        "rarity": "Gold",
+        "relayed": false,
+        "baseAffix": { "key": "power", "value": 101.6 },
+        "additionalAffixes": [
+          { "key": "maxPhys", "value": 160.4 },
+          { "key": "momentum", "value": 101.6 },
+          { "key": "vsBossDmg", "value": 0.068 },
+          { "key": "power", "value": 101.6 }
+        ],
+        "attunement": { "key": "boltVariedComboBoost", "value": 0.122 }
+      }
     }
   }
 }

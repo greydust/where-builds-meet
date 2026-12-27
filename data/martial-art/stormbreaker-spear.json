@@ -742,6 +742,100 @@
           }
         ]
       }
+    ],
+    [
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "stat": {
+              "maxHp": {
+                "formula": {
+                  "source": "body",
+                  "when": { "left": "body", "comparison": ">", "right": "power" },
+                  "multiplier": 10,
+                  "max": 5660
+                }
+              },
+              "minPhys": {
+                "formula": {
+                  "source": "power",
+                  "when": { "left": "body", "comparison": "<=", "right": "power" },
+                  "multiplier": 0.264,
+                  "max": 149.424
+                }
+              }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxStonesplit": 378, "minStonesplit": 189 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "minStonesplit", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "StormbreakerSpear" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "stat": {
+              "maxHp": {
+                "formula": {
+                  "source": "body",
+                  "when": { "left": "body", "comparison": ">", "right": "power" },
+                  "multiplier": 10,
+                  "max": 6080
+                }
+              },
+              "minPhys": {
+                "formula": {
+                  "source": "power",
+                  "when": { "left": "body", "comparison": "<=", "right": "power" },
+                  "multiplier": 0.264,
+                  "max": 160.512
+                }
+              }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxStonesplit": 404, "minStonesplit": 202 },
+            "stat": {
+              "stonesplitDmgBonus": { "formula": { "source": "minStonesplit", "multiplier": 0.000336, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "StormbreakerSpear" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

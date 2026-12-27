@@ -489,6 +489,114 @@
           }
         ]
       }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "damage",
+              "requirement": [
+                { "target": "skillTag", "value": "HeavenQuakerSpear" },
+                { "target": "skillTag", "value": "Charged" }
+              ],
+              "action": { "type": "apply", "target": "target", "value": "SoulShaken", "stack": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "maxPhys": { "formula": { "source": "power", "multiplier": 0.264, "max": 149.424 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "DOT" },
+                  { "target": "skillTag", "value": "HighBleed" }
+                ]
+              }
+            ],
+            "effect": { "affinityDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 0.00012, "max": 0.18 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 378, "minBellstrike": 189 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "HeavenQuakerSpear" }],
+            "effect": { "flatAttackBonus": 0.85 }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "effect": [
+          {
+            "trigger": {
+              "event": "damage",
+              "requirement": [
+                { "target": "skillTag", "value": "HeavenQuakerSpear" },
+                { "target": "skillTag", "value": "Charged" }
+              ],
+              "action": { "type": "apply", "target": "target", "value": "SoulShaken", "stack": 1 }
+            }
+          }
+        ]
+      },
+      {
+        "effect": [{ "stat": { "maxPhys": { "formula": { "source": "power", "multiplier": 0.264, "max": 160.512 } } } }]
+      },
+      {
+        "effect": [
+          {
+            "requirement": [
+              {
+                "operator": "or",
+                "operand": [
+                  { "target": "skillTag", "value": "DOT" },
+                  { "target": "skillTag", "value": "HighBleed" }
+                ]
+              }
+            ],
+            "effect": { "affinityDmgBonus": { "formula": { "source": "maxPhys", "multiplier": 0.00012, "max": 0.18 } } }
+          }
+        ]
+      },
+      {
+        "effect": [
+          {
+            "rawStat": { "maxBellstrike": 404, "minBellstrike": 202 },
+            "stat": {
+              "bellstrikeDmgBonus": { "formula": { "source": "maxBellstrike", "multiplier": 0.000168, "max": 0.15 } }
+            }
+          }
+        ]
+      },
+      { "effect": [] },
+      {
+        "effect": [
+          {
+            "requirement": [{ "target": "skillTag", "value": "HeavenQuakerSpear" }],
+            "effect": { "flatAttackBonus": 0.984 }
+          }
+        ]
+      }
     ]
   ]
 }

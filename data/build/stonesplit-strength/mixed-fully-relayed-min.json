@@ -546,6 +546,112 @@
         ],
         "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.106 }
       }
+    },
+    "120": {
+      "leftWeapon": {
+        "definitionId": "hengBlade",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "precision", "value": 0.15416 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "rightWeapon": {
+        "definitionId": "moBlade",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "moBladeDmgBoost", "value": 0.1222 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "disc": {
+        "definitionId": "disc",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "allMartialArts", "value": 0.0611 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "pendant": {
+        "definitionId": "pendant",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "allMartialArts", "value": 0.0611 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "physicalPenetration", "value": 22.4 }
+      },
+      "helmet": {
+        "definitionId": "helmet",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "precision", "value": 0.15416 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.122 }
+      },
+      "chestpiece": {
+        "definitionId": "chestpiece",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "minBellstrike", "value": 85.53999999999999 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.122 }
+      },
+      "greaves": {
+        "definitionId": "greaves",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "vsBossDmg", "value": 0.06392 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.122 }
+      },
+      "bracer": {
+        "definitionId": "bracer",
+        "level": 120,
+        "rarity": "Gold",
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
+        "additionalAffixes": [
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "vsBossDmg", "value": 0.06392 },
+          { "key": "maxStonesplit", "value": 85.53999999999999 }
+        ],
+        "attunement": { "key": "phalanxbaneChargedBoost", "value": 0.122 }
+      }
     }
   }
 }
