@@ -1,6 +1,8 @@
 # Localization catalog coverage
 
-The catalog contains 2,524 messages. The Ascent non-tank preset reuses the existing one-minute dummy labels. The qualifiers received AI translation and independent AI review across eleven published non-English locales, without human review.
+The catalog contains 2,532 messages. All eleven non-English locales use the December 25 Global item names from `stuff_items.json` and base translation references 238002940524797910, 5366673675913524141, 7426087576576373579 and 10853504167577341784. These are direct game exports without independent or human review. The CN-only Solo 26–27 dish uses its Chinese source name and provisional AI translations without independent review.
+
+The Ascent non-tank preset reuses the existing one-minute dummy labels. The qualifiers received AI translation and independent AI review across eleven published non-English locales, without human review.
 
 The Add Dew event and its signed amount field reuse the existing Dew glossary and resource event wording. Both labels received AI translation and independent AI review in all eleven non-English locales.
 

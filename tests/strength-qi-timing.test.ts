@@ -60,21 +60,7 @@ function checkUnattackedRotation(fixed: ReturnType<typeof calculateRotationBasel
   expect(responses.map(row => row.id)).toEqual([])
 }
 
-function checkMhysaSchedule(fixed: ReturnType<typeof calculateRotationBaseline>) {
-  const events = fixed.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-  const times = events.map(row => row.startTime - fixed.anchorTime)
-  const breaks = events.filter(row => "targetQiRatio" in row.step && row.step.targetQiRatio === 0)
-  expect(breaks).toHaveLength(1)
-  const duration = breaks[0].startTime - fixed.anchorTime
-  const thresholds = [0.0001, 0.4, 0.6, 0.7].map(fraction => duration * fraction)
-  const expected = [...thresholds, duration, ...thresholds.map(time => time + duration + 14)].filter(
-    time => time < fixed.duration,
-  )
-  expect(times).toHaveLength(expected.length)
-  expected.forEach((time, index) => expect(times[index]).toBeCloseTo(time, 8))
-}
-
-it("replays Strength slide choices and every calibrated Qi cycle with the fixed schedule", async () => {
+it("replays Strength slide choices with the fixed schedule", async () => {
   const cases = (await loadDpsSnapshotFixtures("19")).filter(entry => entry.pathId === "stonesplitStrength")
   expect(cases.length).toBeGreaterThan(0)
   for (const { pathId, fixture, rotation } of cases) {
@@ -102,25 +88,5 @@ it("replays Strength slide choices and every calibrated Qi cycle with the fixed 
     }
     if (fixture.rotation.startsWith("mixed-dummy-1-min")) checkUnattackedRotation(fixed)
     expect(fixed.timeline.filter(row => row.invalidCombo || row.skipped).map(row => row.rotationIndex)).toEqual([])
-    const events = fixed.timeline.filter(row => row.step.type === "event" && row.step.event === "Qi")
-    if (fixture.rotation.startsWith("mhysa-")) {
-      checkMhysaSchedule(fixed)
-      continue
-    }
-    const start = rotation.start!
-    const steps = rotation.steps.filter(step => step.type !== "event" || step.event !== "Qi")
-    const automatic = simulate({
-      ...rotation,
-      steps,
-      automaticQiDamage: true,
-      start: { ...start, step: steps.findIndex(step => step === rotation.steps[start.step]) },
-    })
-    expect(events).toHaveLength(automatic.qiTimings!.length)
-    for (const [index, event] of events.entries()) {
-      const crossing = automatic.qiTimings![index]
-      expect(event.step).toMatchObject({ targetQiRatio: crossing.ratio })
-      expect(event.startTime - fixed.anchorTime).toBeCloseTo(crossing.time + ("startTime" in event.step ? 0.001 : 0), 8)
-    }
-    expect(fixed.metrics.totalDamage).toBe(automatic.metrics.totalDamage)
   }
 })

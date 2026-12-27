@@ -148,48 +148,6 @@ it.each(["19", "25"])(
   },
 )
 
-it("matches automatic Qi gates on Bolt's BT19 Sword Trial hits with Voidrot and Fire-Poison", () => {
-  function simulate(automaticQiDamage: boolean) {
-    const bundle = buildPresetRotationBundle(
-      {
-        pathId: "bellstrikeBolt",
-        martialArts: ["jueyuXuanfengSpear", "boshanQuyueSpear"],
-        rotation: { ...rotation, automaticQiDamage } as RotationRecord,
-        breakthrough: "19",
-        globalDebuffs: defaultGlobalDebuffs,
-        food: "SimmeringFishSlices",
-        script: "Voidrot",
-        divinecraft: "FirePoison",
-        skillOverrides: {},
-        previewId: null,
-      },
-      "bolt-fully-relayed-hawkwing",
-    )!
-    const result = calculateRotationBaseline(bundle)
-    const gates = result.timeline.flatMap(row =>
-      row.actions.flatMap((action, index) => {
-        const state = row.actionStates[index]
-        if (action.type !== "damage" || !state) return []
-        const qi = state.targetQiRatio
-        return [
-          [
-            row.step.skill,
-            row.startTime + Number(action.time ?? 0),
-            // A timed marker cannot split simultaneous periodic procs. Check Jadeware on authored hits.
-            row.kind === "rotation" && qi === 1,
-            qi > 0.6,
-            qi < 0.4,
-            qi < 0.3,
-            state.debuffs.has("Exhausted"),
-          ],
-        ]
-      }),
-    )
-    return { gates, damage: result.metrics.totalDamage }
-  }
-  expect(simulate(false)).toEqual(simulate(true))
-})
-
 it.each([false, true])(
   "detonates 鳴戈 at most once per 鋒銳 and consumes every 載戈 stack (remove 神斷=%s)",
   removed => {

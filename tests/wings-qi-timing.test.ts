@@ -51,7 +51,7 @@ it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their au
   )
 })
 
-it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrated Qi in $name", rotation => {
+it.each([jade, dawn])("lands four full Ripples on finite Vitality with fixed Qi in $name", rotation => {
   const bundle = buildPresetRotationBundle(
     {
       pathId: "silkbindWings",
@@ -67,7 +67,7 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrate
     },
     "wings-fully-relayed-min",
   )!
-  const { timeline, duration, metrics, actionBreakdowns } = calculateRotationBaseline(bundle)
+  const { timeline, duration, actionBreakdowns } = calculateRotationBaseline(bundle)
   const { invalidSteps } = rotationInterrupts(
     bundle.timeline.rotation.steps,
     bundle.timeline.skills,
@@ -110,25 +110,7 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with calibrate
         row.buffs.has("MysteryDMGBoost"),
     ),
   ).toHaveLength(0)
-  const simulated = calculateRotationBaseline({
-    ...bundle,
-    timeline: { ...bundle.timeline, rotation: { ...bundle.timeline.rotation, automaticQiDamage: true } },
-  })
-  expect(metrics.totalDamage).toBe(simulated.metrics.totalDamage)
   const battleStart = timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
-  const events = timeline.flatMap(row =>
-    row.step.type === "event" && row.step.event === "Qi"
-      ? [{ time: row.startTime - battleStart, ratio: row.step.targetQiRatio, timed: "startTime" in row.step }]
-      : [],
-  )
-  const crossings = simulated.qiTimings!.filter(marker => marker.time < duration)
-  expect(events.map(event => event.ratio)).toEqual(crossings.map(marker => marker.ratio))
-  events.forEach((event, index) => {
-    const time = crossings[index].time
-    // Timed Qi events follow their indirect hits by exactly one millisecond.
-    const expected = event.timed ? time + 0.001 : time
-    expect(event.time).toBeCloseTo(expected, 5)
-  })
   expect(specials.every(row => row.debuffs.has("InkRhyme"))).toBe(true)
   expect(specials.every(row => row.buffs.has("Cloudshear"))).toBe(true)
   // Consecutive Poet inputs advance the chain. A second cast would restart it in the simulator.

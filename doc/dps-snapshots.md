@@ -1,5 +1,12 @@
 # DPS regression snapshots
 
+## BT19 Twin Immortals Stew (December 27, 2026)
+
+The approved 205 BT19 cases use +160/+320 effective Physical Attack in place
+of +140/+280. With the same fixed Qi schedules, DPS increased by 0.458–0.833%.
+Attack-based healing also changed in the 24 Deluge cases. Fixture selections
+and fight durations stayed unchanged.
+
 ## Dust v5 (December 18, 2026)
 
 Both [one-minute Dust presets](skill-data.md#cyclone-waltz-and-dummy-1-min)

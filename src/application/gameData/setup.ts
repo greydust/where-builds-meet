@@ -101,6 +101,7 @@ export const foodCategories = [
 ] as const
 export type FoodCategory = (typeof foodCategories)[number]["key"]
 export type FoodDefinition = Omit<ArsenalDefinition, "effect"> & {
+  dishes?: { minSoloLevel: number; name: string }[]
   effect?: AuthoredSoloLevelEffect<SetupEffect>
   title?: string
   category?: FoodCategory

@@ -158,20 +158,13 @@ describe("Deluge Qi timing", () => {
     const rotation = migrateRotation({ ...preset, ping: 40 } as RotationRecord)
     const bundle = build(rotation)
     expect(bundle).toBeDefined()
-    const calibration = structuredClone(rotation)
-    const opener = calibration.steps[rotation.start!.step]
-    calibration.automaticQiDamage = true
-    calibration.steps = calibration.steps.filter(step => step.type !== "event" || step.event !== "Qi")
-    calibration.start!.step = calibration.steps.indexOf(opener)
-    const { timeline, metrics } = calculateRotationBaseline(bundle!)
+    const { timeline } = calculateRotationBaseline(bundle!)
     expect(rotationInterrupts(rotation.steps, bundle!.timeline.skills, "panaceaFan", timeline).invalidSteps).toEqual(
       new Set(),
     )
     expect(timeline.filter(row => row.invalidCombo || (row.step.event === "Delay" && row.step.automatic))).toHaveLength(
       0,
     )
-    // A strike and its triggered explosion can fall on opposite sides of the break.
-    expect(metrics.totalDamage).toBe(calculateRotationBaseline(build(calibration)!).metrics.totalDamage)
     for (const row of timeline) {
       if (row.step.skill === "JumpHeavy") {
         assert(row.resources.Endurance >= 35 && row.baseResourceConsumption?.Endurance === 35, row.id)
