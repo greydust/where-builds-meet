@@ -103,8 +103,11 @@ Infernal/Mortal light-attack stage and once per two stages of other martial arts
 Enhanced Rodent Rampage retains these coordinated launches and adds one automatic
 Rodent hit per second, starting one second after application: launches occur at
 +0.5, +1.5, ... and each Rodent lands 0.5 seconds after launch. Coordinated
-Rodents also land 0.5 seconds after their triggers. Its 10/15/20-second
-lifetime includes the final automatic hit at expiry. These hits use the same
+Rodents also land 0.5 seconds after their triggers. Refreshing buff 410026
+restarts the automatic launch timer at +0.5 seconds and replaces the pending
+launch. Projectiles already launched still land. Rodent Hunt keeps its own
+recording and payout rules. The final automatic hit can land at expiry,
+including at 30 seconds with CN Vendetta T4. These hits use the same
 damage coefficients, Vendetta Token bonuses, Rodent Hunt recording, and
 Samsara Hellfire gains as coordinated Rodents.
 Echoes T6 adds two more launches on FA5's first hit while the buff and Flamelash

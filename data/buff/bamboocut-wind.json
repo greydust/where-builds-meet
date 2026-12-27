@@ -126,7 +126,7 @@
     "periodic": {
       "interval": 1,
       "firstTick": 0.5,
-      "resetOnRefresh": false,
+      "resetOnRefresh": true,
       "tickOnExpire": true,
       "action": [
         {
