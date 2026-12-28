@@ -37,6 +37,15 @@ describe("Kite preset release readiness", () => {
         fixture.build,
       )!
       const result = calculateRotationBaseline(bundle)
+      if (fixture.rotation === "kite-dummy-1-min-bp" && fixture.build.endsWith("-bp")) {
+        const proc = result.timeline.findLast(row => row.step.skill === "BreakingPointT6Dodge")
+        assert(proc, id + ": missing Breaking Point T6")
+        assert.closeTo(proc.startTime - result.anchorTime, 53.5, 1e-6, id)
+        const success = result.timeline.find(
+          row => row.step.skill === "PerfectDodgeSuccess" && row.startTime === proc.startTime,
+        )
+        assert.equal(result.timeline.find(row => row.id === success?.sourceRowId)?.step.skill, "Dodge", id)
+      }
       const casts = result.timeline.filter(
         row => row.kind === "rotation" && row.step.type === "skill" && row.step.skill?.startsWith("VileCondemned"),
       )

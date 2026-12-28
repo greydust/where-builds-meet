@@ -6,6 +6,7 @@
     "castTime": 5.852,
     "attackResponse": {
       "duration": 0.5,
+      "independent": true,
       "starts": [0.566, 2.3503333333333334, 3.4063333333333334, 4.2523333333333335],
       "onSuccess": "PerfectDodgeSuccess"
     },
@@ -101,6 +102,7 @@
     "castTime": 5.92,
     "attackResponse": {
       "duration": 0.5,
+      "independent": true,
       "starts": [0.566, 2.147, 4.0489999999999995],
       "onSuccess": "PerfectDodgeSuccess"
     },
@@ -341,6 +343,7 @@
     "castTime": 0,
     "attackResponse": {
       "duration": 0.5,
+      "independent": true,
       "starts": [0.566, 2.3360000000000003, 4.1690000000000005],
       "onSuccess": "PerfectDodgeSuccess"
     },

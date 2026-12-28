@@ -156,6 +156,14 @@
     }
   },
   "AddledMind": {
+    "attackResponse": {
+      "duration": 0.5,
+      "requirement": [
+        { "target": "self", "value": "Flamelash" },
+        { "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }
+      ],
+      "onSuccess": "PerfectDodgeSuccess"
+    },
     "defenseWindows": [{ "from": 0, "until": 0.344, "pveOnly": true }, { "from": 0.744 }],
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20502001, "priority": 2 },

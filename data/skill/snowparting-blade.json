@@ -220,6 +220,7 @@
     }
   },
   "SnowpartingSpecial": {
+    "attackResponse": { "starts": [0.73], "duration": 1, "onSuccess": null },
     "showOnlyAuthoredInterrupts": true,
     "interruptPriority": { "sourceSkillId": 20801105, "priority": 2, "windows": [{ "from": 0, "priority": 1000 }] },
     "name": "Fleeting Trace",
@@ -388,6 +389,7 @@
     }
   },
   "SnowpartingQ": {
+    "attackResponse": { "duration": 0.2, "onSuccess": null },
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20801101, "priority": 2 },
     "name": "General's Bane",
@@ -584,6 +586,7 @@
     }
   },
   "SnowpartingQ2": {
+    "attackResponse": { "duration": 0.2, "onSuccess": null },
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20801102, "priority": 2 },
     "name": "General's Bane 2",

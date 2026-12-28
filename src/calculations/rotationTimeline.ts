@@ -151,6 +151,7 @@ export type SkillRecord = {
     duration?: number | SwitchValue
     /** Independent window starts in seconds relative to the cast start. */
     starts?: number[]
+    independent?: boolean
     endMargin?: number
     /** Include pending self hits when choosing the next incoming attack. */
     alignSelfHits?: boolean
@@ -159,7 +160,9 @@ export type SkillRecord = {
     successRecovery?: number | SwitchValue
     /** Fixed cast length when a successful response branches at an authored animation time. */
     successCastTime?: number
-    onSuccess: string
+    requirement?: unknown
+    /** Null prevents damage without triggering a successful defense. */
+    onSuccess: string | null
     perAttack?: boolean
     /** Resolve success at cast start only when no incoming attack is selected. */
     fallback?: boolean
@@ -1780,6 +1783,7 @@ export function buildRotationTimeline(
     row: TimelineRow
     actionIndex?: number
     pattern?: TargetAttackPattern
+    response?: SkillRecord["attackResponse"]
     subActionIndex?: number
     selectedSubAction?: { skillId: string | undefined }
     /** Shared completion effects run after the ending cast's same-time actions. */
@@ -2091,17 +2095,23 @@ export function buildRotationTimeline(
   let alignedAttacks = new Map<TimelineRow, number>()
   let fallbackResponseRows = input.checkpoints ? new Set<TimelineRow>() : new WeakSet<TimelineRow>()
   let reservedAttacks = new Set<number>()
-  type ResponseWindow = { row: TimelineRow; startTime: number; endTime: number; succeeded: boolean }
+  type ResponseWindow = {
+    response: NonNullable<SkillRecord["attackResponse"]>
+    row: TimelineRow
+    startTime: number
+    endTime: number
+    succeeded: boolean
+  }
   let responseWindows: ResponseWindow[] = []
   type ResponseContext = Pick<TimelineRow, "currentMartialArt" | "currentWeapon">
   let responseContexts = new Map<TimelineRow, ResponseContext>()
   let responseContext: ResponseContext | undefined
-  const queueAttackResponse = (response: ResponseWindow, time: number, sortOrder: number[]) => {
-    const { row } = response
-    if (response.succeeded && !row.skill?.attackResponse?.perAttack) return
-    response.succeeded = true
+  const queueAttackResponse = (window: ResponseWindow, time: number, sortOrder: number[]) => {
+    const { row, response } = window
+    if (!response.onSuccess || (window.succeeded && !response.perAttack)) return
+    window.succeeded = true
     responseContexts.set(row, { currentMartialArt: row.currentMartialArt, currentWeapon: row.currentWeapon })
-    events.push({ kind: "attackResponse", row, time, sortOrder: [...sortOrder, 0] })
+    events.push({ kind: "attackResponse", response, row, time, sortOrder: [...sortOrder, 0] })
   }
 
   type ResolvedAttachment = { eventRow: TimelineRow; target: AttachedEventTarget; placement: "before" | "after" }
@@ -4285,6 +4295,61 @@ export function buildRotationTimeline(
     if (typeof duration !== "number" || !Number.isFinite(duration)) throw new Error("Invalid attack response duration.")
     return duration
   }
+  const registerResponse = (
+    event: TimelineEvent,
+    skill: SkillRecord,
+    castDuration: number,
+    skillModifiers: ReturnType<typeof modifiersFor>,
+  ) => {
+    const response = skill.attackResponse
+    if (response?.automatic) {
+      if (response.automatic.targetType === resolveTargetType(rotation) && !event.row.invalidCombo) {
+        const time = event.time + response.automatic.time
+        queueAttackResponse(
+          { row: event.row, response, startTime: time, endTime: time, succeeded: false },
+          time,
+          event.sortOrder,
+        )
+      }
+    } else if (
+      response &&
+      (!response.requirement ||
+        evaluateRequirement(
+          response.requirement,
+          prune(buffs, event.time),
+          prune(debuffs, event.time),
+          skill.tags ?? [],
+          innerWayConditions,
+          weapons,
+          resources,
+          { ...requirementState(), currentTime: event.time },
+        ))
+    ) {
+      const limit = responseWindowLimit(skill)
+      const duration = response.durationFrom ? responseDuration(skill, event.time) : castDuration
+      // A talent may open detection earlier without delaying the outcome frame.
+      const lead = skillModifiers.reduce(
+        (total, effect) => total + (typeof effect.attackResponseLead === "number" ? effect.attackResponseLead : 0),
+        0,
+      )
+      const starts = [...(response.starts ?? [0])]
+      for (const effect of skillModifiers)
+        if (typeof effect.attackResponseStart === "number") starts.push(effect.attackResponseStart)
+      for (const offset of starts) {
+        const startTime = event.time + Math.max(0, offset - lead)
+        const window = {
+          row: event.row,
+          response,
+          startTime,
+          endTime: event.time + (response.independent ? offset + limit : Math.min(offset + limit, duration)),
+          succeeded: false,
+        }
+        responseWindows.push(window)
+        if (offset === 0 && response.fallback && fallbackResponseRows.has(event.row))
+          queueAttackResponse(window, event.time, event.sortOrder)
+      }
+    }
+  }
   const attackReserved = (time: number) =>
     [...reservedAttacks].some(reserved => compareTimelineTime(reserved, time) === 0)
   const nextTargetAttackAt = (time: number, pattern: TargetAttackPattern, includeReserved: boolean) => {
@@ -5272,6 +5337,8 @@ export function buildRotationTimeline(
       }
       const shift = adjustedCastTime - segment.effectiveCastTime
       segment.effectiveCastTime = adjustedCastTime
+      if (selectedSkill?.attackResponse && selectedSkill !== event.row.skill)
+        registerResponse(event, selectedSkill, adjustedCastTime, modifiers)
       if (!selectedSkill?.movement) startWalk(event.row, selectedSkill, event.time, adjustedCastTime, adjust)
       // An empty composite parent can dispatch after its moving child at
       // the same timestamp. It leaves the worker's movement in force.
@@ -5427,39 +5494,8 @@ export function buildRotationTimeline(
           event.row.startTime + Math.max(event.row.effectiveCastTime, lastActionTime),
         )
       }
-      const response = event.row.skill?.attackResponse
-      if (response?.automatic) {
-        if (response.automatic.targetType === resolveTargetType(rotation) && !event.row.invalidCombo) {
-          const time = event.time + response.automatic.time
-          queueAttackResponse(
-            { row: event.row, startTime: time, endTime: time, succeeded: false },
-            time,
-            event.sortOrder,
-          )
-        }
-      } else if (event.row.skill && response) {
-        const limit = responseWindowLimit(event.row.skill)
-        const duration = response.durationFrom
-          ? responseDuration(event.row.skill, event.time)
-          : event.row.effectiveCastTime
-        // A talent may open detection earlier without delaying the outcome frame.
-        const lead = skillModifiers.reduce(
-          (total, effect) => total + (typeof effect.attackResponseLead === "number" ? effect.attackResponseLead : 0),
-          0,
-        )
-        for (const offset of response.starts ?? [0]) {
-          const startTime = event.time + Math.max(0, offset - lead)
-          const window = {
-            row: event.row,
-            startTime,
-            endTime: event.time + offset + (response.starts ? limit : Math.min(limit, duration)),
-            succeeded: false,
-          }
-          responseWindows.push(window)
-          if (offset === 0 && response.fallback && fallbackResponseRows.has(event.row))
-            queueAttackResponse(window, event.time, event.sortOrder)
-        }
-      }
+      if (event.row.skill?.attackResponse)
+        registerResponse(event, event.row.skill, event.row.effectiveCastTime, skillModifiers)
       if (
         (resolveAction?.onCastEnd ||
           effectTriggersByEvent.has("skillEnd") ||
@@ -6630,7 +6666,8 @@ export function buildRotationTimeline(
       continue
     }
     if (event.kind === "attackResponse") {
-      const { successCastTime, successRecovery: recoveryValue } = event.row.skill!.attackResponse!
+      const { successCastTime, successRecovery: recoveryValue, onSuccess } = event.response!
+      if (!onSuccess) continue
       const recovery =
         typeof recoveryValue === "number" ? recoveryValue : resolveSwitchValue(recoveryValue, requirementState())
       const castTime =
@@ -6642,7 +6679,7 @@ export function buildRotationTimeline(
       runEffectTriggers("attackResponse")
       runEffectTriggers("attackResponse", true)
       enqueueTriggeredSkill(
-        event.row.skill!.attackResponse!.onSuccess,
+        onSuccess,
         event.row.sourceRowId ?? event.row.id,
         undefined,
         "skill",
@@ -6663,7 +6700,7 @@ export function buildRotationTimeline(
       // This lets zero-damage manual events activate responses.
       // Overlapping windows can avoid the same attack, but cannot award its
       // response twice. Attribute it to the most recently started action.
-      const response = activeResponses.at(-1)
+      const response = activeResponses.findLast(window => window.response.onSuccess)
       if (response) queueAttackResponse(response, event.time, event.sortOrder)
       const incomingDamage = Math.max(0, action.damage)
       // Incoming attacks use the pre-hit HP and stacks, before takeDamage triggers.

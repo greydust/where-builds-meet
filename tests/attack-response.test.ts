@@ -3,10 +3,17 @@ import windBuffs from "@gamedata/buff/bamboocut-wind.json"
 import generalBuffs from "@gamedata/buff/general.json"
 import mysticBuffs from "@gamedata/buff/mystic.json"
 import infernal from "@gamedata/martial-art/infernal-twinblades.json"
+import umbrella from "@gamedata/skill/everspring-umbrella.json"
 import general from "@gamedata/skill/general.json"
+import gauntlets from "@gamedata/skill/heavenwill-gauntlets.json"
 import twinblades from "@gamedata/skill/infernal-twinblades.json"
+import staff from "@gamedata/skill/jiu-qu-long-jian.json"
 import waistDrum from "@gamedata/skill/museflow-waist-drum.json"
 import mystic from "@gamedata/skill/mystic.json"
+import riven from "@gamedata/skill/riven-twinblades.json"
+import blade from "@gamedata/skill/snowparting-blade.json"
+import sword from "@gamedata/skill/strategic-sword.json"
+import fan from "@gamedata/skill/willowbend-fan.json"
 import { describe, expect, it } from "vitest"
 
 import { buildRotationTimeline, type RotationStep, type TimelineBuildInput } from "@/calculations/rotationTimeline"
@@ -59,6 +66,49 @@ const incoming = (rows: ReturnType<typeof buildRotationTimeline>) =>
     .filter(row => row.step.type === "event" && row.step.event === "TakeDamage")
     .flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage))
 
+it.each([
+  ["SecondTrackSlash1", 0.656, 0.914, true],
+  ["NorthwindSweep", 0, 0.2, true],
+  ["CelestialMandate", 0, 0.25, true],
+  ["CycloneWaltz", 0.25, 0.45, true],
+  ["CycloneWaltzReturn", 0, 0.2, true],
+  ["SnowpartingQ", 0, 0.2, false],
+  ["SnowpartingQ2", 0, 0.2, false],
+  ["HeroesBloodInebriate", 0.7727272727272726, 2.9427272727272724, false],
+  ["SnowpartingSpecial", 0.73, 1.73, false],
+  ["VileCondemnedEndHit", 0, 2.2, false],
+] as const)("checks both edges and rewards of %s", (skill, from, to, dodge) => {
+  const times = [from || 0.001, to, to + 0.001]
+  if (from > 0) times.unshift(from - 0.001)
+  const data = input([cast(skill), cast("Follow"), ...times.map(t => attack(t)), end(5)])
+  data.rotation.ping = 0
+  Object.assign(data.skills, sword, fan, gauntlets, umbrella, blade, riven)
+  const rows = buildRotationTimeline(data)
+  expect(incoming(rows)).toEqual(times.map(t => (t >= from && t <= to ? 0 : 200)))
+  expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(dodge ? 1 : 0)
+})
+it.each(["AddledMind", "HeroesBloodInebriate"])("excludes the non-PvP route for %s against a player", skill => {
+  const data = input([cast(skill), attack(0.1), attack(1), end(4)])
+  data.rotation.targetType = "Player"
+  data.initialBuffs = [{ name: "Flamelash", stack: 1 }]
+  Object.assign(data.skills, twinblades, riven)
+  expect(incoming(buildRotationTimeline(data))).toEqual([200, 200])
+})
+it("keeps the release dodge on the Crisscross route without extending it into the follow-up", () => {
+  const data = input([
+    { type: "skill", skill: "SecondTrackSlash1", interruptAt: "SecondTrackSlashCrisscross" },
+    cast("CrisscrossSecondTrackSlash2"),
+    attack(0.3),
+    attack(0.8),
+    attack(2),
+    end(5),
+  ])
+  data.rotation.ping = 0
+  Object.assign(data.skills, sword)
+  const rows = buildRotationTimeline(data)
+  expect(incoming(rows)).toEqual([200, 0, 200])
+  expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(1)
+})
 describe("attack response windows", () => {
   it("grants Soul's Perfect Dodge without a dummy attack and keeps both slashes", () => {
     const data = input([cast("CalamitysGreed"), cast("GreedBaneSoul"), cast("Follow"), end(4)])
@@ -382,4 +432,45 @@ it("starts a late dodge immediately, but skips attacks that land before its ping
     expect(rowsFor(rows, "PerfectDodge")[0].startTime).toBeCloseTo(expected)
     expect(rowsFor(rows, "PerfectDodgeSuccess")[0].startTime).toBe(lead === 4.9 ? 5 : 8)
   }
+})
+
+it.each([true, false])("checks Addled Mind with Flamelash active = %s", active => {
+  const data = input([cast("AddledMind"), attack(0.1), end(3)])
+  data.initialBuffs = active ? [{ name: "Flamelash", stack: 1 }] : []
+  data.rotation.ping = 0
+  Object.assign(data.skills, twinblades)
+  const rows = buildRotationTimeline(data)
+  expect(incoming(rows)).toEqual([active ? 0 : 200])
+  expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(active ? 1 : 0)
+})
+it("ends the Cyclone Waltz response with the channel", () => {
+  const data = input([
+    { type: "skill", skill: "CycloneWaltz", duration: 0.35 },
+    cast("Follow"),
+    attack(0.3),
+    attack(0.4),
+    end(3),
+  ])
+  data.rotation.ping = 0
+  Object.assign(data.skills, umbrella)
+  expect(incoming(buildRotationTimeline(data))).toEqual([0, 200])
+})
+it.each([1, 2, 3, 4])("blocks damage during each of %i End of Gale dashes without dodge rewards", enemyCount => {
+  const data = input([cast("EndOfGale"), ...[0.4, 0.6, 0.8, 1.2, 1.6].map(t => attack(t)), end(4)])
+  data.rotation.enemyCount = enemyCount
+  data.rotation.ping = 0
+  Object.assign(data.skills, fan)
+  const rows = buildRotationTimeline(data)
+  expect(incoming(rows)).toEqual([0, 200, ...[2, 3, 4].map(n => (enemyCount >= n ? 0 : 200))])
+  expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(0)
+})
+
+it("starts immunity at the successful staff parry and does not grant a second response", () => {
+  const data = input([cast("AscentJianShan"), attack(0.149), attack(0.2), attack(1.8), attack(1.801), end(4)])
+  Object.assign(data.skills, staff)
+  data.rotation.ping = 0
+  const rows = buildRotationTimeline(data)
+  expect(incoming(rows)).toEqual([200, 0, 0, 200])
+  expect(rowsFor(rows, "AscentParrySuccess")).toHaveLength(1)
+  expect(rowsFor(rows, "PerfectDodgeSuccess")).toHaveLength(0)
 })

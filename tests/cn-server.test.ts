@@ -142,7 +142,7 @@ it("restores a CN script two seconds after the last direct hit", () => {
     ),
   ).toEqual([false, true, true, false])
 })
-it("consumes one Mingyun protection stack per incoming hit after a parry", () => {
+it("preserves Mingyun stacks during staff parry immunity and spends them on subsequent hits", () => {
   const effects = setEffectsFor({ MingYun: 4 }, typedArmorSetDefinitions, defaultSettings)
   const timeline = buildRotationTimeline({
     rotation: {
@@ -152,6 +152,7 @@ it("consumes one Mingyun protection stack per incoming hit after a parry", () =>
         { type: "event", event: "TakeDamage", startTime: 1, damage: 100 },
         { type: "event", event: "TakeDamage", startTime: 2, damage: 100 },
         { type: "event", event: "TakeDamage", startTime: 3, damage: 100 },
+        { type: "event", event: "TakeDamage", startTime: 3.5, damage: 100 },
         { type: "event", event: "BattleEnd", startTime: 4 },
       ],
       start: { step: 0 },
@@ -168,7 +169,7 @@ it("consumes one Mingyun protection stack per incoming hit after a parry", () =>
   })
   expect(
     timeline.flatMap(row => row.actions.filter(action => action.type === "takeDamage").map(action => action.damage)),
-  ).toEqual([40, 40, 90])
+  ).toEqual([0, 40, 40, 90])
 })
 
 it("resolves a complete talent rank for each CN weapon and selectable breakthrough", () => {

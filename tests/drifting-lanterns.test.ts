@@ -1,6 +1,7 @@
 import buffs from "@gamedata/buff/mystic.json"
 import general from "@gamedata/skill/general.json"
 import mystic from "@gamedata/skill/mystic.json"
+import sword from "@gamedata/skill/strategic-sword.json"
 import { expect, it } from "vitest"
 
 import { emptyAttunementStats } from "@/calculations/attunementStats"
@@ -134,7 +135,7 @@ function splash(
         rotation: { name: "Lantern splash", steps, eventTimeReference: "battleStart", distanceEvaluation: true, ping },
         maxHP: 10000,
         skills: {
-          ...asSkillRecords({ ...general, ...mystic }),
+          ...asSkillRecords({ ...general, ...mystic, ...sword }),
           Wait: { castTime: avoid ? 5.03 : 2, action: [] },
           Observe: { castTime: 16, action: [{ type: "setResource", value: "Probe", amount: 1, time: 15 }] },
         },
@@ -201,6 +202,20 @@ it("excludes manual blasts from self damage", () => {
   expect(splash(1, { manual: true }).losses).toEqual([])
 })
 
+it("dodges automatic Lanterns splash during Sword Charged release without a dodge input", () => {
+  const baseline = splash(1)
+  const shot = hits(baseline.timeline)[0].time
+  const start = baseline.timeline.find(r => r.step.skill === "Observe")!.startTime
+  const { losses, timeline } = splash(1, {
+    extra: [
+      { type: "event", event: "Delay", duration: shot - start - 0.8 },
+      { type: "skill", skill: "SecondTrackSlash1" },
+    ],
+  })
+  expect(losses[0]).toBe(0)
+  expect(losses[1]).toBeGreaterThan(0)
+  expect(timeline.find(r => r.step.skill === "PerfectDodgeSuccess")?.startTime).toBeCloseTo(shot)
+})
 const parry: RotationStep = { type: "skill", skill: "DeflectSuccessful" }
 const dodge: RotationStep = { type: "skill", skill: "PerfectDodge" }
 

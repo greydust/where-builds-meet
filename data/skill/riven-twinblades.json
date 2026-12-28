@@ -190,6 +190,12 @@
     }
   },
   "HeroesBloodInebriate": {
+    "attackResponse": {
+      "starts": [0.7727272727272726],
+      "duration": 2.17,
+      "requirement": [{ "operator": "not", "operand": [{ "target": "targetType", "value": "Player" }] }],
+      "onSuccess": null
+    },
     "showOnlyAuthoredInterrupts": true,
     "interruptPriority": {
       "sourceSkillId": 20503106,
