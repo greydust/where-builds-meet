@@ -100,6 +100,7 @@
     }
   },
   "CelestialMandate": {
+    "attackResponse": { "duration": 0.25, "onSuccess": "PerfectDodgeSuccess" },
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20901102, "priority": 2 },
     "name": "Celestial Mandate",
@@ -977,6 +978,7 @@
     }
   },
   "VileCondemnedEndHit": {
+    "attackResponse": { "duration": 2.2, "onSuccess": null },
     "ignorePing": true,
     "name": "Vile Condemned End Hit",
     "castTime": 2.8375,

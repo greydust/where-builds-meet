@@ -1,5 +1,6 @@
 {
   "AscentParrySuccess": {
+    "attackResponse": { "duration": 1.6, "independent": true, "onSuccess": null },
     "name": "彈反",
     "castTime": 0,
     "ignorePing": true,

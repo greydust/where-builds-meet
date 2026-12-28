@@ -110,6 +110,7 @@
     }
   },
   "NorthwindSweep": {
+    "attackResponse": { "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" },
     "interruptPriority": { "sourceSkillId": 20303105, "priority": 2 },
     "name": "Boreal Sweep",
     "shortName": "Fan Special",
@@ -195,6 +196,7 @@
     }
   },
   "EndOfGale": {
+    "attackResponse": { "starts": [0.3], "duration": 0.2, "onSuccess": null },
     "defenseWindows": false,
     "interruptPriority": {
       "sourceSkillId": 20303206,
@@ -275,6 +277,7 @@
       {
         "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 2 }],
         "effect": {
+          "attackResponseStart": 0.7,
           "castTimeModifier": {
             "function": "segment",
             "param1": "actionTime",
@@ -286,6 +289,7 @@
       {
         "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 3 }],
         "effect": {
+          "attackResponseStart": 1.1,
           "castTimeModifier": {
             "function": "segment",
             "param1": "actionTime",
@@ -297,6 +301,7 @@
       {
         "requirement": [{ "target": "enemyCount", "comparison": ">=", "amount": 4 }],
         "effect": {
+          "attackResponseStart": 1.5,
           "castTimeModifier": {
             "function": "segment",
             "param1": "actionTime",

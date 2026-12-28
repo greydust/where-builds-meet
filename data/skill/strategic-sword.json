@@ -660,6 +660,7 @@
     }
   },
   "SecondTrackSlash1Release": {
+    "attackResponse": { "starts": [0.156], "duration": 0.258, "onSuccess": "PerfectDodgeSuccess" },
     "sourcePhase": "release",
     "name": "Second Track Slash Stage 1 Release",
     "castTime": 2.013,

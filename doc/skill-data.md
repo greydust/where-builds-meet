@@ -1814,6 +1814,16 @@ for responses branching at a fixed animation time. It takes precedence over
 `successRecovery`, which measures the remaining time from the incoming hit.
 For example, 兼山定勢 uses 0.466 s plus 1.833 s for the counter.
 
+A response belongs to the selected action or sub-action. Evaluate its
+`requirement` at that start and measure `starts` from there. The window
+includes both endpoints once registered. A fixed event already processed at
+the cast timestamp cannot be caught retroactively. Clip at the effective
+cast or phase end unless `independent` preserves scheduled beats (Ripple)
+or `durationFrom` supplies a separate clock. Active modifiers can append
+an `attackResponseStart` for an additional dash. With `onSuccess: null`,
+prevent incoming damage without awarding a response or displacing another
+active response. See the [action audit](attack-response-audit.md).
+
 `attackResponse.duration` caps the response window from cast start and clips it
 at an earlier cast end. These offensive casts do not automatically wait for an
 attack. A real overlapping incoming hit invokes the existing Perfect Dodge

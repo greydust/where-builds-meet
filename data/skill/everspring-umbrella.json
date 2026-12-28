@@ -881,6 +881,7 @@
     "tags": ["Triggered", "EverspringUmbrella", "PhantomUmbrella"]
   },
   "CycloneWaltz": {
+    "attackResponse": { "starts": [0.25], "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" },
     "interruptPriority": { "sourceSkillId": 20603102, "priority": 2 },
     "name": "Cyclone Waltz",
     "shortName": "Umbrella Special",
@@ -1047,6 +1048,7 @@
     }
   },
   "CycloneWaltzReturn": {
+    "attackResponse": { "duration": 0.2, "onSuccess": "PerfectDodgeSuccess" },
     "legacyMissSkillId": "CycloneWaltzReturnNoHit",
     "interruptAtActionTimes": true,
     "interruptPriority": { "sourceSkillId": 20603103, "priority": 3 },
