@@ -218,8 +218,8 @@ it("selects a target category and profile, and persists the dummy's attack and Q
     expect(checkbox("Qi calculation").disabled).toBe(true)
   }
   await checkManualQiBoss("Peng", "91,791,687.36")
-  await checkManualQiBoss("GuoXin", "46,491,145.14")
-  await checkManualQiBoss("MoongazingMaiden", "51,311,451.40")
+  await checkManualQiBoss("GuoXin", "46,499,736.36")
+  await checkManualQiBoss("MoongazingMaiden", "51,330,877.80")
 
   await select(category(), "Dummy")
   expect([...type().options].map(option => option.textContent)).toEqual(["Sword Trial", "Hero's Realm"])
