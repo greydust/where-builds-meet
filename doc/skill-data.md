@@ -245,6 +245,23 @@ Rainhush checks that buff, the saved targets of each collision and hit immunity 
 
 The grey preview uses secondary rows where present. Independent cooldown tables support this precedence, though the Windows native reader and simultaneous dummy tick/refresh ordering remain unverified. No post-spend lockout was found. Rotation steps do not record press/release timestamps or swap priority settings. The 200 ms movement cache excludes Jade and Splendor charges. Ordinary skill caching does not establish a fixed delay. The simulator lacks individual party recipients for Soulshade's two Vitality per ally (20 per cast maximum) and separate trial-mode rules for Radiant.
 
+### Snowbreak Spring and Deflect
+
+Global HD/v2 snapshot `27bf9ab8`, action 20801206, selects the enhanced
+soldier when Frost-Clad Night T4 and Inner Passion are present at cast start
+(graph 11). The C1 collision (graph 1, node 27) requires T1 and Iron Guard
+at contact for either variant. A miss cannot start the assist. Graphs 8 and
+18 schedule the soldier 14 ms after contact. Its four attacks follow another
+0.16, 0.40, 0.46 and 0.70 s later, independently of player recovery.
+
+The calculator rounds the exported 0.5650857571428571 s marker to the
+existing 0.565 s player hit. Deflect at that point retains the hit and
+cancels the pending soldier. With immediate contact, the 0.580 and 0.600 s
+options both allow scheduling at 0.579 s. Later sweep contact moves both
+the eligibility check and the scheduling deadline. Actual collision and
+same-frame event order remain uncertain in play. General's Bane Stab
+(20801104) schedules at its C2 callback without the extra 14 ms.
+
 ### Strength mixed preset fillers
 
 The one-minute Mixed presets disable target auto attacks and use no Perfect Dodge or successful Deflect. Both routes use fifteen fast Burning Heart charges. Finite Mixed uses Leaping Toad at 1 m after its first two Snowbreak Springs. It spends 50, 25 and 50 Vitality on Flute, Toad and Flute. Its third Fleeting Trace precedes the last Heng Q, so that slide lands during Inner Passion. Cancel the second Flute with ordinary Deflect before charging Burning Heart. The final Snowbreak Spring triggers the second exhaustion at 59.527 s. Snowbreak Spring (VC) is enabled by
@@ -275,18 +292,20 @@ The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
 Both Mixed openers start at 18 m and close to 2.8 m during Flute.
-The battle timer starts on Fleeting Trace hit six for Pure EW, hit seven for BP IV, hit eight for both Mixed presets and hit nine for finite BP. Earlier hits of the same cast
+The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for BP IV, hit eight for both Mixed presets and hit nine for finite BP. Earlier hits of the same cast
 retain their normal contact checks.
 
-All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect, waits 0.07 s, then drinks before the next Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 48.13 s between the third Flute and fourth Dragon’s Breath. The last slam lands at 59.546 s. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect, waits 0.07 s, then drinks before the next Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 47.983 s before the fourth Dragon’s Breath. The last slam lands at 59.522 s on the Mixed build. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
 
-Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.75 s and 38.42 s and before Serene Breeze. Use three Stabs. Wait 0.10 s after Heng Tab at 5.39 s and 0.04 s after Serene Breeze at 8.80 s to keep Grave Frost and Snowbreak Spring available. Cast Dragon’s Breath at 4.71, 13.27, 22.06, 39.38 and 48.45 s for 80 Combustion ticks. Bursting Nine spends 30 of 34 Vitality at 54.52 s. The 25th Snowbreak Spring lands at 59.502 s and brings the soldier total to 99 hits. The sixth Morale Chant lands at 59.662 s.
+Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs and 99 soldier attacks. The last soldier has time for three attacks before Battle End.
 
-Finite BP lands both hits of each Stab. Use the second Stab before the first Mo Q at 7.625 s, then wait 40 ms after Heng Tab. Wait 0.22 s after Snowbreak Spring and use the second Mo Q at 28.737 s. Deflect, then Dodge with Mo before Heng Tab. Dodge at 23.4, 29.4, 35.415 and 47.495 s. Deflect after Snowbreak Spring before the third Dodge, then wait 0.475 s before Heng Tab so Serene Breeze is available for the finish. Drink at 3.965 and 39.675 s. After the second drink, Deflect and use Heng Tab, then wait 0.165 s before Snowbreak Spring. Dragon’s Breath starts at 11.669 and 48.790 s. Wait 0.184 s before the final Mo Q to align Deflect with the 53.5 s attack. Bursting Nine requires 20 Vitality.
+Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.861 s and 38.791 s and before Serene Breeze. Cancel the second drink with Defense and go directly from the late Mo switch into Heng Tab without the previous wait. Wait 0.08 s after the first post-Breath Heng Tab and 0.04 s after Serene Breeze. Cast Dragon’s Breath at 4.776, 13.484, 22.477, 39.686 and 47.921 s. Bursting Nine starts at 54.465 s and fires two seven-hit volleys. The final Snowbreak Spring lands at 59.500 s.
 
-On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.46 s and the first Dodge at 11.477 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Start the clock on Fleeting Trace action 8 to fit both hits of the second Stab before the 23.5 s Dodge. Use Serene Breeze, Heng Tab, one Drunken Poet strike and Deflect before the 11.5 s Dodge, then use Mo Q after Snowbreak Spring. Drink at 28.479 s and Deflect before Heng Tab. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge.
+Finite BP lands both hits of each Stab. Use the second Stab before the first Mo Q at 7.670 s, then wait 20 ms after Heng Tab. Wait 0.15 s after the first Dragon’s Breath cancel and 0.19 s before the second Mo Q. Deflect, then Dodge with Mo before Heng Tab. Dodge at 23.413, 29.410, 35.469 and 47.485 s. Deflect after Snowbreak Spring before the third Dodge, then wait 0.35 s before Heng Tab. Drink at 3.995 and 39.635 s. After the second drink, Deflect and use Heng Tab, then wait 0.165 s before Snowbreak Spring. Dragon’s Breath starts at 11.724 and 48.795 s. Wait 0.11 s before the final Mo Q to align Deflect with the 53.5 s attack. Bursting Nine requires 20 Vitality.
 
-Both BP routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after the 53.5 s Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.515 s on finite BP and 59.507 s on BP IV. Three final soldier hits bring each total to 99. Pure EW uses two seven-hit volleys.
+On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.505 s. After Serene Breeze, Heng Tab and one Drunken Poet strike, hold Defense for 0.12 s to Dodge at 11.422 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Drink at 28.524 s and hold Defense for 0.17 s before Heng Tab to catch the 29.5 s attack. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge. Wait 0.235 s before the final Mo Q.
+
+Both BP routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after that Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.506 s on finite BP and 59.507 s on BP IV.
 
 Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Both BP routes move to 8.35 m, start Snowbreak Spring at 5.49 m and connect at 2.33 m including the dummy’s 0.5 m radius.
 The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
@@ -1074,9 +1093,12 @@ actual delayed start.
 A trigger action with `queueTime` is accepted at that earlier local time and
 executes at its normal `time`. `sourceEffect` and `queueRequirement` are
 checked when the input is accepted, so a queued execution may occur after the
-tracked source state expires. A queued trigger extends the owning ordered
+tracked source state expires. By default a queued trigger extends the owning ordered
 row's effective cast through the queued skill's delayed start and completion;
 its `time` is the execution marker, not the queue-acceptance marker.
+Set `queueExtendsCast: false` for independent assists. Interrupting before
+execution cancels the pending trigger, while the resulting attacks can
+outlast the player cast.
 
 ### Tags and martial-art context
 

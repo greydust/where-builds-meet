@@ -161,7 +161,8 @@
         "value": "Forgetfulness",
         "stack": 1,
         "time": 0.565
-      }
+      },
+      { "type": "interrupt", "time": 0.58 }
     ],
     "modifier": [{ "effect": { "baseDMGBonus": 0.36 } }],
     "tags": [
