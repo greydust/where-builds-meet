@@ -5030,6 +5030,8 @@ export function buildRotationTimeline(
         )
         if (sourceMatches && queuePasses) {
           queuedTriggerKeys.add(actionResolutionKey(event.row, event.actionIndex ?? -1))
+          // A hit-delayed proc checks eligibility at contact. Its attacks do not occupy the caster.
+          if (action.queueExtendsCast === false) continue
           const target = typeof action.value === "string" ? skills[action.value] : undefined
           if (target) {
             const targetPing = target.triggerPing ? skillPing(target) : 0
@@ -6974,7 +6976,7 @@ export function buildRotationTimeline(
         undefined,
         undefined,
         false,
-        queuedTrigger ? (event.row.sourceRowId ?? event.row.id) : undefined,
+        queuedTrigger && action.queueExtendsCast !== false ? (event.row.sourceRowId ?? event.row.id) : undefined,
         undefined,
         undefined,
         event.row.step.type === "skill" ? event.row.step.hitModifier : undefined,

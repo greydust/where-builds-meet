@@ -467,7 +467,11 @@ export function planSkillMovement(
       action.sweep = true
       if (contact === undefined || contact > duration + tolerance) {
         if (evaluateDistance) action.type = "inactive"
-      } else action.time = Math.max(marker, Math.min(contact, duration)) + delay
+      } else {
+        const hitTime = Math.max(marker, Math.min(contact, duration))
+        if (action.requiresHit && action.queueTime === marker) action.queueTime = hitTime
+        action.time = hitTime + delay
+      }
     }
   }
   const stop = distanceAt(current, duration)

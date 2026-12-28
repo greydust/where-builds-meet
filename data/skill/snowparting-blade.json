@@ -76,7 +76,7 @@
   },
   "SnowpartingHeavyVC": {
     "defenseWindows": false,
-    "interruptAtActionTimes": true,
+    "showOnlyAuthoredInterrupts": true,
     "interruptPriority": { "sourceSkillId": 20801206, "priority": 2 },
     "name": "Snowbreak Spring",
     "shortName": "Heng VC",
@@ -101,7 +101,8 @@
           [0.5935728, -0.549491, 1.392157],
           [0.5971444, -0.751842, 1.137458],
           [0.600716, -0.866, 0.924391]
-        ]
+        ],
+        "interrupt": { "description": { "kind": "hit", "count": 1 } }
       },
       { "type": "consume", "target": "self", "value": "InnerPassion", "stack": 1, "time": 0.565 },
       {
@@ -109,13 +110,19 @@
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
-            { "target": "self", "value": "FrostCladNightT1" },
-            { "target": "self", "value": "IronGuard" },
+            { "target": "self", "value": "FrostCladNightT4" },
             { "target": "self", "value": "InnerPassion" }
           ]
         },
+        "queueRequirement": [
+          { "target": "self", "value": "FrostCladNightT1" },
+          { "target": "self", "value": "IronGuard" }
+        ],
+        "queueExtendsCast": false,
+        "queueTime": 0.565,
         "value": "AnxiSoldierSnowbreakSpringEnhanced",
-        "time": 0.565,
+        "time": 0.579,
+        "hitDelay": 0.014,
         "requiresHit": true
       },
       {
@@ -123,13 +130,24 @@
         "requirement": {
           "resolveAt": "skillStart",
           "operand": [
-            { "target": "self", "value": "FrostCladNightT1" },
-            { "target": "self", "value": "IronGuard" },
-            { "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }
+            {
+              "operator": "or",
+              "operand": [
+                { "operator": "not", "operand": [{ "target": "self", "value": "FrostCladNightT4" }] },
+                { "operator": "not", "operand": [{ "target": "self", "value": "InnerPassion" }] }
+              ]
+            }
           ]
         },
+        "queueRequirement": [
+          { "target": "self", "value": "FrostCladNightT1" },
+          { "target": "self", "value": "IronGuard" }
+        ],
+        "queueExtendsCast": false,
+        "queueTime": 0.565,
         "value": "AnxiSoldierSnowbreakSpring",
-        "time": 0.565,
+        "time": 0.579,
+        "hitDelay": 0.014,
         "requiresHit": true
       },
       {
@@ -166,7 +184,9 @@
         "value": "Forgetfulness",
         "stack": 1,
         "time": 0.565
-      }
+      },
+      { "type": "interrupt", "time": 0.58 },
+      { "type": "interrupt", "time": 0.6 }
     ],
     "modifier": [{ "effect": { "baseDMGBonus": 0.36 } }],
     "tags": [

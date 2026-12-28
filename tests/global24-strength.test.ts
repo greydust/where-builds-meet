@@ -239,10 +239,8 @@ describe("Global 2.4 shipped combat behavior", () => {
   })
 
   it("picks the soldier from Inner Passion at cast start, not after VC consumes it", () => {
-    // VC consumes Inner Passion at 0.565 and its triggers land on that same timestamp, so a
-    // live requirement would read the stack the consume just spent. One stack is what separates
-    // the two readings: the consume empties it, so a live check finds nothing and dispatches
-    // the plain soldier instead. The trigger also needs Frost-Clad Night and Iron Guard.
+    // At T4 the cast-start stack selects the enhanced soldier even though VC
+    // spends that stack before the delayed assist executes.
     const dispatched = buildRotationTimeline({
       ...timelineFor(current, {
         name: "Preview",
@@ -251,7 +249,13 @@ describe("Global 2.4 shipped combat behavior", () => {
           { type: "skill", skill: "SnowpartingHeavyVC" },
         ],
       }),
-      innerWayConditions: ["FrostCladNightT0", "FrostCladNightT1", "SteadfastDevotionT0", "SteadfastDevotionT1"],
+      innerWayConditions: [
+        "FrostCladNightT0",
+        "FrostCladNightT1",
+        "FrostCladNightT4",
+        "SteadfastDevotionT0",
+        "SteadfastDevotionT1",
+      ],
       // An initial buff is applied persistent with no expiry, so a partial lifetime is
       // expressed as an apply action carrying the remaining seconds, not as a field on
       // the initial buff.
