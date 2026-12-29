@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-LOCALES = {"zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"}
+LOCALES = {"zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru", "my"}
 PLACEHOLDER = re.compile(r"\{[A-Za-z][A-Za-z0-9]*\}")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 

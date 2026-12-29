@@ -23,6 +23,7 @@ const localeDisplayNames: Record<string, string> = {
   vi: "Tiếng Việt",
   th: "ภาษาไทย",
   ru: "Русский язык",
+  my: "မြန်မာဘာသာ",
 }
 
 let manifest = fallbackManifest
