@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Erhöht pro Stapel die physische Durchdringung um 5 und den kritischen Schaden um 5 %.",
   "data.buff.bamboocutWind.Disintegration.name": "Auflösung",
   "data.buff.bamboocutWind.Disintegration.shortName": "Auflösung",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Auflösung (Perfektes Ausweichen)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Behält koordinierte Nagerangriffe bei. Automatische Nager werden bei +0,5 s und danach jede Sekunde gestartet; sie treffen jeweils 0,5 s später. Hält 10 Sekunden an, mit Vendetta 15 und bei Vendetta T4 20 Sekunden.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Verstärkter Nageransturm",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "Verstärkter Nageransturm",

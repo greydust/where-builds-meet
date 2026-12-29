@@ -189,8 +189,8 @@ describe("attack response windows", () => {
       expect(follow.actionStates[index].buffs.get("Etherwrath")?.expiresAt).toBeCloseTo(
         5 + kiteBuffs.Etherwrath.duration,
       )
-      expect(follow.actionStates[index].buffs.get("Disintegration")?.expiresAt).toBeCloseTo(
-        5 + windBuffs.Disintegration.duration,
+      expect(follow.actionStates[index].buffs.get("DodgeDisintegration")?.expiresAt).toBeCloseTo(
+        5 + windBuffs.DodgeDisintegration.duration,
       )
     }
     expect(incoming(rows)).toEqual([0, 0, 0, 200])

@@ -3,6 +3,7 @@ import { assert, describe, expect, it } from "vitest"
 import type { InnerWayEffectRule, SkillRecord } from "@/calculations/rotationTimeline"
 
 import { withImmediateAttacks } from "./helpers/attack-response-fixtures"
+import { castStep, delayStep } from "./helpers/rotationSteps"
 import { asEffectDefinitions, asSkillRecords } from "./helpers/shippedData"
 
 // Ported from script/probe/check-breaking-point.mjs.
@@ -49,7 +50,7 @@ describe("breaking-point", () => {
         rotation: {
           name: "Breaking Point stacking probe",
           steps: [
-            ...Array.from({ length: hitCount }, () => ({ type: "skill" as const, skill: "Hit" })),
+            ...Array.from({ length: hitCount }, () => castStep("Hit")),
             { type: "event", event: "Exhausted", startTime: 0 },
           ],
           eventTimeReference: "battleStart",
@@ -75,21 +76,25 @@ describe("breaking-point", () => {
       JSON.stringify(stackStarts(6, true)) === JSON.stringify([0, 1, 2, 3, 4, 5]),
       "Breaking Point T4 must accumulate Disintegration to five stacks.",
     ).toBeTruthy()
-    const runDodgeProbe = (tier: number) =>
+    const runDodgeProbe = (tier: number, sequence?: string[]) =>
       buildRotationTimeline({
         rotation: {
           name: "Breaking Point dodge cooldown probe",
           steps: [
-            { type: "skill", skill: "PerfectDodge" },
-            { type: "skill", skill: "Observe" },
-            { type: "event", event: "Delay", duration: 3.6 },
-            { type: "skill", skill: "PerfectDodge" },
-            { type: "skill", skill: "Observe" },
-            { type: "skill", skill: "Hit" },
-            { type: "skill", skill: "Observe" },
-            { type: "event", event: "Delay", duration: 9.6 },
-            { type: "skill", skill: "PerfectDodge" },
-            { type: "skill", skill: "Observe" },
+            ...(sequence
+              ? sequence.map(skill => castStep(skill))
+              : [
+                  castStep("PerfectDodge"),
+                  castStep("Observe"),
+                  delayStep(3.6),
+                  castStep("PerfectDodge"),
+                  castStep("Observe"),
+                  castStep("Hit"),
+                  castStep("Observe"),
+                  delayStep(9.6),
+                  castStep("PerfectDodge"),
+                  castStep("Observe"),
+                ]),
             { type: "event", event: "Exhausted", startTime: 0 },
           ],
           eventTimeReference: "battleStart",
@@ -109,6 +114,17 @@ describe("breaking-point", () => {
         initialResources: { Vitality: 0 },
         resourceMaximums: { Vitality: 40 },
       })
+    const swaps = runDodgeProbe(6, [
+      "Hit",
+      "Hit",
+      "Hit",
+      "Observe",
+      "PerfectDodge",
+      "Observe",
+      ...Array.from({ length: 5 }, () => ["Hit", "Observe"]).flat(),
+    ]).filter(row => row.step.skill === "Observe")
+    expect(swaps.map(row => row.buffs.get("Disintegration")?.stack ?? 0)).toEqual([3, 0, 1, 2, 3, 4, 5])
+    expect(swaps.map(row => row.buffs.get("DodgeDisintegration")?.stack ?? 0)).toEqual([0, 5, 0, 0, 0, 0, 0])
     const timeline = runDodgeProbe(6)
     const observations = timeline.filter(row => row.step.skill === "Observe")
     expect(observations.map(row => row.buffs.get("BreakingPointCooldown")?.expiresAt)).toEqual([15, 15, 15, 30])
@@ -121,11 +137,12 @@ describe("breaking-point", () => {
       finalObservation.resources.Vitality === 9,
       "All three dodges must grant Vitality even when the BP T6 proc is on cooldown.",
     )
+    expect(observations.map(row => row.buffs.get("DodgeDisintegration")?.stack ?? 0)).toEqual([5, 5, 0, 5])
     const observedStacks = timeline
       .filter(row => row.step.skill === "Observe")
       .map(row => row.buffs.get("Disintegration")?.stack ?? 0)
     expect(
-      JSON.stringify(observedStacks) === JSON.stringify([5, 0, 1, 5]),
+      JSON.stringify(observedStacks) === JSON.stringify([0, 0, 1, 0]),
       "Dodge must share only the T6 proc cooldown, permit normal stacks during it, and proc again at 15 seconds.",
     ).toBeTruthy()
     const dodges = timeline.filter(row => row.kind === "rotation" && row.step.skill === "PerfectDodge")
@@ -135,6 +152,7 @@ describe("breaking-point", () => {
     ).toBeTruthy()
     const lowerTierTimeline = runDodgeProbe(5)
     expect(lowerTierTimeline.every(row => !row.buffs.has("BreakingPointCooldown"))).toBe(true)
+    expect(lowerTierTimeline.every(row => !row.buffs.has("DodgeDisintegration"))).toBe(true)
     const belowT6 = lowerTierTimeline
       .filter(row => row.step.skill === "Observe")
       .map(row => row.buffs.get("Disintegration")?.stack ?? 0)

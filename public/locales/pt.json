@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Aumenta a Penetração Física em 5 e o dano crítico em 5% por acúmulo.",
   "data.buff.bamboocutWind.Disintegration.name": "Desintegração",
   "data.buff.bamboocutWind.Disintegration.shortName": "Desintegração",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Desintegração (Esquiva Perfeita)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Mantém os ataques coordenados de Roedor. Os Roedores automáticos são lançados em +0,5s e depois a cada segundo, atingindo o alvo 0,5s após o lançamento. Dura 10 segundos, 15 com Vingança ou 20 com Vingança T4.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Fúria do Roedor Aprimorada",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "Fúria do Roedor Aprimorada",

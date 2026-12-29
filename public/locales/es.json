@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Aumenta la penetración física en 5 y el daño crítico un 5% por acumulación.",
   "data.buff.bamboocutWind.Disintegration.name": "Desintegración",
   "data.buff.bamboocutWind.Disintegration.shortName": "Dis",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Desintegración (Esquiva Perfecta)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Conserva los ataques coordinados de roedores. Los roedores automáticos salen a los +0.5s y luego cada segundo, e impactan 0.5s después. Dura 10 segundos, 15 con Venganza o 20 con Venganza T4.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Frenesí del Roedor Mejorado",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "ERR",

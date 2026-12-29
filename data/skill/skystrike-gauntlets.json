@@ -627,6 +627,7 @@
     "weapon": "Gauntlet",
     "tags": [
       "SkyGrippedQiHit",
+      "LightAttackTriggeredEffect",
       "Triggered",
       "DirectDamage",
       "MartialArts",

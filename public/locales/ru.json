@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Увеличивает физическое пробивание на 5 и критический урон на 5% за уровень.",
   "data.buff.bamboocutWind.Disintegration.name": "Распад",
   "data.buff.bamboocutWind.Disintegration.shortName": "Dis",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Распад (Идеальное уклонение)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Сохраняет совместные атаки Грызуна. Автоматические Грызуны запускаются через +0.5с, затем каждую секунду, и попадают через 0.5с. Действует 10 секунд, 15 с Вендеттой или 20 при T4 Вендетты.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Усиленное буйство грызуна",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "ERR",

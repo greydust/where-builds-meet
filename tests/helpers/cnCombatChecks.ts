@@ -1,5 +1,6 @@
 import { assert, expect, it } from "vitest"
 
+import { innerWayConditionsFor, innerWayEffectRulesFor } from "@/application/characterComposition"
 import { combatDefinitionsFor } from "@/application/gameData/previews"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { typedBreakthroughProfiles } from "@/application/gameData/setup"
@@ -11,6 +12,79 @@ import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it.each([
+    ["Rodent", 6],
+    ["LightAttackFalcon", 6],
+    ["FalconsPursuit", 6],
+    ["SnaringLashFalcon", 5],
+    ["SpringAwayProjectile", 5],
+  ] as const)("checks Breaking Point T6 expiry after %s", (skill, expiry) => {
+    const ways: Parameters<typeof innerWayConditionsFor>[0] = [{ innerWay: "BreakingPoint", tier: "T6" }]
+    const timeline = buildRotationTimeline({
+      rotation: { name: "Breaking Point", steps: [{ type: "skill", skill: "Probe" }] },
+      skills: {
+        ...Object.assign({}, ...Object.values(definitions.skillMaps)),
+        Probe: {
+          castTime: 2,
+          tags: ["Light", "DirectDamage"],
+          action: [
+            { type: "apply", target: "self", value: "Disintegration", stack: 5, time: 0 },
+            { type: "trigger", value: skill, time: 0.1 },
+            { type: "damage", phyCoef: 1, time: 1.2 },
+            { type: "damage", phyCoef: 1, time: 1.9 },
+          ],
+        },
+      },
+      eventDefinitions: rotationEventDefinitions,
+      dots: definitions.dotDefinitions,
+      effectDefinitions: definitions.effectDefinitions,
+      innerWayConditions: [...innerWayConditionsFor(ways)],
+      innerWayRules: innerWayEffectRulesFor(ways, 17, definitions),
+      setupEffects: [],
+      weapons: ["snowparting", "phalanxbane"],
+    })
+    expect(timeline.some(row => row.step.skill === skill)).toBe(true)
+    expect(timeline[0].actionStates[3].buffs.get("Disintegration")?.expiresAt).toBe(expiry)
+  })
+
+  it("refreshes dodge BP during exhaustion without losing its extension count", () => {
+    const ways: Parameters<typeof innerWayConditionsFor>[0] = [{ innerWay: "BreakingPoint", tier: "T6" }]
+    const timeline = buildRotationTimeline({
+      rotation: { name: "BP refresh", steps: [{ type: "skill", skill: "Probe" }] },
+      skills: {
+        ...Object.assign({}, ...Object.values(definitions.skillMaps)),
+        Probe: {
+          castTime: 3,
+          tags: ["DirectDamage"],
+          action: [
+            { type: "damage", phyCoef: 1, time: 0 },
+            { type: "trigger", value: "BreakingPointT6Dodge", time: 0.1 },
+            { type: "trigger", value: "Rodent", time: 0.5 },
+            { type: "damage", phyCoef: 1, time: 1.2 },
+            { type: "damage", phyCoef: 1, time: 1.4 },
+          ],
+        },
+      },
+      initialDebuffs: [{ name: "Exhausted", persistent: true }],
+      eventDefinitions: rotationEventDefinitions,
+      dots: definitions.dotDefinitions,
+      effectDefinitions: definitions.effectDefinitions,
+      innerWayConditions: [...innerWayConditionsFor(ways)],
+      innerWayRules: innerWayEffectRulesFor(ways, 17, definitions),
+      setupEffects: [],
+      weapons: ["snowparting", "phalanxbane"],
+    })
+    const states = timeline[0].actionStates
+    expect(states[1].buffs.get("Disintegration")?.stack).toBe(1)
+    for (const state of [states[3], states[4]]) {
+      expect(state.buffs.has("Disintegration")).toBe(false)
+      expect(state.buffs.get("DodgeDisintegration")?.stack).toBe(5)
+      expect(state.buffs.get("DisintegrationExtensions")?.stack).toBe(1)
+    }
+    expect(states[3].buffs.get("DodgeDisintegration")?.expiresAt).toBeCloseTo(7)
+    expect(states[4].buffs.get("DodgeDisintegration")?.expiresAt).toBeCloseTo(6.2)
+  })
+
   it.each(breakthroughs)("limits CN Unfading Flower refunds to 160 Blossoms per 12 seconds at BT%s", bt => {
     const times = [0, ...Array<number>(31).fill(1), 11.99, 12, 12.01, 13, 13.1]
     const timeline = buildRotationTimeline({

@@ -7,7 +7,10 @@
         {
           "target": "self",
           "requirement": [{ "target": "target", "value": "Exhausted" }],
-          "action": [{ "type": "apply", "target": "self", "value": "Disintegration", "stack": 1, "reapply": true }]
+          "action": [
+            { "type": "consume", "target": "self", "value": "DodgeDisintegration", "stack": "all" },
+            { "type": "apply", "target": "self", "value": "Disintegration", "stack": 1, "reapply": true }
+          ]
         }
       ]
     },

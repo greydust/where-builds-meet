@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "เพิ่มการเจาะเกราะพลังภายนอก 5 และความเสียหายคริติคอล 5% ต่อชั้น",
   "data.buff.bamboocutWind.Disintegration.name": "การแตกสลาย",
   "data.buff.bamboocutWind.Disintegration.shortName": "การแตกสลาย",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "การแตกสลาย (หลบหลีกอย่างสมบูรณ์แบบ)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "ยังคงการโจมตีประสานของหนู หนูอัตโนมัติถูกปล่อยที่ +0.5 วินาที จากนั้นทุกวินาที และโดนเป้าหมายหลังปล่อย 0.5 วินาที คงอยู่ 10 วินาที หรือ 15 วินาทีเมื่อมีจิตแห่งปลาดิน และ 20 วินาทีเมื่อมีจิตแห่งปลาดิน T4",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "หนูหนูสร้างพลังแบบเสริม",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "หนูหนูสร้างพลังแบบเสริม",

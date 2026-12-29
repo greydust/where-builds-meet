@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "1スタックにつき外功貫通が5、会心ダメージが5%増加します。",
   "data.buff.bamboocutWind.Disintegration.name": "分解",
   "data.buff.bamboocutWind.Disintegration.shortName": "分解",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "分解（完璧な回避）",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "連動する鼠の攻撃を維持します。自動攻撃の鼠は+0.5秒に発射され、以降は毎秒発射されます。着弾は発射の0.5秒後です。持続時間は10秒、宿怨結晶がある場合は15秒、宿怨結晶T4では20秒です。",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "強化・鼠の威力",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "強化・鼠の威力",
