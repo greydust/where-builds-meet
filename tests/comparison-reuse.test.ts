@@ -159,7 +159,7 @@ afterEach(() => vi.restoreAllMocks())
 
 it.each([
   "bellstrikeUmbra/dummy-1-min-37-bb-dh",
-  "bellstrikeSplendor/dummy-1-min-81-waves",
+  "bellstrikeSplendor/dummy-1-min-84-waves",
   "bellstrikeBolt/bolt-dummy-1-min",
 ])(
   "checks linked buff probabilities before replaying stat changes for %s",

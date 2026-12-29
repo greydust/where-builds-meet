@@ -18,7 +18,7 @@ const snapshotFixtureOverrides: Record<string, { build?: string } & Partial<Setu
   "stonesplitStrength/pure-dummy-1-min": { build: "pure-fully-relayed-min" },
   "stonesplitStrength/pure-dummy-1-min-ew": { build: "pure-fully-relayed-min-ew" },
   "stonesplitStrength/pure-dummy-1-min-infinite-vitality": { build: "pure-fully-relayed-min" },
-  "bellstrikeSplendor/dummy-1-min-81-waves": splendorSetup,
+  "bellstrikeSplendor/dummy-1-min-84-waves": splendorSetup,
   "bellstrikeUmbra/dummy-1-min-37-bb-dh": { enduranceFood: "SwallowsAgility" },
   "bellstrikeUmbra/dummy-1-min-38-bb": { enduranceFood: "SwallowsAgility" },
 }

@@ -52,13 +52,13 @@ it("keeps all 84 Splendor waves within one minute without Peerless Stance on the
     expect(casts.filter(row => row.skipped || row.invalidCombo)).toHaveLength(0)
     const flutes = casts.flatMap((row, index) => (row.step.skill === "FluteOfTheTidesCancel" ? [index] : []))
     expect(flutes).toHaveLength(2)
-    expect(casts[flutes[0] + 1].distance).toBe(13.5)
+    expect(casts[flutes[0] + 1].distance).toBeCloseTo(14.639768, 6)
     expect(casts[flutes[1]].distance).toBe(1)
     expect(casts[flutes[1] + 1].distance).toBeCloseTo(5, 8)
     const opening = casts.findIndex(row => row.step.skill === "VagrantSword2")
     const first = casts[opening]
-    expect(first.actionStates[1].distance).toBeCloseTo(13.5 - 0.1699277, 6)
-    expect(casts[opening + 1].distance).toBeCloseTo(13.5 - 1.3250752, 6)
+    expect(first.actionStates[1].distance).toBeCloseTo(16.5 - 0.1699277, 6)
+    expect(casts[opening + 1].distance).toBeCloseTo(16.5 - 1.3250752, 6)
     const instant = casts[opening + 2]
     expect(instant.effectiveCastTime).toBeCloseTo(0.85, 8)
     expect(casts[opening + 3].distance).toBeCloseTo(instant.distance - 1.3821897, 6)
@@ -87,15 +87,21 @@ it("keeps all 84 Splendor waves within one minute without Peerless Stance on the
         : [],
     )
     expect(hits).toHaveLength(84)
-    expect(distantWaves).toBe(9)
-    expect(hits.at(-1)).toBeCloseTo(59.64, 6)
+    expect(distantWaves).toBe(17)
+    expect(hits.at(-1)).toBeCloseTo(59.646, 6)
     const damageHits = (skill: string) =>
       result.timeline.flatMap(row =>
-        row.step.skill === skill ? row.actions.filter(action => action.type === "damage") : [],
+        row.step.skill === skill
+          ? row.actions.filter(
+              (action, index) =>
+                action.type === "damage" && (result.actionBreakdowns[row.id + ":" + index]?.total ?? 0) > 0,
+            )
+          : [],
       )
     expect(damageHits("QiankunsLock")).toHaveLength(0)
     expect(damageHits("QiankunsLockCancel")).toHaveLength(0)
     expect(damageHits("DauntingStrikeCancel")).toHaveLength(5)
+    expect(damageHits("FluteRipple")).toHaveLength(10)
     expect(casts.some(row => row.step.skill === "ShadowStep")).toBe(false)
     expect(result.duration).toBeCloseTo(60, 8)
     for (const row of result.timeline) {

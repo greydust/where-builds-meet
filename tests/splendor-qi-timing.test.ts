@@ -6,7 +6,7 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { presetChanged } from "./helpers/changedPresets"
 import { loadDpsSnapshotFixtures } from "./helpers/dps-snapshot-fixtures"
 
-it.skipIf(!presetChanged("bellstrike-splendor", "dummy-1-min-81-waves"))(
+it.skipIf(!presetChanged("bellstrike-splendor", "dummy-1-min-84-waves"))(
   "applies Exhausted to the hits following both fixed Splendor breaks",
   async () => {
     const { pathId, rotation, fixture } = (await loadDpsSnapshotFixtures("19")).find(
