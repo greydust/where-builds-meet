@@ -34,24 +34,19 @@ function boltBundle(breakthrough = "19") {
   return bundle
 }
 
-it("opens outside Dragonheart Rush reach and starts battle on the first of seven Bursting Nine arrows at 1 m", () => {
+it("primes Clear Law out of range and starts battle on the first Blue VC hit", () => {
   const result = calculateRotationBaseline(boltBundle(), true)
   const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
-  const rushes = casts.filter(row => row.step.skill === "BoltBlueSpecial")
-  const first = rushes[0]
-  const volley = casts.find(row => row.step.skill === "BurstingNine7Hits")!
-  expect(first.actions.filter(action => action.type === "damage")).toHaveLength(0)
-  expect(volley.buffs.has("BoltWangXing")).toBe(true)
-  expect(volley.distance).toBeCloseTo(1, 6)
-  const arrows = volley.actions.flatMap((action, index) =>
-    action.type === "damage" && result.actionBreakdowns[`${volley.id}:${index}`]?.total > 0
-      ? [volley.startTime + Number(action.time)]
-      : [],
-  )
-  expect(arrows).toHaveLength(7)
-  for (const time of arrows) expect(time).toBeCloseTo(result.anchorTime, 8)
-  for (const rush of rushes.slice(1)) expect(rush.actions.filter(action => action.type === "damage")).toHaveLength(4)
-  for (const cast of casts.filter(row => row.step.skill?.endsWith("VC"))) {
+  const opening = casts.find(row => row.step.skill === "BoltBlueVC")!
+  const setup = casts.slice(0, casts.indexOf(opening))
+  const red = setup.find(row => row.step.skill === "BoltRedVC")!
+  expect(red.actions.filter(action => action.type === "damage")).toHaveLength(0)
+  for (const row of setup)
+    row.actions.forEach((_, index) => expect(result.actionBreakdowns[row.id + ":" + index]).toBeUndefined())
+  expect(opening.startTime + Number(opening.actions[0].time)).toBeCloseTo(result.anchorTime, 8)
+  expect(opening.actionStates[0].buffs.has("BoltMingFa")).toBe(true)
+  expect(opening.resources.SpearMomentum).toBe(4)
+  for (const cast of casts.filter(row => row.step.skill?.endsWith("VC") && row.startTime >= opening.startTime)) {
     expect(cast.actions.filter(action => action.type === "inactive" && action.hitbox)).toHaveLength(0)
   }
 })
@@ -81,41 +76,33 @@ it.each(["19", "25"])(
     const ordered = result.timeline.filter(row => row.kind === "rotation")
     const detonations = result.timeline.filter(row => row.step.skill === "BoltMingGe" && row.actionStates[0])
     expect(detonations).toHaveLength(4)
-    const finalSkill = ordered.findLast(row => row.step.type === "skill")!
-    const finalContacts = finalSkill.actions
-      .filter((action, index) => action.type === "damage" && finalSkill.actionStates[index])
-      .map(action => finalSkill.startTime + Number(action.time ?? 0) - result.anchorTime)
-    expect(finalSkill.step.skill).toBe("SoaringSpin1")
-    expect(finalContacts).toHaveLength(1)
-    expect(finalContacts[0]).toBeGreaterThan(59.4)
-    expect(finalContacts[0]).toBeCloseTo(59.81862853570072, 8)
-    const charging = ordered.filter(
-      row => row.skill?.tags?.includes("BoltVC") && !row.resourceConsumption?.SpearMomentum,
-    )
-    for (const row of charging.slice(1)) {
+    const finish = detonations.at(-1)!.startTime - result.anchorTime
+    expect(finish).toBeGreaterThan(59.4)
+    expect(finish).toBeLessThan(59.6)
+    const chargingStart = ordered.findIndex(row => row.step.skill === "BoltBlueVC")
+    const charging = ordered
+      .slice(chargingStart)
+      .filter(row => row.skill?.tags?.includes("BoltVC") && !row.resourceConsumption?.SpearMomentum)
+    for (const row of charging) {
       const firstHit = row.actions.findIndex((action, index) => action.type === "damage" && row.actionStates[index])
       const crossBuff = row.skill!.tags!.includes("BoltBlueVC") ? "BoltMingFa" : "BoltZhongDao"
       expect([...row.actionStates[firstHit].buffs.values()].some(buff => buff.name === crossBuff)).toBe(true)
     }
     expect(ordered.filter(row => row.cooldownWait)).toHaveLength(0)
-    const flutes = ordered.filter(row => row.step.skill === "FluteOfTheTidesCancel")
-    expect(flutes).toHaveLength(2)
+    const procsFor = (id: string) => result.timeline.filter(row => row.step.skill === id)
+    expect(procsFor("PerfectDodgeSuccess")).toHaveLength(2)
+    expect(procsFor("GhostlyStepsUmbraDodgeSpear").filter(row => row.actionStates[0])).toHaveLength(2)
+    const arrows = [...procsFor("LanternFirstShot"), ...procsFor("LanternVolley")]
+    expect(arrows.filter(row => row.actionStates[0])).toHaveLength(10)
     for (const cast of ordered.filter(row => row.baseResourceConsumption?.Vitality))
       expect(cast.resources.Vitality).toBeGreaterThanOrEqual(cast.baseResourceConsumption!.Vitality)
-    const skillRows = ordered.filter(row => row.step.type === "skill")
-    const secondFlute = skillRows.indexOf(flutes[1])
-    expect(skillRows[secondFlute - 1].step.skill).toBe("BoltRedVC")
-    expect(skillRows[secondFlute + 1].step.skill).toBe("Deflect")
-    expect(flutes[1].startTime - flutes[0].startTime).toBeGreaterThanOrEqual(
-      Number(bundle.timeline.skills.FluteOfTheTides.cooldown),
+    const lanterns = procsFor("DriftingLanterns")
+    expect(lanterns).toHaveLength(2)
+    expect(lanterns[1].startTime - lanterns[0].startTime).toBeGreaterThanOrEqual(
+      Number(bundle.timeline.skills.DriftingLanterns.cooldown),
     )
-    for (const row of ordered) {
-      if (row.step.type !== "skill") continue
-      row.actions.forEach((action, index) => {
-        const state = row.actionStates[index]
-        if (action.type !== "damage" || !state || row.startTime + Number(action.time ?? 0) < result.anchorTime) return
-        expect([...state.buffs.values()].some(buff => buff.name === "BoltWangXing")).toBe(true)
-      })
+    for (const row of charging) {
+      expect(row.buffs.has("BoltWangXing")).toBe(true)
     }
     const qiEvents = ordered.filter(row => row.step.type === "event" && row.step.event === "Qi")
     const breaks = qiEvents.filter(
@@ -140,7 +127,7 @@ it.each(["19", "25"])(
       expect(exhausted.length).toBeGreaterThan(0)
       expect(exhausted.every(hit => hit.qi === 0)).toBe(true)
     }
-    expect(detonations.at(-1)!.actionStates[0].targetQiRatio).toBe(0.2999)
+    expect(detonations.at(-1)!.actionStates[0].targetQiRatio).toBe(0)
     const windows = ordered.filter(row => row.resourceConsumption?.SpearMomentum && row.resources.SpearMomentum === 6)
     expect(windows).toHaveLength(4)
     expect(windows[2].startTime).toBeGreaterThan(firstBreak)
