@@ -174,20 +174,31 @@ it.each([
       { label: "Attack", stats: { ...stats, minPhys: stats.minPhys + 1 } },
       { label: "Affinity", stats: { ...stats, affinity: stats.affinity - 0.1 } },
     ]
-    const baseline = checkAgainstRebuild(bundle, 1, true)
+    // Lantern splash changes the player's HP as attack changes, so both variants need live resolution.
+    const baseline = checkAgainstRebuild(bundle, pathId === "bellstrikeBolt" ? 2 : 1, true)
     expect(Object.values(baseline.actionBreakdowns).some(hit => hit.machineChecks?.length)).toBe(true)
   },
   30000,
 )
 
 it("reuses Focus history only while both conditional Affinity transitions match", async () => {
-  const {
-    pathId,
-    fixture: settings,
-    rotation,
-  } = (await loadDpsSnapshotFixtures("19")).find(item => item.id === "bellstrikeBolt/bolt-dummy-1-min")!
+  const { pathId, fixture: settings } = (await loadDpsSnapshotFixtures("19")).find(
+    item => item.id === "bellstrikeBolt/bolt-dummy-1-min",
+  )!
+  // Isolate Focus replay from the preset's incoming Lantern damage.
+  const focusRotation: timeline.RotationRecord = {
+    name: "Focus replay",
+    targetType: "SwordTrialDummy",
+    ping: settings.ping,
+    steps: [
+      { type: "skill", skill: "BoltBlueSpecial" },
+      { type: "skill", skill: "BoltBlueVC" },
+      { type: "skill", skill: "BoltRedQ" },
+      { type: "skill", skill: "BoltRedVC" },
+    ],
+  }
   const bundle = buildPresetRotationBundle(
-    { ...settings, pathId, rotation: { ...rotation, ping: settings.ping }, skillOverrides: {}, previewId: null },
+    { ...settings, pathId, rotation: focusRotation, skillOverrides: {}, previewId: null },
     settings.build,
   )!
   const stats = bundle.baseStats!
