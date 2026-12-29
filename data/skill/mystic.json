@@ -1396,8 +1396,12 @@
         "phyCoef": 1.490138529152,
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
-        "time": 1.35,
-        "attrCoef": 1.490138529152
+        "time": 1.3,
+        "attrCoef": 1.490138529152,
+        "targetSamples": [0.9],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1406,10 +1410,17 @@
         "attrBonus": 0,
         "time": 3.187,
         "afterCast": true,
-        "growingRing": { "innerRadius": 0.25, "radius": 2, "speed": 40, "limitRadius": 20 },
+        "growingRing": {
+          "innerRadius": 0.25,
+          "radius": 2,
+          "speed": 40,
+          "limitRadius": 20,
+          "tickInterval": 0.03,
+          "duration": 1
+        },
         "attrCoef": 3.973702744406
       },
-      { "type": "apply", "target": "self", "value": "Flute", "reapply": true, "time": 3.275 },
+      { "type": "apply", "target": "self", "value": "Flute", "reapply": true, "time": 3.4, "afterCast": true },
       {
         "type": "trigger",
         "value": "FluteRipple",
@@ -1464,8 +1475,12 @@
         "phyCoef": 1.490138529152,
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
-        "time": 3.025,
-        "attrCoef": 1.490138529152
+        "time": 3,
+        "attrCoef": 1.490138529152,
+        "targetSamples": [2.6],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1473,7 +1488,11 @@
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
         "time": 5.5,
-        "attrCoef": 1.490138529152
+        "attrCoef": 1.490138529152,
+        "targetSamples": [5.1],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1481,23 +1500,35 @@
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
         "time": 8,
-        "attrCoef": 1.490138529152
+        "attrCoef": 1.490138529152,
+        "targetSamples": [7.6],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       {
         "type": "damage",
         "phyCoef": 1.490138529152,
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
-        "time": 10.5375,
-        "attrCoef": 1.490138529152
+        "time": 10.5,
+        "attrCoef": 1.490138529152,
+        "targetSamples": [10.1],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       },
       {
         "type": "damage",
         "phyCoef": 1.490138529152,
         "phyBonus": 339.987685588378,
         "attrBonus": 0,
-        "time": 13.025,
-        "attrCoef": 1.490138529152
+        "time": 13,
+        "attrCoef": 1.490138529152,
+        "targetSamples": [12.6],
+        "hitbox": [-20, 20],
+        "targetCenterOnly": true,
+        "strictHitbox": true
       }
     ],
     "modifier": [],

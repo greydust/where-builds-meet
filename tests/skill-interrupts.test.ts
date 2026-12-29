@@ -669,7 +669,7 @@ describe("skill interrupts", () => {
     const full = { type: "skill", skill } as const
     const [option] = expandedSkillInterruptOptions(skill, allSkillDefinitions)
     expect(short).toEqual({ ...full, interruptAt: option.key })
-    expect(option).toMatchObject({ elapsed: 0.293, description: { kind: "hit", count: 1 } })
+    expect(option).toMatchObject({ elapsed: 0.295, description: { kind: "hit", count: 1 } })
     expect(rotationInterrupts([short], allSkillDefinitions).invalidSteps).toEqual(new Set([0]))
     expect(
       rotationInterrupts([short, { type: "skill", skill: "VagrantSword2" }], allSkillDefinitions).invalidSteps,
@@ -685,7 +685,7 @@ describe("skill interrupts", () => {
     ).toEqual(new Set([0]))
     const [cast] = timeline({ name: "Daunting Strike Full cast", ping: 0, steps: [full] }, allSkillDefinitions)
     expect(cast.effectiveCastTime).toBeCloseTo(0.9117647058823529, 9)
-    expect(cast.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.293])
+    expect(cast.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.295])
   })
 
   it("selects the instant Vagrant Sword priority in both directions at cast entry", () => {
@@ -891,8 +891,8 @@ describe("skill interrupts", () => {
         index => ripple.startTime - parent.startTime + Number(ripple.actions[Number(index)].time),
       )
       expect(hits).toHaveLength(5)
-      expect(hits[0]).toBeCloseTo(3.825, 9)
-      expect(hits[4]).toBeCloseTo(13.825, 9)
+      expect(hits[0]).toBeCloseTo(3.8, 9)
+      expect(hits[4]).toBeCloseTo(13.8, 9)
     }
   })
 

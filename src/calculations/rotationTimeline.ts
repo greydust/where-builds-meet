@@ -2017,6 +2017,18 @@ export function buildRotationTimeline(
       )
     return row
   }
+  const queueTargetSamples = (row: TimelineRow, actionIndex: number, sortPrefix: number[]) => {
+    const samples = row.actions[actionIndex].targetSamples
+    if (!Array.isArray(samples)) return
+    for (const sample of samples)
+      events.push({
+        kind: "targetSample",
+        time: row.startTime + sample,
+        sortOrder: [...sortPrefix, 1, actionIndex, -1],
+        row,
+        actionIndex,
+      })
+  }
   const queueRow = (row: TimelineRow) => {
     const { step, startTime, actions } = row
     const rowIndex = row.rotationIndex ?? 0
@@ -2034,15 +2046,7 @@ export function buildRotationTimeline(
         }),
       )
     actions.forEach((action, actionIndex) => {
-      if (Array.isArray(action.targetSamples))
-        for (const sample of action.targetSamples)
-          events.push({
-            kind: "targetSample",
-            time: startTime + sample,
-            sortOrder: [...sortPrefix, 1, actionIndex, -1],
-            row,
-            actionIndex,
-          })
+      queueTargetSamples(row, actionIndex, sortPrefix)
       events.push({
         time: startTime + (typeof action.time === "number" ? action.time : 0),
         sortOrder: [...sortPrefix, 1, actionIndex, 0],
@@ -4808,12 +4812,24 @@ export function buildRotationTimeline(
       const index = event.actionIndex!
       const action = row.actions[index]
       if (!action || action.interrupted) continue
-      const ring = action.growingRing as { innerRadius: number; radius: number; speed: number; limitRadius: number }
-      if (evaluateDistance && (distance < ring.innerRadius || distance > ring.limitRadius)) {
+      const ring = action.growingRing as {
+        innerRadius: number
+        radius: number
+        speed: number
+        limitRadius: number
+        tickInterval: number
+        duration: number
+      }
+      // Use the configured callback clock. Both edges of the annulus are open.
+      const tick = Math.max(0, Math.floor((distance - ring.radius) / (ring.speed * ring.tickInterval)))
+      const elapsed = tick * ring.tickInterval
+      const flight = ring.radius + elapsed * ring.speed > distance ? elapsed : (tick + 1) * ring.tickInterval
+      const inner = ring.innerRadius + flight * ring.speed
+      const outer = Math.min(ring.limitRadius, ring.radius + flight * ring.speed)
+      if (evaluateDistance && (flight > ring.duration || distance <= inner || distance >= outer)) {
         row.actions[index] = { ...action, type: "inactive" }
         continue
       }
-      const flight = Math.max(0, distance - ring.radius) / ring.speed
       const time = Number(action.time) + flight
       if (flight > 0) {
         row.actions[index] = { ...action, time }
@@ -5609,7 +5625,9 @@ export function buildRotationTimeline(
       (sampling || !action.targetSamples) &&
       !(action.sweep && movement)
     ) {
-      const offset = movement ? (movement.hitboxDistance ?? distanceAt(movement, event.time)) : distance
+      // A delayed trigger samples the actor's current position, even during another skill's locked aim.
+      const sampleActor = sampling && event.row.kind === "trigger"
+      const offset = movement && !sampleActor ? (movement.hitboxDistance ?? distanceAt(movement, event.time)) : distance
       if (Array.isArray(action.hitbox[0])) {
         // A manual Move stopped travel. Test the animated weapon against the new stationary position.
         inRange = stationaryContact(action, offset, targetRadius)
@@ -5867,6 +5885,7 @@ export function buildRotationTimeline(
       if (responseContext) responseContexts.set(row, responseContext)
       events.push({ time: triggeredStartTime, sortOrder: [...derivedSortOrder, 0], kind: "start", row })
       row.actions.forEach((item, index) => {
+        queueTargetSamples(row, index, derivedSortOrder)
         events.push({
           time: triggeredStartTime + (typeof item.time === "number" ? item.time : 0),
           sortOrder: [...derivedSortOrder, 1, index],
