@@ -1548,8 +1548,14 @@ Oddity totals under region-keyed `oddityStats` separate. Its `baseAttributes` fi
 nested source-attribute to target-stat multiplier map. The shared
 `baseAttributeEffects.ts` adapter converts that map to ordinary formula effects.
 Each Oddity region stores one summed raw-stat effect. An optional `minBreakthrough`
-gates the entire region; Qingzhou applies from breakthrough 18. Regions without a
-gate always apply. Attribute conversions are regular formula effects in the
+gates the entire region. Qingzhou applies from breakthrough 18 and Jiangnan
+through node 716 from breakthrough 19. Regions without a gate always apply.
+Store effective rewards in progression order. Earlier regions already supply
+the shared Oddity limits of +40 Endurance and +60 Vitality, so Jiangnan nodes
+705 and 710 each grant 300 HP instead. These replacements bring the four
+ordinary 300 HP rewards to 1,800 HP total.
+
+Attribute conversions are regular formula effects in the
 shared pipeline, so Power, Agility, Momentum, Body, and Defense gained from any
 source use the same conversion rules.
 `data/breakthrough.json` groups the selected enemy profile and its
