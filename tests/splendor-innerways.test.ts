@@ -39,8 +39,14 @@ function run(
   exhausted = false,
   gale = false,
   surge = false,
+  distance?: number,
 ) {
   const rotation: RotationRecord = { name: "Test", steps: skills.map(skill => ({ type: "skill", skill })) }
+  if (distance !== undefined) {
+    rotation.distanceEvaluation = true
+    rotation.targetType = "SwordTrialDummy"
+    rotation.steps.unshift({ type: "event", event: "Move", before: { action: "start" }, distance })
+  }
   return calculateRotationBaseline({
     timeline: {
       rotation,
@@ -66,7 +72,7 @@ function run(
     enemy,
     weapons: [...weapons],
     attunement: emptyAttunementStats,
-    startAnchor: { rowId: "rotation-0" },
+    startAnchor: { rowId: distance === undefined ? "rotation-0" : "rotation-1" },
     statPriority: [],
     attunementPriority: [],
     innerWayPriority: [],
@@ -91,16 +97,59 @@ it("Dragon Head Tide cannot roll Abrasion without Deluge talents or Inner Ways",
   expect(rates[1].abrasion).toBeGreaterThan(0)
 })
 
+it.each([false, true])("evaluates each Vagrant wave after its own forward movement (Energy Surge %s)", surge => {
+  const result = run(
+    [{ innerWay: "SwordMorph", tier: "T0" }],
+    ["VagrantSword2", "Deflect"],
+    200,
+    false,
+    false,
+    surge,
+    19,
+  )
+  const cast = result.timeline.find(row => row.step.skill === "VagrantSword2")!
+  const hit = (index: number) => result.actionBreakdowns[cast.id + ":" + index]?.total ?? 0
+  expect(hit(1)).toBe(0)
+  expect(hit(2)).toBe(0)
+  expect(hit(3)).toBeGreaterThan(0)
+  expect(cast.actionStates[3].debuffs.has("SwordSlashDamageBoost")).toBe(false)
+})
+
+it.each([19.8, 20])("samples the single Vagrant wave at release after moving from %i m", distance => {
+  const result = run([], ["VagrantSword2", "Deflect"], 200, false, false, false, distance)
+  const cast = result.timeline.find(row => row.step.skill === "VagrantSword2")!
+  const landed = (result.actionBreakdowns[cast.id + ":1"]?.total ?? 0) > 0
+  expect(landed).toBe(distance === 19.8)
+  const next = result.timeline.find(row => row.step.skill === "Deflect")!
+  expect(next.debuffs.has("SwordSlashDamageBoost")).toBe(landed)
+})
+
+it("a missed Sword Q spends its startup without applying Qi Imbalance", () => {
+  const result = run(
+    [{ innerWay: "MountainsMight", tier: "T1" }],
+    ["DauntingStrikeCancel", "Deflect"],
+    200,
+    false,
+    false,
+    false,
+    18,
+  )
+  const [cast, next] = result.timeline.filter(row => row.step.type === "skill")
+  expect(next.startTime - cast.startTime).toBeCloseTo(0.295)
+  expect(result.actionBreakdowns[cast.id + ":0"]).toBeUndefined()
+  expect(next.debuffs.has("QiImbalance")).toBe(false)
+})
+
 it("Daunting Strike cancel lands the flying sword and applies Qi Imbalance on hit", () => {
   const plain = run([], ["DauntingStrikeCancel", "ShadowStepCancel"])
   const empowered = run([{ innerWay: "MountainsMight", tier: "T1" }], ["DauntingStrikeCancel", "ShadowStepCancel"])
   const row = empowered.timeline[0]
-  expect(row.effectiveCastTime).toBeCloseTo(0.293)
-  expect(row.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.293])
+  expect(row.effectiveCastTime).toBeCloseTo(0.295)
+  expect(row.actions.filter(action => action.type === "damage").map(action => action.time)).toEqual([0.295])
   expect(empowered.actionBreakdowns[row.id + ":0"].total).toBeGreaterThan(0)
   expect(row.actionStates[0].debuffs.has("QiImbalance")).toBe(false)
-  expect(empowered.timeline[1].startTime).toBeCloseTo(0.293)
-  expect(empowered.timeline[1].debuffs.get("QiImbalance")?.appliedAt).toBeCloseTo(0.293)
+  expect(empowered.timeline[1].startTime).toBeCloseTo(0.295)
+  expect(empowered.timeline[1].debuffs.get("QiImbalance")?.appliedAt).toBeCloseTo(0.295)
   expect(plain.timeline[1].debuffs.has("QiImbalance")).toBe(false)
 })
 

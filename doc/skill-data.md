@@ -1042,20 +1042,30 @@ Each Burning Heart stage offers both direct-hit markers in its slam segment.
 Charge speed changes the cast-relative time of the markers. Legion Summon's
 1s timing coincides with its existing Iron Guard application.
 
-Flute of the Tide triggers its following ripple at 0.8s. The startup
-interruption keeps the trigger and its delayed hits. A cutoff earlier than
-0.8s drops the trigger. The first ripple hit lands 3.825s after cast start.
+Global 27bf9ab8, `AL.skill.qishu` 2300075 graph 22 schedules an unbound
+2.6 s delay at 0.8 s. The startup cancel retains that event. Cutting off
+before it suppresses both the buff and the ripples. At unit speed the
+distance buff starts at 3.4 s and lasts 12.4 s. The full cast ends at
+3.3 s, so its next input can precede the buff.
 
-The full cast releases a separate expanding ring at 3.187 s. Global Lite
-a88da978, AL.skill.qishu 2300075 timeline 2663, graph 28 node 1138 calls
-graph 30 for damage 230007504. Its unbound timer continues after the 3.3 s
-cast. A damage action with `growingRing` uses `time` for release and
-`afterCast` to let the next input start during flight. Sample the stationary
-target's center distance at release, including walking and Move events.
-From 0.25 through 2 m contact is immediate. Farther out, add (distance − 2)
-/ 40 seconds up to and including 20 m. Outside those limits the finisher
-misses. This continuous model does not estimate native tick jitter, vertical
-filtering or target padding. The separate self buff stays at 3.275 s.
+The initial strike selects at 0.9 s. The following buff invokes
+`AL.behavior.buff["2300075_attack"]` at 3.4, 5.9, 8.4, 10.9 and 13.4 s.
+Each invocation excludes already selected targets from subsequent slots.
+One stationary dummy supplies at most one strike per invocation. Both
+direct and triggered actions use `targetSamples` to check the current
+center distance strictly below 20 m. The delayed 1 m search stays centered
+on the selected dummy's stored position. Movement during the 0.4 s delay
+can change the damage bonus but cannot retarget the strike. The NPC
+dispatches (230007503) are scheduled at 1.3 s for the full cast and
+3.8, 6.3, 8.8, 11.3 and 13.8 s for the following strikes.
+
+The full cast also releases an expanding ring at 3.187 s (timeline 2665,
+graph 28, NPC attack 230007504). Its timer persists across the next input.
+Sample center distance at release, then check immediately and at the
+configured 30 ms interval for up to 1 s. At elapsed time t, contact requires
+`0.25 + 40t < distance < min(20, 2 + 40t)`. Resolve only the first overlap.
+The simulator uses the configured timer clock. The game advances by elapsed
+callback time, so individual live ticks can differ.
 
 Leaping Toad uses the user-confirmed 1.15-second lunge-hit cancel before
 Deflect in the authored presets. Full cast uses the 2.333095643s Normal
@@ -2431,7 +2441,7 @@ Only the skills the Inner Ways reference are authored, at the user's direction:
 | `QiankunsLockCancel`                     | 20102101  | Zero-time cancel; applies Endless Gale without damage         |
 | `VagrantSword2`                          | 202011021 | Nameless Sword charge tier 2; three phases, two shot variants |
 | `VagrantSwordShootSingle` / `ShootThree` | —         | The two charge-tier-2 release variants                        |
-| `DauntingStrike`                         | 20201101  | Flying-sword hit at 0.293s; 20% of source damage              |
+| `DauntingStrike`                         | 20201101  | Flying-sword request at 0.295s; 20% of source damage          |
 
 The remaining Sword and Spear actions, including charge tier 1, are deliberately
 absent. The proposed rotation does not require them; author additional actions
@@ -2442,6 +2452,19 @@ cancel share `QiankunsLock` readiness; Sword Q has its own cooldown. Early
 rotation casts wait automatically without storing explicit Delay steps.
 
 ### Vagrant Sword charge tiers
+
+The Nameless Sword range checks use the calculator's aligned stationary
+target and female movement tracks. They test reach at each authored launch
+marker. The timeline still scores eligible sword hits at the request marker.
+The client data does not establish live collision ticks, server settlement
+or same-update break ordering. A range check alone cannot determine those.
+
+Global 27bf9ab8 actions 20201006 and 20201116 launch 18 m tier-2 waves.
+The Scene Root cylinder has radius 0.5 m and local Z +0.3 m. The single
+launch offset is zero, while the enhanced launcher starts at Z −1 m.
+Before target padding the resulting open intervals are (−0.2, 18.8) and
+(−1.2, 17.8) m. Check each wave and its corresponding Sword Slash Damage
+Boost together. A later wave can connect after an earlier one misses.
 
 Forward travel belongs to the release. Pre-charge and hold add no travel.
 The exported `AL.skill.jian` animation paths for `skill_20201102_4`
@@ -2629,7 +2652,15 @@ sets the duration to 10 seconds. T4
 is therefore reachable and grants 3% Direct Affinity Rate while it is active —
 the source splits that into 1.5% plus 1.5% against bosses, and Player receives only the first 1.5%.
 
-Daunting Strike's first-hit interrupt keeps its flying-sword hit at 0.293s.
+Daunting Strike's first-hit interrupt retains the request at 0.295 s
+(Global 27bf9ab8, timeline 58 graph 11). At this marker clip 158870's
+female HP_slot_a_R socket, with root motion removed once and the +1 m
+launch offset applied, gives lateral −0.298638642 and forward 2.014731199 m.
+The 13 m path and 0.15 m projectile radius bound the maximum reachable
+dummy center at `2.014731199 + sqrt((13 + 0.15 + 0.5)² − 0.298638642²)`,
+or 15.661464 m. Remove the dummy radius once for the stored hitbox.
+This is a strict upper bound even with ideal aim, not a guarantee of
+contact inside the bound. The first Q after a retreat to 18 m exceeds it.
 Global Normal action 20201101 has priority 2 and enters MOVEPRE before
 the projectile request. The ordinary charged Vagrant Sword action 20201006
 has priority 1. Energy Surge instead selects 20201116 at priority 3, which

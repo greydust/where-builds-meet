@@ -143,9 +143,18 @@
         "attrCoef": 3.2664,
         "phyBonus": 904,
         "attrBonus": 493,
-        "time": 0.2023076923076923
+        "time": 0.2023076923076923,
+        "hitbox": [-0.2, 18.8],
+        "strictHitbox": true
       },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.2023076923076923 }
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.2023076923076923,
+        "hitbox": [-0.2, 18.8],
+        "strictHitbox": true
+      }
     ],
     "modifier": [],
     "tags": [
@@ -194,7 +203,9 @@
         "attrCoef": 1.30656,
         "phyBonus": 361.6,
         "attrBonus": 197.2,
-        "time": 0.101
+        "time": 0.101,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -202,7 +213,9 @@
         "attrCoef": 1.567872,
         "phyBonus": 433.92,
         "attrBonus": 236.64,
-        "time": 0.267
+        "time": 0.267,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -211,6 +224,8 @@
         "phyBonus": 506.24,
         "attrBonus": 276.08,
         "time": 0.755,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true,
         "modifier": [
           {
             "requirement": [
@@ -235,9 +250,30 @@
         "time": 0,
         "requirement": [{ "target": "self", "value": "SwordMorphT6" }]
       },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.101 },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.267 },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.755 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.101,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.267,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.755,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
+      },
       { "type": "consume", "target": "self", "value": "PeerlessStance", "stack": "all", "time": 0 }
     ],
     "modifier": [],
@@ -267,7 +303,9 @@
         "attrCoef": 1.025314,
         "phyBonus": 283.6,
         "attrBonus": 154.6,
-        "time": 0.293,
+        "time": 0.295,
+        "hitbox": [0, 15.161463956376029],
+        "strictHitbox": true,
         "interrupt": {
           "description": { "kind": "hit", "count": 1 },
           "route": { "legacySkillId": "DauntingStrikeCancel" }
@@ -278,7 +316,9 @@
         "target": "self",
         "value": "PeerlessStance",
         "stack": 1,
-        "time": 0.293,
+        "time": 0.295,
+        "hitbox": [0, 15.161463956376029],
+        "strictHitbox": true,
         "requirement": [{ "target": "targetType", "value": "Player" }]
       }
     ],

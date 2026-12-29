@@ -62,7 +62,7 @@
     "shortName": "Flu",
     "showCoverage": true,
     "description": "Buff damage by the distance to the target.",
-    "duration": 12.5,
+    "duration": 12.4,
     "maxStack": 1,
     "effect": [
       {
