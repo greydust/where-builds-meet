@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "每层增加 5 点外功穿透及 5% 会心伤害。",
   "data.buff.bamboocutWind.Disintegration.name": "崩解",
   "data.buff.bamboocutWind.Disintegration.shortName": "崩",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "崩解（完美闪避）",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "保留老鼠协同攻击。自动老鼠于0.5秒后发射，之后每秒发射一次，并于0.5秒后命中。持续10秒；装备 心弥泥鱼 时15秒，心弥泥鱼 四重时20秒。",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "强化 鼠鼠生威",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "强化 鼠鼠生威",

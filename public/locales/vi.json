@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Tăng 5 xuyên thấu ngoại công và 5% sát thương chí mạng mỗi tầng.",
   "data.buff.bamboocutWind.Disintegration.name": "Phân rã",
   "data.buff.bamboocutWind.Disintegration.shortName": "Dis",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Phân rã (Tránh né hoàn hảo)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Giữ lại đòn Chuột Chuột phối hợp. Chuột tự động được phóng ở +0.5s, sau đó mỗi giây, và trúng sau 0.5s. Kéo dài 10 giây, 15 với Báo thù, hoặc 20 ở Báo thù T4.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Chuột chuột sinh uy cường hóa",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "ERR",

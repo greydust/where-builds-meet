@@ -88,7 +88,9 @@ it("Kite DH lands Dragon Head during Exhausted and enhances the final End after 
     }
     for (const row of [ends[1], ends[2]]) {
       const index = row.actions.findIndex(action => action.type === "damage")
-      expect(row.actionStates[index].buffs.get("Disintegration")?.stack).toBe(bp ? 5 : undefined)
+      const { buffs } = row.actionStates[index]
+      const stacks = (buffs.get("Disintegration")?.stack ?? 0) + (buffs.get("DodgeDisintegration")?.stack ?? 0)
+      expect(stacks).toBe(bp ? 5 : 0)
     }
   }
 })

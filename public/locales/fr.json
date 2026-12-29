@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Augmente la pénétration physique de 5 et les dégâts critiques de 5% par cumul.",
   "data.buff.bamboocutWind.Disintegration.name": "Désintégration",
   "data.buff.bamboocutWind.Disintegration.shortName": "Dis",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Désintégration (Esquive parfaite)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Conserve les attaques coordonnées de Rongeur. Les Rongeurs automatiques sont lancés à +0.5s, puis toutes les secondes, et touchent 0.5s plus tard. Dure 10 secondes, 15 avec Vendetta, ou 20 avec Vendetta T4.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Fureur des rongeurs renforcée",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "ERR",

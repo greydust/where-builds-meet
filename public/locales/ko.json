@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "붕괴가 중첩될 때마다 자신의 외공 관통이 5포인트 증가하고 치명타 피해 보너스가 5% 증가하며, 최대 5회까지 중첩된다.",
   "data.buff.bamboocutWind.Disintegration.name": "붕괴",
   "data.buff.bamboocutWind.Disintegration.shortName": "붕괴",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "붕괴 (완벽회피)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "쥐의 협동 공격을 유지합니다. 자동 쥐는 0.5초 후 발사되고 이후 1초마다 발사되며 0.5초 뒤 명중합니다. 10초 동안 지속되며 심연의 늪 장착 시 15초, 심연의 늪 4단계에서는 20초입니다.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "강화 어둠의 권능",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "강화 쥐의 위세",

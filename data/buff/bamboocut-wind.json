@@ -52,6 +52,14 @@
       ]
     }
   },
+  "DodgeDisintegration": {
+    "name": "Disintegration (Perfect Dodge)",
+    "duration": 5,
+    "maxStack": 5,
+    "refresh": true,
+    "showCoverage": true,
+    "effect": [{ "effect": { "physicalPenetration": 25, "critDmgBonus": 0.25 } }]
+  },
   "Disintegration": {
     "name": "Disintegration",
     "shortName": "Dis",

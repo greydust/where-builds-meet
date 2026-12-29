@@ -163,7 +163,7 @@ describe("infernal-twinblades-talents", () => {
       const [row] = observed(
         build([castStep("PerfectDodge"), castStep("Observe")], { setupEffects: enabled ? setupEffects : [] }),
       )
-      for (const name of ["Etherwrath", "Disintegration", "MysteryDMGBoost"]) {
+      for (const name of ["Etherwrath", "DodgeDisintegration", "MysteryDMGBoost"]) {
         close(expiresAtOf(row, name), durationOf(name) * (enabled ? 1.4 : 1), `Perfect Dodge ${name} duration`)
       }
     }

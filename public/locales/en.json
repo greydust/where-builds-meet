@@ -95,6 +95,7 @@
   "data.buff.bamboocutWind.Disintegration.description": "Increase physical penetraion by 5 and critical damage by 5% per stack.",
   "data.buff.bamboocutWind.Disintegration.name": "Disintegration",
   "data.buff.bamboocutWind.Disintegration.shortName": "Dis",
+  "data.buff.bamboocutWind.DodgeDisintegration.name": "Disintegration (Perfect Dodge)",
   "data.buff.bamboocutWind.EnhancedRodentRampage.description": "Retains coordinated Rodent attacks. Automatic Rodents launch at +0.5s, then every second, and land 0.5s later. Lasts 10 seconds, 15 with Vendetta, or 20 at Vendetta T4.",
   "data.buff.bamboocutWind.EnhancedRodentRampage.name": "Enhanced Rodent Rampage",
   "data.buff.bamboocutWind.EnhancedRodentRampage.shortName": "ERR",

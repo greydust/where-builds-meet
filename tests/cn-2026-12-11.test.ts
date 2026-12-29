@@ -176,7 +176,7 @@ it("extends ordinary five-stack Disintegration once per second beyond ten hits",
   const setup = input(preview, [{ innerWay: "BreakingPoint", tier: "T6" }], ["Probe"])
   setup.skills.Probe = {
     castTime: 13,
-    tags: ["Rodent", "DirectDamage"],
+    tags: ["LightAttackTriggeredEffect", "DirectDamage"],
     action: [
       { type: "apply", target: "self", value: "Disintegration", stack: 5, time: 0 },
       ...Array.from({ length: 25 }, (_, i) => ({ type: "damage", phyCoef: 1, time: 0.1 + i * 0.5 })),
@@ -484,7 +484,7 @@ it("limits Perfect Dodge Disintegration to ten extensions and resets the count o
   )
   setup.skills.Hits = {
     castTime: 16,
-    tags: ["Rodent", "DirectDamage"],
+    tags: ["LightAttackTriggeredEffect", "DirectDamage"],
     action: Array.from({ length: 13 }, (_, i) => ({ type: "damage", phyCoef: 1, time: i + 0.1 })),
   }
   const hits = buildRotationTimeline(setup).filter(r => r.step.skill === "Hits")

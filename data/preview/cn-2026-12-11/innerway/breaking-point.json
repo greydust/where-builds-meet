@@ -7,7 +7,7 @@
             "event": "damage",
             "cooldown": 1,
             "requirement": [
-              { "target": "skillTag", "value": "Rodent" },
+              { "target": "skillTag", "value": "LightAttackTriggeredEffect" },
               {
                 "operator": "or",
                 "operand": [
@@ -20,8 +20,7 @@
                     }
                   ]
                 ]
-              },
-              { "operator": "not", "operand": [{ "target": "target", "value": "Exhausted" }] }
+              }
             ],
             "action": [{ "type": "trigger", "value": "DisintegrationExtension" }]
           }

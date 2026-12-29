@@ -215,7 +215,7 @@ The December 11 notes are supplemented by CN grey records from exports f735bd6d 
 - Rainhush Verdict's ordinary four hits split 2.16804 with 600 Physical and 327 attribute flat damage. The preview uses the grey contact windows below. Spring Might grants 3% shared channel damage, another 5% for the caster's Hush and Calm series and 6% more at Fuliang T3. Frostgleam grants 8% Affinity damage to Varied Combos.
 - Spring Sorrow T6 refunds 25 Blossoms and five seconds on a hit against a boss or Combo target. Under 30% boss Qi it restores a charge every 30 seconds. Unfading Flower's Exhausted refund is five per projectile. Star Reacher retains its target gate and low-HP leech.
 - Rustling grants 1.5% all attack or 3% paired. After Radiant expires it grants 4% until replaced. Zephyr Whispers T6 adds 6%. Under either buff the drum talent grants 60% Drum Series base damage, rising to 100% on Jadebreaker and Toneflux. Harmony Song adds 10% to those two. Dawnsun converts Rustling to Radiant.
-- Vendetta inherits 15 seconds at T0 and a 20-second token at T1. T4 extends the token, summons and Rodent Hunt to 30 seconds. Bone Corrosion lasts 30 seconds. Riptide Reflex T1 grants five seconds of Bone Grinding (+20% Martial Art HP damage) and reduces the current Martial Art cooldown by two seconds on eligible Control hits. The interval drops from ten to five seconds at T4. T6 includes Light and Rodent damage and extends by one second per Light hit up to twelve seconds. Coiled Dragon has no simulated skill. At five stacks, Breaking Point T6 extends Disintegration on Rodent hits outside Exhausted once per second, capped at 15 seconds remaining. Only the Perfect Dodge route (10245332) counts ten extension attempts, resetting on the next qualifying dodge. The ordinary route (10245331) has no counter. Both grant 3 Physical and 3 Bamboocut Penetration plus 3% Critical Damage per stack.
+- Vendetta inherits 15 seconds at T0 and a 20-second token at T1. T4 extends the token, summons and Rodent Hunt to 30 seconds. Bone Corrosion lasts 30 seconds. Riptide Reflex T1 grants five seconds of Bone Grinding (+20% Martial Art HP damage) and reduces the current Martial Art cooldown by two seconds on eligible Control hits. The interval drops from ten to five seconds at T4. T6 includes Light and Rodent damage and extends by one second per Light hit up to twelve seconds. Coiled Dragon has no simulated skill. At five stacks, Breaking Point T6 extends Disintegration on `LightAttackTriggeredEffect` hits even during Exhausted (CN `jm_tag` 1114, Grey 1161). Rodent (2070000102–2070000107), Light Attack Falcon (2090112001) and Falcon’s Pursuit (2090200603) qualify. The extension triggers once per second, capped at 15 seconds remaining. Only the Perfect Dodge route (10245332) counts ten extension attempts, resetting on the next qualifying dodge. The ordinary route (10245331) has no counter. Both grant 3 Physical and 3 Bamboocut Penetration plus 3% Critical Damage per stack.
 - Grey shoujia layer 1 routes Wicked Defiance’s first collision (2090120101) through timeline 117 to graph 26. It restores 20 units of resource 105 (0.2 Heaven’s Will) on contact and primes one Vile Condemned hit for 10% within 20 seconds. Soaring High uses Physical and Bamboocut channels. Phantom Rally retains overlapping Chime stacks. Soulbreak grants the caster 10%. Starweave survives incoming hits. Art of Resistance grants 15% while shielded at T6 and 15% after breaking. Wildstride applies 25% to recording and Qi. Eonpour T6 retains T3’s 20% PvE base damage bonus during ordinary Inebriate. Deepdaze raises it to 35% (grey passive 27015 and rank 70106).
 
 #### Rainhush Verdict contact timing
@@ -3605,6 +3605,18 @@ marker (BP CD) for its existing 15-second triggered-skill cooldown. The marker
 has no stat effects and does not gate ordinary Disintegration stacks or Vitality
 recovery. Only an accepted proc applies it; blocked dodges cannot extend it.
 The triggered skill remains the authority for cooldown eligibility.
+
+A successful proc replaces ordinary Disintegration (10245331) with five stacks
+of DodgeDisintegration (10245332) for five seconds. Both use dispel group 10245331. On Global, the next qualifying hit against an Exhausted target
+replaces the dodge buff with one ordinary stack. Subsequent hits rebuild
+the stack count. This follows passive 102453401 and the default initial stack
+in the extracted Global data (27bf9ab8), pending live confirmation.
+
+CN and CN Preview exclude active dodge stacks from 102453401. Exhaustion hits
+refresh the active variant to five seconds at T6, preserving the dodge extension
+count. A refresh can shorten a previously extended timer. On a hit that also
+extends the buff, the simulator applies the refresh before the triggered
+extension. The live order is unverified.
 
 ### Forgetfulness cooldown
 
