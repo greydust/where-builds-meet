@@ -21,9 +21,9 @@ describe("breakthrough", () => {
       ...selectedMartialArtEffects(settings),
     ]
     const result = calculateStatsWithEffects(emptyStats, effects, 0).stats
-    expect(result.minPhys).toBeCloseTo(1019.52, 8)
-    expect(result.maxPhys).toBeCloseTo(1787.1, 8)
-    expect(Math.round(result.minPhys)).toBe(1020)
+    expect(result.minPhys).toBeCloseTo(1031.52, 8)
+    expect(result.maxPhys).toBeCloseTo(1823.1, 8)
+    expect(Math.round(result.minPhys)).toBe(1032)
   })
 
   it("replaces profile bonuses and applies shared attribute conversions", async () => {
@@ -99,9 +99,10 @@ describe("Solo Level character talents", () => {
 })
 
 describe("regional oddity breakthrough gate", () => {
+  const calculate = (breakthrough: number) =>
+    calculateStatsWithEffects(emptyStats, systemStatEffectsForProgression(17, breakthrough), 0).rawStats
+
   it("adds Qingzhou at breakthrough 18 independently of Solo Level and removes it when returning", () => {
-    const calculate = (breakthrough: number) =>
-      calculateStatsWithEffects(emptyStats, systemStatEffectsForProgression(17, breakthrough), 0).rawStats
     const before = calculate(17)
     const after = calculate(18)
     expect(after.maxHp - before.maxHp).toBe(500)
@@ -110,7 +111,19 @@ describe("regional oddity breakthrough gate", () => {
     expect(after.physicalDefense - before.physicalDefense).toBe(4)
     expect(after.maxEndurance).toBe(before.maxEndurance)
     expect(after.maxVitality).toBe(before.maxVitality)
-    expect(calculate(19)).toEqual(after)
     expect(calculate(17)).toEqual(before)
+  })
+
+  it("adds Jiangnan through node 716 at BT19 with capped resource rewards converted to HP", () => {
+    const before = calculate(18)
+    const after = calculate(19)
+    expect(after.maxHp - before.maxHp).toBe(1800)
+    expect(after.minPhys - before.minPhys).toBe(12)
+    expect(after.maxPhys - before.maxPhys).toBe(36)
+    expect(after.physicalDefense - before.physicalDefense).toBe(6)
+    expect(after.maxEndurance).toBe(before.maxEndurance)
+    expect(after.maxVitality).toBe(before.maxVitality)
+    expect(calculate(20)).toEqual(after)
+    expect(calculate(18)).toEqual(before)
   })
 })
