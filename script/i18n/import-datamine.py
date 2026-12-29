@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LANGUAGES = {
     "zh-Hans": "zh_cn", "ja": "ja", "es": "es", "fr": "fr", "de": "de",
-    "pt": "pt_br", "vi": "vi", "th": "th", "ru": "ru",
+    "pt": "pt_br", "vi": "vi", "th": "th", "ru": "ru", "my": "my",
 }
 
 

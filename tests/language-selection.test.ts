@@ -25,7 +25,7 @@ beforeEach(async () => {
 
 afterEach(() => vi.unstubAllGlobals())
 
-it.each(["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"])(
+it.each(["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru", "my"])(
   "loads %s, persists selection, and resolves catalog messages",
   async locale => {
     const english = JSON.parse(await readFile("public/locales/en.json", "utf8")) as Record<string, string>

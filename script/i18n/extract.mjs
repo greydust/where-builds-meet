@@ -11,7 +11,21 @@ const root = process.cwd()
 const catalogFile = path.join(root, "locales", "translations.csv")
 const generatedDirectory = path.join(root, "public", "locales")
 const checkOnly = process.argv.includes("--check")
-const publishedLocales = new Set(["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"])
+const publishedLocales = new Set([
+  "en",
+  "zh-Hans",
+  "zh-Hant",
+  "ja",
+  "ko",
+  "es",
+  "fr",
+  "de",
+  "pt",
+  "vi",
+  "th",
+  "ru",
+  "my",
+])
 const translatableDataFields = new Set(["name", "title", "shortName", "description", "skillBreakdownCategory"])
 const translatableJsxAttributes = new Set(["aria-label", "title", "placeholder", "alt", "label"])
 

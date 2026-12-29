@@ -1,6 +1,6 @@
 {
   "default": "en",
-  "locales": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru"],
+  "locales": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "de", "pt", "vi", "th", "ru", "my"],
   "completion": {
     "zh-Hans": 100,
     "zh-Hant": 100,
@@ -12,6 +12,7 @@
     "pt": 100,
     "vi": 100,
     "th": 100,
-    "ru": 100
+    "ru": 100,
+    "my": 97
   }
 }
