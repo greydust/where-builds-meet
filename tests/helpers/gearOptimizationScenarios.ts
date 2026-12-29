@@ -1,5 +1,5 @@
 import kiteRotation from "@gamedata/rotation/bamboocut-kite/kite-dummy-1-min.json"
-import splendorRotation from "@gamedata/rotation/bellstrike-splendor/dummy-1-min-81-waves.json"
+import splendorRotation from "@gamedata/rotation/bellstrike-splendor/dummy-1-min-84-waves.json"
 import umbraRotation from "@gamedata/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import strengthRotation from "@gamedata/rotation/stonesplit-strength/mixed-dummy-1-min.json"
 

@@ -1451,10 +1451,10 @@
       "totalHealing": 0,
       "duration": 60
     },
-    "bellstrikeSplendor/dummy-1-min-81-waves/splendor-full/19": {
+    "bellstrikeSplendor/dummy-1-min-84-waves/splendor-full/19": {
       "fixture": {
         "build": "splendor-full",
-        "rotation": "dummy-1-min-81-waves",
+        "rotation": "dummy-1-min-84-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "19",
         "ping": 40,
@@ -1481,10 +1481,10 @@
       "totalHealing": 0,
       "duration": 59.99999999999999
     },
-    "bellstrikeSplendor/dummy-1-min-81-waves/splendor-fully-relayed/19": {
+    "bellstrikeSplendor/dummy-1-min-84-waves/splendor-fully-relayed/19": {
       "fixture": {
         "build": "splendor-fully-relayed",
-        "rotation": "dummy-1-min-81-waves",
+        "rotation": "dummy-1-min-84-waves",
         "martialArts": ["namelessSword", "namelessSpear"],
         "breakthrough": "19",
         "ping": 40,
