@@ -18,10 +18,17 @@ function checkAttackedRotation(fixed: ReturnType<typeof calculateRotationBaselin
   expect(missedWindows.map(row => row.id)).toEqual([])
 }
 
-function checkVcHits(fixed: ReturnType<typeof calculateRotationBaseline>, expectedCasts: number) {
+function checkVcHits(
+  fixed: ReturnType<typeof calculateRotationBaseline>,
+  expectedCasts: number,
+  finalSoldierHits: 3 | 4,
+) {
   const casts = fixed.timeline.filter(row => row.step.skill === "SnowpartingHeavyVC")
   expect(casts).toHaveLength(expectedCasts)
-  expect(casts.at(-1)!.startTime + Number(casts.at(-1)!.actions[0].time) - fixed.anchorTime).toBeCloseTo(59.5, 1)
+  expect(casts.at(-1)!.startTime + Number(casts.at(-1)!.actions[0].time) - fixed.anchorTime).toBeCloseTo(
+    finalSoldierHits === 4 ? 59.2 : 59.48,
+    1,
+  )
   expect(fixed.metrics.breakdown.skills.find(skill => skill.id === "SnowpartingHeavyVC")?.hits).toBe(casts.length)
   for (const cast of casts) {
     const impact = cast.actions.find(action => action.type === "damage")
@@ -34,7 +41,7 @@ function checkVcHits(fixed: ReturnType<typeof calculateRotationBaseline>, expect
       action =>
         action.type === "damage" && row.startTime + Number(action.time ?? 0) <= fixed.anchorTime + fixed.duration,
     )
-    expect(hits).toHaveLength(index === soldiers.length - 1 ? 3 : 4)
+    expect(hits).toHaveLength(index === soldiers.length - 1 ? finalSoldierHits : 4)
   }
 }
 
@@ -82,7 +89,7 @@ it("replays Strength slide choices with the fixed schedule", async () => {
       const isEw = fixture.rotation === "pure-dummy-1-min-ew"
       if (isEw) checkUnattackedRotation(fixed)
       else checkAttackedRotation(fixed)
-      checkVcHits(fixed, 25)
+      checkVcHits(fixed, 25, isEw ? 4 : 3)
       checkBurstingNine(fixed, isEw ? 2 : 1)
       if (!rotation.infiniteVitality) checkVitality(fixed)
     }

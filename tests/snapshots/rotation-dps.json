@@ -5196,8 +5196,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 70638.62424700215,
-      "totalDamage": 4238317.454820129,
+      "dps": 70719.28078135694,
+      "totalDamage": 4243156.846881417,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5225,8 +5225,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 67841.78047347369,
-      "totalDamage": 4070506.8284084215,
+      "dps": 67920.14972227301,
+      "totalDamage": 4075208.98333638,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5254,8 +5254,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 66068.25714340514,
-      "totalDamage": 3964095.428604308,
+      "dps": 66141.01851812043,
+      "totalDamage": 3968461.1110872254,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5283,8 +5283,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 67478.9986380779,
-      "totalDamage": 4048739.9182846737,
+      "dps": 67553.7267340732,
+      "totalDamage": 4053223.6040443922,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5312,8 +5312,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 87073.31545178955,
-      "totalDamage": 5224398.927107372,
+      "dps": 87507.8438166741,
+      "totalDamage": 5250470.629000446,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5341,8 +5341,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 83319.28283177155,
-      "totalDamage": 4999156.969906293,
+      "dps": 83357.64242997135,
+      "totalDamage": 5001458.545798281,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5370,8 +5370,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 82863.3977942292,
-      "totalDamage": 4971803.867653752,
+      "dps": 83278.8189456527,
+      "totalDamage": 4996729.136739162,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5399,8 +5399,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 85821.02539255739,
-      "totalDamage": 5149261.523553443,
+      "dps": 85863.43488899557,
+      "totalDamage": 5151806.093339735,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5428,8 +5428,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 84218.71966863728,
-      "totalDamage": 5053123.180118237,
+      "dps": 84637.14469726737,
+      "totalDamage": 5078228.681836043,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -5718,11 +5718,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 78100.02039069927,
-      "totalDamage": 4686001.223441956,
+      "dps": 77896.37435230422,
+      "totalDamage": 4673782.461138254,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/mixed-fully-relayed-double-min/19": {
       "fixture": {
@@ -5747,11 +5747,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 75038.33628207032,
-      "totalDamage": 4502300.176924218,
+      "dps": 74838.06779521206,
+      "totalDamage": 4490284.067712724,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/mixed-fully-relayed-max/19": {
       "fixture": {
@@ -5776,11 +5776,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 72919.56541716859,
-      "totalDamage": 4375173.925030115,
+      "dps": 72720.87209054547,
+      "totalDamage": 4363252.325432729,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/mixed-fully-relayed-min/19": {
       "fixture": {
@@ -5805,11 +5805,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 74634.20019128313,
-      "totalDamage": 4478052.011476987,
+      "dps": 74436.28700527905,
+      "totalDamage": 4466177.2203167435,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/pure-full-min/19": {
       "fixture": {
@@ -5834,11 +5834,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 98697.6261618612,
-      "totalDamage": 5921857.569711671,
+      "dps": 98738.56872708691,
+      "totalDamage": 5924314.123625215,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/pure-fully-relayed-max-ew/19": {
       "fixture": {
@@ -5863,11 +5863,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 91700.35914017935,
-      "totalDamage": 5502021.54841076,
+      "dps": 91455.5411629416,
+      "totalDamage": 5487332.469776497,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/pure-fully-relayed-max/19": {
       "fixture": {
@@ -5892,11 +5892,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 93824.78661389713,
-      "totalDamage": 5629487.1968338275,
+      "dps": 93857.63173621264,
+      "totalDamage": 5631457.9041727595,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/pure-fully-relayed-min-ew/19": {
       "fixture": {
@@ -5921,11 +5921,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 94572.68362628359,
-      "totalDamage": 5674361.017577015,
+      "dps": 94324.43906010353,
+      "totalDamage": 5659466.343606212,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     },
     "stonesplitStrength/pure-dummy-1-min/pure-fully-relayed-min/19": {
       "fixture": {
@@ -5950,11 +5950,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 95516.34190452762,
-      "totalDamage": 5730980.514271657,
+      "dps": 95549.3942151908,
+      "totalDamage": 5732963.652911449,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 59.99999999999999
+      "duration": 60.00000000000001
     }
   }
 }
