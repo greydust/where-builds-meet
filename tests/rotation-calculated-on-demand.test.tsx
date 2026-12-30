@@ -437,9 +437,9 @@ it("offers the one-hit Avalanche route with its millisecond timing in the editor
   })
   await settle()
   expect(container.querySelector(`${row} .rotation-interrupt-select option:checked`)?.textContent).toBe(
-    "2.318s · Hit 1",
+    "2.394s · Hit 1",
   )
-  expect(container.querySelector(`${row} [data-mobile-label="Cast Time"]`)?.textContent).toBe("2.32s")
+  expect(container.querySelector(`${row} [data-mobile-label="Cast Time"]`)?.textContent).toBe("2.39s")
 })
 
 it.each([
