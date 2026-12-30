@@ -6,7 +6,9 @@
     "name": "Dummy (Attack)",
     "type": "Dummy",
     "hitboxRadius": 0.5,
-    "attackPattern": [{ "firstDelay": 5.5, "interval": 6, "count": 2, "damage": 200 }]
+    "attackPattern": [
+      { "sourceSkillId": 92032108, "range": 5, "firstDelay": 5.5, "interval": 6, "count": 2, "damage": 200 }
+    ]
   },
   {
     "id": "SwordTrialDummy",

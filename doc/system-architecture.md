@@ -949,11 +949,16 @@ in-combat hit counter. A release selected before its anchored first hit can
 choose an out-of-combat route and retain it once the hit opens combat.
 
 A target's `attackPattern` array declares its generated Take Damage events. Each
-entry is `{ firstDelay, interval, count, damage }`: the first occurrence lands
+entry records `sourceSkillId`, `range` in metres, `firstDelay`, `interval`,
+`count` and `damage`. The first occurrence lands
 `firstDelay` seconds after battle start, repeats every `interval` seconds, and
 lands `count` simultaneous hits of `damage` each. Several entries repeat
 independently, so a future boss can mix cadences. An empty array never attacks.
-The current `DummyAttack` entry uses `5.5 / 6 / 2 / 200`. These rows carry
+Dummy skill 92032108 strikes twice for 200 each at 5.5 s and every 6 s
+thereafter. With Distance Evaluation enabled, both hits require a distance
+of at most 5 m at impact, including movement during Dodge. A miss keeps
+the attack schedule and generates no damage or defensive response.
+Manual Take Damage events and Lantern splash use their own rules. Generated rows carry
 `automatic: "targetAttack"` and stop before Battle End. A Take
 Damage event overlapping a skill tagged `AvoidsTakeDamage` resolves to zero and
 does not fire take-damage triggers; the cast interval includes both boundaries,
