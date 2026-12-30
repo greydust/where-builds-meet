@@ -397,18 +397,21 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite"])(
   },
 )
 
-it("connects with Leaping Toad before the Mixed IV Deflect", async () => {
+it("lands both Bursting Nine volleys after Snowbreak Spring in Mixed IV", async () => {
   const { casts, actionBreakdowns } = await mixedTimeline("mixed-dummy-1-min")
-  const toad = casts.find(row => row.step.skill === "LeapingToad")!
-  expect(toad.distance).toBeGreaterThan(0)
-  expect(toad.distance).toBeLessThanOrEqual(1.77)
-  expect(actionBreakdowns[`${toad.id}:2`]?.total).toBeGreaterThan(0)
-  expect(casts[casts.indexOf(toad) + 1].step.skill).toBe("Deflect")
+  const volley = casts.find(row => row.step.skill === "BurstingNine2Shots7Hits")!
+  expect(casts[casts.indexOf(volley) - 1].step.skill).toBe("SnowpartingHeavyVC")
+  const hits = volley.actions.filter((_, index) => actionBreakdowns[`${volley.id}:${index}`]?.total > 0)
+  expect(hits).toHaveLength(14)
 })
 
-it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
+it.each([
+  ["mixed-dummy-1-min", 15],
+  ["mixed-dummy-1-min-finite", 16],
+  ["mhysa-5-min", 63],
+] as const)(
   "%s follows Fleeting Trace and keeps both slam hits within the tracked release range",
-  async id => {
+  async (id, expectedCharges) => {
     const { timeline, casts, actionBreakdowns } = await mixedTimeline(id)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
     const firstScored = trace.actions.findIndex(
@@ -431,12 +434,12 @@ it.each(["mixed-dummy-1-min", "mixed-dummy-1-min-finite", "mhysa-5-min"])(
     }
     expect(casts[casts.indexOf(trace) + 1].distance).toBeCloseTo(trace.distance + 0.254, 3)
     const charges = casts.filter(row => row.step.skill === "PhalanxbaneHeavyCharged3")
-    expect(charges).toHaveLength(id === "mhysa-5-min" ? 63 : 15)
+    expect(charges).toHaveLength(expectedCharges)
     for (const charge of charges) {
       const release = charge.actionStates[1].distance
       expect(charge.walkSpeed).toBeCloseTo(3.397067 / 0.866, 5)
-      // Only the accelerated hold contributes travel.
-      const hold = 1.55 / 1.5
+      const fast = charge.buffs.has("InnerPassion") || charge.buffs.has("ChargeEnhancement")
+      const hold = fast ? 1.55 / 1.5 : 1.55
       expect(release).toBeCloseTo(Math.min(7.99, charge.distance + 3.92271 * hold), 8)
       const soldierDistance = (skill: string) =>
         timeline.find(row => row.kind === "trigger" && row.sourceRowId === charge.id && row.step.skill === skill)

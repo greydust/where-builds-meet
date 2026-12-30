@@ -39,7 +39,9 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
       (cast, index) => cast.skill?.tags?.includes("Charged") && casts[index - 1]?.step.skill === "Defense",
     )
     expect(blockedCharges.map(cast => cast.rotationIndex)).toEqual([])
-    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(30)
+    expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneHeavyCharged3")?.hits).toBe(
+      entry.rotation.infiniteVitality ? 30 : 32,
+    )
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "PhalanxbaneQ")?.hits).toBe(4)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "AnxiSoldierTotalAnnihilation")?.hits).toBe(8)
     const lastCharge = casts.findLast(row => row.step.skill === "PhalanxbaneHeavyCharged3")!
@@ -66,7 +68,7 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
       expect(delay).toBeLessThan(4)
     }
     expect(slides[2].actionStates[0].buffs.has("InnerPassion")).toBe(true)
-    expect(stabs[2].buffs.has("InnerPassion")).toBe(false)
+    expect(stabs[2].buffs.has("InnerPassion")).toBe(!entry.rotation.infiniteVitality)
     for (const index of [1, 3]) {
       const slideAfterTrace = index === 3 && !entry.rotation.infiniteVitality
       expect(slides[index].actionStates[0].buffs.has("InnerPassion")).toBe(slideAfterTrace)
@@ -88,16 +90,17 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
     expect(conversionSources.length).toBeGreaterThan(0)
     expect(conversionSources.every(source => source === "phalanxbane")).toBe(true)
     const breath = casts.find(row => row.step.skill === "DragonsBreath1")
-    expect(breath?.currentMartialArt).toBe(entry.rotation.infiniteVitality ? "snowparting" : undefined)
-    const toad = casts.find(row => row.step.skill === "LeapingToad")!
-    expect(toad.distance).toBeCloseTo(1, 6)
+    expect(breath?.currentMartialArt).toBe(entry.rotation.infiniteVitality ? "snowparting" : "phalanxbane")
+    const meleeSkill = entry.rotation.infiniteVitality ? "BurstingNine2Shots7Hits" : "DrunkenPoetDrinkCancel"
+    const meleeCast = casts.find(row => row.step.skill === meleeSkill)!
+    expect(meleeCast.distance).toBeCloseTo(entry.rotation.infiniteVitality ? 1 : 1.000556, 6)
     const vcs = casts.filter(row => row.step.skill === "SnowpartingHeavyVC")
-    expect(vcs).toHaveLength(entry.rotation.infiniteVitality ? 1 : 4)
+    expect(vcs).toHaveLength(entry.rotation.infiniteVitality ? 1 : 3)
     expect(result.metrics.breakdown.skills.find(skill => skill.id === "SnowpartingHeavyVC")?.hits).toBe(vcs.length)
     const finisher = entry.rotation.infiniteVitality ? lastCharge : vcs.at(-1)!
     const hit = entry.rotation.infiniteVitality ? 6 : 0
     const impact = finisher.startTime + Number(finisher.actions[hit].time) - result.anchorTime
-    expect(impact).toBeCloseTo(59.5, 1)
+    expect(impact).toBeCloseTo(entry.rotation.infiniteVitality ? 59.78 : 59.66, 1)
     const linkedVcHits = result.baseline.filter(
       hit =>
         hit.context.skillTags.includes("AnxiSoldier") &&
@@ -107,7 +110,10 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
     expect(linkedVcHits.length).toBeGreaterThan(0)
     expect(Math.max(...linkedVcHits.map(hit => hit.timelineTime! - result.anchorTime))).toBeLessThan(60)
     const trace = casts.find(row => row.step.skill === "SnowpartingSpecial")!
-    expect(result.anchorTime).toBeCloseTo(trace.startTime + Number(trace.actions[7].time), 8)
+    expect(result.anchorTime).toBeCloseTo(
+      trace.startTime + Number(trace.actions[entry.rotation.infiniteVitality ? 7 : 5].time),
+      8,
+    )
     expect(result.duration).toBeCloseTo(60, 12)
     const retry = casts.find(row => row.step.skill === "SnowpartingQ2")!
     expect(retry.startTime).toBeGreaterThan(slides[0].startTime)
@@ -117,7 +123,7 @@ it.each(mixedRotations)("%s lands every charge and four legal Stabs", async rota
     const contacts = casts
       .filter(row => row.step.skill === "DragonsBreath1")
       .map(row => row.startTime + Number(row.actions[3].time))
-    expect(contacts).toHaveLength(entry.rotation.infiniteVitality ? 4 : 0)
+    expect(contacts).toHaveLength(entry.rotation.infiniteVitality ? 3 : 1)
     for (const [i, time] of contacts.slice(1).entries()) expect(time - contacts[i]).toBeGreaterThanOrEqual(8.25)
   }
 })

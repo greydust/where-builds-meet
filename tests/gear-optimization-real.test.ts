@@ -66,14 +66,27 @@ function expectWithinFourUlps(actual: number, expected: number) {
   expect(difference < 0n ? -difference : difference).toBeLessThanOrEqual(4n)
 }
 
+// Fixed HP alone is insufficient for reuse. Lantern self-hits require live resolution.
+// Preserve the timing and anchor indices when exercising the optimizer's fast path.
+function useFixedTimeline(input: GearSearchInput) {
+  input.rotation = {
+    ...input.rotation,
+    targetType: "Dummy",
+    steps: input.rotation.steps.map(step =>
+      step.type === "skill" && step.skill === "DriftingLanterns"
+        ? { type: "event", event: "Delay", duration: Number(step.interruptAt) }
+        : step,
+    ),
+  }
+}
+
 describe("real preset rotations and saved inventories", () => {
   it.each(realGearSearchScenarios.map((scenario, index) => Object.assign({}, scenario, { index })))(
     "$name",
     ({ index }) => {
       const input = realGearSearchInput(index)
       input.timeLimitMinutes = 0
-      // Keep the Strength case on fixed target HP to exercise the reuse path.
-      if (index === 0) input.rotation = { ...input.rotation, targetType: "Dummy" }
+      if (index === 0) useFixedTimeline(input)
       const snapshot = structuredClone(input)
       const original = bundleFor(input)
       const baseline = calculateRotationBaseline(original)
@@ -121,7 +134,7 @@ describe("real preset rotations and saved inventories", () => {
 
   it("handles a legal Purple armor alternative that changes HP alongside ordinary fast-path gear", () => {
     const input = realGearSearchInput(0)
-    input.rotation = { ...input.rotation, targetType: "Dummy" }
+    useFixedTimeline(input)
     const helmet = input.items.find(item => item.id === "upgrade:helmet")!
     input.items.push({ ...helmet, id: "purple-helmet", rarity: "Purple" })
     expect(parseGearInventory({ items: input.items }).items).toHaveLength(input.items.length)

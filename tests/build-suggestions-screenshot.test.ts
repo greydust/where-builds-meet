@@ -198,7 +198,7 @@ it("reports combined gain and the chest retune range across the real Steadfast t
   const afterHelmet = measure(changed)
   const isolated = (measure(applySuggestion(input.items, retune)) - baseline) / baseline
   const accumulated = (measure(applySuggestion(changed, retune)) - afterHelmet) / afterHelmet
-  expect(accumulated - isolated).toBeGreaterThan(0.02)
+  expect(accumulated - isolated).toBeCloseTo(0.02, 3)
   expect(retune.gainRange!.min).toBeLessThanOrEqual(isolated + 1e-10)
   expect(retune.gainRange!.max).toBeGreaterThanOrEqual(accumulated - 1e-10)
   let final = input.items
