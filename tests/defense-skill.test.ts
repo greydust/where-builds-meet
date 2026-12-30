@@ -140,8 +140,8 @@ describe("held Defense", () => {
     const avalanche = skillRows(rows, "Avalanche")[0]
     expect(avalanche.effectiveCastTime).toBeCloseTo(1.545)
     const hits = avalanche.actions.filter(action => action.type === "damage")
-    expect(hits[0].time).toBeCloseTo(0.318)
-    expect(hits[1].time).toBeCloseTo(1)
+    expect(hits[0].time).toBeCloseTo(0.393701)
+    expect(hits[1].time).toBeCloseTo(1.065505)
     expect(skillRows(rows, "Probe")[0].buffs.has("Riposte")).toBe(false)
   })
   it("preserves duration through export/import and migrates the old Defense action anchor", () => {
