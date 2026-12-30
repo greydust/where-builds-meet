@@ -12,8 +12,43 @@ import { migrateSkillTiming } from "@/skillInterrupts"
 import { asEffectDefinitions, asSkillRecords, skillActions } from "./helpers/shippedData"
 import { rowCasting } from "./helpers/timelineRows"
 it.each([
-  [undefined, 1.85, 1.545, [0.318, 1]],
-  ["Avalanche1", 2, 0.318, [0.318]],
+  [1, [1, 2]],
+  [3, [1, 2]],
+  [4.5, [2]],
+  [5.2, [2]],
+  [6, []],
+  [11.5, []],
+] as const)("checks Avalanche sweeps independently from %s m", (distance, expected) => {
+  const simulate = (interruptAt?: string) => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Avalanche reach",
+        targetType: "SwordTrialDummy",
+        distanceEvaluation: true,
+        steps: [
+          { type: "event", event: "Move", before: { action: "start" }, distance },
+          { type: "skill", skill: "Avalanche", interruptAt },
+        ],
+      },
+      skills: asSkillRecords(skills),
+      eventDefinitions: { Move: { action: [{ type: "move", time: 0 }] } },
+      effectDefinitions: asEffectDefinitions(buffs),
+      dots: {},
+      weapons: ["thundercry"],
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: [],
+    })
+    const cast = rows.find(row => row.step.skill === (interruptAt ?? "Avalanche"))!
+    return cast.actions.flatMap((action, index) => (action.type === "damage" ? [index] : []))
+  }
+  expect(simulate()).toEqual(expected)
+  expect(simulate("Avalanche1")).toEqual(expected.filter(index => index === 1))
+})
+
+it.each([
+  [undefined, 1.85, 1.545, [0.393701, 1.065505]],
+  ["Avalanche1", 2, 0.393701, [0.393701]],
 ] as const)(
   "%s removes only its charge when Riposte is consumed",
   (interruptAt, chargeDuration, releaseDuration, hitOffsets) => {

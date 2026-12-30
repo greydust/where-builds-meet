@@ -35,14 +35,23 @@ describe.each([iv, practical])("$name", preset => {
     const fixed = simulate(rotation)
     expect(fixed.qiTimings).toBeUndefined()
     const start = fixed.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
-    const last = fixed.timeline.findLast(row => row.kind === "rotation" && row.step.skill === "Avalanche")!
+    const avalanches = fixed.timeline.filter(row => row.kind === "rotation" && row.step.skill === "Avalanche")
+    for (const cast of avalanches) {
+      const hits = cast.actions.flatMap((action, i) =>
+        action.type === "damage" ? [fixed.actionBreakdowns[cast.id + ":" + i]?.total ?? 0] : [],
+      )
+      expect(hits).toHaveLength(2)
+      expect(hits.every(damage => damage > 0)).toBe(true)
+    }
+    const last = avalanches.at(-1)!
     const hit = last.actions.findLastIndex(action => action.type === "damage")
     expect(fixed.actionBreakdowns[last.id + ":" + hit].total).toBeGreaterThan(0)
-    expect(Math.abs(last.startTime + Number(last.actions[hit].time) - start - 59.5)).toBeLessThan(0.1)
+    const finish = last.startTime + Number(last.actions[hit].time) - start
+    expect(finish).toBeCloseTo(59.5, 2)
     expect(fixed.timeline.some(row => row.step.skill === "PerfectDodge")).toBe(false)
     const inputs = fixed.timeline.filter(row => row.step.skill === "Dodge")
     expect(inputs.map(row => Math.round((row.startTime - start) * 1000))).toEqual(
-      preset.infiniteVitality ? [23400, 35400] : [],
+      preset.infiniteVitality ? [23415, 35408] : [],
     )
     expect(fixed.timeline.filter(row => row.step.skill === "PerfectDodgeSuccess").map(row => row.sourceRowId)).toEqual(
       inputs.map(row => row.id),
@@ -71,13 +80,9 @@ describe.each([iv, practical])("$name", preset => {
     expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "thundercry", timeline).invalidSteps.size).toBe(0)
     expect(timeline.filter(row => row.invalidCombo || row.skipped)).toHaveLength(0)
     for (const [index, step] of rotation.steps.entries()) {
-      if (step.type !== "skill" || step.skill !== "StonebreakerCleaveFull") continue
+      if (step.type !== "skill" || step.skill !== "StonebreakerCleaveFull" || !step.interruptAt) continue
       expect(rotation.steps.slice(index + 1).find(next => next.type === "skill")?.skill).toBe("Defense")
     }
-    const attackDefenses = defenses.filter(defense =>
-      timeline.some(row => row.step.skill === "DefenseSuccess" && row.sourceRowId === defense.id),
-    )
-    expect(attackDefenses).toHaveLength(5)
     expect(metrics.dps).toBeGreaterThan(0)
     const anchor = timeline.find(row => row.rotationIndex === preset.start.step)!
     const battleStart = anchor.startTime + Number(anchor.actions[preset.start.action].time)
@@ -86,10 +91,23 @@ describe.each([iv, practical])("$name", preset => {
     expect(anchor.startTime + Number(openingHits[1].time)).toBeGreaterThan(battleStart)
     const attacks = timeline.filter(row => row.step.type === "event" && row.step.event === "TakeDamage")
     expect(attacks).toHaveLength(20)
+    const attackTimes = new Set(attacks.map(row => row.startTime))
+    const blocks = timeline.filter(row => row.step.skill === "DefenseSuccess")
+    const dummyBlocks = blocks.filter(row => attackTimes.has(row.startTime))
+    const attackDefenses = defenses.filter(defense => dummyBlocks.some(row => row.sourceRowId === defense.id))
+    expect(attackDefenses).toHaveLength(5)
+
+    const splashes = timeline.flatMap(row =>
+      row.actions
+        .filter(action => action.type === "takeDamage" && row.step.skill?.startsWith("Lantern") && action.damage === 0)
+        .map(action => row.startTime + Number(action.time)),
+    )
+    expect(splashes).toHaveLength(preset.infiniteVitality ? 1 : 3)
+    const selfBlocks = blocks.filter(row => !attackTimes.has(row.startTime))
+    expect(selfBlocks).toHaveLength(splashes.length)
+    selfBlocks.forEach((block, index) => expect(block.startTime).toBeCloseTo(splashes[index], 7))
     for (const [index, defense] of attackDefenses.entries()) {
-      const successes = timeline.filter(
-        row => row.step.type === "skill" && row.step.skill === "DefenseSuccess" && row.sourceRowId === defense.id,
-      )
+      const successes = dummyBlocks.filter(row => row.sourceRowId === defense.id)
       expect(successes).toHaveLength(2)
       expect(successes[0].startTime).toBe(successes[1].startTime)
       expect(defense.startTime).toBeLessThan(successes[0].startTime)
@@ -104,7 +122,7 @@ describe.each([iv, practical])("$name", preset => {
       )
       expect(next?.buffs.get("Cadence")?.stack).toBe(2)
       // Later defenses can occur during the cooldown of a stored-Cadence conversion.
-      if (index === 0) assert(next?.buffs.has("Riposte"))
+      if (index === 0 && preset.infiniteVitality) assert(next?.buffs.has("Riposte"))
     }
     expect(
       timeline.some(row => row.step.type === "event" && row.step.event === "Buff" && row.step.buff === "Cadence"),

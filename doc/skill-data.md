@@ -1035,9 +1035,23 @@ The `legacyMissSkillId` routes old saved Emerald Barrier and Cyclone Waltz
 return misses to their base skill with Force Miss and preserves the previous
 action indexes.
 
-Avalanche's legacy one-hit route is a 2.318s timing on the base skill.
-Riposte removes 2s from that route and lands its only hit at 0.318s. The
-full cast retains both hits and its own 1.85s Riposte reduction.
+Avalanche uses Global Lite 1afd39d3 carrier 20401014, graph 11, node 164
+(`skill_20401103_new_3`, demo_char clip 485664 at 1.1×). Both sweeps
+use the female right-hand weapon track with forward travel removed.
+The release path adds that travel once after the charge recoil. The
+aligned horizontal projections sample cylinders 523489 and 523490 and
+sphere 523491 about every 5 ms. Remove the reference dummy's 0.5 m
+padding before applying the target radius at runtime. This approximates
+level combat without automatic approach or animation blending.
+C1 and C2 can miss independently. The late sphere also belongs to C2
+and cannot deal a third hit. At 1 m, contact occurs about 0.394 and
+1.066 s into release. At 4.5 m only C2 lands, and at 6 m both miss.
+
+Keep 2.168 and 2.85 s as full-charge interrupt keys and 2.318 s as
+the legacy one-hit key. Hit cancels follow actual overlap. The one-hit
+route uses the first sweep with its own 2 s charge. Riposte removes
+2 s on that route and 1.85 s on the full cast.
+
 Each Burning Heart stage offers both direct-hit markers in its slam segment.
 Charge speed changes the cast-relative time of the markers. Legion Summon's
 1s timing coincides with its existing Iron Guard application.
@@ -4007,18 +4021,28 @@ admits Defense at the 0.5s first hit and the 0.788s Quake; Full cast ends at the
 1.090909091s Normal recovery boundary.
 
 Both Might presets guard the dummy attack pairs at 5.5, 17.5, 29.5, 41.5
-and 53.5 seconds at 40 ms ping. Both finish with Avalanche. Dummy 1 Min IV
-uses ordinary Spear Dodge at 23.4 and 35.4 seconds. The dummy attacks at
-23.5 and 35.5 seconds trigger Perfect Dodge. Shorten the Cleaves before
-the 29.5 and 41.5 second guards at their first hits, then use the second
-Mountain Shaker pair after the 53.5 second guard. The final hit lands at
-59.597s. Dummy 1 Min uses finite Vitality, skips Perfect Dodge and lands its
-final hit at 59.593s. Its longer Defense at 41.5s lets the fifth Morale Chant
-trigger in time for a sixth on the final Avalanche.
+and 53.5 seconds at 40 ms ping. Approach during setup so both Avalanche
+sweeps connect. Allow Cleave to recover before charging another Avalanche.
+
+Dummy 1 Min walks toward 1 m for 1.3 s after canceling Drifting Lanterns.
+The opening Avalanche starts at 2.476 m. Guard Lantern shots one, four
+and five at 0.690, 5.541 and 7.057 s. The fourth shares the first dummy
+guard. Use Dragon’s Breath after Serene Breeze and before guarding, then use two
+Poet strikes for Combustion Explosions. The last Avalanche lands at 59.500 s.
+
+Dummy 1 Min IV approaches for 0.74 s and continues moving during Flute
+of the Tides. Deflect before the first Avalanche at 1.136 m. Spear Dodges
+at 23.415 and 35.408 s trigger Perfect Dodge on the next dummy attacks.
+World to Sword separates the guard after Cleave's Quake from the next
+charge. Block the Lantern splash at 41.618 s with the fourth dummy pair.
+The final hit lands at 59.500 s.
 
 Calibrate with BT19 Might Fully Relayed Max, Simmering Fish Slices,
 Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
-39.99%, 29.99% and 0% in each cycle. Attach the IV first break to the Cleave Quake at 20.069594s so Mountain Shaker activates before Cleave ends. Other timed events follow their hits by 1 ms, including Divinecraft Fire after recovery. IV breaks again at 54.021115s. Practical breaks at 21.495230s and 55.167460s. Follow Avalanche directly with Cleave and save the Practical bonus pair for the first qualifying Cleave after the break.
+39.99%, 29.99% and 0% in each cycle. Attach both breaks to the triggering
+attacks so simultaneous procs see Exhausted. Finite breaks on Avalanche at
+19.576901 and 51.847379 s. IV breaks on Cleave at 19.721438 s and Avalanche
+at 51.738083 s. Other timed events follow their hits by 1 ms.
 
 ### Golden Body precombat shield
 
