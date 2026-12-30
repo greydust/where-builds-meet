@@ -4849,6 +4849,11 @@ export function buildRotationTimeline(
     }
     if (event.kind === "targetAttack") {
       const pattern = event.pattern!
+      const nextAttack = event.time + pattern.interval
+      playback?.attackTimes.push(nextAttack)
+      events.push({ ...event, time: nextAttack })
+      // Resolve range after movement at impact, including movement during a dodge.
+      if (evaluateDistance && distance > pattern.range) continue
       for (let hit = 0; hit < pattern.count; hit++) {
         const index = rotation.steps.length + targetAttackOccurrence++
         expandRow(
@@ -4865,9 +4870,6 @@ export function buildRotationTimeline(
           ),
         )
       }
-      const nextAttack = event.time + pattern.interval
-      playback?.attackTimes.push(nextAttack)
-      events.push({ ...event, time: nextAttack })
       continue
     }
     if (event.kind === "nextOrdered") {

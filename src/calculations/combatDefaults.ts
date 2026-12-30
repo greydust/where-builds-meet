@@ -46,7 +46,14 @@ export const DEFAULT_TARGET_TYPE: TargetType = "Dummy"
  * `firstDelay` seconds after battle start, then `interval` seconds apart, with
  * `count` simultaneous hits dealing `damage` each. An empty pattern never attacks.
  */
-export type TargetAttackPattern = { firstDelay: number; interval: number; count: number; damage: number }
+export type TargetAttackPattern = {
+  sourceSkillId: number
+  range: number
+  firstDelay: number
+  interval: number
+  count: number
+  damage: number
+}
 export type BossDefinition = {
   id: TargetType
   name: string

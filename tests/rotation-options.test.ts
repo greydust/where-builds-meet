@@ -1,11 +1,48 @@
 import { describe, expect, it } from "vitest"
 
 import { bossDefinitions } from "@/calculations/combatDefaults"
+import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 
 // Ported from script/probe/check-rotation-options.mjs.
 describe("rotation-options", () => {
-  it("Legacy Auto HP, Dummy Attack, and Infinite Vitality behavior remains valid", async () => {
-    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
+  it("misses outside 5 m without moving the next dummy swing or suppressing manual damage", () => {
+    const simulate = (distanceEvaluation: boolean) =>
+      buildRotationTimeline({
+        rotation: {
+          name: "Dummy range",
+          targetType: "SwordTrialDummy",
+          targetAutoAttack: true,
+          distanceEvaluation,
+          eventTimeReference: "battleStart",
+          steps: [
+            { type: "skill", skill: "Observe" },
+            { type: "event", event: "Move", startTime: 5.4, distance: 5.001 },
+            { type: "event", event: "TakeDamage", startTime: 7, damage: 10 },
+            { type: "event", event: "Move", startTime: 11.4, distance: 5 },
+            { type: "event", event: "BattleEnd", startTime: 12 },
+          ],
+        },
+        skills: { Observe: { castTime: 12, action: [{ type: "damage", time: 0, phyCoef: 1 }] } },
+        eventDefinitions: {
+          Move: { action: [{ type: "move", time: 0 }] },
+          TakeDamage: { action: [{ type: "takeDamage", time: 0 }] },
+          BattleEnd: { action: [] },
+        },
+        dots: {},
+        effectDefinitions: {},
+        innerWayConditions: [],
+        innerWayRules: [],
+        setupEffects: [],
+        weapons: [],
+        maxHP: 2000,
+      })
+        .filter(row => row.step.event === "TakeDamage")
+        .map(row => row.startTime)
+    expect(simulate(true)).toEqual([7, 11.5, 11.5])
+    expect(simulate(false)).toEqual([5.5, 5.5, 7, 11.5, 11.5])
+  })
+
+  it("Legacy Auto HP, Dummy Attack, and Infinite Vitality behavior remains valid", () => {
     const commonInput = {
       dots: {},
       effectDefinitions: {},
@@ -162,8 +199,7 @@ describe("rotation-options", () => {
     ).toBeTruthy()
   })
 
-  it("The legacy dummyAttack flag still resolves to the attacking dummy", async () => {
-    const { buildRotationTimeline } = await import("@/calculations/rotationTimeline.ts")
+  it("The legacy dummyAttack flag still resolves to the attacking dummy", () => {
     const legacyTimeline = buildRotationTimeline({
       dots: {},
       effectDefinitions: {},
