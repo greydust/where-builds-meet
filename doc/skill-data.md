@@ -264,7 +264,7 @@ same-frame event order remain uncertain in play. General's Bane Stab
 
 ### Strength mixed preset fillers
 
-The one-minute Mixed presets disable target auto attacks and use no Perfect Dodge or successful Deflect. Both routes use fifteen fast Burning Heart charges. Finite Mixed uses Leaping Toad at 1 m after its first two Snowbreak Springs. It spends 50, 25 and 50 Vitality on Flute, Toad and Flute. Its third Fleeting Trace precedes the last Heng Q, so that slide lands during Inner Passion. Cancel the second Flute with ordinary Deflect before charging Burning Heart. The final Snowbreak Spring triggers the second exhaustion at 59.527 s. Snowbreak Spring (VC) is enabled by
+The one-minute Mixed presets disable target auto attacks and use no Perfect Dodge or successful Deflect. Finite Mixed uses sixteen Burning Heart charges, including a slower fifth charge before the first Heng Tab. After the first Snowbreak Spring, slide with Heng Q, drink and cancel with Deflect. Fit a Burning Heart between the third Mo Q and Dragon’s Breath. The third Fleeting Trace precedes the last Heng Q, so that slide lands during Inner Passion. The final Snowbreak Spring lands at 59.664 s. Mixed IV uses fifteen fast charges. Snowbreak Spring (VC) is enabled by
 Snowparting Conversion (Tab), Grave Frost (LC), or a successful Deflect with
 Frost-Clad Night. Tab and Grave Frost require T3 in Current. The CN 2026-12-11 preview unlocks both at T1 and moves the Iron Guard soldier follow-ups for Stab and Snowbreak Spring to T0. Steadfast Devotion T1 adds 10% base damage to all Anxi Soldier hits in PvE. Cleftpeak lasts eight seconds and adds 1.2% HP damage per stack, plus 10% for eligible hits at five stacks. The native readiness buff
 lasts three seconds from application. Intervening Fleeting Trace or General's
@@ -292,10 +292,10 @@ The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
 Both Mixed openers start at 18 m and close to 2.8 m during Flute.
-The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for BP IV, hit eight for both Mixed presets and hit nine for finite BP. Earlier hits of the same cast
+The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for BP IV, hit six for finite Mixed, hit eight for Mixed IV and hit nine for finite BP. Earlier hits of the same cast
 retain their normal contact checks.
 
-All five presets cast Legion Summon between the two missed slides. Finite Mixed skips the drink. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect, waits 0.07 s, then drinks before the next Deflect and Fleeting Trace. Use two Drunken Poet hits before Leaping Toad. Cancel the second Flute and the third and fourth Dragon’s Breaths with ordinary Deflect before charging Burning Heart. Drink again at 47.983 s before the fourth Dragon’s Breath. The last slam lands at 59.522 s on the Mixed build. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+All five presets cast Legion Summon between the two missed slides. Both Mixed routes cancel Drifting Lanterns with Deflect before the second slide. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect and drinks before the next Deflect and Fleeting Trace. Follow Snowbreak Spring with two Bursting Nine volleys. Cast the third Dragon’s Breath at 21.315 s before the second Flute, Drifting Lanterns at 38.112 s and the third Flute at 47.211 s before the last Stab. The last slam lands at 59.783 s on the Mixed build. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
 
 Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs and 99 soldier attacks. The last soldier has time for three attacks before Battle End.
 
@@ -3659,9 +3659,9 @@ coefficients and other balance changes are not inferred from these changes.
 
 Mixed Dummy 1 Min IV opens with two prepull slides. Fleeting Trace upgrades
 the first, second and fourth pending Slashes to Stabs. The third slide
-selects Stab on contact. The first Dragon's Breath follows Stab on Heng. The bundled
+selects Stab on contact. The first Dragon's Breath precedes Stab on Heng. The bundled
 Double Stab, old Mixed Infinite Vitality and Mixed Smolder Poet presets are retired;
-saved custom rotations are preserved. Mixed Dummy 1 Min IV uses the sixth Fleeting Trace hit as its battle anchor and a
+saved custom rotations are preserved. Mixed Dummy 1 Min IV uses the eighth Fleeting Trace hit as its battle anchor and a
 60-second cutoff. See [the filler/Vitality review](strength-global24-rotation.md).
 
 ### Global 2.4 known-value updates
