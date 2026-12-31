@@ -798,6 +798,10 @@ teammate copy contributes its full Per-Recipient Healing. Morning Drizzle uses
 this single-target rule; its independently timed copies do not use the group-heal
 one-fifth multiplier.
 
+World to Sword's level 5 upgrade adds 10% to the outgoing healing bonus for
+12 seconds (buff 98806), additive with Herbal Resonance and Chill Beneath the
+Cloak. This increases eligible healing without changing the Qi Blade threshold.
+
 World to Sword snapshots fully buffed attack when its application action executes at cast time:
 
 ```text
