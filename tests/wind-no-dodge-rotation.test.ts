@@ -54,12 +54,12 @@ describe.each(["17", "19"])("Wind no-dodge preset at breakthrough %s", breakthro
     ).toBe(true)
     expect(timeline.some(row => row.step.event === "TakeDamage")).toBe(false)
     const breaths = casts.filter(row => row.step.skill === "DragonsBreath1")
-    expect(breaths).toHaveLength(4)
+    expect(breaths).toHaveLength(5)
     const drinks = casts.filter(row => row.step.skill === "DrunkenPoetDrinkCancel")
     expect(drinks).toHaveLength(2)
     for (const drink of drinks) {
       expect(drink.buffs.has("Intoxicated")).toBe(false)
-      expect(casts[casts.indexOf(drink) + 1].step.skill).toBe("Deflect")
+      expect(casts[casts.indexOf(drink) + 1].step.skill).toBe(drink === drinks[0] ? "Deflect" : "Defense")
     }
     const opener = breaths[0]
     expect(opener.startTime + Number(opener.actions.find(action => action.type === "damage")!.time)).toBeCloseTo(

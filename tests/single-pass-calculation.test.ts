@@ -166,12 +166,12 @@ describe("single-pass calculation", () => {
   )
   it("reuses a Wind comparison and resolves baseline, forced variant, and sampled run once each", async () => {
     const bundle = await windBundle()
-    // Healing requires live collectors. Keep the charge between doses and the Bladebound Thread anchor.
+    // Healing and Lantern self-hits require live collectors. Keep the opener anchor on Dragon's Breath.
     const rotation = bundle.timeline.rotation
     assert(rotation.start)
     const opener = rotation.steps
       .slice(0, rotation.start.step)
-      .filter(step => step.type !== "skill" || step.skill !== "UseMedicine")
+      .filter(step => step.type !== "skill" || !["UseMedicine", "DriftingLanterns"].includes(step.skill))
     bundle.timeline.rotation = {
       ...rotation,
       targetType: "Dummy",

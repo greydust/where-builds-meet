@@ -173,7 +173,7 @@ describe("Wind dummy preset", () => {
     expect(Number.isFinite(result.metrics.dps)).toBe(true)
   })
 
-  it("triggers Perfect Dodge from seven dummy attacks and three Soul casts", () => {
+  it("dodges the Lantern splash before the first dummy hit, six later attacks and triggers three Soul dodges", () => {
     const bundle = bundleFor()
     const { timeline } = calculateRotationBaseline(bundle)
     const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
@@ -204,12 +204,21 @@ describe("Wind dummy preset", () => {
     }
     const dodges = casts.filter(row => row.step.skill === "Dodge")
     expect(dodges).toHaveLength(7)
+    const splash = timeline
+      .filter(row => row.step.skill === "LanternVolley")
+      .flatMap(row =>
+        row.actions.filter(action => action.type === "damage").map(action => row.startTime + Number(action.time)),
+      )
+      .find(time => time > dodges[0].startTime)
+    assert(splash)
     for (const dodge of dodges) {
       const hit = timeline.find(row => row.step.event === "TakeDamage" && row.startTime >= dodge.startTime)
       assert(hit)
       const lead = hit.startTime - dodge.startTime
       expect(lead).toBeGreaterThan(0.03)
-      expect(successes.some(row => row.startTime === hit.startTime)).toBe(true)
+      const contact = dodge === dodges[0] ? splash : hit.startTime
+      if (dodge === dodges[0]) expect(contact).toBeLessThan(hit.startTime)
+      expect(successes.some(row => Math.abs(row.startTime - contact) < 1e-8)).toBe(true)
     }
     expect(casts.some(row => row.step.skill === "UseMedicine" || row.step.skill === "PerfectDodge")).toBe(false)
     const states = timeline.flatMap(row => Object.values(row.actionStates))
