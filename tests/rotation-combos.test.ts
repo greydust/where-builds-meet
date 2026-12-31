@@ -28,6 +28,29 @@ const input = (
 const casts = (setup: TimelineBuildInput) =>
   buildRotationTimeline(setup).filter(row => row.kind === "rotation" && row.step.type === "skill")
 
+describe("Nightwick follow-up", () => {
+  const tipsylay = castStep("NightwickTipsylay")
+  const primepick = castStep("NightwickPrimepick")
+  const weapons: TimelineBuildInput["weapons"] = ["skystrikeGauntlets", "rivenTwinblades"]
+
+  it("offers Primepick only for a fresh, unexpired Tipsylay", () => {
+    const rows = casts(input([tipsylay, primepick, castStep("Whaledraft")], { weapons }))
+    expect(rows.map(row => row.invalidCombo)).toEqual([undefined, undefined, undefined])
+    expect(rows[0].unavailableComboSkills).toContain("NightwickPrimepick")
+    expect(rows[1].unavailableComboSkills).not.toContain("NightwickPrimepick")
+    expect(rows[2].unavailableComboSkills).toContain("NightwickPrimepick")
+    expect(casts(input([tipsylay, castStep("Deflect"), primepick], { weapons }))[2].invalidCombo).toBe(true)
+    expect(casts(input([tipsylay, delayStep(5), primepick], { weapons })).at(-1)?.invalidCombo).toBe(true)
+  })
+
+  it.each([true, false])("loses Primepick on a legal Deflect cancel, editor timing %s", collectInterruptTimes => {
+    const steps = [{ ...tipsylay, interruptAt: 0.23912411 }, castStep("Deflect"), primepick]
+    const rows = casts(input(steps, { weapons, collectInterruptTimes }))
+    expect(rotationInterrupts(steps, allSkillDefinitions, weapons[0], rows).invalidSteps.size).toBe(0)
+    expect(rows[2].invalidCombo).toBe(true)
+  })
+})
+
 describe("Drunken Poet restart validation", () => {
   const poet = (interruptAt: string) => ({ type: "skill", skill: "DrunkenPoet", interruptAt }) as const
   const two = poet("DrunkenPoet2Hits")
