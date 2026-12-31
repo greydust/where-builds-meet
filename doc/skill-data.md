@@ -193,9 +193,9 @@ Quick drinking's Falcon projectile is requested at the raw action's 0.3s
 timeline marker. Three contacts land at 0.550s, 0.683s, and 0.816s from the
 drink start, each with 0.487872 Physical and Attribute coefficients and zero flat bonus.
 
-At 40 ms, both Draught presets use 14 Dragonquench casts in each of the four Deepdaze windows. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
+At 40 ms, ordinary Draught uses 15 Dragonquench casts in each Deepdaze window. BP uses 15, 14, 14 and 15. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
 
-Reveldrift's second hit at 0.401941710 s does not permit a same-priority Deepdaze Special. The ordinary opener uses Deflect after that hit. The BP opener uses the explicit 0.63 s Realmplay follow-up.
+Reveldrift's second hit at 0.401941710 s does not permit a same-priority Deepdaze Special. Both openers use Deflect after that hit.
 
 Both presets start at 8 m. Peakfall travels about 0.66 m before the strict
 6 m decision at 0.2 s. The far branch advances another 3.3 m and finishes
@@ -204,7 +204,7 @@ Hero's Blood overlap at about 0.468 s starts the clock. Jadeflush uses the sampl
 0.45 s, then corrects toward the target. Its first strike therefore uses
 the uncorrected displacement even when the second strike tracks.
 Fixed Qi events reproduce the BT19 Fully Relayed Min and Min BP runs,
-including the thresholds after recovery. The first breaks occur at 25.342 s and 25.369 s respectively. Both reach 29.99% again at 53.901 s. Ordinary exhausts the dummy again at 59.870 s.
+including the thresholds after recovery. The first breaks occur at 23.585 s and 25.179 s respectively. Ordinary reaches 29.99% again at 55.123 s. BP exhausts the dummy again at 58.169 s.
 Draught is available in the standard path selector.
 
 The four Fully Relayed builds derive from Dust's corresponding Min/Max gear at

@@ -1,6 +1,16 @@
 # Draught heavy ping and dummy retiming
 
-## 40 ms presets with Deflect input latency
+## Drifting Lanterns at 40 ms
+
+Both presets open at 8 m and start the clock with Hero’s Blood after Peakfall misses. Follow Tipsylay directly with Primepick, then Whaledraft. The chain notation below counts Dragonquench stages between resets. Special means Hero’s Blood – Inebriate.
+
+Ordinary disables dummy attacks. Open with Drifting Lanterns and Flute of the Tides. Use 4–4–3–Special–4 in each Deepdaze window for 84 heavy contacts. Both Bursting Nine volleys land at close range after the fourth Peakfall. Reveldrift restores Strayhunt before the final Drunkslay payout at 59.983 s.
+
+BP uses Drifting Lanterns twice. Whaledraft dodges the first Lantern self-hit at 5.143 s. Ghostly Step – Umbra covers five dodges from 23.5 through 47.5 s, including Tipsylay at 47.5 s. Use 4–4–3–Special–4 first, 4–4–2–Special–4 twice, then 4–4–4–3–Special for 82 heavy contacts. The last payout lands at 59.967 s after Strayhunt expires, so it receives no Wildstride replay bonus. The simulation uses the modeled Tipsylay recovery after a dodge.
+
+Both routes land all 44 enhanced Special contacts. The reviews below describe earlier presets.
+
+## Earlier 40 ms presets with Deflect input latency
 
 Both presets start at 8 m. Peakfall misses before Hero’s Blood opens combat. Ordinary uses Reveldrift Cancel, Deflect and a 60 ms delay before Nightwick. Successful Deflect catches the 5.5 s attack and funds the second Flute. Wait 350 ms before the second Peakfall to keep the second heavy sequence inside Deepdaze. BP uses Realmplay and a 45 ms delay instead, catching the first attack during Nightwick’s follow-up. The ordinary file is now `draught-dummy-1-min.json`. Saved selections using the former 10ms suffix resolve to this preset.
 
