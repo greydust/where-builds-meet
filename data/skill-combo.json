@@ -47,6 +47,7 @@
       "consecutive": true
     },
     "castlink": { "skills": ["CastlinkSelect"] },
+    "nightwick": { "skills": ["NightwickPrimepick"], "consecutive": true },
     "dragonquench": { "skills": ["Dragonquench2", "Dragonquench3", "Dragonquench4"], "consecutive": true },
     "greedBane": { "skills": ["GreedBanePursuit", "GreedBaneSoul"], "consecutive": true },
     "hiddenSwordLight": {
@@ -459,6 +460,7 @@
     ],
     "Peakfall": [{ "group": "castlink", "from": 0.283, "opens": 0.504, "until": 2.546 }],
     "PeakfallJadeflush": [{ "group": "castlink", "from": 0.283, "opens": 0.504, "duration": 3 }],
+    "NightwickTipsylay": [{ "group": "nightwick", "from": 0.068, "opens": 0.85, "duration": 5 }],
     "Dragonquench1": [{ "group": "dragonquench", "from": 0.222, "skills": ["Dragonquench2"], "until": 0.794 }],
     "Dragonquench2": [{ "group": "dragonquench", "from": 0.212, "skills": ["Dragonquench3"], "until": 0.895 }],
     "Dragonquench3": [{ "group": "dragonquench", "from": 0.13, "skills": ["Dragonquench4"], "until": 0.923 }],

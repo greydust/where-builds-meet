@@ -135,7 +135,16 @@ readiness from Castlink or a supported Nightwick follow-up. Native Peakfall
 20902102 and Castlink - Jadeflush 20902104 attach the Whaledraft marker 200268
 and Binge bonus 200266. The ordinary and held drinking action 20902006 and
 light-attack Binge Marks are outside this route. In both dummy presets,
-use Whaledraft immediately after Nightwick – Primepick. Primepick installs
+follow Nightwick – Tipsylay directly with Primepick, then Whaledraft.
+Global HD 27bf9ab8 action 20902108 (timeline 117, graph 16, node 86) binds
+buff 200260 to Tipsylay at +0.068s. Slot mode 7200230211 grants Primepick
+for up to five seconds. The combo uses Tipsylay’s modeled 0.85s MOVEPOST.
+Replacing Tipsylay with another main action, including ordinary Deflect,
+removes the slot even if the timer has time left. A Perfect Dodge during
+Tipsylay does not regrant it. Whether dodge timeline 119 changes recovery
+remains unconfirmed.
+
+Primepick installs
 Quick Drink in slot 2 for its current action. Starting Reveldrift clears
 that replacement even if the two-second accumulation buffs remain active.
 Realmplay does not restore it. Source evidence comes from Global Normal
