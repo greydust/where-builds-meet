@@ -211,13 +211,15 @@ describe("Wind dummy preset", () => {
       )
       .find(time => time > dodges[0].startTime)
     assert(splash)
+    const firstAttack = timeline.find(row => row.step.event === "TakeDamage")
+    assert(firstAttack)
+    expect(splash).toBeLessThan(firstAttack.startTime)
     for (const dodge of dodges) {
       const hit = timeline.find(row => row.step.event === "TakeDamage" && row.startTime >= dodge.startTime)
       assert(hit)
       const lead = hit.startTime - dodge.startTime
       expect(lead).toBeGreaterThan(0.03)
       const contact = dodge === dodges[0] ? splash : hit.startTime
-      if (dodge === dodges[0]) expect(contact).toBeLessThan(hit.startTime)
       expect(successes.some(row => Math.abs(row.startTime - contact) < 1e-8)).toBe(true)
     }
     expect(casts.some(row => row.step.skill === "UseMedicine" || row.step.skill === "PerfectDodge")).toBe(false)
