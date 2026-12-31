@@ -139,9 +139,9 @@
     { "type": "skill", "skill": "SnowpartingLightCharged" },
     { "type": "skill", "skill": "SnowpartingHeavyVC" },
     { "type": "event", "event": "Qi", "startTime": 0.001, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 24.947108998596025, "targetQiRatio": 0 },
+    { "type": "event", "event": "Qi", "startTime": 24.833, "targetQiRatio": 0 },
     { "type": "event", "event": "Qi", "startTime": 35.311, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 52.702000000000005, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 52.906, "targetQiRatio": 0.3999 },
     { "type": "event", "event": "BattleEnd", "startTime": 60 }
   ],
   "ping": 40,
