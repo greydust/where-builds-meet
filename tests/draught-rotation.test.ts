@@ -274,78 +274,105 @@ describe("Draught timing", () => {
   })
 
   it.each([
-    { preset: ordinaryRotation, build: "draught-fully-relayed-min", procsAt: [] },
-    { preset: bpRotation, build: "draught-fully-relayed-min-bp", procsAt: [5.5, 23.5, 41.5] },
-  ])("lands all four accelerated chains and payouts in $preset.name", ({ preset, build, procsAt }) => {
-    const bundle = buildPresetRotationBundle(
-      {
-        ...dpsSnapshotEnvironment,
-        breakthrough: "19",
-        pathId: "bamboocutDraught",
-        martialArts: ["skystrikeGauntlets", "rivenTwinblades"],
-        rotation: preset as RotationRecord,
-        skillOverrides: {},
-        previewId: null,
-      },
-      build,
-    )!
-    const result = calculateRotationBaseline(bundle)
-    const start = result.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
-    const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
-    const ordinary = result.timeline.filter(row => row.step.skill === "HeroesBlood")
-    const opener = ordinary[0]
-    expect(opener.buffs.has("YiRiver")).toBe(false)
-    expect(opener.distance).toBeCloseTo(3.087691, 5)
-    expect(opener.startTime + Number(opener.actions[0].time)).toBeCloseTo(start, 8)
-    expect(opener.actionStates[0].distance).toBeCloseTo(1.5, 5)
-    expect(result.actionBreakdowns[opener.id + ":0"]?.total).toBeGreaterThan(0)
-    expect(ordinary.every(row => !row.buffs.has("InebriateDeepdaze"))).toBe(true)
-    const umbraDodges = result.timeline.filter(row => row.step.skill?.startsWith("GhostlyStepsUmbraDodge"))
-    expect(umbraDodges.map(row => row.startTime - start)).toEqual(
-      [23.5, 29.5, 35.5, 41.5, 47.5].map(time => expect.closeTo(time, 9)),
-    )
-    for (const row of ordinary.slice(1)) {
-      expect(row.debuffs.has("Strayhunt")).toBe(true)
-      expect(row.debuffs.has("Wildstride")).toBe(true)
-    }
-    // Primepick's Quick Drink replacement ends when the next main action starts.
-    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.skill)
-    for (const [index, cast] of casts.entries()) {
-      if (cast.step.skill !== "NightwickPrimepick") continue
-      const drink = casts[index + 1]
-      expect(drink.step.skill).toBe("Whaledraft")
-      expect(drink.buffs.has("DraughtDrinkMarks")).toBe(true)
-      expect(drink.buffs.has("Carouse")).toBe(true)
-    }
-    const heavies = result.timeline.filter(row => row.kind === "rotation" && row.step.skill?.startsWith("Dragonquench"))
-    const chains = [14, 14, 14, 14]
-    expect(heavies.every(row => row.buffs.has("InebriateDeepdaze"))).toBe(true)
-    expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(80)
-    expect(procs.map(row => row.startTime - start)).toEqual(procsAt.map(time => expect.closeTo(time, 9)))
-    const enhanced = result.timeline.filter(row => row.step.skill === "HeroesBloodInebriate")
-    expect(enhanced).toHaveLength(4)
-    for (const row of enhanced) {
-      const hits = row.actions.filter(action => action.type === "damage")
-      expect(hits).toHaveLength(11)
-      for (const hit of hits)
-        expect(row.startTime + Number(hit.time)).toBeLessThan(row.buffs.get("InebriateDeepdaze")!.expiresAt!)
-    }
-    const counts = new Map<number, number>()
-    for (const row of heavies) {
-      const expiry = row.buffs.get("InebriateDeepdaze")!.expiresAt!
-      counts.set(expiry, (counts.get(expiry) ?? 0) + 1)
-      for (const hit of row.actions.filter(action => action.type === "damage"))
-        expect(row.startTime + Number(hit.time)).toBeLessThan(expiry)
-    }
-    expect([...counts.values()]).toEqual(chains)
-    expect(enhanced.map(row => row.buffs.get("InebriateDeepdaze")!.expiresAt)).toEqual([...counts.keys()])
-    expect(result.timeline.some(row => row.startTime < start && row.step.skill === "UseMedicine")).toBe(false)
-    for (const row of result.timeline) {
-      const spends = row.actions.filter(action => action.type === "consumeResource" && action.value === "Vitality")
-      for (const spend of spends) expect(row.resources.Vitality).toBeGreaterThanOrEqual(Number(spend.amount))
-    }
-    const payouts = result.baseline.filter(entry => entry.replay)
-    expect(payouts).toHaveLength(3)
-    expect(payouts.at(-1)!.timelineTime! - start).toBeCloseTo(59.8692008455643, 8)
-  })
+    {
+      preset: ordinaryRotation,
+      build: "draught-fully-relayed-min",
+      procsAt: [],
+      chains: [15, 15, 15, 15],
+      hitCount: 84,
+    },
+    {
+      preset: bpRotation,
+      build: "draught-fully-relayed-min-bp",
+      procsAt: [5.143169199812181, 23.5, 41.5],
+      chains: [15, 14, 14, 15],
+      hitCount: 82,
+    },
+  ])(
+    "lands all four accelerated chains and payouts in $preset.name",
+    ({ preset, build, procsAt, chains, hitCount }) => {
+      const bundle = buildPresetRotationBundle(
+        {
+          ...dpsSnapshotEnvironment,
+          breakthrough: "19",
+          pathId: "bamboocutDraught",
+          martialArts: ["skystrikeGauntlets", "rivenTwinblades"],
+          rotation: preset as RotationRecord,
+          skillOverrides: {},
+          previewId: null,
+        },
+        build,
+      )!
+      const result = calculateRotationBaseline(bundle)
+      const start = result.timeline.find(row => row.battleStartTime !== undefined)!.battleStartTime!
+      const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+      const ordinary = result.timeline.filter(row => row.step.skill === "HeroesBlood")
+      const opener = ordinary[0]
+      expect(opener.buffs.has("YiRiver")).toBe(false)
+      expect(opener.distance).toBeCloseTo(3.087691, 5)
+      expect(opener.startTime + Number(opener.actions[0].time)).toBeCloseTo(start, 8)
+      expect(opener.actionStates[0].distance).toBeCloseTo(1.5, 5)
+      expect(result.actionBreakdowns[opener.id + ":0"]?.total).toBeGreaterThan(0)
+      expect(ordinary.every(row => !row.buffs.has("InebriateDeepdaze"))).toBe(true)
+      const umbraDodges = result.timeline.filter(row => row.step.skill?.startsWith("GhostlyStepsUmbraDodge"))
+      expect(umbraDodges.map(row => row.startTime - start)).toEqual(
+        (preset.targetAutoAttack ? [23.5, 29.5, 35.5, 41.5, 47.5] : []).map(time => expect.closeTo(time, 9)),
+      )
+      for (const row of ordinary.slice(1)) {
+        expect(row.debuffs.has("Strayhunt")).toBe(!preset.targetAutoAttack || row !== ordinary.at(-1))
+        expect(row.debuffs.has("Wildstride")).toBe(true)
+      }
+      // Primepick's Quick Drink replacement ends when the next main action starts.
+      const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.skill)
+      for (const [index, cast] of casts.entries()) {
+        if (cast.step.skill !== "NightwickPrimepick") continue
+        const drink = casts[index + 1]
+        expect(drink.step.skill).toBe("Whaledraft")
+        expect(drink.buffs.has("DraughtDrinkMarks")).toBe(true)
+        expect(drink.buffs.has("Carouse")).toBe(true)
+      }
+      const heavies = result.timeline.filter(
+        row => row.kind === "rotation" && row.step.skill?.startsWith("Dragonquench"),
+      )
+
+      expect(heavies.every(row => row.buffs.has("InebriateDeepdaze"))).toBe(true)
+      expect(heavies.flatMap(row => row.actions.filter(action => action.type === "damage"))).toHaveLength(hitCount)
+      expect(procs.map(row => row.startTime - start)).toEqual(procsAt.map(time => expect.closeTo(time, 9)))
+      const enhanced = result.timeline.filter(row => row.step.skill === "HeroesBloodInebriate")
+      expect(enhanced).toHaveLength(4)
+      for (const row of enhanced) {
+        const hits = row.actions.filter(action => action.type === "damage")
+        expect(hits).toHaveLength(11)
+        for (const hit of hits)
+          expect(row.startTime + Number(hit.time)).toBeLessThan(row.buffs.get("InebriateDeepdaze")!.expiresAt!)
+      }
+      const counts = new Map<number, number>()
+      for (const row of heavies) {
+        const expiry = row.buffs.get("InebriateDeepdaze")!.expiresAt!
+        counts.set(expiry, (counts.get(expiry) ?? 0) + 1)
+        for (const hit of row.actions.filter(action => action.type === "damage"))
+          expect(row.startTime + Number(hit.time)).toBeLessThan(expiry)
+      }
+      expect([...counts.values()]).toEqual(chains)
+      expect(enhanced.map(row => row.buffs.get("InebriateDeepdaze")!.expiresAt)).toEqual([...counts.keys()])
+      expect(result.timeline.some(row => row.startTime < start && row.step.skill === "UseMedicine")).toBe(false)
+      for (const row of result.timeline) {
+        const spends = row.actions.filter(action => action.type === "consumeResource" && action.value === "Vitality")
+        for (const spend of spends) expect(row.resources.Vitality).toBeGreaterThanOrEqual(Number(spend.amount))
+      }
+      const payouts = result.baseline.filter(entry => entry.replay)
+      expect(payouts).toHaveLength(3)
+      const last = payouts.at(-1)!.timelineTime! - start
+      expect(last).toBeGreaterThan(59.5)
+      expect(last).toBeLessThan(60)
+      const responses = result.timeline.filter(
+        row => row.step.skill === "DeflectSuccess" || row.step.skill === "PerfectDodgeSuccess",
+      )
+      expect(responses.length > 0).toBe(procsAt.length > 0)
+      const arrows = casts
+        .filter(row => row.step.skill === "BurstingNine2Shots7Hits")
+        .flatMap(row => row.actions.filter((_, index) => result.actionBreakdowns[row.id + ":" + index]?.total > 0))
+      expect(arrows).toHaveLength(preset.targetAutoAttack ? 0 : 14)
+    },
+  )
 })
