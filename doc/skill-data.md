@@ -3406,7 +3406,9 @@ Rhythm of Accord, Crane's Cry and End of Gale restore 100 Noble Will
 once when Rhythm of Accord or Crane's Cry hits during Exhausted. Follow
 that reset immediately with Ripple.
 
-For Jadebreaker, move to 7.24 m during Flute of the Tides and cancel with
+Keep Jadebreaker near 7.5 m for all four casts. The three ordinary waves
+miss at 8 m against the dummy even when the enhanced rings can reach it.
+Move to 6.6 m during Flute of the Tides and cancel with
 Deflect followed by a 0.63s delay. Boundless Bloom's first hit starts combat. Use Crane Wings
 and End of Gale, then wait 0.06s before Crane's Cry to align Yi River
 stacks with Ripple one. Cancel the recovery with ordinary Deflect.
@@ -3414,15 +3416,15 @@ Approach for 0.18s after Ripple one. Start the first heavy combo at
 7.26 m and separate it from the second with ordinary Deflect. Follow Crane
 Wings with Verdant Gust, a third heavy combo and Crane's Cry. Cancel with
 ordinary Deflect, retreat for 0.32s and use End of Gale. Retreat
-during Flute, cancel with Defense and retreat for another 0.138s to start Ripple two
-at 8.68 m. Its enhanced wave breaks the dummy at
-29.924s. Retreat for 0.44s and use Crane Wings. Walk toward 9.26 m for
+during Flute to 7.5 m, cancel with Defense and wait 0.138s. Ripple two's
+second enhanced hit breaks the dummy at 30.014s.
+Retreat to 8 m during the 0.44s delay and use Crane Wings. Return to 8 m over
 0.12s so Tangled Gauze lands before Crane's Cry. Cast Ripple immediately,
-then use Boundless Bloom and approach for 0.624s. End of Gale returns
+then use Boundless Bloom and approach to 5.63 m over 0.624s. End of Gale returns
 you to 7.13 m. Separate two heavy combos with Deflect. All five heavy combos
 land all four hits. Use the Crane combo and cancel Crane's Cry with
-ordinary Deflect. Spend the last 50 Vitality on Flute and cast Ripple
-four. At 40 ms the first Boundless Bloom hit at 59.397s triggers the
+ordinary Deflect. Spend the last 50 Vitality on Flute while moving to 7.5 m
+for Ripple four. At 40 ms the first Boundless Bloom hit at 59.397s triggers the
 sixth Morale Chant strike. The second hit lands at 59.897s.
 
 Dawnsun uses Dragon's Breath to apply Combustion and Intoxicated.
