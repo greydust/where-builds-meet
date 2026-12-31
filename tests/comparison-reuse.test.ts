@@ -175,7 +175,7 @@ it.each([
       { label: "Affinity", stats: { ...stats, affinity: stats.affinity - 0.1 } },
     ]
     // Lantern splash changes the player's HP as attack changes, so both variants need live resolution.
-    const baseline = checkAgainstRebuild(bundle, pathId === "bellstrikeBolt" ? 2 : 1, true)
+    const baseline = checkAgainstRebuild(bundle, pathId === "bellstrikeSplendor" ? 1 : 2, true)
     expect(Object.values(baseline.actionBreakdowns).some(hit => hit.machineChecks?.length)).toBe(true)
   },
   30000,
