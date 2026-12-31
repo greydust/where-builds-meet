@@ -3080,16 +3080,15 @@ the default. Both use Sober Sorrow
 before the first Sword Special so the first two bursts benefit from Empowered
 River Flow and five Soul-Shaken stacks.
 
-After Flute and Deflect, continue to 8.9 m over 1.29 s with Dragon Head or 1.825 s without it.
+Both routes cast Drifting Lanterns twice. Retreat toward 8.5 m with Dragon Head or toward 8.9 m without it. The short wait after Lanterns leaves the latter charge starting near 6 m. Use Ghostly Step immediately after the first seven-hit Inner Track Slash, then use a full Sword Special to retreat before the second charge.
 
-At 40 ms, use a full Sword Special to retreat before the second charge.
-Both routes use Ghostly Step immediately after the first seven-hit Inner Track Slash. Retreat for another 0.043 s with Dragon Head or 0.084 s without it before the second charge. Dragon Head - Tide lands during Flute and Exhausted.
+With Dragon Head, follow the second Sweep All with Sword Special and Crisscross before the six-hit Sober Sorrow. Cancel the next Inner Track Slash after four hits and use a short Defense after the second Flute. Dragon Head lands during Empowered River Flow, Flute and Exhausted. Use five hits of the last Inner Track Slash before the third Flute.
 
-Cancel the second Inner Track Slash with Deflect after five hits with Dragon Head or two hits without it, then use Flute and Deflect. Cast a third Flute with Deflect after the last Sober Sorrow on the Dragon Head route. Follow that Flute with two Sword Special → Crisscross → Deflect sequences before the final Inner Track Slash. On the default route, use two Sword Special → Crisscross → Deflect sequences on each side of the third Inner Track Slash. Land both seven-hit Bursting Nine volleys before the fourth Sweep All. Use two Sword Special → Crisscross → Deflect sequences after the last Sober Sorrow before casting the third Flute and Deflect. Both routes finish with a full four-hit Special.
+Without Dragon Head, cancel the second Inner Track Slash after three hits. Cast the second Drifting Lanterns before the fourth Sweep All and keep the last seven-hit Inner Track Slash for the fifth Sweep All. Both routes end with a full four-hit Sword Special.
 
 | Preset ID            | Blood Bursts |  Ping | Dragon Head |
 | -------------------- | -----------: | ----: | ----------- |
-| dummy-1-min-37-bb-dh |           38 | 40 ms | Yes         |
+| dummy-1-min-37-bb-dh |           37 | 40 ms | Yes         |
 | dummy-1-min-38-bb    |           40 | 40 ms | No          |
 
 For calibration, enable automatic Qi damage on the Sword Trial Dummy with

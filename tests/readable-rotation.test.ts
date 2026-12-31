@@ -109,7 +109,7 @@ describe("readableRotationText", () => {
 
   it("shows hit counts and named timings in the Umbra preset", () => {
     const readable = readableUmbra(umbraRotation as RotationRecord)
-    expect(readable).toMatch(/^Poet \(Instant Drink, -4s\) > Deflect \(-4s\) > Flute \(Startup, -4s\)/)
+    expect(readable).toMatch(/^Poet \(Instant Drink, -4s\) > Deflect \(-4s\) > Flute \(Startup, -3\.5s\)/)
     expect(readable).toContain("Sword Charged (4 hits, start at hit 1)")
     expect(readable).toContain("Spear Q (5 hits)")
     expect(readable).toContain("Special (Crisscross), Crisscross - Inner Balance Strike III (1 hit)")

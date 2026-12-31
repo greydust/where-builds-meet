@@ -1709,11 +1709,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 102887.94244807314,
-      "totalDamage": 6173276.546884389,
+      "dps": 106949.68873794076,
+      "totalDamage": 6416981.324276446,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-37-bb-dh/umbra-full/19": {
       "fixture": {
@@ -1739,11 +1739,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 102227.14238065932,
-      "totalDamage": 6133628.54283956,
+      "dps": 105506.35828055473,
+      "totalDamage": 6330381.496833284,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-37-bb-dh/umbra-fully-relayed-max-mystic/19": {
       "fixture": {
@@ -1769,11 +1769,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 99593.42286667816,
-      "totalDamage": 5975605.37200069,
+      "dps": 103581.00165096288,
+      "totalDamage": 6214860.099057773,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-37-bb-dh/umbra-fully-relayed/19": {
       "fixture": {
@@ -1799,11 +1799,11 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 99066.37948331943,
-      "totalDamage": 5943982.768999166,
+      "dps": 102273.61894374862,
+      "totalDamage": 6136417.136624917,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60
+      "duration": 60.00000000000001
     },
     "bellstrikeUmbra/dummy-1-min-38-bb/umbra-full-max-mystic/19": {
       "fixture": {
@@ -1829,8 +1829,8 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 101136.30481941426,
-      "totalDamage": 6068178.289164856,
+      "dps": 105360.90916479832,
+      "totalDamage": 6321654.549887899,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -1859,8 +1859,8 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 101162.49869966011,
-      "totalDamage": 6069749.921979606,
+      "dps": 104946.02494251933,
+      "totalDamage": 6296761.49655116,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -1889,8 +1889,8 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 97828.82589633885,
-      "totalDamage": 5869729.553780331,
+      "dps": 101960.66596182476,
+      "totalDamage": 6117639.957709486,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -1919,8 +1919,8 @@
         },
         "enduranceFood": "SwallowsAgility"
       },
-      "dps": 98013.49019412843,
-      "totalDamage": 5880809.411647706,
+      "dps": 101701.53567521344,
+      "totalDamage": 6102092.140512806,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
