@@ -1,5 +1,10 @@
 # Localization translation review
 
+Dust reuses Kite’s Fully Relayed Min BP Build label in all 11 published
+non-English locales. Dummy 1 Min BP IV uses Kite’s IV BP DH label through
+Breaking Point, omitting the Dragon Head suffix. These 22 cells reuse
+catalog terminology. No new human or browser review was performed.
+
 The Silkbind - Deluge subtitle adds 11 localized labels using the Silkbind - Wings
 format and existing Deluge names. Independent AI review checked each combination
 against both catalog entries. The buttons reuse the full and short Floating Grace

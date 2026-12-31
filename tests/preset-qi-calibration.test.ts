@@ -22,6 +22,7 @@ function calibrationSetup({ pathId, fixture }: Fixture) {
     case "silkbindDeluge":
       return { build, divinecraft: "WaterFire", script: "Purewrath" }
     case "bamboocutDust":
+      if (id === "dust-dummy-1-min-bp-iv") return { build: "dust-fully-relayed-min-bp", ...attack }
       return { build: "dust-fully-relayed-min", ...attack }
     case "silkbindWings":
       return { build: "wings-fully-relayed-min", ...attack }

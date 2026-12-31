@@ -49,6 +49,8 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Wind     | Dummy 1 Min IV No Dodge  | Infinite | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Wind     | Dummy 1 Min No Dodge     | Finite   | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Dust     | Dummy 1 Min              | Finite   | Off          | Default build                                                                                                                                 |
+| Dust     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                             |
+| Dust     | Dummy 1 Min BP IV        | Infinite | On           | Fully Relayed Min BP. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                             |
 | Dust     | Dummy 1 Min 100% PC      | Finite   | Off          | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
 | Kite     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP.                                                                                                                         |
 | Kite     | Dummy 1 Min IV BP DH     | Infinite | On           | Fully Relayed Max BP. Use Dragon Head.                                                                                                        |

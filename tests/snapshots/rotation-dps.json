@@ -488,8 +488,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 85861.25204303808,
-      "totalDamage": 5151675.122582285,
+      "dps": 86981.60304557375,
+      "totalDamage": 5218896.182734425,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -517,8 +517,37 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 81578.99602890192,
-      "totalDamage": 4894739.761734115,
+      "dps": 82618.49696003794,
+      "totalDamage": 4957109.817602277,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min-100pc/dust-fully-relayed-min-bp/19": {
+      "fixture": {
+        "build": "dust-fully-relayed-min-bp",
+        "rotation": "dust-dummy-1-min-100pc",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 82320.43378682258,
+      "totalDamage": 4939226.0272093555,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -546,8 +575,124 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 82570.1437634567,
-      "totalDamage": 4954208.625807402,
+      "dps": 83620.67956098198,
+      "totalDamage": 5017240.773658919,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min-bp-iv/dust-full-min/19": {
+      "fixture": {
+        "build": "dust-full-min",
+        "rotation": "dust-dummy-1-min-bp-iv",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 97656.09561382273,
+      "totalDamage": 5859365.736829364,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min-bp-iv/dust-fully-relayed-max/19": {
+      "fixture": {
+        "build": "dust-fully-relayed-max",
+        "rotation": "dust-dummy-1-min-bp-iv",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 92047.77974242062,
+      "totalDamage": 5522866.784545237,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min-bp-iv/dust-fully-relayed-min-bp/19": {
+      "fixture": {
+        "build": "dust-fully-relayed-min-bp",
+        "rotation": "dust-dummy-1-min-bp-iv",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 98150.15069175867,
+      "totalDamage": 5889009.04150552,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min-bp-iv/dust-fully-relayed-min/19": {
+      "fixture": {
+        "build": "dust-fully-relayed-min",
+        "rotation": "dust-dummy-1-min-bp-iv",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 93132.97599341076,
+      "totalDamage": 5587978.559604646,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -558,7 +703,7 @@
         "rotation": "dust-dummy-1-min",
         "martialArts": ["everspring", "unfettered"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -575,8 +720,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 91826.88853997739,
-      "totalDamage": 5509613.312398643,
+      "dps": 93153.7953756765,
+      "totalDamage": 5589227.72254059,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -587,7 +732,7 @@
         "rotation": "dust-dummy-1-min",
         "martialArts": ["everspring", "unfettered"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -604,8 +749,37 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 86907.30691161957,
-      "totalDamage": 5214438.414697174,
+      "dps": 88066.64464154534,
+      "totalDamage": 5283998.67849272,
+      "hps": 0,
+      "totalHealing": 0,
+      "duration": 60
+    },
+    "bamboocutDust/dust-dummy-1-min/dust-fully-relayed-min-bp/19": {
+      "fixture": {
+        "build": "dust-fully-relayed-min-bp",
+        "rotation": "dust-dummy-1-min",
+        "martialArts": ["everspring", "unfettered"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 88574.85278471302,
+      "totalDamage": 5314491.167082781,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60
@@ -616,7 +790,7 @@
         "rotation": "dust-dummy-1-min",
         "martialArts": ["everspring", "unfettered"],
         "breakthrough": "19",
-        "ping": 30,
+        "ping": 40,
         "food": "SimmeringFishSlices",
         "divinecraft": "Fire",
         "script": "None",
@@ -633,8 +807,8 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 87966.95372243926,
-      "totalDamage": 5278017.223346355,
+      "dps": 89128.5567931556,
+      "totalDamage": 5347713.407589336,
       "hps": 0,
       "totalHealing": 0,
       "duration": 60

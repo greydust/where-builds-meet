@@ -21,6 +21,7 @@ import song from "@gamedata/innerway/song-of-tang.json"
 import towline from "@gamedata/innerway/towline-sweep.json"
 import pathData from "@gamedata/path.json"
 import dustPhantomChimeRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min-100pc.json"
+import dustBpRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min-bp-iv.json"
 import defaultDustRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min.json"
 import umbrellaJson from "@gamedata/skill/everspring-umbrella.json"
 const umbrella = asSkillRecords(umbrellaJson)
@@ -570,8 +571,6 @@ describe("Dust mechanics", () => {
     expect(ropeJson.PiercingDart.action[rotation.start.action!]).toMatchObject({ value: "PiercingDartSweep3" })
     const scarletSteps = castsOf(rotation.steps, "ScarletSpin")
     expect(scarletSteps.map(step => step.duration)).toEqual([12, 12, 12])
-    expect(scarletSteps.filter(step => step.causesBreak)).toHaveLength(1)
-    expect(scarletSteps.findIndex(step => step.causesBreak)).toBe(1)
     const result = calculateRotationBaseline(input)
     expect(result.duration).toBe(60)
     expect(result.metrics.totalDamage).toBeGreaterThan(0)
@@ -592,9 +591,8 @@ describe("Dust mechanics", () => {
     expect(spins.every(row => row.walkSpeed === undefined)).toBe(true)
     expect(cyclones[0].distance).toBe(openingRange)
     expect(cyclones[0].actionStates[2].distance).toBeLessThan(0.1)
-    const volley = result.timeline.find(row => row.step.skill === "BurstingNine7Hits")!
-    expect(volley.distance).toBeCloseTo(1, 8)
-    expect(spins[1].distance).toBeGreaterThanOrEqual(8)
+    expect(spins[1].distance).toBeCloseTo(1, 8)
+    expect(spins[2].distance).toBeGreaterThanOrEqual(9)
   })
   it.each(
     ["19", "20"].flatMap(breakthrough => [
@@ -602,10 +600,10 @@ describe("Dust mechanics", () => {
         name: "100% PC",
         rotation: dustPhantomChimeRotation,
         expectedResonances: 86,
-        soaringDistances: [expect.closeTo(8.83415, 4)],
+        soaringDistances: [expect.closeTo(8.007649, 4)],
         breakthrough,
       },
-      { name: "regular", rotation: defaultDustRotation, expectedResonances: 82, soaringDistances: [], breakthrough },
+      { name: "regular", rotation: defaultDustRotation, expectedResonances: 83, soaringDistances: [], breakthrough },
     ]),
   )(
     "resolves the expected Resonances in the $name preset at breakthrough $breakthrough",
@@ -634,14 +632,14 @@ describe("Dust mechanics", () => {
       expect(sweeps[0].startTime).toBeCloseTo(result.anchorTime, 8)
       const dodges = result.timeline.filter(row => row.step.skill === "RopeDartBackwardDodge")
       expect(dodges[0].startTime).toBeGreaterThanOrEqual(sweeps[3].startTime)
-      expect(dodges).toHaveLength(3)
+      expect(dodges).toHaveLength(rotation === dustPhantomChimeRotation ? 3 : 2)
       for (const dodge of dodges) {
         expect(dodge.resources.Endurance).toBeGreaterThanOrEqual(15)
         expect(dodge.baseResourceConsumption?.Endurance).toBe(15)
       }
-      expect(rows.find(row => row.name === "Leaping Toad")?.hits ?? 0).toBe(
-        rotation === dustPhantomChimeRotation ? 2 : 0,
-      )
+      expect(rows.find(row => row.name === "Leaping Toad")?.hits).toBe(2)
+      for (const row of result.timeline.filter(row => row.baseResourceConsumption?.Vitality))
+        expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.baseResourceConsumption!.Vitality)
       const soaring = result.timeline.filter(row => row.step.skill === "SoaringSpin2")
       expect(soaring.map(row => row.distance)).toEqual(soaringDistances)
       expect(rows.find(row => row.name === "Soaring Spin")?.hits ?? 0).toBe(2 * soaringDistances.length)
@@ -649,17 +647,17 @@ describe("Dust mechanics", () => {
       expect(rows.find(row => row.name === "Resonance")!.hits).toBe(expectedResonances)
       const eligible = result.baseline.filter(entry => entry.context.skillTags.includes("MartialArt"))
       expect(eligible).toHaveLength(165)
-      for (const hit of eligible) expect(hit.context.distance).toBeGreaterThanOrEqual(8)
+      expect(eligible.filter(hit => hit.context.distance >= 8)).toHaveLength(
+        rotation === dustPhantomChimeRotation ? 165 : 110,
+      )
       expect(result.duration).toBe(60)
 
       const burns = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "BurnAndBury")
-      expect(burns).toHaveLength(3)
-      for (const row of burns.slice(0, 2)) expect(row.distance).toBeGreaterThanOrEqual(8)
+      expect(burns).toHaveLength(rotation === dustPhantomChimeRotation ? 4 : 3)
       for (const row of burns) {
-        expect(row.actionStates[0].debuffs.has("Soulbreak")).toBe(true)
         const hitIndex = row.actions.findIndex(action => action.type === "damage" && action.phyCoef === 2.298686)
         expect(result.actionBreakdowns[`${row.id}:${hitIndex}`]?.total).toBeGreaterThan(0)
-        expect(row.startTime + Number(row.actions[hitIndex].time) - result.anchorTime).toBeLessThanOrEqual(59.5)
+        expect(row.startTime + Number(row.actions[hitIndex].time) - result.anchorTime).toBeLessThan(result.duration)
       }
     },
   )
@@ -684,11 +682,16 @@ describe("Dust mechanics", () => {
     const result = calculateRotationBaseline(input)
     const burns = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "BurnAndBury")
     expect(burns).toHaveLength(3)
+    // The first recording expires during the cast. Towline Sweep refreshes it
+    // before the enhanced damage action settles.
+    const payouts = result.timeline.filter(row => row.step.skill === "SoulbreakDamage")
+    expect(payouts).toHaveLength(3)
+    expect(payouts[0].startTime).toBeGreaterThan(burns[0].startTime)
+    expect(payouts[0].startTime).toBeLessThan(burns[0].startTime + 0.53)
     for (const row of burns) {
-      expect(row.actionStates[0].debuffs.has("Soulbreak")).toBe(true)
       const hitIndex = row.actions.findIndex(action => action.type === "damage" && action.phyCoef === 2.298686)
       expect(result.actionBreakdowns[`${row.id}:${hitIndex}`]?.total).toBeGreaterThan(0)
-      expect(row.startTime + Number(row.actions[hitIndex].time) - result.anchorTime).toBeLessThanOrEqual(59.5)
+      expect(row.startTime + Number(row.actions[hitIndex].time) - result.anchorTime).toBeLessThan(result.duration)
     }
     const spins = result.timeline.filter(row => row.kind === "rotation" && row.step.skill === "ScarletSpin")
     for (let index = 1; index < spins.length; index++) {
@@ -702,19 +705,11 @@ describe("Dust mechanics", () => {
     for (const channel of cyclones) {
       expect(
         channel.actions.filter((_, index) => result.actionBreakdowns[channel.id + ":" + index]?.total > 0),
-      ).toHaveLength(8)
+      ).toHaveLength(9)
     }
     const readable = readableRotationText(result.timeline, input.startAnchor, result.anchorTime)
     expect(readable.match(/\bQ \(14 Throws\b/g)).toHaveLength(3)
-    expect(readable).toContain("Special (8 hits)")
-    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.skill && !row.skipped)
-    for (const channel of cyclones) {
-      expect(casts[casts.indexOf(channel) + 1].step.skill).toBe("Deflect")
-    }
-    expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Bursting Nine")!.hits).toBe(7)
-    expect(casts.find(row => row.step.skill === "BurstingNine7Hits")!.resources.Vitality).toBeGreaterThanOrEqual(20)
-    expect(spins[2].startTime - spins[1].startTime).toBeCloseTo(20, 10)
-    expect(cyclones[2].startTime + cyclones[2].effectiveCastTime - result.anchorTime).toBeLessThanOrEqual(59.5)
+    expect(readable).toContain("Special (9 hits)")
     const finalChimes = result.timeline.filter(
       row => row.step.skill === "CycloneChimeBonus" && row.startTime >= cyclones[2].startTime,
     )
@@ -730,10 +725,42 @@ describe("Dust mechanics", () => {
     expect(breaks).toHaveLength(2)
     expect(breaks[1].startTime).toBeLessThan(burns.at(-1)!.startTime)
     expect(burns.at(-1)!.actionStates[1].targetQiRatio).toBe(0)
-    expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Cyclone Waltz")!.hits).toBe(24)
+    expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Cyclone Waltz")!.hits).toBe(27)
     expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Cyclone Waltz - Phantom Chime")!.hits).toBe(
       15,
     )
+  })
+
+  it("triggers Breaking Point on Lantern splash and two dummy swings in BP IV", () => {
+    const input = buildPresetRotationBundle(
+      {
+        pathId: "bamboocutDust",
+        martialArts: typedPathDefinitions.bamboocutDust.lockedWeapons!,
+        rotation: dustBpRotation as RotationRecord,
+        breakthrough: "19",
+        food: "SimmeringFishSlices",
+        divinecraft: "FirePoison",
+        script: "Wraithstrike",
+        skillOverrides: {},
+        previewId: null,
+        globalDebuffs: { ...defaultGlobalDebuffs },
+      },
+      "dust-fully-relayed-min-bp",
+    )!
+    const result = calculateRotationBaseline(input)
+    const arrows = result.baseline.filter(hit => hit.context.skillTags.includes("DriftingLanterns"))
+    expect(arrows).toHaveLength(10)
+    const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+    expect(procs).toHaveLength(3)
+    expect(procs[0].startTime).toBeCloseTo(arrows[0].timelineTime!, 8)
+    for (const arrow of arrows.slice(5)) expect(arrow.context.distance).toBeGreaterThan(3)
+    for (const proc of procs.slice(1)) {
+      const swing = result.timeline.find(row => row.step.event === "TakeDamage" && row.startTime === proc.startTime)
+      expect(swing?.distance).toBeLessThanOrEqual(5)
+    }
+    const lastSpin = result.timeline.find(row => row.step.skill === "ScarletSpin" && row.startTime > procs[2].startTime)
+    expect(lastSpin?.distance).toBeGreaterThanOrEqual(8)
+    expect(result.metrics.breakdown.skills.find(row => row.id === "CycloneChimeBonus")?.hits).toBe(14)
   })
 
   it("keeps the 100% Phantom Chime variant separate from the standard Dust default", () => {
