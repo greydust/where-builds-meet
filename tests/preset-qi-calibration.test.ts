@@ -98,6 +98,23 @@ function boltHitGates(result: Result) {
   )
 }
 
+function jadeDamageEvents(result: Result) {
+  return result.timeline.flatMap(row =>
+    row.actions.flatMap((action, index) => {
+      const damage = result.actionBreakdowns[row.id + ":" + index]?.total
+      if (!damage) return []
+      return [
+        {
+          skill: row.step.skill,
+          time: row.startTime + Number(action.time ?? 0) - result.anchorTime,
+          damage,
+          exhausted: row.actionStates[index].debuffs.has("Exhausted"),
+        },
+      ]
+    }),
+  )
+}
+
 async function verifyCalibration(entry: Fixture) {
   const { buildPresetRotationBundle } = await import("@/application/graduation")
   const { calculateRotationBaseline } = await import("@/calculations/rotationCalculator")
@@ -145,6 +162,7 @@ async function verifyCalibration(entry: Fixture) {
     assert(actual - time >= -1e-8 && actual - time <= (event.sourceRowId ? 1e-8 : 0.0011), context)
   })
   if (pathId === "bellstrikeBolt") assert.deepEqual(boltHitGates(fixed), boltHitGates(auto))
+  if (pathId === "silkbindJade") assert.deepEqual(jadeDamageEvents(fixed), jadeDamageEvents(auto))
   expect(comparableDamage(entry, fixed)).toBeCloseTo(comparableDamage(entry, auto), 6)
 }
 
