@@ -9,15 +9,11 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { rotationInterrupts } from "@/skillInterrupts"
 
 it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their automatic Qi damage", () => {
-  // Compare all five hits at the same in-range position. The preset opens outside the ordinary wave.
-  const rotation = structuredClone(jade) as RotationRecord
-  const firstRipple = rotation.steps.findIndex(step => step.skill === "RippleJadebreaker")
-  rotation.steps.splice(firstRipple, 0, { type: "event", event: "Move", before: { action: "start" }, distance: 1 })
   const bundle = buildPresetRotationBundle(
     {
       pathId: "silkbindWings",
       martialArts: ["museflowWaistDrum", "willowbendFan"],
-      rotation: { ...rotation, ping: 24, automaticQiDamage: true },
+      rotation: { ...jade, ping: 24, automaticQiDamage: true } as RotationRecord,
       breakthrough: "19",
       globalDebuffs: { ...defaultGlobalDebuffs },
       food: "SimmeringFishSlices",
@@ -138,6 +134,10 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with fixed Qi 
   }
   const enhanced = timeline.filter(row => row.step.skill === "JadebreakerEnhanced")
   expect(enhanced).toHaveLength(rotation === jade ? 4 : 0)
+  for (const row of [...specials, ...enhanced]) {
+    const expected = row.step.skill === "JadebreakerEnhanced" ? 2 : 3
+    expect(row.actions.filter(action => action.type === "damage")).toHaveLength(expected)
+  }
   for (const breath of skills.filter(row => row.step.skill?.startsWith("DragonsBreath"))) {
     expect(breath.distance).toBeLessThanOrEqual(5.15)
   }
