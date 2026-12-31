@@ -171,7 +171,7 @@ describe("single-pass calculation", () => {
     assert(rotation.start)
     const opener = rotation.steps
       .slice(0, rotation.start.step)
-      .filter(step => step.type !== "skill" || !["UseMedicine", "DriftingLanterns"].includes(step.skill))
+      .filter(step => step.skill !== "UseMedicine" && step.skill !== "DriftingLanterns")
     bundle.timeline.rotation = {
       ...rotation,
       targetType: "Dummy",
