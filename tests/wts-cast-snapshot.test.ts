@@ -219,8 +219,8 @@ describe("wts-cast-snapshot", () => {
       assert(sampledHealing, "A healing action must report its healing breakdown.")
       near(
         sampledHealing.total,
-        label === "Hawkwing" ? 101.8 : 101.2,
-        "Sampled healing includes the attack proc from the earlier Qi Blade",
+        (label === "Hawkwing" ? 101.8 : 101.2) * 1.1,
+        "Sampled healing includes the earlier Qi Blade's attack proc and World to Sword's healing bonus",
       )
     }
     for (const [steps, blades] of [
@@ -286,6 +286,6 @@ describe("wts-cast-snapshot", () => {
       3,
       "Periodic heals created after earlier Qi Blades must all feed WTS, regardless of generated row IDs",
     )
-    near(periodic.metrics.totalHealing, 6600, "The accumulator and reported HPS use the same three heals")
+    near(periodic.metrics.totalHealing, 6600 * 1.1, "The accumulator and reported HPS use the same three boosted heals")
   })
 })

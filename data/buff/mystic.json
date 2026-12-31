@@ -523,7 +523,7 @@
     "description": "Accumulates overhealing and launches up to 20 Qi Blades.",
     "duration": 12,
     "maxStack": 1,
-    "effect": [],
+    "effect": [{ "effect": { "healingBonus": 0.1 } }],
     "refresh": true,
     "accumulator": {
       "event": "overheal",

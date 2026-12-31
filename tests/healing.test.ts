@@ -665,6 +665,15 @@ describe("healing", () => {
       },
     })
     const soloGroupHealing = calculateRotationBaseline(groupHealingBundle(1))
+    const delayedGroupHeal = (delay: number) => {
+      const bundle = groupHealingBundle(1)
+      bundle.timeline.rotation.steps.splice(1, 0, { type: "event", event: "Delay", duration: delay })
+      return calculateRotationBaseline(bundle).metrics.totalHealing
+    }
+    const unbuffedHeal = groupHealingThreshold * 0.7
+    expect(soloGroupHealing.metrics.totalHealing).toBeCloseTo(unbuffedHeal * 1.1)
+    expect(delayedGroupHeal(11.8)).toBeCloseTo(unbuffedHeal * 1.1)
+    expect(delayedGroupHeal(12)).toBeCloseTo(unbuffedHeal)
     const teamGroupHealing = calculateRotationBaseline(groupHealingBundle(5))
     const raidGroupHealing = calculateRotationBaseline(groupHealingBundle(10))
     expect(
