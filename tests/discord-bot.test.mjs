@@ -690,7 +690,7 @@ it("replays open-ended recommendations and partially answerable build questions 
   expect(compoundLines[dragonLine + 1]).toContain("- Highest saved of 4: **Full Max Mystic Build**")
   const umbraLine = compoundLines.findIndex(line => line.includes(umbraRotation.name))
   expect(umbraLine).toBeGreaterThanOrEqual(0)
-  expect(compoundLines[umbraLine + 1]).toContain("- Highest saved of 4: **Full Max Build**")
+  expect(compoundLines[umbraLine + 1]).toContain("- Highest saved of 4: **Full Max Mystic Build**")
   expect(compound).toContain("PvP or GvG ranking needs results for that mode")
   expect(compound).toContain("2 rolls (3.384% on disc, 3.384% on pendant) · 6.768% in recorded rolls")
   expect(compound).toContain("applies to skills tagged MartialArts")
