@@ -1345,11 +1345,12 @@ up to three, with a shared eight-second duration refreshed on every hit. The
 debuff adds 10% damage bonus per stack only to `SwordEnergy` skills; the applying
 hit uses the previous stack count. This mechanic is independent of Inner Way tier.
 
-The simulator anchors ordinary Endurance recovery to battle start, assuming
+The simulator anchors ordinary Endurance recovery to absolute timeline zero, assuming
 one tick every 100 ms starting at +0.1 s. Each tick grants one tenth of the
 per-second rate. Spends, a full meter and recovery pauses preserve this clock.
-A pause skips ticks through its end, with no catch-up. Preparation before
-battle, custom rate overrides and drain spans retain continuous integration.
+A pause skips ticks through its end, with no catch-up. Preparation uses the same
+ticks, and entering battle leaves the clock unchanged. Custom rate overrides
+and drain spans retain continuous integration.
 Direct restores still apply at their event time.
 
 Nameless Spear increases natural Endurance regeneration by 20% strictly below

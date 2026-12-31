@@ -110,11 +110,9 @@ describe("Nameless Spear natural Endurance recovery", () => {
     expect([2, 3, 5, 6, 7].map(i => row.actionStates[i].resources.Endurance)).toEqual([90, 91, 93, 94, 94])
   })
 
-  it("anchors the first tick to the battle action after preparation", () => {
-    const row = run({ talent: false, startAction: 1, actions: [hit(0), hit(0.075), hit(0.174), hit(0.175)] })
-    expect(row.actionStates[1].resources.Endurance).toBeCloseTo(10.75)
-    expect(row.actionStates[2].resources.Endurance).toBeCloseTo(10.75)
-    expect(row.actionStates[3].resources.Endurance).toBeCloseTo(11.75)
+  it.each([0, 1, 3])("keeps absolute ticks when battle starts at action %i", startAction => {
+    const row = run({ talent: false, startAction, actions: [hit(0), hit(0.075), hit(0.1), hit(0.175), hit(0.2)] })
+    expect([0, 1, 2, 3, 4].map(i => row.actionStates[i].resources.Endurance)).toEqual([10, 10, 11, 11, 12])
   })
 
   it("waits for the first affordable tick when a minimum falls between ticks", () => {

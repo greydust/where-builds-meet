@@ -2891,12 +2891,10 @@ export function buildRotationTimeline(
     playback.frames.push(frame)
     return frame
   }
-  // Count battle-relative boundaries in (from, to]. Suppression skips ticks without moving the clock.
-  const enduranceTick = (time: number) => Math.floor((time - battleStartTime) * 10 + 1e-8)
+  // Count ticks in (from, to] from absolute timeline zero, including preparation before battle.
+  const enduranceTick = (time: number) => Math.floor(time * 10 + 1e-8)
   const recoveryDuration = (name: string, from: number, to: number) =>
-    name === "Endurance" && battleStartTime >= 0 && from >= battleStartTime
-      ? (enduranceTick(to) - enduranceTick(from)) / 10
-      : to - from
+    name === "Endurance" ? (enduranceTick(to) - enduranceTick(from)) / 10 : to - from
   const recoveryStart = (name: string, time: number) =>
     name === "Endurance" ? Math.max(time, regenSuppressedUntil.get(name) ?? time) : time
   const recoveryReadyAt = (name: string, time: number, amount: number) => {
@@ -2909,9 +2907,9 @@ export function buildRotationTimeline(
     )
     if (delay <= 0) return time
     const from = recoveryStart(name, time)
-    if (name !== "Endurance" || battleStartTime < 0 || from < battleStartTime) return from + delay
+    if (name !== "Endurance") return from + delay
     const ticks = Math.max(1, Math.ceil(delay * 10 - 1e-8))
-    return battleStartTime + (enduranceTick(from) + ticks) / 10
+    return (enduranceTick(from) + ticks) / 10
   }
   const regenerateResources = (time: number) => {
     const from = lastResourceRegenerationTime
