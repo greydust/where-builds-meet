@@ -647,7 +647,7 @@ describe("Dust mechanics", () => {
       expect(rows.find(row => row.name === "Resonance")!.hits).toBe(expectedResonances)
       const eligible = result.baseline.filter(entry => entry.context.skillTags.includes("MartialArt"))
       expect(eligible).toHaveLength(165)
-      expect(eligible.filter(hit => hit.context.distance >= 8)).toHaveLength(
+      expect(eligible.filter(hit => (hit.context.distance ?? 0) >= 8)).toHaveLength(
         rotation === dustPhantomChimeRotation ? 165 : 110,
       )
       expect(result.duration).toBe(60)
