@@ -108,14 +108,14 @@
     { "type": "skill", "skill": "Deflect" },
     { "type": "skill", "skill": "InnerBalanceStrikeIII1" },
     { "type": "event", "event": "Qi", "startTime": 0.001, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 8.905, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 14.478, "targetQiRatio": 0.3999 },
-    { "type": "event", "event": "Qi", "startTime": 16.666, "targetQiRatio": 0.2999 },
-    { "type": "event", "event": "Qi", "startTime": 25.48, "targetQiRatio": 0 },
-    { "type": "event", "event": "Qi", "startTime": 35.702, "targetQiRatio": 0.9999 },
-    { "type": "event", "event": "Qi", "startTime": 51.583, "targetQiRatio": 0.5999 },
-    { "type": "event", "event": "Qi", "startTime": 54.994, "targetQiRatio": 0.3999 },
-    { "type": "event", "event": "Qi", "startTime": 56.869, "targetQiRatio": 0.2999 },
+    { "type": "event", "event": "Qi", "startTime": 8.93, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 14.502, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 16.69, "targetQiRatio": 0.2999 },
+    { "type": "event", "event": "Qi", "startTime": 25.504, "targetQiRatio": 0 },
+    { "type": "event", "event": "Qi", "startTime": 35.726, "targetQiRatio": 0.9999 },
+    { "type": "event", "event": "Qi", "startTime": 51.657, "targetQiRatio": 0.5999 },
+    { "type": "event", "event": "Qi", "startTime": 55.067, "targetQiRatio": 0.3999 },
+    { "type": "event", "event": "Qi", "startTime": 56.918, "targetQiRatio": 0.2999 },
     { "type": "event", "event": "BattleEnd", "startTime": 60 }
   ]
 }

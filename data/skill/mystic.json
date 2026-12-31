@@ -1173,16 +1173,30 @@
               }
             ]
           }
-        }
+        },
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
       },
-      { "type": "extend", "target": "target", "value": "Combustion", "duration": 1.5, "time": 1.27292535 },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "Combustion",
+        "duration": 1.5,
+        "time": 1.27292535,
+        "requiresHit": true,
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
+      },
       {
         "type": "apply",
         "target": "target",
         "value": "Combustion",
         "duration": 8,
         "reapply": false,
-        "time": 1.27292535
+        "time": 1.27292535,
+        "requiresHit": true,
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1195,7 +1209,9 @@
           "description": { "kind": "hit", "count": 2 },
           "recoverySkill": "DragonsBreath",
           "route": { "legacySkillId": "DragonsBreath2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
-        }
+        },
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1203,9 +1219,21 @@
         "phyBonus": 248.0652,
         "attrBonus": 0,
         "time": 2.7276895800000003,
-        "attrCoef": 1.5000201
+        "attrCoef": 1.5000201,
+        "requiresHit": true,
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
       },
-      { "type": "extend", "target": "target", "value": "Combustion", "duration": 3, "time": 2.7276895800000003 },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "Combustion",
+        "duration": 3,
+        "time": 2.7276895800000003,
+        "requiresHit": true,
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
+      },
       {
         "type": "apply",
         "target": "self",
@@ -1313,16 +1341,30 @@
               }
             ]
           }
-        }
+        },
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
       },
-      { "type": "extend", "target": "target", "value": "Smolder", "duration": 4, "time": 1.27292535 },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "Smolder",
+        "duration": 4,
+        "time": 1.27292535,
+        "requiresHit": true,
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
+      },
       {
         "type": "apply",
         "target": "target",
         "value": "Smolder",
         "duration": 3.9,
         "reapply": false,
-        "time": 1.27292535
+        "time": 1.27292535,
+        "requiresHit": true,
+        "hitbox": [1.03718, 4.4165],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1335,7 +1377,9 @@
           "description": { "kind": "hit", "count": 2 },
           "recoverySkill": "DragonsBreathSmolder",
           "route": { "legacySkillId": "DragonsBreathSmolder2", "actions": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
-        }
+        },
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -1343,9 +1387,21 @@
         "phyBonus": 236.06150943384,
         "attrBonus": 0,
         "time": 2.7276895800000003,
-        "attrCoef": 1.415164245282
+        "attrCoef": 1.415164245282,
+        "requiresHit": true,
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
       },
-      { "type": "extend", "target": "target", "value": "Smolder", "duration": 8, "time": 2.7276895800000003 },
+      {
+        "type": "extend",
+        "target": "target",
+        "value": "Smolder",
+        "duration": 8,
+        "time": 2.7276895800000003,
+        "requiresHit": true,
+        "hitbox": [0.86751, 4.40297],
+        "strictHitbox": true
+      },
       {
         "type": "apply",
         "target": "self",
@@ -2345,7 +2401,15 @@
         "phyBonus": 120.748,
         "attrBonus": 0,
         "time": 0.45096195999999994,
-        "attrCoef": 0.739037049856
+        "attrCoef": 0.739037049856,
+        "hitbox": [
+          [0.45096195999999994, -0.43562, 1.36309],
+          [0.45528147, -0.40372, 1.3961],
+          [0.45816115, -0.39178, 1.40822],
+          [0.46248066, -0.38421, 1.41562],
+          [0.47111968, -0.38792, 1.41123],
+          [0.48263838, -0.42189, 1.37702]
+        ]
       },
       {
         "type": "damage",
@@ -2353,7 +2417,23 @@
         "phyBonus": 482.992,
         "attrBonus": 0,
         "time": 1.3603838499999998,
-        "attrCoef": 2.956148199424
+        "attrCoef": 2.956148199424,
+        "hitbox": [
+          [1.3603838499999998, -0.74334, 1.57888],
+          [1.36336093, -0.69947, 1.60927],
+          [1.36633801, -0.64326, 1.65557],
+          [1.36782655, -0.60883, 1.68544],
+          [1.37080363, -0.53603, 1.75615],
+          [1.37378071, -0.46729, 1.84092],
+          [1.37824633, -0.38038, 1.96429],
+          [1.38122341, -0.34016, 2.03439],
+          [1.38271194, -0.3265, 2.06072],
+          [1.38568902, -0.3095, 2.09016],
+          [1.38717756, -0.30642, 2.09259],
+          [1.39908588, -0.31116, 2.07501],
+          [1.41248274, -0.30426, 2.07565],
+          [1.44374207, -0.28165, 2.09996]
+        ]
       },
       {
         "type": "apply",

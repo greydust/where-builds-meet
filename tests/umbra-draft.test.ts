@@ -506,9 +506,11 @@ describe("Umbra draft behavior", () => {
     const observe = rows.find(row => row.step.skill === "Observe")!
     // Pre-charge recovers 2; charging drains 4.2 and recovers 0.0003;
     // the direct 6 spend blocks recovery through absolute time 1.7.
-    expect(observe.actionStates[0].resources.Endurance).toBeCloseTo(79.9303, 8)
-    expect(observe.actionStates[1].resources.Endurance).toBeCloseTo(82.4603, 8)
-    expect(observe.actionStates[2].resources.Endurance).toBeCloseTo(85.4603, 8)
+    // Both battle markers leave the first eligible tick at absolute time 1.8.
+    const expected = [79.8003, 81.8003, 84.8003]
+    expected.forEach((balance, index) =>
+      expect(observe.actionStates[index].resources.Endurance).toBeCloseTo(balance, 8),
+    )
   })
 
   it("drains 22.8 Endurance over a full 1.2-second charge hold", () => {
@@ -618,9 +620,18 @@ describe("Umbra draft behavior", () => {
   })
 
   it("does not refund a charged follow-up burst using readiness left by a non-detonating special", () => {
-    const rows = run(casts("InnerBalanceStrikeIII1", "CrisscrossSecondTrackSlash1", "Observe"), 0, 1, ways, {
-      Observe: { castTime: 0, action: [] },
-    })
+    // Return to melee range after the retreat so the follow-up can actually burst.
+    const rows = run(
+      [
+        ...casts("InnerBalanceStrikeIII1"),
+        { type: "event", event: "Move", distance: 1, before: { action: "start" } },
+        ...casts("CrisscrossSecondTrackSlash1", "Observe"),
+      ],
+      0,
+      1,
+      ways,
+      { Observe: { castTime: 0, action: [] } },
+    )
     expect(rows.filter(row => row.step.skill === "BloodBurst")).toHaveLength(1)
     expect(rows.filter(row => row.step.skill === "StrategicSwordSpecialBloodBurst")).toHaveLength(0)
     expect(rows.find(row => row.step.skill === "Observe")!.resources.Endurance).toBe(68)
@@ -637,7 +648,10 @@ describe("Umbra draft behavior", () => {
     const rows = run(casts("CrisscrossSecondTrackSlash1", "SecondTrackSlash1"), 5, 5)
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
     const firstHit = charge.actions.findIndex(action => action.type === "damage")
-    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(16.32504647, 8)
+    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(
+      charge.startTime + 16.1,
+      8,
+    )
   })
 
   it("reschedules extended Smolder ticks only through the capped expiry", () => {
@@ -825,7 +839,7 @@ describe("Umbra draft behavior", () => {
     const rows = run(casts("SoberSorrow5Hits", "SecondTrackSlash1"))
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
     expect(charge.debuffs.get("SoulShaken")?.stack).toBe(5)
-    expect(charge.debuffs.get("WineGu")?.expiresAt).toBeCloseTo(16.374300296, 8)
+    expect(charge.debuffs.get("WineGu")?.expiresAt).toBeCloseTo(charge.startTime + 15, 8)
   })
 
   it("resolves every authored draft step and honors the sixty-second encounter end", () => {

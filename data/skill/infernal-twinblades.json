@@ -34,36 +34,76 @@
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.78676, 2.77191],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.500223876 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.500223876,
+        "requiresHit": true,
+        "hitbox": [0.78676, 2.77191],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.600269098,
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.94308, 2.86522],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.600269098 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.600269098,
+        "requiresHit": true,
+        "hitbox": [0.94308, 2.86522],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.70031432,
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.95105, 2.88692],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.70031432 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.70031432,
+        "requiresHit": true,
+        "hitbox": [0.95105, 2.88692],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.800357308,
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.87001, 2.87725],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.800357308 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.800357308,
+        "requiresHit": true,
+        "hitbox": [0.87001, 2.87725],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "afterCast": true,
@@ -71,9 +111,20 @@
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.54883, 2.59243],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "afterCast": true, "time": 0.90040253 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "afterCast": true,
+        "time": 0.90040253,
+        "requiresHit": true,
+        "hitbox": [0.54883, 2.59243],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "afterCast": true,
@@ -81,9 +132,20 @@
         "phyCoef": 0.1377816,
         "attrCoef": 0.1377816,
         "phyBonus": 38.25,
-        "attrBonus": 20.91
+        "attrBonus": 20.91,
+        "hitbox": [0.13514, 2.16389],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "afterCast": true, "time": 1.000447752 }
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "afterCast": true,
+        "time": 1.000447752,
+        "requiresHit": true,
+        "hitbox": [0.13514, 2.16389],
+        "strictHitbox": true
+      }
     ],
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
@@ -111,9 +173,19 @@
         "phyCoef": 1.8084,
         "attrCoef": 1.8084,
         "phyBonus": 501,
-        "attrBonus": 273
+        "attrBonus": 273,
+        "hitbox": [-0.39944, 2.25098],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.14403905 }
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 10,
+        "time": 0.14403905,
+        "requiresHit": true,
+        "hitbox": [-0.39944, 2.25098],
+        "strictHitbox": true
+      }
     ],
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
@@ -132,19 +204,47 @@
         "phyCoef": 0.866635,
         "attrCoef": 0.866635,
         "phyBonus": 239.75,
-        "attrBonus": 130.55
+        "attrBonus": 130.55,
+        "hitbox": [-0.00859, 2.2157],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 15, "time": 0.272798526 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 15,
+        "time": 0.272798526,
+        "requiresHit": true,
+        "hitbox": [-0.00859, 2.2157],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.56560699,
         "phyCoef": 1.609465,
         "attrCoef": 1.609465,
         "phyBonus": 445.25,
-        "attrBonus": 242.45
+        "attrBonus": 242.45,
+        "hitbox": [-0.14472, 1.94887],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 15, "time": 0.56560699 },
-      { "type": "clearCD", "value": "AddledMind", "seconds": 3, "time": 0.56560699 }
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 15,
+        "time": 0.56560699,
+        "requiresHit": true,
+        "hitbox": [-0.14472, 1.94887],
+        "strictHitbox": true
+      },
+      {
+        "type": "clearCD",
+        "value": "AddledMind",
+        "seconds": 3,
+        "time": 0.56560699,
+        "requiresHit": true,
+        "hitbox": [-0.14472, 1.94887],
+        "strictHitbox": true
+      }
     ],
     "martialArt": "infernalTwinblades",
     "weapon": "DualBlades",
@@ -180,7 +280,9 @@
         "phyCoef": 0.216768,
         "attrCoef": 0.216768,
         "phyBonus": 60.16,
-        "attrBonus": 32.8
+        "attrBonus": 32.8,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -188,7 +290,9 @@
         "phyCoef": 0.216768,
         "attrCoef": 0.216768,
         "phyBonus": 60.16,
-        "attrBonus": 32.8
+        "attrBonus": 32.8,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -196,7 +300,9 @@
         "phyCoef": 0.216768,
         "attrCoef": 0.216768,
         "phyBonus": 60.16,
-        "attrBonus": 32.8
+        "attrBonus": 32.8,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -204,7 +310,9 @@
         "phyCoef": 0.216768,
         "attrCoef": 0.216768,
         "phyBonus": 60.16,
-        "attrBonus": 32.8
+        "attrBonus": 32.8,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -212,15 +320,74 @@
         "phyCoef": 0.216768,
         "attrCoef": 0.216768,
         "phyBonus": 60.16,
-        "attrBonus": 32.8
+        "attrBonus": 32.8,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
       },
-      { "type": "damage", "time": 0.673, "phyCoef": 0.27096, "attrCoef": 0.27096, "phyBonus": 75.2, "attrBonus": 41 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.344 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.408 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.472 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.545 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.609 },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.673 }
+      {
+        "type": "damage",
+        "time": 0.673,
+        "phyCoef": 0.27096,
+        "attrCoef": 0.27096,
+        "phyBonus": 75.2,
+        "attrBonus": 41,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.344,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.408,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.472,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.545,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.609,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.673,
+        "requiresHit": true,
+        "hitbox": [0, 1.5],
+        "strictHitbox": true
+      }
     ],
     "modifier": [
       { "requirement": [{ "target": "self", "value": "Flamelash" }], "effect": { "castTimeModifier": -0.144 } }
@@ -273,9 +440,37 @@
         "attrCoef": 0.42049,
         "phyBonus": 117,
         "attrBonus": 64,
-        "interrupt": { "afterWait": { "Flamelash": 0.021 }, "legacySkillId": "InfernalLight1Cancel" }
+        "interrupt": { "afterWait": { "Flamelash": 0.021 }, "legacySkillId": "InfernalLight1Cancel" },
+        "hitbox": [
+          [0.339, 0.46404, 1.42619],
+          [0.34047975, 0.47451, 1.5973],
+          [0.3419595, 0.47567, 1.86501],
+          [0.34343926, 0.47188, 2.09638],
+          [0.34491901, 0.46728, 2.16565],
+          [0.34639876, 0.46064, 2.10251],
+          [0.34787851, 0.45368, 2.00192],
+          [0.34935827, 0.44591, 1.94405],
+          [0.35083802, 0.4352, 1.75854],
+          [0.35231777, 0.42115, 0.55298],
+          [0.35379752, 0.40272, 0.17473],
+          [0.35527727, 0.37757, 0.05995],
+          [0.35675703, 0.34382, 0.01984],
+          [0.35823678, 0.29976, -0.00086],
+          [0.36119628, 0.18368, -0.03798],
+          [0.36267604, 0.11638, -0.05223],
+          [0.36415579, 0.03855, -0.06703],
+          [0.36563554, -0.02835, -0.07608],
+          [0.3700748, -0.17953, -0.08502],
+          [0.37451405, -0.28256, -0.08198],
+          [0.37747356, -0.32795, -0.0756],
+          [0.38043306, -0.36411, -0.06788],
+          [0.38487232, -0.3967, -0.05214],
+          [0.39079133, -0.41466, -0.02673],
+          [0.39966984, -0.41168, 0.01646],
+          [0.41002811, -0.38182, 0.06276]
+        ]
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.339 },
+      { "type": "addResource", "value": "Hellfire", "amount": 10, "time": 0.339, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 2, "duration": 0.794, "time": 0 }
     ],
@@ -326,7 +521,37 @@
     "skillBreakdownCategory": "Light Attack",
     "castTime": 0.47,
     "action": [
-      { "type": "damage", "time": 0.242, "phyCoef": 0.22542, "attrCoef": 0.22542, "phyBonus": 63, "attrBonus": 34 },
+      {
+        "type": "damage",
+        "time": 0.242,
+        "phyCoef": 0.22542,
+        "attrCoef": 0.22542,
+        "phyBonus": 63,
+        "attrBonus": 34,
+        "hitbox": [
+          [0.242, 0.26357, 1.78192],
+          [0.24346483, 0.26149, 1.90433],
+          [0.24492966, 0.25934, 1.98127],
+          [0.24639449, 0.25749, 2.01761],
+          [0.24785932, 0.25541, 2.03129],
+          [0.24932415, 0.25307, 2.0238],
+          [0.2566483, 0.23554, 1.89334],
+          [0.25957796, 0.22574, 1.84975],
+          [0.26543728, 0.20488, 1.77547],
+          [0.26690211, 0.19912, 1.75158],
+          [0.26836694, 0.19327, 1.71954],
+          [0.26983177, 0.18734, 1.6764],
+          [0.2712966, 0.18106, 1.62111],
+          [0.27276143, 0.17472, 1.54616],
+          [0.27422626, 0.16832, 1.4324],
+          [0.27569109, 0.16158, 1.12716],
+          [0.27715592, 0.15452, 0.83737],
+          [0.27862075, 0.14742, 0.64155],
+          [0.28008558, 0.14041, 0.50107],
+          [0.28155041, 0.13444, 0.3985],
+          [0.28301524, 0.12845, 0.31831]
+        ]
+      },
       {
         "type": "damage",
         "time": 0.343,
@@ -334,10 +559,30 @@
         "attrCoef": 0.22542,
         "phyBonus": 63,
         "attrBonus": 34,
-        "interrupt": { "legacySkillId": "InfernalLight2Cancel" }
+        "interrupt": { "legacySkillId": "InfernalLight2Cancel" },
+        "hitbox": [
+          [0.343, 0.20994, 0.70785],
+          [0.34745882, 0.24497, 0.81418],
+          [0.35340392, 0.27331, 0.96151],
+          [0.35637647, 0.2832, 1.02374],
+          [0.35934902, 0.29113, 1.07184],
+          [0.36083529, 0.2891, 1.08469],
+          [0.36380784, 0.27785, 1.09255],
+          [0.36678039, 0.26932, 1.08939],
+          [0.36975294, 0.26148, 1.07226],
+          [0.37421176, 0.27419, 1.07423],
+          [0.37867058, 0.2979, 1.11109],
+          [0.38164313, 0.30627, 1.14469],
+          [0.38461568, 0.30671, 1.1882],
+          [0.38758823, 0.29941, 1.25216],
+          [0.39056078, 0.28274, 1.33998],
+          [0.39204705, 0.26678, 1.39954],
+          [0.39353332, 0.248, 1.47044],
+          [0.3950196, 0.2249, 1.555]
+        ]
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.242 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.343 },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.242, "requiresHit": true },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.343, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 3, "duration": 0.797, "time": 0 }
     ],
@@ -384,7 +629,41 @@
     "skillBreakdownCategory": "Light Attack",
     "castTime": 0.6,
     "action": [
-      { "type": "damage", "time": 0.248, "phyCoef": 0.2886, "attrCoef": 0.2886, "phyBonus": 80.5, "attrBonus": 43.5 },
+      {
+        "type": "damage",
+        "time": 0.248,
+        "phyCoef": 0.2886,
+        "attrCoef": 0.2886,
+        "phyBonus": 80.5,
+        "attrBonus": 43.5,
+        "hitbox": [
+          [0.248, 0.78681, 1.53127],
+          [0.25093969, 0.79758, 1.55361],
+          [0.25534923, 0.79813, 1.57554],
+          [0.26269847, 0.78925, 1.58115],
+          [0.26710801, 0.78267, 1.59636],
+          [0.2700477, 0.77781, 1.6188],
+          [0.2729874, 0.77279, 1.65033],
+          [0.27739694, 0.76499, 1.7185],
+          [0.28180648, 0.75772, 1.81574],
+          [0.28474617, 0.75318, 1.8981],
+          [0.28621602, 0.75112, 1.94707],
+          [0.28915572, 0.74711, 2.0605],
+          [0.29062556, 0.74533, 2.12639],
+          [0.29209541, 0.74379, 2.1998],
+          [0.2950351, 0.74087, 2.3628],
+          [0.29650495, 0.73992, 2.42847],
+          [0.2979748, 0.73901, 2.48056],
+          [0.29944464, 0.73812, 2.52163],
+          [0.30091449, 0.73776, 2.55442],
+          [0.30238434, 0.73766, 2.57861],
+          [0.30532403, 0.73763, 2.60177],
+          [0.30826373, 0.73839, 2.59369],
+          [0.31120342, 0.73919, 2.55823],
+          [0.31708281, 0.7395, 2.45288],
+          [0.3200225, 0.70525, 2.44144]
+        ]
+      },
       {
         "type": "damage",
         "time": 0.419,
@@ -392,10 +671,51 @@
         "attrCoef": 0.2886,
         "phyBonus": 80.5,
         "attrBonus": 43.5,
-        "interrupt": { "legacySkillId": "InfernalLight3Cancel" }
+        "interrupt": { "legacySkillId": "InfernalLight3Cancel" },
+        "hitbox": [
+          [0.419, 0.3651, 1.17688],
+          [0.42048983, 0.47196, 1.24122],
+          [0.42197965, 0.54734, 1.3017],
+          [0.42346948, 0.60212, 1.35901],
+          [0.42495931, 0.64057, 1.40923],
+          [0.42644914, 0.66383, 1.44452],
+          [0.42793896, 0.67808, 1.47028],
+          [0.42942879, 0.68434, 1.4848],
+          [0.43091862, 0.6845, 1.48801],
+          [0.43389827, 0.67282, 1.47325],
+          [0.4353881, 0.6623, 1.47267],
+          [0.43687793, 0.65234, 1.48153],
+          [0.43836775, 0.64244, 1.49924],
+          [0.44134741, 0.62315, 1.5604],
+          [0.44283723, 0.61379, 1.60412],
+          [0.44432706, 0.60461, 1.65814],
+          [0.44581689, 0.5958, 1.7214],
+          [0.44730671, 0.58732, 1.79548],
+          [0.44879654, 0.57913, 1.88352],
+          [0.45028637, 0.57136, 1.98654],
+          [0.4517762, 0.56415, 2.1007],
+          [0.45326602, 0.55734, 2.19685],
+          [0.45475585, 0.55098, 2.27064],
+          [0.45624568, 0.54542, 2.32384],
+          [0.4577355, 0.54042, 2.36123],
+          [0.45922533, 0.53595, 2.38422],
+          [0.46071516, 0.53231, 2.3946],
+          [0.46220499, 0.52946, 2.39494],
+          [0.46518464, 0.52552, 2.37454],
+          [0.47561343, 0.52649, 2.26007],
+          [0.47710326, 0.52835, 2.24022],
+          [0.47859308, 0.53029, 2.21192],
+          [0.48008291, 0.5322, 2.17198],
+          [0.48157274, 0.53392, 2.12178],
+          [0.48306257, 0.53551, 2.05394],
+          [0.48455239, 0.53688, 1.95794],
+          [0.48604222, 0.53785, 1.8116],
+          [0.48753205, 0.52645, 1.66422],
+          [0.48902187, 0.51212, 1.54218]
+        ]
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.248 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.419 },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.248, "requiresHit": true },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.419, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalLightCombo", "stack": 4, "duration": 1.059, "time": 0 }
     ],
@@ -449,11 +769,150 @@
         "attrCoef": 0.254095,
         "phyBonus": 71,
         "attrBonus": 38.5,
-        "interrupt": { "legacySkillId": "InfernalLight4Cancel" }
+        "interrupt": { "legacySkillId": "InfernalLight4Cancel" },
+        "hitbox": [
+          [0.167, 0.85264, 1.80481],
+          [0.16993121, 0.84798, 1.81974],
+          [0.17432802, 0.85479, 1.80073],
+          [0.17872483, 0.8601, 1.75496],
+          [0.18165604, 0.85662, 1.72024],
+          [0.18458724, 0.84573, 1.68417],
+          [0.19044966, 0.81115, 1.62924],
+          [0.19484647, 0.78972, 1.61366],
+          [0.19924328, 0.78793, 1.65615],
+          [0.20070888, 0.79123, 1.69302],
+          [0.20217449, 0.79683, 1.75514],
+          [0.20364009, 0.80036, 1.83111],
+          [0.20510569, 0.8019, 1.92891],
+          [0.2065713, 0.80118, 2.10408],
+          [0.2080369, 0.79228, 2.25051],
+          [0.2095025, 0.77217, 2.32495],
+          [0.21096811, 0.73311, 2.33962],
+          [0.21243371, 0.69635, 2.30802],
+          [0.21389932, 0.66962, 2.26443],
+          [0.21536492, 0.65184, 2.22168],
+          [0.21683052, 0.64244, 2.15722],
+          [0.21829613, 0.6404, 1.95602],
+          [0.21976173, 0.64474, 1.10318],
+          [0.22122733, 0.65376, 0.80235],
+          [0.22269294, 0.66676, 0.6714],
+          [0.22415854, 0.68317, 0.60409],
+          [0.22562414, 0.69309, 0.57027],
+          [0.22708975, 0.69241, 0.55318],
+          [0.23002096, 0.66964, 0.54388]
+        ]
       },
-      { "type": "damage", "time": 0.167, "phyCoef": 0.254095, "attrCoef": 0.254095, "phyBonus": 71, "attrBonus": 38.5 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.167 },
+      {
+        "type": "damage",
+        "time": 0.167,
+        "phyCoef": 0.254095,
+        "attrCoef": 0.254095,
+        "phyBonus": 71,
+        "attrBonus": 38.5,
+        "hitbox": [
+          [0.167, 0.79654, 1.80726],
+          [0.16997654, 0.79185, 1.81058],
+          [0.17444135, 0.791, 1.77877],
+          [0.17890617, 0.80217, 1.73316],
+          [0.18485925, 0.83108, 1.67682],
+          [0.18783579, 0.83275, 1.65631],
+          [0.19081234, 0.82628, 1.63689],
+          [0.19527715, 0.80845, 1.61343],
+          [0.19974196, 0.79487, 1.60961],
+          [0.20123023, 0.79349, 1.62389],
+          [0.20420677, 0.78788, 1.67491],
+          [0.20569505, 0.78241, 1.72396],
+          [0.20718332, 0.77238, 1.8032],
+          [0.20867159, 0.75666, 1.90657],
+          [0.21015986, 0.73325, 2.04545],
+          [0.21164813, 0.69777, 2.25136],
+          [0.2131364, 0.66608, 2.37625],
+          [0.21462467, 0.63984, 2.41153],
+          [0.21611294, 0.61894, 2.37636],
+          [0.21760121, 0.60401, 2.32029],
+          [0.21908948, 0.59482, 2.27567],
+          [0.22057775, 0.59086, 2.24566],
+          [0.22206603, 0.59109, 2.1824],
+          [0.2235543, 0.59467, 1.98947],
+          [0.22504257, 0.60058, 1.38096],
+          [0.22653084, 0.60498, 1.08453],
+          [0.22801911, 0.60674, 0.91636]
+        ]
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 5,
+        "time": 0.167,
+        "requiresHit": true,
+        "hitbox": [
+          [0.167, 0.85264, 1.80481],
+          [0.16993121, 0.84798, 1.81974],
+          [0.17432802, 0.85479, 1.80073],
+          [0.17872483, 0.8601, 1.75496],
+          [0.18165604, 0.85662, 1.72024],
+          [0.18458724, 0.84573, 1.68417],
+          [0.19044966, 0.81115, 1.62924],
+          [0.19484647, 0.78972, 1.61366],
+          [0.19924328, 0.78793, 1.65615],
+          [0.20070888, 0.79123, 1.69302],
+          [0.20217449, 0.79683, 1.75514],
+          [0.20364009, 0.80036, 1.83111],
+          [0.20510569, 0.8019, 1.92891],
+          [0.2065713, 0.80118, 2.10408],
+          [0.2080369, 0.79228, 2.25051],
+          [0.2095025, 0.77217, 2.32495],
+          [0.21096811, 0.73311, 2.33962],
+          [0.21243371, 0.69635, 2.30802],
+          [0.21389932, 0.66962, 2.26443],
+          [0.21536492, 0.65184, 2.22168],
+          [0.21683052, 0.64244, 2.15722],
+          [0.21829613, 0.6404, 1.95602],
+          [0.21976173, 0.64474, 1.10318],
+          [0.22122733, 0.65376, 0.80235],
+          [0.22269294, 0.66676, 0.6714],
+          [0.22415854, 0.68317, 0.60409],
+          [0.22562414, 0.69309, 0.57027],
+          [0.22708975, 0.69241, 0.55318],
+          [0.23002096, 0.66964, 0.54388]
+        ]
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 5,
+        "time": 0.167,
+        "requiresHit": true,
+        "hitbox": [
+          [0.167, 0.79654, 1.80726],
+          [0.16997654, 0.79185, 1.81058],
+          [0.17444135, 0.791, 1.77877],
+          [0.17890617, 0.80217, 1.73316],
+          [0.18485925, 0.83108, 1.67682],
+          [0.18783579, 0.83275, 1.65631],
+          [0.19081234, 0.82628, 1.63689],
+          [0.19527715, 0.80845, 1.61343],
+          [0.19974196, 0.79487, 1.60961],
+          [0.20123023, 0.79349, 1.62389],
+          [0.20420677, 0.78788, 1.67491],
+          [0.20569505, 0.78241, 1.72396],
+          [0.20718332, 0.77238, 1.8032],
+          [0.20867159, 0.75666, 1.90657],
+          [0.21015986, 0.73325, 2.04545],
+          [0.21164813, 0.69777, 2.25136],
+          [0.2131364, 0.66608, 2.37625],
+          [0.21462467, 0.63984, 2.41153],
+          [0.21611294, 0.61894, 2.37636],
+          [0.21760121, 0.60401, 2.32029],
+          [0.21908948, 0.59482, 2.27567],
+          [0.22057775, 0.59086, 2.24566],
+          [0.22206603, 0.59109, 2.1824],
+          [0.2235543, 0.59467, 1.98947],
+          [0.22504257, 0.60058, 1.38096],
+          [0.22653084, 0.60498, 1.08453],
+          [0.22801911, 0.60674, 0.91636]
+        ]
+      },
       { "type": "consume", "target": "self", "value": "InfernalLightCombo", "stack": "all", "time": 0 }
     ],
     "martialArt": "infernalTwinblades",
@@ -490,10 +949,47 @@
     "skillBreakdownCategory": "Blade of Heaven's Wrath",
     "castTime": 0.357,
     "action": [
-      { "type": "damage", "time": 0.104, "phyCoef": 0.32359, "attrCoef": 0.32359, "phyBonus": 90, "attrBonus": 49 },
-      { "type": "damage", "time": 0.328, "phyCoef": 0.32359, "attrCoef": 0.32359, "phyBonus": 90, "attrBonus": 49 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.104 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.328 },
+      {
+        "type": "damage",
+        "time": 0.104,
+        "phyCoef": 0.32359,
+        "attrCoef": 0.32359,
+        "phyBonus": 90,
+        "attrBonus": 49,
+        "hitbox": [
+          [0.104, 0.04335, 1.75076],
+          [0.10549475, 0.10794, 1.82056],
+          [0.1069895, 0.18177, 1.88361],
+          [0.10997899, 0.31389, 2.02679],
+          [0.11296849, 0.4353, 2.16378],
+          [0.11595798, 0.53568, 2.28502],
+          [0.11745273, 0.57302, 2.33422],
+          [0.11894748, 0.5965, 2.36168],
+          [0.12044222, 0.61112, 2.37332],
+          [0.12193697, 0.61762, 2.37518],
+          [0.12941071, 0.61796, 2.38532],
+          [0.13688445, 0.62854, 2.39414],
+          [0.14435818, 0.62759, 2.39432]
+        ]
+      },
+      {
+        "type": "damage",
+        "time": 0.328,
+        "phyCoef": 0.32359,
+        "attrCoef": 0.32359,
+        "phyBonus": 90,
+        "attrBonus": 49,
+        "hitbox": [
+          [0.328, 0.269, 2.02527],
+          [0.33090364, 0.29148, 2.04889],
+          [0.33380727, 0.30504, 2.06469],
+          [0.34251818, 0.30526, 2.0704],
+          [0.35703636, 0.37651, 2.1419],
+          [0.37155453, 0.41443, 2.1733]
+        ]
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.104, "requiresHit": true },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.328, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalFlamelashCombo", "stack": 2, "duration": 0.571, "time": 0 }
     ],
@@ -548,8 +1044,51 @@
     "skillBreakdownCategory": "Blade of Heaven's Wrath",
     "castTime": 0.466,
     "action": [
-      { "type": "damage", "time": 0.294, "phyCoef": 0.9012, "attrCoef": 0.9012, "phyBonus": 250, "attrBonus": 136 },
-      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.294 },
+      {
+        "type": "damage",
+        "time": 0.294,
+        "phyCoef": 0.9012,
+        "attrCoef": 0.9012,
+        "phyBonus": 250,
+        "attrBonus": 136,
+        "hitbox": [
+          [0.294, -0.18632, 0.99536],
+          [0.29546719, -0.12631, 1.01628],
+          [0.29840156, -0.02841, 1.04791],
+          [0.30133593, 0.0452, 1.06064],
+          [0.3042703, 0.10006, 1.05044],
+          [0.30867186, 0.15648, 1.00339],
+          [0.31160624, 0.17993, 0.9893],
+          [0.31454061, 0.19322, 0.99377],
+          [0.3160078, 0.19637, 1.00329],
+          [0.31894217, 0.1954, 1.03781],
+          [0.32040936, 0.19115, 1.06361],
+          [0.32334373, 0.17401, 1.13735],
+          [0.32481091, 0.16064, 1.18621],
+          [0.3262781, 0.14315, 1.24735],
+          [0.32774529, 0.12115, 1.32089],
+          [0.32921247, 0.09514, 1.40918],
+          [0.33214685, 0.04795, 1.60347],
+          [0.33361403, 0.02507, 1.6849],
+          [0.33508122, 0.00122, 1.73835],
+          [0.33654841, -0.03025, 1.7679],
+          [0.33801559, -0.06068, 1.76238],
+          [0.33948278, -0.08972, 1.72579],
+          [0.34241715, -0.15444, 1.60161],
+          [0.34388434, -0.18279, 1.54844],
+          [0.34535152, -0.20737, 1.5058],
+          [0.3482859, -0.2441, 1.44155],
+          [0.34975308, -0.26752, 1.37248],
+          [0.35122027, -0.30495, 1.25537],
+          [0.35268746, -0.35282, 1.06008],
+          [0.35415464, -0.41081, 0.78063],
+          [0.35562183, -0.47702, 0.59662],
+          [0.35708902, -0.55088, 0.46841],
+          [0.3585562, -0.63177, 0.37308],
+          [0.36002339, -0.70935, 0.3007]
+        ]
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 5, "time": 0.294, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalFlamelashCombo", "stack": 3, "duration": 0.75, "time": 0 }
     ],
@@ -611,7 +1150,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -619,7 +1160,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -627,7 +1170,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -635,7 +1180,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -643,7 +1190,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -651,7 +1200,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -659,7 +1210,9 @@
         "phyCoef": 0.1734624,
         "attrCoef": 0.1734624,
         "phyBonus": 48.12,
-        "attrBonus": 26.16
+        "attrBonus": 26.16,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -667,16 +1220,82 @@
         "phyCoef": 0.2312832,
         "attrCoef": 0.2312832,
         "phyBonus": 64.16,
-        "attrBonus": 34.88
+        "attrBonus": 34.88,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.253 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.31 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.368 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.423 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.478 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.535 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.59 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.646 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.253,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.31,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.368,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.423,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.478,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.535,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.59,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.646,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
       { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalFlamelashCombo", "stack": 4, "duration": 1, "time": 0 }
     ],
@@ -742,7 +1361,9 @@
         "phyCoef": 0.347164,
         "attrCoef": 0.347164,
         "phyBonus": 96.2,
-        "attrBonus": 52.4
+        "attrBonus": 52.4,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -750,7 +1371,9 @@
         "phyCoef": 0.347164,
         "attrCoef": 0.347164,
         "phyBonus": 96.2,
-        "attrBonus": 52.4
+        "attrBonus": 52.4,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -758,7 +1381,9 @@
         "phyCoef": 0.347164,
         "attrCoef": 0.347164,
         "phyBonus": 96.2,
-        "attrBonus": 52.4
+        "attrBonus": 52.4,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -766,7 +1391,9 @@
         "phyCoef": 0.347164,
         "attrCoef": 0.347164,
         "phyBonus": 96.2,
-        "attrBonus": 52.4
+        "attrBonus": 52.4,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -774,13 +1401,74 @@
         "phyCoef": 0.347164,
         "attrCoef": 0.347164,
         "phyBonus": 96.2,
-        "attrBonus": 52.4
+        "attrBonus": 52.4,
+        "hitbox": [
+          [0.823, -0.21649, 0.50542],
+          [0.82446212, -0.0524, 0.56077],
+          [0.82592425, 0.04559, 0.63261],
+          [0.82738637, 0.11444, 0.72902],
+          [0.82884849, 0.16588, 0.85634],
+          [0.83031062, 0.20389, 0.98756],
+          [0.83177274, 0.23258, 1.07333],
+          [0.83323486, 0.25629, 1.12804],
+          [0.83469698, 0.27607, 1.15501],
+          [0.83615911, 0.29619, 1.15364],
+          [0.83762123, 0.31235, 1.13268],
+          [0.83908335, 0.32511, 1.12691],
+          [0.84054548, 0.33497, 1.13828],
+          [0.8420076, 0.34201, 1.16698],
+          [0.84346972, 0.34609, 1.21411],
+          [0.84493185, 0.34692, 1.28381],
+          [0.84639397, 0.34298, 1.38995],
+          [0.84785609, 0.33291, 1.53636],
+          [0.84931822, 0.31476, 1.73774],
+          [0.85078034, 0.28955, 1.92265],
+          [0.85224246, 0.26482, 1.98708],
+          [0.85370459, 0.24135, 1.95309],
+          [0.85516671, 0.21971, 1.8815],
+          [0.85662883, 0.20027, 1.82451],
+          [0.85809095, 0.18291, 1.78274],
+          [0.85955308, 0.16774, 1.72183],
+          [0.8610152, 0.15484, 1.55172]
+        ]
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.345 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.447 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.544 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.644 },
-      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.823 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.345,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.447,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.544,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 1.25,
+        "time": 0.644,
+        "requiresHit": true,
+        "hitbox": [0.0, 4.0],
+        "strictHitbox": true
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 1.25, "time": 0.823, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 },
       { "type": "apply", "target": "self", "value": "InfernalFlamelashCombo", "stack": 5, "duration": 1.1, "time": 0 }
     ],
@@ -849,36 +1537,76 @@
         "phyCoef": 0.506832,
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
-        "attrBonus": 76.4
+        "attrBonus": 76.4,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.342 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.342,
+        "requiresHit": true,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.443,
         "phyCoef": 0.506832,
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
-        "attrBonus": 76.4
+        "attrBonus": 76.4,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.443 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.443,
+        "requiresHit": true,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.541,
         "phyCoef": 0.506832,
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
-        "attrBonus": 76.4
+        "attrBonus": 76.4,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.541 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.541,
+        "requiresHit": true,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 0.641,
         "phyCoef": 0.506832,
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
-        "attrBonus": 76.4
+        "attrBonus": 76.4,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 0.641 },
+      {
+        "type": "addResource",
+        "value": "Hellfire",
+        "amount": 2,
+        "time": 0.641,
+        "requiresHit": true,
+        "hitbox": [-0.0, 2.4],
+        "strictHitbox": true
+      },
       {
         "type": "damage",
         "time": 1.023,
@@ -886,23 +1614,38 @@
         "attrCoef": 0.506832,
         "phyBonus": 140.4,
         "attrBonus": 76.4,
-        "interrupt": { "legacySkillId": "InfernalFlamelashLight5Cancel" }
-      },
-      {
-        "type": "trigger",
-        "value": "Rodent",
-        "time": 1.023,
-        "requirement": [
-          {
-            "operator": "or",
-            "operand": [
-              { "target": "self", "value": "RodentRampage" },
-              { "target": "self", "value": "EnhancedRodentRampage" }
-            ]
-          },
-          { "target": "self", "value": "Flamelash", "resolveAt": "skillStart" },
-          { "target": "self", "value": "EchoesOfOblivionT6" },
-          { "target": "distance", "comparison": "<", "amount": 12 }
+        "interrupt": { "legacySkillId": "InfernalFlamelashLight5Cancel" },
+        "hitbox": [
+          [1.023, -0.827, 0.81584],
+          [1.02445772, -0.75473, 0.85697],
+          [1.02591543, -0.64796, 0.89877],
+          [1.02883086, -0.42218, 0.97187],
+          [1.03174629, -0.17405, 1.02661],
+          [1.03320401, -0.049, 1.04481],
+          [1.03466172, 0.07483, 1.05569],
+          [1.03611944, 0.21126, 1.05115],
+          [1.03757715, 0.2514, 1.06302],
+          [1.03903487, 0.24118, 1.18481],
+          [1.0419503, 0.2212, 1.63915],
+          [1.04340801, 0.21755, 1.82596],
+          [1.04486573, 0.21941, 1.96329],
+          [1.04632344, 0.22719, 2.04768],
+          [1.04778116, 0.2409, 2.07899],
+          [1.04923887, 0.26011, 2.06967],
+          [1.05069659, 0.28405, 2.03677],
+          [1.0521543, 0.31181, 1.97744],
+          [1.05361202, 0.28333, 1.83622],
+          [1.05506973, 0.21304, 1.50357],
+          [1.05652745, 0.14091, 1.14643],
+          [1.05798516, 0.06609, 0.90695],
+          [1.05944288, -0.00805, 0.73585],
+          [1.06090059, -0.0653, 0.6278],
+          [1.06235831, -0.11813, 0.54585],
+          [1.06381602, -0.16657, 0.48368],
+          [1.06527374, -0.20407, 0.44403],
+          [1.06673145, -0.23313, 0.41868],
+          [1.06964688, -0.28664, 0.38658],
+          [1.07402003, -0.33883, 0.35415]
         ]
       },
       {
@@ -922,7 +1665,24 @@
           { "target": "distance", "comparison": "<", "amount": 12 }
         ]
       },
-      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 1.023 },
+      {
+        "type": "trigger",
+        "value": "Rodent",
+        "time": 1.023,
+        "requirement": [
+          {
+            "operator": "or",
+            "operand": [
+              { "target": "self", "value": "RodentRampage" },
+              { "target": "self", "value": "EnhancedRodentRampage" }
+            ]
+          },
+          { "target": "self", "value": "Flamelash", "resolveAt": "skillStart" },
+          { "target": "self", "value": "EchoesOfOblivionT6" },
+          { "target": "distance", "comparison": "<", "amount": 12 }
+        ]
+      },
+      { "type": "addResource", "value": "Hellfire", "amount": 2, "time": 1.023, "requiresHit": true },
       { "type": "consume", "target": "self", "value": "InfernalFlamelashCombo", "stack": "all", "time": 0 }
     ],
     "martialArt": "infernalTwinblades",

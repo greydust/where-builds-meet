@@ -10,6 +10,7 @@ const setupEffects = martialArtEffectsForRank(martialArtDefinitions, ["namelessS
 const hit = (time: number) => ({ type: "damage", phyCoef: 1, time })
 
 function run({
+  startAction,
   initial = 10,
   maximum = 100,
   duration = 1,
@@ -18,6 +19,7 @@ function run({
   talent = true,
   suppression = 0,
 }: {
+  startAction?: number
   initial?: number
   maximum?: number
   duration?: number
@@ -27,7 +29,12 @@ function run({
   suppression?: number
 } = {}) {
   return buildRotationTimeline({
-    rotation: { name: "Natural recovery", ping: 0, steps: [{ type: "skill", skill: "Probe" }] },
+    rotation: {
+      name: "Natural recovery",
+      ping: 0,
+      start: startAction === undefined ? undefined : { step: 0, action: startAction },
+      steps: [{ type: "skill", skill: "Probe" }],
+    },
     skills: { Probe: { castTime: duration, endurance, action: actions } },
     eventDefinitions: {},
     dots: {},
@@ -82,6 +89,64 @@ describe("Nameless Spear natural Endurance recovery", () => {
   it("applies to a cast's natural rate override without increasing its drain", () => {
     const row = run({ endurance: { regeneration: 0.001, consumption: 2 } })
     expect(row.actionStates[1].resources.Endurance).toBeCloseTo(8.0012, 8)
+  })
+
+  it("keeps battle ticks across off-grid spends, suppression and a direct refund", () => {
+    const row = run({
+      initial: 100,
+      talent: false,
+      suppression: 0.12,
+      actions: [
+        hit(0),
+        { type: "consumeResource", value: "Endurance", amount: 10, time: 0.05 },
+        hit(0.199),
+        hit(0.2),
+        { type: "addResource", value: "Endurance", amount: 2, time: 0.24 },
+        hit(0.299),
+        hit(0.3),
+        hit(0.301),
+      ],
+    })
+    expect([2, 3, 5, 6, 7].map(i => row.actionStates[i].resources.Endurance)).toEqual([90, 91, 93, 94, 94])
+  })
+
+  it.each([0, 1, 3])("keeps absolute ticks when battle starts at action %i", startAction => {
+    const row = run({ talent: false, startAction, actions: [hit(0), hit(0.075), hit(0.1), hit(0.175), hit(0.2)] })
+    expect([0, 1, 2, 3, 4].map(i => row.actionStates[i].resources.Endurance)).toEqual([10, 10, 11, 11, 12])
+  })
+
+  it("waits for the first affordable tick when a minimum falls between ticks", () => {
+    const rows = buildRotationTimeline({
+      rotation: {
+        name: "Readiness",
+        ping: 0,
+        steps: [
+          { type: "skill", skill: "Spend" },
+          { type: "skill", skill: "Gated" },
+        ],
+      },
+      skills: {
+        Spend: {
+          castTime: 0.16,
+          action: [hit(0), { type: "consumeResource", value: "Endurance", amount: 10, time: 0.05 }],
+        },
+        Gated: { castTime: 0.1, minimumResources: { Endurance: 50 }, action: [hit(0)] },
+      },
+      initialResources: { Endurance: 59.5 },
+      resourceMaximums: { Endurance: 100 },
+      resourceRegeneration: { Endurance: 10 },
+      resourceSpendRegenDelay: { Endurance: 0.12 },
+      eventDefinitions: {},
+      dots: {},
+      effectDefinitions: {},
+      innerWayConditions: [],
+      innerWayRules: [],
+      setupEffects: [],
+      weapons: [],
+    })
+    const gated = rows.find(row => row.step.skill === "Gated")!
+    expect(gated.startTime).toBeCloseTo(0.2, 8)
+    expect(gated.resources.Endurance).toBeCloseTo(50.5, 8)
   })
 
   it("respects suppression after a direct spend", () => {

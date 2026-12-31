@@ -186,7 +186,7 @@ describe("vagrant-sword-charge-variants", () => {
     )
   })
 
-  it("drains and regenates Endurance across the authored charge phases", async () => {
+  it("drains and regenerates Endurance across the authored charge phases", async () => {
     const { defaultSkillMaps, defaultEditorMaps } = await import("@/application/gameData/skills")
     const endurance = (tiers: string[], shielded: boolean) => {
       const result = calculateRotationBaseline({
@@ -248,6 +248,6 @@ describe("vagrant-sword-charge-variants", () => {
     // the 10/s for 1.2 seconds: 56 Endurance, idle until 2.6, then 10/s to 4.25.
     const morphed = endurance(["SwordMorphT0"], true)
     close(morphed.end?.consumed, 44, "Sword Morph adds 20 Endurance at the release")
-    close(morphed.end?.final, 72.5, "The 1.2s suppression leaves the meter 1.5s short of a full refill")
+    close(morphed.end?.final, 72, "Sixteen ticks from 2.7 through 4.2 recover 16 Endurance")
   })
 })

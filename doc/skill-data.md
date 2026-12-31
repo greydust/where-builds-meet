@@ -304,19 +304,19 @@ Both Mixed openers start at 18 m and close to 2.8 m during Flute.
 The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for BP IV, hit six for finite Mixed, hit eight for Mixed IV and hit nine for finite BP. Earlier hits of the same cast
 retain their normal contact checks.
 
-All five presets cast Legion Summon between the two missed slides. Both Mixed routes cancel Drifting Lanterns with Deflect before the second slide. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect and drinks before the next Deflect and Fleeting Trace. Follow Snowbreak Spring with two Bursting Nine volleys. Cast the third Dragon’s Breath at 21.315 s before the second Flute, Drifting Lanterns at 38.112 s and the third Flute at 47.211 s before the last Stab. The last slam lands at 59.783 s on the Mixed build. Pure EW starts at 21 m and both BP routes start at 24 m. After the first slide, EW and BP IV cast Legion Summon immediately. Finite BP waits 1.008 s for the next slide cooldown. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+All five presets cast Legion Summon between the two missed slides. Both Mixed routes cancel Drifting Lanterns with Deflect before the second slide. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect and drinks before the next Deflect and Fleeting Trace. Follow Snowbreak Spring with two Bursting Nine volleys. Cast the third Dragon’s Breath at 21.315 s before the second Flute, Drifting Lanterns at 38.112 s and the third Flute at 47.211 s before the last Stab. The last slam lands at 59.783 s on the Mixed build. Pure EW starts at 21 m, finite BP at 21.9 m and BP IV at 24 m. Both finite Pure routes cast full Drifting Lanterns between Legion Summon and the second slide. Finite BP waits 1.2 s before the opening Heng Tab. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
 
-Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs and 99 soldier attacks. The last soldier has time for three attacks before Battle End.
+Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs. EW lands all 100 soldier attacks. The BP routes land 99, including three from the final cast.
 
-Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Switch to Mo before the drinks at −2.861 s and 38.791 s and before Serene Breeze. Cancel the second drink with Defense and go directly from the late Mo switch into Heng Tab without the previous wait. Wait 0.08 s after the first post-Breath Heng Tab and 0.04 s after Serene Breeze. Cast Dragon’s Breath at 4.776, 13.484, 22.477, 39.686 and 47.921 s. Bursting Nine starts at 54.465 s and fires two seven-hit volleys. The final Snowbreak Spring lands at 59.500 s.
+Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Drink at −2.861 s. Wait 0.6465 s before the first in-combat Heng Tab and 0.2465 s before the Tab that precedes the last Fleeting Trace. Dragon’s Breath starts at 13.484, 22.477 and 47.281 s. The last cast includes its own drink. Bursting Nine starts at 54.166 s and fires two seven-hit volleys. The final Snowbreak Spring lands at 59.201 s to fit the fourth soldier hit.
 
-Finite BP lands both hits of each Stab. Use the second Stab before the first Mo Q at 7.670 s, then wait 20 ms after Heng Tab. Wait 0.15 s after the first Dragon’s Breath cancel and 0.19 s before the second Mo Q. Deflect, then Dodge with Mo before Heng Tab. Dodge at 23.413, 29.410, 35.469 and 47.485 s. Deflect after Snowbreak Spring before the third Dodge, then wait 0.35 s before Heng Tab. Drink at 3.995 and 39.635 s. After the second drink, Deflect and use Heng Tab, then wait 0.165 s before Snowbreak Spring. Dragon’s Breath starts at 11.724 and 48.795 s. Wait 0.11 s before the final Mo Q to align Deflect with the 53.5 s attack. Bursting Nine requires 20 Vitality.
+Finite BP lands both hits of each Stab. Cast Lanterns at −6.340 s and Deflect arrows one, three and four at 0.830, 3.930 and 5.414 s. After the second Snowbreak Spring, Deflect, use Heng Q and wait 0.65 s before drinking at 5.301 s. Deflect on Heng to unlock the next Snowbreak Spring. Dodge at 23.413, 35.409 and 47.425 s. Go straight from the second Mo Q through Deflect to Heng Tab so the next three Snowbreak Springs land during exhaustion. This preserves fast Grave Frost and fits a Drunken Poet strike at 34.499 s before Deflect and Dodge. Drink again at 39.575 s. Dragon’s Breath starts at 11.724 and 48.735 s.
 
 On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.505 s. After Serene Breeze, Heng Tab and one Drunken Poet strike, hold Defense for 0.12 s to Dodge at 11.422 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Drink at 28.524 s and hold Defense for 0.17 s before Heng Tab to catch the 29.5 s attack. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge. Wait 0.235 s before the final Mo Q.
 
-Both BP routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after that Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.506 s on finite BP and 59.507 s on BP IV.
+Both BP routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after that Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.446 s on finite BP and 59.507 s on BP IV.
 
-Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Both BP routes move to 8.35 m, start Snowbreak Spring at 5.49 m and connect at 2.33 m including the dummy’s 0.5 m radius.
+Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Finite BP starts its first Snowbreak Spring at 5.45 m. BP IV moves to 8.35 m, starts Snowbreak Spring at 5.49 m and connects at 2.33 m including the dummy’s 0.5 m radius.
 The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
 The animated hitbox approximates Global 20801206 graph 1 C1 from the
 female clip 176668 right-hand cylinder projected onto the forward axis
@@ -447,6 +447,8 @@ percentage points. Keep IDs stable and references resolvable.
 
 ### Distance and contact
 
+See [Attack contact audit](attack-contact.md) for the regional coverage, geometry sources, unresolved actions and preset comparisons.
+
 Rotation distance starts at 1 m unless a Move specifies another position.
 For animated hitboxes, a manual Move replaces player travel but the weapon still sweeps against the new position.
 Manual Move events keep their original ordering and replace any travel in progress.
@@ -514,6 +516,7 @@ the two characters are assumed. The calculator does not load animation assets.
   `hitbox` alongside that band's path. `missHitbox` on a continuation
   replaces its usual contact when the opening sweep misses. `hitboxAt` samples separation once for an attack
   fixed in the world while the player continues to move.
+- When a separate interrupt marker has `sweep: true`, the hit cancel waits for both the marker and the opening contact. Sweep All uses this to preserve its 0.304 s minimum. A trigger scheduled at the end of a hit cancel follows that endpoint even when it has no hit requirement. Give simultaneous strikes separate bounds on their grants when they can land independently.
 - An animated hitbox with `sampledIntervals` uses rows of
   `[seconds, low1, high1, low2, high2, ...]`. Test each interval separately
   at that instant and take the first overlap. Global Lite fa420855 Drum
@@ -2774,6 +2777,32 @@ action 8 of the final Waltz so the simultaneous Chime bonus sees Exhausted.
 first of four Burn and Bury casts. Bubbles maintains Phantom Chime until
 the closing Waltz. The final Defense cancel leaves 31 ms after the last
 Burn and Bury hit. Qi breaks once at 25.621 s.
+
+#### Dummy 1 Min BP
+
+Fully Relayed Min BP keeps the Min gear and replaces Song of Tang with
+Breaking Point T6. At BT19 and 40 ms, use Fire-Poison, Wraithstrike,
+finite Vitality and Sword Trial dummy attacks. Start at 5.18 m. Ghostly
+Step - Umbra and Drifting Lanterns spend 90 Vitality before combat.
+Wait 1.98 s after Lanterns, cancel Soul Sweep into Piercing Dart Charge
+and start the clock on the first hit of the four-hit release.
+
+Deflect into a 0.36 s Cyclone Waltz to dodge the first arrow at 1.456 s.
+The 0.20 s Defense cancel leaves time to walk out for 0.27 s and reach
+3.11 m before Scarlet Spin. A full Deflect would leave the player inside
+the 3 m splash radius on that schedule. The remaining four arrows land
+out of splash range. Dreamwrought Bubbles delays the next Waltz to
+17.104 s so it dodges the 17.5 s dummy attack. End the next Waltz at
+3.30 m and hold that distance through Flute. Start Rope Dart Backward
+Dodge at 41.4 s. The dummy swing at 41.5 s catches the dodge at 4.67 m,
+inside skill 92032108's 5 m range, for the third Breaking Point proc.
+The dodge finishes at 8.23 m for the final Scarlet Spin.
+
+The three damaging Waltzes start 19.93 s apart to clear the 19.9 s
+conversion lockout. Move Burn and Bury ahead of each of the last two
+Waltzes to fit all three Soulbreak payouts and 15 Phantom Chime bonus
+hits. The final Waltz hit lands at 59.770 s. Qi breaks at 21.834 and
+58.270 s.
 
 #### Dummy 1 Min BP IV
 

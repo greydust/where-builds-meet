@@ -83,12 +83,12 @@
     { "type": "skill", "skill": "SereneBreeze" },
     { "type": "event", "event": "BattleEnd", "startTime": 60 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.9999, "startTime": 0.001 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0.5999, "startTime": 12.663778761818183 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0.3999, "startTime": 20.76436057999999 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0.2999, "startTime": 24.611642398181807 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0, "startTime": 35.27121521636362 },
+    { "type": "event", "event": "Qi", "targetQiRatio": 0.5999, "startTime": 12.672739031818182 },
+    { "type": "event", "event": "Qi", "targetQiRatio": 0.3999, "startTime": 20.77332084999999 },
+    { "type": "event", "event": "Qi", "targetQiRatio": 0.2999, "startTime": 24.620602668181807 },
+    { "type": "event", "event": "Qi", "targetQiRatio": 0, "startTime": 35.28017548636362 },
     { "type": "event", "event": "Qi", "targetQiRatio": 0.9999, "startTime": 45.541 },
-    { "type": "event", "event": "Qi", "targetQiRatio": 0.5999, "startTime": 59.59953943272721 }
+    { "type": "event", "event": "Qi", "targetQiRatio": 0.5999, "startTime": 59.617459972727204 }
   ],
   "distanceEvaluation": true,
   "targetType": "SwordTrialDummy",

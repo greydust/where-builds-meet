@@ -153,7 +153,8 @@
         "value": "SwordSlashDamageBoost",
         "time": 0.2023076923076923,
         "hitbox": [-0.2, 18.8],
-        "strictHitbox": true
+        "strictHitbox": true,
+        "requiresHit": true
       }
     ],
     "modifier": [],
@@ -256,7 +257,8 @@
         "value": "SwordSlashDamageBoost",
         "time": 0.101,
         "hitbox": [-1.2, 17.8],
-        "strictHitbox": true
+        "strictHitbox": true,
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -264,7 +266,8 @@
         "value": "SwordSlashDamageBoost",
         "time": 0.267,
         "hitbox": [-1.2, 17.8],
-        "strictHitbox": true
+        "strictHitbox": true,
+        "requiresHit": true
       },
       {
         "type": "apply",
@@ -272,7 +275,8 @@
         "value": "SwordSlashDamageBoost",
         "time": 0.755,
         "hitbox": [-1.2, 17.8],
-        "strictHitbox": true
+        "strictHitbox": true,
+        "requiresHit": true
       },
       { "type": "consume", "target": "self", "value": "PeerlessStance", "stack": "all", "time": 0 }
     ],
