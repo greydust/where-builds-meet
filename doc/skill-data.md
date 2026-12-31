@@ -2763,35 +2763,29 @@ An accepted cast can finish after depletion.
 
 #### Cyclone Waltz and Dummy 1 Min
 
-Both presets land all 84 Scarlet Spin hits and 81 Martial Art Resonances
-at 8 m or farther. Regular Dust adds one Bubbles Resonance and 100% PC
-adds five. Only 100% PC uses Leaping Toad. Both land three Burn and Bury hits during
-Soulbreak and five bonus hits on the closing Waltz. Battle End remains at 60 s.
+All three Dust presets use BT19, 40 ms, Fire-Poison and Wraithstrike.
+Each lands 84 Scarlet Spin hits and 81 Scarlet Spin Resonances. Both finite
+routes use Fully Relayed Min with dummy attacks off.
 
-Regular Dust (30 ms) starts at 5.8 m. Piercing Dart sweeps 3 through 6
-connect before the 1.268 s interrupt. Sweep 3 starts combat. Two backward
-dodges put the first Scarlet Spin at 10.90 m. Deflect after each Waltz.
-After the first Deflect, walk in for 0.30 s to fire seven Bursting Nine
-arrows from 1 m. Backward dodge and walk out for 0.10 s before Burn and
-Bury. The second and third Spins begin at 8.16 and 8.03 m. The last
-Burn and Bury lands at 59.408 s during the second exhaustion.
+Regular Dust starts at 5.8 m and opens on Piercing Dart sweep 3. Two backward
+dodges put the first Spin at 10.90 m. Bubbles and Leaping Toad close to 1 m
+for the second Spin. The second Flute and a 0.22 s walk restore range for
+the third. Qi breaks at 22.918 and 58.754 s. Attach the second break after
+action 8 of the final Waltz so the simultaneous Chime bonus sees Exhausted.
 
-Global skill_ctrl.try_break_skill requires strictly higher priority during
-MOVEPRE. Waltz (20603102) and Toad (2300053) both have priority 2.
-Return (20603103) has priority 3 and sensor 33 requires buff 30431,
-granted at 0.7 s and removed at 3.3 s on the uninterrupted timeline.
-The buff is unbound. An interruption alone does not imply its removal.
-Use Deflect to exit the later spins before Flute and Burn and Bury.
+100% PC starts at 5.21 m. Dodge backward and walk for 0.256 s before the
+first of four Burn and Bury casts. Bubbles maintains Phantom Chime until
+the closing Waltz. The final Defense cancel leaves 31 ms after the last
+Burn and Bury hit. Qi breaks once at 25.621 s.
 
-100% PC (40 ms) starts at 5.21 m. A backward dodge and 0.47 s walk put the
-first Spin and Soaring Spin at 9.02 m. Bubbles refreshes Phantom Chime
-between Spin batches until the only Waltz converts it. Burn and Bury
-lands at 59.499 s.
+#### Dummy 1 Min BP IV
 
-Both fixed Qi schedules use BT19 Fully Relayed Min with Fire-Poison and
-Wraithstrike. Regular Dust breaks at 22.977 and 58.504 s. PC breaks at
-25.175 s and crosses all four nonzero thresholds after recovery. Markers
-follow their triggering hits by 0.15 ms, or 1 ms for the first recovery DOT.
+Fully Relayed Min BP replaces Song of Tang with Breaking Point T6. Enable
+infinite Vitality and dummy attacks. Start at 4.86 m and use Ghostly Step - Umbra before the first of two Drifting Lanterns casts. The opening
+0.354 s Waltz dodges Lantern splash at 1.360 s. The next Waltz and the
+backward dodge catch skill 92032108 inside its 5 m range at 17.5 and 41.5 s.
+The last Spin starts at 9.08 m. The three damaging Waltzes convert 14
+Chime hits. Qi breaks at 21.757 and 54.835 s.
 
 The 17 November export's `20603102.timings.phantomChime` resolves the
 single-target nominal sequence. Ordinary hits occur at `0.706 + 0.3n`, `n=0..7`.
@@ -2805,9 +2799,7 @@ and authored channel durations model this sequence without a separate damage for
 Conversion copies one through five charges using explicit threshold applications.
 
 Five newly converted target charges produce bonus hits at 1.006, 1.306, 1.906,
-2.506 and 2.806 seconds, then depletion at 2.816 seconds. Regular Dust ends
-all three channels at 2.82 s. The 100% PC
-closing channel lasts 3.101 s to land the terminal hit.
+2.506 and 2.806 seconds, then depletion at 2.816 seconds. Regular Dust uses three 3.101 s channels. The PC closer ends at 2.807 s.
 Return is a separate skill with a
 0.24-second hit and 0.65-second recovery; it cannot spend converted charges.
 `CycloneWaltzReturnNoHit` retains the same recovery and removes Phantom Umbrella
@@ -2842,8 +2834,8 @@ center because the live raycast endpoint is unavailable. Return teleports
 to the remaining phantom at 0.2 s and consumes it. Return queries strictly inside 5 m of the saved position at 0.24 s, using the
 target center. The ordinary channel retains its padded 5 m check. Without a phantom the animation still plays.
 
-Regular Dust uses Return only after the first Waltz.
-Return destroys the replacement phantom; subsequent Bubbles/Spin can summon anew.
+The regular preset skips Return.
+Return destroys the replacement phantom. Subsequent Bubbles/Spin can summon anew.
 
 Ordinary and return hits use the exported normal level-100 coefficients
 `0.28129176`, physical flat `77.922` and attribute flat `42.402`.
@@ -2856,9 +2848,8 @@ definition. Source evidence: the datamine repository's
 `reports/cyclone-phantom-chime.md` and `reports/cyclone-dispatch-queue.json`.
 These are nominal eligible-contact clocks, not measured network/input latency.
 
-Dust implements only the skills its rotations cast. The rotations live at
-`data/rotation/bamboocut-dust/`, and each is the subject of its own DPS snapshot,
-so they are the reference rather than a separate draft. `dust-dummy-1-min` is the path default.
+The Dust presets live at `data/rotation/bamboocut-dust/`.
+`dust-dummy-1-min` is the path default.
 The 100% Phantom Chime variant, `dust-dummy-1-min-100pc`, anchors battle start on
 the four-hit release's first hit, which is why its opener break lands in combat.
 
