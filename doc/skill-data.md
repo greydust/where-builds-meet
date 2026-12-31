@@ -2778,6 +2778,32 @@ first of four Burn and Bury casts. Bubbles maintains Phantom Chime until
 the closing Waltz. The final Defense cancel leaves 31 ms after the last
 Burn and Bury hit. Qi breaks once at 25.621 s.
 
+#### Dummy 1 Min BP
+
+Fully Relayed Min BP keeps the Min gear and replaces Song of Tang with
+Breaking Point T6. At BT19 and 40 ms, use Fire-Poison, Wraithstrike,
+finite Vitality and Sword Trial dummy attacks. Start at 5.18 m. Ghostly
+Step - Umbra and Drifting Lanterns spend 90 Vitality before combat.
+Wait 1.98 s after Lanterns, cancel Soul Sweep into Piercing Dart Charge
+and start the clock on the first hit of the four-hit release.
+
+Deflect into a 0.36 s Cyclone Waltz to dodge the first arrow at 1.456 s.
+The 0.20 s Defense cancel leaves time to walk out for 0.27 s and reach
+3.11 m before Scarlet Spin. A full Deflect would leave the player inside
+the 3 m splash radius on that schedule. The remaining four arrows land
+out of splash range. Dreamwrought Bubbles delays the next Waltz to
+17.104 s so it dodges the 17.5 s dummy attack. End the next Waltz at
+3.30 m and hold that distance through Flute. Start Rope Dart Backward
+Dodge at 41.4 s. The dummy swing at 41.5 s catches the dodge at 4.67 m,
+inside skill 92032108's 5 m range, for the third Breaking Point proc.
+The dodge finishes at 8.23 m for the final Scarlet Spin.
+
+The three damaging Waltzes start 19.93 s apart to clear the 19.9 s
+conversion lockout. Move Burn and Bury ahead of each of the last two
+Waltzes to fit all three Soulbreak payouts and 15 Phantom Chime bonus
+hits. The final Waltz hit lands at 59.770 s. Qi breaks at 21.834 and
+58.270 s.
+
 #### Dummy 1 Min BP IV
 
 Fully Relayed Min BP replaces Song of Tang with Breaking Point T6. Enable

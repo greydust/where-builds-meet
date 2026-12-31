@@ -22,6 +22,7 @@ import towline from "@gamedata/innerway/towline-sweep.json"
 import pathData from "@gamedata/path.json"
 import dustPhantomChimeRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min-100pc.json"
 import dustBpRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min-bp-iv.json"
+import finiteDustBpRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min-bp.json"
 import defaultDustRotation from "@gamedata/rotation/bamboocut-dust/dust-dummy-1-min.json"
 import umbrellaJson from "@gamedata/skill/everspring-umbrella.json"
 const umbrella = asSkillRecords(umbrellaJson)
@@ -729,6 +730,42 @@ describe("Dust mechanics", () => {
     expect(result.metrics.breakdown.groupedSkills.find(row => row.name === "Cyclone Waltz - Phantom Chime")!.hits).toBe(
       15,
     )
+  })
+
+  it("funds every BP cast and triggers Breaking Point on Lantern splash and two dummy swings", () => {
+    const input = buildPresetRotationBundle(
+      {
+        pathId: "bamboocutDust",
+        martialArts: typedPathDefinitions.bamboocutDust.lockedWeapons!,
+        rotation: finiteDustBpRotation as RotationRecord,
+        breakthrough: "19",
+        food: "SimmeringFishSlices",
+        divinecraft: "FirePoison",
+        script: "Wraithstrike",
+        skillOverrides: {},
+        previewId: null,
+        globalDebuffs: { ...defaultGlobalDebuffs },
+      },
+      "dust-fully-relayed-min-bp",
+    )!
+    const result = calculateRotationBaseline(input)
+    const spends = result.timeline.filter(row => row.baseResourceConsumption?.Vitality)
+    expect(spends.length).toBeGreaterThan(0)
+    for (const row of spends)
+      expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.baseResourceConsumption!.Vitality)
+    const arrows = result.baseline.filter(hit => hit.context.skillTags.includes("DriftingLanterns"))
+    expect(arrows).toHaveLength(5)
+    const procs = result.timeline.filter(row => row.step.skill === "BreakingPointT6Dodge")
+    expect(procs).toHaveLength(3)
+    expect(procs[0].startTime).toBeCloseTo(arrows[0].timelineTime!, 8)
+    for (const arrow of arrows.slice(1)) expect(arrow.context.distance).toBeGreaterThan(3)
+    for (const proc of procs.slice(1)) {
+      const swing = result.timeline.find(row => row.step.event === "TakeDamage" && row.startTime === proc.startTime)
+      expect(swing?.distance).toBeLessThanOrEqual(5)
+    }
+    const lastSpin = result.timeline.find(row => row.step.skill === "ScarletSpin" && row.startTime > procs[2].startTime)
+    expect(lastSpin?.distance).toBeGreaterThanOrEqual(8)
+    expect(result.metrics.breakdown.skills.find(row => row.id === "CycloneChimeBonus")?.hits).toBe(15)
   })
 
   it("triggers Breaking Point on Lantern splash and two dummy swings in BP IV", () => {
