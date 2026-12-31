@@ -589,7 +589,8 @@ describe("Jade combat", () => {
     const next = rows.find(row => row.step.skill === "VernalHeavy")!
     expect(rows.filter(row => row.step.skill === "SpringAwayProjectile")).toHaveLength(6)
     expect(next.startTime).toBeCloseTo(1.74 + 0.5909090909090908, 9)
-    expect(next.resources.Endurance).toBeCloseTo(0.5909090909090908 * 10, 8)
+    // Six recovery ticks from 1.8 through 2.3 seconds.
+    expect(next.resources.Endurance).toBeCloseTo(6, 8)
   })
   it("pays input latency once for pursuit rather than for its internal route selection", () => {
     const data = input([cast("ForsakenFame"), cast("EmeraldBarrier"), cast("MoonShatterSpring"), cast("ForsakenFame")])

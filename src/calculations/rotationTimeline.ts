@@ -2891,6 +2891,28 @@ export function buildRotationTimeline(
     playback.frames.push(frame)
     return frame
   }
+  // Count battle-relative boundaries in (from, to]. Suppression skips ticks without moving the clock.
+  const enduranceTick = (time: number) => Math.floor((time - battleStartTime) * 10 + 1e-8)
+  const recoveryDuration = (name: string, from: number, to: number) =>
+    name === "Endurance" && battleStartTime >= 0 && from >= battleStartTime
+      ? (enduranceTick(to) - enduranceTick(from)) / 10
+      : to - from
+  const recoveryStart = (name: string, time: number) =>
+    name === "Endurance" ? Math.max(time, regenSuppressedUntil.get(name) ?? time) : time
+  const recoveryReadyAt = (name: string, time: number, amount: number) => {
+    const delay = resourceRegenerationDelay(
+      resources[name] ?? 0,
+      amount,
+      naturalResourceRate(name, time),
+      resourceMaximums[name],
+      resourceRegenerationBonuses.get(name),
+    )
+    if (delay <= 0) return time
+    const from = recoveryStart(name, time)
+    if (name !== "Endurance" || battleStartTime < 0 || from < battleStartTime) return from + delay
+    const ticks = Math.max(1, Math.ceil(delay * 10 - 1e-8))
+    return battleStartTime + (enduranceTick(from) + ticks) / 10
+  }
   const regenerateResources = (time: number) => {
     const from = lastResourceRegenerationTime
     if (from !== Infinity && time > from) {
@@ -2947,7 +2969,7 @@ export function buildRotationTimeline(
             name,
             regenerateResource(
               before,
-              elapsed,
+              override === undefined && drain === 0 ? recoveryDuration(name, spanStart, stops[index + 1]) : elapsed,
               suppressed ? 0 : rate,
               drain,
               resourceMaximums[name],
@@ -4160,7 +4182,7 @@ export function buildRotationTimeline(
       const rate = item.value === "Endurance" || battleStarted ? (resourceRegeneration[item.value] ?? 0) : 0
       if (rate > 0 && !infiniteResources.has(item.value))
         candidates.push(
-          Math.max(time, earliest, lastResourceRegenerationTime + (item.amount - (resources[item.value] ?? 0)) / rate),
+          Math.max(time, earliest, recoveryReadyAt(item.value, lastResourceRegenerationTime, item.amount)),
         )
     }
     collectThresholds(segment.reference?.requirement)
@@ -4175,7 +4197,14 @@ export function buildRotationTimeline(
             if (!infiniteResources.has(name) && (name === "Endurance" || battleStarted))
               projected[name] = clampResource(
                 name,
-                (resources[name] ?? 0) + rate * Math.max(0, candidate - lastResourceRegenerationTime),
+                regenerateResource(
+                  resources[name] ?? 0,
+                  Math.max(0, recoveryDuration(name, recoveryStart(name, lastResourceRegenerationTime), candidate)),
+                  rate,
+                  0,
+                  resourceMaximums[name],
+                  resourceRegenerationBonuses.get(name),
+                ),
               )
           return evaluateRequirement(
             segment.reference?.requirement,
@@ -4248,16 +4277,8 @@ export function buildRotationTimeline(
   const requiredResourcesReadyAt = (row: TimelineRow, time: number) =>
     Math.max(
       time,
-      ...Object.entries(requiredStartingBalances(row, time)).map(
-        ([resource, amount]) =>
-          time +
-          resourceRegenerationDelay(
-            resources[resource] ?? 0,
-            amount,
-            naturalResourceRate(resource, time),
-            resourceMaximums[resource],
-            resourceRegenerationBonuses.get(resource),
-          ),
+      ...Object.entries(requiredStartingBalances(row, time)).map(([resource, amount]) =>
+        recoveryReadyAt(resource, time, amount),
       ),
     )
   let firstTargetAttack = Infinity

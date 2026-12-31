@@ -506,9 +506,12 @@ describe("Umbra draft behavior", () => {
     const observe = rows.find(row => row.step.skill === "Observe")!
     // Pre-charge recovers 2; charging drains 4.2 and recovers 0.0003;
     // the direct 6 spend blocks recovery through absolute time 1.7.
-    expect(observe.actionStates[0].resources.Endurance).toBeCloseTo(79.9303, 8)
-    expect(observe.actionStates[1].resources.Endurance).toBeCloseTo(82.4603, 8)
-    expect(observe.actionStates[2].resources.Endurance).toBeCloseTo(85.4603, 8)
+    // With the release hit as anchor, the next tick is at ~1.795.
+    // With the final observation as anchor, the whole recovery is prepull.
+    const expected = anchorStep === 0 ? [79.8003, 81.8003, 84.8003] : [79.9303, 82.4603, 85.4603]
+    expected.forEach((balance, index) =>
+      expect(observe.actionStates[index].resources.Endurance).toBeCloseTo(balance, 8),
+    )
   })
 
   it("drains 22.8 Endurance over a full 1.2-second charge hold", () => {
