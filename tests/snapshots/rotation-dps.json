@@ -1271,11 +1271,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 104607.44895504785,
-      "totalDamage": 6276446.937302872,
+      "dps": 108635.88998986084,
+      "totalDamage": 6518153.39939165,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-max/19": {
       "fixture": {
@@ -1300,11 +1300,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 100664.19658871315,
-      "totalDamage": 6039851.79532279,
+      "dps": 104565.86671946247,
+      "totalDamage": 6273952.003167748,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-infinite-vitality/wind-fully-relayed-min/19": {
       "fixture": {
@@ -1329,11 +1329,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 101477.0040502538,
-      "totalDamage": 6088620.243015229,
+      "dps": 105418.43105748412,
+      "totalDamage": 6325105.863449047,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-full-min/19": {
       "fixture": {
@@ -1358,11 +1358,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 100058.6341793483,
-      "totalDamage": 6003518.050760899,
+      "dps": 104532.0491311133,
+      "totalDamage": 6271922.947866797,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-max/19": {
       "fixture": {
@@ -1387,11 +1387,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 96343.53196952827,
-      "totalDamage": 5780611.918171696,
+      "dps": 100685.87149843706,
+      "totalDamage": 6041152.289906223,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-iv-no-dodge/wind-fully-relayed-min/19": {
       "fixture": {
@@ -1416,11 +1416,11 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 97121.22205161817,
-      "totalDamage": 5827273.323097091,
+      "dps": 101508.10990069708,
+      "totalDamage": 6090486.594041824,
       "hps": 0,
       "totalHealing": 0,
-      "duration": 60.00000000000001
+      "duration": 60
     },
     "bamboocutWind/wind-dummy-1-min-no-dodge/wind-full-min/19": {
       "fixture": {
