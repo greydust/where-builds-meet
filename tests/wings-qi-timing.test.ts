@@ -9,11 +9,15 @@ import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { rotationInterrupts } from "@/skillInterrupts"
 
 it("applies Perfect Rhythm to the graded Jadebreaker hits and increases their automatic Qi damage", () => {
+  // Compare all five hits at the same in-range position. The preset opens outside the ordinary wave.
+  const rotation = structuredClone(jade) as RotationRecord
+  const firstRipple = rotation.steps.findIndex(step => step.skill === "RippleJadebreaker")
+  rotation.steps.splice(firstRipple, 0, { type: "event", event: "Move", before: { action: "start" }, distance: 1 })
   const bundle = buildPresetRotationBundle(
     {
       pathId: "silkbindWings",
       martialArts: ["museflowWaistDrum", "willowbendFan"],
-      rotation: { ...jade, ping: 24, automaticQiDamage: true } as RotationRecord,
+      rotation: { ...rotation, ping: 24, automaticQiDamage: true },
       breakthrough: "19",
       globalDebuffs: { ...defaultGlobalDebuffs },
       food: "SimmeringFishSlices",

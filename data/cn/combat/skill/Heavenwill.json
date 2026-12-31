@@ -48,7 +48,14 @@
         "time": 0,
         "requirement": [{ "target": "self", "value": "SoaringHighT1" }]
       },
-      { "type": "apply", "target": "self", "value": "WickedDefianceBonus", "time": 0.216078956, "requiresHit": true }
+      {
+        "type": "apply",
+        "target": "self",
+        "value": "WickedDefianceBonus",
+        "time": 0.216078956,
+        "requiresHit": true,
+        "hitbox": [-1.1, 1.9]
+      }
     ],
     "modifier": [],
     "tags": ["DirectDamage", "MartialArts", "VariedCombo", "Gauntlet", "HeavenwillGauntlets", "WickedDefiance"],

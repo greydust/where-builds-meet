@@ -32,7 +32,9 @@
         "attrCoef": 1.30656,
         "phyBonus": 361.6,
         "attrBonus": 197.2,
-        "time": 0.101
+        "time": 0.101,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -40,7 +42,9 @@
         "attrCoef": 1.567872,
         "phyBonus": 433.92,
         "attrBonus": 236.64,
-        "time": 0.267
+        "time": 0.267,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -57,7 +61,9 @@
             ],
             "effect": { "GuaranteedAffinity": true }
           }
-        ]
+        ],
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true
       },
       {
         "type": "apply",
@@ -73,9 +79,33 @@
         "time": 0,
         "requirement": [{ "target": "self", "value": "SwordMorphT6" }]
       },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.101 },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.267 },
-      { "type": "apply", "target": "target", "value": "SwordSlashDamageBoost", "time": 0.755 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.101,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true,
+        "requiresHit": true
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.267,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true,
+        "requiresHit": true
+      },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "SwordSlashDamageBoost",
+        "time": 0.755,
+        "hitbox": [-1.2, 17.8],
+        "strictHitbox": true,
+        "requiresHit": true
+      },
       { "type": "consume", "target": "self", "value": "PeerlessStance", "stack": "all", "time": 0 }
     ],
     "modifier": [],

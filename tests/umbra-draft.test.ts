@@ -620,9 +620,18 @@ describe("Umbra draft behavior", () => {
   })
 
   it("does not refund a charged follow-up burst using readiness left by a non-detonating special", () => {
-    const rows = run(casts("InnerBalanceStrikeIII1", "CrisscrossSecondTrackSlash1", "Observe"), 0, 1, ways, {
-      Observe: { castTime: 0, action: [] },
-    })
+    // Return to melee range after the retreat so the follow-up can actually burst.
+    const rows = run(
+      [
+        ...casts("InnerBalanceStrikeIII1"),
+        { type: "event", event: "Move", distance: 1, before: { action: "start" } },
+        ...casts("CrisscrossSecondTrackSlash1", "Observe"),
+      ],
+      0,
+      1,
+      ways,
+      { Observe: { castTime: 0, action: [] } },
+    )
     expect(rows.filter(row => row.step.skill === "BloodBurst")).toHaveLength(1)
     expect(rows.filter(row => row.step.skill === "StrategicSwordSpecialBloodBurst")).toHaveLength(0)
     expect(rows.find(row => row.step.skill === "Observe")!.resources.Endurance).toBe(68)
@@ -639,7 +648,10 @@ describe("Umbra draft behavior", () => {
     const rows = run(casts("CrisscrossSecondTrackSlash1", "SecondTrackSlash1"), 5, 5)
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
     const firstHit = charge.actions.findIndex(action => action.type === "damage")
-    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(16.32504647, 8)
+    expect(charge.actionStates[firstHit].debuffs.get("UmbraBleeding")?.expiresAt).toBeCloseTo(
+      charge.startTime + 16.1,
+      8,
+    )
   })
 
   it("reschedules extended Smolder ticks only through the capped expiry", () => {
@@ -827,7 +839,7 @@ describe("Umbra draft behavior", () => {
     const rows = run(casts("SoberSorrow5Hits", "SecondTrackSlash1"))
     const charge = rows.find(row => row.step.type === "skill" && row.step.skill === "SecondTrackSlash1")!
     expect(charge.debuffs.get("SoulShaken")?.stack).toBe(5)
-    expect(charge.debuffs.get("WineGu")?.expiresAt).toBeCloseTo(16.374300296, 8)
+    expect(charge.debuffs.get("WineGu")?.expiresAt).toBeCloseTo(charge.startTime + 15, 8)
   })
 
   it("resolves every authored draft step and honors the sixty-second encounter end", () => {

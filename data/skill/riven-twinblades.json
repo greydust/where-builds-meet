@@ -91,7 +91,9 @@
         "phyCoef": 0.2640125,
         "phyBonus": 73.25,
         "attrCoef": 0.2640125,
-        "attrBonus": 40
+        "attrBonus": 40,
+        "hitbox": [-1.8, 1.8],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -100,9 +102,20 @@
         "phyBonus": 73.25,
         "attrCoef": 0.2640125,
         "attrBonus": 40,
-        "interrupt": { "route": { "legacySkillId": "ReveldriftCancel", "fields": { "cooldownGroup": "Reveldrift" } } }
+        "interrupt": { "route": { "legacySkillId": "ReveldriftCancel", "fields": { "cooldownGroup": "Reveldrift" } } },
+        "hitbox": [-1.8, 1.8],
+        "strictHitbox": true
       },
-      { "type": "apply", "target": "target", "value": "Strayhunt", "stack": 1, "time": 0.331599348 },
+      {
+        "type": "apply",
+        "target": "target",
+        "value": "Strayhunt",
+        "stack": 1,
+        "time": 0.331599348,
+        "requiresHit": true,
+        "hitbox": [-1.8, 1.8],
+        "strictHitbox": true
+      },
       {
         "type": "interrupt",
         "time": 0.63,
@@ -214,7 +227,9 @@
         "phyBonus": 564,
         "attrCoef": 2.0394,
         "attrBonus": 307.5,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-1.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -223,7 +238,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -232,7 +249,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -241,7 +260,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -250,7 +271,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -259,7 +282,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -268,7 +293,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -277,7 +304,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -286,7 +315,9 @@
         "phyBonus": 94,
         "attrCoef": 0.3399,
         "attrBonus": 51.25,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -295,7 +326,9 @@
         "phyBonus": 282,
         "attrCoef": 1.0197,
         "attrBonus": 153.75,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -304,7 +337,9 @@
         "phyBonus": 282,
         "attrCoef": 1.0197,
         "attrBonus": 153.75,
-        "npcDamageScale": 1.5
+        "npcDamageScale": 1.5,
+        "hitbox": [-2.0, 4.0],
+        "strictHitbox": true
       },
       { "type": "apply", "target": "self", "value": "Carouse", "stack": 1, "time": 0 }
     ],

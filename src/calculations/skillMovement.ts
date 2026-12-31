@@ -388,8 +388,9 @@ export function planSkillMovement(
   if (opening && Array.isArray(opening.hitbox)) {
     const animated = Array.isArray(opening.hitbox[0])
     if (window || animated) {
+      const animatedContact = opening.sampledIntervals ? sampledContact : firstContact
       let contact = animated
-        ? firstContact(move, band?.hitbox ?? opening.hitbox, opening.targetCenterOnly ? 0 : targetRadius)
+        ? animatedContact(move, band?.hitbox ?? opening.hitbox, opening.targetCenterOnly ? 0 : targetRadius)
         : fixedContact(move, window!, opening, targetRadius)
       const late = definition.lateContact
       if (late && (contact === undefined || contact > late.window[0])) {
@@ -397,7 +398,8 @@ export function planSkillMovement(
         if (extra !== undefined) contact = Math.min(contact ?? Infinity, extra)
       }
       const marker = opening.time
-      if (!evaluateDistance && contact === undefined && typeof marker === "number") contact = marker
+      if (!evaluateDistance && (contact === undefined || opening.sampledIntervals) && typeof marker === "number")
+        contact = marker
       // Overlap-driven hits retain their old interrupt key without imposing it as a minimum time.
       if (animated && opening.sweep !== "overlap" && contact !== undefined && typeof marker === "number")
         contact = Math.max(marker, contact)
@@ -428,9 +430,19 @@ export function planSkillMovement(
         }
         current = current.next
       } else if (!definition.onContact && contact !== undefined && typeof marker === "number") {
-        move.contact = { marker, time: contact }
+        // An explicit recovery cue can be later than the opening damage marker.
+        const cue = actions.find(action => action.sweep && action.type === "interrupt")?.time
+        const cancelMarker = typeof cue === "number" ? cue : marker
+        const cancelTime = typeof cue === "number" ? Math.max(cue, contact) : contact
+        move.contact = { marker: cancelMarker, time: cancelTime }
         // A cancel on the hit follows that hit. A separate earlier cancel still cuts the sweep short.
-        if (duration === marker) duration = contact
+        if (duration === cancelMarker) {
+          // A route's end trigger settles after its last hit, even when the hit cancel moves.
+          for (const action of actions) {
+            if (action.type === "trigger" && !action.requiresHit && action.time === duration) action.time = cancelTime
+          }
+          duration = cancelTime
+        }
       }
       for (const action of actions) {
         // A missed opener can select a different continuation on a full cast.
@@ -463,7 +475,8 @@ export function planSkillMovement(
     }
     for (const action of actions) {
       const delay = Number(action.hitDelay ?? 0)
-      if (action !== hit && !(action.requiresHit && action.time === marker + delay)) continue
+      // Simultaneous strikes can have distinct colliders and rewards (one per blade).
+      if (action !== hit && !(action.requiresHit && !action.hitbox && action.time === marker + delay)) continue
       action.sweep = true
       if (contact === undefined || contact > duration + tolerance) {
         if (evaluateDistance) action.type = "inactive"

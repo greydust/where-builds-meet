@@ -447,6 +447,8 @@ percentage points. Keep IDs stable and references resolvable.
 
 ### Distance and contact
 
+See [Attack contact audit](attack-contact.md) for the regional coverage, geometry sources, unresolved actions and preset comparisons.
+
 Rotation distance starts at 1 m unless a Move specifies another position.
 For animated hitboxes, a manual Move replaces player travel but the weapon still sweeps against the new position.
 Manual Move events keep their original ordering and replace any travel in progress.
@@ -514,6 +516,7 @@ the two characters are assumed. The calculator does not load animation assets.
   `hitbox` alongside that band's path. `missHitbox` on a continuation
   replaces its usual contact when the opening sweep misses. `hitboxAt` samples separation once for an attack
   fixed in the world while the player continues to move.
+- When a separate interrupt marker has `sweep: true`, the hit cancel waits for both the marker and the opening contact. Sweep All uses this to preserve its 0.304 s minimum. A trigger scheduled at the end of a hit cancel follows that endpoint even when it has no hit requirement. Give simultaneous strikes separate bounds on their grants when they can land independently.
 - An animated hitbox with `sampledIntervals` uses rows of
   `[seconds, low1, high1, low2, high2, ...]`. Test each interval separately
   at that instant and take the first overlap. Global Lite fa420855 Drum
