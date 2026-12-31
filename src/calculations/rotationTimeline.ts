@@ -5889,7 +5889,7 @@ export function buildRotationTimeline(
         events.push({
           time: triggeredStartTime + (typeof item.time === "number" ? item.time : 0),
           sortOrder: [...derivedSortOrder, 1, index],
-          kind: "action",
+          kind: item.growingRing ? "ringLaunch" : "action",
           row,
           actionIndex: index,
         })

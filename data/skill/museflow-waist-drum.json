@@ -604,7 +604,9 @@
         "phyBonus": 501.5,
         "attrCoef": 1.81254,
         "attrBonus": 273.7,
-        "time": 0.982
+        "time": 0.982,
+        "hitbox": [-7.5, 7.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -613,7 +615,9 @@
         "attrCoef": 1.81254,
         "attrBonus": 273.7,
         "time": 3.033,
-        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }],
+        "hitbox": [-7.5, 7.5],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -622,7 +626,9 @@
         "attrCoef": 1.81254,
         "attrBonus": 273.7,
         "time": 4.089,
-        "modifier": [{ "effect": { "dmgBonus": 0.1 } }]
+        "modifier": [{ "effect": { "dmgBonus": 0.1 } }],
+        "hitbox": [-7.5, 7.5],
+        "strictHitbox": true
       },
       { "type": "trigger", "value": "JadebreakerEnhanced", "time": 5.235 },
       {
@@ -705,7 +711,9 @@
         "phyBonus": 426.275,
         "attrCoef": 1.540659,
         "attrBonus": 232.645,
-        "time": 0.982
+        "time": 0.982,
+        "hitbox": [-4, 4],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -713,7 +721,9 @@
         "phyBonus": 426.275,
         "attrCoef": 1.540659,
         "attrBonus": 232.645,
-        "time": 2.963
+        "time": 2.963,
+        "hitbox": [-4, 4],
+        "strictHitbox": true
       },
       {
         "type": "damage",
@@ -721,7 +731,9 @@
         "phyBonus": 519.4775,
         "attrCoef": 1.8777486,
         "attrBonus": 283.22,
-        "time": 5.165
+        "time": 5.165,
+        "hitbox": [-7.5, 7.5],
+        "strictHitbox": true
       },
       {
         "type": "apply",
@@ -866,7 +878,15 @@
         "attrCoef": 2.209116,
         "attrBonus": 333.2,
         "time": 0,
-        "modifier": [{ "effect": { "dmgBonus": 0.15 } }]
+        "modifier": [{ "effect": { "dmgBonus": 0.15 } }],
+        "growingRing": {
+          "innerRadius": 0,
+          "radius": 4,
+          "speed": 40,
+          "limitRadius": 10,
+          "tickInterval": 0.03,
+          "duration": 0.15
+        }
       },
       {
         "type": "damage",
@@ -879,7 +899,15 @@
         "requirement": [
           { "target": "self", "value": "HarmonySongT6" },
           { "target": "self", "value": "RadiantDrum" }
-        ]
+        ],
+        "growingRing": {
+          "innerRadius": 0,
+          "radius": 4,
+          "speed": 40,
+          "limitRadius": 10,
+          "tickInterval": 0.03,
+          "duration": 0.15
+        }
       }
     ],
     "modifier": [

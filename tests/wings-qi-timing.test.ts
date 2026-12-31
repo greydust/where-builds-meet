@@ -134,6 +134,10 @@ it.each([jade, dawn])("lands four full Ripples on finite Vitality with fixed Qi 
   }
   const enhanced = timeline.filter(row => row.step.skill === "JadebreakerEnhanced")
   expect(enhanced).toHaveLength(rotation === jade ? 4 : 0)
+  for (const row of [...specials, ...enhanced]) {
+    const expected = row.step.skill === "JadebreakerEnhanced" ? 2 : 3
+    expect(row.actions.filter(action => action.type === "damage")).toHaveLength(expected)
+  }
   for (const breath of skills.filter(row => row.step.skill?.startsWith("DragonsBreath"))) {
     expect(breath.distance).toBeLessThanOrEqual(5.15)
   }
