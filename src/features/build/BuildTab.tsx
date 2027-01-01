@@ -1179,6 +1179,7 @@ export default function BuildTab({
               {reviewedOfficialExport && officialTargetPath && (
                 <div className="build-page">
                   <BuildOverview
+                    soloLevel={breakthroughProfile(measurement.environment.settings).soloLevel}
                     inventory={officialInventory}
                     weapons={officialPreview.weapons}
                     setup={reviewedOfficialExport.builds[0].setup}
@@ -1198,6 +1199,7 @@ export default function BuildTab({
 }
 
 function BuildSetupPanel({
+  soloLevel,
   setup,
   affixSummary,
   martialArtTags,
@@ -1207,6 +1209,7 @@ function BuildSetupPanel({
   onChange,
 }: {
   setup: BuildSetup
+  soloLevel: number
   affixSummary: GearAffixSummary
   martialArtTags: string[]
   pathId: PathId
@@ -1230,6 +1233,7 @@ function BuildSetupPanel({
         </div>
       </PanelHeading>
       <GearSetPicker
+        soloLevel={soloLevel}
         pathId={pathId}
         label={title}
         definitions={definitions}
@@ -1355,6 +1359,7 @@ function BuildSetupPanel({
 }
 
 function BuildOverview({
+  soloLevel,
   inventory,
   weapons,
   setup,
@@ -1369,6 +1374,7 @@ function BuildOverview({
   suggestions,
   children,
 }: {
+  soloLevel: number
   inventory: GearInventory
   weapons: [WeaponId, WeaponId]
   setup: BuildSetup
@@ -1449,6 +1455,7 @@ function BuildOverview({
   )
   const setupPanel = (
     <BuildSetupPanel
+      soloLevel={soloLevel}
       key="setup"
       setup={setup}
       affixSummary={affixSummary}
@@ -1770,6 +1777,7 @@ function BuildManagement({
   return (
     <div className="build-page">
       <BuildOverview
+        soloLevel={breakthroughProfile(measurement.environment.settings).soloLevel}
         inventory={inventory}
         weapons={weapons}
         setup={setup}

@@ -278,6 +278,48 @@
     }
   }
 
+  .gear-set-name {
+    align-self: stretch;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: help;
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+    }
+  }
+
+  .gear-set-preview {
+    position: fixed;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-md);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 var(--space-xs) var(--space-lg) var(--shadow-strong);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-line;
+
+    b:not(:first-child) {
+      color: var(--primary);
+    }
+
+    small {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+  }
+
   .gear-set-actions {
     display: flex;
     gap: var(--space-2xs);
