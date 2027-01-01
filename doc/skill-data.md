@@ -2423,6 +2423,14 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 ### Bellstrike Splendor
 
+CN and the Global CN 2026-12-11 preview share Dummy 1 Min 90 Waves under the original preset ID.
+Calibrate at CN BT26 with Fully Relayed, Swallow’s Agility, Simmering Fish Slices, Fire-Poison and Voidrot.
+The December 31 CN export (c2207ac0, normal dummy, 25 physical and 30 attribute resistance) gives breaks at
+8.015899, 28.754 and 50.183391 seconds. Place the first timed break 0.15 ms after the Lantern volley
+so the breaking hit uses pre-break Qi. A simultaneous secondary hit also resolves before the timed event.
+Use action attachments for the two Vagrant Sword breaks. Both Lanterns casts land five shots.
+The last wave lands at 59.741 seconds.
+
 The default Splendor preset `Dummy 1 Min 84 Waves` uses 40 ms and the ID `dummy-1-min-84-waves`.
 Saved 81-wave and retired 25 ms selections map to this preset. Select Swallow’s Agility,
 Simmering Fish Slices, Fire-Poison Divinecraft and Voidrot Script to match the

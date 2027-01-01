@@ -16,6 +16,12 @@ The EC2 role can write to the log stream. Grant transcript read access to the pe
 
 ## AWS host
 
+Production runs on a shared Amazon Linux 2023 `t3a.micro` in Ireland. Use the shared host's Session Manager session for bot releases. The host owner manages release activation, credential rotation and the systemd drop-in. Check the current invocation for `discord_ready` and test a real answer separately. A successful Discord connection does not verify the Responses API balance.
+
+### Standalone deployment
+
+The following template provisions a separate host. Do not deploy it over the shared production setup.
+
 The EC2 template uses a Debian 12 x86-64 `t3.small` in Ireland with standard CPU credits, 16 GiB of encrypted gp3 storage, and one public IPv4 address. Use an existing public subnet whose route table sends `0.0.0.0/0` to an internet gateway. The security group allows outbound web traffic and has zero inbound rules. Use AWS Systems Manager Session Manager for administration. The existing AWS CLI profile is `wwm`.
 
 Create two secrets in the same account and region as the instance. In the Secrets Manager console, choose **Other type of secret**, use the **Plaintext** tab to enter the raw value, and choose the AWS-managed `aws/secretsmanager` encryption key:

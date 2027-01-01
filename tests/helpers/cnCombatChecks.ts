@@ -5,13 +5,46 @@ import { combatDefinitionsFor } from "@/application/gameData/previews"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { typedBreakthroughProfiles } from "@/application/gameData/setup"
 import { buildPresetRotationBundle } from "@/application/graduation"
-import { defaultRotationEntries } from "@/application/rotationCatalog"
+import { defaultRotationEntries, rotationRecordForEntry } from "@/application/rotationCatalog"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationTimeline } from "@/calculations/rotationTimeline"
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it("lands all 90 Splendor waves with the shared CN schedule and finite resources", () => {
+    const preset = defaultRotationEntries.find(entry => entry.id === "dummy-1-min-84-waves")!
+    const rotation = rotationRecordForEntry(preset, previewId)
+    const bundle = buildPresetRotationBundle(
+      {
+        pathId: "bellstrikeSplendor",
+        martialArts: ["namelessSword", "namelessSpear"],
+        breakthrough: "26",
+        rotation,
+        previewId,
+        skillOverrides: {},
+        globalDebuffs: defaultGlobalDebuffs,
+        food: "SimmeringFishSlices",
+        enduranceFood: "SwallowsAgility",
+        script: "Voidrot",
+        divinecraft: "FirePoison",
+      },
+      "splendor-fully-relayed",
+    )
+    assert(bundle)
+    const result = calculateRotationBaseline(bundle, true)
+    const waves = result.timeline.filter(row => row.step.skill === "VagrantSword2")
+    expect(waves).toHaveLength(30)
+    for (const row of waves) {
+      expect(row.baseResourceConsumption?.Endurance).toBeCloseTo(20)
+      expect(
+        row.actions.filter(
+          (action, index) => action.type === "damage" && result.actionBreakdowns[row.id + ":" + index]?.total > 0,
+        ),
+      ).toHaveLength(3)
+    }
+    expect(result.duration).toBeCloseTo(60)
+  })
   it.each([
     ["Rodent", 6],
     ["LightAttackFalcon", 6],

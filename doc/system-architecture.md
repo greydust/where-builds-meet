@@ -1350,7 +1350,7 @@ Skill Editor overrides. The preview therefore sets the baseline a user edits
 against, and an explicit user override still wins over it.
 
 Rotation overlays use `data/preview/<id>/rotation/<group>.json`, mapping preset
-IDs to whole rotations or null. They apply only to bundled default entries;
+IDs to whole rotations or null. CN 2026-12-11 also imports the CN Splendor preset directly so its actions and BT26 Qi schedule share one source. The 84-wave ID stays stable for saved selections. Global Current keeps its 84-wave route. They apply only to bundled default entries;
 custom rotations retain their saved content. The rotation store derives the
 visible preset list for its selected preview, rebuilding the shipped defaults
 when returning to Current. Its existing serializer persists only custom entries,

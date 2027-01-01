@@ -166,6 +166,7 @@ const dataFiles = await filesUnder(
     candidate.endsWith(".json") &&
     (candidate === path.join(root, "data", "cn", "script.json") ||
       candidate === path.join(root, "data", "cn", "armor-set.json") ||
+      candidate === path.join(root, "data", "cn", "rotation", "bellstrike-splendor", "dummy-1-min-84-waves.json") ||
       !["preview", "cn"].some(folder => candidate.startsWith(path.join(root, "data", folder, path.sep)))),
 )
 const dataSources = await Promise.all(dataFiles.map(async file => [file, await readFile(file, "utf8")]))

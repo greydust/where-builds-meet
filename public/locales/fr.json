@@ -460,6 +460,7 @@
   "data.cn.armorSet.Brimflow.name": "Brimflow",
   "data.cn.armorSet.MingKe.name": "Carillon de Pluie",
   "data.cn.armorSet.MingYun.name": "Mingyun",
+  "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "Pieu en Bois 1 Min. 90 Vagues",
   "data.cn.script.Changsheng.description": "Augmente l'effet de récupération de tous les médicaments de 15%.",
   "data.cn.script.Changsheng.name": "Parchemin de longévité",
   "data.cn.script.Clearfall.description": "En combat, gagnez 1 cumul toutes les 3 secondes au-dessus de 50% de PV et perdez 1 cumul toutes les 3 secondes en dessous de 50% de PV. Chaque cumul augmente les dégâts d’affinité de 1%, jusqu’à 10 cumuls. Dure 30 minutes.",

@@ -1,3 +1,4 @@
+import cnSplendor from "@gamedata/cn/rotation/bellstrike-splendor/dummy-1-min-84-waves.json"
 import previewManifest from "@gamedata/preview/previews.json"
 
 import { isCN } from "@/application/server"
@@ -99,6 +100,7 @@ function previewFileParts(path: string) {
 
 function buildOverlay(previewId: PreviewId): PreviewOverlay {
   const overlay = emptyOverlay()
+  if (previewId === "cn-2026-12-11") overlay.rotations["dummy-1-min-84-waves"] = cnSplendor as RotationRecord
   for (const [path, records] of Object.entries(previewFiles)) {
     const { previewId: filePreviewId, registry, key } = previewFileParts(path)
     if (filePreviewId !== previewId || !records || typeof records !== "object") continue
