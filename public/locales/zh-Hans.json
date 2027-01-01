@@ -460,6 +460,7 @@
   "data.cn.armorSet.Brimflow.name": "盈盏",
   "data.cn.armorSet.MingKe.name": "鸣珂",
   "data.cn.armorSet.MingYun.name": "暝云",
+  "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "木桩一分钟90剑气",
   "data.cn.script.Changsheng.description": "所有药品的回复效果提升15%。",
   "data.cn.script.Changsheng.name": "长生帖",
   "data.cn.script.Clearfall.description": "战斗中，自身气血高于50%时每3秒获得1层，低于50%时每3秒失去1层。每层使会意伤害提高1%，最多10层。持续30分钟。",

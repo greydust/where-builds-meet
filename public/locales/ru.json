@@ -460,6 +460,7 @@
   "data.cn.armorSet.Brimflow.name": "Brimflow",
   "data.cn.armorSet.MingKe.name": "Звон Поводьев",
   "data.cn.armorSet.MingYun.name": "Минъюнь",
+  "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "Деревянный манекен — 1 мин, 90 волн",
   "data.cn.script.Changsheng.description": "Увеличивает восстанавливающий эффект всех лекарств на 15%.",
   "data.cn.script.Changsheng.name": "Свиток Долголетия",
   "data.cn.script.Clearfall.description": "В бою при здоровье выше 50% вы получаете 1 заряд каждые 3 секунды, а при здоровье ниже 50% теряете 1 заряд каждые 3 секунды. Каждый заряд повышает урон сродства на 1%. Максимум 10 зарядов. Действует 30 минут.",

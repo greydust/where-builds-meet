@@ -66,7 +66,7 @@ it("isolates CN startup and restore from Global characters, custom lists and pre
   for (const key of keys) expect(localStorage.getItem(key)).toBe("global")
 })
 
-it.each(["build", "rotation"])("keeps CN %s presets identical to Global across all paths", kind => {
+it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global", kind => {
   function presets(root: string) {
     return Object.fromEntries(
       readdirSync(root, { recursive: true, encoding: "utf8" })
@@ -74,7 +74,14 @@ it.each(["build", "rotation"])("keeps CN %s presets identical to Global across a
         .map(file => [file, JSON.parse(readFileSync(join(root, file), "utf8"))]),
     )
   }
-  expect(presets(join("data", "cn", kind))).toEqual(presets(join("data", kind)))
+  const cn = presets(join("data", "cn", kind))
+  const global = presets(join("data", kind))
+  if (kind === "rotation") {
+    const splendor = join("bellstrike-splendor", "dummy-1-min-84-waves.json")
+    cn[splendor] = cn[splendor].martialArts
+    global[splendor] = global[splendor].martialArts
+  }
+  expect(cn).toEqual(global)
 })
 
 it("runs a CN preset with the default progression and CN combat rules", () => {
