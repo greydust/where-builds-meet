@@ -16,6 +16,7 @@
     "bowRingSet": "Affinity",
     "arsenal": "Bellstrike"
   },
+  "bowRingSetByBreakthrough": { "27": "ZhaoShuang" },
   "gearByTier": {
     "96": {
       "leftWeapon": {
@@ -593,10 +594,10 @@
         "level": 120,
         "rarity": "Gold",
         "relayed": true,
-        "baseAffix": { "key": "maxPhys", "value": 150.776 },
+        "baseAffix": { "key": "momentum", "value": 95.50399999999999 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
-          { "key": "maxVoidAttack", "value": 85.53999999999999 },
+          { "key": "momentum", "value": 95.50399999999999 },
           { "key": "swordDmgBoost", "value": 0.1222 },
           { "key": "power", "value": 95.50399999999999 }
         ],
@@ -612,7 +613,7 @@
           { "key": "maxPhys", "value": 150.776 },
           { "key": "momentum", "value": 95.50399999999999 },
           { "key": "power", "value": 95.50399999999999 },
-          { "key": "affinity", "value": 0.08647999999999999 }
+          { "key": "maxVoidAttack", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },

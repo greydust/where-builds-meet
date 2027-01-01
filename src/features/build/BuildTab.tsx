@@ -54,6 +54,7 @@ import {
   normalizeBuildSetup,
   resolveBuildInventory,
   resolveBuildSetup,
+  resolvePresetSetup,
   summarizeGearAffixes,
   weaponSetDefinitions,
   type BuildSetup,
@@ -183,6 +184,7 @@ export default function BuildTab({
   // rather than handed in: this component is where they are created, renamed, duplicated,
   // deleted and equipped, so it is also where they are stored.
   const gearTier = breakthroughProfile(measurement.environment.settings).gearTier
+  const { breakthrough } = measurement.environment.settings
   const buildState = useGearStore(state => state.buildState)
   const updateBuildState = useGearStore(state => state.updateBuildState)
   const optimization = useGearOptimizationStore(state => state.run)
@@ -254,7 +256,7 @@ export default function BuildTab({
     const id = createBuildId()
     const path = typedPathDefinitions[pathId]
     const graduate = defaultBuildPresets.find(preset => preset.id === path.graduated[0])
-    const graduateSetup = normalizeBuildSetup(graduate?.setup)
+    const graduateSetup = resolvePresetSetup(graduate, breakthrough)
     const setup = normalizeBuildSetup({
       ...defaultBuildSetup,
       innerWays: graduateSetup.innerWays,
@@ -356,7 +358,7 @@ export default function BuildTab({
       ? { delta: editedThroughput.dps - activeThroughput.dps, reading: editedThroughput }
       : undefined
   const inventory = resolveBuildInventory(editingEntry, visibleItems, weapons, gearTier)
-  const setup = resolveBuildSetup(editingEntry)
+  const setup = resolveBuildSetup(editingEntry, breakthrough)
   const usageCounts = new Map<string, number>()
   for (const entry of buildState.entries) {
     if (entry.isDefault) continue
@@ -415,7 +417,9 @@ export default function BuildTab({
   function duplicateBuild() {
     const id = createBuildId()
     const name = t("ui.buildTab.copyOfNamedBuild", { name: buildEntryDisplayName(editingEntry) })
-    updateBuildState(pathId, current => duplicateBuildState(current, editingEntry.id, { id, name }, gearTier))
+    updateBuildState(pathId, current =>
+      duplicateBuildState(current, editingEntry.id, { id, name }, gearTier, breakthrough),
+    )
     setEditingBuildId(id)
     setEditingName(false)
   }
@@ -475,10 +479,9 @@ export default function BuildTab({
         .writeText(link)
         .then(() => publishNotice({ id: "build-share", message: t("ui.buildTab.shareLinkCopied") }), promptCopy)
     }
-    void buildShareLink(exportSharedBuild(editingEntry, inventory, buildEntryDisplayName(editingEntry))).then(
-      copy,
-      () => publishNotice({ id: "build-share", error: true, message: t("ui.buildTab.shareLinkError") }),
-    )
+    void buildShareLink(
+      exportSharedBuild(editingEntry, inventory, buildEntryDisplayName(editingEntry), breakthrough),
+    ).then(copy, () => publishNotice({ id: "build-share", error: true, message: t("ui.buildTab.shareLinkError") }))
   }
 
   async function importBuilds(event: ChangeEvent<HTMLInputElement>) {
