@@ -1312,6 +1312,8 @@ The header selects Global or CN before the character. A switch reloads the docum
 
 Global retains its existing browser keys, Drive filename and preview menu. CN prefixes physical workspace keys with `wwm-cn/` and uses `where-builds-meet-cn-backup.json`. Logical backup keys stay portable. Language and display sizing are shared. CN starts at BT26 and offers BT26–27, both using tier 120. Its independently editable presets live in `data/cn/build` and `data/cn/rotation` and reuse the original IDs for path defaults and translations. Both servers migrate saved Deluge Max Hawkwing selections to Max Cloudshear and Min Ivorybloom selections to Max Ivorybloom. The Full Max Ivorybloom graduation build follows the six Fully Relayed presets.
 
+Path definitions can specify `cnDefaultBuild` for a CN default. Saved build selections take precedence. CN Bolt defaults to fully relayed Frostgleam with Lucid Judicature. Both Frostgleam presets and Full Hawkwing use Affinity at BT26 and ZhaoShuang at BT27. Fully relayed Hawkwing keeps Affinity at both breakthroughs.
+
 The CN combat registry applies `data/cn/combat` over shared definitions before character composition. The folder uses the same record shapes as previews. Initialize new CN changes there independently of the selectable Global preview. See the CN data sources in [skill data](skill-data.md#cn-server-data).
 
 ## Data previews

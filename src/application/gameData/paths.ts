@@ -1,6 +1,7 @@
 import pathDefinitions from "@gamedata/path.json"
 
 import type { PathId } from "@/application/contracts"
+import { isCN } from "@/application/server"
 import { innerWayDefinitions, type InnerWayId, type InnerWayDefinition } from "@/data/innerWayDefinitions"
 import { t } from "@/i18n"
 import type { WeaponId } from "@/types"
@@ -20,7 +21,12 @@ export type PathDefinition = {
   arsenal?: string
 }
 
-export const typedPathDefinitions = pathDefinitions as unknown as Record<PathId, PathDefinition>
+export const typedPathDefinitions = Object.fromEntries(
+  Object.entries(pathDefinitions).map(([id, path]) => [
+    id,
+    isCN && "cnDefaultBuild" in path ? { ...path, defaultBuild: path.cnDefaultBuild } : path,
+  ]),
+) as unknown as Record<PathId, PathDefinition>
 
 export function defaultBuildIdForPath(pathId: PathId) {
   return typedPathDefinitions[pathId].defaultBuild
