@@ -3055,13 +3055,14 @@ does not select gear values. Each item retains its own persisted level (91, 96,
 or 100), which selects its base stats, allowed affixes, and editor roll limits.
 Changing breakthrough does not rewrite stored user equipment.
 
-Bundled build presets declare `gearByTier`, with complete inventories for 96
-and 100. `buildPresetInventory` selects exactly one tier and rejects missing
-entries. The shared build-stat resolver, graduation calculation, Build tab, and
-preset duplication all pass the selected breakthrough tier. Preset IDs and setup
-remain stable. Duplicating a preset stores the selected tier's actual items;
-subsequent breakthrough changes do not upgrade that editable copy. This is a
-bundled-data schema change, not a rename of persisted user fields.
+Bundled build presets declare complete inventories in `gearByTier`.
+`buildPresetInventory` selects the current gear tier and rejects missing entries.
+The optional preset map `bowRingSetByBreakthrough` uses breakthrough IDs as keys.
+`resolvePresetSetup` falls back to `setup.bowRingSet` for unlisted breakthroughs.
+All four CN Umbra presets use tier 120 gear with Affinity at BT26 and ZhaoShuang
+(照霜) at BT27. The Build tab, character sheet and graduation calculation use
+the same resolved setup. Duplicating or sharing a preset captures the selected
+gear and bow/ring set. Editable copies keep those choices across breakthrough changes.
 
 Tier-100 item bases, affix pools, and maxima come from the interpreted fields in
 `local/datamine/wwm-items-tier-100.json`. Existing relay-only affix eligibility

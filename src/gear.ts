@@ -135,6 +135,7 @@ export type BuildPreset = {
   relayed?: boolean
   martialArts: WeaponId[]
   setup?: BuildSetup
+  bowRingSetByBreakthrough?: Record<string, string>
   gearByTier: Record<string, Partial<Record<GearSlot, BuildPresetGear>>>
   buildGroup?: string
 }
@@ -836,10 +837,15 @@ export function resolveBuildInventory(
   return weapons ? alignEquippedWeapons(inventory, weapons) : inventory
 }
 
-export function resolveBuildSetup(entry?: BuildEntry): BuildSetup {
+export function resolvePresetSetup(preset: BuildPreset | undefined, breakthrough?: string): BuildSetup {
+  const bowRingSet = breakthrough && preset?.bowRingSetByBreakthrough?.[breakthrough]
+  return normalizeBuildSetup(bowRingSet ? { ...preset?.setup, bowRingSet } : preset?.setup)
+}
+
+export function resolveBuildSetup(entry?: BuildEntry, breakthrough?: string): BuildSetup {
   if (entry?.isDefault) {
     const preset = defaultBuildPresets.find(candidate => candidate.id === entry.presetId)
-    return normalizeBuildSetup(preset?.setup)
+    return resolvePresetSetup(preset, breakthrough)
   }
   return normalizeBuildSetup(entry?.setup)
 }
@@ -868,6 +874,7 @@ export function duplicateBuildState(
   sourceId: string,
   duplicate: { id: string; name: string },
   gearTier: GearLevel = defaultPresetTier,
+  breakthrough?: string,
 ): BuildState {
   const source = current.entries.find(entry => entry.id === sourceId)
   if (!source) throw new Error(`Cannot duplicate missing build ${sourceId}.`)
@@ -878,7 +885,7 @@ export function duplicateBuildState(
     id: duplicate.id,
     name: duplicate.name,
     martialArts: [...buildEntryMartialArts(source)],
-    setup: normalizeBuildSetup(resolveBuildSetup(source)),
+    setup: resolveBuildSetup(source, breakthrough),
   }
   if (!source.isDefault) {
     return { ...current, entries: [...current.entries, { ...baseEntry, equipped: { ...source.equipped } }] }
@@ -997,7 +1004,7 @@ export function exportBuildState(state: BuildState) {
  *
  * The name is passed in because a preset's display name is localized by the editor.
  */
-export function exportSharedBuild(entry: BuildEntry, inventory: GearInventory, name: string) {
+export function exportSharedBuild(entry: BuildEntry, inventory: GearInventory, name: string, breakthrough?: string) {
   const equippedIds = new Set(Object.values(inventory.equipped))
   return exportedBuildPayload(
     inventory.items.filter(item => equippedIds.has(item.id)),
@@ -1007,7 +1014,7 @@ export function exportSharedBuild(entry: BuildEntry, inventory: GearInventory, n
         name,
         martialArts: normalizedMartialArts(buildEntryMartialArts(entry), inventory.equipped, inventory.items),
         equipped: inventory.equipped,
-        setup: resolveBuildSetup(entry),
+        setup: resolveBuildSetup(entry, breakthrough),
       },
     ],
     false,

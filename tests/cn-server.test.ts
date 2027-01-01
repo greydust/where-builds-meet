@@ -4,6 +4,7 @@ import { join } from "node:path"
 
 import { assert, expect, it, vi } from "vitest"
 
+import { resolveBuildStatState } from "@/application/buildStatState"
 import { innerWayEffectRulesFor, setEffectsFor, setupConditionsFor } from "@/application/characterComposition"
 import { typedPathDefinitions } from "@/application/gameData/paths"
 import { currentCombatDefinitions } from "@/application/gameData/previews"
@@ -39,7 +40,13 @@ import {
 } from "@/calculations/rotationTimeline"
 import { skillWalkWindow } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
-import { defaultBuildPresets, buildPresetInventory } from "@/gear"
+import {
+  defaultBuildPresets,
+  buildPresetInventory,
+  duplicateBuildState,
+  exportSharedBuild,
+  resolveBuildSetup,
+} from "@/gear"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { getPersistentItem } from "@/persistentStorage"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
@@ -71,11 +78,33 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     return Object.fromEntries(
       readdirSync(root, { recursive: true, encoding: "utf8" })
         .filter(file => file.endsWith(".json"))
-        .map(file => [file, JSON.parse(readFileSync(join(root, file), "utf8"))]),
+        .map(file => {
+          const data = JSON.parse(readFileSync(join(root, file), "utf8"))
+          if (kind === "build") delete data.bowRingSetByBreakthrough
+          return [file, data]
+        }),
     )
   }
   const cn = presets(join("data", "cn", kind))
   const global = presets(join("data", kind))
+  if (kind === "build") {
+    // CN tunes these level-120 rolls for 40 BB and 37 BB DH.
+    for (const presets of [cn, global]) {
+      const umbra = (id: string) => presets[join("bellstrike-umbra", id + ".json")].gearByTier[120]
+      for (const id of ["umbra-fully-relayed", "umbra-fully-relayed-max-mystic"]) {
+        const sword = umbra(id).leftWeapon
+        delete sword.baseAffix
+        sword.additionalAffixes.splice(1, 1)
+      }
+      for (const id of ["umbra-full", "umbra-fully-relayed"]) {
+        umbra(id).rightWeapon.additionalAffixes.splice(3, 1)
+      }
+      umbra("umbra-full-max-mystic").helmet.additionalAffixes.splice(3, 1)
+      umbra("umbra-full-max-mystic").chestpiece.additionalAffixes.splice(2, 1)
+      umbra("umbra-fully-relayed-max-mystic").helmet.additionalAffixes.splice(2, 1)
+      umbra("umbra-fully-relayed-max-mystic").chestpiece.additionalAffixes.splice(3, 1)
+    }
+  }
   if (kind === "rotation") {
     const splendor = join("bellstrike-splendor", "dummy-1-min-84-waves.json")
     cn[splendor] = cn[splendor].martialArts
@@ -83,6 +112,59 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   }
   expect(cn).toEqual(global)
 })
+
+it.each(["umbra-full", "umbra-fully-relayed", "umbra-full-max-mystic", "umbra-fully-relayed-max-mystic"])(
+  "resolves %s by breakthrough and freezes copies at the selected set",
+  id => {
+    const pathId = "bellstrikeUmbra"
+    const path = typedPathDefinitions[pathId]
+    const rotation = defaultRotationEntries.find(x => x.id === path.defaultRotation)
+    const preset = defaultBuildPresets.find(x => x.id === id)
+    assert(preset && rotation && path.lockedWeapons)
+    const build = { id, name: preset.name, presetId: id, isDefault: true }
+    const state = { entries: [build], activeBuildId: id, gearItems: [] }
+    const setupSelections = { food: "None", script: "None", divinecraft: "None" }
+    for (const [breakthrough, other, expected] of [
+      ["26", "27", "Affinity"],
+      ["27", "26", "ZhaoShuang"],
+    ] as const) {
+      const settings = { ...defaultSettings, breakthrough, weapons: path.lockedWeapons }
+      const tier = breakthroughProfile(settings).gearTier
+      const sheet = resolveBuildStatState({
+        build,
+        pathId,
+        settings,
+        gearItems: [],
+        setupSelections,
+        statOverrides: {},
+        attunementOverrides: {},
+      })
+      expect(sheet.buildSetup.bowRingSet).toBe(expected)
+      const bundle = buildPresetRotationBundle(
+        {
+          pathId,
+          martialArts: settings.weapons,
+          breakthrough,
+          rotation: rotation.rotation,
+          skillOverrides: {},
+          previewId: null,
+          globalDebuffs: defaultGlobalDebuffs,
+          ...setupSelections,
+        },
+        id,
+      )
+      assert(bundle)
+      expect(bundle.stats.crit).toBe(sheet.stats.crit)
+      expect(bundle.stats.affinity).toBe(sheet.stats.affinity)
+      const copy = duplicateBuildState(state, id, { id: "copy", name: "Copy" }, tier, breakthrough)
+      const entry = copy.entries.find(x => x.id === "copy")
+      assert(entry)
+      expect(resolveBuildSetup(entry, other).bowRingSet).toBe(expected)
+      const shared = exportSharedBuild(build, buildPresetInventory(preset, tier), build.name, breakthrough)
+      expect(JSON.parse(shared).builds[0].setup.bowRingSet).toBe(expected)
+    }
+  },
+)
 
 it("runs a CN preset with the default progression and CN combat rules", () => {
   expect(selectableBreakthroughs).toEqual(["26", "27"])

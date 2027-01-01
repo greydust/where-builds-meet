@@ -9,7 +9,7 @@ import {
   type StatEffectContainer,
 } from "@/calculations/statEffects"
 import { emptyStats } from "@/data/statDefinitions"
-import { buildPresetInventory, calculateEquippedGearEffects, defaultBuildPresets, normalizeBuildSetup } from "@/gear"
+import { buildPresetInventory, calculateEquippedGearEffects, defaultBuildPresets, resolvePresetSetup } from "@/gear"
 import { globalBuffTimelineEffects, globalDebuffTimelineEffects, type GlobalDebuffState } from "@/globalDebuffs"
 import { resolveSkillCalculationDefinitions, type SkillOverrides } from "@/skillOverrides"
 import type { WeaponId } from "@/types"
@@ -91,7 +91,7 @@ export function buildPresetRotationBundle(
     breakthrough: environment.breakthrough,
     ping: resolvePing(environment.rotation.ping),
   }
-  const buildSetup = normalizeBuildSetup(build.setup)
+  const buildSetup = resolvePresetSetup(build, settings.breakthrough)
   const equippedGear = calculateEquippedGearEffects(
     buildPresetInventory(build, breakthroughProfile(settings).gearTier),
     weapons,

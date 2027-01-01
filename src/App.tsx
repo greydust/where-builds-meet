@@ -400,7 +400,10 @@ function Workspace({
     ? (activeBuild.isDefault ? gameText(activeBuild.name) : activeBuild.name) || t("ui.app.unnamedBuild")
     : t("ui.app.unnamedBuild")
   const activeGear = useMemo(() => buildGearItems(activeBuild, visibleGear), [activeBuild, visibleGear])
-  const activeBuildSetup = useMemo(() => resolveBuildSetup(activeBuild), [activeBuild])
+  const activeBuildSetup = useMemo(
+    () => resolveBuildSetup(activeBuild, settings.breakthrough),
+    [activeBuild, settings.breakthrough],
+  )
   const [buildSetupOverrides, setBuildSetupOverrides] = useState<BuildSetupOverrides>(() =>
     loadBuildSetupOverrides(activeBuildSetup),
   )

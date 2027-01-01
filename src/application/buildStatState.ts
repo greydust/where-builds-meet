@@ -62,8 +62,9 @@ export type BuildStatStateInput = {
 export function resolveBuildSetupWithOverrides(
   build: BuildStatStateInput["build"],
   overrides: BuildSetupOverrides | undefined,
+  breakthrough: string,
 ): BuildSetup {
-  const stored = resolveBuildSetup(build)
+  const stored = resolveBuildSetup(build, breakthrough)
   if (!overrides) return stored
   return {
     innerWays: (overrides.innerWays ?? stored.innerWays).map(row => Object.assign({}, row)),
@@ -76,7 +77,7 @@ export function resolveBuildSetupWithOverrides(
 
 export function resolveBuildStatState(input: BuildStatStateInput): BuildStatState {
   const { build, gearItems, settings, statOverrides, attunementOverrides, setupSelections, pathId } = input
-  const buildSetup = resolveBuildSetupWithOverrides(build, input.buildSetupOverrides)
+  const buildSetup = resolveBuildSetupWithOverrides(build, input.buildSetupOverrides, settings.breakthrough)
   const inventory = build
     ? resolveBuildInventory(build, gearItems, settings.weapons, breakthroughProfile(settings).gearTier)
     : { items: [], equipped: {} }
