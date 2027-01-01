@@ -2099,9 +2099,9 @@
       "totalHealing": 972507.4128463962,
       "duration": 60
     },
-    "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-max-hw/19": {
+    "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-max-cs/19": {
       "fixture": {
-        "build": "deluge-fully-relayed-max-hw",
+        "build": "deluge-fully-relayed-max-cs",
         "rotation": "dummy-1-min-regular-fire",
         "martialArts": ["panaceaFan", "soulshadeUmbrella"],
         "breakthrough": "19",
@@ -2122,10 +2122,10 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 51284.34518072884,
-      "totalDamage": 3077060.7108437303,
-      "hps": 17788.936176573836,
-      "totalHealing": 1067336.17059443,
+      "dps": 49087.423645148774,
+      "totalDamage": 2945245.4187089265,
+      "hps": 18167.749742160373,
+      "totalHealing": 1090064.9845296224,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-max-ib/19": {
@@ -2157,6 +2157,35 @@
       "totalHealing": 1182003.6292222005,
       "duration": 60
     },
+    "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-min-cs/19": {
+      "fixture": {
+        "build": "deluge-fully-relayed-min-cs",
+        "rotation": "dummy-1-min-regular-fire",
+        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 48083.7315898747,
+      "totalDamage": 2885023.8953924817,
+      "hps": 18369.560208498377,
+      "totalHealing": 1102173.6125099026,
+      "duration": 60
+    },
     "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-min-ew/19": {
       "fixture": {
         "build": "deluge-fully-relayed-min-ew",
@@ -2184,35 +2213,6 @@
       "totalDamage": 2972974.8739494397,
       "hps": 18989.632623125905,
       "totalHealing": 1139377.9573875542,
-      "duration": 60
-    },
-    "silkbindDeluge/dummy-1-min-regular-fire/deluge-fully-relayed-min-ib/19": {
-      "fixture": {
-        "build": "deluge-fully-relayed-min-ib",
-        "rotation": "dummy-1-min-regular-fire",
-        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 50372.04206378525,
-      "totalDamage": 3022322.523827115,
-      "hps": 19374.382818039554,
-      "totalHealing": 1162462.9690823732,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-smolder/deluge-full-max-ib/19": {
@@ -2273,9 +2273,9 @@
       "totalHealing": 525263.3087114167,
       "duration": 60
     },
-    "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-max-hw/19": {
+    "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-max-cs/19": {
       "fixture": {
-        "build": "deluge-fully-relayed-max-hw",
+        "build": "deluge-fully-relayed-max-cs",
         "rotation": "dummy-1-min-smolder",
         "martialArts": ["panaceaFan", "soulshadeUmbrella"],
         "breakthrough": "19",
@@ -2296,10 +2296,10 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 57500.01638959558,
-      "totalDamage": 3450000.9833757346,
-      "hps": 9411.034148304372,
-      "totalHealing": 564662.0488982623,
+      "dps": 55150.890534719605,
+      "totalDamage": 3309053.4320831764,
+      "hps": 9642.51653621073,
+      "totalHealing": 578550.9921726438,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-max-ib/19": {
@@ -2331,6 +2331,35 @@
       "totalHealing": 645410.1640187163,
       "duration": 60
     },
+    "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-min-cs/19": {
+      "fixture": {
+        "build": "deluge-fully-relayed-min-cs",
+        "rotation": "dummy-1-min-smolder",
+        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 54031.46522542341,
+      "totalDamage": 3241887.9135254044,
+      "hps": 9746.961357549559,
+      "totalHealing": 584817.6814529735,
+      "duration": 60
+    },
     "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-min-ew/19": {
       "fixture": {
         "build": "deluge-fully-relayed-min-ew",
@@ -2358,35 +2387,6 @@
       "totalDamage": 3351952.697630612,
       "hps": 10313.809627816845,
       "totalHealing": 618828.5776690107,
-      "duration": 60
-    },
-    "silkbindDeluge/dummy-1-min-smolder/deluge-fully-relayed-min-ib/19": {
-      "fixture": {
-        "build": "deluge-fully-relayed-min-ib",
-        "rotation": "dummy-1-min-smolder",
-        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 56821.53822842478,
-      "totalDamage": 3409292.293705487,
-      "hps": 10579.109384925267,
-      "totalHealing": 634746.563095516,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-wts-team/deluge-full-max-ib/19": {
@@ -2447,9 +2447,9 @@
       "totalHealing": 7261240.744381003,
       "duration": 60
     },
-    "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-max-hw/19": {
+    "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-max-cs/19": {
       "fixture": {
-        "build": "deluge-fully-relayed-max-hw",
+        "build": "deluge-fully-relayed-max-cs",
         "rotation": "dummy-1-min-wts-team",
         "martialArts": ["panaceaFan", "soulshadeUmbrella"],
         "breakthrough": "19",
@@ -2470,10 +2470,10 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 64575.65275801911,
-      "totalDamage": 3874539.1654811464,
-      "hps": 130167.8701862015,
-      "totalHealing": 7810072.21117209,
+      "dps": 65202.298861915806,
+      "totalDamage": 3912137.9317149483,
+      "hps": 136892.01252323427,
+      "totalHealing": 8213520.751394056,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-max-ib/19": {
@@ -2505,6 +2505,35 @@
       "totalHealing": 9001475.352579968,
       "duration": 60
     },
+    "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-min-cs/19": {
+      "fixture": {
+        "build": "deluge-fully-relayed-min-cs",
+        "rotation": "dummy-1-min-wts-team",
+        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 63887.27917688343,
+      "totalDamage": 3833236.750613006,
+      "hps": 138116.56881398355,
+      "totalHealing": 8286994.128839013,
+      "duration": 60
+    },
     "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-min-ew/19": {
       "fixture": {
         "build": "deluge-fully-relayed-min-ew",
@@ -2532,35 +2561,6 @@
       "totalDamage": 3924114.441590812,
       "hps": 143968.41031957945,
       "totalHealing": 8638104.619174767,
-      "duration": 60
-    },
-    "silkbindDeluge/dummy-1-min-wts-team/deluge-fully-relayed-min-ib/19": {
-      "fixture": {
-        "build": "deluge-fully-relayed-min-ib",
-        "rotation": "dummy-1-min-wts-team",
-        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 66456.67184589295,
-      "totalDamage": 3987400.3107535774,
-      "hps": 147539.92100260162,
-      "totalHealing": 8852395.260156097,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-wts/deluge-full-max-ib/19": {
@@ -2621,9 +2621,9 @@
       "totalHealing": 2707791.2588006044,
       "duration": 60
     },
-    "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-max-hw/19": {
+    "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-max-cs/19": {
       "fixture": {
-        "build": "deluge-fully-relayed-max-hw",
+        "build": "deluge-fully-relayed-max-cs",
         "rotation": "dummy-1-min-wts",
         "martialArts": ["panaceaFan", "soulshadeUmbrella"],
         "breakthrough": "19",
@@ -2644,10 +2644,10 @@
           "silkbindWings": "none"
         }
       },
-      "dps": 56880.36869490877,
-      "totalDamage": 3412822.121694526,
-      "hps": 49032.354571790784,
-      "totalHealing": 2941941.274307447,
+      "dps": 55938.97120630696,
+      "totalDamage": 3356338.2723784177,
+      "hps": 51714.73681133378,
+      "totalHealing": 3102884.2086800267,
       "duration": 60
     },
     "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-max-ib/19": {
@@ -2679,6 +2679,35 @@
       "totalHealing": 3366308.07439159,
       "duration": 60
     },
+    "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-min-cs/19": {
+      "fixture": {
+        "build": "deluge-fully-relayed-min-cs",
+        "rotation": "dummy-1-min-wts",
+        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
+        "breakthrough": "19",
+        "ping": 40,
+        "food": "SimmeringFishSlices",
+        "divinecraft": "Fire",
+        "script": "None",
+        "globalDebuffs": {
+          "bossTalent": 0,
+          "draught": "none",
+          "phantomChime": false,
+          "qiImbalance": false,
+          "soulShaken": false,
+          "vulnerable": false,
+          "fearfulBlade": false,
+          "qingyisCharm": "none",
+          "floatingGrace": "none",
+          "silkbindWings": "none"
+        }
+      },
+      "dps": 54769.49576979513,
+      "totalDamage": 3286169.746187708,
+      "hps": 52187.81684106802,
+      "totalHealing": 3131269.0104640815,
+      "duration": 60
+    },
     "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-min-ew/19": {
       "fixture": {
         "build": "deluge-fully-relayed-min-ew",
@@ -2706,35 +2735,6 @@
       "totalDamage": 3389282.7994102472,
       "hps": 53889.65631837353,
       "totalHealing": 3233379.3791024117,
-      "duration": 60
-    },
-    "silkbindDeluge/dummy-1-min-wts/deluge-fully-relayed-min-ib/19": {
-      "fixture": {
-        "build": "deluge-fully-relayed-min-ib",
-        "rotation": "dummy-1-min-wts",
-        "martialArts": ["panaceaFan", "soulshadeUmbrella"],
-        "breakthrough": "19",
-        "ping": 40,
-        "food": "SimmeringFishSlices",
-        "divinecraft": "Fire",
-        "script": "None",
-        "globalDebuffs": {
-          "bossTalent": 0,
-          "draught": "none",
-          "phantomChime": false,
-          "qiImbalance": false,
-          "soulShaken": false,
-          "vulnerable": false,
-          "fearfulBlade": false,
-          "qingyisCharm": "none",
-          "floatingGrace": "none",
-          "silkbindWings": "none"
-        }
-      },
-      "dps": 57865.86648189895,
-      "totalDamage": 3471951.988913937,
-      "hps": 55175.782192441286,
-      "totalHealing": 3310546.931546477,
       "duration": 60
     },
     "silkbindJade/jade-flying/jade-bp-max/19": {

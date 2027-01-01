@@ -1,5 +1,7 @@
 # Localization translation review
 
+Global Deluge’s Fully Relayed Max and Min Cloudshear builds reuse the corresponding build label patterns and Cloudshear set name in all 11 published non-English locales. AI reviewers checked the set names. Some compact labels leave the physical attack stat implicit, consistent with the other Max builds. No human or browser review was performed.
+
 Dust reuses Kite’s Fully Relayed Min BP Build label in all 11 published
 non-English locales. Dummy 1 Min BP IV uses Kite’s IV BP DH label through
 Breaking Point, omitting the Dragon Head suffix. These 22 cells reuse
