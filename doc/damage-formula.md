@@ -1546,10 +1546,12 @@ QiDamage = ((HPpct × AttackerCoefficient × TargetCoefficient + FlatQi) × Skil
 ```
 
 The live worker uses the base avatar values (attacker coefficient 3, flat Qi
-and enhancement 0) and the selected target's steady coefficients. The Sword Trial Dummy's steady
+and enhancement 0) and the selected target's steady coefficients. The Global Sword Trial Dummy's steady
 `GP_BEHIT_DMG_IND` is 1 from `monster_attrs[10018]` × 9.6 from
 `proto_monsters[180000]` × 1 from the missing field in
 `rate_correct_monsters["22_100"]` × 1.8 from `entity_value[240000057]`.
+CN BT26–27 uses 9.6 × 1.85 = 17.76 from the same prototype and
+`entity_value[240000093]`, paired with that training profile's steady HP.
 Hero's Realm uses 12 from `proto_monsters[250000]` with neutral remaining
 factors. Rosy-Faced and Yelu Abuli use 9.6 from prototype 180000, and Wayfarer
 uses 12 from prototype 250000. Each configured profile uses an additional

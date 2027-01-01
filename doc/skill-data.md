@@ -4718,7 +4718,7 @@ The CN registry starts from the simulator's shared mechanics and the independent
 
 The native tables are evidence for authored records. Unmapped native mechanics, including conditions and passive triggers, require individual reconciliation. The shared definitions are not a certification of full native parity.
 
-CN keeps Player, generic targets and the two practice dummies. Named encounters are unavailable. A stored named encounter resolves through the existing unknown-target fallback. Both trial dummies retain the fixed BT18 HP from `wwm-boss-hp.json` and one second of direct Qi recovery immunity. The export has no BT26 or BT27 training dummy rows.
+CN keeps Player, generic targets and the two practice dummies. Named encounters are unavailable. A stored named encounter resolves through the existing unknown-target fallback. Both selectable CN breakthroughs use Normal training selection 18 in the regenerated December 31 `wwm-boss-hp.json` (`c2207ac0`). Sword Trial uses entity 240000093 with 26,712,947.34 steady HP and Hero's Realm uses 240000094 with 116,642,075. Both retain one second of direct Qi immunity after recovery. The export pairs BT27 with BT26 based on matching attributes. Live HP remains unverified.
 
 The December 26 CN snapshot supplies the DaZeShengYun T2 curve (80202, attribute 1407). CN set 11 grants maximum physical attack and its four-piece damage and healing bonus increases from 8% to 18% as target HP falls. Set 72 applies five seconds of 6% direct damage reduction on self support from Radiant Drum, Rustling and the two Floating Grace variants. The ally recipient’s 2% reduction is outside the single-character damage model.
 

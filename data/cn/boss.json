@@ -16,11 +16,11 @@
     "type": "Dummy",
     "hitboxRadius": 0.5,
     "attackPattern": [],
-    "maxHP": 11429847.6,
+    "maxHP": 26712947.34,
     "qi": {
       "initial": 800,
       "max": 800,
-      "hpDamageCoefficient": 17.28,
+      "hpDamageCoefficient": 17.76,
       "additionalDamageCoefficient": 1,
       "defense": 0,
       "recoveryImmunity": 1
@@ -33,7 +33,7 @@
     "type": "Dummy",
     "hitboxRadius": 0.5,
     "attackPattern": [],
-    "maxHP": 41174451,
+    "maxHP": 116642075,
     "qi": {
       "initial": 1200,
       "max": 1200,
