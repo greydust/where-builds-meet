@@ -1,5 +1,21 @@
 # DPS regression snapshots
 
+## Deluge Etherwrath
+
+Both servers use twelve rolls of the selected Physical Attack stat and target
+WTS Team DPS. Compare shared gear tiers across both breakthroughs by averaging
+their DPS, with bow/ring sets chosen per breakthrough. Rebuild the timeline
+for every candidate because changes to healing can change Qi Blade hit counts.
+
+At Global BT19, Max uses Affinity bow/ring, nine Power, two Agility, seven
+Critical Rate, three Precision, two Affinity and one Fan Damage roll alongside
+the shared boss and mystic bonuses. Min keeps its existing Precision setup and
+all four BT19 baselines. Both produce 40 Qi Blade hits in WTS Team.
+
+At tier 120, Max uses Critical bow/ring and Min uses Precision. Min replaces
+Fan Damage with Max Formless Attack for higher team DPS at the cost of healing.
+The same swap at BT19 drops Min to 38 Qi Blade hits and lowers its DPS.
+
 ## Global Deluge Cloudshear
 
 The two fully relayed Cloudshear builds target WTS Team DPS at BT19. Both

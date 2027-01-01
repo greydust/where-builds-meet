@@ -1,7 +1,7 @@
 {
   "id": "deluge-fully-relayed-min-ew",
   "name": "Fully Relayed Min Etherwrath Build",
-  "order": 4,
+  "order": 5,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
   "setup": {
@@ -27,7 +27,7 @@
           { "key": "minPhys", "value": 73.132 },
           { "key": "agility", "value": 46.436 },
           { "key": "crit", "value": 0.0846 },
-          { "key": "fanDmgBoost", "value": 0.05828 }
+          { "key": "precision", "value": 0.0752 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -52,7 +52,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 73.132 },
           { "key": "agility", "value": 46.436 },
-          { "key": "precision", "value": 0.0752 },
+          { "key": "allMartialArts", "value": 0.03008 },
           { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
@@ -239,7 +239,7 @@
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
           { "key": "crit", "value": 0.11467999999999999 },
-          { "key": "fanDmgBoost", "value": 0.08084 }
+          { "key": "precision", "value": 0.10152 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -264,7 +264,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
-          { "key": "precision", "value": 0.10152 },
+          { "key": "allMartialArts", "value": 0.03948 },
           { "key": "maxSilkbind", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
@@ -345,7 +345,7 @@
           { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
           { "key": "crit", "value": 0.1316 },
-          { "key": "fanDmgBoost", "value": 0.09212000000000001 }
+          { "key": "maxVoidAttack", "value": 64.672 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -451,7 +451,7 @@
           { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
           { "key": "crit", "value": 0.15228 },
-          { "key": "fanDmgBoost", "value": 0.10622000000000001 }
+          { "key": "maxVoidAttack", "value": 74.448 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
@@ -557,7 +557,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 },
-          { "key": "fanDmgBoost", "value": 0.1222 }
+          { "key": "maxVoidAttack", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },

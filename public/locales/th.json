@@ -425,6 +425,7 @@
   "data.build.silkbindDeluge.delugeFullMaxIb.name": "ชุดสมบูรณ์ค่าสูงสุด บุปผางาช้าง",
   "data.build.silkbindDeluge.delugeFullyRelayedMaxAffinity.name": "ชุดถ่ายทอดเต็มที่ค่าสูงสุด ความเข้าใจ",
   "data.build.silkbindDeluge.delugeFullyRelayedMaxCs.name": "ชุดถ่ายทอดเต็มที่ค่าสูงสุด ตัดเมฆ",
+  "data.build.silkbindDeluge.delugeFullyRelayedMaxEw.name": "ชุดถ่ายทอดเต็มที่ค่าสูงสุด สะเทือนฟ้า",
   "data.build.silkbindDeluge.delugeFullyRelayedMaxIb.name": "ชุดถ่ายทอดเต็มที่ค่าสูงสุด บุปผางาช้าง",
   "data.build.silkbindDeluge.delugeFullyRelayedMinCs.name": "ชุดถ่ายทอดเต็มที่ค่าต่ำสุด ตัดเมฆ",
   "data.build.silkbindDeluge.delugeFullyRelayedMinEw.name": "ชุดถ่ายทอดเต็มที่ค่าต่ำสุด สะเทือนฟ้า",
