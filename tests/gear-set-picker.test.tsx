@@ -16,6 +16,7 @@ it("changes pieces only via actions, keeps Deluge comparisons curated and respec
     const [selected, onChange] = useState<SetSelections>({ Ivorybloom: 2 })
     return (
       <GearSetPicker
+        soloLevel={19}
         pathId="silkbindDeluge"
         label={t("ui.app.weaponSet")}
         definitions={definitions}
@@ -48,6 +49,23 @@ it("changes pieces only via actions, keeps Deluge comparisons curated and respec
     expect(row("Ivorybloom").textContent).toContain("+1%")
     expect(row("Hawkwing").textContent).not.toContain("%")
     expect(row("RainWhisper").textContent).not.toContain("%")
+    await act(async () => {
+      row("SwiftGale").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }))
+    })
+    const preview = () => container.querySelector('[role="tooltip"]')?.textContent
+    expect(preview()).toContain(t("stat.maxPhys") + " +90.6")
+    expect(preview()).toContain(t("data.official.gearSetEffects.global.SwiftGale.description"))
+    expect(preview()).toContain(t("ui.gearSet.unsupported"))
+    await act(async () => {
+      row("Hawkwing").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }))
+    })
+    expect(preview()).toContain(t("stat.affinity"))
+    expect(preview()).toContain("%")
+    expect(preview()).not.toContain(t("ui.gearSet.unsupported"))
+    await act(async () => {
+      row("Hawkwing").dispatchEvent(new MouseEvent("pointerout", { bubbles: true }))
+    })
+    expect(preview()).toBeUndefined()
     await act(async () => row("Hawkwing").click())
     expect(trigger.textContent).toBe(gameText(definitions.Ivorybloom.name) + " (2)")
     await click("RainWhisper", "+2")

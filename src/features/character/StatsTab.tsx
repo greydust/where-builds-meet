@@ -377,6 +377,7 @@ export function StatsTab({
         )}
       </PanelHeading>
       <GearSetPicker
+        soloLevel={breakthrough.soloLevel}
         pathId={pathId}
         label={title}
         definitions={definitions}
