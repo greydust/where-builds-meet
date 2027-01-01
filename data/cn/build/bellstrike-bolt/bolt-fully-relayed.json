@@ -9,13 +9,14 @@
       { "innerWay": "YueYongFangYuan", "tier": "T6" },
       { "innerWay": "ShenDuanQingFeng", "tier": "T6" },
       { "innerWay": "FuLiangYiYe", "tier": "T6" },
-      { "innerWay": "InsightfulStrike", "tier": "T6" }
+      { "innerWay": "MingFeiTongPan", "tier": "T6" }
     ],
     "weaponSets": { "HanMang": 4 },
     "armorSets": {},
     "bowRingSet": "Affinity",
     "arsenal": "Bellstrike"
   },
+  "bowRingSetByBreakthrough": { "27": "ZhaoShuang" },
   "gearByTier": {
     "96": {
       "leftWeapon": {
@@ -624,7 +625,7 @@
         "baseAffix": { "key": "maxPhys", "value": 150.776 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
-          { "key": "momentum", "value": 95.50399999999999 },
+          { "key": "affinity", "value": 0.08647999999999999 },
           { "key": "allMartialArts", "value": 0.0611 },
           { "key": "power", "value": 95.50399999999999 }
         ],

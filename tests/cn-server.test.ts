@@ -58,6 +58,30 @@ vi.hoisted(() => {
   sessionStorage.setItem("wwm-server-v1", "CN")
 })
 
+it("uses the CN Bolt default for a fresh build and resolves the graduation set at each breakthrough", () => {
+  const path = typedPathDefinitions.bellstrikeBolt
+  for (const id of [path.defaultBuild, ...path.graduated]) {
+    const preset = defaultBuildPresets.find(build => build.id === id)
+    assert(preset)
+    assert(path.lockedWeapons)
+    for (const breakthrough of ["26", "27"]) {
+      const sheet = resolveBuildStatState({
+        build: { id, name: preset.name, presetId: id, isDefault: true },
+        pathId: "bellstrikeBolt",
+        settings: { ...defaultSettings, breakthrough, weapons: path.lockedWeapons },
+        gearItems: [],
+        setupSelections: { food: "None", script: "None", divinecraft: "None" },
+        statOverrides: {},
+        attunementOverrides: {},
+      })
+      expect(sheet.buildSetup.weaponSets.HanMang).toBe(4)
+      expect(sheet.buildSetup.innerWays.some(way => way.innerWay === "MingFeiTongPan")).toBe(true)
+      expect(sheet.buildSetup.bowRingSet).toBe(breakthrough === "26" ? "Affinity" : "ZhaoShuang")
+      expect(sheet.derivedStats.effectiveAffinity).toBeGreaterThanOrEqual(id === path.defaultBuild ? 0.4 : 0.399)
+    }
+  }
+})
+
 it("isolates CN startup and restore from Global characters, custom lists and previews", () => {
   const keys = [characterRosterStorageKey, rotationListStorageKey, buildListStorageKey, previewSelectionStorageKey]
   for (const key of keys) localStorage.setItem(key, "global")
@@ -88,8 +112,14 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   const cn = presets(join("data", "cn", kind))
   const global = presets(join("data", kind))
   if (kind === "build") {
-    // CN tunes these level-120 rolls for 40 BB and 37 BB DH.
     for (const presets of [cn, global]) {
+      // CN Frostgleam builds use Lucid Judicature and tune the relayed disc for the Affinity cap.
+      for (const id of ["bolt-full", "bolt-fully-relayed"]) {
+        const bolt = presets[join("bellstrike-bolt", id + ".json")]
+        bolt.setup.innerWays.splice(3, 1)
+        if (id === "bolt-fully-relayed") bolt.gearByTier[120].disc.additionalAffixes.splice(1, 1)
+      }
+      // CN tunes these level-120 rolls for 40 BB and 37 BB DH.
       const umbra = (id: string) => presets[join("bellstrike-umbra", id + ".json")].gearByTier[120]
       for (const id of ["umbra-fully-relayed", "umbra-fully-relayed-max-mystic"]) {
         const sword = umbra(id).leftWeapon
