@@ -620,7 +620,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 160.4 },
           { "key": "power", "value": 101.6 },
-          { "key": "maxStonesplit", "value": 91 },
+          { "key": "agility", "value": 101.6 },
           { "key": "precision", "value": 0.164 }
         ],
         "attunement": { "key": "thundercryChargedBoost", "value": 0.122 }
