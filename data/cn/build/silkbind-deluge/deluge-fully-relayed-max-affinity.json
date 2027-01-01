@@ -1,7 +1,7 @@
 {
   "id": "deluge-fully-relayed-max-affinity",
   "name": "Fully Relayed Max Affinity Build",
-  "order": 5,
+  "order": 6,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
   "setup": {
