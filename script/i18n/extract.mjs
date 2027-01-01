@@ -169,9 +169,17 @@ const dataFiles = await filesUnder(
       candidate === path.join(root, "data", "cn", "rotation", "bellstrike-splendor", "dummy-1-min-84-waves.json") ||
       !["preview", "cn"].some(folder => candidate.startsWith(path.join(root, "data", folder, path.sep)))),
 )
+// CN-only presets retain their shared build keys when Global retires a build.
+const globalBuildRoot = path.join(root, "data", "build")
+const cnBuildRoot = path.join(root, "data", "cn", "build")
+const globalFiles = new Set(dataFiles)
+for (const file of await filesUnder(cnBuildRoot, candidate => candidate.endsWith(".json"))) {
+  if (!globalFiles.has(path.join(globalBuildRoot, path.relative(cnBuildRoot, file)))) dataFiles.push(file)
+}
 const dataSources = await Promise.all(dataFiles.map(async file => [file, await readFile(file, "utf8")]))
 for (const [file, source] of dataSources) {
-  const relative = path.relative(path.join(root, "data"), file).split(path.sep).map(normalizeSegment).join(".")
+  const dataRoot = file.startsWith(cnBuildRoot + path.sep) ? path.join(root, "data", "cn") : path.join(root, "data")
+  const relative = path.relative(dataRoot, file).split(path.sep).map(normalizeSegment).join(".")
   const data = JSON.parse(source)
   if (relative === "official.pvpAttunements") {
     for (const [id, definition] of Object.entries(data)) {

@@ -1,6 +1,6 @@
 {
-  "id": "deluge-fully-relayed-max-hw",
-  "name": "Fully Relayed Max Hawkwing Build",
+  "id": "deluge-fully-relayed-min-cs",
+  "name": "Fully Relayed Min Cloudshear Build",
   "order": 1,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
@@ -11,7 +11,7 @@
       { "innerWay": "MoraleChant", "tier": "T6" },
       { "innerWay": "SeasonalEdge", "tier": "T6" }
     ],
-    "weaponSets": { "Hawkwing": 4 },
+    "weaponSets": { "Cloudshear": 4 },
     "armorSets": { "Moonflare": 0 },
     "bowRingSet": "Precision",
     "arsenal": "Silkbind"
@@ -22,10 +22,10 @@
         "definitionId": "fan",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 73.132 },
+        "baseAffix": { "key": "minPhys", "value": 73.13199999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "power", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
+          { "key": "agility", "value": 46.43599999999999 },
           { "key": "precision", "value": 0.0752 },
           { "key": "crit", "value": 0.0846 }
         ],
@@ -35,11 +35,11 @@
         "definitionId": "umbrella",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 73.132 },
+        "baseAffix": { "key": "minPhys", "value": 73.13199999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "power", "value": 46.436 },
-          { "key": "agility", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "precision", "value": 0.0752 },
           { "key": "crit", "value": 0.0846 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
@@ -48,12 +48,12 @@
         "definitionId": "disc",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 73.132 },
+        "baseAffix": { "key": "minPhys", "value": 73.13199999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "power", "value": 46.436 },
-          { "key": "agility", "value": 46.436 },
-          { "key": "crit", "value": 0.0846 }
+          { "key": "minPhys", "value": 73.13199999999999 },
+          { "key": "allMartialArts", "value": 0.03008 },
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -61,12 +61,12 @@
         "definitionId": "pendant",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 73.132 },
+        "baseAffix": { "key": "minPhys", "value": 73.13199999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "momentum", "value": 46.436 },
-          { "key": "agility", "value": 46.436 },
-          { "key": "crit", "value": 0.0846 }
+          { "key": "minPhys", "value": 73.13199999999999 },
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 },
+          { "key": "precision", "value": 0.0752 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 11 }
       },
@@ -76,10 +76,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.0846 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "momentum", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "allMysticDmgBoost", "value": 0.09212 },
-          { "key": "precision", "value": 0.0752 }
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.06 }
       },
@@ -89,10 +89,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.0846 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "momentum", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "allMysticDmgBoost", "value": 0.09212 },
-          { "key": "precision", "value": 0.0752 }
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.06 }
       },
@@ -100,12 +100,12 @@
         "definitionId": "greaves",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 46.436 },
+        "baseAffix": { "key": "crit", "value": 0.0846 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "power", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "vsBossDmg", "value": 0.03008 },
-          { "key": "momentum", "value": 46.436 }
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.06 }
       },
@@ -113,12 +113,12 @@
         "definitionId": "bracer",
         "level": 96,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.04136 },
+        "baseAffix": { "key": "crit", "value": 0.0846 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 73.132 },
-          { "key": "power", "value": 46.436 },
+          { "key": "minPhys", "value": 73.13199999999999 },
           { "key": "vsBossDmg", "value": 0.03008 },
-          { "key": "momentum", "value": 46.436 }
+          { "key": "agility", "value": 46.43599999999999 },
+          { "key": "maxSilkbind", "value": 41.548 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.06 }
       }
@@ -128,10 +128,10 @@
         "definitionId": "fan",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 85.16399999999999 },
+        "baseAffix": { "key": "minPhys", "value": 85.16399999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "power", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
+          { "key": "agility", "value": 53.955999999999996 },
           { "key": "precision", "value": 0.08836 },
           { "key": "crit", "value": 0.09775999999999999 }
         ],
@@ -141,11 +141,11 @@
         "definitionId": "umbrella",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 85.16399999999999 },
+        "baseAffix": { "key": "minPhys", "value": 85.16399999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "power", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
+          { "key": "precision", "value": 0.08836 },
           { "key": "crit", "value": 0.09775999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
@@ -154,12 +154,12 @@
         "definitionId": "disc",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 85.16399999999999 },
+        "baseAffix": { "key": "minPhys", "value": 85.16399999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "power", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
+          { "key": "allMartialArts", "value": 0.033839999999999995 },
           { "key": "agility", "value": 53.955999999999996 },
-          { "key": "crit", "value": 0.09775999999999999 }
+          { "key": "maxSilkbind", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
@@ -167,12 +167,12 @@
         "definitionId": "pendant",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 85.16399999999999 },
+        "baseAffix": { "key": "minPhys", "value": 85.16399999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "momentum", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "agility", "value": 53.955999999999996 },
-          { "key": "crit", "value": 0.09775999999999999 }
+          { "key": "maxSilkbind", "value": 48.315999999999995 },
+          { "key": "precision", "value": 0.08836 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
@@ -182,10 +182,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.09775999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "momentum", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "allMysticDmgBoost", "value": 0.10715999999999999 },
-          { "key": "precision", "value": 0.08836 }
+          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "maxSilkbind", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.07 }
       },
@@ -195,10 +195,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.09775999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "momentum", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "allMysticDmgBoost", "value": 0.10715999999999999 },
-          { "key": "precision", "value": 0.08836 }
+          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "maxSilkbind", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.07 }
       },
@@ -206,12 +206,12 @@
         "definitionId": "greaves",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 53.955999999999996 },
+        "baseAffix": { "key": "crit", "value": 0.09775999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "power", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "vsBossDmg", "value": 0.035719999999999995 },
-          { "key": "momentum", "value": 53.955999999999996 }
+          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "maxSilkbind", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.07 }
       },
@@ -219,12 +219,12 @@
         "definitionId": "bracer",
         "level": 100,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.04887999999999999 },
+        "baseAffix": { "key": "crit", "value": 0.09775999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 85.16399999999999 },
-          { "key": "power", "value": 53.955999999999996 },
+          { "key": "minPhys", "value": 85.16399999999999 },
           { "key": "vsBossDmg", "value": 0.035719999999999995 },
-          { "key": "momentum", "value": 53.955999999999996 }
+          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "maxSilkbind", "value": 48.315999999999995 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.07 }
       }
@@ -234,10 +234,10 @@
         "definitionId": "fan",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 99.264 },
+        "baseAffix": { "key": "minPhys", "value": 99.264 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
+          { "key": "agility", "value": 62.791999999999994 },
           { "key": "precision", "value": 0.10152 },
           { "key": "crit", "value": 0.11467999999999999 }
         ],
@@ -247,11 +247,11 @@
         "definitionId": "umbrella",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 99.264 },
+        "baseAffix": { "key": "minPhys", "value": 99.264 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
+          { "key": "precision", "value": 0.10152 },
           { "key": "crit", "value": 0.11467999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
@@ -260,12 +260,12 @@
         "definitionId": "disc",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 99.264 },
+        "baseAffix": { "key": "minPhys", "value": 99.264 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
+          { "key": "allMartialArts", "value": 0.03948 },
           { "key": "agility", "value": 62.791999999999994 },
-          { "key": "crit", "value": 0.11467999999999999 }
+          { "key": "maxSilkbind", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -273,12 +273,12 @@
         "definitionId": "pendant",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 99.264 },
+        "baseAffix": { "key": "minPhys", "value": 99.264 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "momentum", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "agility", "value": 62.791999999999994 },
-          { "key": "crit", "value": 0.11467999999999999 }
+          { "key": "maxSilkbind", "value": 56.211999999999996 },
+          { "key": "precision", "value": 0.10152 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -288,10 +288,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.11467999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "momentum", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "allMysticDmgBoost", "value": 0.12596 },
-          { "key": "precision", "value": 0.10152 }
+          { "key": "agility", "value": 62.791999999999994 },
+          { "key": "maxSilkbind", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.08 }
       },
@@ -301,10 +301,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.11467999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "momentum", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "allMysticDmgBoost", "value": 0.12596 },
-          { "key": "precision", "value": 0.10152 }
+          { "key": "agility", "value": 62.791999999999994 },
+          { "key": "maxSilkbind", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.08 }
       },
@@ -312,12 +312,12 @@
         "definitionId": "greaves",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 62.791999999999994 },
+        "baseAffix": { "key": "crit", "value": 0.11467999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "vsBossDmg", "value": 0.04135999999999999 },
-          { "key": "momentum", "value": 62.791999999999994 }
+          { "key": "agility", "value": 62.791999999999994 },
+          { "key": "maxSilkbind", "value": 56.211999999999996 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.08 }
       },
@@ -325,12 +325,12 @@
         "definitionId": "bracer",
         "level": 105,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.05639999999999999 },
+        "baseAffix": { "key": "crit", "value": 0.11467999999999999 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "minPhys", "value": 99.264 },
           { "key": "vsBossDmg", "value": 0.04135999999999999 },
-          { "key": "momentum", "value": 62.791999999999994 }
+          { "key": "agility", "value": 62.791999999999994 },
+          { "key": "crit", "value": 0.11467999999999999 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.08 }
       }
@@ -340,10 +340,10 @@
         "definitionId": "fan",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 114.116 },
+        "baseAffix": { "key": "minPhys", "value": 114.116 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "power", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
+          { "key": "agility", "value": 72.192 },
           { "key": "precision", "value": 0.11656 },
           { "key": "crit", "value": 0.1316 }
         ],
@@ -353,11 +353,11 @@
         "definitionId": "umbrella",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 114.116 },
+        "baseAffix": { "key": "minPhys", "value": 114.116 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "power", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
+          { "key": "precision", "value": 0.11656 },
           { "key": "crit", "value": 0.1316 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
@@ -366,12 +366,12 @@
         "definitionId": "disc",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 114.116 },
+        "baseAffix": { "key": "minPhys", "value": 114.116 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "power", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
+          { "key": "allMartialArts", "value": 0.04606 },
           { "key": "agility", "value": 72.192 },
-          { "key": "crit", "value": 0.1316 }
+          { "key": "maxSilkbind", "value": 64.672 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -379,12 +379,12 @@
         "definitionId": "pendant",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 114.116 },
+        "baseAffix": { "key": "minPhys", "value": 114.116 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "momentum", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "agility", "value": 72.192 },
-          { "key": "crit", "value": 0.1316 }
+          { "key": "maxSilkbind", "value": 64.672 },
+          { "key": "precision", "value": 0.11656 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 16.8 }
       },
@@ -394,10 +394,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.1316 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "momentum", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "allMysticDmgBoost", "value": 0.14475999999999997 },
-          { "key": "precision", "value": 0.11656 }
+          { "key": "agility", "value": 72.192 },
+          { "key": "maxSilkbind", "value": 64.672 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.092 }
       },
@@ -407,10 +407,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.1316 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "momentum", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "allMysticDmgBoost", "value": 0.14475999999999997 },
-          { "key": "precision", "value": 0.11656 }
+          { "key": "agility", "value": 72.192 },
+          { "key": "maxSilkbind", "value": 64.672 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.092 }
       },
@@ -418,12 +418,12 @@
         "definitionId": "greaves",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 72.192 },
+        "baseAffix": { "key": "crit", "value": 0.1316 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "power", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "vsBossDmg", "value": 0.04793999999999999 },
-          { "key": "momentum", "value": 72.192 }
+          { "key": "agility", "value": 72.192 },
+          { "key": "maxSilkbind", "value": 64.672 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.092 }
       },
@@ -431,12 +431,12 @@
         "definitionId": "bracer",
         "level": 110,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.0658 },
+        "baseAffix": { "key": "crit", "value": 0.1316 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 114.116 },
-          { "key": "power", "value": 72.192 },
+          { "key": "minPhys", "value": 114.116 },
           { "key": "vsBossDmg", "value": 0.04793999999999999 },
-          { "key": "momentum", "value": 72.192 }
+          { "key": "agility", "value": 72.192 },
+          { "key": "crit", "value": 0.1316 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.092 }
       }
@@ -446,10 +446,10 @@
         "definitionId": "fan",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 131.224 },
+        "baseAffix": { "key": "minPhys", "value": 131.224 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "power", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
+          { "key": "agility", "value": 83.096 },
           { "key": "precision", "value": 0.13535999999999998 },
           { "key": "crit", "value": 0.15228 }
         ],
@@ -459,11 +459,11 @@
         "definitionId": "umbrella",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 131.224 },
+        "baseAffix": { "key": "minPhys", "value": 131.224 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "power", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
+          { "key": "precision", "value": 0.13535999999999998 },
           { "key": "crit", "value": 0.15228 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
@@ -472,12 +472,12 @@
         "definitionId": "disc",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 131.224 },
+        "baseAffix": { "key": "minPhys", "value": 131.224 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "power", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
+          { "key": "allMartialArts", "value": 0.05264 },
           { "key": "agility", "value": 83.096 },
-          { "key": "crit", "value": 0.15228 }
+          { "key": "maxSilkbind", "value": 74.448 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
@@ -485,12 +485,12 @@
         "definitionId": "pendant",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 131.224 },
+        "baseAffix": { "key": "minPhys", "value": 131.224 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "momentum", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "agility", "value": 83.096 },
-          { "key": "crit", "value": 0.15228 }
+          { "key": "maxSilkbind", "value": 74.448 },
+          { "key": "precision", "value": 0.13535999999999998 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 19.4 }
       },
@@ -500,10 +500,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.15228 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "momentum", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "allMysticDmgBoost", "value": 0.16637999999999997 },
-          { "key": "precision", "value": 0.13535999999999998 }
+          { "key": "agility", "value": 83.096 },
+          { "key": "maxSilkbind", "value": 74.448 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.106 }
       },
@@ -513,10 +513,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.15228 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "momentum", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "allMysticDmgBoost", "value": 0.16637999999999997 },
-          { "key": "precision", "value": 0.13535999999999998 }
+          { "key": "agility", "value": 83.096 },
+          { "key": "maxSilkbind", "value": 74.448 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.106 }
       },
@@ -524,12 +524,12 @@
         "definitionId": "greaves",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 83.096 },
+        "baseAffix": { "key": "crit", "value": 0.15228 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "power", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "vsBossDmg", "value": 0.05545999999999999 },
-          { "key": "momentum", "value": 83.096 }
+          { "key": "agility", "value": 83.096 },
+          { "key": "maxSilkbind", "value": 74.448 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.106 }
       },
@@ -537,12 +537,12 @@
         "definitionId": "bracer",
         "level": 115,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.07614 },
+        "baseAffix": { "key": "crit", "value": 0.15228 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 131.224 },
-          { "key": "power", "value": 83.096 },
+          { "key": "minPhys", "value": 131.224 },
           { "key": "vsBossDmg", "value": 0.05545999999999999 },
-          { "key": "momentum", "value": 83.096 }
+          { "key": "agility", "value": 83.096 },
+          { "key": "crit", "value": 0.15228 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.106 }
       }
@@ -552,10 +552,10 @@
         "definitionId": "fan",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 150.776 },
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "agility", "value": 95.50399999999999 },
           { "key": "precision", "value": 0.15416 },
           { "key": "crit", "value": 0.17295999999999997 }
         ],
@@ -565,11 +565,11 @@
         "definitionId": "umbrella",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 150.776 },
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
+          { "key": "precision", "value": 0.15416 },
           { "key": "crit", "value": 0.17295999999999997 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
@@ -578,12 +578,12 @@
         "definitionId": "disc",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 150.776 },
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
+          { "key": "allMartialArts", "value": 0.0611 },
           { "key": "agility", "value": 95.50399999999999 },
-          { "key": "crit", "value": 0.17295999999999997 }
+          { "key": "maxSilkbind", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -591,12 +591,12 @@
         "definitionId": "pendant",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "maxPhys", "value": 150.776 },
+        "baseAffix": { "key": "minPhys", "value": 150.776 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "momentum", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
-          { "key": "crit", "value": 0.17295999999999997 }
+          { "key": "maxSilkbind", "value": 85.53999999999999 },
+          { "key": "precision", "value": 0.15416 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -606,10 +606,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "momentum", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "allMysticDmgBoost", "value": 0.19082 },
-          { "key": "precision", "value": 0.15416 }
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "maxSilkbind", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.122 }
       },
@@ -619,10 +619,10 @@
         "rarity": "Gold",
         "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "momentum", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "allMysticDmgBoost", "value": 0.19082 },
-          { "key": "precision", "value": 0.15416 }
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "maxSilkbind", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.122 }
       },
@@ -630,12 +630,12 @@
         "definitionId": "greaves",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "power", "value": 95.50399999999999 },
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "vsBossDmg", "value": 0.06392 },
-          { "key": "momentum", "value": 95.50399999999999 }
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "maxSilkbind", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.122 }
       },
@@ -643,12 +643,12 @@
         "definitionId": "bracer",
         "level": 120,
         "rarity": "Gold",
-        "baseAffix": { "key": "affinity", "value": 0.08647999999999999 },
+        "baseAffix": { "key": "crit", "value": 0.17295999999999997 },
         "additionalAffixes": [
-          { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "minPhys", "value": 150.776 },
           { "key": "vsBossDmg", "value": 0.06392 },
-          { "key": "momentum", "value": 95.50399999999999 }
+          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "maxSilkbind", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "panaceaMartialHealingBoost", "value": 0.122 }
       }

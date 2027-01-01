@@ -1,5 +1,21 @@
 # DPS regression snapshots
 
+## Global Deluge Cloudshear
+
+The two fully relayed Cloudshear builds target WTS Team DPS at BT19. Both
+reach 80% effective Critical Rate. Max uses Critical bow/ring with seven
+Critical Rate and four Agility rolls. Min uses Precision bow/ring with six
+Critical Rate and eight Agility rolls. At tiers 105–120 Max trades one Power
+roll for Agility. At tiers 105–115 Min trades one Max Silkbind roll for
+Critical Rate to stay at the cap. Fixed Qi schedules and Min Etherwrath are unchanged. Retiring Global Min Ivorybloom removes its four BT19 cases without changing any remaining baseline.
+
+| Rotation     | Retired Max Hawkwing | Max Cloudshear | Min Cloudshear |
+| ------------ | -------------------: | -------------: | -------------: |
+| Regular Fire |               51,284 |         49,087 |         48,084 |
+| Smolder      |               57,500 |         55,151 |         54,031 |
+| WTS          |               56,880 |         55,939 |         54,769 |
+| WTS Team     |               64,576 |         65,202 |         63,887 |
+
 ## BT19 Twin Immortals Stew (December 27, 2026)
 
 The approved 205 BT19 cases use +160/+320 effective Physical Attack in place

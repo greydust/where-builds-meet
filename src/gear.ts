@@ -1169,10 +1169,13 @@ export function mergeImportedBuildState(
 
 function currentPresetId(id: string) {
   switch (id) {
+    case "deluge-fully-relayed-max-hw":
+      return isCN ? id : "deluge-fully-relayed-max-cs"
     case "deluge-full-min-ew":
       return "deluge-full-max-ib"
     case "deluge-fully-relayed-min-rw":
-      return "deluge-fully-relayed-min-ib"
+    case "deluge-fully-relayed-min-ib":
+      return isCN ? "deluge-fully-relayed-min-ib" : "deluge-fully-relayed-max-ib"
     case "deluge-fully-relayed-max-rw":
       return "deluge-fully-relayed-max-ib"
     default:
@@ -1183,6 +1186,10 @@ function currentPresetId(id: string) {
 function migratePresetBuildName(preset: BuildPreset, savedName: unknown) {
   if (typeof savedName !== "string" || !savedName.trim()) return preset.name
   if (preset.id === "wings-graduate" && savedName === "Graduate Build") return preset.name
+  if (preset.id === "deluge-fully-relayed-max-cs" && savedName === "Fully Relayed Max Hawkwing Build")
+    return preset.name
+  if (!isCN && preset.id === "deluge-fully-relayed-max-ib" && savedName === "Fully Relayed Min Ivorybloom Build")
+    return preset.name
   const alignedName = savedName.includes(" Build ")
     ? savedName.replace(" Build ", " ") + " Build"
     : savedName + " Build"
@@ -1198,20 +1205,15 @@ export function loadBuildState(): BuildState {
         ? validateUnknown(storedBuildStateSchema, saved)
         : undefined
     const savedRecord = validatedRecord?.success ? (saved as { entries?: unknown; gearItems?: unknown }) : undefined
-    const savedEntries = (
-      Array.isArray(saved) ? saved : Array.isArray(savedRecord?.entries) ? savedRecord.entries : []
-    ).map(entry => {
-      if (!entry || typeof entry !== "object" || typeof entry.id !== "string") return entry
-      return Object.assign({}, entry, { id: currentPresetId(entry.id) })
-    })
+    const savedEntries = Array.isArray(saved) ? saved : Array.isArray(savedRecord?.entries) ? savedRecord.entries : []
     const sharedItems = savedRecord ? parseGearItems(savedRecord.gearItems) : []
     const legacySetup = normalizeBuildSetup(readLegacyBuildSetup())
     const defaultIds = new Set(defaultBuildPresets.map(preset => preset.id))
     const defaults: BuildEntry[] = defaultBuildPresets.map(preset => {
-      const savedDefault = savedEntries.find(
-        entry =>
-          entry && typeof entry === "object" && !Array.isArray(entry) && (entry as { id?: unknown }).id === preset.id,
-      ) as { name?: unknown } | undefined
+      // An existing preset's label takes precedence when a retired preset maps to it.
+      const savedDefault =
+        savedEntries.find(entry => entry?.id === preset.id) ??
+        savedEntries.find(entry => typeof entry?.id === "string" && currentPresetId(entry.id) === preset.id)
       return {
         id: preset.id,
         name: migratePresetBuildName(preset, savedDefault?.name),
@@ -1234,7 +1236,7 @@ export function loadBuildState(): BuildState {
       if (
         typeof candidate.id !== "string" ||
         !candidate.id ||
-        defaultIds.has(candidate.id) ||
+        defaultIds.has(currentPresetId(candidate.id)) ||
         typeof candidate.name !== "string" ||
         !candidate.name.trim()
       )
