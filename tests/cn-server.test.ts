@@ -113,6 +113,10 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   const global = presets(join("data", kind))
   if (kind === "build") {
     for (const presets of [cn, global]) {
+      // CN tunes one level-120 chestpiece roll for the regular Might rotation.
+      for (const id of ["might-full-max", "might-fully-relayed-max"]) {
+        presets[join("stonesplit-might", id + ".json")].gearByTier[120].chestpiece.additionalAffixes.splice(2, 1)
+      }
       // CN Frostgleam builds use Lucid Judicature and tune the relayed disc for the Affinity cap.
       for (const id of ["bolt-full", "bolt-fully-relayed"]) {
         const bolt = presets[join("bellstrike-bolt", id + ".json")]
