@@ -1,7 +1,7 @@
 {
   "id": "deluge-full-max-ib",
   "name": "Full Max Ivorybloom Build",
-  "order": 2,
+  "order": 6,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "setup": {
     "innerWays": [

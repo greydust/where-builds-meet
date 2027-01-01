@@ -1,7 +1,7 @@
 {
   "id": "deluge-fully-relayed-max-cs",
   "name": "Fully Relayed Max Cloudshear Build",
-  "order": 1,
+  "order": 2,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
   "setup": {

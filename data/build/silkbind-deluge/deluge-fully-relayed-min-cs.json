@@ -1,7 +1,7 @@
 {
   "id": "deluge-fully-relayed-min-cs",
   "name": "Fully Relayed Min Cloudshear Build",
-  "order": 1,
+  "order": 3,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
   "setup": {

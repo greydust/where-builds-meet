@@ -1,7 +1,7 @@
 {
   "id": "deluge-fully-relayed-min-ew",
   "name": "Fully Relayed Min Etherwrath Build",
-  "order": 1,
+  "order": 4,
   "martialArts": ["panaceaFan", "soulshadeUmbrella"],
   "relayed": true,
   "setup": {

@@ -104,11 +104,6 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
       umbra("umbra-fully-relayed-max-mystic").helmet.additionalAffixes.splice(2, 1)
       umbra("umbra-fully-relayed-max-mystic").chestpiece.additionalAffixes.splice(3, 1)
     }
-    // Deluge has independently tuned regional builds.
-    delete cn[join("silkbind-deluge", "deluge-fully-relayed-max-hw.json")]
-    delete cn[join("silkbind-deluge", "deluge-fully-relayed-min-ib.json")]
-    delete global[join("silkbind-deluge", "deluge-fully-relayed-max-cs.json")]
-    delete global[join("silkbind-deluge", "deluge-fully-relayed-min-cs.json")]
   }
   if (kind === "rotation") {
     const splendor = join("bellstrike-splendor", "dummy-1-min-84-waves.json")

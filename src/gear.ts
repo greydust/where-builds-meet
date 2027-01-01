@@ -1170,12 +1170,11 @@ export function mergeImportedBuildState(
 function currentPresetId(id: string) {
   switch (id) {
     case "deluge-fully-relayed-max-hw":
-      return isCN ? id : "deluge-fully-relayed-max-cs"
+      return "deluge-fully-relayed-max-cs"
     case "deluge-full-min-ew":
       return "deluge-full-max-ib"
     case "deluge-fully-relayed-min-rw":
     case "deluge-fully-relayed-min-ib":
-      return isCN ? "deluge-fully-relayed-min-ib" : "deluge-fully-relayed-max-ib"
     case "deluge-fully-relayed-max-rw":
       return "deluge-fully-relayed-max-ib"
     default:
@@ -1188,7 +1187,7 @@ function migratePresetBuildName(preset: BuildPreset, savedName: unknown) {
   if (preset.id === "wings-graduate" && savedName === "Graduate Build") return preset.name
   if (preset.id === "deluge-fully-relayed-max-cs" && savedName === "Fully Relayed Max Hawkwing Build")
     return preset.name
-  if (!isCN && preset.id === "deluge-fully-relayed-max-ib" && savedName === "Fully Relayed Min Ivorybloom Build")
+  if (preset.id === "deluge-fully-relayed-max-ib" && savedName === "Fully Relayed Min Ivorybloom Build")
     return preset.name
   const alignedName = savedName.includes(" Build ")
     ? savedName.replace(" Build ", " ") + " Build"
