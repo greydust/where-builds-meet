@@ -1,3 +1,4 @@
+import cnBolt from "@gamedata/cn/rotation/bellstrike-bolt/bolt-dummy-1-min.json"
 import cnSplendor from "@gamedata/cn/rotation/bellstrike-splendor/dummy-1-min-84-waves.json"
 import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
@@ -103,6 +104,7 @@ function previewFileParts(path: string) {
 function buildOverlay(previewId: PreviewId): PreviewOverlay {
   const overlay = emptyOverlay()
   if (previewId === "cn-2026-12-11") {
+    overlay.rotations["bolt-dummy-1-min"] = cnBolt as RotationRecord
     overlay.rotations["dummy-1-min-84-waves"] = cnSplendor as RotationRecord
     overlay.rotations["dummy-1-min-38-bb"] = cnUmbra as RotationRecord
     overlay.rotations["dummy-1-min-37-bb-dh"] = cnUmbraDragonHead as RotationRecord
