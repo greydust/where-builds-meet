@@ -3,7 +3,7 @@ import { assert, describe, it } from "vitest"
 // Ported from script/probe/check-final-rate-caps.mjs.
 describe("final-rate-caps", () => {
   it("supports unconditional and conditional guaranteed criticals", async () => {
-    const { calculateRates } = await import("../src/calculations/effectiveStats.ts")
+    const { calculateRates } = await import("@/calculations/effectiveStats.ts")
     const guaranteed = calculateRates(
       { effectivePrecision: 1, effectiveCrit: 0, effectiveAffinity: 0, directCrit: 0, directAffinity: 0 },
       { GuaranteedCrit: true },
@@ -16,6 +16,12 @@ describe("final-rate-caps", () => {
     )
     assert(conditionalLow.critRate === 0.65 && conditionalLow.critRate < 1)
 
+    const boosted = calculateRates(
+      { effectivePrecision: 1, effectiveCrit: 0.4, effectiveAffinity: 0, directCrit: 0.15, directAffinity: 0 },
+      { SteadfastGuaranteedCrit: true },
+    )
+    assert.closeTo(boosted.critRate, 0.7, 1e-9)
+
     const conditionalHigh = calculateRates(
       { effectivePrecision: 1, effectiveCrit: 0.75, effectiveAffinity: 0, directCrit: 0, directAffinity: 0 },
       { SteadfastGuaranteedCrit: true },
@@ -24,7 +30,7 @@ describe("final-rate-caps", () => {
   })
 
   it("Final Critical and Affinity rate cap checks passed", async () => {
-    const { calculateRates } = await import("../src/calculations/effectiveStats.ts")
+    const { calculateRates } = await import("@/calculations/effectiveStats.ts")
 
     const cappedAffinity = calculateRates({
       effectivePrecision: 1,

@@ -251,7 +251,7 @@
           { "key": "maxPhys", "value": 105.6 },
           { "key": "power", "value": 66.8 },
           { "key": "panlongStaffDmgBoost", "value": 0.086 },
-          { "key": "agility", "value": 66.8 }
+          { "key": "momentum", "value": 66.8 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -289,7 +289,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 105.6 },
           { "key": "power", "value": 66.8 },
-          { "key": "minPhys", "value": 105.6 },
+          { "key": "crit", "value": 0.122 },
           { "key": "precision", "value": 0.108 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
@@ -327,7 +327,7 @@
         "baseAffix": { "key": "power", "value": 66.8 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 105.6 },
-          { "key": "power", "value": 66.8 },
+          { "key": "agility", "value": 66.8 },
           { "key": "crit", "value": 0.122 },
           { "key": "vsBossDmg", "value": 0.044 }
         ],

@@ -20,9 +20,8 @@ function rowIdOf(entryId: string | undefined) {
 // Ported from script/probe/check-stat-stages.mjs.
 describe("stat-stages", () => {
   it("preserves source and dependent overrides across baseline changes and comparison deltas", async () => {
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
-    const { calculateStatsWithEffects, calculateStatsWithOverrides } =
-      await import("../src/calculations/statEffects.ts")
+    const { emptyStats } = await import("@/data/statDefinitions.ts")
+    const { calculateStatsWithEffects, calculateStatsWithOverrides } = await import("@/calculations/statEffects.ts")
     const baselineEffects = [{ stat: { agility: 20, minPhys: { formula: { source: "agility", multiplier: 0.9 } } } }]
     const locked = calculateStatsWithOverrides(emptyStats, baselineEffects, 0, { agility: 100, minPhys: 150 })
     assert(
@@ -58,15 +57,15 @@ describe("stat-stages", () => {
   })
 
   it("Stat stages passed: raw talent inputs, order independence, food retention, global baseline, expiration, caps, overrides, cache reuse, comparison deltas, healing and actual Kite talents", async () => {
-    const { emptyStats } = await import("../src/data/statDefinitions.ts")
+    const { emptyStats } = await import("@/data/statDefinitions.ts")
     const { calculateStatsWithEffects, calculateStatsWithOverrides, calculateActionStats } = await probeLoad<
-      typeof import("../src/calculations/statEffects")
+      typeof import("@/calculations/statEffects")
     >("/src/calculations/statEffects.ts")
     const { calculateRotationBaseline, calculateRotationComparisons } = await probeLoad<
-      typeof import("../src/calculations/rotationCalculator")
+      typeof import("@/calculations/rotationCalculator")
     >("/src/calculations/rotationCalculator.ts")
-    const { resolveActionStatContext } = await import("../src/calculations/actionStats.ts")
-    const { calculateHealingAttackSnapshot } = await import("../src/calculations/healing.ts")
+    const { resolveActionStatContext } = await import("@/calculations/actionStats.ts")
+    const { calculateHealingAttackSnapshot } = await import("@/calculations/healing.ts")
     const food: StatEffectContainer & EffectiveStatEffectContainer = {
       effectiveStat: { minPhys: 120, maxPhys: 240 },
       statStage: "food",
@@ -142,11 +141,11 @@ describe("stat-stages", () => {
     )
     const twoTalents = calculateStatsWithEffects(base, [talent, talent], 0, [])
     assert.equal(twoTalents.stats.minPhys, 1200, "Both talents must read raw 1000, not each other's output")
-    const capped = calculateStatsWithEffects({ ...base, directCrit: 0.25 }, [], 0, [])
-    assert.equal(capped.rawStats.directCrit, 0.25)
-    assert.equal(capped.stats.directCrit, 0.2)
-    assert.equal(calculateActionStats(capped.stats, [{ stat: { directCrit: -0.02 } }], 0, []).directCrit, 0.2)
-    assert.equal(calculateActionStats(capped.stats, [{ stat: { directCrit: -0.1 } }], 0, []).directCrit, 0.15)
+    const stacked = calculateStatsWithEffects({ ...base, directCrit: 0.25 }, [], 0, [])
+    assert.equal(stacked.rawStats.directCrit, 0.25)
+    assert.equal(stacked.stats.directCrit, 0.25)
+    assert.equal(calculateActionStats(stacked.stats, [{ stat: { directCrit: -0.02 } }], 0, []).directCrit, 0.23)
+    assert.equal(calculateActionStats(stacked.stats, [{ stat: { directCrit: -0.1 } }], 0, []).directCrit, 0.15)
     const override = calculateStatsWithOverrides(base, [talent, food], 0, { minPhys: 1500 }, [])
     assert.ok(Math.abs(override.stats.minPhys - 1500) < 1e-5, "Stored final-value overrides remain honored")
     assert.ok(Math.abs(override.stats.effectiveMinPhys - 1620) < 1e-5, "Food remains above an ordinary stat override")

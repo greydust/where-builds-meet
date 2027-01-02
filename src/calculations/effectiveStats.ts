@@ -1,7 +1,5 @@
 import type { CharacterStats, WeaponId } from "@/types"
 
-import { DIRECT_CRIT_RATE_CAP } from "./statCaps"
-
 // Level 96 baseline. Keep this as a named setting so it can become user-configurable later.
 export const JUDGEMENT_RESISTANCE = 0.65
 const PRECISION_BASELINE = 0.65
@@ -102,7 +100,7 @@ export function calculateRates(
   options: { GuaranteedCrit?: boolean; GuaranteedAffinity?: boolean; SteadfastGuaranteedCrit?: boolean } = {},
 ): RateCalculation {
   const clampRate = (value: number) => Math.min(1, Math.max(0, value))
-  const baseDirectCrit = Math.min(DIRECT_CRIT_RATE_CAP, Math.max(0, input.directCrit))
+  const baseDirectCrit = Math.max(0, input.directCrit)
   const finalAffinity = clampRate(input.finalAffinity ?? input.effectiveAffinity + input.directAffinity)
   const baseFinalCrit =
     finalAffinity + baseDirectCrit + input.effectiveCrit <= 1
@@ -148,7 +146,7 @@ export function calculateRates(
       affinityRate: 0,
     }
   }
-  const directCrit = Math.min(DIRECT_CRIT_RATE_CAP, baseDirectCrit + (SteadfastGuaranteedCrit ? 0.15 : 0))
+  const directCrit = baseDirectCrit + (SteadfastGuaranteedCrit ? 0.15 : 0)
   const uncappedFinalCrit = SteadfastGuaranteedCrit
     ? finalAffinity + directCrit + input.effectiveCrit <= 1
       ? (input.effectiveCrit + directCrit) * input.effectivePrecision
@@ -211,7 +209,7 @@ export function calculateDerivedStats(
   const crit = effectiveValue("crit")
   const effectiveCritBonus = effectiveValue("effectiveCritBonus")
   const affinity = effectiveValue("affinity")
-  const directCrit = Math.min(DIRECT_CRIT_RATE_CAP, Math.max(0, effectiveValue("directCrit")))
+  const directCrit = Math.max(0, effectiveValue("directCrit"))
   const directAffinity = effectiveValue("directAffinity")
   const uncappedPrecision =
     (precision - PRECISION_BASELINE) / (1 + judgementResistance) +

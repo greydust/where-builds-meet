@@ -328,7 +328,7 @@
         "baseAffix": { "key": "power", "value": 62.791999999999994 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 99.264 },
-          { "key": "power", "value": 62.791999999999994 },
+          { "key": "agility", "value": 62.791999999999994 },
           { "key": "crit", "value": 0.11467999999999999 },
           { "key": "vsBossDmg", "value": 0.041359999999999994 }
         ],
@@ -555,7 +555,7 @@
         "baseAffix": { "key": "maxPhys", "value": 150.776 },
         "additionalAffixes": [
           { "key": "precision", "value": 0.15416 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "maxPhys", "value": 150.776 },
           { "key": "crit", "value": 0.17295999999999997 },
           { "key": "hengBladeDmgBoost", "value": 0.1222 }
         ],
@@ -646,7 +646,7 @@
         "baseAffix": { "key": "power", "value": 95.50399999999999 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "agility", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 },
           { "key": "vsBossDmg", "value": 0.06392 }
         ],

@@ -251,7 +251,7 @@
           { "key": "maxPhys", "value": 105.6 },
           { "key": "power", "value": 66.8 },
           { "key": "panlongStaffDmgBoost", "value": 0.086 },
-          { "key": "agility", "value": 66.8 }
+          { "key": "momentum", "value": 66.8 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 14.6 }
       },
@@ -289,7 +289,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 105.6 },
           { "key": "power", "value": 66.8 },
-          { "key": "minPhys", "value": 105.6 },
+          { "key": "crit", "value": 0.122 },
           { "key": "precision", "value": 0.108 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.08 }
@@ -327,7 +327,7 @@
         "baseAffix": { "key": "power", "value": 66.8 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 105.6 },
-          { "key": "power", "value": 66.8 },
+          { "key": "agility", "value": 66.8 },
           { "key": "crit", "value": 0.122 },
           { "key": "vsBossDmg", "value": 0.044 }
         ],
@@ -554,7 +554,7 @@
         "baseAffix": { "key": "maxPhys", "value": 160.4 },
         "additionalAffixes": [
           { "key": "precision", "value": 0.164 },
-          { "key": "power", "value": 101.6 },
+          { "key": "maxPhys", "value": 160.4 },
           { "key": "crit", "value": 0.184 },
           { "key": "hengBladeDmgBoost", "value": 0.13 }
         ],
@@ -569,7 +569,7 @@
           { "key": "maxPhys", "value": 160.4 },
           { "key": "power", "value": 101.6 },
           { "key": "panlongStaffDmgBoost", "value": 0.13 },
-          { "key": "agility", "value": 101.6 }
+          { "key": "momentum", "value": 101.6 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -607,7 +607,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 160.4 },
           { "key": "power", "value": 101.6 },
-          { "key": "minPhys", "value": 160.4 },
+          { "key": "crit", "value": 0.184 },
           { "key": "precision", "value": 0.164 }
         ],
         "attunement": { "key": "ascentChargedBoost", "value": 0.122 }
@@ -645,7 +645,7 @@
         "baseAffix": { "key": "power", "value": 101.6 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 160.4 },
-          { "key": "power", "value": 101.6 },
+          { "key": "agility", "value": 101.6 },
           { "key": "crit", "value": 0.184 },
           { "key": "vsBossDmg", "value": 0.068 }
         ],

@@ -135,6 +135,15 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   if (kind === "build") {
     delete global[join("stonesplit-strength", "pure-fully-relayed-min-ew.json")]
     for (const presets of [cn, global]) {
+      // CN tunes the Ascent Max weapons, helmet and bracers for BT26.
+      const ascentFull = presets[join("stonesplit-ascent", "ascent-full.json")].gearByTier[120]
+      const ascentRelayed = presets[join("stonesplit-ascent", "ascent-fully-relayed.json")].gearByTier[120]
+      ascentFull.leftWeapon.additionalAffixes.splice(1, 1)
+      ascentRelayed.leftWeapon.additionalAffixes.splice(1, 1)
+      ascentFull.rightWeapon.additionalAffixes.splice(3, 1)
+      ascentFull.helmet.additionalAffixes.splice(2, 1)
+      ascentFull.bracer.additionalAffixes.splice(1, 1)
+      ascentRelayed.bracer.additionalAffixes.splice(1, 1)
       // CN Pure Min uses EW and Echoes with a different bow/ring and fourth roll on each item.
       for (const id of ["pure-full-min", "pure-fully-relayed-min"]) {
         const strength = presets[join("stonesplit-strength", id + ".json")]

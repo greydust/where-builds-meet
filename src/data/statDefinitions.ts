@@ -1,4 +1,3 @@
-import { DIRECT_CRIT_RATE_CAP } from "@/calculations/statCaps"
 import type { CharacterStats, StatDefinition } from "@/types"
 
 export const combatStats: StatDefinition[] = [
@@ -9,14 +8,7 @@ export const combatStats: StatDefinition[] = [
   { key: "momentum", label: "Momentum" },
   { key: "precision", label: "Precision Rate", unit: "%", showUnitInLabel: false, showUnitInInput: true },
   { key: "crit", label: "Critical Rate", unit: "%", showUnitInLabel: false, showUnitInInput: true },
-  {
-    key: "directCrit",
-    label: "Direct Critical Rate",
-    unit: "%",
-    showUnitInLabel: false,
-    showUnitInInput: true,
-    maximum: DIRECT_CRIT_RATE_CAP,
-  },
+  { key: "directCrit", label: "Direct Critical Rate", unit: "%", showUnitInLabel: false, showUnitInInput: true },
   { key: "affinity", label: "Affinity Rate", unit: "%", showUnitInLabel: false, showUnitInInput: true },
   { key: "directAffinity", label: "Direct Affinity Rate", unit: "%", showUnitInLabel: false, showUnitInInput: true },
 ]

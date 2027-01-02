@@ -23,19 +23,24 @@ describe("stat-conversion", () => {
     assertClose(generic.target, 0.25, 1e-9, "Conversion must add the ratio-adjusted amount to its named target.")
     assertClose(generic.untouched, 3, 1e-9, "Conversion must preserve unrelated stats.")
 
-    const cappedDirectCrit = applyStatConversions({ finalAffinity: 0.2, directCrit: 0.15 }, [
+    const converted = applyStatConversions({ finalAffinity: 0.2, directCrit: 0.092 }, [
       { convert: { from: "finalAffinity", to: "directCrit", ratio: 1, max: 0.12 } },
     ])
-    assertClose(cappedDirectCrit.finalAffinity, 0.15, 1e-9, "Conversion must leave unconverted Affinity in its source.")
-    assertClose(cappedDirectCrit.directCrit, 0.2, 1e-9, "Conversion must stop at the 20% Direct Critical cap.")
+    assertClose(converted.finalAffinity, 0.08, 1e-9, "Conversion must leave unconverted Affinity in its source.")
+    assertClose(converted.directCrit, 0.212, 1e-9, "Existing Direct Critical must not reduce the 12-point transfer.")
 
-    const cappedCharacter = calculateStatsWithEffects(
+    const character = calculateStatsWithEffects(
       { ...emptyStats, directCrit: 0.18 },
       [{ stat: { directCrit: 0.05 } }],
       breakthroughProfiles["17"].judgementResistance,
     )
-    assertClose(cappedCharacter.stats.directCrit, 0.2, 1e-9, "Character Direct Critical must stop at its 20% cap.")
-    assertClose(cappedCharacter.derivedStats.directCrit, 0.2, 1e-9, "Derived Direct Critical must preserve the cap.")
+    assertClose(character.stats.directCrit, 0.23, 1e-9, "Character Direct Critical must include both contributions.")
+    assertClose(
+      character.derivedStats.directCrit,
+      0.23,
+      1e-9,
+      "Derived Direct Critical must preserve the full contribution.",
+    )
 
     const t4Rule = soaringHigh.effect.SoaringHighT4.effect[0]
     const conversion = t4Rule.effect.convert
@@ -88,8 +93,8 @@ describe("stat-conversion", () => {
     )
     const rates = breakdown.outcomeRates
     assert(rates, "The converted hit must resolve its outcome rates.")
-    assertClose(rates.affinity, 0.1, 1e-9, "T4 must leave Affinity that cannot fit under the Direct Critical cap.")
-    assertClose(rates.critical, 0.6, 1e-9, "T4 must stop converted Direct Critical at 20%.")
+    assertClose(rates.affinity, 0.08, 1e-9, "T4 must consume 12 points of Affinity.")
+    assertClose(rates.critical, 0.62, 1e-9, "T4 must add the entire transfer to the hit rate.")
     assertClose(rates.normal, 0.3, 1e-9, "T4 must preserve the remaining outcome probability.")
   })
 })

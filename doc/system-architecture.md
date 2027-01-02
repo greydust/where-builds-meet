@@ -1542,10 +1542,10 @@ a one-roll target through the same worker calculation. Each row uses its
 own reference DPS/HPS for the gain, while the displayed rotation baseline
 remains the equipped build. Ordinary stat priorities retain marginal-addition
 semantics, and comparison progress counts both Art scenarios when required.
-Direct Critical Rate is capped at `0.2` (20%) in this shared pipeline and again
-when effective per-action values are resolved, so displayed stats, overrides,
-setup effects, and damage calculations cannot bypass the cap. The complete
-snapshot retains its uncapped input so removing contributions remains correct.
+Direct Critical Rate adds to Effective Critical without a separate upper cap.
+The complete snapshot retains the ordinary input so subsequent changes can
+reapply effective bonuses and the zero floor. Final hit probabilities still
+respect Affinity priority and Precision.
 With no overrides, the simulation base is the empty character and all displayed
 stats come from the innate character system, character talents, gear, Inner
 Ways, martial-art talents, arsenal, bow/ring set, weapon and armor sets, food, and
