@@ -8,7 +8,7 @@
     "innerWays": [
       { "innerWay": "RoyalRemedy", "tier": "T5" },
       { "innerWay": "FuryHarvest", "tier": "T6" },
-      { "innerWay": "MoraleChant", "tier": "T6" },
+      { "innerWay": "InsightfulStrike", "tier": "T6" },
       { "innerWay": "SeasonalEdge", "tier": "T6" }
     ],
     "weaponSets": { "Hawkwing": 4 },
@@ -145,7 +145,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "momentum", "value": 53.955999999999996 },
-          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "crit", "value": 0.09775999999999999 },
           { "key": "affinity", "value": 0.04887999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
@@ -158,7 +158,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "momentum", "value": 53.955999999999996 },
-          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "crit", "value": 0.09775999999999999 },
           { "key": "power", "value": 53.955999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
@@ -171,7 +171,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "momentum", "value": 53.955999999999996 },
-          { "key": "agility", "value": 53.955999999999996 },
+          { "key": "power", "value": 53.955999999999996 },
           { "key": "crit", "value": 0.09775999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
