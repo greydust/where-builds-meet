@@ -1,6 +1,6 @@
 {
   "id": "jade-full-bp",
-  "name": "Full Max BP Build",
+  "name": "Full Max Dodge Build",
   "order": 91,
   "martialArts": ["vernalUmbrella", "inkwellFan"],
   "relayed": false,
@@ -570,7 +570,7 @@
           { "key": "maxPhys", "value": 160.4 },
           { "key": "power", "value": 101.6 },
           { "key": "agility", "value": 101.6 },
-          { "key": "minPhys", "value": 160.4 }
+          { "key": "fanDmgBoost", "value": 0.13 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },

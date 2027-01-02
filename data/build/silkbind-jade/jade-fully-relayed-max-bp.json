@@ -1,6 +1,6 @@
 {
   "id": "jade-fully-relayed-max-bp",
-  "name": "Fully Relayed Max BP Mystic Build",
+  "name": "Fully Relayed Max Dodge Mystic Build",
   "order": 0,
   "martialArts": ["vernalUmbrella", "inkwellFan"],
   "relayed": true,

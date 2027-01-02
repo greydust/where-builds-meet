@@ -1,6 +1,6 @@
 {
   "id": "kite-full-min-bp",
-  "name": "Full Min BP Build",
+  "name": "Full Min Dodge Build",
   "order": 2,
   "martialArts": ["heavenwill", "skygrasp"],
   "setup": {

@@ -1,6 +1,6 @@
 {
   "id": "draught-full-min-bp",
-  "name": "Full Min BP Build",
+  "name": "Full Min Dodge Build",
   "order": 110,
   "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
   "setup": {

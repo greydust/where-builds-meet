@@ -196,6 +196,21 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   if (kind === "build") {
     delete global[join("stonesplit-strength", "pure-fully-relayed-min-ew.json")]
     for (const presets of [cn, global]) {
+      // Jade tunes the tier-120 fan for Grounded and uses Formbend for the short shield windows.
+      const jade = (id: string) => presets[join("silkbind-jade", id + ".json")]
+      for (const id of ["jade-bp-max", "jade-bp-min", "jade-full-bp", "jade-fully-relayed-min"]) {
+        jade(id).gearByTier[120].rightWeapon.additionalAffixes.splice(3, 1)
+      }
+      for (const id of ["jade-graduate", "jade-fully-relayed-max"]) {
+        jade(id).gearByTier[120].rightWeapon.additionalAffixes.splice(2, 1)
+      }
+      jade("jade-fully-relayed-max").gearByTier[120].helmet.additionalAffixes.splice(2, 1)
+      jade("jade-bp-min").gearByTier[120].chestpiece.additionalAffixes.splice(2, 1)
+      jade("jade-fully-relayed-min-bp").gearByTier[120].helmet.additionalAffixes.splice(2, 1)
+      for (const id of ["jade-bp-min", "jade-fully-relayed-min-bp"]) delete jade(id).setup.bowRingSet
+      for (const id of ["jade-graduate-short", "jade-fully-relayed-max-bp", "jade-fully-relayed-min-bp"]) {
+        delete jade(id).setup.armorSets.Formbend
+      }
       // CN tunes these tier-120 rolls for Smolder (Affinity) and WTS Team (other Deluge builds).
       const deluge = (id: string) => presets[join("silkbind-deluge", id + ".json")].gearByTier[120]
       const affinity = deluge("deluge-fully-relayed-max-affinity")

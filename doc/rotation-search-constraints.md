@@ -38,8 +38,8 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Strength | Pure Dummy 1 Min BP IV   | Infinite | On           | Pure Fully Relayed Min                                                                                                                        |
 | Strength | Pure Dummy 1 Min BP      | Finite   | On           | Pure Fully Relayed Min                                                                                                                        |
 | Strength | Pure Dummy 1 Min         | Finite   | Off          | Pure Fully Relayed Min EW Build                                                                                                               |
-| Jade     | Grounded Dummy 1 Min     | Finite   | On           | Fully Relayed Max BP. For each Blossom top-up, use the 35-Blossom Colorful Phoenix cancel or another Umbrella Q if it is off cooldown.        |
-| Jade     | Grounded Dummy 30 Sec IV | Infinite | On           | Fully Relayed Max BP Mystic. Set Battle End to 30 seconds.                                                                                    |
+| Jade     | Grounded Dummy 1 Min     | Finite   | On           | Fully Relayed Max Dodge. For each Blossom top-up, use the 35-Blossom Colorful Phoenix cancel or another Umbrella Q if it is off cooldown.     |
+| Jade     | Grounded Dummy 30 Sec IV | Infinite | On           | Fully Relayed Max Dodge Mystic. Set Battle End to 30 seconds.                                                                                 |
 | Jade     | Hybrid Dummy 1 Min       | Finite   | On           | Fully Relayed Max TB. Follow Umbrella Q with Light Charged for every Blossom top-up, including after the opener. Do not use Colorful Phoenix. |
 | Jade     | Flying Dummy 1 Min       | Finite   | On           | Fully Relayed Max TB. Maximize uninterrupted Light Charged time on each cast. See Jade Flying below.                                          |
 | Deluge   | Dummy 1 Min Regular Fire | Finite   | On           | Use regular Dragon's Breath. Exclude World to Sword.                                                                                          |
@@ -52,14 +52,14 @@ Use these settings to draft and compare rotations. A row overrides the shared se
 | Wind     | Dummy 1 Min IV No Dodge  | Infinite | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Wind     | Dummy 1 Min No Dodge     | Finite   | Off          | No Medicine or Dodge inputs. Greed Bane - Soul may trigger Perfect Dodge without an incoming attack.                                          |
 | Dust     | Dummy 1 Min              | Finite   | Off          | Default build                                                                                                                                 |
-| Dust     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                             |
-| Dust     | Dummy 1 Min BP IV        | Infinite | On           | Fully Relayed Min BP. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                             |
+| Dust     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min Dodge. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                          |
+| Dust     | Dummy 1 Min BP IV        | Infinite | On           | Fully Relayed Min Dodge. Cyclone Waltz may dodge automatic Drifting Lanterns splash.                                                          |
 | Dust     | Dummy 1 Min 100% PC      | Finite   | Off          | Aim for nearly 100% Phantom Chime coverage.                                                                                                   |
-| Kite     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP.                                                                                                                         |
-| Kite     | Dummy 1 Min IV BP DH     | Infinite | On           | Fully Relayed Max BP. Use Dragon Head.                                                                                                        |
+| Kite     | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min Dodge.                                                                                                                      |
+| Kite     | Dummy 1 Min IV BP DH     | Infinite | On           | Fully Relayed Max Dodge. Use Dragon Head.                                                                                                     |
 | Kite     | Dummy 1 Min              | Finite   | Off          | Fully Relayed Min.                                                                                                                            |
 | Draught  | Dummy 1 Min              | Finite   | Off          | Fully Relayed Min                                                                                                                             |
-| Draught  | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min BP                                                                                                                          |
+| Draught  | Dummy 1 Min BP           | Finite   | On           | Fully Relayed Min Dodge                                                                                                                       |
 
 Both Might variants require Defense for the paired incoming hits that build Cadence. See [Might encounter alignment](skill-data.md#might-encounter-alignment) for the minimum hold exceptions. For Bursting Nine, use seven hits per volley at 1 m and fewer farther away. Verify the count at the actual distance.
 

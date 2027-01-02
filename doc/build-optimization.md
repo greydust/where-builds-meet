@@ -63,17 +63,19 @@ Each row covers the listed build IDs in the indicated path directory. Resolve ID
 
 ## Silkbind Jade
 
-| Build                       | Build ID                    | Global target                                  | CN target                                      |
-| --------------------------- | --------------------------- | ---------------------------------------------- | ---------------------------------------------- |
-| Fully Relayed Max BP        | `jade-bp-max`               | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
-| Fully Relayed Min BP        | `jade-bp-min`               | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
-| Full Max BP                 | `jade-full-bp`              | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
-| Fully Relayed Max BP Mystic | `jade-fully-relayed-max-bp` | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
-| Fully Relayed Min BP Mystic | `jade-fully-relayed-min-bp` | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
-| Full Max BP Mystic          | `jade-graduate-short`       | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
-| Fully Relayed Max TB        | `jade-fully-relayed-max`    | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
-| Fully Relayed Min TB        | `jade-fully-relayed-min`    | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
-| Full Max TB                 | `jade-graduate`             | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+Dodge builds target Perfect Dodge opportunities. Compare Breaking Point and Echoes of Oblivion for that slot, keeping the other three Inner Ways fixed. Preserve the Mystic focus for the 30-second builds and Thunderous Bloom for TB builds. The original build IDs remain unchanged.
+
+| Build                          | Build ID                    | Global target                                  | CN target                                      |
+| ------------------------------ | --------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Fully Relayed Max Dodge        | `jade-bp-max`               | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+| Fully Relayed Min Dodge        | `jade-bp-min`               | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+| Full Max Dodge                 | `jade-full-bp`              | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+| Fully Relayed Max Dodge Mystic | `jade-fully-relayed-max-bp` | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
+| Fully Relayed Min Dodge Mystic | `jade-fully-relayed-min-bp` | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
+| Full Max Dodge Mystic          | `jade-graduate-short`       | Grounded Dummy 30 Sec IV (`jade-three-rounds`) | Grounded Dummy 30 Sec IV (`jade-three-rounds`) |
+| Fully Relayed Max TB           | `jade-fully-relayed-max`    | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+| Fully Relayed Min TB           | `jade-fully-relayed-min`    | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
+| Full Max TB                    | `jade-graduate`             | Grounded Dummy 1 Min (`jade-grounded`)         | Grounded Dummy 1 Min (`jade-grounded`)         |
 
 ## Silkbind Deluge
 
@@ -122,32 +124,32 @@ The probe uses the current combat rules and rotations for both builds. It prints
 
 ## Bamboocut Dust
 
-| Build                | Build ID                    | Global target                          | CN target                              |
-| -------------------- | --------------------------- | -------------------------------------- | -------------------------------------- |
-| Full Min             | `dust-full-min`             | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
-| Fully Relayed Max    | `dust-fully-relayed-max`    | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
-| Fully Relayed Min    | `dust-fully-relayed-min`    | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
-| Fully Relayed Min BP | `dust-fully-relayed-min-bp` | Dummy 1 Min BP (`dust-dummy-1-min-bp`) | Dummy 1 Min BP (`dust-dummy-1-min-bp`) |
+| Build                   | Build ID                    | Global target                          | CN target                              |
+| ----------------------- | --------------------------- | -------------------------------------- | -------------------------------------- |
+| Full Min                | `dust-full-min`             | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
+| Fully Relayed Max       | `dust-fully-relayed-max`    | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
+| Fully Relayed Min       | `dust-fully-relayed-min`    | Dummy 1 Min (`dust-dummy-1-min`)       | Dummy 1 Min (`dust-dummy-1-min`)       |
+| Fully Relayed Min Dodge | `dust-fully-relayed-min-bp` | Dummy 1 Min BP (`dust-dummy-1-min-bp`) | Dummy 1 Min BP (`dust-dummy-1-min-bp`) |
 
 ## Bamboocut Kite
 
-| Build                | Build ID                    | Global target                          | CN target                              |
-| -------------------- | --------------------------- | -------------------------------------- | -------------------------------------- |
-| Fully Relayed Max    | `kite-fully-relayed-max`    | Dummy 1 Min (`kite-dummy-1-min`)       | Dummy 1 Min (`kite-dummy-1-min`)       |
-| Fully Relayed Min    | `kite-fully-relayed-min`    | Dummy 1 Min (`kite-dummy-1-min`)       | Dummy 1 Min (`kite-dummy-1-min`)       |
-| Full Min BP          | `kite-full-min-bp`          | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
-| Fully Relayed Min BP | `kite-fully-relayed-min-bp` | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
-| Fully Relayed Max BP | `kite-fully-relayed-max-bp` | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
+| Build                   | Build ID                    | Global target                          | CN target                              |
+| ----------------------- | --------------------------- | -------------------------------------- | -------------------------------------- |
+| Fully Relayed Max       | `kite-fully-relayed-max`    | Dummy 1 Min (`kite-dummy-1-min`)       | Dummy 1 Min (`kite-dummy-1-min`)       |
+| Fully Relayed Min       | `kite-fully-relayed-min`    | Dummy 1 Min (`kite-dummy-1-min`)       | Dummy 1 Min (`kite-dummy-1-min`)       |
+| Full Min Dodge          | `kite-full-min-bp`          | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
+| Fully Relayed Min Dodge | `kite-fully-relayed-min-bp` | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
+| Fully Relayed Max Dodge | `kite-fully-relayed-max-bp` | Dummy 1 Min BP (`kite-dummy-1-min-bp`) | Dummy 1 Min BP (`kite-dummy-1-min-bp`) |
 
 ## Bamboocut Draught
 
-| Build                | Build ID                       | Global target                             | CN target                                 |
-| -------------------- | ------------------------------ | ----------------------------------------- | ----------------------------------------- |
-| Full Max             | `draught-full-max`             | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
-| Full Min             | `draught-full-min`             | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
-| Fully Relayed Max    | `draught-fully-relayed-max`    | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
-| Fully Relayed Min    | `draught-fully-relayed-min`    | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
-| Full Max BP          | `draught-full-max-bp`          | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
-| Full Min BP          | `draught-full-min-bp`          | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
-| Fully Relayed Max BP | `draught-fully-relayed-max-bp` | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
-| Fully Relayed Min BP | `draught-fully-relayed-min-bp` | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
+| Build                   | Build ID                       | Global target                             | CN target                                 |
+| ----------------------- | ------------------------------ | ----------------------------------------- | ----------------------------------------- |
+| Full Max                | `draught-full-max`             | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
+| Full Min                | `draught-full-min`             | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
+| Fully Relayed Max       | `draught-fully-relayed-max`    | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
+| Fully Relayed Min       | `draught-fully-relayed-min`    | Dummy 1 Min (`draught-dummy-1-min`)       | Dummy 1 Min (`draught-dummy-1-min`)       |
+| Full Max Dodge          | `draught-full-max-bp`          | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
+| Full Min Dodge          | `draught-full-min-bp`          | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
+| Fully Relayed Max Dodge | `draught-fully-relayed-max-bp` | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
+| Fully Relayed Min Dodge | `draught-fully-relayed-min-bp` | Dummy 1 Min BP (`draught-dummy-1-min-bp`) | Dummy 1 Min BP (`draught-dummy-1-min-bp`) |
