@@ -41,6 +41,8 @@ import {
 import { skillWalkWindow } from "@/calculations/skillMovement"
 import { emptyStats } from "@/data/statDefinitions"
 import {
+  activeBuildStorageKey,
+  loadBuildState,
   defaultBuildPresets,
   buildPresetInventory,
   duplicateBuildState,
@@ -48,7 +50,7 @@ import {
   resolveBuildSetup,
 } from "@/gear"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
-import { getPersistentItem } from "@/persistentStorage"
+import { getPersistentItem, setPersistentItem, removePersistentItem } from "@/persistentStorage"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
 
 import { checkCNCombat } from "./helpers/cnCombatChecks"
@@ -82,6 +84,25 @@ it("uses the CN Bolt default for a fresh build and resolves the graduation set a
   }
 })
 
+it("opens the consolidated CN Pure Min build for a saved EW selection", () => {
+  const id = "pure-fully-relayed-min-ew"
+  setPersistentItem(activeBuildStorageKey, id)
+  setPersistentItem(buildListStorageKey, JSON.stringify([{ id, name: "Pure Fully Relayed Min EW Build" }]))
+  try {
+    const state = loadBuildState()
+    expect(state.activeBuildId).toBe("pure-fully-relayed-min")
+    expect(state.entries.some(entry => entry.id === id)).toBe(false)
+    const active = state.entries.find(entry => entry.id === state.activeBuildId)
+    expect(active?.name).toBe(defaultBuildPresets.find(preset => preset.id === state.activeBuildId)?.name)
+    expect(resolveBuildSetup(active).innerWays.map(way => way.innerWay)).toEqual(
+      expect.arrayContaining(["EnvigoratedWarrior", "EchoesOfOblivion"]),
+    )
+  } finally {
+    removePersistentItem(activeBuildStorageKey)
+    removePersistentItem(buildListStorageKey)
+  }
+})
+
 it("isolates CN startup and restore from Global characters, custom lists and previews", () => {
   const keys = [characterRosterStorageKey, rotationListStorageKey, buildListStorageKey, previewSelectionStorageKey]
   for (const key of keys) localStorage.setItem(key, "global")
@@ -112,7 +133,17 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   const cn = presets(join("data", "cn", kind))
   const global = presets(join("data", kind))
   if (kind === "build") {
+    delete global[join("stonesplit-strength", "pure-fully-relayed-min-ew.json")]
     for (const presets of [cn, global]) {
+      // CN Pure Min uses EW and Echoes with a different bow/ring and fourth roll on each item.
+      for (const id of ["pure-full-min", "pure-fully-relayed-min"]) {
+        const strength = presets[join("stonesplit-strength", id + ".json")]
+        strength.setup.innerWays.splice(1, 2)
+        delete strength.setup.bowRingSet
+        for (const slot of Object.keys(strength.gearByTier[120])) {
+          strength.gearByTier[120][slot].additionalAffixes.splice(3, 1)
+        }
+      }
       // CN tunes one level-120 chestpiece roll for the regular Might rotation.
       for (const id of ["might-full-max", "might-fully-relayed-max"]) {
         presets[join("stonesplit-might", id + ".json")].gearByTier[120].chestpiece.additionalAffixes.splice(2, 1)

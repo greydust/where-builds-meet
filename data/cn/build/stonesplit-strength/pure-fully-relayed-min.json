@@ -7,13 +7,13 @@
   "setup": {
     "innerWays": [
       { "innerWay": "FrostCladNight", "tier": "T6" },
-      { "innerWay": "MoraleChant", "tier": "T6" },
-      { "innerWay": "BreakingPoint", "tier": "T6" },
+      { "innerWay": "EnvigoratedWarrior", "tier": "T6" },
+      { "innerWay": "EchoesOfOblivion", "tier": "T6" },
       { "innerWay": "ThroatPiercingArt", "tier": "T6" }
     ],
     "weaponSets": { "Cleftpeak": 4, "RainWhisper": 0 },
     "armorSets": { "Formbend": 0 },
-    "bowRingSet": "Precision",
+    "bowRingSet": "Critical",
     "arsenal": "Stonesplit"
   },
   "gearByTier": {
@@ -557,7 +557,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "hengBladeDmgBoost", "value": 0.1222 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -570,7 +570,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -583,7 +583,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "allMartialArts", "value": 0.0611 },
-          { "key": "crit", "value": 0.17295999999999997 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -596,7 +596,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "allMartialArts", "value": 0.0611 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },
@@ -609,7 +609,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "precision", "value": 0.15416 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "snowpartingVariedComboBoost", "value": 0.122 }
       },
@@ -622,7 +622,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "precision", "value": 0.15416 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "snowpartingVariedComboBoost", "value": 0.122 }
       },
@@ -635,7 +635,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "vsBossDmg", "value": 0.06392 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "snowpartingVariedComboBoost", "value": 0.122 }
       },
@@ -648,7 +648,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "vsBossDmg", "value": 0.06392 },
-          { "key": "maxStonesplit", "value": 85.53999999999999 }
+          { "key": "minStonesplit", "value": 85.53999999999999 }
         ],
         "attunement": { "key": "snowpartingVariedComboBoost", "value": 0.122 }
       }
