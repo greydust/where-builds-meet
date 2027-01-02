@@ -171,6 +171,12 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     }
   }
   if (kind === "rotation") {
+    // CN Bolt uses Flute and a single exhaustion window on the BT26 dummy.
+    const bolt = join("bellstrike-bolt", "bolt-dummy-1-min.json")
+    delete cn[bolt].steps
+    delete global[bolt].steps
+    delete cn[bolt].start
+    delete global[bolt].start
     const splendor = join("bellstrike-splendor", "dummy-1-min-84-waves.json")
     cn[splendor] = cn[splendor].martialArts
     global[splendor] = global[splendor].martialArts

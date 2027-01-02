@@ -1,3 +1,4 @@
+import cnBolt from "@gamedata/cn/rotation/bellstrike-bolt/bolt-dummy-1-min.json"
 import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import { assert, expect, it } from "vitest"
@@ -15,6 +16,51 @@ import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it("lands four CN Bolt detonations with finite Vitality and no incoming attacks", () => {
+    const pathId = "bellstrikeBolt"
+    const path = typedPathDefinitions[pathId]
+    const preset = defaultRotationEntries.find(entry => entry.id === path.defaultRotation)
+    assert(preset && path.lockedWeapons)
+    const rotation = rotationRecordForEntry(preset, previewId)
+    expect(rotation).toEqual(migrateRotation(cnBolt as RotationRecord))
+    const bundle = buildPresetRotationBundle(
+      {
+        pathId,
+        martialArts: path.lockedWeapons,
+        breakthrough: "26",
+        rotation,
+        skillOverrides: {},
+        previewId,
+        globalDebuffs: defaultGlobalDebuffs,
+        food: "SimmeringFishSlices",
+        enduranceFood: "SwallowsAgility",
+        script: "Voidrot",
+        divinecraft: "FirePoison",
+      },
+      path.defaultBuild,
+    )
+    assert(bundle)
+    const result = calculateRotationBaseline(bundle, true)
+    const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    expect(casts.filter(row => row.skipped || row.invalidCombo || row.cooldownWait).map(row => row.id)).toEqual([])
+    for (const row of casts.filter(row => row.baseResourceConsumption?.Vitality))
+      expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.baseResourceConsumption!.Vitality)
+    expect(result.timeline.some(row => row.step.skill === "PerfectDodgeSuccess")).toBe(false)
+    const hits = result.timeline.filter(
+      row => row.step.skill === "BoltMingGe" && result.actionBreakdowns[row.id + ":0"]?.total > 0,
+    )
+    expect(hits).toHaveLength(4)
+    const finish = casts.at(-1)!
+    expect(finish.startTime).toBeGreaterThan(hits[3].startTime)
+    const damage = finish.actions.flatMap((action, index) =>
+      action.type === "damage" && result.actionBreakdowns[finish.id + ":" + index]?.total > 0
+        ? [finish.startTime + Number(action.time ?? 0) - result.anchorTime]
+        : [],
+    )
+    expect(damage.at(-1)).toBeGreaterThan(59)
+    expect(damage.at(-1)).toBeLessThan(60)
+  })
+
   it.each(["dummy-1-min-38-bb", "dummy-1-min-37-bb-dh"])(
     "lands the advertised CN Umbra bursts in %s without underfunding Sword Special",
     id => {

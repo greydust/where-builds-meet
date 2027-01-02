@@ -4392,7 +4392,7 @@ branches, offsets and animation tracks, without native collision resolution.
 The dummy's radius is added once. Hit checks gate the corresponding 載戈
 and ordinary 槍勢 grants. The initial enhanced spend remains on a miss.
 
-Cast Ghostly Step – Umbra at 4.480 s. After an 80 ms delay, Dodge at
+On Global, cast Ghostly Step – Umbra at 4.480 s. After an 80 ms delay, Dodge at
 4.600 s and again at 8.020 s. The first and third automatic Lantern arrows
 trigger Perfect Dodge at 4.752 and 8.152 s. The dummy does not attack.
 Cut Blue Tab at 0.2225593975 s into Deflect. Cast Lanterns again at
@@ -4406,6 +4406,16 @@ Fully Relayed Hawkwing, Voidrot, Fire-Poison and default global debuffs.
 | --------- | ------ | ------ | ------ | ------ | --------- |
 | First     | 0.000  | 9.636  | 13.125 | 13.140 | 21.462    |
 | Second    | 32.000 | 42.776 | 50.954 | 53.193 | 58.994    |
+
+Global’s CN 2026-12-11 preview shares the CN Bolt casts and fixed Qi events.
+CN BT26 uses Fully Relayed Frostgleam, Voidrot and Fire-Poison. Cast Flute
+of the Tides after the first Lanterns and cancel with Deflect before the
+opening Blue VC. The two setup casts spend all 100 Vitality. Skip the Global
+dodge setup. The dummy enters exhaustion at 25.184 s. Red Q after the
+second Ming Ge refills Spear Momentum during that window. After recovery,
+Qi crosses 29.99% at 55.165 s without a second break. All ten Lanterns
+arrows land. Follow the fourth Ming Ge at 57.147 s with Red Q, Blue VC,
+Deflect and Blue Special. The last hit lands at 59.843 s.
 
 Animation/contact clocks remain `audit-provisional` in the export.
 

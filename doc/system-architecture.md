@@ -1354,7 +1354,7 @@ Skill Editor overrides. The preview therefore sets the baseline a user edits
 against, and an explicit user override still wins over it.
 
 Rotation overlays use `data/preview/<id>/rotation/<group>.json`, mapping preset
-IDs to whole rotations or null. CN 2026-12-11 imports Splendor and both Umbra presets directly from CN so the preview shares their casts and fixed BT26 Qi events. Global Current retains its own rotations. The preset IDs stay stable for saved selections. Overrides apply only to bundled default entries;
+IDs to whole rotations or null. CN 2026-12-11 imports Bolt, Splendor and both Umbra presets directly from CN so the preview shares their casts and fixed BT26 Qi events. Global Current retains its own rotations. The preset IDs stay stable for saved selections. Overrides apply only to bundled default entries;
 custom rotations retain their saved content. The rotation store derives the
 visible preset list for its selected preview, rebuilding the shipped defaults
 when returning to Current. Its existing serializer persists only custom entries,
