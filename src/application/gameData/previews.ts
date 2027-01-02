@@ -2,6 +2,8 @@ import cnBolt from "@gamedata/cn/rotation/bellstrike-bolt/bolt-dummy-1-min.json"
 import cnSplendor from "@gamedata/cn/rotation/bellstrike-splendor/dummy-1-min-84-waves.json"
 import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
+import cnAscentNonTank from "@gamedata/cn/rotation/stonesplit-ascent/ascent-dummy-1-min-non-tank.json"
+import cnAscent from "@gamedata/cn/rotation/stonesplit-ascent/ascent-dummy-1-min.json"
 import cnMightIV from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min-iv.json"
 import cnMight from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min.json"
 import cnMixed from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min-finite.json"
@@ -115,6 +117,8 @@ function buildOverlay(previewId: PreviewId): PreviewOverlay {
     overlay.rotations["dummy-1-min-84-waves"] = cnSplendor as RotationRecord
     overlay.rotations["dummy-1-min-38-bb"] = cnUmbra as RotationRecord
     overlay.rotations["dummy-1-min-37-bb-dh"] = cnUmbraDragonHead as RotationRecord
+    overlay.rotations["ascent-dummy-1-min"] = cnAscent as RotationRecord
+    overlay.rotations["ascent-dummy-1-min-non-tank"] = cnAscentNonTank as RotationRecord
     overlay.rotations["dummy-1-min"] = cnMight as RotationRecord
     overlay.rotations["dummy-1-min-iv"] = cnMightIV as RotationRecord
     overlay.rotations["mixed-dummy-1-min-finite"] = cnMixed as RotationRecord

@@ -1,6 +1,8 @@
 import cnBolt from "@gamedata/cn/rotation/bellstrike-bolt/bolt-dummy-1-min.json"
 import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
+import cnAscentNonTank from "@gamedata/cn/rotation/stonesplit-ascent/ascent-dummy-1-min-non-tank.json"
+import cnAscent from "@gamedata/cn/rotation/stonesplit-ascent/ascent-dummy-1-min.json"
 import cnMightIV from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min-iv.json"
 import cnMight from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min.json"
 import cnMixed from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min-finite.json"
@@ -26,12 +28,14 @@ import { rotationInterrupts } from "@/skillInterrupts"
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
   it.each([
+    { id: "ascent-dummy-1-min", source: cnAscent },
+    { id: "ascent-dummy-1-min-non-tank", source: cnAscentNonTank },
     { id: "mixed-dummy-1-min-finite", source: cnMixed },
     { id: "mixed-dummy-1-min", source: cnMixedIV },
     { id: "pure-dummy-1-min-ew", source: cnPure },
     { id: "pure-dummy-1-min-infinite-vitality", source: cnPureDodgeIV },
     { id: "pure-dummy-1-min", source: cnPureDodge },
-  ])("uses the CN Strength casts and fixed Qi events for $id", ({ id, source }) => {
+  ])("uses the CN casts and fixed Qi events for $id", ({ id, source }) => {
     const preset = defaultRotationEntries.find(entry => entry.id === id)
     assert(preset)
     expect(rotationRecordForEntry(preset, previewId)).toEqual(migrateRotation(source as RotationRecord))

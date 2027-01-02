@@ -127,6 +127,51 @@ const strengthDummies = [
   "pure-dummy-1-min-ew",
 ]
 
+const ascentDummies = ["ascent-dummy-1-min", "ascent-dummy-1-min-non-tank"]
+
+it.each(ascentDummies)("lands fully charged CN Ascent finishers with affordable inputs in %s", id => {
+  const rotation = defaultRotationEntries.find(entry => entry.id === id)!.rotation
+  const bundle = buildPresetRotationBundle(
+    {
+      pathId: "stonesplitAscent",
+      martialArts: ["cangJiangHuMiao", "jiuQuLongJian"],
+      breakthrough: "26",
+      rotation,
+      previewId: null,
+      skillOverrides: {},
+      globalDebuffs: defaultGlobalDebuffs,
+      food: "SimmeringFishSlices",
+      enduranceFood: "SwallowsAgility",
+      script: "Wraithstrike",
+      divinecraft: "FirePoison",
+    },
+    "ascent-fully-relayed",
+  )
+  assert(bundle)
+  bundle.timeline.collectInterruptTimes = true
+  const { timeline, actionBreakdowns } = calculateRotationBaseline(bundle, true)
+  expect(
+    rotationInterrupts(rotation.steps, bundle.timeline.skills, "cangJiangHuMiao", timeline).invalidSteps.size,
+  ).toBe(0)
+  const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+  expect(casts.filter(row => row.invalidCombo || row.skipped).map(row => row.id)).toEqual([])
+  const underfunded = casts.filter(row => row.resources.Vitality < (row.baseResourceConsumption?.Vitality ?? 0))
+  expect(underfunded.map(row => row.id)).toEqual([])
+  const tank = rotation.targetAutoAttack
+  const unintendedDeflects = timeline.filter(row => !tank && row.step.skill === "DeflectSuccess")
+  expect(unintendedDeflects).toHaveLength(0)
+  expect(timeline.filter(row => row.step.skill === "AscentZhuXing")).toHaveLength(tank ? 6 : 2)
+  expect(timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")).toHaveLength(tank ? 5 : 0)
+  const finishers = casts.filter(row => row.step.skill === "AscentCangMing")
+  expect(finishers).toHaveLength(tank ? 3 : 2)
+  for (const row of finishers) {
+    expect(row.resourceConsumption?.FuJing).toBe(3)
+    const hit = row.actions.findIndex((_, i) => (actionBreakdowns[row.id + ":" + i]?.total ?? 0) > 0)
+    expect(hit).toBeGreaterThanOrEqual(0)
+    expect(row.actionStates[hit].buffs.get("FuZe")?.stack).toBe(4)
+  }
+})
+
 it.each(strengthDummies)("lands the CN Strength opener and finisher with legal inputs in %s", id => {
   const rotation = defaultRotationEntries.find(entry => entry.id === id)!.rotation
   const pure = id.startsWith("pure-")
@@ -280,6 +325,14 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     }
     for (const id of ["dummy-1-min", "dummy-1-min-iv"]) {
       const file = join("stonesplit-might", id + ".json")
+      for (const presets of [cn, global]) {
+        delete presets[file].steps
+        delete presets[file].start.step
+      }
+    }
+    // CN Ascent uses a different dodge sequence and opens non-tank with Lanterns.
+    for (const id of ascentDummies) {
+      const file = join("stonesplit-ascent", id + ".json")
       for (const presets of [cn, global]) {
         delete presets[file].steps
         delete presets[file].start.step
