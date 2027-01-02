@@ -570,7 +570,7 @@
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 },
-          { "key": "maxSilkbind", "value": 85.53999999999999 }
+          { "key": "fanDmgBoost", "value": 0.1222 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
       },

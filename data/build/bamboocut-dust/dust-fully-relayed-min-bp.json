@@ -1,6 +1,6 @@
 {
   "id": "dust-fully-relayed-min-bp",
-  "name": "Fully Relayed Min BP Build",
+  "name": "Fully Relayed Min Dodge Build",
   "order": 1,
   "martialArts": ["everspring", "unfettered"],
   "relayed": true,

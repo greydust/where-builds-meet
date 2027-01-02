@@ -1,6 +1,6 @@
 {
   "id": "jade-graduate-short",
-  "name": "Full Max BP Mystic Build",
+  "name": "Full Max Dodge Mystic Build",
   "order": 90,
   "martialArts": ["vernalUmbrella", "inkwellFan"],
   "relayed": false,
@@ -12,7 +12,7 @@
       { "innerWay": "BreakingPoint", "tier": "T6" }
     ],
     "weaponSets": { "RainWhisper": 4 },
-    "armorSets": { "Formbend": 0 },
+    "armorSets": { "Formbend": 4 },
     "bowRingSet": "Precision",
     "arsenal": "Silkbind"
   },

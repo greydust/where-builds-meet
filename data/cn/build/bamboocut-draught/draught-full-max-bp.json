@@ -1,6 +1,6 @@
 {
   "id": "draught-full-max-bp",
-  "name": "Full Max BP Build",
+  "name": "Full Max Dodge Build",
   "order": 111,
   "martialArts": ["skystrikeGauntlets", "rivenTwinblades"],
   "setup": {

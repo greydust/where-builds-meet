@@ -36,7 +36,7 @@ followed by Fully Relayed or Full, the stat focus, any variant suffix, and Build
 Rotation preset names put any path-specific type and credited author before the
 target, then list the duration and modifiers. Use Min for one minute, Mins for
 multiple minutes, and IV for infinite Vitality. Empty presets use placeholder
-labels. Preset IDs are independent of display names.
+labels. Preset IDs are independent of display names. Dodge builds target Perfect Dodge opportunities and can use Breaking Point or Echoes of Oblivion. Their existing BP IDs remain stable for saved selections.
 
 Rotation JSON files may define numeric `order` metadata. The catalog places
 ordinary presets before test presets, then sorts by ascending order and file

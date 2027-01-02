@@ -1,6 +1,6 @@
 {
   "id": "kite-fully-relayed-min-bp",
-  "name": "Fully Relayed Min BP Build",
+  "name": "Fully Relayed Min Dodge Build",
   "order": 1,
   "martialArts": ["heavenwill", "skygrasp"],
   "relayed": true,

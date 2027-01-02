@@ -1,6 +1,6 @@
 {
   "id": "jade-fully-relayed-min-bp",
-  "name": "Fully Relayed Min BP Mystic Build",
+  "name": "Fully Relayed Min Dodge Mystic Build",
   "order": 1,
   "martialArts": ["vernalUmbrella", "inkwellFan"],
   "relayed": true,
@@ -12,8 +12,8 @@
       { "innerWay": "BreakingPoint", "tier": "T6" }
     ],
     "weaponSets": { "RainWhisper": 4 },
-    "armorSets": { "Formbend": 0 },
-    "bowRingSet": "Precision",
+    "armorSets": { "Formbend": 4 },
+    "bowRingSet": "Critical",
     "arsenal": "Silkbind"
   },
   "gearByTier": {
@@ -608,7 +608,7 @@
         "additionalAffixes": [
           { "key": "minPhys", "value": 150.776 },
           { "key": "agility", "value": 95.50399999999999 },
-          { "key": "maxSilkbind", "value": 85.53999999999999 },
+          { "key": "precision", "value": 0.15416 },
           { "key": "allMysticDmgBoost", "value": 0.19082 }
         ],
         "attunement": { "key": "vernalProjectile280304Boost", "value": 0.122 }
