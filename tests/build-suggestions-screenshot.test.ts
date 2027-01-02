@@ -192,19 +192,25 @@ it("reports combined gain and the chest retune range across the real Steadfast t
   const measure = (gearItems: typeof input.items) =>
     calculateRotationBaseline(
       buildMeasurement({ build: input.build, gearItems, context: input.context, rotation: input.rotation }).bundle,
-    ).metrics.dps
-  const baseline = measure(input.items)
+    )
+  const baseline = measure(input.items).metrics.dps
   const changed = applySuggestion(input.items, helmet)
-  const afterHelmet = measure(changed)
-  const isolated = (measure(applySuggestion(input.items, retune)) - baseline) / baseline
-  const accumulated = (measure(applySuggestion(changed, retune)) - afterHelmet) / afterHelmet
-  expect(accumulated - isolated).toBeCloseTo(0.02, 3)
+  const afterHelmet = measure(changed).metrics.dps
+  const chestOnly = measure(applySuggestion(input.items, retune))
+  const both = measure(applySuggestion(changed, retune))
+  const guaranteedHits = (run: ReturnType<typeof measure>) =>
+    Object.values(run.actionBreakdowns).filter(hit => hit.outcomeRates?.critical === 1).length
+  expect(guaranteedHits(chestOnly)).toBe(0)
+  expect(guaranteedHits(both)).toBeGreaterThan(0)
+  const isolated = (chestOnly.metrics.dps - baseline) / baseline
+  const accumulated = (both.metrics.dps - afterHelmet) / afterHelmet
+  expect(accumulated).toBeGreaterThan(isolated)
   expect(retune.gainRange!.min).toBeLessThanOrEqual(isolated + 1e-10)
   expect(retune.gainRange!.max).toBeGreaterThanOrEqual(accumulated - 1e-10)
   let final = input.items
   for (const id of result.order!)
     final = applySuggestion(final, result.items.find(item => item.itemId === id)!.options[0])
-  expect(result.combinedGain).toBeCloseTo((measure(final) - baseline) / baseline, 10)
+  expect(result.combinedGain).toBeCloseTo((measure(final).metrics.dps - baseline) / baseline, 10)
   expect(
     result.items
       .flatMap(item => item.options.concat(item.retuneAlternative?.options ?? []))

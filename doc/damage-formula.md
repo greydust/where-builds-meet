@@ -489,12 +489,13 @@ An active effect may convert one named numeric calculation stat into another:
 
 The calculator reads both names from the current per-action stat snapshot. It
 removes `min(max(source, 0), max)` from the source and adds that amount times
-`ratio` to the target, subject to the target stat's own cap. Only the amount
-that fits under the target cap is removed; the rest remains in the source.
+`ratio` to the target.
 Missing or non-numeric names make the conversion inert. Multiple conversions
 run in data order and therefore read the result of the previous conversion.
-`max` caps the source amount consumed, while Direct Critical Rate has a global
-target cap of `0.2` (20%). Converted rate fields are passed through the ordinary
+For example, MiJin can transfer up to 12 percentage points of Affinity.
+With at least 12% Affinity and 9.2% Direct Critical, this yields 21.2% Direct
+Critical. Existing Direct Critical does not reduce the transfer.
+Converted rate fields are passed through the ordinary
 outcome-rate formula and its existing caps. The same conversions then run on
 the derived `abrasionRate`, `normalRate`, `critRate`, and `affinityRate`
 snapshot. This lets a data effect convert one finished outcome probability into
@@ -1199,7 +1200,7 @@ unconditional `0.09` Critical remains subject to Judgement Resistance.
 These bonuses feed the shared damage and healing rate calculations. Precision
 and outcome competition apply to ordinary damage; healing ignores Precision
 and rolls only Normal or Critical.
-Direct Critical is a separate final-rate channel
+Direct Critical has no independent 20% cap. It is a separate final-rate channel
 and is not part of Effective Critical or its cap. When
 `Final Affinity + Direct Critical + Effective Critical <= 1`:
 

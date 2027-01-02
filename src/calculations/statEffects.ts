@@ -3,7 +3,6 @@ import type { CharacterStats, WeaponId } from "@/types"
 
 import { resolveSegmentValue, type SegmentMode } from "./dynamicValues"
 import { calculateDerivedStats, type DerivedStats } from "./effectiveStats"
-import { calculationStatMaximum } from "./statCaps"
 
 export type StatFormula = {
   source: string | { max: string[] }
@@ -62,20 +61,13 @@ export function applyStatConversions<T extends Record<string, number>>(
       typeof conversion.max === "number" && Number.isFinite(conversion.max)
         ? Math.max(0, conversion.max)
         : Number.POSITIVE_INFINITY
-    const targetMaximum = calculationStatMaximum(conversion.to)
-    const targetCapacity =
-      targetMaximum !== undefined && conversion.ratio > 0
-        ? Math.max(0, targetMaximum - target) / conversion.ratio
-        : Number.POSITIVE_INFINITY
     const fraction =
       typeof conversion.fraction === "number" && Number.isFinite(conversion.fraction)
         ? Math.min(1, Math.max(0, conversion.fraction))
         : 1
-    const convertedAmount = Math.min(Math.max(0, source) * fraction, maximum, targetCapacity)
+    const convertedAmount = Math.min(Math.max(0, source) * fraction, maximum)
     convertedStats[conversion.from] = normalizeInternalValue(source - convertedAmount)
-    convertedStats[conversion.to] = normalizeInternalValue(
-      Math.min(targetMaximum ?? Number.POSITIVE_INFINITY, target + convertedAmount * conversion.ratio),
-    )
+    convertedStats[conversion.to] = normalizeInternalValue(target + convertedAmount * conversion.ratio)
   }
 
   return convertedStats as T

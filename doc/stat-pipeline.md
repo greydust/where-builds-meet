@@ -132,7 +132,7 @@ Authored initial-effect lists are converted once on entry to the live loop.
 
 Direct Critical Rate shares an ordinary and final field name. Complete snapshots
 therefore retain `uncappedDirectCrit` for subsequent contribution changes, while
-the visible/calculated `directCrit` remains capped at 20%. Other effective rates
+the calculated `directCrit` includes effective bonuses and has a zero floor. Other effective rates
 have separate field names and retain their ordinary inputs naturally.
 
 ## Comparison variants and overrides
