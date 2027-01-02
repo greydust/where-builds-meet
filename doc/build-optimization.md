@@ -77,6 +77,21 @@ Each row covers the listed build IDs in the indicated path directory. Resolve ID
 
 ## Silkbind Deluge
 
+Max Affinity maximizes Smolder DPS without healing or Qi Blade requirements. For every other Deluge build, maximize normal WTS Team DPS among candidates that pass all checks below.
+
+1. Freeze the original preset before tuning. Compare each candidate against that same original on the same server, breakthrough, rotation and setup. Check WTS Team and solo WTS separately at every supported breakthrough.
+2. Run both builds with 60%, 65%, 70%, 75%, 80%, 85%, 90%, 95% and 100% of overhealing available to World to Sword. Set [`timeline.benchmarkOverhealRatio`](damage-formula.md) to the corresponding decimal ratio and rebuild the combat timeline for every run. These scenarios model reduced overhealing without changing the amount healed.
+3. In each scenario, require at least as many Qi Blade hits as the original preset at that same percentage. Require `candidate HPS >= 0.95 × original HPS` using unrounded values. Verify every cast can pay its Vitality cost without relying on random Yield refunds.
+4. Reject any candidate that fails a single comparison. Rank the remaining candidates by WTS Team DPS at 100% overhealing. Extra hits in one scenario cannot offset missing hits in another.
+
+Run the benchmark from the repository root with Node 24. Pass the server, build ID and Git revision containing the original preset. For example, to compare a working CN build with its committed version, run
+
+```sh
+node script/probe/benchmark-deluge-wts.mjs CN deluge-full-max-ib HEAD
+```
+
+The probe uses the current combat rules and rotations for both builds. It prints one JSON record per comparison and exits with a nonzero status if a constraint fails.
+
 | Build                        | Build ID                            | Global target                                                | CN target                                     |
 | ---------------------------- | ----------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
 | Fully Relayed Max Affinity   | `deluge-fully-relayed-max-affinity` | Dummy 1 Min Smolder (`dummy-1-min-smolder`) · **Proposed**   | Dummy 1 Min Smolder (`dummy-1-min-smolder`)   |

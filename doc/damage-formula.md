@@ -829,6 +829,12 @@ resets accumulated overhealing to zero in both modes. If the 0.3-second launch
 cooldown is active, further healing remains accumulated; the delayed cooldown
 check launches the blade and resets the complete stored amount once ready.
 
+The [Deluge build benchmark](build-optimization.md#silkbind-deluge) sets
+`timeline.benchmarkOverhealRatio` to scale each overheal contribution after
+HP restoration and recipient weighting, before accumulation. It leaves the
+reported healing for that action and the cast-time threshold unchanged.
+Normal calculations omit this input and credit the full contribution.
+
 ### Shared multiplier
 
 ```text

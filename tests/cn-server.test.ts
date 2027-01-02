@@ -196,6 +196,15 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
   if (kind === "build") {
     delete global[join("stonesplit-strength", "pure-fully-relayed-min-ew.json")]
     for (const presets of [cn, global]) {
+      // CN tunes these tier-120 rolls for Smolder (Affinity) and WTS Team (other Deluge builds).
+      const deluge = (id: string) => presets[join("silkbind-deluge", id + ".json")].gearByTier[120]
+      const affinity = deluge("deluge-fully-relayed-max-affinity")
+      for (const slot of ["rightWeapon", "disc", "pendant"]) affinity[slot].additionalAffixes.splice(2, 1)
+      const fullIvory = deluge("deluge-full-max-ib")
+      fullIvory.rightWeapon.additionalAffixes.splice(2, 1)
+      fullIvory.disc.additionalAffixes.splice(2, 1)
+      deluge("deluge-fully-relayed-max-cs").leftWeapon.additionalAffixes.splice(3, 1)
+      deluge("deluge-fully-relayed-max-ew").leftWeapon.additionalAffixes.splice(1, 1)
       // CN tunes the Ascent Max weapons, helmet and bracers for BT26.
       const ascentFull = presets[join("stonesplit-ascent", "ascent-full.json")].gearByTier[120]
       const ascentRelayed = presets[join("stonesplit-ascent", "ascent-fully-relayed.json")].gearByTier[120]
