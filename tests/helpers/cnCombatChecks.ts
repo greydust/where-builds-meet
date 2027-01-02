@@ -1,6 +1,8 @@
 import cnBolt from "@gamedata/cn/rotation/bellstrike-bolt/bolt-dummy-1-min.json"
 import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
+import cnMightIV from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min-iv.json"
+import cnMight from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min.json"
 import { assert, expect, it } from "vitest"
 
 import { innerWayConditionsFor, innerWayEffectRulesFor } from "@/application/characterComposition"
@@ -14,8 +16,80 @@ import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
 import { buildRotationTimeline, type RotationRecord } from "@/calculations/rotationTimeline"
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
+import { rotationInterrupts } from "@/skillInterrupts"
+
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it.each(["dummy-1-min", "dummy-1-min-iv"])("guards six CN Might pairs and finishes %s with Quake", id => {
+    const pathId = "stonesplitMight"
+    const path = typedPathDefinitions[pathId]
+    const preset = defaultRotationEntries.find(entry => entry.id === id)
+    assert(preset && path.lockedWeapons)
+    const rotation = rotationRecordForEntry(preset, previewId)
+    expect(rotation).toEqual(migrateRotation((id === "dummy-1-min" ? cnMight : cnMightIV) as RotationRecord))
+    const bundle = buildPresetRotationBundle(
+      {
+        pathId,
+        martialArts: path.lockedWeapons,
+        breakthrough: "26",
+        rotation,
+        skillOverrides: {},
+        previewId,
+        globalDebuffs: defaultGlobalDebuffs,
+        food: "SimmeringFishSlices",
+        enduranceFood: "SwallowsAgility",
+        script: "Wraithstrike",
+        divinecraft: "FirePoison",
+      },
+      path.defaultBuild,
+    )
+    assert(bundle)
+    bundle.timeline.collectInterruptTimes = true
+    const result = calculateRotationBaseline(bundle, true)
+    const { timeline, anchorTime } = result
+    expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "thundercry", timeline).invalidSteps.size).toBe(0)
+    const casts = timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+    expect(casts.filter(row => row.skipped || row.invalidCombo || row.cooldownWait).map(row => row.id)).toEqual([])
+    const underfunded = casts.filter(
+      row =>
+        !rotation.infiniteVitality &&
+        row.baseResourceConsumption?.Vitality &&
+        row.resources.Vitality < row.baseResourceConsumption.Vitality,
+    )
+    expect(underfunded.map(row => row.id)).toEqual([])
+    for (const time of [5.5, 11.5, 17.5, 29.5, 41.5, 53.5]) {
+      const pair = timeline.filter(
+        row => row.step.skill === "DefenseSuccess" && Math.abs(row.startTime - anchorTime - time) < 1e-6,
+      )
+      expect(pair).toHaveLength(2)
+      // At 5.69 s Riposte spends a stack before the next cast.
+      expect(Object.values(pair[1].actionStates).at(-1)?.buffs.get("Cadence")?.stack).toBe(2)
+    }
+    const dodges = timeline.filter(row => row.step.skill === "PerfectDodgeSuccess")
+    expect(dodges.map(row => row.sourceRowId)).toEqual(
+      casts.filter(row => row.step.skill === "Dodge").map(row => row.id),
+    )
+    expect(dodges.length > 0).toBe(rotation.infiniteVitality)
+    const hits = casts
+      .filter(row => row.step.skill === "Avalanche")
+      .flatMap(row => {
+        const times = row.actions.flatMap((action, i) =>
+          action.type === "damage" && result.actionBreakdowns[row.id + ":" + i]?.total > 0
+            ? [row.startTime + Number(action.time) - anchorTime]
+            : [],
+        )
+        expect(times).toHaveLength(2)
+        return times
+      })
+    expect(hits[0]).toBeCloseTo(0, 6)
+    expect(hits).toHaveLength(36)
+    const quakes = timeline.filter(row => row.step.skill === "StonebreakerQuake")
+    expect(quakes).toHaveLength(rotation.infiniteVitality ? 15 : 17)
+    const last = quakes.at(-1)!
+    expect(result.actionBreakdowns[last.id + ":0"].total).toBeGreaterThan(0)
+    expect(Math.abs(last.startTime - anchorTime - 59.5)).toBeLessThan(0.25)
+  })
+
   it("lands four CN Bolt detonations with finite Vitality and no incoming attacks", () => {
     const pathId = "bellstrikeBolt"
     const path = typedPathDefinitions[pathId]

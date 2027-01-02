@@ -171,6 +171,13 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     }
   }
   if (kind === "rotation") {
+    for (const id of ["dummy-1-min", "dummy-1-min-iv"]) {
+      const file = join("stonesplit-might", id + ".json")
+      for (const presets of [cn, global]) {
+        delete presets[file].steps
+        delete presets[file].start.step
+      }
+    }
     // CN Bolt uses Flute and a single exhaustion window on the BT26 dummy.
     const bolt = join("bellstrike-bolt", "bolt-dummy-1-min.json")
     delete cn[bolt].steps
