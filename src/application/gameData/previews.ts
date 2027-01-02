@@ -4,6 +4,11 @@ import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-mi
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import cnMightIV from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min-iv.json"
 import cnMight from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min.json"
+import cnMixed from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min-finite.json"
+import cnMixedIV from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min.json"
+import cnPure from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min-ew.json"
+import cnPureDodgeIV from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min-infinite-vitality.json"
+import cnPureDodge from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min.json"
 import previewManifest from "@gamedata/preview/previews.json"
 
 import { isCN } from "@/application/server"
@@ -112,6 +117,11 @@ function buildOverlay(previewId: PreviewId): PreviewOverlay {
     overlay.rotations["dummy-1-min-37-bb-dh"] = cnUmbraDragonHead as RotationRecord
     overlay.rotations["dummy-1-min"] = cnMight as RotationRecord
     overlay.rotations["dummy-1-min-iv"] = cnMightIV as RotationRecord
+    overlay.rotations["mixed-dummy-1-min-finite"] = cnMixed as RotationRecord
+    overlay.rotations["mixed-dummy-1-min"] = cnMixedIV as RotationRecord
+    overlay.rotations["pure-dummy-1-min-ew"] = cnPure as RotationRecord
+    overlay.rotations["pure-dummy-1-min-infinite-vitality"] = cnPureDodgeIV as RotationRecord
+    overlay.rotations["pure-dummy-1-min"] = cnPureDodge as RotationRecord
   }
   for (const [path, records] of Object.entries(previewFiles)) {
     const { previewId: filePreviewId, registry, key } = previewFileParts(path)

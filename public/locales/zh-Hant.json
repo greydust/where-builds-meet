@@ -462,6 +462,8 @@
   "data.cn.armorSet.MingKe.name": "鳴珂",
   "data.cn.armorSet.MingYun.name": "暝雲",
   "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "木樁一分鐘87劍氣",
+  "data.cn.rotation.stonesplitStrength.pureDummy1Min.name": "純唐木樁1分鐘・閃避",
+  "data.cn.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "純唐木樁1分鐘 無限精元・閃避",
   "data.cn.script.Changsheng.description": "所有藥品的回復效果提升15%。",
   "data.cn.script.Changsheng.name": "長生帖",
   "data.cn.script.Clearfall.description": "戰鬥中，自身氣血高於50%時每3秒獲得1層，低於50%時每3秒失去1層。每層使會意傷害提高1%，最多10層。持續30分鐘。",

@@ -167,6 +167,9 @@ const dataFiles = await filesUnder(
     (candidate === path.join(root, "data", "cn", "script.json") ||
       candidate === path.join(root, "data", "cn", "armor-set.json") ||
       candidate === path.join(root, "data", "cn", "rotation", "bellstrike-splendor", "dummy-1-min-84-waves.json") ||
+      candidate === path.join(root, "data", "cn", "rotation", "stonesplit-strength", "pure-dummy-1-min.json") ||
+      candidate ===
+        path.join(root, "data", "cn", "rotation", "stonesplit-strength", "pure-dummy-1-min-infinite-vitality.json") ||
       !["preview", "cn"].some(folder => candidate.startsWith(path.join(root, "data", folder, path.sep)))),
 )
 // CN-only presets retain their shared build keys when Global retires a build.

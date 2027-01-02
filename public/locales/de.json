@@ -462,6 +462,8 @@
   "data.cn.armorSet.MingKe.name": "Regenklang",
   "data.cn.armorSet.MingYun.name": "Mingyun",
   "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "Holzpfahl – 1 Min. 87 Wellen",
+  "data.cn.rotation.stonesplitStrength.pureDummy1Min.name": "Rein – Holzpfahl – 1 Min. · Ausweichen",
+  "data.cn.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Rein – Holzpfahl – 1 Min. · Unendliche Vitalität · Ausweichen",
   "data.cn.script.Changsheng.description": "Erhöht die Genesungswirkung aller Medikamente um 15%.",
   "data.cn.script.Changsheng.name": "Langlebigkeitsskript",
   "data.cn.script.Clearfall.description": "Im Kampf erhältst du über 50% LP alle 3 Sekunden 1 Stapel und verlierst unter 50% LP alle 3 Sekunden 1 Stapel. Jeder Stapel erhöht den Affinitätsschaden um 1%. Maximal 10 Stapel. Hält 30 Minuten an.",

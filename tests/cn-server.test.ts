@@ -52,6 +52,7 @@ import {
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 import { getPersistentItem, setPersistentItem, removePersistentItem } from "@/persistentStorage"
 import { exportRotationEntries, mergeImportedRotationEntries } from "@/rotationTransfer"
+import { rotationInterrupts } from "@/skillInterrupts"
 
 import { checkCNCombat } from "./helpers/cnCombatChecks"
 import { skillActions } from "./helpers/shippedData"
@@ -118,6 +119,66 @@ it("isolates CN startup and restore from Global characters, custom lists and pre
   for (const key of keys) expect(localStorage.getItem(key)).toBe("global")
 })
 
+const strengthDummies = [
+  "mixed-dummy-1-min",
+  "mixed-dummy-1-min-finite",
+  "pure-dummy-1-min",
+  "pure-dummy-1-min-infinite-vitality",
+  "pure-dummy-1-min-ew",
+]
+
+it.each(strengthDummies)("lands the CN Strength opener and finisher with legal inputs in %s", id => {
+  const rotation = defaultRotationEntries.find(entry => entry.id === id)!.rotation
+  const pure = id.startsWith("pure-")
+  const bundle = buildPresetRotationBundle(
+    {
+      pathId: "stonesplitStrength",
+      martialArts: ["snowparting", "phalanxbane"],
+      breakthrough: "26",
+      rotation,
+      previewId: null,
+      skillOverrides: {},
+      globalDebuffs: defaultGlobalDebuffs,
+      food: "SimmeringFishSlices",
+      enduranceFood: "SwallowsAgility",
+      script: "Wraithstrike",
+      divinecraft: "FirePoison",
+    },
+    pure ? "pure-fully-relayed-min" : "mixed-fully-relayed-min",
+  )
+  assert(bundle)
+  bundle.timeline.collectInterruptTimes = true
+  const result = calculateRotationBaseline(bundle, true)
+  const rows = result.timeline
+  const dodges = rows.filter(row => row.step.skill === "Dodge")
+  const perfectDodges = rows.filter(row => row.step.skill === "PerfectDodgeSuccess")
+  expect(dodges.length > 0).toBe(rotation.targetAutoAttack)
+  expect(perfectDodges).toHaveLength(dodges.length)
+  expect(rotationInterrupts(rotation.steps, bundle.timeline.skills, "snowparting", rows).invalidSteps.size).toBe(0)
+  expect(rows.filter(row => row.invalidCombo).map(row => row.step.skill)).toEqual([])
+  const spends = rows.filter(row => !rotation.infiniteVitality && row.resourceConsumption?.Vitality)
+  for (const row of spends) expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.resourceConsumption!.Vitality!)
+  const casts = rows.filter(row => row.kind === "rotation" && row.step.type === "skill")
+  const hits = (row: (typeof casts)[number]) =>
+    row.actions.flatMap((action, i) =>
+      action.type === "damage" && result.actionBreakdowns[row.id + ":" + i]?.total > 0
+        ? [row.startTime + Number(action.time ?? 0) - result.anchorTime]
+        : [],
+    )
+  const opener = casts.find(row => row.step.skill === (pure ? "SnowpartingHeavyVC" : "SnowpartingQStab"))
+  assert(opener)
+  expect(hits(opener)).toHaveLength(pure ? 1 : 2)
+  function checkPureWithoutAttacks() {
+    expect(rows.some(row => row.step.skill === "DeflectSuccess")).toBe(false)
+    const stabs = casts.filter(row => row.step.skill === "SnowpartingQStab")
+    expect(stabs.length).toBeGreaterThan(0)
+    for (const stab of stabs) expect(hits(stab)).toHaveLength(2)
+  }
+  if (pure && !rotation.targetAutoAttack) checkPureWithoutAttacks()
+  expect(hits(casts.at(-1)!).at(-1)).toBeGreaterThan(59)
+  expect(result.duration).toBeCloseTo(60)
+})
+
 it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global", kind => {
   function presets(root: string) {
     return Object.fromEntries(
@@ -180,6 +241,14 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     }
   }
   if (kind === "rotation") {
+    for (const id of strengthDummies) {
+      const file = join("stonesplit-strength", id + ".json")
+      for (const presets of [cn, global]) {
+        delete presets[file].steps
+        delete presets[file].start
+        if (presets[file].targetAutoAttack) delete presets[file].name
+      }
+    }
     for (const id of ["dummy-1-min", "dummy-1-min-iv"]) {
       const file = join("stonesplit-might", id + ".json")
       for (const presets of [cn, global]) {

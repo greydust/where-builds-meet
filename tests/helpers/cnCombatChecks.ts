@@ -3,6 +3,11 @@ import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-mi
 import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import cnMightIV from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min-iv.json"
 import cnMight from "@gamedata/cn/rotation/stonesplit-might/dummy-1-min.json"
+import cnMixed from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min-finite.json"
+import cnMixedIV from "@gamedata/cn/rotation/stonesplit-strength/mixed-dummy-1-min.json"
+import cnPure from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min-ew.json"
+import cnPureDodgeIV from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min-infinite-vitality.json"
+import cnPureDodge from "@gamedata/cn/rotation/stonesplit-strength/pure-dummy-1-min.json"
 import { assert, expect, it } from "vitest"
 
 import { innerWayConditionsFor, innerWayEffectRulesFor } from "@/application/characterComposition"
@@ -20,6 +25,18 @@ import { rotationInterrupts } from "@/skillInterrupts"
 
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it.each([
+    { id: "mixed-dummy-1-min-finite", source: cnMixed },
+    { id: "mixed-dummy-1-min", source: cnMixedIV },
+    { id: "pure-dummy-1-min-ew", source: cnPure },
+    { id: "pure-dummy-1-min-infinite-vitality", source: cnPureDodgeIV },
+    { id: "pure-dummy-1-min", source: cnPureDodge },
+  ])("uses the CN Strength casts and fixed Qi events for $id", ({ id, source }) => {
+    const preset = defaultRotationEntries.find(entry => entry.id === id)
+    assert(preset)
+    expect(rotationRecordForEntry(preset, previewId)).toEqual(migrateRotation(source as RotationRecord))
+    expect(rotationRecordForEntry(preset, null)).toEqual(preset.rotation)
+  })
   it.each(["dummy-1-min", "dummy-1-min-iv"])("guards six CN Might pairs and finishes %s with Quake", id => {
     const pathId = "stonesplitMight"
     const path = typedPathDefinitions[pathId]
