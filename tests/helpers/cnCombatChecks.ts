@@ -62,7 +62,7 @@ export function checkCNCombat(previewId: string | null, breakthroughs: string[])
     },
   )
 
-  it("lands all 90 Splendor waves with the shared CN schedule and finite resources", () => {
+  it("lands all 87 Splendor waves with the shared CN schedule and finite resources", () => {
     const preset = defaultRotationEntries.find(entry => entry.id === "dummy-1-min-84-waves")!
     const rotation = rotationRecordForEntry(preset, previewId)
     const bundle = buildPresetRotationBundle(
@@ -84,7 +84,7 @@ export function checkCNCombat(previewId: string | null, breakthroughs: string[])
     assert(bundle)
     const result = calculateRotationBaseline(bundle, true)
     const waves = result.timeline.filter(row => row.step.skill === "VagrantSword2")
-    expect(waves).toHaveLength(30)
+    expect(waves).toHaveLength(29)
     for (const row of waves) {
       expect(row.baseResourceConsumption?.Endurance).toBeCloseTo(20)
       expect(
@@ -93,6 +93,16 @@ export function checkCNCombat(previewId: string | null, breakthroughs: string[])
         ),
       ).toHaveLength(3)
     }
+    const spends = result.timeline.filter(row => row.resourceConsumption?.Vitality)
+    for (const row of spends) expect(row.resources.Vitality).toBeGreaterThanOrEqual(row.resourceConsumption!.Vitality!)
+    const finisher = result.timeline.find(row => row.step.skill === "BurstingNine7Hits")
+    assert(finisher)
+    expect(finisher.distance).toBeCloseTo(1)
+    expect(
+      finisher.actions.filter(
+        (action, index) => action.type === "damage" && result.actionBreakdowns[finisher.id + ":" + index]?.total > 0,
+      ),
+    ).toHaveLength(7)
     expect(result.duration).toBeCloseTo(60)
   })
   it.each([

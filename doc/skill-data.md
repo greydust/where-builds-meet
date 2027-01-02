@@ -2423,13 +2423,17 @@ user requested restoring the earlier implementation before reviewing Grounded
 
 ### Bellstrike Splendor
 
-CN and the Global CN 2026-12-11 preview share Dummy 1 Min 90 Waves under the original preset ID.
+CN and the Global CN 2026-12-11 preview share Dummy 1 Min 87 Waves under the original preset ID.
 Calibrate at CN BT26 with Fully Relayed, Swallow’s Agility, Simmering Fish Slices, Fire-Poison and Voidrot.
-The December 31 CN export (c2207ac0, normal dummy, 25 physical and 30 attribute resistance) gives breaks at
-8.015899, 28.754 and 50.183391 seconds. Place the first timed break 0.15 ms after the Lantern volley
-so the breaking hit uses pre-break Qi. A simultaneous secondary hit also resolves before the timed event.
-Use action attachments for the two Vagrant Sword breaks. Both Lanterns casts land five shots.
-The last wave lands at 59.741 seconds.
+Start at 18.21 m and cast Drifting Lanterns immediately after Qiankun’s Lock. Wait 0.76 seconds after
+the Flute cancel so the first Vagrant Sword hit benefits from Flute and the 40% Qi crossing attaches
+to a sword hit before the Lantern volley. The two breaks land at 16.062609 and 49.435 seconds.
+Record the indirect hits after recovery at 26.10315 and 59.86215 seconds, 0.15 ms after settlement.
+
+Cancel the tenth Vagrant Sword into Ghostly Steps. Let the next Qiankun’s Lock hit during Exhausted
+to trigger Sword Morph T6 and an extra instant release. Both Lantern volleys land five shots.
+Cancel the sixteenth release into Serene Breeze while Qiankun’s Lock is on cooldown.
+Cancel the last of 29 releases into Bursting Nine at 1 m. All seven hits land at 59.954109 seconds.
 
 The default Splendor preset `Dummy 1 Min 84 Waves` uses 40 ms and the ID `dummy-1-min-84-waves`.
 Saved 81-wave and retired 25 ms selections map to this preset. Select Swallow’s Agility,
