@@ -4,7 +4,14 @@ Use the target rotation to compare affixes, Inner Ways and gear sets for a prese
 
 Each row covers the listed build IDs in the indicated path directory. Resolve IDs under `data/build` and `data/rotation` for Global or `data/cn/build` and `data/cn/rotation` for CN. The empty starter has no target. When a rotation name changes, follow the ID.
 
-**Proposed** marks Global Deluge targets still awaiting review. All other rows specify the target to use for each available build.
+## Comparison rules for all paths
+
+Optimize Global presets at BT19, except for Stonesplit Ascent at BT20. Optimize all CN presets at BT26. Leave gear tiers and bow/ring overrides outside the target unchanged. Follow any additional constraints in the path's section.
+
+1. Record the original preset's DPS on its target rotation. Keep the rotation and external buffs fixed throughout the comparison.
+2. Try different Inner Way combinations. Always compare the original lineup, T6 Breaking Point and T6 Echoes of Oblivion. For a direct comparison, swap Breaking Point and Echoes of Oblivion in the same slot while keeping the other three Inner Ways and gear unchanged.
+3. Retune affixes for each lineup, including the original. Compare combinations of weapon, armor and bow/ring sets available to the path and equipped martial arts. Preserve the preset's attack focus, relay status and any defining Inner Way or set when recommending changes. Report alternatives that change the build's identity separately.
+4. Rebuild the combat timeline for each Inner Way or set change. Compare the best eligible combinations against the original preset at the same breakthrough.
 
 ## Bellstrike Splendor
 
@@ -81,9 +88,9 @@ Dodge builds target Perfect Dodge opportunities. Compare Breaking Point and Echo
 
 Max Affinity maximizes Smolder DPS without healing or Qi Blade requirements. For every other Deluge build, maximize normal WTS Team DPS among candidates that pass all checks below.
 
-1. Freeze the original preset before tuning. Compare each candidate against that same original on the same server, breakthrough, rotation and setup. Check WTS Team and solo WTS separately at every supported breakthrough.
+1. Freeze the original preset before tuning. Compare each candidate against that same original on the same server, breakthrough, rotation and setup. Check WTS Team and solo WTS separately at each target breakthrough.
 2. Run both builds with 60%, 65%, 70%, 75%, 80%, 85%, 90%, 95% and 100% of overhealing available to World to Sword. Set [`timeline.benchmarkOverhealRatio`](damage-formula.md) to the corresponding decimal ratio and rebuild the combat timeline for every run. These scenarios model reduced overhealing without changing the amount healed.
-3. In each scenario, require at least as many Qi Blade hits as the original preset at that same percentage. Require `candidate HPS >= 0.95 × original HPS` using unrounded values. Verify every cast can pay its Vitality cost without relying on random Yield refunds.
+3. In each scenario, require at least as many Qi Blade hits as the original preset at that same percentage. Require `candidate HPS >= 0.95 × original HPS` using unrounded values. Follow the [Deluge Vitality rule](rotation-search-constraints.md) for all builds, including Max Affinity. Check the maximum available Vitality before each spend to allow feasible Yield sequences. Score with normal Yield probabilities and the simulator's deficit penalty.
 4. Reject any candidate that fails a single comparison. Rank the remaining candidates by WTS Team DPS at 100% overhealing. Extra hits in one scenario cannot offset missing hits in another.
 
 Run the benchmark from the repository root with Node 24. Pass the server, build ID and Git revision containing the original preset. For example, to compare a working CN build with its committed version, run
@@ -94,15 +101,15 @@ node script/probe/benchmark-deluge-wts.mjs CN deluge-full-max-ib HEAD
 
 The probe uses the current combat rules and rotations for both builds. It prints one JSON record per comparison and exits with a nonzero status if a constraint fails.
 
-| Build                        | Build ID                            | Global target                                                | CN target                                     |
-| ---------------------------- | ----------------------------------- | ------------------------------------------------------------ | --------------------------------------------- |
-| Fully Relayed Max Affinity   | `deluge-fully-relayed-max-affinity` | Dummy 1 Min Smolder (`dummy-1-min-smolder`) · **Proposed**   | Dummy 1 Min Smolder (`dummy-1-min-smolder`)   |
-| Full Max Ivorybloom          | `deluge-full-max-ib`                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) · **Proposed** | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
-| Fully Relayed Max Ivorybloom | `deluge-fully-relayed-max-ib`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) · **Proposed** | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
-| Fully Relayed Max Cloudshear | `deluge-fully-relayed-max-cs`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`)                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
-| Fully Relayed Max Etherwrath | `deluge-fully-relayed-max-ew`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`)                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
-| Fully Relayed Min Cloudshear | `deluge-fully-relayed-min-cs`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`)                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
-| Fully Relayed Min Etherwrath | `deluge-fully-relayed-min-ew`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`)                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Build                        | Build ID                            | Global target                                 | CN target                                     |
+| ---------------------------- | ----------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| Fully Relayed Max Affinity   | `deluge-fully-relayed-max-affinity` | Dummy 1 Min Smolder (`dummy-1-min-smolder`)   | Dummy 1 Min Smolder (`dummy-1-min-smolder`)   |
+| Full Max Ivorybloom          | `deluge-full-max-ib`                | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Fully Relayed Max Ivorybloom | `deluge-fully-relayed-max-ib`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Fully Relayed Max Cloudshear | `deluge-fully-relayed-max-cs`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Fully Relayed Max Etherwrath | `deluge-fully-relayed-max-ew`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Fully Relayed Min Cloudshear | `deluge-fully-relayed-min-cs`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
+| Fully Relayed Min Etherwrath | `deluge-fully-relayed-min-ew`       | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) | Dummy 1 Min WTS Team (`dummy-1-min-wts-team`) |
 
 ## Silkbind Wings
 
