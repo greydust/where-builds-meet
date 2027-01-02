@@ -4617,7 +4617,27 @@ counters give seven entries. Four counters use dummy attacks and two use
 automatic Drifting Lanterns self-hits at 14.510 and 44.596 s within 3 m.
 流火墜野 extends the window during each exhaustion at 22.959 and 53.124 s.
 
-Both routes cast 臨流撫刃 at 12 m. Its 10 m attack misses, but T6 大澤生雲 grants 覆澤 on cast. Walk to 3 m over 2 s. Both routes apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Each reserves 100 Vitality for two Drifting Lanterns casts.
+CN and Global’s CN preview share both Ascent rotations and their fixed BT26 Qi events.
+For CN BT26, both routes cast 臨流撫刃 at 11 m and approach to 3 m.
+The tank approach takes 1.7 s.
+The tank route uses Ghostly Steps – Umbra after the 11.5 s dodge so the
+41.5 s dodge still boosts 滄溟兩生. World to Sword cancels the second
+finisher at 44.340 s to allow 兼山定勢 before the Lantern arrow.
+The first 40% Qi crossing is attached to the fourth arrow of the first
+Lanterns cast so it resolves before the simultaneous Morale Chant proc.
+The three finishers hit at 21.058, 44.340 and 59.497 s.
+
+CN non-tank opens with Drifting Lanterns, 臨流撫刃 and Flute. After Deflect,
+approach over 2.155 s so 莫鑑流沫 lands just before the first Flute ripple.
+Use 兼山定勢 at 0.396 and 40.052 s to parry the first arrow from each
+Lanterns cast. Keep ordinary Deflect cancels clear of the other arrows.
+Bank 50 龍威 with the second parry. After 亂雲渡野 and Deflect,
+move to 7.04 m over 0.85 s before casting Flute with exactly 50 Vitality.
+Cancel four 雨當誅雲 casts
+at 0.86 s each so the final 滄溟兩生 retains four 覆澤 stacks.
+The finishers hit at 30.732 and 59.909 s.
+
+Both Global Current routes cast 臨流撫刃 at 12 m. Its 10 m attack misses, but T6 大澤生雲 grants 覆澤 on cast. Walk to 3 m over 2 s. Both routes apply 迷津 with 莫鑑流沫 before the first 上青霄 entry and extend it through charged hits. Each reserves 100 Vitality for two Drifting Lanterns casts.
 The tank route starts combat on 馳波投梭 and cancels 莫鑑流沫 at 0.815 s. Cancel 輕舟渡浦 with Ghostly Steps – Umbra, then use a second 馳波投梭 to reach 100 龍威 and open 上青霄 with 連山出雲. Cancel it at 0.38 s with staff Deflect, then cancel 蟄龍存身 at 1.234 s into the first parry. Spending 40 Vitality early leaves time to recover before the second Lanterns cast. At the first Drifting Lanterns MOVEPOST (1.234783 s), use staff 連山出雲 for 0.2 s and Deflect before switching to Heng Blade. Leave the second Lanterns cast at full recovery. Switch to staff for Serene Breeze immediately after the second finisher hits.
 The three finishers land at 21.058, 43.026 and 59.959 s with four 覆澤
 stacks each. The tank route omits Flute. Qi breaks at 21.058 and
