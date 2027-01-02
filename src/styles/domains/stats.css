@@ -143,6 +143,44 @@
     border-block-end: 1px solid var(--border-muted);
   }
 
+  .stat-outcome-rates {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.75fr);
+    column-gap: var(--space-2xs);
+    margin: 0;
+    padding-block: var(--space-2xs);
+    border-block-end: 1px solid var(--border-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-outcome-rates > div {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .stat-outcome-rates dd {
+    margin: 0;
+    color: var(--path-accent);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .layout-mobile .stat-outcome-rates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .layout-mobile .stat-outcome-rates > div:last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-block-start: var(--space-2xs);
+  }
+
   .stats-panel .stat-row:last-child {
     border-block-end: 0;
   }
