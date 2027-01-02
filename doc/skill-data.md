@@ -4066,13 +4066,13 @@ Both Might presets guard the dummy attack pairs at 5.5, 17.5, 29.5, 41.5
 and 53.5 seconds at 40 ms ping. Approach during setup so both Avalanche
 sweeps connect. Allow Cleave to recover before charging another Avalanche.
 
-Dummy 1 Min walks toward 1 m for 1.3 s after canceling Drifting Lanterns.
+Global Dummy 1 Min walks toward 1 m for 1.3 s after canceling Drifting Lanterns.
 The opening Avalanche starts at 2.476 m. Guard Lantern shots one, four
 and five at 0.690, 5.541 and 7.057 s. The fourth shares the first dummy
 guard. Use Dragon’s Breath after Serene Breeze and before guarding, then use two
 Poet strikes for Combustion Explosions. The last Avalanche lands at 59.500 s.
 
-Dummy 1 Min IV approaches for 0.74 s and continues moving during Flute
+Global Dummy 1 Min IV approaches for 0.74 s and continues moving during Flute
 of the Tides. Deflect before the first Avalanche at 1.136 m. Spear Dodges
 at 23.415 and 35.408 s trigger Perfect Dodge on the next dummy attacks.
 World to Sword separates the guard after Cleave's Quake from the next
@@ -4085,6 +4085,17 @@ Wraithstrike, Fire-Poison and default global debuffs. Record 99.99%, 59.99%,
 attacks so simultaneous procs see Exhausted. Finite breaks on Avalanche at
 19.576901 and 51.847379 s. IV breaks on Cleave at 19.721438 s and Avalanche
 at 51.738083 s. Other timed events follow their hits by 1 ms.
+
+CN and Global’s CN 2026-12-11 preview share both rotations and their fixed
+BT26 Qi events. Both variants use the 1.3 s approach. Chain Avalanche into
+Cleave at the 2.85 s second sweep where marked. This saves recovery while
+keeping both hits. Guard the extra pair at 11.5 s to fund a fourth Avalanche
+between the 5.5 and 17.5 s guards. Finite uses Flute after Serene Breeze.
+IV uses Flute before Drifting Lanterns and triggers Perfect Dodge with
+the spear at 35.5 and 47.5 s. Both recast Lanterns. Avalanche breaks Qi
+at 20.516 s. The second break comes from Cleave at 52.991 s for finite
+and Avalanche at 52.286 s for IV. Guard the 53.5 s pair between Cleaves,
+then fit two more Avalanches for 18 total. The final Quake lands at 59.7 s.
 
 ### Golden Body precombat shield
 
@@ -4750,7 +4761,7 @@ Coating scripts 230000–002 extend owner buff tags 203, 201 and 202 respectivel
 
 CN scripts 230051–230053 apply Critical, Affinity and Mystic bonuses respectively. The existing Take Damage event represents an undefended direct hit and suspends the bonus for two seconds. Avoided hits do not suspend it. The simulator has no separate multiplayer boss basic attack event, so do not enter those as manual Take Damage for these scripts.
 
-CN ships independent copies of the Global builds and rotations. Preserve all gear tiers, casts, start anchors and fixed Qi events when syncing shared presets. Keep the separately tuned Splendor and Umbra rotations and their BT26 Qi schedules when syncing Global changes. Follow the [CN search constraints](rotation-search-constraints.md#cn) when updating them.
+CN ships independent copies of the Global builds and rotations. Preserve all gear tiers, casts, start anchors and fixed Qi events when syncing shared presets. Keep the separately tuned Splendor, Umbra and Might rotations and their BT26 Qi schedules when syncing Global changes. Follow the [CN search constraints](rotation-search-constraints.md#cn) when updating them.
 
 Both CN Umbra routes open with Drunken Poet, Drifting Lanterns and Flute, then retreat for 0.9 seconds. The first charged sword starts at 5.275 m so all five opening Sober Sorrow hits connect. Use ordinary Deflect after Flute. On the BT26 dummy at 40 ms, only the third Sweep All lands during Exhausted. This empowered Sweep refreshes Empowered River Flow and Soul-Shaken and refunds another 20 Endurance. Both routes skip Sober Sorrow after that Sweep and use it again after the fourth Sweep.
 
