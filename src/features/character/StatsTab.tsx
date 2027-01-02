@@ -541,6 +541,30 @@ export function StatsTab({
                   />
                 </StatPair>
               ))}
+              <dl className="stat-outcome-rates">
+                <div>
+                  <dt>{t("system.abrasion")}</dt>
+                  <dd>{formatNumber(derivedStats.abrasionRate * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>{t("system.normal")}</dt>
+                  <dd>{formatNumber(derivedStats.normalRate * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>{t("system.critical")}</dt>
+                  <dd>{formatNumber(derivedStats.critRate * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>{t("system.affinity")}</dt>
+                  <dd>{formatNumber(derivedStats.affinityRate * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>
+                    {t("system.critical")} + {t("system.affinity")}
+                  </dt>
+                  <dd>{formatNumber((derivedStats.critRate + derivedStats.affinityRate) * 100)}%</dd>
+                </div>
+              </dl>
               {martialRows.map(([left, right], index) => (
                 <StatPair key={left.key}>
                   <CalculatedStatField
