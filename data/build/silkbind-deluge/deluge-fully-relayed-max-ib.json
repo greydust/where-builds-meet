@@ -146,7 +146,7 @@
           { "key": "maxPhys", "value": 85.16399999999999 },
           { "key": "power", "value": 53.955999999999996 },
           { "key": "minPhys", "value": 85.16399999999999 },
-          { "key": "agility", "value": 53.955999999999996 }
+          { "key": "momentum", "value": 53.955999999999996 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 12.8 }
       },
