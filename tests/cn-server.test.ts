@@ -174,6 +174,14 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
     const splendor = join("bellstrike-splendor", "dummy-1-min-84-waves.json")
     cn[splendor] = cn[splendor].martialArts
     global[splendor] = global[splendor].martialArts
+    // Umbra shares the encounter settings. Its title reflects each server's burst count.
+    for (const id of ["dummy-1-min-38-bb", "dummy-1-min-37-bb-dh"]) {
+      const file = join("bellstrike-umbra", id + ".json")
+      delete cn[file].steps
+      delete global[file].steps
+      delete cn[file].name
+      delete global[file].name
+    }
   }
   expect(cn).toEqual(global)
 })

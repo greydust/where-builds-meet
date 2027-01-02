@@ -1,17 +1,67 @@
+import cnUmbraDragonHead from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-37-bb-dh.json"
+import cnUmbra from "@gamedata/cn/rotation/bellstrike-umbra/dummy-1-min-38-bb.json"
 import { assert, expect, it } from "vitest"
 
 import { innerWayConditionsFor, innerWayEffectRulesFor } from "@/application/characterComposition"
+import { typedPathDefinitions } from "@/application/gameData/paths"
 import { combatDefinitionsFor } from "@/application/gameData/previews"
 import { rotationEventDefinitions } from "@/application/gameData/rotationEffects"
 import { typedBreakthroughProfiles } from "@/application/gameData/setup"
 import { buildPresetRotationBundle } from "@/application/graduation"
-import { defaultRotationEntries, rotationRecordForEntry } from "@/application/rotationCatalog"
+import { defaultRotationEntries, migrateRotation, rotationRecordForEntry } from "@/application/rotationCatalog"
 import { calculateRotationBaseline } from "@/calculations/rotationCalculator"
-import { buildRotationTimeline } from "@/calculations/rotationTimeline"
+import { buildRotationTimeline, type RotationRecord } from "@/calculations/rotationTimeline"
 import { martialArtEffectsForRank } from "@/data/martialArtTalents"
 import { defaultGlobalDebuffs } from "@/globalDebuffs"
 export function checkCNCombat(previewId: string | null, breakthroughs: string[]) {
   const definitions = combatDefinitionsFor(previewId)
+  it.each(["dummy-1-min-38-bb", "dummy-1-min-37-bb-dh"])(
+    "lands the advertised CN Umbra bursts in %s without underfunding Sword Special",
+    id => {
+      const pathId = "bellstrikeUmbra"
+      const path = typedPathDefinitions[pathId]
+      const preset = defaultRotationEntries.find(entry => entry.id === id)
+      assert(preset && path.lockedWeapons)
+      const rotation = rotationRecordForEntry(preset, previewId)
+      const bundle = buildPresetRotationBundle(
+        {
+          pathId,
+          martialArts: path.lockedWeapons,
+          breakthrough: "26",
+          rotation,
+          skillOverrides: {},
+          previewId,
+          globalDebuffs: defaultGlobalDebuffs,
+          food: "SimmeringFishSlices",
+          enduranceFood: "SwallowsAgility",
+          script: "Voidrot",
+          divinecraft: "FirePoison",
+        },
+        path.defaultBuild,
+      )
+      assert(bundle)
+      bundle.timeline.collectInterruptTimes = true
+      const result = calculateRotationBaseline(bundle, true)
+      expect(result.duration).toBeCloseTo(60)
+      expect(rotation.automaticQiDamage).not.toBe(true)
+      const source = id.endsWith("-dh") ? cnUmbraDragonHead : cnUmbra
+      expect(rotation).toEqual(migrateRotation(source as RotationRecord))
+      expect(result.timeline.filter(row => row.step.event === "Qi" && row.step.targetQiRatio === 0)).toHaveLength(1)
+      const landed = result.timeline.filter(row =>
+        row.actions.some(
+          (action, index) => action.type === "damage" && result.actionBreakdowns[row.id + ":" + index]?.total > 0,
+        ),
+      )
+      const bursts = landed.filter(row => row.step.skill === "BloodBurstDamage").length
+      expect(rotation.name).toBe(`${bursts} BB${id.endsWith("-dh") ? " DH" : ""}`)
+      expect(landed.filter(row => row.step.skill === "DragonHeadTide")).toHaveLength(id.endsWith("-dh") ? 1 : 0)
+      const casts = result.timeline.filter(row => row.kind === "rotation" && row.step.type === "skill")
+      expect(casts.filter(row => row.skipped || row.invalidCombo).map(row => row.id)).toEqual([])
+      const specials = casts.filter(row => row.step.skill === "InnerBalanceStrikeIII1")
+      for (const row of specials) expect(row.resources.Endurance).toBeGreaterThanOrEqual(50)
+    },
+  )
+
   it("lands all 90 Splendor waves with the shared CN schedule and finite resources", () => {
     const preset = defaultRotationEntries.find(entry => entry.id === "dummy-1-min-84-waves")!
     const rotation = rotationRecordForEntry(preset, previewId)
