@@ -1,6 +1,6 @@
 {
   "distanceEvaluation": true,
-  "name": "Dummy 1 Min BP",
+  "name": "Dummy 1 Min Dodge",
   "order": 2,
   "targetAutoAttack": true,
   "targetType": "SwordTrialDummy",

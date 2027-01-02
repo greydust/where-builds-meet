@@ -1,7 +1,7 @@
 {
   "distanceEvaluation": true,
   "targetType": "SwordTrialDummy",
-  "name": "Pure Dummy 1 Min BP",
+  "name": "Pure Dummy 1 Min Dodge",
   "martialArts": ["snowparting", "phalanxbane"],
   "eventTimeReference": "battleStart",
   "start": { "step": 8, "action": 8 },

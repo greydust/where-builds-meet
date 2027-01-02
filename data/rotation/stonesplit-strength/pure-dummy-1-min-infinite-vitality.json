@@ -1,7 +1,7 @@
 {
   "distanceEvaluation": true,
   "targetType": "SwordTrialDummy",
-  "name": "Pure Dummy 1 Min BP IV",
+  "name": "Pure Dummy 1 Min Dodge IV",
   "martialArts": ["snowparting", "phalanxbane"],
   "eventTimeReference": "battleStart",
   "infiniteVitality": true,
