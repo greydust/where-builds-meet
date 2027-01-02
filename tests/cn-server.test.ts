@@ -270,7 +270,6 @@ it.each(["build", "rotation"])("keeps shared CN %s presets aligned with Global",
       for (const presets of [cn, global]) {
         delete presets[file].steps
         delete presets[file].start
-        if (presets[file].targetAutoAttack) delete presets[file].name
       }
     }
     for (const id of ["dummy-1-min", "dummy-1-min-iv"]) {

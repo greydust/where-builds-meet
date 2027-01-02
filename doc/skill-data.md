@@ -193,7 +193,7 @@ Quick drinking's Falcon projectile is requested at the raw action's 0.3s
 timeline marker. Three contacts land at 0.550s, 0.683s, and 0.816s from the
 drink start, each with 0.487872 Physical and Attribute coefficients and zero flat bonus.
 
-At 40 ms, ordinary Draught uses 15 Dragonquench casts in each Deepdaze window. BP uses 15, 14, 14 and 15. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
+At 40 ms, ordinary Draught uses 15 Dragonquench casts in each Deepdaze window. Dodge uses 15, 14, 14 and 15. Global skill 20503106 permits Hero's Blood – Inebriate once per Deepdaze entry even though its cooldown is zero. Both presets open at full HP, which prevents pre-fight medicine use. See [Draught timing and numerical review](draught-rotation-cancel-review.md) for the opener, dodge sequence and remaining margins.
 
 Reveldrift's second hit at 0.401941710 s does not permit a same-priority Deepdaze Special. Both openers use Deflect after that hit.
 
@@ -203,17 +203,17 @@ the uncorrected tail at 3.09 m separation. Peakfall misses and the first
 Hero's Blood overlap at about 0.468 s starts the clock. Jadeflush uses the sampled root motion until
 0.45 s, then corrects toward the target. Its first strike therefore uses
 the uncorrected displacement even when the second strike tracks.
-Fixed Qi events reproduce the BT19 Fully Relayed Min and Min BP runs,
-including the thresholds after recovery. The first breaks occur at 23.585 s and 25.179 s respectively. Ordinary reaches 29.99% again at 55.123 s. BP exhausts the dummy again at 58.169 s.
+Fixed Qi events reproduce the BT19 Fully Relayed Min and Min Dodge runs,
+including the thresholds after recovery. The first breaks occur at 23.585 s and 25.179 s respectively. Ordinary reaches 29.99% again at 55.123 s. Dodge exhausts the dummy again at 58.169 s.
 Draught is available in the standard path selector.
 
 The four Fully Relayed builds derive from Dust's corresponding Min/Max gear at
 tiers 96 and 100, with Gauntlet and Dual Blades weapon arts, Tiltrim, Deepdaze
-armor attunements, and T6 Eonpour / Morale Chant / Skyspeak. The ordinary Min builds use T6 Envigorated Warrior, the ordinary Max builds use T6 Mistwing, and the BP variants use T6 Breaking Point. Both gear groups list Min, Max, Min BP, then Max BP.
+armor attunements, and T6 Eonpour / Morale Chant / Skyspeak. The ordinary Min builds use T6 Envigorated Warrior, the ordinary Max builds use T6 Mistwing, and the Dodge variants use T6 Breaking Point. Both gear groups list Min, Max, Min Dodge, then Max Dodge.
 The path defaults to Fully Relayed Min and Dummy 1 Min. Weapon and accessory Physical Penetration
 attunements remain unchanged.
 
-The Draught gear presets target at least 99% effective Precision after enemy Judgement Resistance. The ordinary fully relayed builds target 79–80% effective Critical Rate. The BP Min and Max builds target approximately 76.24% because direct critical chance also contributes to the critical outcome after affinity. BP gear tuning replaces whole Critical rolls and preserves the existing Agility, Power, and physical attack rolls. At BT18 this yields 74.44% and 76.91% effective crit on fully relayed Min and Max, and 77.26% and 76.71% on full Min and Max. Each affix uses its tier maximum, multiplied by 94% on relayed gear. Tier 96 is tuned at BT17 and tier 100 at BT18. BT19 shares tier 100 and grants additional crit through level stats and talents.
+The Draught gear presets target at least 99% effective Precision after enemy Judgement Resistance. The ordinary fully relayed builds target 79–80% effective Critical Rate. The Dodge Min and Max builds target approximately 76.24% because direct critical chance also contributes to the critical outcome after affinity. Dodge gear tuning replaces whole Critical rolls and preserves the existing Agility, Power, and physical attack rolls. At BT18 this yields 74.44% and 76.91% effective crit on fully relayed Min and Max, and 77.26% and 76.71% on full Min and Max. Each affix uses its tier maximum, multiplied by 94% on relayed gear. Tier 96 is tuned at BT17 and tier 100 at BT18. BT19 shares tier 100 and grants additional crit through level stats and talents.
 
 ### CN 2026-12-11 preview
 
@@ -292,9 +292,9 @@ For CN, follow the [Strength build exception](rotation-search-constraints.md#cn)
 Calibrate the one-minute Strength presets at BT19, 40 ms ping, Simmering
 Fish Slices, default global debuffs, Fire-Poison and Wraithstrike.
 Use Mixed Fully Relayed Min for both Mixed routes. Enable dummy auto attacks only
-for the two BP routes. Disable them for EW and both Mixed routes. Pure Dummy 1 Min uses Pure Fully Relayed Min EW.
-Pure Dummy 1 Min BP and Pure Dummy 1 Min BP IV use Pure Fully Relayed Min
-with Breaking Point. The BP presets retain their original IDs. The finite
+for the two Dodge routes. Disable them for EW and both Mixed routes. Pure Dummy 1 Min uses Pure Fully Relayed Min EW.
+Pure Dummy 1 Min Dodge and Pure Dummy 1 Min Dodge IV use Pure Fully Relayed Min
+with Breaking Point. The Dodge presets retain their original IDs. The finite
 EW preset uses `pure-dummy-1-min-ew` and its own Qi schedule because the build
 changes exhaustion timing and the fast Grave Frost window.
 Attach each Qi crossing after the triggering hit where possible. Independent
@@ -303,22 +303,22 @@ The five-minute Mhysa presets preserve their supplied one-break encounter
 and interpolate the other thresholds as described in [system architecture](system-architecture.md).
 
 Both Mixed openers start at 18 m and close to 2.8 m during Flute.
-The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for BP IV, hit six for finite Mixed, hit eight for Mixed IV and hit nine for finite BP. Earlier hits of the same cast
+The battle timer starts on Fleeting Trace hit seven for Pure EW, hit nine for Dodge IV, hit six for finite Mixed, hit eight for Mixed IV and hit nine for finite Dodge. Earlier hits of the same cast
 retain their normal contact checks.
 
-All five presets cast Legion Summon between the two missed slides. Both Mixed routes cancel Drifting Lanterns with Deflect before the second slide. Pure BP IV drinks after the second slide. Mixed IV cancels Flute with Deflect and drinks before the next Deflect and Fleeting Trace. Follow Snowbreak Spring with two Bursting Nine volleys. Cast the third Dragon’s Breath at 21.315 s before the second Flute, Drifting Lanterns at 38.112 s and the third Flute at 47.211 s before the last Stab. The last slam lands at 59.783 s on the Mixed build. Pure EW starts at 21 m, finite BP at 21.9 m and BP IV at 24 m. Both finite Pure routes cast full Drifting Lanterns between Legion Summon and the second slide. Finite BP waits 1.2 s before the opening Heng Tab. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite BP uses Stab before the first Grave Frost to apply Fearful Blade earlier.
+All five presets cast Legion Summon between the two missed slides. Both Mixed routes cancel Drifting Lanterns with Deflect before the second slide. Pure Dodge IV drinks after the second slide. Mixed IV cancels Flute with Deflect and drinks before the next Deflect and Fleeting Trace. Follow Snowbreak Spring with two Bursting Nine volleys. Cast the third Dragon’s Breath at 21.315 s before the second Flute, Drifting Lanterns at 38.112 s and the third Flute at 47.211 s before the last Stab. The last slam lands at 59.783 s on the Mixed build. Pure EW starts at 21 m, finite Dodge at 21.9 m and Dodge IV at 24 m. Both finite Pure routes cast full Drifting Lanterns between Legion Summon and the second slide. Finite Dodge waits 1.2 s before the opening Heng Tab. Pure EW uses the first Stab between Grave Frost and the second Snowbreak Spring. Finite Dodge uses Stab before the first Grave Frost to apply Fearful Blade earlier.
 
-Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs. EW lands all 100 soldier attacks. The BP routes land 99, including three from the final cast.
+Use 0.58 s for early Snowbreak Spring cancels in these presets. All three Pure routes land 25 Snowbreak Springs. EW lands all 100 soldier attacks. The Dodge routes land 99, including three from the final cast.
 
 Pure EW uses ordinary Deflect cancels and Heng Tab without incoming attacks. Drink at −2.861 s. Wait 0.6465 s before the first in-combat Heng Tab and 0.2465 s before the Tab that precedes the last Fleeting Trace. Dragon’s Breath starts at 13.484, 22.477 and 47.281 s. The last cast includes its own drink. Bursting Nine starts at 54.166 s and fires two seven-hit volleys. The final Snowbreak Spring lands at 59.201 s to fit the fourth soldier hit.
 
-Finite BP lands both hits of each Stab. Cast Lanterns at −6.340 s and Deflect arrows one, three and four at 0.830, 3.930 and 5.414 s. After the second Snowbreak Spring, Deflect, use Heng Q and wait 0.65 s before drinking at 5.301 s. Deflect on Heng to unlock the next Snowbreak Spring. Dodge at 23.413, 35.409 and 47.425 s. Go straight from the second Mo Q through Deflect to Heng Tab so the next three Snowbreak Springs land during exhaustion. This preserves fast Grave Frost and fits a Drunken Poet strike at 34.499 s before Deflect and Dodge. Drink again at 39.575 s. Dragon’s Breath starts at 11.724 and 48.735 s.
+Finite Dodge lands both hits of each Stab. Cast Lanterns at −6.340 s and Deflect arrows one, three and four at 0.830, 3.930 and 5.414 s. After the second Snowbreak Spring, Deflect, use Heng Q and wait 0.65 s before drinking at 5.301 s. Deflect on Heng to unlock the next Snowbreak Spring. Dodge at 23.413, 35.409 and 47.425 s. Go straight from the second Mo Q through Deflect to Heng Tab so the next three Snowbreak Springs land during exhaustion. This preserves fast Grave Frost and fits a Drunken Poet strike at 34.499 s before Deflect and Dodge. Drink again at 39.575 s. Dragon’s Breath starts at 11.724 and 48.735 s.
 
-On BP IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.505 s. After Serene Breeze, Heng Tab and one Drunken Poet strike, hold Defense for 0.12 s to Dodge at 11.422 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Drink at 28.524 s and hold Defense for 0.17 s before Heng Tab to catch the 29.5 s attack. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge. Wait 0.235 s before the final Mo Q.
+On Dodge IV, switch to Mo for World to Sword before the third Snowbreak Spring. Land both hits of all three Stabs. Use Dragon’s Breath at 5.505 s. After Serene Breeze, Heng Tab and one Drunken Poet strike, hold Defense for 0.12 s to Dodge at 11.422 s. Activate Ghostly Step before the 23.5 s Dodge so its discount window covers the last Dodge. Drink at 28.524 s and hold Defense for 0.17 s before Heng Tab to catch the 29.5 s attack. Hold Defense for 0.04 s after the second Flute to fit both Stab hits before the 47.5 s Dodge. Wait 0.235 s before the final Mo Q.
 
-Both BP routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after that Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.446 s on finite BP and 59.507 s on BP IV.
+Both Dodge routes use a third Mo Q and switch back to Heng before the 53.5 s Deflect. They spend one seven-hit Bursting Nine volley at 1 m after that Deflect. Switch to Mo for Serene Breeze and wait 35 ms before Heng Tab. The 25th Snowbreak Spring connects at 59.446 s on finite Dodge and 59.507 s on Dodge IV.
 
-Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Finite BP starts its first Snowbreak Spring at 5.45 m. BP IV moves to 8.35 m, starts Snowbreak Spring at 5.49 m and connects at 2.33 m including the dummy’s 0.5 m radius.
+Pure EW closes the distance through the opening slides, Deflect and Heng Tab. Its first Snowbreak Spring starts at 4.55 m and connects at 2.13 m. Finite Dodge starts its first Snowbreak Spring at 5.45 m. Dodge IV moves to 8.35 m, starts Snowbreak Spring at 5.49 m and connects at 2.33 m including the dummy’s 0.5 m radius.
 The old starts at 7.38 m and 10.4 m exceeded the 6 m approach band.
 The animated hitbox approximates Global 20801206 graph 1 C1 from the
 female clip 176668 right-hand cylinder projected onto the forward axis
@@ -1006,7 +1006,7 @@ uses the original heal timestamp and requires a follow-up.
 The older simulator presets supply additional named follow-ups for Flute of
 the Tide, Dragon's Breath, Sober Sorrow, and Inner Track Slash.
 `afterWait` preserves the exact authored Soaring Spin follow-up in the Kite
-BP presets and the Flamelash follow-up in the Wind no-dodge preset.
+Dodge presets and the Flamelash follow-up in the Wind no-dodge preset.
 Bundled rotations with a cross-weapon interrupt are flagged by the editor.
 The editor displays DPS for the authored sequence alongside the invalid
 rotation warning.
@@ -1828,23 +1828,23 @@ outside the channel. The unresolved opening-strike collider is not assigned a
 fabricated hit time or Blossom gain. Contact remains the nominal 1m model;
 distance-dependent projectile travel is not reconstructed by this export.
 
-Jade has three build families: TB and BP use Mistwillow, while BP Mystic
+Jade has three build families: TB and Dodge use Mistwillow, while Dodge Mystic
 uses Rain Whisper and tier-100 Mystic Damage armor affixes. Each has Fully Relayed
 Min/Max variants and a non-relayed Full Max graduation preset. Display names follow
-`[Fully Relayed|Full] [Min|Max] [TB|BP|BP Mystic]`. Existing preset IDs remain
-unchanged to preserve saved selections; the former Short Fight IDs identify BP Mystic.
-The three added BP IDs are `jade-bp-min`, `jade-bp-max`, and `jade-full-bp`.
+`[Fully Relayed|Full] [Min|Max] [TB|Dodge|Dodge Mystic]`. Existing preset IDs remain
+unchanged to preserve saved selections; the former Short Fight IDs identify Dodge Mystic.
+The three retained Dodge IDs are `jade-bp-min`, `jade-bp-max`, and `jade-full-bp`.
 
-Tier-100 Fully Relayed Max BP and Max BP Mystic use eight Critical Rate and two Agility rolls
+Tier-100 Fully Relayed Max Dodge and Max Dodge Mystic use eight Critical Rate and two Agility rolls
 for BT18. Their Graduate presets use seven Critical Rate and three Agility rolls
 at full roll value. BT19 shares tier-100 gear. Other Max configurations use three Agility
-rolls. Max BP also uses Minimum Physical Attack on the fan and chestpiece at
+rolls. Max Dodge also uses Minimum Physical Attack on the fan and chestpiece at
 both gear tiers. Rates use Simmering Fish Slices and the Precision bow/ring
-setup. BP gear uses one Precision roll and reaches 100% effective precision.
+setup. Dodge gear uses one Precision roll and reaches 100% effective precision.
 Breaking Point T5 supplies the additional direct critical, not the weapon set.
 
 The 30-second IV preset uses
-the attacking dummy and Max BP for its benchmark fixture. The latest event-clock
+the attacking dummy and Max Dodge for its benchmark fixture. The latest event-clock
 export gives Colorful Phoenix and Emerald Barrier a 0.4-second dodge window,
 and Soaring Spin a 0.5-second window (skill level 41+). Their
 `attackResponse.successCastTime` replaces the total cast length on success
@@ -1868,12 +1868,12 @@ attack. A real overlapping incoming hit invokes the existing Perfect Dodge
 success path, including Breaking Point's cooldown-gated T6 proc.
 
 Jade's existing jade-three-rounds ID retains its saved-data identity and is
-displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max BP Mystic
+displayed as Grounded Dummy 30 Sec IV. Fixed Qi follows BT19 Fully Relayed Max Dodge Mystic
 and breaks at 20.714 s. Forsaken Fame anchors battle time. After the last
 Soaring Spin, Drunken Poet completes five hits before Deflect and a fresh
 two-hit cast. Both Bursting Nine volleys land by 29.976 s.
 Deflect cancels both Dragon’s Breath casts after two hits.
-BP builds use relayed All Mystic damage rolls on tier-100 helmet and chestpiece;
+Fully Relayed Dodge Mystic builds use All Mystic damage rolls on the tier-100 helmet and chestpiece;
 the affix is not available on their tier-96 gear.
 Hybrid starts at 2.7 m. After the third Light Charged, Deflect and wait 70 ms
 before Ghostly Step. Each of its five Spring Sorrow casts leads directly
@@ -1886,7 +1886,7 @@ precedes a full flight.
 
 Calibrate all Jade presets at BT19 with Simmering Fish Slices, Fire-Poison
 Divinecraft and Wraithstrike Script. Use Fully Relayed Max TB for Flying and Hybrid
-and Fully Relayed Max BP for Grounded. Three Rounds uses Fully Relayed Max BP Mystic. Dust uses its default BT19
+and Fully Relayed Max Dodge for Grounded. Three Rounds uses Fully Relayed Max Dodge Mystic. Dust uses its default BT19
 build and snapshot selections. Jade markers follow each crossing by 0.15 ms, with two exceptions.
 Hybrid’s 29.99% crossings use 0.01 ms to reproduce automatic hit ordering. These fixtures determine the
 fixed schedule without replacing the player's gear or consumables.
@@ -2792,9 +2792,9 @@ first of four Burn and Bury casts. Bubbles maintains Phantom Chime until
 the closing Waltz. The final Defense cancel leaves 31 ms after the last
 Burn and Bury hit. Qi breaks once at 25.621 s.
 
-#### Dummy 1 Min BP
+#### Dummy 1 Min Dodge
 
-Fully Relayed Min BP keeps the Min gear and replaces Song of Tang with
+Fully Relayed Min Dodge keeps the Min gear and replaces Song of Tang with
 Breaking Point T6. At BT19 and 40 ms, use Fire-Poison, Wraithstrike,
 finite Vitality and Sword Trial dummy attacks. Start at 5.18 m. Ghostly
 Step - Umbra and Drifting Lanterns spend 90 Vitality before combat.
@@ -2818,9 +2818,9 @@ Waltzes to fit all three Soulbreak payouts and 15 Phantom Chime bonus
 hits. The final Waltz hit lands at 59.770 s. Qi breaks at 21.834 and
 58.270 s.
 
-#### Dummy 1 Min BP IV
+#### Dummy 1 Min Dodge IV
 
-Fully Relayed Min BP replaces Song of Tang with Breaking Point T6. Enable
+Fully Relayed Min Dodge replaces Song of Tang with Breaking Point T6. Enable
 infinite Vitality and dummy attacks. Start at 4.86 m and use Ghostly Step - Umbra before the first of two Drifting Lanterns casts. The opening
 0.354 s Waltz dodges Lantern splash at 1.360 s. The next Waltz and the
 backward dodge catch skill 92032108 inside its 5 m range at 17.5 and 41.5 s.
@@ -3917,8 +3917,8 @@ Ordinary light/heavy attacks and Wicked Defiance have zero exported cooldown;
 Vile Condemned End retains its existing resettable 18-second effect marker.
 
 Calibrate Dummy 1 Min with Fully Relayed Min and dummy attacks off.
-Use Fully Relayed Min BP for Dummy 1 Min BP and Fully Relayed Max BP for
-Dummy 1 Min IV BP DH. Enable dummy attacks for both BP rotations.
+Use Fully Relayed Min Dodge for Dummy 1 Min Dodge and Fully Relayed Max Dodge for
+Dummy 1 Min IV Dodge DH. Enable dummy attacks for both Dodge rotations.
 All three use BT19, Simmering Fish Slices, Fire-Poison, Wraithstrike,
 40 ms ping and Distance Evaluation.
 
@@ -3926,7 +3926,7 @@ For each finite rotation, verify four enhanced Ends and both post-recovery
 crossings (99.99% and 59.99%). Place the first post-recovery Qi event 1 ms
 after the triggering DOT tick.
 
-For IV BP DH, verify three enhanced Ends and a second Qi ramp through
+For IV Dodge DH, verify three enhanced Ends and a second Qi ramp through
 39.99%. Start Dragon Head before exhaustion and cancel it into the second
 End at contact during exhaustion. Save the third End for after recovery.
 Time the opening Ghostly Steps Umbra so it is ready again before the
@@ -4145,8 +4145,8 @@ acceptance and overlap with existing timing are not modeled; adding it may
 double-count recovery. At the user's request, retain the current Gauntlet
 timing while Kite's rotation checks continue to pass.
 
-For Kite BP, use ordinary Dodge at the 5.5 s, 23.5 s and 53.5 s attacks.
-For IV BP DH, use ordinary Dodge for all five selected attacks.
+For Kite Dodge, use ordinary Dodge at the 5.5 s, 23.5 s and 53.5 s attacks.
+For IV Dodge DH, use ordinary Dodge for all five selected attacks.
 Mixed Strength omits the
 redundant Perfect Dodge Cancel before Soaring Spin, which handles the 11.5s
 attack itself.

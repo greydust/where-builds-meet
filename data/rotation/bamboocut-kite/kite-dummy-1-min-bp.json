@@ -1,5 +1,5 @@
 {
-  "name": "Dummy 1 Min BP",
+  "name": "Dummy 1 Min Dodge",
   "steps": [
     { "type": "skill", "skill": "DrunkenPoet", "interruptAt": "DrunkenPoetDrinkCancel" },
     { "type": "skill", "skill": "Deflect" },

@@ -125,16 +125,14 @@ existing localized catalog term:
 | ------------ | --------------------- | -------------------------------------------------------- | --------------------------------------------- |
 | BB           | Umbra rotation        | Blood Burst (`爆血`)                                     | `data.skill.strategicSword.BloodBurst.name`   |
 | DH           | Existing DH rotations | Dragon Head – Tide (the variant used by those rotations) | `data.skill.mystic.DragonHeadTide.name`       |
-| BP           | Rotation preset       | Breaking Point Inner Way                                 | `system.innerWay.breakingPoint`               |
 | PC           | Dust rotation         | Phantom Chime, not Perfect Catch                         | `data.debuff.bamboocutDust.PhantomChime.name` |
 | IV           | Rotation name         | Infinite Vitality                                        | `ui.app.infiniteVitality`                     |
 
 English preset names retain their source abbreviations. Localized names expand
 them using the existing terms. Do not infer these meanings for unrelated keys
 or user-created names. These mappings follow the user's November 11, 2026
-clarification. Dodge build labels use `data.skill.general.Dodge.name` even
-when the stable preset ID contains `bp`. BP in rotation names still refers
-to Breaking Point.
+clarification. Dodge build and rotation labels use `data.skill.general.Dodge.name` even
+when the stable preset ID contains `bp`.
 
 Every explicit `[Cancel]` skill-variant marker uses one consistent bracketed
 translation per locale. Both Chinese locales use exactly `[打斷]`, as requested

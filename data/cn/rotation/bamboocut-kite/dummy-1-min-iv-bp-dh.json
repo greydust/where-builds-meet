@@ -1,5 +1,5 @@
 {
-  "name": "Dummy 1 Min IV BP DH",
+  "name": "Dummy 1 Min IV Dodge DH",
   "steps": [
     { "type": "skill", "skill": "GhostlyStepsUmbra" },
     { "type": "event", "event": "Delay", "duration": 1.81 },

@@ -1,5 +1,5 @@
 {
-  "name": "Dummy 1 Min BP IV",
+  "name": "Dummy 1 Min Dodge IV",
   "steps": [
     { "type": "event", "event": "Move", "before": { "action": "start" }, "distance": 4.86 },
     { "type": "skill", "skill": "GhostlyStepsUmbra" },
