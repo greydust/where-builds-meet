@@ -287,5 +287,12 @@ describe("wts-cast-snapshot", () => {
       "Periodic heals created after earlier Qi Blades must all feed WTS, regardless of generated row IDs",
     )
     near(periodic.metrics.totalHealing, 6600 * 1.1, "The accumulator and reported HPS use the same three boosted heals")
+    // Each boosted heal is 2,420. At 80% it takes two heals to cross the 2,100 threshold.
+    const stressed = calculateRotationBaseline({
+      ...periodicFixture,
+      timeline: { ...periodicFixture.timeline, benchmarkOverhealRatio: 0.8 },
+    })
+    assert.equal(stressed.metrics.totalHealing, periodic.metrics.totalHealing)
+    assert.equal(stressed.metrics.breakdown.skills.find(skill => skill.id === "QiBlade")?.triggers, 1)
   })
 })

@@ -22,8 +22,7 @@
     "22": "Critical",
     "24": "Critical",
     "25": "Critical",
-    "26": "Critical",
-    "27": "Critical"
+    "27": "Precision"
   },
   "gearByTier": {
     "96": {
@@ -564,7 +563,7 @@
         "baseAffix": { "key": "maxPhys", "value": 150.776 },
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
-          { "key": "power", "value": 95.50399999999999 },
+          { "key": "agility", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 },
           { "key": "precision", "value": 0.15416 }
         ],

@@ -569,7 +569,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
           { "key": "momentum", "value": 95.50399999999999 },
-          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "crit", "value": 0.17295999999999997 },
           { "key": "affinity", "value": 0.08647999999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
@@ -582,7 +582,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
           { "key": "momentum", "value": 95.50399999999999 },
-          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "crit", "value": 0.17295999999999997 },
           { "key": "power", "value": 95.50399999999999 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }
@@ -595,7 +595,7 @@
         "additionalAffixes": [
           { "key": "maxPhys", "value": 150.776 },
           { "key": "momentum", "value": 95.50399999999999 },
-          { "key": "agility", "value": 95.50399999999999 },
+          { "key": "power", "value": 95.50399999999999 },
           { "key": "crit", "value": 0.17295999999999997 }
         ],
         "attunement": { "key": "physicalPenetration", "value": 22.4 }

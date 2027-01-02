@@ -889,6 +889,8 @@ export type TimelineBuildInput = {
   collectPlayback?: boolean
   /** Maximum processed combat events; 0 disables the limit. */
   eventLimit?: number
+  /** Benchmark only. Fraction of each overheal credited to accumulators after HP restoration. */
+  benchmarkOverhealRatio?: number
   /** Storage comparison for the stack-indexed expected tracker. */
   expectedPeriodicStorage?: "packed" | "indexed"
   /** Diagnostic opt-out for the expected shared-clock tiny-state approximation. */
@@ -6052,6 +6054,7 @@ export function buildRotationTimeline(
       return event.actionIndex === firstDamageIndex
     }
     const accumulateEventValue = (eventName: string, amount: number) => {
+      if (eventName === "overheal") amount *= input.benchmarkOverhealRatio ?? 1
       if (!(amount > 0)) return
       for (const activeBuff of buffs.values()) {
         const definition = getModifiedEffectDefinition(activeBuff.name, buffs, debuffs, skillTags)
