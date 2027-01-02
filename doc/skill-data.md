@@ -287,6 +287,8 @@ Fleeting Trace to recover does not consume the VC window.
 Mixed Mhysa reserves the first Heng Q for combat. Its wait after Deflect is
 50 ms shorter because Deflect runs on Mo before switching to Heng.
 
+For CN, follow the [Strength build exception](rotation-search-constraints.md#cn). The calibration settings below apply to Global.
+
 Calibrate the one-minute Strength presets at BT19, 40 ms ping, Simmering
 Fish Slices, default global debuffs, Fire-Poison and Wraithstrike.
 Use Mixed Fully Relayed Min for both Mixed routes. Enable dummy auto attacks only
@@ -4761,7 +4763,13 @@ Coating scripts 230000–002 extend owner buff tags 203, 201 and 202 respectivel
 
 CN scripts 230051–230053 apply Critical, Affinity and Mystic bonuses respectively. The existing Take Damage event represents an undefended direct hit and suspends the bonus for two seconds. Avoided hits do not suspend it. The simulator has no separate multiplayer boss basic attack event, so do not enter those as manual Take Damage for these scripts.
 
-CN ships independent copies of the Global builds and rotations. Preserve all gear tiers, casts, start anchors and fixed Qi events when syncing shared presets. Keep the separately tuned Splendor, Umbra and Might rotations and their BT26 Qi schedules when syncing Global changes. Follow the [CN search constraints](rotation-search-constraints.md#cn) when updating them.
+CN ships independent copies of the Global builds and rotations. Preserve all gear tiers, casts, start anchors and fixed Qi events when syncing shared presets. Keep the separately tuned Splendor, Umbra, Might and one-minute Strength rotations and their BT26 Qi schedules when syncing Global changes. Follow the [CN search constraints](rotation-search-constraints.md#cn) when updating them.
+
+CN Strength opens Mixed at 16.9 m with a short approach during the wait after Flute, or 17.1 m with infinite Vitality. Both opening Stab hits connect. Finite Mixed closes with two seven-hit Bursting Nine volleys. Mixed IV moves the second Lanterns between two Burning Hearts and lands its final slam at 59.916 s.
+
+All three CN Pure routes use Pure Fully Relayed Min and land 25 Snowbreak Springs. Pure without auto attacks drinks during setup and again at 39.618 s. It fits five Dragon's Breaths without deflecting Lanterns arrows and lands the second hit of each Stab to refresh Fearful Blade and extend Dread.
+
+Pure Dodge and Pure Dodge IV start at 21.9 m. Both Dodge at 23.5, 29.5, 35.5 and 47.5 seconds. Finite Dodge drinks after the third Dodge and fits four Dragon's Breaths. Dodge IV deflects an opening Lanterns arrow to unlock Snowbreak Spring, casts Lanterns again at 39.529 s and also dodges the 41.5-second attack.
 
 Both CN Umbra routes open with Drunken Poet, Drifting Lanterns and Flute, then retreat for 0.9 seconds. The first charged sword starts at 5.275 m so all five opening Sober Sorrow hits connect. Use ordinary Deflect after Flute. On the BT26 dummy at 40 ms, only the third Sweep All lands during Exhausted. This empowered Sweep refreshes Empowered River Flow and Soul-Shaken and refunds another 20 Endurance. Both routes skip Sober Sorrow after that Sweep and use it again after the fourth Sweep.
 

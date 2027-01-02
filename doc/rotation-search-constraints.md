@@ -1,9 +1,12 @@
 # Dummy rotation search constraints
 
+## Global
+
 Use these settings to draft and compare rotations. A row overrides the shared settings only where specified.
 
+- Use the Global server and BT19 by default.
 - Always enable Distance Evaluation (`distanceEvaluation: true`) when drafting, improving, calibrating, or comparing rotations. Keep it enabled in every saved preset.
-- Use BT19, the path's default build and 40 ms ping. Use Water-Fire Divinecraft for all Deluge rotations and Fire-Poison for other paths.
+- Use the path's default build and 40 ms ping. Use Water-Fire Divinecraft for all Deluge rotations and Fire-Poison for other paths.
 - Deluge rotations may use the Add Dew event to start combat with 100 Dew. Keep Dew finite during combat.
 - For Deluge, only heal before combat to apply an opening buff or to unlock Endless Cloud with Cloudburst Healing. Never use pre-fight healing to generate Dew, recover Vitality, or stack Yi River. Incidental stacks from an allowed cast are fine.
 - Use Voidrot for Bellstrike (Splendor, Umbra, Bolt), Purewrath for Deluge and Wraithstrike for all other paths.
@@ -62,8 +65,17 @@ Both Might variants require Defense for the paired incoming hits that build Cade
 
 Keep automatic Qi enabled for search exports. Before saving a preset under `data/rotation/`, follow the fixed Qi calibration procedure in [AGENTS.md](../AGENTS.md).
 
-## Jade Flying
+### Jade Flying
 
 Aim for the full 10 seconds of Light Charged (Spring Away) every time. Let Endurance recover between casts. Prioritize sustained flight over cast count and DPS.
 
 The one-minute benchmark fits three full channels for 30 seconds of flight. Keep all three when optimizing damage. Check actual channel time in the simulator, excluding startup and recovery. A 10-second setting can end early if Endurance runs out. At BT19 and 40 ms, each complete channel fires 60 projectiles.
+
+## CN
+
+Use the CN server and BT26 by default. Follow the [Global](#global) rotation table with the build exceptions below.
+All other Global constraints apply unchanged, including the [Jade Flying](#jade-flying) requirements.
+
+### Strength
+
+For Strength **Pure Dummy 1 Min** (`pure-dummy-1-min-ew`), use **Pure Fully Relayed Min** (`pure-fully-relayed-min`), the same CN build used by both Pure Dodge rotations. Keep Vitality finite and dummy auto attacks off. The separate EW build is Global-only. CN calls the two Pure BP presets **Pure Dummy 1 Min Dodge** and **Pure Dummy 1 Min Dodge IV**. Both use dummy auto attacks.

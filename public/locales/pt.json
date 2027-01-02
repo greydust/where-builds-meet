@@ -462,6 +462,8 @@
   "data.cn.armorSet.MingKe.name": "Sino Real",
   "data.cn.armorSet.MingYun.name": "Mingyun",
   "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "Estaca de Madeira 1 min 87 Ondas",
+  "data.cn.rotation.stonesplitStrength.pureDummy1Min.name": "Estaca de Madeira: 1 min — puro · Esquiva",
+  "data.cn.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Estaca de Madeira: 1 min — puro, Vitalidade Infinita · Esquiva",
   "data.cn.script.Changsheng.description": "Aumenta o efeito de recuperação de todos os medicamentos em 15%.",
   "data.cn.script.Changsheng.name": "Pergaminho da Longevidade",
   "data.cn.script.Clearfall.description": "Em combate, ganhe 1 acúmulo a cada 3 segundos acima de 50% de Vida e perca 1 a cada 3 segundos abaixo de 50% de Vida. Cada acúmulo aumenta o Dano de Afinidade em 1%, até 10 acúmulos. Dura 30 minutos.",

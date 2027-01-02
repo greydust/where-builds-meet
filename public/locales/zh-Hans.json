@@ -462,6 +462,8 @@
   "data.cn.armorSet.MingKe.name": "鸣珂",
   "data.cn.armorSet.MingYun.name": "暝云",
   "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "木桩一分钟87剑气",
+  "data.cn.rotation.stonesplitStrength.pureDummy1Min.name": "纯唐木桩1分钟・闪避",
+  "data.cn.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "纯唐木桩1分钟 无限精元・闪避",
   "data.cn.script.Changsheng.description": "所有药品的回复效果提升15%。",
   "data.cn.script.Changsheng.name": "长生帖",
   "data.cn.script.Clearfall.description": "战斗中，自身气血高于50%时每3秒获得1层，低于50%时每3秒失去1层。每层使会意伤害提高1%，最多10层。持续30分钟。",

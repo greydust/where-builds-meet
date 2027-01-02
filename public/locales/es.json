@@ -462,6 +462,8 @@
   "data.cn.armorSet.MingKe.name": "Tintineo Real",
   "data.cn.armorSet.MingYun.name": "Mingyun",
   "data.cn.rotation.bellstrikeSplendor.dummy1Min84Waves.name": "Muñeco de entrenamiento 1 min 87 Ondas",
+  "data.cn.rotation.stonesplitStrength.pureDummy1Min.name": "Muñeco de entrenamiento 1 min (pura) · Esquivar",
+  "data.cn.rotation.stonesplitStrength.pureDummy1MinInfiniteVitality.name": "Muñeco de entrenamiento 1 min Vitalidad Infinita (pura) · Esquivar",
   "data.cn.script.Changsheng.description": "Aumenta el efecto de recuperación de todas las medicinas en 15%.",
   "data.cn.script.Changsheng.name": "Escritura de Longevidad",
   "data.cn.script.Clearfall.description": "En combate, obtienes 1 acumulación cada 3 segundos si tienes más del 50% de PV y pierdes 1 cada 3 segundos si tienes menos del 50%. Cada acumulación aumenta el daño de afinidad un 1%, hasta 10 acumulaciones. Dura 30 minutos.",
